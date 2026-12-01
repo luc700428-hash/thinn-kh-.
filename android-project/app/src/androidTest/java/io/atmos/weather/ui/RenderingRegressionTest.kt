@@ -65,6 +65,8 @@ class RenderingRegressionTest {
             .putString(AppThemeColors.KEY,AppThemeColor.FOREST.id)
             .putBoolean("sound_enabled",false).putFloat("v4_fontscale",1f).putFloat("v4_fontweight",400f).commit()
         context.getSharedPreferences("thinn_crash_diagnostics",Context.MODE_PRIVATE).edit().clear().commit()
+        // The checks read the Traditional Chinese source text; the CI emulator's system language is English.
+        I18n.set(context,I18n.Lang.ZH_TW)
     }
     private fun expandDockIfCondensed() {
         val condensed=compose.onAllNodesWithContentDescription("展開分頁列",substring=true)
