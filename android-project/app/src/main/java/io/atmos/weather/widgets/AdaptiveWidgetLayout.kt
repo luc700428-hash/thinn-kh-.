@@ -220,7 +220,7 @@ internal object AdaptiveWidgetLayout{
 }
 
 internal fun adaptiveWidgetRemote(context:Context,family:Int,d:OpticalWidgetData,p:WidgetLayoutPlan,colors:WidgetGlassRenderer.Palette,
-    motion:Boolean,showUpdated:Boolean=true,showAgenda:Boolean=true):RemoteViews{
+    motion:Boolean,showUpdated:Boolean=true,showAgenda:Boolean=true,shadow:Boolean=false,buddy:Boolean=true):RemoteViews{
     val result=RemoteViews(context.packageName,R.layout.widget_adaptive);val dip=TypedValue.COMPLEX_UNIT_DIP
     // Launchers reapply this RemoteViews to an existing tree, including r4's duplicates.
     // Replace the complete region set before adding the latest layout. Otherwise old
@@ -231,7 +231,7 @@ internal fun adaptiveWidgetRemote(context:Context,family:Int,d:OpticalWidgetData
     AdaptiveWidgetLayout.create(p,family,d,android.text.format.DateFormat.is24HourFormat(context),showUpdated,showAgenda).forEach{r->
         var id=R.id.widget_adaptive_text
         val remote=when(r.kind){
-            WidgetRegion.Kind.ART->if(family>=7){id=R.id.buddy_root;buddyRemote(context,d,motion,seed,r.width)}else{
+            WidgetRegion.Kind.ART->if(family>=7&&buddy){id=R.id.buddy_root;buddyRemote(context,d,motion,seed,r.width)}else{
                 id=R.id.widget_glyph_root;weatherRemote(context,d.condition,d.day,r.width,motion)
             }
             WidgetRegion.Kind.ANALOG->{id=R.id.widget_analog;RemoteViews(context.packageName,R.layout.widget_analog_clock)}
@@ -242,7 +242,8 @@ internal fun adaptiveWidgetRemote(context:Context,family:Int,d:OpticalWidgetData
                 id=if(family==8)if(date)R.id.buddy_clock_date else R.id.buddy_clock_time else if(date)R.id.widget_clock_date else R.id.widget_clock
                 val layout=if(family==8)if(date)R.layout.widget_adaptive_buddy_date else R.layout.widget_adaptive_buddy_time else if(date)R.layout.widget_adaptive_date else R.layout.widget_adaptive_time
                 RemoteViews(context.packageName,layout).apply{
-                    val dateFormat=r.text.ifBlank{"M月d日"}
+                    val dateFormat=r.text.ifBlank{"M月d日"}.let{f->if(io.atmos.weather.ui.I18n.current==io.atmos.weather.ui.I18n.Lang.ZH_TW||!f.contains('月'))f
+                        else android.text.format.DateFormat.getBestDateTimePattern(io.atmos.weather.ui.I18n.locale,if(f.contains("E"))"MMMdEEE" else "MMMd")}
                     setCharSequence(id,"setFormat12Hour",if(date)dateFormat else "h:mm a");setCharSequence(id,"setFormat24Hour",if(date)dateFormat else "HH:mm")
                     setTextViewTextSize(id,dip,r.font);setTextColor(id,if(date)colors.secondary else colors.ink)
                     setContentDescription(id,if(date)"今天日期" else "目前時間，依手機時鐘自動更新")
@@ -262,8 +263,9 @@ internal fun adaptiveWidgetRemote(context:Context,family:Int,d:OpticalWidgetData
             } else {
                 val temp=r.kind==WidgetRegion.Kind.TEMPERATURE&&family==8;id=if(temp)R.id.buddy_clock_temp else R.id.widget_adaptive_text
                 val hero=!temp&&r.kind==WidgetRegion.Kind.TEMPERATURE&&r.font>=26f
-                RemoteViews(context.packageName,if(temp)R.layout.widget_adaptive_temperature else if(hero)R.layout.widget_adaptive_hero else R.layout.widget_adaptive_text).apply{
-                    val reading=android.text.SpannableString(r.text).apply{if(!hero&&(r.bold||bold))setSpan(android.text.style.StyleSpan(Typeface.BOLD),0,length,android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)}
+                RemoteViews(context.packageName,if(temp)R.layout.widget_adaptive_temperature else if(hero)(if(shadow)R.layout.widget_adaptive_hero_shadow else R.layout.widget_adaptive_hero)
+                    else if(shadow)R.layout.widget_adaptive_text_shadow else R.layout.widget_adaptive_text).apply{
+                    val reading=android.text.SpannableString(io.atmos.weather.ui.I18n.t(r.text)).apply{if(!hero&&(r.bold||bold))setSpan(android.text.style.StyleSpan(Typeface.BOLD),0,length,android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)}
                     setTextViewText(id,reading);setTextViewTextSize(id,dip,r.font);setTextColor(id,if(r.soft)colors.secondary else colors.ink)
                     setInt(id,"setMaxLines",r.lines);setInt(id,"setGravity",android.view.Gravity.CENTER_VERTICAL or android.view.Gravity.START)
                 }

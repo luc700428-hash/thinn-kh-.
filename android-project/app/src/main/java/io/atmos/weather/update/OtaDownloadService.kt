@@ -106,7 +106,7 @@ class OtaDownloadService:Service() {
         val open=PendingIntent.getActivity(this,0,Intent(this,MainActivity::class.java)
             .putExtra("open_update_center",true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val builder=NotificationCompat.Builder(this,CHANNEL).setSmallIcon(R.drawable.ic_stat_weather)
-            .setContentTitle("thinn-khì 軟體更新").setContentText(text).setContentIntent(open)
+            .setContentTitle(io.atmos.weather.ui.I18n.t("thinn-khì 軟體更新")).setContentText(io.atmos.weather.ui.I18n.t(text)).setContentIntent(open)
             .setOnlyAlertOnce(true).setOngoing(ongoing).setAutoCancel(!ongoing)
         if(ongoing) {
             val total=OtaRetainedSession.totalBytes.value ?: 0L

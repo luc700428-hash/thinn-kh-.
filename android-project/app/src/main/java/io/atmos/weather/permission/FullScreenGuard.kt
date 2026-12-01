@@ -71,9 +71,9 @@ object FullScreenGuard {
         val text = "更新後系統關閉了「全螢幕通知」，鎖定時地震速報與鬧鐘不會直接亮起。點一下重新開啟。"
         nm.notify(NOTICE_ID, NotificationCompat.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_weather)
-            .setContentTitle("請重新開啟全螢幕通知")
-            .setContentText(text)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setContentTitle(io.atmos.weather.ui.I18n.t("請重新開啟全螢幕通知"))
+            .setContentText(io.atmos.weather.ui.I18n.t(text))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(io.atmos.weather.ui.I18n.t(text)))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(open)
             .addAction(0, "開啟設定", open)

@@ -84,6 +84,12 @@
         <activity android:name=".earthquake.SeismicAlertActivity" android:exported="false" android:resizeableActivity="true"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:excludeFromRecents="true" android:launchMode="singleTop" />
+        <activity android:name=".transit.TrainActivity" android:exported="false" android:resizeableActivity="true"
+            android:supportsPictureInPicture="true" android:launchMode="singleTask" android:taskAffinity="io.atmos.weather.train"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout" />
+        <activity android:name=".transit.DrivingActivity" android:exported="false" android:resizeableActivity="true"
+            android:supportsPictureInPicture="true" android:launchMode="singleTask" android:taskAffinity="io.atmos.weather.driving"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout" />
         <activity android:name=".MainActivity" android:exported="true" android:resizeableActivity="true"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout">
             <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
@@ -101,6 +107,7 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/thinn_buddy_outing_widget_info"/>
         </receiver>
         <receiver android:name=".widgets.BuddyClockRefreshReceiver" android:exported="false"/>
+        <receiver android:name=".widgets.BuddyPetReceiver" android:exported="false"/>
         <receiver android:name=".permission.FullScreenGuardReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>

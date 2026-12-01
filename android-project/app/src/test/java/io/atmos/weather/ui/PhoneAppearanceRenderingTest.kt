@@ -38,7 +38,7 @@ class PhoneAppearanceRenderingTest:IPadFixture() {
    tapVisible(view,"設定");tapVisible(view,"主題顏色")
    val square=unmergedTag(view,"theme-swatch-forest").boundsInRoot
    assertEquals(square.width,square.height,.1f)
-   assertEquals(12,AppThemeColor.entries.size)
+   assertEquals(22,AppThemeColor.entries.size)
    val firstOptions=nodes(view).filter{it.config.contains(SemanticsProperties.ContentDescription)&&it.config[SemanticsProperties.ContentDescription].any{s->s.startsWith("主題顏色：")}}
    assertTrue(firstOptions.isNotEmpty())
    save(view,"phone-theme-gallery-$dark")

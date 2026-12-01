@@ -268,9 +268,7 @@ fun SeismicLiveMapPage(
         else -> "上次觀測，非即時"
     }
     val pulse=if(reduceMotion).55f else {
-        val animatedPulse by rememberInfiniteTransition(label="seismic marker").animateFloat(
-            initialValue=0.18f,targetValue=1f,
-            animationSpec=infiniteRepeatable(tween(1900,easing=LinearEasing)),label="pulse")
+        val animatedPulse by io.atmos.weather.ui.rememberDecorPhase(1900,from=0.18f,to=1f)
         animatedPulse
     }
 

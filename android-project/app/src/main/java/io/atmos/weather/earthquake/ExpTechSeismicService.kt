@@ -113,8 +113,8 @@ class ExpTechSeismicService : Service() {
         val promoted=Build.VERSION.SDK_INT >= 36 && liveUpdateRequested
         val builder=NotificationCompat.Builder(this,STATUS_CHANNEL)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle("thinn-khì · 地震即時監測中")
-            .setContentText(detail).setContentIntent(openCenter()).setOngoing(true)
+            .setContentTitle(io.atmos.weather.ui.I18n.t("thinn-khì · 地震即時監測中"))
+            .setContentText(io.atmos.weather.ui.I18n.t(detail)).setContentIntent(openCenter()).setOngoing(true)
             .setOnlyAlertOnce(true)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
@@ -299,8 +299,8 @@ class ExpTechSeismicService : Service() {
         val detail="ExpTech 第三方測站 ${trigger.stationId}：${trigger.threshold.label}，已連續確認；非官方地震預警"
         val notice=NotificationCompat.Builder(this,SeismicAlertPolicy.channelId(this,scenario))
             .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle("地震監測 · 第三方測站檢知")
-            .setContentText(detail).setStyle(NotificationCompat.BigTextStyle().bigText(detail))
+            .setContentTitle(io.atmos.weather.ui.I18n.t("地震監測 · 第三方測站檢知"))
+            .setContentText(io.atmos.weather.ui.I18n.t(detail)).setStyle(NotificationCompat.BigTextStyle().bigText(io.atmos.weather.ui.I18n.t(detail)))
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT).setAutoCancel(true)
             .setContentIntent(openCenter()).build()

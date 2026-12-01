@@ -21,6 +21,10 @@ object RailMode {
         val terminal: Station,
         val terminalMinutes: Int,
         val towardLabel: String,
+        /** The station just passed (the train left it heading for [next]), and the line's stations in travel order. */
+        val previous: Station? = null,
+        val stops: List<Station> = emptyList(),
+        val nextKm: Double = 0.0,
     )
 
     /** THSR, north to south. */
@@ -131,8 +135,10 @@ object RailMode {
             val terminal = if (south) line.last() else line.first()
             val ms = median.toDouble().coerceAtLeast(1.0)
             fun minutes(target: Double) = (abs(target - p1.alongKm) * 1000 / ms / 60).roundToInt().coerceAtLeast(1)
+            val previous = line.getOrNull(if (south) nextIndex - 1 else nextIndex + 1)
+            val ahead = if (south) line.drop(nextIndex) else line.take(nextIndex + 1).reversed()
             return Trip(kind, confident, kmh.roundToInt(), line[nextIndex], minutes(along[nextIndex]), terminal,
-                minutes(if (south) along.last() else 0.0), "往${terminal.name}")
+                minutes(if (south) along.last() else 0.0), "往${terminal.name}", previous, ahead, abs(along[nextIndex] - p1.alongKm))
         }
         if (kmh >= 140f) return trip(hsr, Line.HSR, 3.0, true)
         if (kmh in 30f..140f) return trip(traWest, Line.TRA, 2.0, false) ?: trip(traSea, Line.TRA, 2.0, false)

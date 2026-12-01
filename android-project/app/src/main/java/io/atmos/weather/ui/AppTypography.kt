@@ -41,7 +41,10 @@ internal fun adjustedTextWeight(base:Int,user:Int)=(base+user-400).coerceIn(100,
     textAlign:TextAlign?=null,lineHeight:TextUnit=TextUnit.Unspecified,overflow:TextOverflow=TextOverflow.Clip,
     softWrap:Boolean=true,maxLines:Int=Int.MAX_VALUE,minLines:Int=1,onTextLayout:((TextLayoutResult)->Unit)?=null,
     style:TextStyle=LocalTextStyle.current) {
-    MaterialText(text,modifier,color,fontSize,fontStyle,readingWeight(fontWeight,style),
+    // 語言: drawn text goes through the translation table (unchanged in 繁體中文).
+    val lang=I18n.revision
+    val shown=if(I18n.current==I18n.Lang.ZH_TW)text else remember(text,lang){I18n.t(text)}
+    MaterialText(shown,modifier,color,fontSize,fontStyle,readingWeight(fontWeight,style),
         fontFamily?:LocalAppearance.current.family,letterSpacing,textDecoration,textAlign,lineHeight,
         overflow,softWrap,maxLines,minLines,onTextLayout,style)
 }
@@ -51,7 +54,10 @@ internal fun adjustedTextWeight(base:Int,user:Int)=(base+user-400).coerceIn(100,
     textAlign:TextAlign?=null,lineHeight:TextUnit=TextUnit.Unspecified,overflow:TextOverflow=TextOverflow.Clip,
     softWrap:Boolean=true,maxLines:Int=Int.MAX_VALUE,minLines:Int=1,inlineContent:Map<String,InlineTextContent> = mapOf(),
     onTextLayout:((TextLayoutResult)->Unit)?=null,style:TextStyle=LocalTextStyle.current) {
-    MaterialText(text,modifier,color,fontSize,fontStyle,readingWeight(fontWeight,style),
+    val lang=I18n.revision
+    val shown=if(I18n.current==I18n.Lang.ZH_TW||text.spanStyles.isNotEmpty()||text.paragraphStyles.isNotEmpty())text
+        else remember(text,lang){AnnotatedString(I18n.t(text.text))}
+    MaterialText(shown,modifier,color,fontSize,fontStyle,readingWeight(fontWeight,style),
         fontFamily?:LocalAppearance.current.family,letterSpacing,textDecoration,textAlign,lineHeight,
         overflow,softWrap,maxLines,minLines,inlineContent,onTextLayout?:{},style)
 }

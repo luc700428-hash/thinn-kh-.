@@ -119,9 +119,7 @@ internal object HomeOutlook {
     // Kept as State and read only while drawing: reading it here would recompose the whole hero
     // (temperature, texts, tiles) on every frame of the breathing light.
     val breath: androidx.compose.runtime.State<Float> = if (still || reduce) androidx.compose.runtime.rememberUpdatedState(.5f) else
-        androidx.compose.animation.core.rememberInfiniteTransition(label = "天光").animateFloat(0f, 1f,
-            androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(5200, easing = io.atmos.weather.ui.AppleMotion.fluid),
-                androidx.compose.animation.core.RepeatMode.Reverse), label = "天光呼吸")
+        io.atmos.weather.ui.rememberDecorPhase(5200, reverse = true, easing = io.atmos.weather.ui.AppleMotion.fluid)
     val tint = if (night) Color(0xFFBFD4FF) else Color(0xFFFFE7A8)
     val lx = light.x; val ly = light.y
     return this.then(Modifier.drawBehind {

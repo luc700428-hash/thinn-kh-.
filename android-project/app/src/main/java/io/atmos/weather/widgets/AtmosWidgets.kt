@@ -57,15 +57,20 @@ class WidgetRefreshAction:ActionCallback {
     // Light or dark glass follows what the system reports about the wallpaper.
     val tone=WidgetGlassTone.current(context)
     // iOS 27 appearances: live sky, dark, clear, tinted and smoked clear (see IOSWidgetSky).
-    val style=IOSWidgetSky.Style.of(index)
-    val clear=alert||style==IOSWidgetSky.Style.CLEAR||style==IOSWidgetSky.Style.CLEAR_DARK
+    // 小工具外觀 (設定): 自動 keeps each widget's own look; the others apply to every widget.
+    val look=WidgetStyle.read(context)
+    val style=when(look.mode){WidgetStyle.Mode.GLASS->IOSWidgetSky.Style.CLEAR;else->IOSWidgetSky.Style.of(index)}
+    val plain=look.mode==WidgetStyle.Mode.SOLID||look.mode==WidgetStyle.Mode.CLEAR
+    val clear=!plain&&(alert||style==IOSWidgetSky.Style.CLEAR||style==IOSWidgetSky.Style.CLEAR_DARK)
     val glassDark=if(style==IOSWidgetSky.Style.CLEAR_DARK)true else tone.dark
-    val colors=if(clear)WidgetGlassRenderer.palette(index,alert,glassDark)
+    val colors=if(plain)WidgetStyle.palette(look,tone.dark,WidgetGlassRenderer.palette(0).accent)
+        else if(clear)WidgetGlassRenderer.palette(index,alert,glassDark)
         else IOSWidgetSky.palette(style,data.condition,data.day,WidgetGlassRenderer.palette(0).accent)
     val density=context.resources.displayMetrics.density
     val corner=minOf(26f,plan.width*.15f,plan.height*.15f)
-    val bitmap=remember(size,index,colors,density,tone,data.condition,data.day,prefs.getFloat("v4_opacity",.66f),prefs.getFloat("v4_edge",.65f)){
-        if(clear)WidgetGlassRenderer.background((plan.width*density).toInt(),(plan.height*density).toInt(),index,
+    val bitmap=remember(size,index,colors,density,tone,data.condition,data.day,prefs.getFloat("v4_opacity",.66f),prefs.getFloat("v4_edge",.65f),look){
+        if(plain)WidgetStyle.background((plan.width*density).toInt(),(plan.height*density).toInt(),corner*density,look)
+        else if(clear)WidgetGlassRenderer.background((plan.width*density).toInt(),(plan.height*density).toInt(),index,
             prefs.getFloat("v4_edge",.65f),prefs.getFloat("v4_opacity",.66f),alert,corner*density,tone.copy(dark=glassDark))
         else IOSWidgetSky.render((plan.width*density).toInt(),(plan.height*density).toInt(),corner*density,style,colors,data.condition,data.day)
     }
@@ -76,8 +81,11 @@ class WidgetRefreshAction:ActionCallback {
         if(family==4||family==5||data.event?.kind==WidgetEvent.Kind.EEW||data.event?.kind==WidgetEvent.Kind.QUAKE)putExtra("open_earthquake_center",true)
         if(family in listOf(2,6,8))putExtra("open_weather_alarms",true)
     }
-    val remote=remember(data,plan,colors,animated,family,DateFormat.is24HourFormat(context),prefs.getFloat("v4_fontweight",400f),prefs.getBoolean("widget_show_updated",true),prefs.getBoolean("widget_show_agenda",true)){
-        adaptiveWidgetRemote(context,family,data,plan,colors,animated,prefs.getBoolean("widget_show_updated",true),prefs.getBoolean("widget_show_agenda",true))
+    // The buddy's mood changes with pats and the hour, not only with the weather.
+    val moodKey=context.getSharedPreferences("thinn_buddy_mood",Context.MODE_PRIVATE).getLong("last_pet",0L) xor (System.currentTimeMillis()/3_600_000L)
+    val remote=remember(data,plan,colors,animated,family,moodKey,look,DateFormat.is24HourFormat(context),prefs.getFloat("v4_fontweight",400f),prefs.getBoolean("widget_show_updated",true),prefs.getBoolean("widget_show_agenda",true)){
+        adaptiveWidgetRemote(context,family,data,plan,colors,animated,prefs.getBoolean("widget_show_updated",true),prefs.getBoolean("widget_show_agenda",true),
+            shadow=look.mode==WidgetStyle.Mode.CLEAR,buddy=look.buddy)
     }
     Box(GlanceModifier.fillMaxSize().cornerRadius(corner.dp).clickable(actionStartActivity(open))){
         Image(ImageProvider(bitmap),null,GlanceModifier.fillMaxSize(),ContentScale.FillBounds)

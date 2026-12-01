@@ -54,6 +54,8 @@ object SnapRender {
         val template: Template = Template.MAGAZINE,
         val position: Position = Position.BOTTOM,
         val fields: Set<Field> = setOf(Field.TEMP, Field.CONDITION, Field.PLACE, Field.TIME, Field.PRESSURE),
+        /** 美顏: skin and face shaping (faces are found automatically). */
+        val beauty: BeautyFx.Settings = BeautyFx.Settings(),
         /** The caption's size (0.6…1.6) and opacity (0.3…1), and a line of your own words. */
         val markScale: Float = 1f, val markOpacity: Float = 1f, val note: String = "",
     )
@@ -110,6 +112,20 @@ object SnapRender {
         return m
     }
 
+    private val faceCache = java.util.WeakHashMap<Bitmap, List<BeautyFx.Face>>()
+
+    /** Faces of [original] (found once per photo), carried through the turn, mirror, crop and scale of the render. */
+    private fun facesIn(original: Bitmap, sw: Int, sh: Int, e: Edit, crop: android.graphics.Rect, scale: Float): List<BeautyFx.Face> {
+        val found = synchronized(faceCache) { faceCache[original] } ?: BeautyFx.faces(original).also { synchronized(faceCache) { faceCache[original] = it } }
+        val W = original.width.toFloat(); val H = original.height.toFloat()
+        return found.map { f ->
+            var x = f.mid.x; var y = f.mid.y
+            when (((e.turns % 4) + 4) % 4) { 1 -> { val nx = H - 1 - y; y = x; x = nx }; 2 -> { x = W - 1 - x; y = H - 1 - y }; 3 -> { val nx = y; y = W - 1 - x; x = nx } }
+            if (e.mirror) x = sw - 1 - x
+            BeautyFx.Face(android.graphics.PointF((x - crop.left) * scale, (y - crop.top) * scale), f.eyeDistance * scale)
+        }
+    }
+
     /** The centred crop of a w×h picture for an aspect ratio (width / height). */
     fun cropRect(w: Int, h: Int, ratio: Float?): android.graphics.Rect {
         if (ratio == null || w <= 0 || h <= 0) return android.graphics.Rect(0, 0, w, h)
@@ -132,6 +148,7 @@ object SnapRender {
         val c = Canvas(photo)
         val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG).apply { colorFilter = ColorMatrixColorFilter(matrix(e)) }
         c.drawBitmap(src, crop, RectF(0f, 0f, w.toFloat(), h.toFloat()), paint)
+        if (e.beauty.any) BeautyFx.apply(photo, e.beauty, if (e.beauty.shapes) facesIn(original, src.width, src.height, e, crop, w.toFloat() / crop.width()) else emptyList())
         if (src !== original) src.recycle()
         if (SnapPixels.needsPixels(e)) SnapPixels.apply(photo, e)
         if (e.vignette > 0f) {

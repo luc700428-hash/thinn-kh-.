@@ -54,8 +54,8 @@ class EarthquakeReportWorker(ctx: Context, params: WorkerParameters): CoroutineW
         val detail="${SeismicDisplayFormat.location(latest.location)} · ${if(isOfficial) "官方震後報告" else "ExpTech 第三方彙整"}（非即時預警）"
         val notif=NotificationCompat.Builder(ctx,SeismicAlertPolicy.channelId(ctx,SeismicAlertPolicy.Scenario.REPORT))
             .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle(title).setContentText(detail)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(latest.reportText))
+            .setContentTitle(io.atmos.weather.ui.I18n.t(title)).setContentText(io.atmos.weather.ui.I18n.t(detail))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(io.atmos.weather.ui.I18n.t(latest.reportText)))
             .addExtras(io.atmos.weather.notifications.RichNotification.card(io.atmos.weather.notifications.RichNotification.Card(
                 "M ${"%.1f".format(java.util.Locale.US,latest.magnitude)} · 最大震度 ${latest.maxIntensity?:"—"}",
                 SeismicDisplayFormat.location(latest.location),

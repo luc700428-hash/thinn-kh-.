@@ -58,9 +58,8 @@ class StarMapRenderingTest {
         parent.draw(Canvas(bitmap))
         System.getenv("THINN_SHOT_DIR")?.let { d -> File(d, "stars.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) } }
         val texts = nodes(parent).filter { it.config.contains(SemanticsProperties.Text) }.flatMap { it.config[SemanticsProperties.Text].map { t -> t.text } }
-        assertTrue("title", "星空與銀河" in texts)
-        assertTrue("time bar", texts.any { it == "現在" })
-        assertTrue("tonight", "今晚看點" in texts)
+        assertTrue("place", "臺北市" in texts)
+        assertTrue("dock", "今晚" in texts && "時間" in texts)
         assertTrue("catalogue loaded", texts.none { it.contains("正在載入") })
         // Some bright pixels (stars, planets or the Sun) are drawn in the sky area.
         var bright = 0

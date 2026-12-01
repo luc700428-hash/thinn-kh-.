@@ -56,7 +56,7 @@ internal object SeismicCriticalTest {
         }.toBundle() else null
         val action=PendingIntent.getActivity(ctx,NOTIFICATION,intent,PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,options)
         val note=NotificationCompat.Builder(ctx,channel).setSmallIcon(android.R.drawable.ic_dialog_alert)
-            .setContentTitle("演練測試 · 並非真實地震").setContentText("本機通知測試：請確認聲音、鎖屏與畫面。沒有目前地震事件。")
+            .setContentTitle(io.atmos.weather.ui.I18n.t("演練測試 · 並非真實地震")).setContentText(io.atmos.weather.ui.I18n.t("本機通知測試：請確認聲音、鎖屏與畫面。沒有目前地震事件。"))
             .setCategory(NotificationCompat.CATEGORY_ALARM).setPriority(NotificationCompat.PRIORITY_MAX)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setContentIntent(action).setAutoCancel(true).setTimeoutAfter(60_000)
         if(SeismicAlertDelivery.mayUseFullScreen(ctx)&&importance>=NotificationManager.IMPORTANCE_HIGH)note.setFullScreenIntent(action,true)

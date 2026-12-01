@@ -145,12 +145,7 @@ fun AppleIntelligenceGlow(
     // or when the user has explicitly requested reduced motion.
     // State read only inside drawBehind: the glow redraws each frame, the content does not recompose.
     val angleState: androidx.compose.runtime.State<Float> = if (enabled && !reduceMotion) {
-        rememberInfiniteTransition(label = "Apple glow").animateFloat(
-            initialValue = 0f, targetValue = 360f,
-            animationSpec = infiniteRepeatable(tween(3200,
-                easing = AppleMotion.fluid)),
-            label = "Gradient cycle"
-        )
+        rememberDecorPhase(3200, from = 0f, to = 360f, easing = AppleMotion.fluid)
     } else androidx.compose.runtime.rememberUpdatedState(0f)
     Box(modifier.drawBehind {
         if (enabled) {

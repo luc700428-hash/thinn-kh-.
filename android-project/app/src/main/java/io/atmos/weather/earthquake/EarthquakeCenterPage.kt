@@ -101,9 +101,8 @@ fun EarthquakeCenterPage(onClose: () -> Unit) {
             refresh()
         }
     }
-    val motion=rememberInfiniteTransition(label="seismic rings")
     // State read only inside the ring Canvas, so the page itself does not recompose per frame.
-    val progressState=motion.animateFloat(0f,1f,infiniteRepeatable(tween((2600-appearance.liquidMotion.coerceIn(0f,1f)*900).toInt(),easing=LinearEasing)),label="wave")
+    val progressState=io.atmos.weather.ui.rememberDecorPhase((2600-appearance.liquidMotion.coerceIn(0f,1f)*900).toInt())
     if (settingsOpen) {
         EarthquakeSettingsPage(onClose = { settingsOpen = false })
     } else if (monitorOpen) {

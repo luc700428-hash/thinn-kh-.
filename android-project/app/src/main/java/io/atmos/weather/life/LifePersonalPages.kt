@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -362,6 +363,17 @@ internal fun TransitPageV2() {
         Spacer(Modifier.height(14.dp))
         InsightTiles(Triple("高鐵模式", "≥140 km/h", "沿高鐵線"), Triple("火車模式", "30–140", "沿台鐵各線"), Triple("駕車模式", "20–150", "離鐵路 1.2 公里外"))
     }
+    // 駕車模式 on its own full screen, with a floating window when you switch to a map.
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Brush.verticalGradient(listOf(Color(0xFF1B1E25), Color(0xFF0E1015))))
+        .clickable(onClickLabel = "進入駕車模式") { io.atmos.weather.transit.DrivingActivity.open(ctx) }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        IOSIconTile(Icons.Rounded.DirectionsCar, IOSColors.blue, 44.dp); Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text("進入駕車模式", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text("全螢幕時速、測速照相語音、國道出口與前方天氣；切到導航時自動變成浮動視窗。", color = Color.White.copy(alpha = .7f), fontSize = 14.sp, lineHeight = 19.sp)
+        }
+        Icon(Icons.Rounded.ChevronRight, null, tint = Color.White.copy(alpha = .7f))
+    }
+    io.atmos.weather.transit.TrainPanel()
     listOf(Triple(Icons.Rounded.Train, IOSColors.orange, "高鐵模式" to "顯示下一站、約幾分鐘到站，以及下一站和終點的天氣。"),
         Triple(Icons.Rounded.DirectionsRailway, IOSColors.blue, "火車模式" to "含山線、海線、宜蘭線、花東線與南迴線。公路常貼著鐵軌，所以會先問「是不是在搭火車」，在開車就點「我在開車」。"),
         Triple(Icons.Rounded.DirectionsCar, IOSColors.green, "駕車模式" to "大字顯示前方約 15 與 45 分鐘路段會不會下雨，全程不需要點按。")).forEach { (icon, tint, t) ->

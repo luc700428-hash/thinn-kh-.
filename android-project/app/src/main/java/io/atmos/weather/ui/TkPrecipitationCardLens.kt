@@ -41,7 +41,7 @@ val TkCardWeatherClock=compositionLocalOf<State<Float>> {stillClock}
     LaunchedEffect(enabled,started) {
         if(enabled && started) {
             var last=withFrameNanos {it}
-            while(true)withFrameNanos {now ->clock.floatValue+=(now-last).coerceIn(0,50_000_000)/1_000_000_000f;last=now}
+            while(true)awaitDecorFrame(last,DecorFrames.PARTICLES).let {now ->clock.floatValue+=(now-last).coerceIn(0,50_000_000)/1_000_000_000f;last=now}
         }
     }
     return clock

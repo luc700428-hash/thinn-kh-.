@@ -45,8 +45,8 @@ object IslandEventPublisher {
         val message = NotificationCompat.Builder(ctx,
             ThinnNotificationChannels.channelId(ctx, ThinnNotificationChannels.Type.WARNINGS))
             .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle(text)
-            .setContentText("${evidence.locality} · 經驗證的短時降雨預測")
+            .setContentTitle(io.atmos.weather.ui.I18n.t(text))
+            .setContentText(io.atmos.weather.ui.I18n.t("${evidence.locality} · 經驗證的短時降雨預測"))
             .setContentIntent(openApp(ctx, id))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setTimeoutAfter((evidence.expiresAtMillis - now).coerceAtMost(30 * 60_000L))
@@ -67,7 +67,7 @@ object IslandEventPublisher {
         val message = NotificationCompat.Builder(ctx,
             ThinnNotificationChannels.channelId(ctx, ThinnNotificationChannels.Type.BRIEFINGS))
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle("計時器進行中").setContentText(text)
+            .setContentTitle(io.atmos.weather.ui.I18n.t("計時器進行中")).setContentText(io.atmos.weather.ui.I18n.t(text))
             .setContentIntent(openApp(ctx,id))
             .let{LiveUpdates.promote(it,null,System.currentTimeMillis()+remainingSeconds*1000L)}
             .addExtras(android.os.Bundle().apply{putLong("thinn.island.deadline",System.currentTimeMillis()+remainingSeconds*1000L)})
@@ -89,7 +89,7 @@ object IslandEventPublisher {
         val note = NotificationCompat.Builder(ctx,
             ThinnNotificationChannels.channelId(ctx, ThinnNotificationChannels.Type.BRIEFINGS))
             .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle("即時天氣").setContentText(heading)
+            .setContentTitle(io.atmos.weather.ui.I18n.t("即時天氣")).setContentText(io.atmos.weather.ui.I18n.t(heading))
             .addExtras(android.os.Bundle().apply{putString("thinn.island.primary","${temperatureC}°")})
             .setContentIntent(openApp(ctx,id)).setOnlyAlertOnce(true)
             .setAutoCancel(true).setTimeoutAfter(20_000L).build()

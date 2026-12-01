@@ -44,8 +44,9 @@ internal fun WeatherSurfaceOverlay(kind: WeatherSurface.Kind, windKmh: Float, mo
     // A single lifecycle-aware frame clock; no per-particle coroutines.
     var clock by remember { mutableFloatStateOf(WeatherSurface.time()) }
     LaunchedEffect(kind) {
+        var last = 0L
         while (kind != WeatherSurface.Kind.NONE || rain > .01f || snow > .01f || sand > .01f) {
-            withFrameNanos {clock=WeatherSurface.time()}
+            last = io.atmos.weather.ui.awaitDecorFrame(last, io.atmos.weather.ui.DecorFrames.PARTICLES); clock=WeatherSurface.time()
         }
     }
     Canvas(modifier.graphicsLayer()) {

@@ -18,12 +18,20 @@ internal fun buddyRemote(context:Context,d:OpticalWidgetData,motion:Boolean,seed
     // An earthquake warning or a fresh earthquake report: the buddy becomes the quake bull.
     if(d.events.any{it.kind==WidgetEvent.Kind.EEW||it.kind==WidgetEvent.Kind.QUAKE})return bullRemote(context,d,motion)
     val kind=WeatherBuddyArt.kind(d.condition,d.day)
+    // 心情引擎: the face, its little sign and what the buddy says; a tap on the buddy is a pat.
+    val mood=BuddyMood.now(context)
+    val weather=BuddyMood.Weather(d.condition,d.temperature.filter{it.isDigit()||it=='-'}.toDoubleOrNull(),alarm=d.events.any{it.kind!=WidgetEvent.Kind.QUAKE&&it.kind!=WidgetEvent.Kind.EEW})
+    val face=BuddyMood.face(mood,weather)
+    val say=BuddyMood.line(face,weather,(System.currentTimeMillis()/3_600_000L).toInt())
+    val pat=android.app.PendingIntent.getBroadcast(context,7301,android.content.Intent(context,BuddyPetReceiver::class.java),
+        android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE)
     // GONE auto-start ViewFlippers still own timers in a visible launcher window.
     // Static/unknown weather has no animation views at all.
     if(!motion||kind==WeatherBuddyArt.Kind.UNKNOWN){
         return RemoteViews(context.packageName,R.layout.widget_buddy_still).apply{
             setImageViewResource(R.id.buddy_still,BuddyVectorResources.still(kind,d.day))
-            setContentDescription(R.id.buddy_root,"天氣夥伴 · ${d.description()}")
+            setContentDescription(R.id.buddy_root,"天氣夥伴 · ${d.description()} · ${face.label}：$say")
+            setOnClickPendingIntent(R.id.buddy_root,pat)
         }
     }
     val side=sizeDp.takeIf{it.isFinite()}?.coerceIn(16f,1000f)?:112f
@@ -35,7 +43,8 @@ internal fun buddyRemote(context:Context,d:OpticalWidgetData,motion:Boolean,seed
         setViewLayoutMargin(id,RemoteViews.MARGIN_TOP,side*top,unit)
     }
     return RemoteViews(context.packageName,if(wet)layoutId else R.layout.widget_buddy_scene_dry).apply {
-        setContentDescription(R.id.buddy_root,"天氣夥伴 · ${d.description()}")
+        setContentDescription(R.id.buddy_root,"天氣夥伴 · ${d.description()} · ${face.label}：$say")
+        setOnClickPendingIntent(R.id.buddy_root,pat)
         if(wet)setViewVisibility(R.id.buddy_ground,View.VISIBLE)
         removeAllViews(R.id.buddy_float);removeAllViews(R.id.buddy_rain)
         if(wet)removeAllViews(R.id.buddy_ground)
@@ -53,7 +62,9 @@ internal fun buddyRemote(context:Context,d:OpticalWidgetData,motion:Boolean,seed
                     })
                 }
             }
-            setInt(R.id.buddy_eyes,"setFlipInterval",90+Math.floorMod(seed,26))
+            setInt(R.id.buddy_eyes,"setFlipInterval",(if(face==BuddyMood.Face.SLEEPY)170 else if(face==BuddyMood.Face.EXCITED||face==BuddyMood.Face.LOVE)70 else 90)+Math.floorMod(seed,26))
+            if(face.drawable!=0){setImageViewResource(R.id.buddy_mood,face.drawable);setViewVisibility(R.id.buddy_mood,View.VISIBLE)}
+            else setViewVisibility(R.id.buddy_mood,View.GONE)
             setInt(R.id.buddy_eyes,"setDisplayedChild",0)
         }
         addView(R.id.buddy_float,face)
@@ -111,4 +122,12 @@ internal fun bullRemote(context:Context,d:OpticalWidgetData,motion:Boolean):Remo
     val seed=remember(d.stamp,d.condition,d.day){(d.stamp xor (d.stamp ushr 32)).toInt()}
     val remote=remember(d.condition,d.day,d.stamp,motion,size,d.events){buddyRemote(context,d,motion,seed,size)}
     AndroidRemoteViews(remote,GlanceModifier.width(size.dp).height(size.dp))
+}
+
+/** A tap on the buddy in a widget: a pat. The buddy reacts on every widget right away. */
+class BuddyPetReceiver:android.content.BroadcastReceiver(){
+    override fun onReceive(context:Context,intent:android.content.Intent){
+        runCatching{BuddyMood.pet(context)}
+        runCatching{WidgetSync.refreshCached(context)}
+    }
 }

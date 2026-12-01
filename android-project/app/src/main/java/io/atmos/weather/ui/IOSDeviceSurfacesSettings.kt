@@ -5,6 +5,14 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import io.atmos.weather.widgets.WidgetStyle.Mode as LookMode
+import io.atmos.weather.widgets.WidgetStyle.Ink as LookInk
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +38,8 @@ import kotlinx.coroutines.withContext
  Column(Modifier.fillMaxSize().background(palette.background).statusBarsPadding().navigationBarsPadding()){
   IOSSettingsHeader("小工具與動態島",onBack)
   Column(Modifier.fillMaxSize().appleBouncingScroll().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(20.dp)){
+   Text("小工具外觀",color=palette.onSurfaceVariant,fontSize=14.sp)
+   WidgetLookSettings()
    Text("桌面小工具",color=palette.onSurfaceVariant,fontSize=14.sp)
    IOSV25SettingsGroup{
     Column(Modifier.padding(horizontal=14.dp,vertical=12.dp)) {
@@ -90,4 +100,61 @@ import kotlinx.coroutines.withContext
    Spacer(Modifier.height(100.dp))
   }
  }
+}
+
+
+/** 小工具外觀: card style, colour, opacity, text colour and the buddy, with a live preview on a sample wallpaper. */
+@Composable private fun WidgetLookSettings() {
+ val ctx=LocalContext.current;val palette=MaterialTheme.colorScheme
+ var look by remember{mutableStateOf(io.atmos.weather.widgets.WidgetStyle.read(ctx))}
+ fun set(v:io.atmos.weather.widgets.WidgetStyle.Settings){look=v;io.atmos.weather.widgets.WidgetStyle.save(ctx,v)}
+ val W=io.atmos.weather.widgets.WidgetStyle
+ // Preview: a sample wallpaper with a small card drawn the chosen way.
+ Box(Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(24.dp))
+  .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(androidx.compose.ui.graphics.Color(0xFF3B5BA9),androidx.compose.ui.graphics.Color(0xFFE38A7A),androidx.compose.ui.graphics.Color(0xFFF3C77A)))),
+  contentAlignment=Alignment.Center){
+  val card=when(look.mode){
+   LookMode.SOLID->androidx.compose.ui.graphics.Color(look.color).copy(alpha=look.alpha)
+   LookMode.CLEAR->androidx.compose.ui.graphics.Color.Transparent
+   LookMode.GLASS->androidx.compose.ui.graphics.Color.White.copy(alpha=.28f)
+   LookMode.AUTO->androidx.compose.ui.graphics.Color(0xFF4F86D9)}
+  val pal=W.palette(look,true,0)
+  val ink=if(look.mode==LookMode.SOLID||look.mode==LookMode.CLEAR)androidx.compose.ui.graphics.Color(pal.ink) else androidx.compose.ui.graphics.Color.White
+  Row(Modifier.width(230.dp).height(100.dp).clip(RoundedCornerShape(22.dp)).background(card).padding(14.dp),
+   verticalAlignment=Alignment.CenterVertically){
+   Column(Modifier.weight(1f)){
+    Text("24°",color=ink,fontSize=34.sp,fontWeight=FontWeight.Light)
+    Text("晴時多雲 · 臺北",color=ink.copy(alpha=.85f),fontSize=14.sp)
+   }
+   if(look.buddy)androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(io.atmos.weather.R.drawable.buddy_vector_still_sun_day),null,Modifier.size(64.dp))
+  }
+ }
+ IOSV25SettingsGroup{
+  Column(Modifier.padding(horizontal=14.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
+   Text("背景",color=palette.onSurface,fontSize=16.sp)
+   IOSSegmentedControl(LookMode.entries.map{it.label},look.mode.ordinal,{set(look.copy(mode=LookMode.entries[it]))})
+   if(look.mode==LookMode.SOLID){
+    Text("顏色",color=palette.onSurface,fontSize=16.sp)
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(10.dp)){
+     (W.COLORS+AppThemeColors.saved.primaryArgb.toInt()).forEach{c->
+      val on=look.color==c
+      Box(Modifier.size(38.dp).clip(CircleShape).background(androidx.compose.ui.graphics.Color(c))
+       .border(if(on)3.dp else 1.dp,if(on)palette.primary else palette.outlineVariant,CircleShape)
+       .clickable(onClickLabel="選擇這個顏色"){set(look.copy(color=c))})
+     }
+    }
+    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
+     Text("不透明度",color=palette.onSurface,fontSize=16.sp);Text("${(look.alpha*100).roundToInt()}%",color=palette.onSurfaceVariant,fontSize=15.sp)
+    }
+    GlassSlider(look.alpha,{look=look.copy(alpha=it)},Modifier.fillMaxWidth(),valueRange=.15f..1f,onValueChangeFinished={set(look)})
+   }
+   if(look.mode==LookMode.SOLID||look.mode==LookMode.CLEAR){
+    Text("文字顏色",color=palette.onSurface,fontSize=16.sp)
+    IOSSegmentedControl(LookInk.entries.map{it.label},look.ink.ordinal,{set(look.copy(ink=LookInk.entries[it]))})
+   }
+  };GlassDivider()
+  GlassToggle("顯示 Q 版夥伴","關閉後改顯示天氣圖示",look.buddy){set(look.copy(buddy=it))}
+ }
+ Text(if(look.mode==LookMode.CLEAR)"透明模式只顯示內容，文字會加上柔和陰影，在任何桌布上都看得清楚。" else "點一下小工具上的 Q 版夥伴可以摸摸牠，牠的心情會跟著天氣、時間和你的陪伴改變。",
+  color=palette.onSurfaceVariant,fontSize=14.sp)
 }

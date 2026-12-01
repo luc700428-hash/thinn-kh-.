@@ -58,10 +58,7 @@ fun V25HomeHero(
     // Kept as State and read only while drawing: reading it here would recompose the whole
     // hero (texts, temperature) on every frame of the glow.
     val phaseState:State<Float> =if(reduceMotion) rememberUpdatedState(.45f) else
-        rememberInfiniteTransition(label="v25-weather-optical").animateFloat(
-            initialValue=.24f,targetValue=.82f,
-            animationSpec=infiniteRepeatable(tween(6400),RepeatMode.Reverse),
-            label="v25-weather-glow")
+        io.atmos.weather.ui.rememberDecorPhase(6400,from=.24f,to=.82f,reverse=true,easing=androidx.compose.animation.core.FastOutSlowInEasing)
     val glow=Color(scene.glowArgb.toInt())
     val radius=RoundedCornerShape(38.dp)
     val heroInk=LocalWeatherSceneInk.current

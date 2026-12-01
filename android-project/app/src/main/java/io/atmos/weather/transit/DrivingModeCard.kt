@@ -88,8 +88,11 @@ import java.time.Instant
  * on a freeway the green road sign (next interchange, service area, rest stop); and whether rain
  * lies ahead in about 15 and 45 minutes.
  */
+/** Where the dashboard is shown: a card on the weather page, the full-screen 駕車模式, or its floating window. */
+enum class DriveLayout { CARD, FULL, PIP }
+
 @Composable
-fun DrivingModeCard(drive: DrivingMode.Drive?, ink: Color, motion: TransitMotion? = null) {
+fun DrivingModeCard(drive: DrivingMode.Drive?, ink: Color, motion: TransitMotion? = null, layout: DriveLayout = DriveLayout.CARD) {
     val ctx = LocalContext.current
     data class Road(val ahead: DrivingMode.Ahead, val text: String, val wet: Boolean)
     var road by remember { mutableStateOf<List<Road>>(emptyList()) }
@@ -122,7 +125,7 @@ fun DrivingModeCard(drive: DrivingMode.Drive?, ink: Color, motion: TransitMotion
         if (found != null) { spot = found; spotAt = now } else if (now - spotAt > 20_000L) spot = null
         val idx = cameras ?: return@LaunchedEffect
         val ahead = if (live < 5) alert else withContext(Dispatchers.Default) {
-            SpeedCameras.ahead(idx, net, spot, lat, lon, heading, SpeedCameras.lookahead(maxOf(live, 40)))
+            SpeedCameras.ahead(idx, net, spot, lat, lon, heading, maxOf(SpeedCameras.lookahead(maxOf(live, 40)), DriveSound.read(ctx).early.metres.toDouble()))
         }
         if (ahead?.camera != alert?.camera) firstSeen = ahead?.metres ?: 0.0
         alert = ahead
@@ -132,7 +135,7 @@ fun DrivingModeCard(drive: DrivingMode.Drive?, ink: Color, motion: TransitMotion
             val last = announced[a.camera]
             if (last == null || now - last > 10 * 60_000L) { announced[a.camera] = now; voice.say(SpeedCameras.speech(a), chime = true) }
             val lim = a.camera.limit
-            if (lim != null && live > lim && a.metres < 250 && announced[a.camera.copy(label = a.camera.label + "#slow")] == null) {
+            if (DriveSound.read(ctx).slowDown && lim != null && live > lim && a.metres < 250 && announced[a.camera.copy(label = a.camera.label + "#slow")] == null) {
                 announced[a.camera.copy(label = a.camera.label + "#slow")] = now; voice.say("請減速", chime = true)
             }
         }
@@ -158,6 +161,21 @@ fun DrivingModeCard(drive: DrivingMode.Drive?, ink: Color, motion: TransitMotion
             }
             delay(5 * 60_000L)
         }
+    }
+    // The floating window: only what a glance can take — speed, the limit, and the next camera.
+    if (layout == DriveLayout.PIP) {
+        val over = limit != null && live > limit
+        Column(Modifier.fillMaxSize().background(Color(0xFF0E1015)).padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("$live", style = tabular, fontSize = 44.sp, fontWeight = FontWeight.Bold, color = if (over) Color(0xFFFF453A) else Color.White)
+                if (limit != null) { Spacer(Modifier.width(8.dp)); LimitSign(limit, 40.dp) }
+            }
+            Text("km/h", fontSize = 14.sp, color = Color.White.copy(alpha = .6f))
+            alert?.let { a -> Text("${a.camera.kind.label} ${Freeways.distance(a.metres)}", fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                color = a.camera.kind.color(), maxLines = 1) }
+        }
+        return
     }
     AnimatedVisibility(drive != null, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
         if (drive == null) return@AnimatedVisibility
@@ -507,13 +525,18 @@ private fun MarkRow(onMark: (SpeedCameras.Kind) -> Unit) {
 /** The voice: a short chime, then the sentence, in Taiwanese Mandarin. Created only while driving with voice on. */
 private class DriveVoice(ctx: android.content.Context) {
     private var ready = false
+    private val sound = DriveSound.read(ctx)
     private val tts = TextToSpeech(ctx.applicationContext) { status ->
         ready = status == TextToSpeech.SUCCESS
-    }.also { t -> runCatching { t.language = java.util.Locale.TAIWAN } }
-    private val tone = runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, 70) }.getOrNull()
+    }.also { t -> runCatching { t.language = io.atmos.weather.ui.I18n.locale; t.setSpeechRate(sound.pace.rate); t.setPitch(sound.pitch.pitch) } }
+    private val tone = runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, sound.volume) }.getOrNull()
     fun say(text: String, chime: Boolean) {
-        if (chime) runCatching { tone?.startTone(ToneGenerator.TONE_PROP_BEEP2, 180) }
-        if (ready) runCatching { tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "drive-${text.hashCode()}") }
+        val c = sound.chime
+        if (chime && c.tone != null) runCatching { tone?.startTone(c.tone, c.ms) }
+        if (ready) runCatching {
+            val params = android.os.Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, sound.volume / 100f) }
+            tts.speak(io.atmos.weather.ui.I18n.t(text), TextToSpeech.QUEUE_FLUSH, params, "drive-${text.hashCode()}")
+        }
     }
     fun close() { runCatching { tts.stop(); tts.shutdown() }; runCatching { tone?.release() } }
 }

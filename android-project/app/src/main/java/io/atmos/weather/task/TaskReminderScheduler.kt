@@ -67,8 +67,8 @@ class TaskReminderWorker(context:Context,params:WorkerParameters):CoroutineWorke
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val message=NotificationCompat.Builder(applicationContext,channel)
             .setSmallIcon(android.R.drawable.ic_dialog_info).setContentIntent(pending)
-            .setContentTitle(task.title).setContentText(task.note.ifBlank{"你安排的事項已到時間"})
-            .setStyle(NotificationCompat.BigTextStyle().bigText(task.note.ifBlank{"你安排的事項已到時間"}))
+            .setContentTitle(io.atmos.weather.ui.I18n.t(task.title)).setContentText(io.atmos.weather.ui.I18n.t(task.note.ifBlank{"你安排的事項已到時間"}))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(io.atmos.weather.ui.I18n.t(task.note.ifBlank{"你安排的事項已到時間"})))
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setAutoCancel(true).setPriority(NotificationCompat.PRIORITY_DEFAULT).build()
         // Do not put private note body into the island's public condensed text.

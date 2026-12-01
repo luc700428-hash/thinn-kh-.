@@ -24,7 +24,17 @@ enum class AppThemeColor(val id:String,val title:String,val primaryArgb:Long,val
     PEACH("peach","蜜桃",0xFF8B5033,0xFFF3D0BA),
     LEMON("lemon","檸檬",0xFF69601C,0xFFEEE7AE),
     CORAL("coral","珊瑚",0xFF944C42,0xFFF2C3B8),
-    STONE("stone","霧灰",0xFF4F6465,0xFFD4DFDF);
+    STONE("stone","霧灰",0xFF4F6465,0xFFD4DFDF),
+    MIDNIGHT("midnight","午夜藍",0xFF2B4D85,0xFFC4D4F1),
+    INDIGO("indigo","靛青",0xFF41509B,0xFFCDD3F3),
+    VIOLET("violet","星空紫",0xFF5A4A9E,0xFFD3CCF2),
+    OLIVE("olive","橄欖",0xFF5A6424,0xFFDDE3B4),
+    MATCHA("matcha","抹茶",0xFF46692C,0xFFD0E5BE),
+    WINE("wine","酒紅",0xFF8C3345,0xFFF1C3CC),
+    CRIMSON("crimson","朱紅",0xFF9A3A2C,0xFFF4C6BD),
+    CINNAMON("cinnamon","肉桂",0xFF83512C,0xFFEECFB6),
+    SAND("sand","沙丘",0xFF76643F,0xFFEADFC6),
+    GRAPHITE("graphite","石墨",0xFF485466,0xFFD3D9E2);
     companion object {fun fromId(value:String?)=entries.firstOrNull{it.id==value}?:FOREST}
 }
 

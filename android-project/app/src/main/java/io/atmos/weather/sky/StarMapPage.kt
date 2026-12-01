@@ -142,11 +142,15 @@ private fun rememberSkySensor(enabled: Boolean, onOrientation: (FloatArray, Floa
 }
 
 private val clock = DateTimeFormatter.ofPattern("M/d HH:mm", Locale.TAIWAN)
+private val glass = Color(0xFF10131C).copy(alpha = .78f)
+private val gold = Color(0xFFFFD479)
 
 /**
- * 星空與銀河: the live sky over where you are. Hold the phone up and the map follows it (gyroscope),
- * or drag and pinch by hand. Stars, constellations, the Milky Way, the planets, Sun and Moon; tap
- * anything for its name and where to look; search to be guided to it; move time to see tonight.
+ * 星空與銀河: the live sky over where you are, with as little in the way as possible. Hold the
+ * phone up and the sky follows it; drag with a finger and it switches to hand mode by itself (one
+ * tap brings the gyroscope back); pinch to zoom, double-tap to reset. Tap anything for a small card;
+ * the compass tape along the bottom shows which way you face. Layers, time and tonight's sights each
+ * open only when asked for.
  */
 @Composable
 fun StarMapPage(city: WeatherCity, fixedTime: Instant? = null, startView: Pair<Float, Float> = 180f to 40f, onClose: () -> Unit) {
@@ -163,22 +167,29 @@ fun StarMapPage(city: WeatherCity, fixedTime: Instant? = null, startView: Pair<F
     var now by remember { mutableLongStateOf(fixedTime?.toEpochMilli() ?: System.currentTimeMillis()) }
     var offsetMin by remember { mutableIntStateOf(0) }
     var selected by remember { mutableStateOf<SkyTarget?>(null) }
-    var searching by remember { mutableStateOf(false) }
+    var panel by remember { mutableStateOf<String?>(null) }    // "layers", "time", "tonight", "search"
     var showLines by remember { mutableStateOf(true) }
     var showNames by remember { mutableStateOf(true) }
     var showMilky by remember { mutableStateOf(true) }
     var showGrid by remember { mutableStateOf(false) }
     var red by remember { mutableStateOf(false) }
     var settled by remember { mutableStateOf(false) }
+    var hint by remember { mutableStateOf(true) }
 
     val hasSensor = rememberSkySensor(gyro) { f, u ->
         view.follow(f, u, if (settled) .22f else 1f); settled = true; frame++
     }
     val following = gyro && hasSensor
+    LaunchedEffect(Unit) { delay(4500); hint = false }
     // Time moves on by itself while you look (once a second; the sky turns 15″ in that time).
     LaunchedEffect(fixedTime) { if (fixedTime == null) while (true) { delay(1000); now = System.currentTimeMillis() } }
     val at = Instant.ofEpochMilli(now).plusSeconds(offsetMin * 60L)
     val sky = remember(at.epochSecond / 10, catalog) { SkyMoment.of(at, lat, lon) }
+    fun aimAt(t: SkyTarget) {
+        val v = sky.horizonOf(t, catalog) ?: return
+        if (!following) { val (az, alt) = StarSky.azAlt(v[0], v[1], v[2]); view.aim(az.toFloat(), alt.toFloat()) }
+        frame++
+    }
 
     Box(Modifier.fillMaxSize().background(Color.Black).testTag("star-map")
         .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
@@ -187,70 +198,98 @@ fun StarMapPage(city: WeatherCity, fixedTime: Instant? = null, startView: Pair<F
         val boldPaint = remember { Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD) } }
         val buffers = remember(catalog) { catalog?.let { SkyBuffers(it) } }
         Canvas(Modifier.fillMaxSize()
-            .pointerInput(following) {
+            .pointerInput(hasSensor) {
                 detectTransformGestures { _, pan, zoom, _ ->
                     fov = (fov / zoom).coerceIn(12f, 120f)
-                    if (!following && (pan.x != 0f || pan.y != 0f)) {
+                    if (pan.x != 0f || pan.y != 0f) {
+                        if (gyro && hasSensor && pan.getDistance() > 2f) gyro = false // dragging means "let me move it myself"
                         val perPx = fov / min(size.width, size.height)
                         val (az, alt) = view.azAlt()
                         view.aim(StarSky.norm360((az - pan.x * perPx).toDouble()).toFloat(), (alt + pan.y * perPx).coerceIn(-89f, 89f))
                     }
-                    frame++
+                    hint = false; frame++
                 }
             }
             .pointerInput(catalog, sky) {
-                detectTapGestures { p -> catalog?.let { selected = pick(it, sky, view, fov, size.width.toFloat(), size.height.toFloat(), p, 34.dp.toPx()) } }
+                detectTapGestures(onDoubleTap = { fov = 80f; frame++ }) { p ->
+                    panel = null
+                    catalog?.let { selected = pick(it, sky, view, fov, size.width.toFloat(), size.height.toFloat(), p, 34.dp.toPx()) }
+                    frame++
+                }
             }) {
             frame // read so the canvas redraws when the view moves
-            val c = catalog; val b = buffers
-            drawSky(sky, view, fov, c, b, selected, showLines, showNames, showMilky, showGrid, textPaint, boldPaint, density.density)
+            drawSky(sky, view, fov, catalog, buffers, selected, showLines, showNames, showMilky, showGrid, textPaint, boldPaint, density.density)
         }
-        // Top: back, title and place, mode and search.
-        Column(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 14.dp, vertical = 8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IOS27RoundControl("‹", onClose, fill = Color(0xFF1C1F2A), foreground = Color.White)
-                Spacer(Modifier.width(10.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("星空與銀河", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                    Text("${city.name} · ${if (offsetMin == 0) "現在" else clock.format(at.atZone(ZoneId.of("Asia/Taipei")))}",
-                        color = Color.White.copy(alpha = .7f), fontSize = 14.sp, maxLines = 1)
-                }
-                SkyRound(Icons.Rounded.Search, "搜尋星體") { searching = true }
+
+        // ---- top: back · where and when · search and layers
+        Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            IOS27RoundControl("‹", onClose, fill = Color(0xFF1C1F2A), foreground = Color.White)
+            Spacer(Modifier.weight(1f))
+            Column(Modifier.clip(RoundedCornerShape(99.dp)).background(glass).clickable(onClickLabel = "時間") { panel = if (panel == "time") null else "time" }
+                .padding(horizontal = 16.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(city.name, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                Text(if (offsetMin == 0) "現在 · " + DateTimeFormatter.ofPattern("HH:mm").format(at.atZone(ZoneId.systemDefault()))
+                    else clock.format(at.atZone(ZoneId.systemDefault())), color = if (offsetMin == 0) Color.White.copy(alpha = .7f) else gold, fontSize = 14.sp, maxLines = 1)
             }
-            Spacer(Modifier.height(10.dp))
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SkyChip(if (following) "陀螺儀對位" else if (hasSensor) "手動滑動" else "手動滑動（無陀螺儀）",
-                    if (following) Icons.Rounded.ScreenRotation else Icons.Rounded.PanTool, following) {
-                    if (hasSensor) { if (gyro) view.azAlt().let { (az, alt) -> view.aim(az, alt) }; gyro = !gyro; settled = false; frame++ }
-                }
-                SkyChip("星座連線", Icons.Rounded.Timeline, showLines) { showLines = !showLines; frame++ }
-                SkyChip("名稱", Icons.Rounded.TextFields, showNames) { showNames = !showNames; frame++ }
-                SkyChip("銀河", Icons.Rounded.BlurOn, showMilky) { showMilky = !showMilky; frame++ }
-                SkyChip("方位格線", Icons.Rounded.Grid4x4, showGrid) { showGrid = !showGrid; frame++ }
-                SkyChip("夜視紅光", Icons.Rounded.Nightlight, red) { red = !red }
-            }
+            Spacer(Modifier.weight(1f))
+            SkyRound(Icons.Rounded.Search, "搜尋星體") { panel = if (panel == "search") null else "search" }
+            Spacer(Modifier.width(8.dp))
+            SkyRound(Icons.Rounded.Layers, "顯示項目") { panel = if (panel == "layers") null else "layers" }
         }
         if (catalog == null) Text("正在載入星表…", color = Color.White.copy(alpha = .8f), fontSize = 15.sp, modifier = Modifier.align(Alignment.Center))
-        // Bottom: what is picked, tonight's sights, and time.
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            selected?.let { t -> TargetCard(t, sky, catalog, following, onPoint = {
-                val v = sky.horizonOf(t, catalog); if (v != null) { val (az, alt) = StarSky.azAlt(v[0], v[1], v[2]); if (!following) view.aim(az.toFloat(), alt.toFloat()); frame++ }
-            }, onClose = { selected = null; frame++ }) }
-            if (selected == null) Tonight(sky) { t ->
-                selected = t
-                val v = sky.horizonOf(t, catalog)
-                if (v != null && !following) { val (az, alt) = StarSky.azAlt(v[0], v[1], v[2]); view.aim(az.toFloat(), alt.toFloat()) }
-                frame++
+        if (hint && catalog != null) Text(if (following) "舉起手機對準天空，或用手指拖曳" else "用手指拖曳天空，雙指縮放",
+            color = Color.White, fontSize = 15.sp, modifier = Modifier.align(Alignment.Center).clip(RoundedCornerShape(99.dp)).background(glass).padding(horizontal = 16.dp, vertical = 10.dp))
+
+        // ---- bottom: the compass tape, then one small dock (or the picked object's card)
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(bottom = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            when (panel) {
+                "layers" -> LayersPanel(showLines, showNames, showMilky, showGrid, red) { k ->
+                    when (k) { 0 -> showLines = !showLines; 1 -> showNames = !showNames; 2 -> showMilky = !showMilky; 3 -> showGrid = !showGrid; 4 -> red = !red }; frame++ }
+                "time" -> TimePanel(offsetMin) { offsetMin = it; frame++ }
+                "tonight" -> TonightPanel(sky) { t -> selected = t; panel = null; aimAt(t) }
             }
-            TimeBar(offsetMin, { offsetMin = it; frame++ })
+            if (panel != null) Spacer(Modifier.height(10.dp))
+            selected?.let { t -> TargetCard(t, sky, catalog, following, onPoint = { aimAt(t) }, onClose = { selected = null; frame++ }) }
+            if (selected == null) Row(Modifier.clip(RoundedCornerShape(99.dp)).background(glass).padding(5.dp), verticalAlignment = Alignment.CenterVertically) {
+                DockButton(if (following) Icons.Rounded.ScreenRotation else Icons.Rounded.PanTool,
+                    if (following) "陀螺儀" else if (hasSensor) "手動" else "手動", following, enabled = hasSensor) {
+                    if (hasSensor) { gyro = !gyro; settled = false; frame++ }
+                }
+                DockButton(Icons.Rounded.AutoAwesome, "今晚", panel == "tonight") { panel = if (panel == "tonight") null else "tonight" }
+                DockButton(Icons.Rounded.Schedule, if (offsetMin == 0) "時間" else "${if (offsetMin > 0) "+" else "−"}${abs(offsetMin) / 60}h", panel == "time" || offsetMin != 0) {
+                    panel = if (panel == "time") null else "time" }
+            }
+            Spacer(Modifier.height(8.dp))
+            CompassTape(view, { frame })
         }
-        if (searching) SearchPanel(catalog, onPick = { t ->
-            searching = false; selected = t
-            val v = sky.horizonOf(t, catalog)
-            if (v != null && !following) { val (az, alt) = StarSky.azAlt(v[0], v[1], v[2]); view.aim(az.toFloat(), alt.toFloat()) }
-            frame++
-        }, onClose = { searching = false })
+        if (panel == "search") SearchPanel(catalog, onPick = { t -> panel = null; selected = t; aimAt(t) }, onClose = { panel = null })
+    }
+}
+
+/** A strip of compass ticks and directions that slides as you turn. */
+@Composable
+private fun CompassTape(view: SkyView, frame: () -> Int) {
+    val ink = Color.White
+    val paint = remember { Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD); textAlign = Paint.Align.CENTER } }
+    Canvas(Modifier.fillMaxWidth().height(46.dp)) {
+        frame()
+        val (az, alt) = view.azAlt()
+        val perDeg = size.width / 120f
+        val cx = size.width / 2
+        // A soft fade at both ends.
+        for (d in -60..60) {
+            val a = StarSky.norm360((az + d).toDouble()).roundToInt()
+            val x = cx + d * perDeg
+            val edge = 1f - abs(d) / 60f
+            if (a % 5 == 0) drawLine(ink.copy(alpha = .35f * edge), Offset(x, size.height - 4.dp.toPx()), Offset(x, size.height - (if (a % 45 == 0) 12.dp else 7.dp).toPx()), 1.dp.toPx())
+            if (a % 45 == 0 && abs(d) > 9) {
+                paint.textSize = 14.sp.toPx(); paint.color = (if (a == 0) Color(0xFFFF6B5E) else ink.copy(alpha = edge)).toArgb()
+                drawContext.canvas.nativeCanvas.drawText(StarSky.compass(a.toDouble()), x, size.height - 15.dp.toPx(), paint)
+            }
+        }
+        drawLine(gold, Offset(cx, size.height - 16.dp.toPx()), Offset(cx, size.height), 2.dp.toPx())
+        paint.textSize = 14.sp.toPx(); paint.color = gold.toArgb()
+        drawContext.canvas.nativeCanvas.drawText("${az.roundToInt()}° · 仰角 ${alt.roundToInt()}°", cx, 12.sp.toPx(), paint)
     }
 }
 
@@ -539,10 +578,13 @@ private fun drawGround(canvas: android.graphics.Canvas, b: SkyBuffers, view: Sky
         android.graphics.Region().apply { setPath(path, clip) }.contains(nx.roundToInt(), ny.roundToInt())
     }
     path.fillType = if (inside) android.graphics.Path.FillType.WINDING else android.graphics.Path.FillType.INVERSE_WINDING
-    b.fill.color = android.graphics.Color.argb(235, (14 + 40 * (1 - night)).roundToInt(), (22 + 50 * (1 - night)).roundToInt(), (20 + 30 * (1 - night)).roundToInt())
+    b.fill.color = android.graphics.Color.argb(242, (8 + 34 * (1 - night)).roundToInt(), (11 + 40 * (1 - night)).roundToInt(), (16 + 30 * (1 - night)).roundToInt())
     canvas.drawPath(path, b.fill)
     path.fillType = android.graphics.Path.FillType.WINDING
-    b.line.color = 0x9970C890.toInt(); b.line.strokeWidth = 1.5f * dp
+    // The horizon as a soft band of light (the glow of the distant sky), then a fine line.
+    b.line.color = android.graphics.Color.argb((40 + 30 * (1 - night)).roundToInt(), 120, 170, 255); b.line.strokeWidth = 10f * dp
+    canvas.drawPath(path, b.line)
+    b.line.color = android.graphics.Color.argb(170, 150, 190, 255); b.line.strokeWidth = 1.2f * dp
     canvas.drawPath(path, b.line)
     label.textSize = 17f * dp; label.textAlign = Paint.Align.CENTER
     listOf(0 to "北", 45 to "東北", 90 to "東", 135 to "東南", 180 to "南", 225 to "西南", 270 to "西", 315 to "西北").forEach { (az, name) ->
@@ -602,39 +644,73 @@ private fun pick(c: StarSky.Catalog, sky: SkyMoment, view: SkyView, fov: Float, 
 
 @Composable
 private fun SkyRound(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
-    Box(Modifier.size(42.dp).clip(CircleShape).background(Color(0xFF1C1F2A).copy(alpha = .85f)).clickable(onClickLabel = label, onClick = onClick),
-        contentAlignment = Alignment.Center) { Icon(icon, label, Modifier.size(22.dp), tint = Color.White) }
+    Box(Modifier.size(42.dp).clip(CircleShape).background(glass).clickable(onClickLabel = label, onClick = onClick),
+        contentAlignment = Alignment.Center) { Icon(icon, label, Modifier.size(21.dp), tint = Color.White) }
 }
 
 @Composable
-private fun SkyChip(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, on: Boolean, onClick: () -> Unit) {
-    Row(Modifier.clip(RoundedCornerShape(99.dp)).background(if (on) Color.White.copy(alpha = .92f) else Color(0xFF1C1F2A).copy(alpha = .82f))
-        .clickable(onClickLabel = label, onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, Modifier.size(17.dp), tint = if (on) Color(0xFF0B1020) else Color.White)
+private fun DockButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, on: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
+    Row(Modifier.clip(RoundedCornerShape(99.dp)).background(if (on) Color.White else Color.Transparent)
+        .clickable(enabled = enabled, onClickLabel = label, onClick = onClick).padding(horizontal = 14.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, Modifier.size(18.dp), tint = if (on) Color(0xFF0B1020) else Color.White.copy(alpha = if (enabled) 1f else .4f))
         Spacer(Modifier.width(6.dp))
-        Text(label, color = if (on) Color(0xFF0B1020) else Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Text(label, color = if (on) Color(0xFF0B1020) else Color.White.copy(alpha = if (enabled) 1f else .4f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
 
-private val panel = Color(0xFF141824).copy(alpha = .92f)
+@Composable
+private fun Sheet(content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.padding(horizontal = 14.dp).fillMaxWidth().widthIn(max = 520.dp).clip(RoundedCornerShape(26.dp)).background(glass).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
+}
+
+@Composable
+private fun LayersPanel(lines: Boolean, names: Boolean, milky: Boolean, grid: Boolean, red: Boolean, onToggle: (Int) -> Unit) = Sheet {
+    Text("顯示項目", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(Triple(Icons.Rounded.Timeline, "星座", lines), Triple(Icons.Rounded.TextFields, "名稱", names), Triple(Icons.Rounded.BlurOn, "銀河", milky),
+            Triple(Icons.Rounded.Grid4x4, "格線", grid), Triple(Icons.Rounded.Nightlight, "紅光", red)).forEachIndexed { i, (icon, label, on) ->
+            Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(if (on) Color.White else Color.White.copy(alpha = .08f))
+                .clickable(onClickLabel = label) { onToggle(i) }.padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Icon(icon, null, Modifier.size(22.dp), tint = if (on) Color(0xFF0B1020) else Color.White)
+                Spacer(Modifier.height(4.dp))
+                Text(label, color = if (on) Color(0xFF0B1020) else Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            }
+        }
+    }
+    Text("紅光模式保護夜視，在暗處看星星時眼睛不必重新適應。", color = Color.White.copy(alpha = .6f), fontSize = 14.sp)
+}
+
+@Composable
+private fun TimePanel(offsetMin: Int, onChange: (Int) -> Unit) = Sheet {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(if (offsetMin == 0) "現在" else "${if (offsetMin > 0) "往後" else "往前"} ${abs(offsetMin) / 60} 小時 ${abs(offsetMin) % 60} 分",
+            color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        if (offsetMin != 0) Text("回到現在", color = gold, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.clip(RoundedCornerShape(99.dp)).clickable { onChange(0) }.padding(horizontal = 8.dp, vertical = 4.dp))
+    }
+    io.atmos.weather.ui.GlassSlider(offsetMin / 60f, { onChange((it * 4).roundToInt() * 15) }, Modifier.fillMaxWidth(), valueRange = -12f..12f)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(-60 to "−1 小時", 60 to "+1 小時", 180 to "+3 小時", 360 to "+6 小時").forEach { (d, l) ->
+            Text(l, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f).clip(RoundedCornerShape(99.dp))
+                .background(Color.White.copy(alpha = .1f)).clickable { onChange((offsetMin + d).coerceIn(-720, 720)) }.padding(vertical = 8.dp),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        }
+    }
+}
 
 @Composable
 private fun TargetCard(t: SkyTarget, sky: SkyMoment, c: StarSky.Catalog?, following: Boolean, onPoint: () -> Unit, onClose: () -> Unit) {
     val v = sky.horizonOf(t, c) ?: return
     val (az, alt) = StarSky.azAlt(v[0], v[1], v[2])
-    val (icon, color) = when (t) {
-        is SkyTarget.PlanetT -> Icons.Rounded.Public to Color(t.planet.color)
-        is SkyTarget.ConstellationT -> Icons.Rounded.Timeline to IOSColors.indigo
-        SkyTarget.Sun -> Icons.Rounded.WbSunny to IOSColors.orange
-        SkyTarget.Moon -> Icons.Rounded.DarkMode to IOSColors.gray
-        else -> Icons.Rounded.AutoAwesome to IOSColors.blue
-    }
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(panel).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val (icon, color) = targetLook(t)
+    Column(Modifier.padding(horizontal = 14.dp).fillMaxWidth().widthIn(max = 520.dp).clip(RoundedCornerShape(26.dp)).background(glass).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IOSIconTile(icon, color, 48.dp)
+            IOSIconTile(icon, color, 44.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(t.label, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                Text(t.label, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                 val sub = when (t) {
                     is SkyTarget.StarT -> listOfNotNull("恆星", c?.byId?.get(t.star.constellation)?.name).joinToString(" · ")
                     is SkyTarget.PlanetT -> "行星"
@@ -642,80 +718,69 @@ private fun TargetCard(t: SkyTarget, sky: SkyMoment, c: StarSky.Catalog?, follow
                     SkyTarget.Moon -> "月亮 · ${SkyEphemeris.phaseName(sky.moonPhase)}"
                     SkyTarget.Sun -> "太陽 · 請勿直視"
                 }
-                Text(sub, color = Color.White.copy(alpha = .7f), fontSize = 14.sp)
+                Text(sub, color = Color.White.copy(alpha = .65f), fontSize = 14.sp)
             }
-            Box(Modifier.size(34.dp).clip(CircleShape).background(Color.White.copy(alpha = .12f)).clickable(onClickLabel = "關閉", onClick = onClose),
-                contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Close, "關閉", Modifier.size(18.dp), tint = Color.White) }
+            Box(Modifier.size(32.dp).clip(CircleShape).background(Color.White.copy(alpha = .12f)).clickable(onClickLabel = "關閉", onClick = onClose),
+                contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Close, "關閉", Modifier.size(17.dp), tint = Color.White) }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val stats = buildList {
                 add(StarSky.compass(az) to "方位 ${az.roundToInt()}°")
                 add("${alt.roundToInt()}°" to if (alt >= 0) "高度" else "在地平線下")
                 when (t) {
                     is SkyTarget.StarT -> add(String.format(Locale.US, "%.1f", t.star.mag) to "星等")
-                    is SkyTarget.PlanetT -> sky.planets.firstOrNull { it.first == t.planet }?.let { add(String.format(Locale.US, "%.1f 億", it.second.second * 1.496) to "距離（公里）") }
+                    is SkyTarget.PlanetT -> sky.planets.firstOrNull { it.first == t.planet }?.let { add(String.format(Locale.US, "%.1f 億", it.second.second * 1.496) to "公里") }
                     SkyTarget.Moon -> add("${(sky.moonFraction * 100).roundToInt()}%" to "被照亮")
                     else -> {}
                 }
             }
             stats.forEach { (value, label) ->
-                Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(Color.White.copy(alpha = .08f)).padding(vertical = 10.dp),
+                Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = .08f)).padding(vertical = 9.dp),
                     horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(value, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                    Text(label, color = Color.White.copy(alpha = .65f), fontSize = 14.sp, maxLines = 1)
+                    Text(value, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text(label, color = Color.White.copy(alpha = .6f), fontSize = 14.sp, maxLines = 1)
                 }
             }
         }
-        Text(if (following) "跟著畫面邊緣的黃色箭頭轉動手機，就能找到它。" else "已移到畫面中央；也可以切換成陀螺儀，舉起手機對準天空。",
-            color = Color.White.copy(alpha = .7f), fontSize = 14.sp)
-        if (!following) Text("置中顯示", color = Color(0xFFFFD479), fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.clip(RoundedCornerShape(99.dp)).clickable(onClick = onPoint).padding(vertical = 4.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(if (alt < 0) "目前在地平線下，看不到。" else if (following) "跟著黃色箭頭轉動手機就能找到。" else "拖曳天空或點右邊置中。",
+                color = Color.White.copy(alpha = .65f), fontSize = 14.sp, modifier = Modifier.weight(1f))
+            if (!following && alt >= 0) Text("置中", color = gold, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.clip(RoundedCornerShape(99.dp)).clickable(onClick = onPoint).padding(horizontal = 10.dp, vertical = 4.dp))
+        }
     }
 }
 
-/** 今晚看點: what is up now, brightest first, as chips to tap. */
+private fun targetLook(t: SkyTarget) = when (t) {
+    is SkyTarget.PlanetT -> Icons.Rounded.Public to Color(t.planet.color)
+    is SkyTarget.ConstellationT -> Icons.Rounded.Timeline to IOSColors.indigo
+    SkyTarget.Sun -> Icons.Rounded.WbSunny to IOSColors.orange
+    SkyTarget.Moon -> Icons.Rounded.DarkMode to IOSColors.gray
+    else -> Icons.Rounded.AutoAwesome to IOSColors.blue
+}
+
+/** 今晚看點: what is above the horizon now, brightest first. */
 @Composable
-private fun Tonight(sky: SkyMoment, onPick: (SkyTarget) -> Unit) {
+private fun TonightPanel(sky: SkyMoment, onPick: (SkyTarget) -> Unit) = Sheet {
     val up = buildList {
         if (StarSky.azAlt(sky.moon[0], sky.moon[1], sky.moon[2]).second > 0) add(SkyTarget.Moon)
-        sky.planets.filter { (p, pos) -> p != StarSky.Planet.NEPTUNE && p != StarSky.Planet.URANUS && sky.horizon(pos.first)[2] > 0 }
-            .forEach { add(SkyTarget.PlanetT(it.first)) }
+        sky.planets.filter { (p, pos) -> p != StarSky.Planet.NEPTUNE && p != StarSky.Planet.URANUS && sky.horizon(pos.first)[2] > 0 }.forEach { add(SkyTarget.PlanetT(it.first)) }
         if (sky.sunAlt > 0) add(SkyTarget.Sun)
     }
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(panel).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IOSIconTile(Icons.Rounded.AutoAwesome, IOSColors.indigo, 30.dp); Spacer(Modifier.width(9.dp))
-            Text(if (sky.sunAlt > -6) "現在天空" else "今晚看點", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            Text(when { sky.sunAlt > 0 -> "白天 · 星星被陽光蓋過"; sky.sunAlt > -12 -> "暮光 · 亮星先出現"; else -> "天色已暗" },
-                color = Color.White.copy(alpha = .65f), fontSize = 14.sp)
-        }
-        if (up.isEmpty()) Text("目前沒有行星在地平線上，試試把時間往後調。", color = Color.White.copy(alpha = .7f), fontSize = 14.sp)
-        else Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            up.forEach { t ->
-                val dot = when (t) { is SkyTarget.PlanetT -> Color(t.planet.color); SkyTarget.Sun -> Color(0xFFFFE9A8); else -> Color(0xFFF4F1E6) }
-                Row(Modifier.clip(RoundedCornerShape(99.dp)).background(Color.White.copy(alpha = .1f)).clickable(onClickLabel = t.label) { onPick(t) }
-                    .padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(10.dp).clip(CircleShape).background(dot)); Spacer(Modifier.width(7.dp))
-                    Text(t.label, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                }
-            }
-        }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(if (sky.sunAlt > -6) "現在天空" else "今晚看點", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        Text(when { sky.sunAlt > 0 -> "白天 · 星星被陽光蓋過"; sky.sunAlt > -12 -> "暮光 · 亮星先出現"; else -> "天色已暗" }, color = Color.White.copy(alpha = .6f), fontSize = 14.sp)
     }
-}
-
-@Composable
-private fun TimeBar(offsetMin: Int, onChange: (Int) -> Unit) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(99.dp)).background(panel).padding(horizontal = 6.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-        SkyRound(Icons.Rounded.FastRewind, "往前一小時") { onChange((offsetMin - 60).coerceAtLeast(-24 * 60)) }
-        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-            val h = offsetMin / 60; val m = abs(offsetMin % 60)
-            Text(if (offsetMin == 0) "現在" else "${if (offsetMin > 0) "+" else "−"}${abs(h)} 小時${if (m > 0) " $m 分" else ""}",
-                color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            Text(if (offsetMin == 0) "時間軸 · 看看稍後的星空" else "點一下回到現在", color = Color.White.copy(alpha = .6f), fontSize = 14.sp,
-                modifier = Modifier.clickable(enabled = offsetMin != 0, onClickLabel = "回到現在") { onChange(0) })
+    if (up.isEmpty()) Text("目前沒有行星在地平線上，可以用時間往後看看。", color = Color.White.copy(alpha = .7f), fontSize = 14.sp)
+    up.forEach { t ->
+        val v = sky.horizonOf(t, null) ?: return@forEach
+        val (az, alt) = StarSky.azAlt(v[0], v[1], v[2])
+        val (icon, color) = targetLook(t)
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(onClickLabel = t.label) { onPick(t) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            IOSIconTile(icon, color, 32.dp); Spacer(Modifier.width(12.dp))
+            Text(t.label, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text("${StarSky.compass(az)} · 高 ${alt.roundToInt()}°", color = Color.White.copy(alpha = .65f), fontSize = 14.sp)
         }
-        SkyRound(Icons.Rounded.FastForward, "往後一小時") { onChange((offsetMin + 60).coerceAtMost(24 * 60)) }
     }
 }
 

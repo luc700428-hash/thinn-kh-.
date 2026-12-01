@@ -47,6 +47,12 @@ android {
         val cwaKey = providers.gradleProperty("THINN_CWA_API_KEY").orNull.orEmpty()
             .filter { it.isLetterOrDigit() || it == '-' }
         buildConfigField("String", "THINN_CWA_API_KEY", "\"$cwaKey\"")
+        // TDX (交通部運輸資料流通服務) client credentials for train timetables (which train you are on).
+        // Injected by CI from the TDX_CLIENT_ID / TDX_CLIENT_SECRET secrets; never committed.
+        listOf("THINN_TDX_CLIENT_ID", "THINN_TDX_CLIENT_SECRET").forEach { key ->
+            val v = providers.gradleProperty(key).orNull.orEmpty().filter { it.isLetterOrDigit() || it == '-' || it == '_' }
+            buildConfigField("String", key, "\"$v\"")
+        }
     }
     buildFeatures { compose = true; buildConfig = true }
 

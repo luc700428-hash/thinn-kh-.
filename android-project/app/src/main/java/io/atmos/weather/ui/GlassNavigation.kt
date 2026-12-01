@@ -164,7 +164,8 @@ fun AppGlassToolsPage(onBriefings:()->Unit,onUpdates:()->Unit,onDiagnostics:()->
             Entry("行事曆天氣","有地點的行程旁直接看天氣",Icons.Rounded.CalendarMonth,C.red,{onLife("calendar")}),
             Entry("自訂天氣規則","條件成立才通知，像天氣版 IFTTT",Icons.Rounded.AutoAwesome,C.indigo,{onLife("rules")}),
             Entry("家人天氣關懷","家人那裡變天時提醒，一鍵傳關心小卡",Icons.Rounded.Favorite,C.pink,{onLife("family")}),
-            Entry("天空浮水印相機","拍天空，自動壓上溫度、氣壓與地點",Icons.Rounded.PhotoCamera,C.gray,{onLife("snap")}),
+            Entry("天空浮水印相機","夜景天文、人像美顏、錄影，自動壓上天氣",Icons.Rounded.PhotoCamera,C.gray,{onLife("snap")}),
+            Entry("我的 Q 版夥伴","摸摸牠，看牠今天的心情",Icons.Rounded.Pets,C.pink,{onLife("buddy")}),
             Entry("火車、高鐵與駕車模式","搭車看下一站天氣，開車看測速與前方天氣",Icons.Rounded.DirectionsCar,C.blue,{onLife("transit")}))),
         EntryGroup("天氣與防災",listOf(Entry("中央氣象署警特報","App 內閱讀完整公告與警戒地區",Icons.Rounded.Warning,C.red,onAlerts),
             Entry("颱風動向","官方警報、路徑與預報時間軸",Icons.Rounded.Cyclone,C.indigo,onTyphoons),
@@ -201,7 +202,10 @@ fun AppGlassToolsPage(onBriefings:()->Unit,onUpdates:()->Unit,onDiagnostics:()->
                     textStyle=androidx.compose.ui.text.TextStyle(color=palette.onSurface,fontSize=16.sp),modifier=Modifier.fillMaxWidth())
             }
         }
-        val filtered=groups.map{group->group to group.entries.filter {query.isBlank() || (it.title+it.subtitle).contains(query.trim(),ignoreCase=true)}}
+        // Outside Taiwan the Taiwan-only services (中央氣象署, reservoirs, school closures, shelters, railways) are hidden.
+        val taiwanOnly=setOf("中央氣象署警特報","颱風動向","降雨雷達","停班停課速查","水庫與水情警戒","避難收容處所","火車、高鐵與駕車模式")
+        val here=io.atmos.weather.location.Region.taiwan
+        val filtered=groups.map{group->group to group.entries.filter {(here||it.title !in taiwanOnly)&&(query.isBlank() || (io.atmos.weather.ui.I18n.t(it.title)+it.title+it.subtitle+io.atmos.weather.ui.I18n.t(it.subtitle)).contains(query.trim(),ignoreCase=true))}}
             .filter{it.second.isNotEmpty()}
         val count=filtered.sumOf{it.second.size}
         AdaptiveCardGrid(filtered.size,itemKey={filtered[it].first.title}) {index->
@@ -235,6 +239,7 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
     var themeOpen by rememberSaveable {mutableStateOf(false)}
     var accessibilityOpen by rememberSaveable {mutableStateOf(false)}
     var surfacesOpen by rememberSaveable {mutableStateOf(false)}
+    var languageOpen by rememberSaveable {mutableStateOf(false)}
     var dockOpen by rememberSaveable {mutableStateOf(false)}
     var sponsorOpen by rememberSaveable {mutableStateOf(false)}
     val dockDevice=LocalDevicePosture.current?.kind
@@ -244,10 +249,10 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
     val dockPosition=rememberTabletDockPosition()
     var lastDetail by rememberSaveable {mutableStateOf("appearance")}
     val settingsScroll=rememberScrollState()
-    val detailsVisible=themeOpen || appearanceOpen || accessibilityOpen || surfacesOpen || sponsorOpen || (dockOpen&&showDockPosition)
+    val detailsVisible=themeOpen || appearanceOpen || accessibilityOpen || surfacesOpen || languageOpen || sponsorOpen || (dockOpen&&showDockPosition)
     SideEffect {onDetailVisibility(detailsVisible)}
     DisposableEffect(Unit) {onDispose {onDetailVisibility(false)}}
-    androidx.activity.compose.BackHandler(enabled=detailsVisible) {appearanceOpen=false;themeOpen=false;accessibilityOpen=false;surfacesOpen=false;dockOpen=false;sponsorOpen=false}
+    androidx.activity.compose.BackHandler(enabled=detailsVisible) {appearanceOpen=false;themeOpen=false;accessibilityOpen=false;surfacesOpen=false;languageOpen=false;dockOpen=false;sponsorOpen=false}
     val appearanceContent:@Composable ()->Unit = {
         IOS27AppearancePage(onBack={appearanceOpen=false},advancedSettings={
             ThinnSection("進階外觀與動態") {
@@ -266,6 +271,13 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
                 GlassDivider()
                 GlassToggle("減少動態效果","簡化轉場和位移",reduceMotion) {
                     reduceMotion=it; prefs.edit().putBoolean("reduce_motion",it).apply()
+                }
+                GlassDivider()
+                var highRefresh by remember { mutableStateOf(HighRefreshWindow.highRefresh(context)) }
+                val activityView=androidx.compose.ui.platform.LocalView.current
+                GlassToggle("最高螢幕更新率","強制以手機最高 Hz 繪製；較耗電、較熱。關閉時由系統自動調整",highRefresh) {
+                    highRefresh=it; HighRefreshWindow.setHighRefresh(context,it)
+                    (context as? android.app.Activity)?.let { a -> HighRefreshWindow.apply(a.window,a.window.decorView) } ?: HighRefreshWindow.apply(null,activityView)
                 }
                 GlassDivider()
                 FestivalSettings(prefs)
@@ -302,7 +314,7 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
         }
     }
     AdaptivePageFrame(Modifier.background(palette.background).imePadding(),maxContentWidth=1280.dp) {
-    WorkspaceSettingsStack(nested=detailsVisible,onBack={appearanceOpen=false;themeOpen=false;accessibilityOpen=false;surfacesOpen=false;dockOpen=false;sponsorOpen=false},
+    WorkspaceSettingsStack(nested=detailsVisible,onBack={appearanceOpen=false;themeOpen=false;accessibilityOpen=false;surfacesOpen=false;languageOpen=false;dockOpen=false;sponsorOpen=false},
         modifier=Modifier.fillMaxSize(),root={
     Column(Modifier.fillMaxSize().background(palette.background).statusBarsPadding().navigationBarsPadding()) {
         Box(Modifier.fillMaxWidth().height(52.dp).padding(horizontal=16.dp),contentAlignment=Alignment.Center) {
@@ -334,7 +346,7 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
             if(match("贊助 thinn-khì")) {
                 Box(Modifier.iosAppear(0)) {
                     io.atmos.weather.support.SponsorSettingsCard {
-                        appearanceOpen=false;themeOpen=false;accessibilityOpen=false;surfacesOpen=false;dockOpen=false
+                        appearanceOpen=false;themeOpen=false;accessibilityOpen=false;surfacesOpen=false;languageOpen=false;dockOpen=false
                         lastDetail="sponsor";sponsorOpen=true
                     }
                 }
@@ -343,6 +355,7 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
             val categories=listOf(
                 "外觀與操作" to listOfNotNull(
                     if(showDockPosition)SettingsEntry("平板 Dock 位置",Icons.Rounded.Dock,IOSColors.gray,{lastDetail="dock";dockOpen=true}) else null,
+                    SettingsEntry("語言 · Language",Icons.Rounded.Translate,IOSColors.blue,{lastDetail="language";languageOpen=true}),
                     SettingsEntry("外觀",Icons.Rounded.LightMode,IOSColors.blue,{lastDetail="appearance";appearanceOpen=true}),
                     SettingsEntry("主題顏色",Icons.Rounded.Palette,IOSColors.cyan,{lastDetail="theme";themeOpen=true}),
                     SettingsEntry("字體與閱讀",Icons.Rounded.TextFields,IOSColors.indigo,{onAdvancedCategory("外觀")}),
@@ -371,7 +384,7 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
                         shown.forEachIndexed {index,row ->IOSV25SettingsCell(row.title,"",row.icon,row.color,
                             trailing=if(row.title=="平板 Dock 位置")dockPosition.title else "",last=index==shown.lastIndex,selected=LocalWorkspaceDetailTitle.current==row.title||
                                 (detailsVisible&&row.title==when(lastDetail){"appearance"->"外觀";"theme"->"主題顏色";"surfaces"->"小工具與動態島";"dock"->"平板 Dock 位置";else->"輔助使用"}),
-                            onClick={appearanceOpen=false;themeOpen=false;accessibilityOpen=false;surfacesOpen=false;dockOpen=false;sponsorOpen=false;row.action()})}
+                            onClick={appearanceOpen=false;themeOpen=false;accessibilityOpen=false;surfacesOpen=false;languageOpen=false;dockOpen=false;sponsorOpen=false;row.action()})}
                     }
                     Spacer(Modifier.height(20.dp))
                 }
@@ -382,7 +395,7 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
                 modifier=Modifier.fillMaxWidth(),textAlign=androidx.compose.ui.text.style.TextAlign.Center)
             Spacer(Modifier.height(workspaceBottomPadding(if(LocalWorkspaceLayout.current.tablet)24.dp else 120.dp)))
         }
-    }},detail={AdaptivePageFrame(maxContentWidth=760.dp){when(lastDetail){"theme"->ThemeColorPage{themeOpen=false};"appearance"->appearanceContent();"surfaces"->IOSDeviceSurfacesSettings{surfacesOpen=false};"dock"->TabletDockSettingsPage{dockOpen=false};"sponsor"->io.atmos.weather.support.SponsorPage{sponsorOpen=false};else->accessibilityContent()}}})
+    }},detail={AdaptivePageFrame(maxContentWidth=760.dp){when(lastDetail){"theme"->ThemeColorPage{themeOpen=false};"appearance"->appearanceContent();"surfaces"->IOSDeviceSurfacesSettings{surfacesOpen=false};"language"->LanguagePage{languageOpen=false};"dock"->TabletDockSettingsPage{dockOpen=false};"sponsor"->io.atmos.weather.support.SponsorPage{sponsorOpen=false};else->accessibilityContent()}}})
     }
 }
 private data class SettingsEntry(val title:String,val icon:androidx.compose.ui.graphics.vector.ImageVector,

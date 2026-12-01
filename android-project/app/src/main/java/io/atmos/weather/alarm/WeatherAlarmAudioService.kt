@@ -78,8 +78,8 @@ class WeatherAlarmAudioService : Service(), TextToSpeech.OnInitListener {
             createChannel(ctx)
             val b=NotificationCompat.Builder(ctx,CHANNEL)
                 .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-                .setContentTitle(alarm.title.ifBlank { "天氣鬧鐘" })
-                .setContentText(String.format(Locale.TAIWAN,"%02d:%02d · 輕觸開啟響鈴畫面",alarm.hour,alarm.minute))
+                .setContentTitle(io.atmos.weather.ui.I18n.t(alarm.title.ifBlank { "天氣鬧鐘" }))
+                .setContentText(io.atmos.weather.ui.I18n.t(String.format(Locale.TAIWAN,"%02d:%02d · 輕觸開啟響鈴畫面",alarm.hour,alarm.minute)))
                 .setContentIntent(openIntent(ctx,alarm.id))
                 // On an unlocked, authorized HyperOS 3 device prefer the official island;
                 // locked/unavailable devices retain the untouched full-screen alarm UI.

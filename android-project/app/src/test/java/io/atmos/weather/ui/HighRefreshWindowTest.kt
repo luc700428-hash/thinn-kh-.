@@ -19,6 +19,7 @@ class HighRefreshWindowTest {
         val controller=Robolectric.buildActivity(Activity::class.java).setup()
         try {
             val activity=controller.get();val root=FrameLayout(activity);val nested=FrameLayout(activity);val child=TextView(activity)
+            HighRefreshWindow.setHighRefresh(activity,true)
             root.addView(nested);nested.addView(child);activity.setContentView(root)
             val original=activity.window.decorView.display!!.mode
             HighRefreshWindow.apply(activity.window,root)
@@ -34,6 +35,19 @@ class HighRefreshWindowTest {
             val later=TextView(activity);nested.addView(later)
             HighRefreshWindow.apply(activity.window,root)
             if(Build.VERSION.SDK_INT>=35)assertEquals(166f,later.requestedFrameRate,0f)
+        } finally{controller.pause().stop().destroy()}
+    }
+
+    @Test fun byDefaultTheSystemChoosesTheRefreshRate() {
+        val controller=Robolectric.buildActivity(Activity::class.java).setup()
+        try {
+            val activity=controller.get();val root=FrameLayout(activity);val child=TextView(activity)
+            root.addView(child);activity.setContentView(root)
+            HighRefreshWindow.setHighRefresh(activity,true);HighRefreshWindow.apply(activity.window,root)
+            HighRefreshWindow.setHighRefresh(activity,false);HighRefreshWindow.apply(activity.window,root)
+            assertEquals(0f,activity.window.attributes.preferredRefreshRate,0f)
+            assertEquals(0,activity.window.attributes.preferredDisplayModeId)
+            if(Build.VERSION.SDK_INT>=35)assertTrue(child.requestedFrameRate.isNaN()||child.requestedFrameRate<=0f)
         } finally{controller.pause().stop().destroy()}
     }
 }

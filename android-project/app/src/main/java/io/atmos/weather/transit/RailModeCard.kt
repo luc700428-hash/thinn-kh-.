@@ -76,16 +76,16 @@ data class TransitMotion(val trip: RailMode.Trip?, val drive: DrivingMode.Drive?
  */
 @SuppressLint("MissingPermission")
 @Composable
-fun rememberTransitMotion(active: Boolean, saidCar: Boolean): TransitMotion {
+fun rememberTransitMotion(active: Boolean, saidCar: Boolean, fast: Boolean = false): TransitMotion {
     val context = LocalContext.current.applicationContext
     var motion by remember { mutableStateOf(TransitMotion(null, null)) }
     val samples = remember { ArrayList<RailMode.Sample>() }
     val car by rememberUpdatedState(saidCar)
     var lastDrive by remember { mutableStateOf<DrivingMode.Drive?>(null) }
     var lastDriveAt by remember { mutableLongStateOf(0L) }
-    val fast = motion.drive != null
+    val quick = fast || motion.drive != null
     LaunchedEffect(active) { if (!active) { samples.clear(); lastDrive = null; motion = TransitMotion(null, null) } }
-    DisposableEffect(active, fast, context) {
+    DisposableEffect(active, quick, context) {
         val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
         val manager = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
         if (!active || !granted || manager == null || !manager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
@@ -110,7 +110,7 @@ fun rememberTransitMotion(active: Boolean, saidCar: Boolean): TransitMotion {
                 motion = TransitMotion(trip, drive, (speed * 3.6f).roundToInt().coerceAtLeast(0),
                     if (l.hasBearing() && speed > 2f) l.bearing.toDouble() else null, l.latitude, l.longitude, l.time)
             }
-            runCatching { manager.requestLocationUpdates(LocationManager.GPS_PROVIDER, if (fast) 1_000L else 5_000L, if (fast) 0f else 20f, listener, Looper.getMainLooper()) }
+            runCatching { manager.requestLocationUpdates(LocationManager.GPS_PROVIDER, if (quick) 1_000L else 5_000L, if (quick) 0f else 20f, listener, Looper.getMainLooper()) }
             onDispose { runCatching { manager.removeUpdates(listener) } }
         }
     }
@@ -167,6 +167,7 @@ fun RailModeCard(trip: RailMode.Trip?, ink: Color, onCar: (() -> Unit)? = null) 
         val t = trip ?: return@LaunchedEffect
         while (true) { weather = stationWeather(listOf(t.next, t.terminal)); delay(10 * 60_000L) }
     }
+    LaunchedEffect(trip) { AlightReminder.check(context, trip) }
     AnimatedVisibility(shown, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
         val t = trip ?: return@AnimatedVisibility
         val title = if (t.line == RailMode.Line.HSR) "高鐵模式" else "火車模式"
@@ -200,6 +201,8 @@ fun RailModeCard(trip: RailMode.Trip?, ink: Color, onCar: (() -> Unit)? = null) 
                 }
             }
             Spacer(Modifier.height(6.dp))
+            Text("打開搭車中畫面 · 班次與下車提醒", color = MaterialTheme.colorScheme.primary, fontSize = 15.sp, fontWeight = FontWeight.Medium,
+                modifier = Modifier.clickable { TrainActivity.open(context) }.padding(vertical = 6.dp))
             Text("依手機定位與速度判斷；到站時間為估算，請以車站與車上廣播為準。", fontSize = 14.sp, color = ink.copy(alpha = .6f))
         }
     }

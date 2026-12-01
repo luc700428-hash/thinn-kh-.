@@ -30,7 +30,7 @@ object SeismicAlertNotifier {
             ?:estimate?.let{"所在地推算 ${SeismicDisplayFormat.symbol(it)} 級"}?:"所在地震度待來源提供")
         val pi=SeismicAlertDelivery.pendingIntent(ctx,ticket)
         val builder=NotificationCompat.Builder(ctx,channel).setSmallIcon(android.R.drawable.ic_dialog_alert)
-            .setContentTitle(title).setContentText(detail).setStyle(NotificationCompat.BigTextStyle().bigText("$detail\n趴下、掩護、穩住 · ${e.source} 第 ${e.serial} 報\n第三方速報，非政府災防告警訊息"))
+            .setContentTitle(io.atmos.weather.ui.I18n.t(title)).setContentText(io.atmos.weather.ui.I18n.t(detail)).setStyle(NotificationCompat.BigTextStyle().bigText(io.atmos.weather.ui.I18n.t("$detail\n趴下、掩護、穩住 · ${e.source} 第 ${e.serial} 報\n第三方速報，非政府災防告警訊息")))
             .setPriority(NotificationCompat.PRIORITY_MAX).setCategory(NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setAutoCancel(true).setContentIntent(pi)
             .setTimeoutAfter((SeismicAlertDelivery.expires(e)-System.currentTimeMillis()).coerceIn(1,120_000))

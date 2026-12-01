@@ -1,5 +1,6 @@
 package io.atmos.weather.festival
 
+import io.atmos.weather.ui.AppText as Text
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -105,8 +105,9 @@ fun FestivalOverlay(host: Boolean) {
             if (host && now > last && now - last < 5_000) cues(last, now, festival, ::showShells)
             last = now; clock.longValue = now
         }
+        var frameAt = 0L
         while (true) {
-            if (reduce) { delay(500); step() } else withFrameMillis { step() }
+            if (reduce) { delay(500); step() } else { frameAt = io.atmos.weather.ui.awaitDecorFrame(frameAt, io.atmos.weather.ui.DecorFrames.PARTICLES); step() }
         }
     }
 

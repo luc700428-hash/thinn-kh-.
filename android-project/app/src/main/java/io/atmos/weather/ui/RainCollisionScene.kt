@@ -85,7 +85,7 @@ private val surfaceIds=AtomicInteger(1)
     LaunchedEffect(style,windKmh,strongWind,started,reduce,active) {
         if(!active||!started || reduce) {world.clearAir();particles.clearAir();frame.longValue++;return@LaunchedEffect}
         var last=withFrameNanos {it}
-        while(style.active||strongWind||world.hasMotion||particles.hasMotion)withFrameNanos {now ->
+        while(style.active||strongWind||world.hasMotion||particles.hasMotion)awaitDecorFrame(last,DecorFrames.PARTICLES).let {now ->
             val dt=((now-last)/1_000_000_000.0).toFloat();last=now
             layout.refreshAll()
             world.step(dt,style.rain,windKmh*3.2f)

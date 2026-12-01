@@ -358,6 +358,9 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
     var marineOpen by remember {mutableStateOf(false)}
     var skyOpen by remember {mutableStateOf(false)}
     var starsOpen by remember {mutableStateOf(false)}
+    LaunchedEffect(state.city.coordinate.latitude, state.city.coordinate.longitude) {
+        io.atmos.weather.location.Region.update(context, state.city.coordinate.latitude, state.city.coordinate.longitude)
+    }
     var insightsOpen by remember {mutableStateOf(false)}
     var alertsOpen by remember {mutableStateOf(false)}
     var alertTitle by remember {mutableStateOf<String?>(null)}
@@ -531,8 +534,7 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
     // Keep the animation value as State. Reading it in this parent would recompose the
     // complete forecast screen every frame (including scrolling and lists).
     val motionState: State<Float> = if(reducedMotion||!weatherSceneActive) rememberUpdatedState(0f)
-        else rememberInfiniteTransition(label="sky").animateFloat(0f,1f,infiniteRepeatable(
-            tween((18000 - appearance.liquidMotion * 13000).toInt(), easing=LinearEasing)),label="weather motion")
+        else io.atmos.weather.ui.rememberDecorPhase((18000 - appearance.liquidMotion * 13000).toInt())
     // At most a handful of impacts are sampled, tied to actual particle wraps.
     // Screen weather audio and haptic effects stop when this lifecycle stops.
     LaunchedEffect(lifecycleOwner, snapshot?.condition, heavyRain,
@@ -1077,7 +1079,9 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                 } // weather background material provider
             } // page 0
         // 四頁由單一 Foundation HorizontalPager 承接，頁面與底部分頁保持同步。
-            1 -> SeismicPrimaryTab(onExit = { showMainTab(0) })
+            // 地震: Taiwan's warnings and reports at home; 気象庁 / USGS information elsewhere.
+            1 -> if (io.atmos.weather.location.Region.taiwan) SeismicPrimaryTab(onExit = { showMainTab(0) })
+                else io.atmos.weather.earthquake.WorldQuakePage(state.city.coordinate.latitude, state.city.coordinate.longitude)
             2 -> AppGlassToolsPage(
                 onBriefings = { openWorkspaceDetail("briefing") },
                 onUpdates = { openWorkspaceDetail("update") },
@@ -1716,7 +1720,7 @@ private fun ContinuousRain(heavy: Boolean, modifier: Modifier = Modifier) {
     val frameNanos = remember { mutableLongStateOf(System.nanoTime()) }
     LaunchedEffect(Unit) {
         while (isActive) {
-            withFrameNanos { frameNanos.longValue = it }
+            frameNanos.longValue = io.atmos.weather.ui.awaitDecorFrame(frameNanos.longValue, io.atmos.weather.ui.DecorFrames.PARTICLES)
         }
     }
     Canvas(modifier.graphicsLayer()) {
@@ -1790,7 +1794,7 @@ private fun ContinuousSnow(modifier:Modifier=Modifier) {
     val frame = remember { mutableLongStateOf(System.nanoTime()) }
     val entered = remember { System.nanoTime() }
     LaunchedEffect(Unit) {
-        while(isActive) withFrameNanos { frame.longValue=it }
+        while(isActive) frame.longValue=io.atmos.weather.ui.awaitDecorFrame(frame.longValue,io.atmos.weather.ui.DecorFrames.PARTICLES)
     }
     Canvas(modifier.graphicsLayer()) {
         val elapsed=((frame.longValue-entered).coerceAtLeast(0L)/1_000_000_000.0).toFloat()

@@ -135,6 +135,8 @@ class MainActivity : ComponentActivity() {
     }
     override fun onResume() {
         super.onResume()
+        // Opening the app is a visit for the Q buddy's 心情引擎.
+        runCatching { io.atmos.weather.widgets.BuddyMood.visit(this) }
         // Samsung resets 全螢幕通知 on every update: ask once, with the one button that fixes it.
         if (io.atmos.weather.permission.FullScreenGuard.onResume(this)) {
             io.atmos.weather.permission.FullScreenGuard.acknowledge(this)

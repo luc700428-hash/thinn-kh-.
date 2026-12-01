@@ -205,8 +205,8 @@ class ComfortWorker(context: Context, params: WorkerParameters) : CoroutineWorke
             // iOS-style grouping: one stack per kind, a short title and summary, the details expanded.
             val n = NotificationCompat.Builder(ctx, ThinnNotificationChannels.channelId(ctx, type))
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
-                .setContentTitle(text.title).setContentText(text.summary)
-                .setStyle(NotificationCompat.BigTextStyle().bigText(text.body).setSummaryText(text.summary))
+                .setContentTitle(io.atmos.weather.ui.I18n.t(text.title)).setContentText(io.atmos.weather.ui.I18n.t(text.summary))
+                .setStyle(NotificationCompat.BigTextStyle().bigText(io.atmos.weather.ui.I18n.t(text.body)).setSummaryText(io.atmos.weather.ui.I18n.t(text.summary)))
                 .setGroup("thinn_${type.name.lowercase()}")
                 .setAutoCancel(true).setContentIntent(open)
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)

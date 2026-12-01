@@ -16,7 +16,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
     LaunchedEffect(active,started) {
         if(active && started) {
             val baseWall=System.currentTimeMillis();val baseFrame=withFrameNanos {it}
-            while(true)withFrameNanos {result.longValue=baseWall+(it-baseFrame)/1_000_000}
+            var last=baseFrame
+            while(true){last=awaitDecorFrame(last,DecorFrames.AMBIENT);result.longValue=baseWall+(last-baseFrame)/1_000_000}
         }
     }
     return result

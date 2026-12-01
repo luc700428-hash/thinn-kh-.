@@ -26,8 +26,22 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.*
 
-/** Hardware, battery/thermal policy and the launcher remain authoritative. No synthetic FPS. */
+/**
+ * Display refresh. By default the system chooses (adaptive refresh: high while touching or
+ * scrolling, low when still), which keeps the GPU cool. Forcing the panel's top rate on every view
+ * made phones render every decorative frame at 120–166 Hz; under load they fell below 30 FPS with
+ * the GPU saturated. 高更新率 in 外觀 brings the old maximum-rate behaviour back for people who want it.
+ */
 internal object HighRefreshWindow {
+    @Volatile private var high:Boolean?=null
+    fun highRefresh(ctx:Context):Boolean = high ?: ctx.getSharedPreferences("thinn_settings",0).getBoolean(PREF,false).also { high=it }
+    fun setHighRefresh(ctx:Context,on:Boolean) { high=on; ctx.getSharedPreferences("thinn_settings",0).edit().putBoolean(PREF,on).apply() }
+    const val PREF="high_refresh_rate"
+    private fun clear(view:View) {
+        if(Build.VERSION.SDK_INT<35)return
+        if(viewVotes.remove(view)!=null)view.setRequestedFrameRate(View.REQUESTED_FRAME_RATE_CATEGORY_DEFAULT)
+        if(view is ViewGroup)for(i in 0 until view.childCount)clear(view.getChildAt(i))
+    }
     private fun update(params:WindowManager.LayoutParams,chosen:RefreshRatePolicy.Mode?):Boolean {
         val hz=chosen?.hz?:RefreshRatePolicy.TARGET_HZ;val mode=chosen?.id?:0
         if(params.preferredRefreshRate==hz&&params.preferredDisplayModeId==mode)return false
@@ -45,6 +59,15 @@ internal object HighRefreshWindow {
         if(view is ViewGroup)for(i in 0 until view.childCount)requestViews(view.getChildAt(i))
     }
     fun apply(window:Window?,view:View) {
+        if(!highRefresh(view.context)) {
+            window?.let {
+                val params=it.attributes
+                if(update(params,RefreshRatePolicy.Mode(0,0,0,0f)))it.attributes=params
+                if(Build.VERSION.SDK_INT>=35) { it.setFrameRatePowerSavingsBalanced(true); it.setFrameRateBoostOnTouchEnabled(true) }
+            }
+            clear(view)
+            return
+        }
         val display=view.display
         @Suppress("DEPRECATION")
         val active=display?.mode
@@ -71,7 +94,7 @@ internal object HighRefreshWindow {
     fun bindSurface(view:SurfaceView) {
         view.holder.addCallback(object:SurfaceHolder.Callback {
             private fun request(holder:SurfaceHolder) {
-                if(holder.surface.isValid)runCatching{holder.surface.setFrameRate(RefreshRatePolicy.TARGET_HZ,
+                if(holder.surface.isValid&&highRefresh(view.context))runCatching{holder.surface.setFrameRate(RefreshRatePolicy.TARGET_HZ,
                     Surface.FRAME_RATE_COMPATIBILITY_DEFAULT,Surface.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS)}
                 apply(view.context.activity()?.window,view)
             }

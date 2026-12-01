@@ -162,7 +162,7 @@ object ThinnNotificationChannels {
         val detail = "${selectedTone(context).title} 已選用。這不是正式氣象警報。"
         val message = NotificationCompat.Builder(context, channelId(context, Type.DEMO))
             .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle(title).setContentText(detail)
+            .setContentTitle(io.atmos.weather.ui.I18n.t(title)).setContentText(io.atmos.weather.ui.I18n.t(detail))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true).setContentIntent(click).build()
         return WeatherNotificationDispatcher.post(context, 201102, message, title, detail,

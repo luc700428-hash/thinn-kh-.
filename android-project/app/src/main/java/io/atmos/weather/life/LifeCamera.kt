@@ -194,8 +194,8 @@ internal fun SnapPageV2(snapshot: WeatherSnapshot?) {
     if (status.isNotEmpty()) Note(status)
     // Straight into a mode: the camera's other modes, one tap away.
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(Triple(Icons.Rounded.NightsStay, "超級夜景", CamMode.NIGHT), Triple(Icons.Rounded.Videocam, "錄影 4K", CamMode.VIDEO),
-            Triple(Icons.Rounded.Tune, "專業", CamMode.PRO), Triple(Icons.Rounded.Mic, "錄音", CamMode.AUDIO)).forEach { (icon, label, m) ->
+        listOf(Triple(Icons.Rounded.NightsStay, "夜景天文", CamMode.NIGHT), Triple(Icons.Rounded.Face, "人像美顏", CamMode.PORTRAIT),
+            Triple(Icons.Rounded.Videocam, "錄影 4K", CamMode.VIDEO), Triple(Icons.Rounded.Tune, "專業", CamMode.PRO)).forEach { (icon, label, m) ->
             Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(p.onSurface.copy(alpha = .06f)).clickable(onClickLabel = label) { cameraMode = m; cameraOpen = true }
                 .padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(icon, null, Modifier.size(22.dp), tint = p.onSurface.copy(alpha = .85f))
@@ -204,7 +204,7 @@ internal fun SnapPageV2(snapshot: WeatherSnapshot?) {
             }
         }
     }
-    Note("相機有超級夜景、錄影（最高 4K 60 fps，支援的手機可 8K）、專業手動與錄音；編輯有 ${SnapRender.Filter.entries.size - 1} 種濾鏡、13 種調整。照片、影片與錄音只存在你的手機。")
+    Note("左右滑動取景畫面可切換模式。夜景放上腳架會自動進入天文模式（最長累積 5 分鐘）；人像可即時磨皮美白，存檔再瘦臉大眼。拍完自動存相簿，點左下角縮圖可再編輯。")
     if (cameraOpen) CameraScreen(facts, template, cameraMode, onClose = { cameraOpen = false; cameraMode = CamMode.PHOTO }, onPhoto = { b, edit -> cameraOpen = false; editing = b to edit })
     editing?.let { (b, e) -> EditorScreen(b, e, facts, onClose = { editing = null }) }
 }
@@ -219,7 +219,12 @@ private fun FullScreen(onClose: () -> Unit, content: @Composable BoxScope.() -> 
 
 // ---------------------------------------------------------------- editor
 
-private enum class Tab(val label: String) { FILTER("濾鏡"), ADJUST("調整"), MARK("浮水印"), CROP("裁切") }
+private enum class Tab(val label: String) { FILTER("濾鏡"), BEAUTY("美顏"), ADJUST("調整"), MARK("浮水印"), CROP("裁切") }
+private enum class Face(val label: String) { SMOOTH("磨皮"), WHITEN("美白"), ROSY("紅潤"), SLIM("瘦臉"), EYES("大眼"), BRIGHT("亮眼"), CONTOUR("立體");
+    fun read(b: BeautyFx.Settings) = when (this) { SMOOTH -> b.smooth; WHITEN -> b.whiten; ROSY -> b.rosy; SLIM -> b.slim; EYES -> b.eyes; BRIGHT -> b.brightEyes; CONTOUR -> b.contour }
+    fun write(b: BeautyFx.Settings, v: Float) = when (this) { SMOOTH -> b.copy(smooth = v); WHITEN -> b.copy(whiten = v); ROSY -> b.copy(rosy = v)
+        SLIM -> b.copy(slim = v); EYES -> b.copy(eyes = v); BRIGHT -> b.copy(brightEyes = v); CONTOUR -> b.copy(contour = v) }
+}
 private enum class Tool(val label: String) {
     BRIGHT("亮度"), EXPOSURE("曝光"), CONTRAST("對比"), HIGHLIGHTS("高光"), SHADOWS("陰影"), SATURATION("飽和度"), VIBRANCE("自然飽和"),
     WARMTH("色溫"), TINT("色調"), SHARPEN("銳利度"), FADE("褪色"), GRAIN("顆粒"), VIGNETTE("暈影");
@@ -243,6 +248,7 @@ private fun EditorScreen(src: Bitmap, start: SnapRender.Edit, facts: LifeCards.S
     var edit by remember { mutableStateOf(start) }
     var tab by remember { mutableStateOf(Tab.FILTER) }
     var tool by remember { mutableStateOf(Tool.BRIGHT) }
+    var face by remember { mutableStateOf(Face.SMOOTH) }
     var status by remember { mutableStateOf("") }
     var saving by remember { mutableStateOf(false) }
     val small = remember(src) { val s = minOf(1f, 1280f / maxOf(src.width, src.height)); Bitmap.createScaledBitmap(src, maxOf(1, (src.width * s).roundToInt()), maxOf(1, (src.height * s).roundToInt()), true) }
@@ -332,6 +338,18 @@ private fun EditorScreen(src: Bitmap, start: SnapRender.Edit, facts: LifeCards.S
                             GlassSlider(edit.markOpacity, { edit = edit.copy(markOpacity = it) }, Modifier.weight(1f), valueRange = .3f..1f)
                         }
                     }
+                    Tab.BEAUTY -> {
+                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            BeautyFx.Preset.entries.forEach { pr -> SnapPill(pr.label, edit.beauty == pr.s) { edit = edit.copy(beauty = pr.s) } }
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        Text("${face.label}  ${(face.read(edit.beauty) * 100).roundToInt()}", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.align(Alignment.CenterHorizontally))
+                        GlassSlider(face.read(edit.beauty), { edit = edit.copy(beauty = face.write(edit.beauty, it)) }, Modifier.fillMaxWidth().padding(horizontal = 18.dp), valueRange = 0f..1f)
+                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Face.entries.forEach { f -> SnapPill(f.label + if (f.read(edit.beauty) > 0f) " •" else "", f == face) { face = f } }
+                        }
+                    }
                     Tab.CROP -> {
                         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             SnapRender.Aspect.entries.forEach { a -> SnapPill(a.label, edit.aspect == a) { edit = edit.copy(aspect = a) } }
@@ -349,7 +367,7 @@ private fun EditorScreen(src: Bitmap, start: SnapRender.Edit, facts: LifeCards.S
                     val on = t == tab
                     Column(Modifier.clip(RoundedCornerShape(14.dp)).clickable(onClickLabel = t.label) { tab = t }.padding(horizontal = 14.dp, vertical = 6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(when (t) { Tab.FILTER -> Icons.Rounded.AutoAwesome; Tab.ADJUST -> Icons.Rounded.Tune; Tab.MARK -> Icons.Rounded.TextFields; Tab.CROP -> Icons.Rounded.Crop },
+                        Icon(when (t) { Tab.FILTER -> Icons.Rounded.AutoAwesome; Tab.BEAUTY -> Icons.Rounded.Face; Tab.ADJUST -> Icons.Rounded.Tune; Tab.MARK -> Icons.Rounded.TextFields; Tab.CROP -> Icons.Rounded.Crop },
                             null, Modifier.size(24.dp), tint = if (on) Color(0xFFFFD60A) else Color.White.copy(alpha = .6f))
                         Spacer(Modifier.height(3.dp))
                         Text(t.label, color = if (on) Color.White else Color.White.copy(alpha = .6f), fontSize = 14.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium)

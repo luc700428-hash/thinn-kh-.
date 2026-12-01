@@ -37,7 +37,7 @@ class UpdateCheckWorker(context:Context, params:WorkerParameters): CoroutineWork
         val detail="發現新版本，開啟更新中心查看特色並安全安裝"
         val message=NotificationCompat.Builder(ctx,ThinnNotificationChannels.channelId(ctx, ThinnNotificationChannels.Type.UPDATES))
             .setSmallIcon(android.R.drawable.stat_sys_download_done)
-            .setContentTitle(title).setContentText(detail).setStyle(NotificationCompat.BigTextStyle().bigText(detail))
+            .setContentTitle(io.atmos.weather.ui.I18n.t(title)).setContentText(io.atmos.weather.ui.I18n.t(detail)).setStyle(NotificationCompat.BigTextStyle().bigText(io.atmos.weather.ui.I18n.t(detail)))
             .setAutoCancel(true).setContentIntent(go).setCategory(NotificationCompat.CATEGORY_STATUS)
             .build()
         if (WeatherNotificationDispatcher.post(ctx,752,message,title,detail,XiaomiFocusBridge.Kind.APP_UPDATE)) {

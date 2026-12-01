@@ -152,7 +152,7 @@ class LifePagesRenderingTest {
             val fonts = render("fonts", dark) { io.atmos.weather.ui.FontPicker(0) {} }
             assertTrue(fonts, fonts.contains("霞鶩文楷") && fonts.contains("粉圓") && fonts.contains("思源宋體") && fonts.contains("MB"))
             val snap = render("snap", dark) { Column { LifeFeatureContent("snap", snapshot()) {} } }
-            assertTrue(snap, snap.contains("開啟相機") && snap.contains("雜誌") && snap.contains("種濾鏡"))
+            assertTrue(snap, snap.contains("開啟相機") && snap.contains("雜誌") && snap.contains("夜景天文"))
             val transit = render("transit", dark) { Column { LifeFeatureContent("transit", null) {} } }
             assertTrue(transit, transit.contains("駕車模式") && transit.contains("南迴線"))
             val family = render("family", dark) { Column { LifeFeatureContent("family", null) {} } }

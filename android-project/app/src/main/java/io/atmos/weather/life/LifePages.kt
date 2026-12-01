@@ -64,7 +64,7 @@ object LifeFeatures {
     val titles = linkedMapOf(
         "pressure" to "氣壓不適預警", "calendar" to "行事曆天氣", "rules" to "自訂天氣規則", "family" to "家人天氣關懷",
         "snap" to "天空浮水印相機", "closure" to "停班停課速查", "water" to "水庫與水情警戒", "kit" to "防災包清單",
-        "shelter" to "避難收容處所", "disaster" to "災難省電模式", "transit" to "火車、高鐵與駕車模式",
+        "shelter" to "避難收容處所", "disaster" to "災難省電模式", "transit" to "火車、高鐵與駕車模式", "buddy" to "我的 Q 版夥伴",
     )
     fun title(id: String) = titles[id] ?: "生活工具"
 }
@@ -89,6 +89,7 @@ internal fun ColumnScope.LifeFeatureContent(id: String, snapshot: WeatherSnapsho
             "shelter" -> ShelterPageV2()
             "disaster" -> DisasterSettingsV2(onClose)
             "transit" -> TransitPageV2()
+            "buddy" -> io.atmos.weather.widgets.BuddyPage(snapshot)
         }
 }
 

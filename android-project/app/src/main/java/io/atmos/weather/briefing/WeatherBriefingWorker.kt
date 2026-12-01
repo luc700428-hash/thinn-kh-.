@@ -60,8 +60,8 @@ class WeatherBriefingWorker(context:Context,params:WorkerParameters):CoroutineWo
             val title="${io.atmos.weather.location.LocationLabels.city(city).name} · ${summary.title}"
             val n=NotificationCompat.Builder(ctx,ThinnNotificationChannels.channelId(ctx,ThinnNotificationChannels.Type.BRIEFINGS))
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
-                .setContentTitle(title).setContentText(summary.subtitle)
-                .setStyle(NotificationCompat.BigTextStyle().bigText(summary.body))
+                .setContentTitle(io.atmos.weather.ui.I18n.t(title)).setContentText(io.atmos.weather.ui.I18n.t(summary.subtitle))
+                .setStyle(NotificationCompat.BigTextStyle().bigText(io.atmos.weather.ui.I18n.t(summary.body)))
                 .setAutoCancel(true).setContentIntent(intent)
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT).build()

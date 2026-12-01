@@ -64,8 +64,8 @@ class CwaAlertWorker(appContext: Context, params: WorkerParameters) : CoroutineW
                     val notification=NotificationCompat.Builder(context,
                         ThinnNotificationChannels.channelId(context,ThinnNotificationChannels.Type.WARNINGS))
                         .setSmallIcon(android.R.drawable.ic_dialog_alert)
-                        .setContentTitle(title).setContentText(body.take(170))
-                        .setStyle(NotificationCompat.BigTextStyle().bigText(body.take(450)))
+                        .setContentTitle(io.atmos.weather.ui.I18n.t(title)).setContentText(io.atmos.weather.ui.I18n.t(body.take(170)))
+                        .setStyle(NotificationCompat.BigTextStyle().bigText(io.atmos.weather.ui.I18n.t(body.take(450))))
                         .setPriority(NotificationCompat.PRIORITY_HIGH)
                         .setCategory(NotificationCompat.CATEGORY_STATUS)
                         .setAutoCancel(true).setContentIntent(open).build()
@@ -107,9 +107,9 @@ class CwaAlertWorker(appContext: Context, params: WorkerParameters) : CoroutineW
             if (settings.getBoolean("cwa_seen_$keyId",false)) continue
             val notification = NotificationCompat.Builder(context, ThinnNotificationChannels.channelId(context, ThinnNotificationChannels.Type.WARNINGS))
                 .setSmallIcon(android.R.drawable.ic_dialog_alert)
-                .setContentTitle("中央氣象署：${alert.title}")
-                .setContentText(alert.summary.take(120).ifBlank { "請查看官方最新警特報資訊。" })
-                .setStyle(NotificationCompat.BigTextStyle().bigText(alert.summary.take(500)))
+                .setContentTitle(io.atmos.weather.ui.I18n.t("中央氣象署：${alert.title}"))
+                .setContentText(io.atmos.weather.ui.I18n.t(alert.summary.take(120).ifBlank { "請查看官方最新警特報資訊。" }))
+                .setStyle(NotificationCompat.BigTextStyle().bigText(io.atmos.weather.ui.I18n.t(alert.summary.take(500))))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setCategory(NotificationCompat.CATEGORY_STATUS)
                 .setGroup(groupKey)
@@ -128,12 +128,12 @@ class CwaAlertWorker(appContext: Context, params: WorkerParameters) : CoroutineW
             }
         }
         if (sentCount > 1) {
-            val summaryStyle=NotificationCompat.InboxStyle().setBigContentTitle("中央氣象署 · ${sentCount} 則相關特報")
+            val summaryStyle=NotificationCompat.InboxStyle().setBigContentTitle(io.atmos.weather.ui.I18n.t("中央氣象署 · ${sentCount} 則相關特報"))
             newAlerts.forEach { summaryStyle.addLine(it.title) }
             val summary = NotificationCompat.Builder(context,ThinnNotificationChannels.channelId(context, ThinnNotificationChannels.Type.WARNINGS))
                     .setSmallIcon(android.R.drawable.ic_dialog_alert)
-                    .setContentTitle("中央氣象署 · ${sentCount} 則特報")
-                    .setContentText("點選查看不同警特報與發布區域")
+                    .setContentTitle(io.atmos.weather.ui.I18n.t("中央氣象署 · ${sentCount} 則特報"))
+                    .setContentText(io.atmos.weather.ui.I18n.t("點選查看不同警特報與發布區域"))
                     .setStyle(summaryStyle).setGroup(groupKey).setGroupSummary(true)
                     .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
                     .setPriority(NotificationCompat.PRIORITY_HIGH)

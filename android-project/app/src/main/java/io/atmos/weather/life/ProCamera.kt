@@ -60,8 +60,10 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -113,11 +115,19 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** The camera's modes, in the order of the ribbon above the shutter. */
-internal enum class CamMode(val label: String) { NIGHT("超級夜景"), PHOTO("拍照"), VIDEO("錄影"), PRO("專業"), AUDIO("錄音") }
+internal enum class CamMode(val label: String) { NIGHT("夜景"), PORTRAIT("人像"), PHOTO("拍照"), VIDEO("錄影"), PRO("專業"), AUDIO("錄音") }
+
+/** The tray above the shutter: live filters, beauty, or the watermark styles. */
+private enum class Tray { NONE, FILTER, BEAUTY, MARK }
+private enum class BeautyDial(val label: String) { SMOOTH("磨皮"), WHITEN("美白"), ROSY("紅潤"), SLIM("瘦臉"), EYES("大眼"), BRIGHT("亮眼"), CONTOUR("立體") }
+private fun BeautyFx.Settings.read(d: BeautyDial) = when (d) { BeautyDial.SMOOTH -> smooth; BeautyDial.WHITEN -> whiten; BeautyDial.ROSY -> rosy
+    BeautyDial.SLIM -> slim; BeautyDial.EYES -> eyes; BeautyDial.BRIGHT -> brightEyes; BeautyDial.CONTOUR -> contour }
+private fun BeautyFx.Settings.write(d: BeautyDial, v: Float) = when (d) { BeautyDial.SMOOTH -> copy(smooth = v); BeautyDial.WHITEN -> copy(whiten = v)
+    BeautyDial.ROSY -> copy(rosy = v); BeautyDial.SLIM -> copy(slim = v); BeautyDial.EYES -> copy(eyes = v); BeautyDial.BRIGHT -> copy(brightEyes = v); BeautyDial.CONTOUR -> copy(contour = v) }
 
 /** 拍照 looks served by the phone maker's own processing (CameraX extensions), when the phone has them. */
 internal enum class PhotoLook(val label: String, val ext: Int?) {
-    STANDARD("標準", null), AUTO("智慧優化", ExtensionMode.AUTO), HDR("HDR", ExtensionMode.HDR), PORTRAIT("人像", ExtensionMode.BOKEH), BEAUTY("美顏", ExtensionMode.FACE_RETOUCH)
+    STANDARD("標準", null), AUTO("智慧優化", ExtensionMode.AUTO), HDR("HDR", ExtensionMode.HDR)
 }
 
 internal enum class WhiteBalance(val label: String, val mode: Int) {
@@ -212,7 +222,16 @@ internal fun CameraScreen(facts: LifeCards.SnapFacts, startTemplate: SnapRender.
     var progress by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
     var settingsOpen by remember { mutableStateOf(false) }
-    var trayOpen by remember { mutableStateOf(false) }
+    var tray by remember { mutableStateOf(Tray.NONE) }
+    var liveFilter by rememberSaveable { mutableStateOf(SnapRender.Filter.ORIGINAL) }
+    var beauty by remember { mutableStateOf(if (startMode == CamMode.PORTRAIT) BeautyFx.Preset.NATURAL.s else BeautyFx.Settings()) }
+    var beautyDial by remember { mutableStateOf(BeautyDial.SMOOTH) }
+    var lastShot by remember { mutableStateOf<Pair<Bitmap, SnapRender.Edit>?>(null) }
+    var lastThumb by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+    var astroTotal by remember { mutableIntStateOf(0) }       // 0 = automatic (tripod decides)
+    var astroForced by remember { mutableStateOf(false) }
+    var astroPlan by remember { mutableStateOf<AstroStack.Plan?>(null) }
+    var cancelBurst by remember { mutableStateOf(false) }
     var pro by remember { mutableStateOf(ProSettings()) }
     var dial by remember { mutableStateOf(ProDial.EV) }
     var ability by remember { mutableStateOf<CameraAbility?>(null) }
@@ -221,6 +240,7 @@ internal fun CameraScreen(facts: LifeCards.SnapFacts, startTemplate: SnapRender.
     var videoQualities by remember { mutableStateOf<List<String>>(emptyList()) }
     var fps60Ok by remember { mutableStateOf(false) }
     val eightK = remember { HighResVideo.find(ctx) }
+    val onTripod = rememberOnTripod(mode == CamMode.NIGHT && granted)
     var recording by remember { mutableStateOf<Recording?>(null) }
     var recSeconds by remember { mutableLongStateOf(0L) }
     var recPaused by remember { mutableStateOf(false) }
@@ -266,7 +286,7 @@ internal fun CameraScreen(facts: LifeCards.SnapFacts, startTemplate: SnapRender.
     }
 
     // Bind the camera for the mode. Rebinding is how CameraX switches lens, mode and extension.
-    DisposableEffect(provider, granted, mode, front, look, prefs.video, prefs.fps60, prefs.stabilize, prefs.bestQuality, burn, prefs.histogram, eightKActive) {
+    DisposableEffect(provider, granted, mode, front, look, prefs.video, prefs.fps60, prefs.stabilize, prefs.bestQuality, burn, prefs.histogram, eightKActive, astroForced, beauty.any && mode == CamMode.PORTRAIT) {
         val p = provider
         var effect: OverlayEffect? = null
         camera = null; imageCapture = null; videoCapture = null; ability = null; histogram = null
@@ -274,7 +294,8 @@ internal fun CameraScreen(facts: LifeCards.SnapFacts, startTemplate: SnapRender.
             val base = if (front) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA
             val ext = extensions
             looks = PhotoLook.entries.filter { it.ext == null || runCatching { ext?.isExtensionAvailable(base, it.ext) }.getOrNull() == true }.toSet()
-            val wantExt = when (mode) { CamMode.NIGHT -> ExtensionMode.NIGHT; CamMode.PHOTO -> look.ext; else -> null }
+            val wantExt = when (mode) { CamMode.NIGHT -> if (astroForced) null else ExtensionMode.NIGHT; CamMode.PHOTO -> look.ext
+                CamMode.PORTRAIT -> if (beauty.any) null else ExtensionMode.BOKEH; else -> null }
             vendorNight = mode == CamMode.NIGHT && ext != null && runCatching { ext.isExtensionAvailable(base, ExtensionMode.NIGHT) }.getOrDefault(false)
             val selector = if (wantExt != null && ext != null && runCatching { ext.isExtensionAvailable(base, wantExt) }.getOrDefault(false))
                 runCatching { ext.getExtensionEnabledCameraSelector(base, wantExt) }.getOrDefault(base) else base
@@ -388,11 +409,24 @@ internal fun CameraScreen(facts: LifeCards.SnapFacts, startTemplate: SnapRender.
     }
     LaunchedEffect(flash, imageCapture) { runCatching { imageCapture?.flashMode = flash.mode } }
     // 專業 and 超級夜景 settings go straight into the camera's capture requests.
-    LaunchedEffect(camera, pro, mode, vendorNight, ability) {
+    LaunchedEffect(camera, pro, mode, vendorNight, ability, astroPlan) {
         val c = camera ?: return@LaunchedEffect; val a = ability
         val c2 = runCatching { Camera2CameraControl.from(c.cameraControl) }.getOrNull() ?: return@LaunchedEffect
         val b = CaptureRequestOptions.Builder()
+        val plan = astroPlan
         when {
+            plan != null -> {
+                // 天文模式: long fixed exposures, high ISO, focus at infinity.
+                b.setCaptureRequestOption(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.CONTROL_AE_MODE_OFF)
+                b.setCaptureRequestOption(CaptureRequest.SENSOR_EXPOSURE_TIME, plan.frameNs)
+                b.setCaptureRequestOption(CaptureRequest.SENSOR_SENSITIVITY, plan.iso)
+                b.setCaptureRequestOption(CaptureRequest.SENSOR_FRAME_DURATION, plan.frameNs)
+                if (a != null && a.minFocus > 0f) {
+                    b.setCaptureRequestOption(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_OFF)
+                    b.setCaptureRequestOption(CaptureRequest.LENS_FOCUS_DISTANCE, 0f)
+                }
+                b.setCaptureRequestOption(CaptureRequest.NOISE_REDUCTION_MODE, CaptureRequest.NOISE_REDUCTION_MODE_HIGH_QUALITY)
+            }
             mode == CamMode.PRO -> {
                 b.setCaptureRequestOption(CaptureRequest.CONTROL_AWB_MODE, pro.wb.mode)
                 if (a?.manualSensor == true && (pro.iso != null || pro.shutterNs != null)) {
@@ -451,19 +485,64 @@ internal fun CameraScreen(facts: LifeCards.SnapFacts, startTemplate: SnapRender.
     LaunchedEffect(hiresRecording) { if (!hiresRecording) return@LaunchedEffect; recSeconds = 0; while (isActive) { delay(1000); recSeconds++ } }
     val rotation = remember { runCatching { @Suppress("DEPRECATION") (ctx.getSystemService(Context.WINDOW_SERVICE) as android.view.WindowManager).defaultDisplay.rotation * 90 }.getOrDefault(0) }
 
+    /** Like the iPhone camera: each photo is finished (look, beauty, watermark) and saved at once; the thumbnail opens it for editing. */
+    suspend fun deliver(original: Bitmap) {
+        val edit = SnapRender.Edit(aspect = aspect, template = template, filter = liveFilter,
+            beauty = if (mode == CamMode.PHOTO || mode == CamMode.PORTRAIT) beauty else BeautyFx.Settings())
+        blink.snapTo(1f); scope.launch { blink.animateTo(0f, tween(260)) }
+        progress = if (edit.beauty.any) "美顏處理中…" else ""
+        val done = withContext(Dispatchers.Default) { runCatching { SnapRender.render(ctx, original, edit, facts, 3200) }.getOrNull() }
+        progress = ""
+        if (done == null) { message = "照片處理失敗，請再拍一次"; return }
+        val uri = withContext(Dispatchers.IO) { LifeCards.saveToGallery(ctx, done) }
+        lastShot = original to edit
+        lastThumb = withContext(Dispatchers.Default) { val k = 160f / maxOf(done.width, done.height); Bitmap.createScaledBitmap(done, (done.width * k).roundToInt().coerceAtLeast(1), (done.height * k).roundToInt().coerceAtLeast(1), true).asImageBitmap() }
+        message = if (uri != null) "已存到相簿 · 點左下角可再編輯" else "儲存失敗，請確認手機空間"
+    }
+
     fun takePhoto() {
         val ic = imageCapture ?: return
-        if (busy) return
-        busy = true
+        if (busy) { if (astroPlan != null || progress.startsWith("超級夜景")) cancelBurst = true; return }
+        busy = true; cancelBurst = false
         scope.launch {
             for (s in timer downTo 1) { countdown = s; delay(1000) }
             countdown = 0
             val mirror = front && prefs.mirrorFront
+            val astro = mode == CamMode.NIGHT && (onTripod || astroForced)
+            if (astro) {
+                // 天文模式: long frames aligned on the stars.
+                val a = ability
+                val total = if (astroTotal > 0) astroTotal else 240
+                val plan = if (a?.manualSensor == true) AstroStack.plan(total, a.shutterRange?.upper, a.isoRange) else null
+                val stacker = AstroStack.Stacker()
+                val frames = plan?.frames ?: 30
+                astroPlan = plan
+                if (plan != null) delay(1200) // let the long exposure settle in
+                val started = System.currentTimeMillis()
+                for (i in 1..frames) {
+                    if (cancelBurst) break
+                    val left = plan?.let { ((it.frameNs / 1_000_000L) * (frames - i + 1) / 1000).toInt() } ?: (frames - i + 1)
+                    progress = "天文模式 $i / $frames · 約剩 ${left / 60}:${String.format(java.util.Locale.US, "%02d", left % 60)} · 請勿碰觸手機"
+                    val img = ic.shot(ctx) ?: break
+                    val bmp = withContext(Dispatchers.Default) { img.upright(2400, mirror) }; img.close()
+                    if (bmp != null) withContext(Dispatchers.Default) { stacker.add(bmp); bmp.recycle() }
+                }
+                astroPlan = null
+                progress = "合成星空中…"
+                val result = withContext(Dispatchers.Default) { runCatching { stacker.result() }.getOrNull() }
+                busy = false
+                if (result != null) {
+                    deliver(result)
+                    if (plan != null) message = "天文模式完成：${stacker.used} 張 · 累積 ${((System.currentTimeMillis() - started) / 1000)} 秒"
+                } else { progress = ""; message = "天文拍攝失敗，請再試一次" }
+                return@launch
+            }
             if (mode == CamMode.NIGHT && !vendorNight) {
-                // 超級夜景: several frames, aligned and averaged.
+                // 超級夜景 (handheld): several frames, aligned and averaged.
                 val stacker = SnapPixels.Stacker()
                 val n = prefs.nightFrames
                 for (i in 1..n) {
+                    if (cancelBurst) break
                     progress = "超級夜景 $i / $n · 請保持手機穩定"
                     val img = ic.shot(ctx) ?: break
                     val bmp = withContext(Dispatchers.Default) { img.upright(2400, mirror) }; img.close()
@@ -471,9 +550,8 @@ internal fun CameraScreen(facts: LifeCards.SnapFacts, startTemplate: SnapRender.
                 }
                 progress = "合成中…"
                 val result = withContext(Dispatchers.Default) { runCatching { stacker.result() }.getOrNull() }
-                progress = ""; busy = false
-                blink.snapTo(1f); launch { blink.animateTo(0f, tween(260)) }
-                if (result != null) onPhoto(result, SnapRender.Edit(aspect = aspect, template = template)) else message = "夜景拍攝失敗，請再試一次"
+                busy = false
+                if (result != null) deliver(result) else { progress = ""; message = "夜景拍攝失敗，請再試一次" }
                 return@launch
             }
             if (mode == CamMode.NIGHT) progress = "夜景處理中，請保持穩定…"
@@ -481,11 +559,9 @@ internal fun CameraScreen(facts: LifeCards.SnapFacts, startTemplate: SnapRender.
             ic.takePicture(ImageCapture.OutputFileOptions.Builder(file).build(), ContextCompat.getMainExecutor(ctx), object : ImageCapture.OnImageSavedCallback {
                 override fun onImageSaved(r: ImageCapture.OutputFileResults) {
                     scope.launch {
-                        progress = ""
-                        blink.snapTo(1f); launch { blink.animateTo(0f, tween(260)) }
                         val bmp = withContext(Dispatchers.IO) { SnapRender.decode(ctx, Uri.fromFile(file), maxSide = 4000, mirror = mirror) }
                         file.delete(); busy = false
-                        if (bmp != null) onPhoto(bmp, SnapRender.Edit(aspect = aspect, template = template)) else message = "照片讀取失敗，請再拍一次"
+                        if (bmp != null) deliver(bmp) else { progress = ""; message = "照片讀取失敗，請再拍一次" }
                     }
                 }
                 override fun onError(e: ImageCaptureException) { busy = false; progress = ""; message = "拍照失敗，請再試一次" }
@@ -525,7 +601,21 @@ internal fun CameraScreen(facts: LifeCards.SnapFacts, startTemplate: SnapRender.
     var root by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
     val density = LocalDensity.current
     val insetTop = WindowInsets.statusBars.getTop(density)
-    val photoLike = mode == CamMode.PHOTO || mode == CamMode.NIGHT || mode == CamMode.PRO
+    val photoLike = mode == CamMode.PHOTO || mode == CamMode.PORTRAIT || mode == CamMode.NIGHT || mode == CamMode.PRO
+    // The live look on the viewfinder (GPU): the chosen filter and, for 拍照 and 人像, 美顏.
+    LaunchedEffect(liveFilter, beauty, mode) {
+        val filter = if (photoLike && liveFilter != SnapRender.Filter.ORIGINAL) SnapRender.filterMatrix(liveFilter) else null
+        val skin = if (mode == CamMode.PHOTO || mode == CamMode.PORTRAIT) beauty else BeautyFx.Settings()
+        runCatching { previewView.setRenderEffect(BeautyFx.previewEffect(skin, filter)) }
+    }
+    val modes = CamMode.entries
+    fun switchMode(step: Int) {
+        if (busy || recording != null || hiresRecording) return
+        val next = modes.getOrNull(modes.indexOf(mode) + step) ?: return
+        if (next == CamMode.VIDEO && !micGranted && prefs.sound) askMic.launch(Manifest.permission.RECORD_AUDIO)
+        if (next == CamMode.PORTRAIT && !beauty.any) beauty = BeautyFx.Preset.NATURAL.s
+        mode = next; tray = Tray.NONE
+    }
     // Where the camera's picture sits: like the iOS camera, the whole sensor picture (4:3 for photos,
     // 16:9 for video) under the top bar, so what you frame is exactly what is taken.
     val stream = if (mode == CamMode.VIDEO) 9f / 16f else 3f / 4f
@@ -568,19 +658,34 @@ internal fun CameraScreen(facts: LifeCards.SnapFacts, startTemplate: SnapRender.
                     }
                 } }, Modifier.at(previewRect))
                 else AndroidView({ previewView }, Modifier.at(previewRect)
-                    .pointerInput(camera, mode, pro.focus) {
-                        detectTapGestures { pos ->
-                            val c = camera ?: return@detectTapGestures
-                            if (mode == CamMode.PRO && pro.focus != null) return@detectTapGestures
-                            val point = previewView.meteringPointFactory.createPoint(pos.x, pos.y)
-                            runCatching { c.cameraControl.startFocusAndMetering(FocusMeteringAction.Builder(point).setAutoCancelDuration(4, TimeUnit.SECONDS).build()) }
-                            focusAt = Offset(pos.x + previewRect.left, pos.y + previewRect.top)
-                        }
-                    }
-                    .pointerInput(camera) {
-                        detectTransformGestures { _, _, z, _ ->
-                            val c = camera ?: return@detectTransformGestures
-                            if (z != 1f) runCatching { c.cameraControl.setZoomRatio((zoom * z).coerceIn(c.cameraInfo.zoomState.value?.minZoomRatio ?: 1f, maxZoom)) }
+                    .pointerInput(camera, mode, pro.focus, busy) {
+                        // One finger: tap to focus, swipe sideways to change mode. Two fingers: zoom.
+                        awaitEachGesture {
+                            val down = awaitFirstDown()
+                            var dx = 0f; var dy = 0f; var pinched = false
+                            val t0 = System.currentTimeMillis()
+                            while (true) {
+                                val ev = awaitPointerEvent()
+                                val pressed = ev.changes.filter { it.pressed }
+                                if (pressed.isEmpty()) break
+                                if (pressed.size >= 2) {
+                                    pinched = true
+                                    val z = ev.calculateZoom()
+                                    camera?.let { c -> if (z != 1f) runCatching { c.cameraControl.setZoomRatio((zoom * z).coerceIn(c.cameraInfo.zoomState.value?.minZoomRatio ?: 1f, maxZoom)) } }
+                                    ev.changes.forEach { it.consume() }
+                                } else { val ch = pressed[0]; dx += ch.positionChange().x; dy += ch.positionChange().y }
+                            }
+                            if (pinched) return@awaitEachGesture
+                            val swipe = 60.dp.toPx()
+                            if (abs(dx) > swipe && abs(dx) > abs(dy) * 1.5f) switchMode(if (dx < 0) 1 else -1)
+                            else if (abs(dx) < 12.dp.toPx() && abs(dy) < 12.dp.toPx() && System.currentTimeMillis() - t0 < 400) {
+                                val c = camera ?: return@awaitEachGesture
+                                if (mode == CamMode.PRO && pro.focus != null) return@awaitEachGesture
+                                val pos = down.position
+                                val point = previewView.meteringPointFactory.createPoint(pos.x, pos.y)
+                                runCatching { c.cameraControl.startFocusAndMetering(FocusMeteringAction.Builder(point).setAutoCancelDuration(4, TimeUnit.SECONDS).build()) }
+                                focusAt = Offset(pos.x + previewRect.left, pos.y + previewRect.top)
+                            }
                         }
                     })
                 // Shade outside the photo's frame, grid, level and focus square.
@@ -655,7 +760,6 @@ internal fun CameraScreen(facts: LifeCards.SnapFacts, startTemplate: SnapRender.
                         Text(label, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold,
                             modifier = Modifier.clip(RoundedCornerShape(99.dp)).background(Color.Black.copy(alpha = .38f)).clickable { settingsOpen = true }.padding(horizontal = 14.dp, vertical = 11.dp))
                     }
-                    if (photoLike) { Spacer(Modifier.width(8.dp)); RoundTool(Icons.Rounded.TextFields, "浮水印樣式", trayOpen) { trayOpen = !trayOpen } }
                     Spacer(Modifier.width(8.dp))
                     RoundTool(Icons.Rounded.Settings, "相機設定") { settingsOpen = true }
                 }
@@ -686,27 +790,73 @@ internal fun CameraScreen(facts: LifeCards.SnapFacts, startTemplate: SnapRender.
             if (mode != CamMode.AUDIO) Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(260.dp).background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = .82f)))))
             Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (granted && mode != CamMode.AUDIO && !eightKActive && recording == null) {
-                    // The watermark styles, when their tray is open (the button in the top bar), take this row.
-                    if (trayOpen && photoLike) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        SnapRender.Template.entries.forEach { t ->
-                            val on = t == template
-                            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable(onClickLabel = t.label) { template = t }) {
-                                Box(Modifier.size(42.dp).clip(CircleShape).background(if (on) Color.White.copy(alpha = .28f) else Color.Black.copy(alpha = .42f))
-                                    .border(if (on) 2.5.dp else 1.dp, if (on) Color(0xFFFFD60A) else Color.White.copy(alpha = .3f), CircleShape), contentAlignment = Alignment.Center) {
-                                    Text(t.glyph, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    when (tray) {
+                        Tray.MARK -> Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            SnapRender.Template.entries.forEach { t ->
+                                val on = t == template
+                                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable(onClickLabel = t.label) { template = t }) {
+                                    Box(Modifier.size(42.dp).clip(CircleShape).background(if (on) Color.White.copy(alpha = .28f) else Color.Black.copy(alpha = .42f))
+                                        .border(if (on) 2.5.dp else 1.dp, if (on) Color(0xFFFFD60A) else Color.White.copy(alpha = .3f), CircleShape), contentAlignment = Alignment.Center) {
+                                        Text(t.glyph, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                    Text(t.label, color = if (on) Color(0xFFFFD60A) else Color.White.copy(alpha = .8f), fontSize = 14.sp, maxLines = 1)
                                 }
-                                Text(t.label, color = if (on) Color(0xFFFFD60A) else Color.White.copy(alpha = .8f), fontSize = 14.sp, maxLines = 1)
                             }
                         }
-                    } else when (mode) {
-                        CamMode.PHOTO -> Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            PhotoLook.entries.forEach { l -> Pill(l.label, l == look, enabled = l in looks) { look = l } }
+                        Tray.FILTER -> Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            SnapRender.Filter.entries.forEach { f -> Pill(f.label, f == liveFilter) { liveFilter = f } }
                         }
-                        CamMode.NIGHT -> Text(if (vendorNight) "使用手機原廠夜景演算法" else "${prefs.nightFrames} 張連拍對齊疊合 · 降噪提亮", color = Color.White.copy(alpha = .85f), fontSize = 14.sp,
-                            modifier = Modifier.clip(RoundedCornerShape(99.dp)).background(Color.Black.copy(alpha = .45f)).padding(horizontal = 12.dp, vertical = 6.dp))
-                        CamMode.PRO -> ProControls(pro, dial, ability, { pro = it }, { dial = it })
-                        else -> {}
+                        Tray.BEAUTY -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                BeautyFx.Preset.entries.forEach { pr -> Pill(pr.label, beauty == pr.s) { beauty = pr.s } }
+                            }
+                            Row(Modifier.fillMaxWidth().padding(horizontal = 22.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text("${beautyDial.label} ${(beauty.read(beautyDial) * 100).roundToInt()}", color = Color.White, fontSize = 14.sp, modifier = Modifier.width(76.dp))
+                                io.atmos.weather.ui.GlassSlider(beauty.read(beautyDial), { beauty = beauty.write(beautyDial, it) }, Modifier.weight(1f), valueRange = 0f..1f)
+                            }
+                            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                BeautyDial.entries.forEach { d -> Pill(d.label + if (beauty.read(d) > 0f) " •" else "", d == beautyDial) { beautyDial = d } }
+                            }
+                        }
+                        Tray.NONE -> when (mode) {
+                            CamMode.PHOTO -> Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                PhotoLook.entries.forEach { l -> Pill(l.label, l == look, enabled = l in looks) { look = l } }
+                            }
+                            CamMode.PORTRAIT -> Text(if (beauty.any) "人像美顏 · 即時磨皮美白，存檔時再瘦臉大眼" else "人像模式 · 背景虛化（手機支援時）", color = Color.White.copy(alpha = .85f), fontSize = 14.sp,
+                                modifier = Modifier.clip(RoundedCornerShape(99.dp)).background(Color.Black.copy(alpha = .45f)).padding(horizontal = 12.dp, vertical = 6.dp))
+                            CamMode.NIGHT -> if (onTripod || astroForced) Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically) {
+                                Text(if (onTripod) "已偵測腳架 · 天文" else "天文", color = Color(0xFFFFD60A), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                Pill("自動", astroTotal == 0) { astroTotal = 0 }
+                                AstroStack.TOTALS.forEach { t -> Pill(if (t < 60) "${t} 秒" else "${t / 60} 分", astroTotal == t) { astroTotal = t } }
+                                if (!onTripod) Pill("關閉天文", false) { astroForced = false }
+                            } else Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text(if (vendorNight) "手機原廠夜景" else "${prefs.nightFrames} 張連拍對齊疊合", color = Color.White.copy(alpha = .85f), fontSize = 14.sp,
+                                    modifier = Modifier.clip(RoundedCornerShape(99.dp)).background(Color.Black.copy(alpha = .45f)).padding(horizontal = 12.dp, vertical = 6.dp))
+                                Pill("天文（需腳架）", false) { astroForced = true }
+                            }
+                            CamMode.PRO -> ProControls(pro, dial, ability, { pro = it }, { dial = it })
+                            else -> {}
+                        }
+                    }
+                    // Look, beauty and watermark buttons for the photo modes.
+                    if (photoLike && mode != CamMode.PRO) {
+                        Spacer(Modifier.height(10.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            @Composable fun TrayButton(t: Tray, icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, active: Boolean) {
+                                Row(Modifier.clip(RoundedCornerShape(99.dp)).background(if (tray == t) Color.White else Color.Black.copy(alpha = .45f))
+                                    .clickable(onClickLabel = label) { tray = if (tray == t) Tray.NONE else t }.padding(horizontal = 12.dp, vertical = 7.dp),
+                                    verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(icon, null, Modifier.size(17.dp), tint = if (tray == t) Color.Black else if (active) Color(0xFFFFD60A) else Color.White)
+                                    Spacer(Modifier.width(5.dp))
+                                    Text(label, color = if (tray == t) Color.Black else Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                }
+                            }
+                            TrayButton(Tray.FILTER, Icons.Rounded.FilterVintage, if (liveFilter == SnapRender.Filter.ORIGINAL) "濾鏡" else liveFilter.label, liveFilter != SnapRender.Filter.ORIGINAL)
+                            if (mode == CamMode.PHOTO || mode == CamMode.PORTRAIT) TrayButton(Tray.BEAUTY, Icons.Rounded.Face, "美顏", beauty.any)
+                            TrayButton(Tray.MARK, Icons.Rounded.TextFields, template.label, template != SnapRender.Template.NONE)
+                        }
                     }
                     Spacer(Modifier.height(10.dp))
                 }
@@ -717,18 +867,20 @@ internal fun CameraScreen(facts: LifeCards.SnapFacts, startTemplate: SnapRender.
                         val on = m == mode
                         Text(m.label, color = if (on) Color(0xFFFFD60A) else Color.White.copy(alpha = .85f), fontSize = 15.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
                             modifier = Modifier.clip(RoundedCornerShape(99.dp)).clickable(onClickLabel = m.label) {
-                                if (m == CamMode.VIDEO && !micGranted && prefs.sound) askMic.launch(Manifest.permission.RECORD_AUDIO)
-                                mode = m
+                                switchMode(modes.indexOf(m) - modes.indexOf(mode))
                             }.padding(horizontal = 6.dp, vertical = 4.dp))
                     }
                 }
                 Spacer(Modifier.height(12.dp))
                 if (mode != CamMode.AUDIO) Row(Modifier.fillMaxWidth().padding(horizontal = 34.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(50.dp).clip(RoundedCornerShape(12.dp)).border(2.dp, Color.White, RoundedCornerShape(12.dp)).clickable {
+                    // The last photo (tap to edit it), or the library before the first shot; pause while recording.
+                    Box(Modifier.size(50.dp).clip(RoundedCornerShape(12.dp)).border(2.dp, Color.White, RoundedCornerShape(12.dp)).clickable(onClickLabel = if (lastShot != null) "編輯剛拍的照片" else "相簿") {
                         if (recording != null) { recording?.let { r -> if (recPaused) r.resume() else r.pause(); recPaused = !recPaused } }
-                        else pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                        else lastShot?.let { (b, e) -> onPhoto(b, e) } ?: pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                     }, contentAlignment = Alignment.Center) {
-                        Icon(if (recording != null) (if (recPaused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause) else Icons.Rounded.PhotoLibrary,
+                        val thumb = lastThumb
+                        if (recording == null && thumb != null) Image(thumb, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                        else Icon(if (recording != null) (if (recPaused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause) else Icons.Rounded.PhotoLibrary,
                             if (recording != null) (if (recPaused) "繼續錄影" else "暫停錄影") else "相簿", tint = Color.White)
                     }
                     Spacer(Modifier.weight(1f))
@@ -737,7 +889,8 @@ internal fun CameraScreen(facts: LifeCards.SnapFacts, startTemplate: SnapRender.
                     Box(Modifier.size(84.dp).clip(CircleShape).border(4.dp, Color.White, CircleShape).padding(if (rec) 22.dp else 7.dp)
                         .clip(if (rec) RoundedCornerShape(8.dp) else CircleShape)
                         .background(if (isVideo) Color(0xFFFF3B30) else if (busy) Color.White.copy(alpha = .45f) else Color.White)
-                        .clickable(enabled = granted && (!busy || isVideo), role = Role.Button, onClickLabel = if (isVideo) (if (rec) "停止錄影" else "開始錄影") else "拍照") {
+                        .clickable(enabled = granted && (!busy || isVideo || astroPlan != null || progress.startsWith("超級夜景") || progress.startsWith("天文")), role = Role.Button,
+                            onClickLabel = if (isVideo) (if (rec) "停止錄影" else "開始錄影") else if (busy) "停止連拍" else "拍照") {
                             if (isVideo) toggleVideo() else takePhoto()
                         })
                     Spacer(Modifier.weight(1f))
