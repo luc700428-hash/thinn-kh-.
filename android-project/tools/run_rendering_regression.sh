@@ -51,6 +51,10 @@ collect_evidence() {
   timeout 15s adb logcat -d -t 8000 > "$evidence/logcat.txt" 2>&1
   timeout 20s adb pull /sdcard/Android/data/io.atmos.weather/files/ui-regression "$evidence/screens" >/dev/null 2>&1
   printf '%s\n' "$status" > "$evidence/exit-code.txt"
+  if (( status != 0 )); then
+    # Public annotations: the job log needs a signed-in viewer, annotations do not.
+    python3 "$project/tools/annotate_ui_failures.py" "$results" "$evidence/logcat.txt" "$attempt" || true
+  fi
   exit "$status"
 }
 trap collect_evidence EXIT

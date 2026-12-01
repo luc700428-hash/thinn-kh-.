@@ -17,6 +17,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -53,21 +56,34 @@ sealed interface NextOtaState {
 }
 
 @Composable
-private fun UpdateVersionArtwork(version:String) {
-    Box(Modifier.size(60.dp).clip(RoundedCornerShape(14.dp))
-        .background(Brush.linearGradient(listOf(Color(0xFF40382F),Color(0xFFB6A18A),
-            brandColor(0xFF2E3734),brandColor(0xFF718C85)))).thinnSpecularEdge(14.dp),
-        contentAlignment=Alignment.Center) {
-        Canvas(Modifier.matchParentSize()) {
-            val w=size.width;val h=size.height
-            val ribbon=Path().apply {
-                moveTo(w*.35f,0f);cubicTo(w*.95f,h*.20f,-w*.20f,h*.53f,w*.15f,h)
-                lineTo(w*.50f,h);cubicTo(w*.05f,h*.58f,w*1.20f,h*.28f,w*.72f,0f);close()
-            }
-            drawPath(ribbon,Brush.linearGradient(listOf(Color.White.copy(alpha=.40f),Color.Transparent)))
-        }
-        Text(version.removePrefix("v").substringBefore('.'),fontSize=38.sp,color=Color(0xFFF3E9DB),
-            fontWeight=FontWeight.SemiBold,fontStyle=FontStyle.Italic,letterSpacing=(-2).sp)
+internal fun UpdateVersionArtwork(version:String,side:androidx.compose.ui.unit.Dp=60.dp) {
+    // The major version as a large white numeral on a dark tile lit by a soft blue glow with a
+    // warm rose edge below. It is drawn at a fixed size and in the system sans-serif, so neither
+    // the reading font, the text-size setting nor the language changes it.
+    val major=version.removePrefix("v").substringBefore('.')
+    val density=androidx.compose.ui.platform.LocalDensity.current
+    val digit=with(density){(side*.37f).toSp()}
+    Box(Modifier.size(side).clip(RoundedCornerShape(side*.234f)).drawBehind {
+        val w=size.width;val h=size.height
+        drawRect(Color(0xFF11151D))
+        fun glow(color:Color,x:Float,y:Float,r:Float)=drawCircle(Brush.radialGradient(listOf(color,color.copy(alpha=color.alpha*.45f),Color.Transparent),
+            center=Offset(w*x,h*y),radius=w*r),radius=w*r,center=Offset(w*x,h*y))
+        glow(Color(0xFF3E6F9F),.50f,.46f,.58f)
+        glow(Color(0xFF86B1D8).copy(alpha=.95f),.43f,.35f,.32f)
+        glow(Color(0xFFBCCCDA).copy(alpha=.70f),.33f,.60f,.24f)
+        glow(Color(0xFFB0928F).copy(alpha=.62f),.55f,.73f,.25f)
+        drawRect(Brush.radialGradient(listOf(Color.Transparent,Color.Transparent,Color(0xFF11151D).copy(alpha=.92f)),
+            center=Offset(w*.5f,h*.5f),radius=w*.74f))
+    }.thinnSpecularEdge(side*.234f),contentAlignment=Alignment.Center) {
+        androidx.compose.material3.Text(major,color=Color.White,
+            style=androidx.compose.ui.text.TextStyle(fontSize=digit,lineHeight=digit,fontWeight=FontWeight.Bold,
+                fontFamily=androidx.compose.ui.text.font.FontFamily.SansSerif,letterSpacing=(-.012f).em,
+                fontFeatureSettings="lnum",
+                shadow=androidx.compose.ui.graphics.Shadow(Color(0x66000000),Offset(0f,with(density){1.dp.toPx()}),with(density){3.dp.toPx()}),
+                platformStyle=androidx.compose.ui.text.PlatformTextStyle(includeFontPadding=false),
+                lineHeightStyle=androidx.compose.ui.text.style.LineHeightStyle(androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center,
+                    androidx.compose.ui.text.style.LineHeightStyle.Trim.Both)),
+            modifier=Modifier.clearAndSetSemantics {})
     }
 }
 

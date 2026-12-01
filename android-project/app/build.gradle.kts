@@ -13,8 +13,8 @@ android {
         minSdk = 31
         targetSdk = 36
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        versionCode = providers.gradleProperty("THINN_VERSION_CODE").orNull?.toIntOrNull() ?: 25000000
-        versionName = providers.gradleProperty("THINN_VERSION_NAME").orNull ?: "25.0.0"
+        versionCode = providers.gradleProperty("THINN_VERSION_CODE").orNull?.toIntOrNull() ?: 26000000
+        versionName = providers.gradleProperty("THINN_VERSION_NAME").orNull ?: "26.0.0"
         // Git commit identifier injected by the CI, so installed builds can be audited.
         val sourceCommit = providers.gradleProperty("THINN_BUILD_SHA").orNull ?: "local"
         require(Regex("(?:[a-fA-F0-9]{40}|local)").matches(sourceCommit)) {
