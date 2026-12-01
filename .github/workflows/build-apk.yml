@@ -89,6 +89,12 @@ jobs:
             '-Dorg.gradle.jvmargs=-Xmx2300m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8' \
             -Pkotlin.compiler.execution.strategy=in-process \
             :app:testDebugUnitTest :app:lintRelease
+      - name: Report failing JVM tests and lint errors
+        if: failure()
+        run: >-
+          python3 android-project/tools/annotate_ui_failures.py
+          android-project/app/build/test-results/testDebugUnitTest - "JVM"
+          android-project/app/build/reports/lint-results-release.xml
       - name: Require completed tablet and seismic results
         run: python3 android-project/tools/verify_tablet_seismic_results.py android-project/app/build/test-results/testDebugUnitTest
       - name: Retain tablet and seismic evidence

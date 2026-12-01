@@ -65,7 +65,12 @@ class LifePagesRenderingTest {
             maxTempC = 25.0, minTempC = 18.0, usAqi = 42)
     }
 
-    private fun render(name: String, dark: Boolean, content: @androidx.compose.runtime.Composable () -> Unit): String {
+    /**
+     * [ready]: some cards finish their work on background threads (the driving card matches the freeway
+     * and the next camera off the main thread). Keep drawing until it holds, for up to 15 s, so a
+     * slow, busy CI machine gets the same screen as a fast one.
+     */
+    private fun render(name: String, dark: Boolean, ready: (String) -> Boolean = { true }, content: @androidx.compose.runtime.Composable () -> Unit): String {
         val ctx = RuntimeEnvironment.getApplication()
         IOS27AppearanceMode.update(ctx, if (dark) "dark" else "light")
         val c = Robolectric.buildActivity(ComponentActivity::class.java).setup(); val a = c.get(); val view = ComposeView(a)
@@ -73,10 +78,14 @@ class LifePagesRenderingTest {
             view.setContent { ThinnAppTheme { if (name == "disaster" || name == "outfit") content() else Column(Modifier.fillMaxSize().background(if (name == "home") Color(0xFF2E5C8A) else MaterialTheme.colorScheme.background)
                 .verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { content() } } }
             val parent = FrameLayout(a).apply { addView(view, ViewGroup.LayoutParams(w, h)) }; a.setContentView(parent)
-            repeat(4) {
+            fun pump() {
                 shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(120))
                 parent.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY)); parent.layout(0, 0, w, h)
             }
+            fun shown() = nodes(parent).filter { it.config.contains(SemanticsProperties.Text) }.joinToString("|") { it.config[SemanticsProperties.Text].joinToString("") }
+            repeat(4) { pump() }
+            val deadline = System.nanoTime() + 15_000_000_000L
+            while (!ready(shown()) && System.nanoTime() < deadline) { Thread.sleep(40); pump() }
             val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { parent.draw(Canvas(it)) }
             File("build/life-pages").apply { mkdirs() }.let { File(it, "$name-$dark.png").outputStream().use { s -> bmp.compress(Bitmap.CompressFormat.PNG, 100, s) } }
             val texts = nodes(parent).filter { it.config.contains(SemanticsProperties.Text) }
@@ -125,7 +134,8 @@ class LifePagesRenderingTest {
             val q = io.atmos.weather.transit.Freeways.pointAlong(net, io.atmos.weather.transit.Freeways.Spot(chain, 0.0, 0.0), at + 300)!!
             val hd = io.atmos.weather.transit.DrivingMode.bearing(p.first, p.second, q.first, q.second)
             io.atmos.weather.transit.SpeedCameras.load(ctx)
-            val drive = render("drive", dark) {
+            val driveReady: (String) -> Boolean = { it.contains("下個出口") && it.contains("台中交流道") && it.contains("流動測速") }
+            val drive = render("drive", dark, driveReady) {
                 io.atmos.weather.transit.DrivingModeCard(io.atmos.weather.transit.DrivingMode.Drive(98, hd, p.first, p.second, hd), MaterialTheme.colorScheme.onSurface,
                     io.atmos.weather.transit.TransitMotion(null, null, 104, hd, p.first, p.second, 1L))
             }
@@ -138,7 +148,7 @@ class LifePagesRenderingTest {
             val before = io.atmos.weather.transit.Freeways.Spot(cs.chain, cs.at - 600, 0.0)
             val cp = io.atmos.weather.transit.Freeways.pointAlong(net, before, 0.0)!!; val cq = io.atmos.weather.transit.Freeways.pointAlong(net, before, 200.0)!!
             val ch = io.atmos.weather.transit.DrivingMode.bearing(cp.first, cp.second, cq.first, cq.second)
-            val camera = render("drive-camera", dark) {
+            val camera = render("drive-camera", dark, { it.contains("固定測速") && it.contains("超速 6") && it.contains("請減速") }) {
                 io.atmos.weather.transit.DrivingModeCard(io.atmos.weather.transit.DrivingMode.Drive(116, ch, cp.first, cp.second, ch), MaterialTheme.colorScheme.onSurface,
                     io.atmos.weather.transit.TransitMotion(null, null, 116, ch, cp.first, cp.second, 2L))
             }

@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Print GitHub annotations for failed Android UI tests and app crashes (public without sign-in)."""
+"""Print GitHub annotations for failed tests, release lint errors and app crashes (public without sign-in).
+
+Usage: annotate_ui_failures.py RESULTS_DIR LOGCAT_OR_- LABEL [LINT_XML]
+"""
 from pathlib import Path
 import re
 import sys
@@ -42,12 +45,48 @@ def crashes(logcat):
     return found[:3]
 
 
-def main(results, logcat, attempt):
+def lint_errors(lint_xml):
+    path = Path(lint_xml) if lint_xml else None
+    if path is None or not path.is_file():
+        return []
+    out = []
+    try:
+        tree = ET.parse(path)
+    except ET.ParseError:
+        return []
+    for issue in tree.iter('issue'):
+        if issue.get('severity') not in ('Error', 'Fatal'):
+            continue
+        loc = issue.find('location')
+        where = f"{loc.get('file', '').split('/app/')[-1]}:{loc.get('line', '')}" if loc is not None else ''
+        out.append(clean(f"{issue.get('id')}: {issue.get('message')} {where}", 600))
+    return out[:10]
+
+
+def main(results, logcat, attempt, lint_xml=None):
+    shown = 0
     for name, detail in failures(results):
-        print(f'::error title=UI test failed (attempt {attempt}): {name}::{detail}')
+        if shown < 20:
+            print(f'::error title=Test failed ({attempt}): {name}::{detail}')
+        shown += 1
+    if shown > 20:
+        print(f'::error title=Tests failed ({attempt})::{shown} failing tests in total')
     for crash in crashes(logcat):
-        print(f'::error title=App crash during UI tests (attempt {attempt})::{crash}')
+        print(f'::error title=App crash during UI tests ({attempt})::{crash}')
+    issues = lint_errors(lint_xml)
+    for issue in issues:
+        print(f'::error title=Release lint error::{issue}')
+    if shown == 0 and not issues and logcat == '-':
+        reports = list(Path(results).rglob('TEST-*.xml')) if Path(results).is_dir() else []
+        cases = 0
+        for report in reports:
+            try:
+                cases += sum(1 for _ in ET.parse(report).iter('testcase'))
+            except ET.ParseError:
+                pass
+        print(f'::error title=No failing test recorded ({attempt})::{len(reports)} reports, {cases} tests, none failed. '
+              'The test JVM probably crashed (out of memory) or the step timed out before writing results.')
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:5])
