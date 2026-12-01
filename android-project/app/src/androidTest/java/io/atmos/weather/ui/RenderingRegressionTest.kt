@@ -96,7 +96,7 @@ class RenderingRegressionTest {
                 compose.onNodeWithTag("theme-color-gallery").performScrollToIndex(theme.ordinal);frame()
                 compose.onNodeWithContentDescription("主題顏色：${theme.title}").performClick();frame()
                 compose.onNodeWithContentDescription("主題顏色：${theme.title}").assertIsSelected()
-                val pixels=compose.onNodeWithTag("theme-swatch").captureToImage().toPixelMap()
+                val pixels=compose.onNodeWithTag("theme-swatch").captureSettled().toPixelMap()
                 val actual=pixels[pixels.width/2,pixels.height/2];val expected=Color(theme.primaryArgb)
                 assertEquals(expected.red,actual.red,.02f);assertEquals(expected.green,actual.green,.02f);assertEquals(expected.blue,actual.blue,.02f)
                 assertEquals(theme.id,context.getSharedPreferences("thinn_settings",Context.MODE_PRIVATE).getString(AppThemeColors.KEY,null)?:AppThemeColor.FOREST.id)
@@ -113,7 +113,7 @@ class RenderingRegressionTest {
         IOS27AppearanceMode.update(context,"light")
         compose.setContent {ThinnAppTheme {Box(Modifier.size(64.dp).background(MaterialTheme.colorScheme.primaryContainer).testTag("animated-material"))}}
         frame()
-        fun color()=compose.onNodeWithTag("animated-material").captureToImage().toPixelMap().let{it[it.width/2,it.height/2]}
+        fun color()=compose.onNodeWithTag("animated-material").captureSettled().toPixelMap().let{it[it.width/2,it.height/2]}
         val start=color()
         compose.runOnIdle{AppThemeColors.update(context,AppThemeColor.ROSE)}
         compose.mainClock.advanceTimeBy(180);compose.waitForIdle()
@@ -174,8 +174,8 @@ class RenderingRegressionTest {
             compose.onNodeWithText("怕熱").performClick();frame()
             compose.onNodeWithText("怕熱").assertIsSelected()
             compose.onAllNodes(isSelected()).assertCountEquals(1)
-            val active=compose.onNodeWithText("怕熱").captureToImage().toPixelMap()
-            val inactive=compose.onNodeWithText("一般").captureToImage().toPixelMap()
+            val active=compose.onNodeWithText("怕熱").captureSettled().toPixelMap()
+            val inactive=compose.onNodeWithText("一般").captureSettled().toPixelMap()
             fun greenFraction(p:androidx.compose.ui.graphics.PixelMap):Float {
                 var green=0
                 for(y in 0 until p.height)for(x in 0 until p.width) {
@@ -217,13 +217,13 @@ class RenderingRegressionTest {
         slider.performSemanticsAction(SemanticsActions.SetProgress){it(50f)}
         frame()
         // iOS 27: at rest the knob is the solid white capsule.
-        val resting=compose.onNodeWithTag("bubble-background").captureToImage().toPixelMap()
+        val resting=compose.onNodeWithTag("bubble-background").captureSettled().toPixelMap()
         val knob=resting[resting.width/2,resting.height*22/60]
         assertTrue("Resting knob must be the white iOS capsule: $knob",knob.red>.85f&&knob.green>.85f&&knob.blue>.85f)
         // Held, it lifts into a clear lens: both halves of the scene show through it.
         slider.performTouchInput {down(center)}
         frame()
-        val image=compose.onNodeWithTag("bubble-background").captureToImage()
+        val image=compose.onNodeWithTag("bubble-background").captureSettled()
         val pixels=image.toPixelMap()
         val left=pixels[(pixels.width*152/320),(pixels.height*22/60)]
         val right=pixels[(pixels.width*168/320),(pixels.height*22/60)]
@@ -256,7 +256,7 @@ class RenderingRegressionTest {
             }
         }
         frame()
-        val pixels=compose.onNodeWithTag("viewport").captureToImage().toPixelMap()
+        val pixels=compose.onNodeWithTag("viewport").captureSettled().toPixelMap()
         val marker=pixels[(pixels.width*.15f).toInt(),(pixels.height*.07f).toInt()]
         assertTrue("Backdrop covered an earlier foreground sibling",marker.red>.9f && marker.green<.1f)
         val sky=pixels[pixels.width/2,pixels.height/2]
@@ -287,7 +287,7 @@ class RenderingRegressionTest {
         val bounds=dock.fetchSemanticsNode().boundsInRoot
         val cell=compose.onNodeWithContentDescription("地震").assertIsSelected().fetchSemanticsNode().boundsInRoot
         val inactive=compose.onNodeWithContentDescription("工具").fetchSemanticsNode().boundsInRoot
-        val first=dock.captureToImage().toPixelMap()
+        val first=dock.captureSettled().toPixelMap()
         val scale=first.height/78f
         val selectedBackground=first[(cell.left-bounds.left+12f*scale).toInt(),(cell.center.y-bounds.top).toInt()]
         assertTrue("Selected Dock label lost contrast on the GPU material",colorContrast(BrandPalette.dark.primary,selectedBackground)>=4.5f)
@@ -301,7 +301,7 @@ class RenderingRegressionTest {
         val probeX=(inactive.center.x-bounds.left).toInt();val probeY=(8f*scale).toInt()
         val before=first[probeX,probeY].green
         compose.runOnIdle {scene.value=Color(0xFF237242)};frame()
-        val image=dock.captureToImage()
+        val image=dock.captureSettled()
         val after=image.toPixelMap()[probeX,probeY].green
         // Emulators skip backdrop sampling (SwiftShader runs out of GPU buffers); phones must transmit it.
         if(!LiquidGlassKit.softwareRenderedDevice)assertTrue("Dock stopped transmitting the live scene",after-before>=12f/255f)
@@ -335,7 +335,7 @@ class RenderingRegressionTest {
         repeat(12) {index ->
             compose.runOnIdle {page.intValue=index}
             frame()
-            val pixels=compose.onNodeWithTag("own-source").captureToImage().toPixelMap()
+            val pixels=compose.onNodeWithTag("own-source").captureSettled().toPixelMap()
             val color=pixels[pixels.width/2,pixels.height/2]
             assertTrue("Captured child became blank after a page transition",
                 if(index%2==0)color.red>.8f else color.green>.8f)
@@ -435,7 +435,7 @@ class RenderingRegressionTest {
             assertPaintedText("今日概況")
         }
         checkpoint("weather: capture final screen")
-        val image=compose.onRoot().captureToImage().asAndroidBitmap()
+        val image=compose.onRoot().captureSettled().asAndroidBitmap()
         val dir=File(context.getExternalFilesDir(null),"ui-regression").apply {mkdirs()}
         File(dir,"weather-after-scroll-and-settings.png").outputStream().use {image.compress(Bitmap.CompressFormat.PNG,100,it)}
         assertNull(CrashDiagnostics.graphics(context))
@@ -516,9 +516,26 @@ class RenderingRegressionTest {
         }
         fail("Could not center $description after 8 clock-driven scrolls")
     }
+    /**
+     * PixelCopy on a busy CI emulator sometimes times out (result 2) while the window is still
+     * producing its frame. Wait for the next frame and try again before calling it a failure.
+     */
+    private fun androidx.compose.ui.test.SemanticsNodeInteraction.captureSettled():androidx.compose.ui.graphics.ImageBitmap {
+        var last:Throwable?=null
+        repeat(5) {attempt ->
+            try {return captureToImage()}
+            catch(error:Throwable) {
+                if(error.javaClass.simpleName!="PixelCopyException")throw error
+                last=error
+                compose.mainClock.advanceTimeByFrame();compose.waitForIdle()
+                Thread.sleep(300L*(attempt+1))
+            }
+        }
+        throw last!!
+    }
     private fun assertPaintedText(text:String) {
         val node=compose.onNodeWithText(text).assertIsDisplayed()
-        val pixels=node.captureToImage().toPixelMap()
+        val pixels=node.captureSettled().toPixelMap()
         var white=0
         for(y in 0 until pixels.height)for(x in 0 until pixels.width) {
             val c=pixels[x,y]

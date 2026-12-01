@@ -26,7 +26,7 @@ def failures(results):
                 node = case.find(kind)
                 if node is None:
                     continue
-                detail = (node.get('message') or '') + ' ' + (node.text or '')
+                detail = ((node.get('message') or '') + ' ' + (node.text or '')).strip()
                 frames = [l.strip() for l in (node.text or '').splitlines() if 'io.atmos.weather' in l][:3]
                 out.append((case.get('name'), clean(detail or 'device disappeared (no message)', 600) + ' | ' + clean(' / '.join(frames), 300)))
     return out
@@ -39,7 +39,8 @@ def crashes(logcat):
     lines = path.read_text(errors='replace').splitlines()
     found = []
     for i, line in enumerate(lines):
-        if 'FATAL EXCEPTION' in line or 'ANR in io.atmos.weather' in line:
+        if ('FATAL EXCEPTION' in line or 'ANR in io.atmos.weather' in line or 'Fatal signal' in line
+                or ('io.atmos.weather' in line and ('has died' in line or 'Process crashed' in line or 'Instrumentation run failed' in line))):
             block = [re.sub(r'^.*?: ', '', l) for l in lines[i:i + 14]]
             found.append(clean(' / '.join(block)))
     return found[:3]
