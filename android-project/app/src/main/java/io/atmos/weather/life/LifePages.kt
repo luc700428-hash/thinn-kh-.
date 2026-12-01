@@ -300,7 +300,7 @@ private fun PressureChart(o: PressurePain.Outlook, modifier: Modifier) {
         var g = (lo.toInt() / step + 1) * step
         while (g < hi) {
             drawLine(ink.copy(alpha = .08f), Offset(left, y(g.toDouble())), Offset(right, y(g.toDouble())), 1f)
-            drawContext.canvas.nativeCanvas.drawText("$g", 0f, y(g.toDouble()) + label.textSize / 3, label)
+            drawContext.canvas.nativeCanvas.drawText(io.atmos.weather.ui.tr("$g"), 0f, y(g.toDouble()) + label.textSize / 3, label)
             g += step
         }
         // The steepest 3 hours, shaded.
@@ -316,12 +316,12 @@ private fun PressureChart(o: PressurePain.Outlook, modifier: Modifier) {
         // Hour labels every 6 hours, and "現在".
         pts.filter { it.at.atZone(zone).hour % 6 == 0 }.forEach { p ->
             val h = p.at.atZone(zone).hour
-            drawContext.canvas.nativeCanvas.drawText(if (h == 0) "${p.at.atZone(zone).monthValue}/${p.at.atZone(zone).dayOfMonth}" else "${h}時", x(p.at) - 10.dp.toPx(), size.height - 4.dp.toPx(), label)
+            drawContext.canvas.nativeCanvas.drawText(io.atmos.weather.ui.tr(if (h == 0) "${p.at.atZone(zone).monthValue}/${p.at.atZone(zone).dayOfMonth}" else "${h}時"), x(p.at) - 10.dp.toPx(), size.height - 4.dp.toPx(), label)
         }
         val nx = x(Instant.now())
         if (nx in left..right) {
             drawLine(ink.copy(alpha = .45f), Offset(nx, top), Offset(nx, bottom), 1.5.dp.toPx())
-            drawContext.canvas.nativeCanvas.drawText("現在", nx + 3.dp.toPx(), top + label.textSize, label)
+            drawContext.canvas.nativeCanvas.drawText(io.atmos.weather.ui.tr("現在"), nx + 3.dp.toPx(), top + label.textSize, label)
         }
         o.worstAt?.let { w -> pts.minByOrNull { p -> kotlin.math.abs(p.at.epochSecond - w.epochSecond) }?.let { p ->
             drawCircle(Color.White, 6.dp.toPx(), Offset(x(p.at), y(p.hpa))); drawCircle(line, 4.dp.toPx(), Offset(x(p.at), y(p.hpa)))

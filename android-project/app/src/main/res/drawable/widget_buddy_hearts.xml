@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Three hearts and two sparkles above the buddy's head (100 × 100 like the buddy art). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="100dp" android:height="100dp" android:viewportWidth="100" android:viewportHeight="100">
+  <path android:pathData="M50,22C38,14.5 40,5 50,10.2C60,5 62,14.5 50,22z" android:fillColor="#FF4D6D"/>
+  <path android:pathData="M27,30C20,25.6 21.2,20 27,23C32.8,20 34,25.6 27,30z" android:fillColor="#FF7A93"/>
+  <path android:pathData="M74,28C67,23.6 68.2,18 74,21C79.8,18 81,23.6 74,28z" android:fillColor="#FF8FA6"/>
+  <path android:pathData="M15,15l1.6,4.2l4.2,1.6l-4.2,1.6l-1.6,4.2l-1.6,-4.2l-4.2,-1.6l4.2,-1.6z" android:fillColor="#FFD36E"/>
+  <path android:pathData="M86,10l1.2,3.2l3.2,1.2l-3.2,1.2l-1.2,3.2l-1.2,-3.2l-3.2,-1.2l3.2,-1.2z" android:fillColor="#FFE39A"/>
+</vector>

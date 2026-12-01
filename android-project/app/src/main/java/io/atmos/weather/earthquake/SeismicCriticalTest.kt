@@ -60,7 +60,7 @@ internal object SeismicCriticalTest {
             .setCategory(NotificationCompat.CATEGORY_ALARM).setPriority(NotificationCompat.PRIORITY_MAX)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setContentIntent(action).setAutoCancel(true).setTimeoutAfter(60_000)
         if(SeismicAlertDelivery.mayUseFullScreen(ctx)&&importance>=NotificationManager.IMPORTANCE_HIGH)note.setFullScreenIntent(action,true)
-        runCatching{nm.notify(NOTIFICATION,note.build())}
+        runCatching{nm.notify(NOTIFICATION,io.atmos.weather.notifications.NotificationText.localized(note.build()))}
             .onSuccess{
                 val visible=SeismicForegroundWindow.open(intent){valid(ctx,token)}
                 status(ctx,if(visible)"演練已開始，並非真實地震" else "演練提醒已送出，請確認鎖定畫面與聲音")

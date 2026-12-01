@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_buddy_description">Q版お天気パートナー · 現在の天気</string>
+    <string name="widget_buddy_forecast_name">Q版 週間予報</string>
+    <string name="widget_buddy_forecast_description">パートナーと数日先の最高・最低気温、降水確率</string>
+    <string name="widget_buddy_outing_name">Q版 おでかけヘルパー</string>
+    <string name="widget_buddy_outing_description">雨の時間、持ち物、紫外線と空気をパートナーがお知らせ</string>
+    <string name="widget_buddy_clock_name">時計とお天気パートナー</string>
+    <string name="widget_buddy_clock_description">リアルタイム時計、Q版の動く天気と更新状態</string>
+    <string name="widget_refresh_weather">天気を更新</string>
+    <string name="widget_city_name">街のランドマークと時刻</string>
+    <string name="widget_city_description">街のランドマークの前に立つQ版パートナー、時計と天気つき</string>
+    <string name="widget_alert_name">気象警報</string>
+    <string name="widget_alert_description">警報・地震・雨をあなたの地域でひと目で</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_buddy_description">Q buddy · Weather now</string>
+    <string name="widget_buddy_forecast_name">Q buddy 7-day forecast</string>
+    <string name="widget_buddy_forecast_description">Your buddy with highs, lows and rain chances for the days ahead</string>
+    <string name="widget_buddy_outing_name">Q buddy going-out helper</string>
+    <string name="widget_buddy_outing_description">Your buddy tells you when it will rain, what to bring, UV and air</string>
+    <string name="widget_buddy_clock_name">Clock and weather buddy</string>
+    <string name="widget_buddy_clock_description">Live clock, animated Q weather and update status</string>
+    <string name="widget_refresh_weather">Update weather</string>
+    <string name="widget_city_name">City landmark &amp; time</string>
+    <string name="widget_city_description">Your Q buddy in front of the city\'s landmarks, with a live clock and weather</string>
+    <string name="widget_alert_name">Weather alerts</string>
+    <string name="widget_alert_description">Warnings, earthquakes and rain for your area at a glance</string>
+</resources>

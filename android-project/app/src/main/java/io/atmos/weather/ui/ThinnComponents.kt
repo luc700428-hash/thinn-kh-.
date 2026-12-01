@@ -75,13 +75,16 @@ fun ThinnRow(title:String,subtitle:String="",icon:ImageVector?=null,destructive:
             }
             Spacer(Modifier.width(12.dp))
         }
-        Column(Modifier.weight(1f)) {
-            Text(title,color=textColor,fontSize=16.sp,lineHeight=23.sp,fontWeight=FontWeight.Medium)
-            if(subtitle.isNotBlank()) Text(subtitle,color=dim,fontSize=14.sp,lineHeight=17.sp)
-        }
-        when {
-            trailing!=null -> trailing()
-            onClick!=null -> Icon(Icons.Rounded.ChevronRight,null,tint=dim.copy(alpha=.75f),modifier=Modifier.size(20.dp))
+        TextBesideTrailing(Modifier.weight(1f),text={
+            Column {
+                Text(title,color=textColor,fontSize=16.sp,lineHeight=23.sp,fontWeight=FontWeight.Medium)
+                if(subtitle.isNotBlank()) Text(subtitle,color=dim,fontSize=14.sp,lineHeight=17.sp)
+            }
+        }) {
+            when {
+                trailing!=null -> trailing()
+                onClick!=null -> Icon(Icons.Rounded.ChevronRight,null,tint=dim.copy(alpha=.75f),modifier=Modifier.size(20.dp))
+            }
         }
     }
 }

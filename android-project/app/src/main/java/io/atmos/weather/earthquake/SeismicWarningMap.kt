@@ -119,9 +119,9 @@ internal object SeismicIntensityColors {
                         val lightInk=if(view.county!=null)dark else ground.luminance()<.18f
                         labels.color=if(lightInk)android.graphics.Color.WHITE else android.graphics.Color.BLACK
                         labels.setShadowLayer(1.5f*density,0f,0f,if(lightInk)animatedBrandArgb(0xFF091A15) else animatedBrandArgb(0xFFF7FCFB))
-                        val at=view.project(shape.label.first,shape.label.second);val w=labels.measureText(shape.name)
+                        val at=view.project(shape.label.first,shape.label.second);val w=labels.measureText(io.atmos.weather.ui.tr(shape.name))
                         val box=android.graphics.RectF(at.x-w/2,at.y-labels.textSize-2*density,at.x+w/2,at.y+2*density)
-                        if(view.rectangle.contains(at)&&occupied.none{android.graphics.RectF.intersects(it,box)}){canvas.drawText(shape.name,box.left,at.y,labels);occupied+=box}
+                        if(view.rectangle.contains(at)&&occupied.none{android.graphics.RectF.intersects(it,box)}){canvas.drawText(io.atmos.weather.ui.tr(shape.name),box.left,at.y,labels);occupied+=box}
                     }
                 }
             }
@@ -152,7 +152,7 @@ internal object SeismicIntensityColors {
                     val view=views.firstOrNull{it.county==entry.county}?:views.first()
                     val at=view.project(shape.label.first,shape.label.second)
                     if(!view.rectangle.contains(at))return@forEachIndexed
-                    val text=entry.county+" "+entry.grade;val w=labels.measureText(text)+12*density;val h=labels.textSize*1.45f
+                    val text=io.atmos.weather.ui.tr(entry.county+" "+entry.grade);val w=labels.measureText(text)+12*density;val h=labels.textSize*1.45f
                     val candidates=listOf(Offset(at.x+8*density,at.y-h),Offset(at.x-w-8*density,at.y-h),
                         Offset(at.x-w/2,at.y+10*density),Offset(size.width-w-6*density,6*density+index*(h+6*density)))
                     val box=candidates.map{point->
@@ -166,7 +166,7 @@ internal object SeismicIntensityColors {
                     fill.color=if(dark)0xF2182421.toInt() else 0xF7FFFFFF.toInt();fill.alpha=(alpha*245).toInt()
                     canvas.drawRoundRect(box,7*density,7*density,fill)
                     labels.color=if(dark)android.graphics.Color.WHITE else 0xFF142820.toInt();labels.alpha=(alpha*255).toInt()
-                    canvas.drawText(text,box.left+6*density,box.top+(h-labels.fontMetrics.ascent-labels.fontMetrics.descent)/2,labels)
+                    canvas.drawText(io.atmos.weather.ui.tr(text),box.left+6*density,box.top+(h-labels.fontMetrics.ascent-labels.fontMetrics.descent)/2,labels)
                 }
             }
             if(zoom>1.01f||pan!=Offset.Zero)GlassTextButton({zoom=1f;pan=Offset.Zero},modifier=Modifier.align(Alignment.TopEnd).padding(8.dp)){Text("重設地圖")}

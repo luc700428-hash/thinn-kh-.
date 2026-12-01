@@ -1,0 +1,17 @@
+<set xmlns:android="http://schemas.android.com/apk/res/android" android:shareInterpolator="false">
+ <!-- One happy hop after a pat (looped by the flipper while the reaction lasts): crouch, spring up
+      stretched, fall back, squash on landing and recover. Each step holds its result (fillAfter)
+      and the steps multiply back to exactly no change, so the loop has no seam. -->
+ <scale android:fromXScale="1" android:toXScale="1.08" android:fromYScale="1" android:toYScale="0.9" android:pivotX="50%" android:pivotY="92%"
+     android:duration="90" android:fillAfter="true" android:interpolator="@android:interpolator/decelerate_quad"/>
+ <scale android:fromXScale="1" android:toXScale="0.898" android:fromYScale="1" android:toYScale="1.167" android:pivotX="50%" android:pivotY="92%"
+     android:startOffset="90" android:duration="200" android:fillAfter="true" android:interpolator="@android:interpolator/decelerate_quad"/>
+ <translate android:fromYDelta="0%" android:toYDelta="-17%" android:startOffset="90" android:duration="230" android:fillAfter="true" android:interpolator="@android:interpolator/decelerate_quad"/>
+ <rotate android:fromDegrees="0" android:toDegrees="-5" android:pivotX="50%" android:pivotY="80%" android:startOffset="90" android:duration="230" android:fillAfter="true"/>
+ <translate android:fromYDelta="0%" android:toYDelta="17%" android:startOffset="320" android:duration="200" android:fillAfter="true" android:interpolator="@android:interpolator/accelerate_quad"/>
+ <rotate android:fromDegrees="0" android:toDegrees="5" android:pivotX="50%" android:pivotY="80%" android:startOffset="320" android:duration="200" android:fillAfter="true"/>
+ <scale android:fromXScale="1" android:toXScale="1.186" android:fromYScale="1" android:toYScale="0.81" android:pivotX="50%" android:pivotY="92%"
+     android:startOffset="520" android:duration="80" android:fillAfter="true" android:interpolator="@android:interpolator/decelerate_quad"/>
+ <scale android:fromXScale="1" android:toXScale="0.87" android:fromYScale="1" android:toYScale="1.176" android:pivotX="50%" android:pivotY="92%"
+     android:startOffset="600" android:duration="160" android:fillAfter="true" android:interpolator="@android:interpolator/overshoot"/>
+</set>

@@ -3,6 +3,7 @@ package io.atmos.weather.earthquake
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -132,7 +133,9 @@ internal object SeismicReportStyle {
     val fill = remember { android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { style = android.graphics.Paint.Style.FILL } }
     val edge = remember { android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { style = android.graphics.Paint.Style.STROKE; strokeJoin = android.graphics.Paint.Join.ROUND } }
     val text = remember { android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { typeface = android.graphics.Typeface.DEFAULT_BOLD; textAlign = android.graphics.Paint.Align.CENTER } }
-    Canvas(modifier.semantics {
+    // Its own offscreen layer: scrolling the report list moves the finished map instead of
+    // re-drawing every county outline and label for every report on every frame.
+    Canvas(modifier.graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }.semantics {
         contentDescription = "縣市震度地圖：" + counties.entries.sortedByDescending { CwaEarthquakeParser.intensityRank(it.value) }
             .joinToString("、") { "${it.key} ${it.value} 級" }
     }) {
@@ -201,7 +204,7 @@ internal object SeismicReportStyle {
             }
             canvas.drawRoundRect(r, 3f * density, 3f * density, edge)
             text.color = seismicInkOn(c).let { android.graphics.Color.rgb((it.red * 255).toInt(), (it.green * 255).toInt(), (it.blue * 255).toInt()) }
-            canvas.drawText(SeismicDisplayFormat.symbol(p.grade), p.at.x, p.at.y + text.textSize * .36f, text)
+            canvas.drawText(io.atmos.weather.ui.tr(SeismicDisplayFormat.symbol(p.grade)), p.at.x, p.at.y + text.textSize * .36f, text)
             if (index == mine) {
                 val corner = Offset(r.right, r.top)
                 drawCircle(Color.White, 4.5.dp.toPx(), corner)
@@ -221,7 +224,7 @@ internal object SeismicReportStyle {
             // "震央" tag beside it, on whichever side has room.
             text.textSize = 11f * density
             val label = "震央"
-            val w = text.measureText(label) + 10f * density
+            val w = text.measureText(io.atmos.weather.ui.tr(label)) + 10f * density
             val h = 17f * density
             val right = at.x + 12f * density + w <= size.width
             val left = if (right) at.x + 12f * density else at.x - 12f * density - w
@@ -229,7 +232,7 @@ internal object SeismicReportStyle {
             fill.color = android.graphics.Color.rgb((red.red * 255).toInt(), (red.green * 255).toInt(), (red.blue * 255).toInt())
             canvas.drawRoundRect(android.graphics.RectF(left, top, left + w, top + h), h / 2, h / 2, fill)
             text.color = android.graphics.Color.WHITE
-            canvas.drawText(label, left + w / 2, top + h / 2 + text.textSize * .36f, text)
+            canvas.drawText(io.atmos.weather.ui.tr(label), left + w / 2, top + h / 2 + text.textSize * .36f, text)
         }
     }
 }

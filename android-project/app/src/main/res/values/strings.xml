@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-<string name="app_name">thinn-khì</string>
+<string name="app_name" translatable="false">thinn-khì</string>
     <string name="widget_buddy_description">Q 版天氣夥伴 · 現在天氣</string>
     <string name="widget_buddy_forecast_name">Q 版一週預報</string>
     <string name="widget_buddy_forecast_description">Q 版夥伴與未來幾天的高低溫、降雨機率</string>
@@ -9,4 +9,8 @@
     <string name="widget_buddy_clock_name">時光與天氣夥伴</string>
     <string name="widget_buddy_clock_description">即時時鐘、Q 版動態天氣與更新狀態</string>
     <string name="widget_refresh_weather">更新天氣</string>
+    <string name="widget_city_name">城市地標與時間</string>
+    <string name="widget_city_description">Q 版夥伴站在城市地標前，搭配即時時鐘與天氣</string>
+    <string name="widget_alert_name">天氣警報</string>
+    <string name="widget_alert_description">警特報、地震與下雨，一眼看懂影響你的地區</string>
 </resources>

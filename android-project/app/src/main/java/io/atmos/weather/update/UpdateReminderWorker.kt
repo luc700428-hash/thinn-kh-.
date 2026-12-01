@@ -20,15 +20,15 @@ class UpdateReminderWorker(context:Context,params:WorkerParameters):CoroutineWor
     override suspend fun doWork():Result {
         val manager=applicationContext.getSystemService(NotificationManager::class.java)
         if(!NotificationManagerCompat.from(applicationContext).areNotificationsEnabled()) return Result.success()
-        manager.createNotificationChannel(NotificationChannel(CHANNEL,"軟體更新提醒",NotificationManager.IMPORTANCE_DEFAULT))
+        manager.createNotificationChannel(NotificationChannel(CHANNEL,io.atmos.weather.ui.I18n.t("軟體更新提醒"),NotificationManager.IMPORTANCE_DEFAULT))
         val open=PendingIntent.getActivity(applicationContext,250026,Intent(applicationContext,MainActivity::class.java)
             .putExtra("open_update_center",true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val text="開啟軟體更新，確認並安裝新版 ${inputData.getString("version") ?: ""}"
-        manager.notify(250026,io.atmos.weather.notifications.RichNotification.enrich(applicationContext,NotificationCompat.Builder(applicationContext,CHANNEL)
+        manager.notify(250026,io.atmos.weather.notifications.NotificationText.localized(io.atmos.weather.notifications.RichNotification.enrich(applicationContext,NotificationCompat.Builder(applicationContext,CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_weather).setContentTitle(io.atmos.weather.ui.I18n.t("thinn-khì 更新提醒"))
             .setContentText(io.atmos.weather.ui.I18n.t(text))
-            .setContentIntent(open).setAutoCancel(true).build(),"thinn-khì 更新提醒",text,io.atmos.weather.notifications.XiaomiFocusBridge.Kind.APP_UPDATE))
+            .setContentIntent(open).setAutoCancel(true).build(),"thinn-khì 更新提醒",text,io.atmos.weather.notifications.XiaomiFocusBridge.Kind.APP_UPDATE)))
         return Result.success()
     }
     companion object {

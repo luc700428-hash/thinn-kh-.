@@ -108,37 +108,42 @@ object RichNotification {
 
     private fun footer(n: Notification): String {
         val at = if (n.`when` > 0) n.`when` else System.currentTimeMillis()
-        return "thinn-khì · " + DateTimeFormatter.ofPattern("M月d日 HH:mm").withZone(ZoneId.of("Asia/Taipei")).format(Instant.ofEpochMilli(at))
+        val lang = io.atmos.weather.ui.I18n.current
+        val pattern = if (lang == io.atmos.weather.ui.I18n.Lang.ZH_TW || lang == io.atmos.weather.ui.I18n.Lang.ZH_CN || lang == io.atmos.weather.ui.I18n.Lang.JA)
+            DateTimeFormatter.ofPattern("M月d日 HH:mm") else DateTimeFormatter.ofPattern("MMM d · HH:mm", io.atmos.weather.ui.I18n.locale)
+        return "thinn-khì · " + pattern.withZone(ZoneId.of("Asia/Taipei")).format(Instant.ofEpochMilli(at))
     }
+
+    private fun tx(s: String) = io.atmos.weather.ui.I18n.t(s)
 
     internal fun collapsed(pkg: String, c: Card): RemoteViews = RemoteViews(pkg, R.layout.notif_card_collapsed).apply {
         if (c.icon != 0) setImageViewResource(R.id.notif_icon, c.icon) else setViewVisibility(R.id.notif_icon, View.GONE)
-        setTextViewText(R.id.notif_headline, c.headline)
-        setTextViewText(R.id.notif_subtitle, c.subtitle.ifBlank { c.details })
+        setTextViewText(R.id.notif_headline, tx(c.headline))
+        setTextViewText(R.id.notif_subtitle, tx(c.subtitle.ifBlank { c.details }))
         listOf(R.id.notif_peek0, R.id.notif_peek1).forEachIndexed { i, id ->
             val f = c.facts.getOrNull(i)
-            if (f == null) setViewVisibility(id, View.GONE) else setTextViewText(id, "${f.first} ${f.second}")
+            if (f == null) setViewVisibility(id, View.GONE) else setTextViewText(id, "${tx(f.first)} ${tx(f.second)}")
         }
-        setContentDescription(R.id.notif_headline, c.headline)
+        setContentDescription(R.id.notif_headline, tx(c.headline))
     }
 
     internal fun expanded(pkg: String, c: Card): RemoteViews = RemoteViews(pkg, R.layout.notif_card_expanded).apply {
         if (c.icon != 0) setImageViewResource(R.id.notif_icon, c.icon) else setViewVisibility(R.id.notif_icon, View.GONE)
-        setTextViewText(R.id.notif_headline, c.headline)
-        if (c.subtitle.isBlank()) setViewVisibility(R.id.notif_subtitle, View.GONE) else setTextViewText(R.id.notif_subtitle, c.subtitle)
+        setTextViewText(R.id.notif_headline, tx(c.headline))
+        if (c.subtitle.isBlank()) setViewVisibility(R.id.notif_subtitle, View.GONE) else setTextViewText(R.id.notif_subtitle, tx(c.subtitle))
         if (c.accent != 0) setInt(R.id.notif_accent, "setColorFilter", c.accent)
         val chips = listOf(R.id.notif_chip0, R.id.notif_chip1, R.id.notif_chip2, R.id.notif_chip3, R.id.notif_chip4, R.id.notif_chip5)
         chips.forEachIndexed { i, id ->
             val f = c.facts.getOrNull(i)
             // A short row keeps equal tiles: missing ones hold their space but show nothing.
             if (f == null) setViewVisibility(id, View.INVISIBLE)
-            else setTextViewText(id, "${f.second}\n${f.first}")
+            else setTextViewText(id, "${tx(f.second)}\n${tx(f.first)}")
         }
         if (c.facts.isEmpty()) setViewVisibility(R.id.notif_row0, View.GONE)
         if (c.facts.size <= 3) setViewVisibility(R.id.notif_row1, View.GONE)
         if (c.progress in 0..100) { setViewVisibility(R.id.notif_progress, View.VISIBLE); setProgressBar(R.id.notif_progress, 100, c.progress, false) }
-        if (c.details.isBlank()) setViewVisibility(R.id.notif_details, View.GONE) else setTextViewText(R.id.notif_details, c.details)
-        setTextViewText(R.id.notif_footer, c.footer)
+        if (c.details.isBlank()) setViewVisibility(R.id.notif_details, View.GONE) else setTextViewText(R.id.notif_details, tx(c.details))
+        setTextViewText(R.id.notif_footer, tx(c.footer))
     }
 
     /**

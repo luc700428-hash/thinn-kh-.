@@ -267,10 +267,10 @@ fun SeismicLiveMapPage(
         fresh -> "最新觀測"
         else -> "上次觀測，非即時"
     }
-    val pulse=if(reduceMotion).55f else {
-        val animatedPulse by io.atmos.weather.ui.rememberDecorPhase(1900,from=0.18f,to=1f)
-        animatedPulse
-    }
+    // Kept as State and read only inside the map's drawing: reading it here recomposed the whole
+    // page (lists, summaries, controls) thirty times a second.
+    val pulseState:State<Float> =if(reduceMotion) rememberUpdatedState(.55f)
+        else io.atmos.weather.ui.rememberDecorPhase(1900,from=0.18f,to=1f)
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().background(palette.background).statusBarsPadding()) {
@@ -317,6 +317,18 @@ fun SeismicLiveMapPage(
                         .background(Brush.verticalGradient(if(dark)listOf(brandColor(0xFF0B201A),brandColor(0xFF102E26)) else listOf(brandColor(0xFFD8F1EA),brandColor(0xFFC5EADF))))) {
                         val pins=if(layer=="震央") emptyList() else stations.take(900)
                         val latestPins by rememberUpdatedState(pins)
+                        // The coastline and county outlines live in their own offscreen layer. They
+                        // only change while panning or zooming, so the pulsing markers above no longer
+                        // re-rasterise thousands of coastline points on every frame.
+                        if(atlas!=null) Canvas(Modifier.fillMaxSize().graphicsLayer {
+                            compositingStrategy=androidx.compose.ui.graphics.CompositingStrategy.Offscreen }) {
+                            withTransform({ translate(panX,panY)
+                                scale(zoom,zoom,pivot=Offset(size.width/2f,size.height/2f)) }) {
+                                atlas.draw(this,dark=dark) {lon,lat ->
+                                    Offset(SeismicGeo.screenX(lon,size.width,size.height),SeismicGeo.screenY(lat,size.width,size.height))
+                                }
+                            }
+                        }
                         Canvas(Modifier.fillMaxSize().onSizeChanged { baseMapSize=it }
                             .testTag("seismic-monitor-map").semantics{contentDescription="臺灣測站與震央地圖，可雙指縮放與點選測站";stateDescription="縮放 %.1f×".format(Locale.US,zoom)}
                             .pointerInput(Unit) {
@@ -343,11 +355,9 @@ fun SeismicLiveMapPage(
                                 zoom=next
                             }
                         }) {
+                            val pulse=pulseState.value
                             withTransform({ translate(panX,panY)
                                 scale(zoom,zoom,pivot=Offset(size.width/2f,size.height/2f)) }) {
-                                if(atlas!=null) atlas.draw(this,dark=dark) {lon,lat ->
-                                    Offset(SeismicGeo.screenX(lon,size.width,size.height),SeismicGeo.screenY(lat,size.width,size.height))
-                                }
                                 val wavefront = if(SeismicGeo.visible(waveLat,waveLon) && originMillis!=null)
                                     SeismicWavePhysics.wavefront(originMillis,if(inReplay)replayBase+(replayWaveTime.value*1000).toLong() else waveNow.value,
                                         if(inReplay) (replayReport?.depthKm ?: 0.0) else (displayQuake?.depthKm ?: 0.0)) else null
@@ -414,7 +424,7 @@ fun SeismicLiveMapPage(
                                 }
                             }
                         }
-                        androidx.compose.foundation.text.BasicText("底圖 © 國土測繪中心",Modifier.align(Alignment.BottomEnd).padding(8.dp),
+                        androidx.compose.foundation.text.BasicText(io.atmos.weather.ui.tr("底圖 © 國土測繪中心"),Modifier.align(Alignment.BottomEnd).padding(8.dp),
                             style=androidx.compose.ui.text.TextStyle(color=if(dark)brandColor(0xFFB0D0C7) else brandColor(0xFF2B5045),fontSize=14.sp))
                         Column(Modifier.align(Alignment.TopStart).padding(12.dp)) {
                             Text("TREM-Net 測站",color=if(dark)Color.White else brandColor(0xFF163F34),fontSize=15.sp,fontWeight=FontWeight.SemiBold)

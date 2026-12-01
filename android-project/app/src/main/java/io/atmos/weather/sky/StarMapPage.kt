@@ -284,12 +284,12 @@ private fun CompassTape(view: SkyView, frame: () -> Int) {
             if (a % 5 == 0) drawLine(ink.copy(alpha = .35f * edge), Offset(x, size.height - 4.dp.toPx()), Offset(x, size.height - (if (a % 45 == 0) 12.dp else 7.dp).toPx()), 1.dp.toPx())
             if (a % 45 == 0 && abs(d) > 9) {
                 paint.textSize = 14.sp.toPx(); paint.color = (if (a == 0) Color(0xFFFF6B5E) else ink.copy(alpha = edge)).toArgb()
-                drawContext.canvas.nativeCanvas.drawText(StarSky.compass(a.toDouble()), x, size.height - 15.dp.toPx(), paint)
+                drawContext.canvas.nativeCanvas.drawText(io.atmos.weather.ui.tr(StarSky.compass(a.toDouble())), x, size.height - 15.dp.toPx(), paint)
             }
         }
         drawLine(gold, Offset(cx, size.height - 16.dp.toPx()), Offset(cx, size.height), 2.dp.toPx())
         paint.textSize = 14.sp.toPx(); paint.color = gold.toArgb()
-        drawContext.canvas.nativeCanvas.drawText("${az.roundToInt()}° · 仰角 ${alt.roundToInt()}°", cx, 12.sp.toPx(), paint)
+        drawContext.canvas.nativeCanvas.drawText(io.atmos.weather.ui.tr("${az.roundToInt()}° · 仰角 ${alt.roundToInt()}°"), cx, 12.sp.toPx(), paint)
     }
 }
 
@@ -477,14 +477,14 @@ private fun DrawScope.drawSky(sky: SkyMoment, view: SkyView, fov: Float, c: Star
             text.color = android.graphics.Color.argb((120 + 80 * night).roundToInt(), 175, 195, 255)
             val rank = if (fov > 75) 1 else if (fov > 40) 2 else 3
             c.constellations.forEach { k ->
-                if (k.rank <= rank) local(k.x, k.y, k.z) { x, y, z -> project(x, y, z, cx, cy, f, .2f) { sx, sy -> canvas.drawText(k.name, sx, sy, text) } }
+                if (k.rank <= rank) local(k.x, k.y, k.z) { x, y, z -> project(x, y, z, cx, cy, f, .2f) { sx, sy -> canvas.drawText(io.atmos.weather.ui.tr(k.name), sx, sy, text) } }
             }
             text.textAlign = Paint.Align.LEFT; text.color = android.graphics.Color.argb((180 + 60 * night).roundToInt(), 255, 255, 255)
             val nameLimit = if (fov > 80) 1.0f else if (fov > 40) 2.0f else 3.2f
             for (s in c.stars) {
                 if (s.mag > nameLimit) break
                 if (s.name.isNotEmpty()) local(s.x, s.y, s.z) { x, y, z -> project(x, y, z, cx, cy, f, .05f) { sx, sy ->
-                    canvas.drawText(s.name, sx + 7 * dp, sy - 5 * dp, text) } }
+                    canvas.drawText(io.atmos.weather.ui.tr(s.name), sx + 7 * dp, sy - 5 * dp, text) } }
             }
         }
     }
@@ -497,7 +497,7 @@ private fun DrawScope.drawSky(sky: SkyMoment, view: SkyView, fov: Float, c: Star
                 paint.color = p.color; canvas.drawCircle(sx, sy, (if (p == StarSky.Planet.URANUS || p == StarSky.Planet.NEPTUNE) 3f else 5f) * dp, paint)
             }
             bold.textSize = 15f * dp; bold.textAlign = Paint.Align.LEFT; bold.color = p.color
-            canvas.drawText(p.label, sx + 12 * dp, sy + 5 * dp, bold)
+            canvas.drawText(io.atmos.weather.ui.tr(p.label), sx + 12 * dp, sy + 5 * dp, bold)
         } }
     }
     // The Moon, lit on the side facing the Sun, and the Sun.
@@ -507,7 +507,7 @@ private fun DrawScope.drawSky(sky: SkyMoment, view: SkyView, fov: Float, c: Star
         val rad = max(10f * dp, pxPerDeg * .26f)
         drawMoon(canvas, b, sx, sy, rad, sky.moonFraction, if (sunOn) kotlin.math.atan2(sunY - sy, sunX - sx) else 0f)
         bold.textSize = 15f * dp; bold.textAlign = Paint.Align.LEFT; bold.color = 0xFFF2F2F2.toInt()
-        canvas.drawText("月亮", sx + rad + 6 * dp, sy + 5 * dp, bold)
+        canvas.drawText(io.atmos.weather.ui.tr("月亮"), sx + rad + 6 * dp, sy + 5 * dp, bold)
     } }
     localH(sky.sun) { x, y, z -> project(x, y, z, cx, cy, f, .0f) { sx, sy ->
         b?.fill?.let { paint ->
@@ -516,7 +516,7 @@ private fun DrawScope.drawSky(sky: SkyMoment, view: SkyView, fov: Float, c: Star
             paint.color = 0xFFFFE9A8.toInt(); canvas.drawCircle(sx, sy, max(9f * dp, pxPerDeg * .27f), paint)
         }
         bold.textSize = 15f * dp; bold.textAlign = Paint.Align.LEFT; bold.color = 0xFFFFE9A8.toInt()
-        canvas.drawText("太陽", sx + 16 * dp, sy + 5 * dp, bold)
+        canvas.drawText(io.atmos.weather.ui.tr("太陽"), sx + 16 * dp, sy + 5 * dp, bold)
     } }
     if (b != null) drawGround(canvas, b, view, cx, cy, f, night, bold, dp)
     // The picked object: a ring, or an arrow at the edge pointing the way when it is off screen.
@@ -592,7 +592,7 @@ private fun drawGround(canvas: android.graphics.Canvas, b: SkyBuffers, view: Sky
         val x = r[0] * e + r[1] * n; val y = u[0] * e + u[1] * n; val z = fw[0] * e + fw[1] * n
         project(x, y, z, cx, cy, f, .05f) { sx, sy ->
             label.color = if (az == 0) 0xFFFF6B5E.toInt() else 0xFFE8F3EA.toInt()
-            canvas.drawText(name, sx, sy - 8 * dp, label)
+            canvas.drawText(io.atmos.weather.ui.tr(name), sx, sy - 8 * dp, label)
         }
     }
 }

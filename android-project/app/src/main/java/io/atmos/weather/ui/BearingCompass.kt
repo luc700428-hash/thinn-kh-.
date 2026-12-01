@@ -33,7 +33,7 @@ import kotlin.math.*
                 center+Offset((sin(a)*outside).toFloat(),(-cos(a)*outside).toFloat()),density)}
         val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply{color=palette.onSurface.toArgbCompat();textSize=12*density;textAlign=Paint.Align.CENTER}
         listOf("北","東","南","西").forEachIndexed{i,text->val a=i*PI/2;val at=center+Offset((sin(a)*(r+15*density)).toFloat(),(-cos(a)*(r+15*density)).toFloat())
-            drawContext.canvas.nativeCanvas.drawText(text,at.x,at.y+4*density,paint)}
+            drawContext.canvas.nativeCanvas.drawText(io.atmos.weather.ui.tr(text),at.x,at.y+4*density,paint)}
         if(degrees!=null) {
             val a=Math.toRadians(angle.value.toDouble());val tip=center+Offset((sin(a)*r*.75).toFloat(),(-cos(a)*r*.75).toFloat())
             val side=Offset((cos(a)*r*.13).toFloat(),(sin(a)*r*.13).toFloat());val back=center-Offset((sin(a)*r*.35).toFloat(),(-cos(a)*r*.35).toFloat())

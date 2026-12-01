@@ -1,0 +1,11 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/city_root" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/city_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:importantForAccessibility="no"/>
+    <LinearLayout android:id="@+id/city_clock_box" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:layout_gravity="top|start">
+        <TextClock android:id="@+id/city_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:format12Hour="h:mm" android:format24Hour="HH:mm"
+            android:fontFamily="sans-serif-medium" android:textSize="40sp" android:textColor="#FFFFFFFF" android:includeFontPadding="false" android:singleLine="true"
+            android:letterSpacing="-0.02" android:shadowColor="#40000000" android:shadowDy="1" android:shadowRadius="4"/>
+        <TextClock android:id="@+id/city_date" android:layout_width="wrap_content" android:layout_height="wrap_content" android:format12Hour="MMM d EEE" android:format24Hour="MMM d EEE"
+            android:fontFamily="sans-serif" android:textSize="13sp" android:textColor="#E6FFFFFF" android:includeFontPadding="false" android:singleLine="true"
+            android:shadowColor="#40000000" android:shadowDy="1" android:shadowRadius="3"/>
+    </LinearLayout>
+</FrameLayout>

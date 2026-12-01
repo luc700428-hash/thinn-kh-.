@@ -17,6 +17,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.togetherWith
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.em
@@ -62,18 +64,27 @@ internal fun UpdateVersionArtwork(version:String,side:androidx.compose.ui.unit.D
     // the reading font, the text-size setting nor the language changes it.
     val major=version.removePrefix("v").substringBefore('.')
     val density=androidx.compose.ui.platform.LocalDensity.current
-    val digit=with(density){(side*.37f).toSp()}
+    val digit=with(density){(side*.40f).toSp()}
     Box(Modifier.size(side).clip(RoundedCornerShape(side*.234f)).drawBehind {
         val w=size.width;val h=size.height
-        drawRect(Color(0xFF11151D))
-        fun glow(color:Color,x:Float,y:Float,r:Float)=drawCircle(Brush.radialGradient(listOf(color,color.copy(alpha=color.alpha*.45f),Color.Transparent),
-            center=Offset(w*x,h*y),radius=w*r),radius=w*r,center=Offset(w*x,h*y))
-        glow(Color(0xFF3E6F9F),.50f,.46f,.58f)
-        glow(Color(0xFF86B1D8).copy(alpha=.95f),.43f,.35f,.32f)
-        glow(Color(0xFFBCCCDA).copy(alpha=.70f),.33f,.60f,.24f)
-        glow(Color(0xFFB0928F).copy(alpha=.62f),.55f,.73f,.25f)
-        drawRect(Brush.radialGradient(listOf(Color.Transparent,Color.Transparent,Color(0xFF11151D).copy(alpha=.92f)),
-            center=Offset(w*.5f,h*.5f),radius=w*.74f))
+        // Deep navy, filled almost edge to edge by one large, very soft glow: pale sky blue at the
+        // top, silver on the left, a diffuse peach-rose low in the tile and deep blue on the right,
+        // fading back to navy only at the corners.
+        val navy=Color(0xFF0C1322)
+        drawRect(navy)
+        fun glow(color:Color,x:Float,y:Float,r:Float) {
+            val c=Offset(w*x,h*y);val radius=w*r
+            drawCircle(Brush.radialGradient(0f to color,.35f to color.copy(alpha=color.alpha*.72f),.65f to color.copy(alpha=color.alpha*.30f),
+                1f to Color.Transparent,center=c,radius=radius),radius=radius,center=c)
+        }
+        glow(Color(0xFF26497A),.50f,.52f,.78f)
+        glow(Color(0xFF1C3D74).copy(alpha=.85f),.80f,.50f,.42f)
+        glow(Color(0xFF8DB7E2).copy(alpha=.90f),.50f,.30f,.46f)
+        glow(Color(0xFFC9D5E2).copy(alpha=.62f),.27f,.56f,.36f)
+        glow(Color(0xFFEAAE9C).copy(alpha=.58f),.56f,.82f,.44f)
+        glow(Color(0xFFF6CDB9).copy(alpha=.34f),.50f,.88f,.30f)
+        drawRect(Brush.radialGradient(0f to Color.Transparent,.62f to Color.Transparent,1f to navy.copy(alpha=.88f),
+            center=Offset(w*.5f,h*.5f),radius=w*.80f))
     }.thinnSpecularEdge(side*.234f),contentAlignment=Alignment.Center) {
         androidx.compose.material3.Text(major,color=Color.White,
             style=androidx.compose.ui.text.TextStyle(fontSize=digit,lineHeight=digit,fontWeight=FontWeight.Bold,
@@ -135,10 +146,24 @@ fun NextOtaStatusCard(
     status:String="",onTonight:(()->Unit)?=null,onPause:(()->Unit)?=null,
     hasPending:Boolean=false,resumeAvailable:Boolean=false
 ) {
-    val palette=MaterialTheme.colorScheme;val context=LocalContext.current;val blue=palette.primary
-    val uriHandler=LocalUriHandler.current
     val quiet=!hasPending&&(state==NextOtaState.Checking||state==NextOtaState.UpToDate||state==NextOtaState.Idle||state==NextOtaState.Completed)
-    if(quiet) {
+    val reduce=LocalContext.current.getSharedPreferences("thinn_settings",0).getBoolean("reduce_motion",false)
+    // iOS: the quiet status and the update card replace each other with a short cross-fade
+    // while the new one settles in from 96% on a soft spring; the page height follows smoothly.
+    androidx.compose.animation.AnimatedContent(quiet,modifier,transitionSpec={
+        if(reduce)androidx.compose.animation.fadeIn(snap()) togetherWith androidx.compose.animation.fadeOut(snap())
+        else (androidx.compose.animation.fadeIn(tween(260,delayMillis=80))+androidx.compose.animation.scaleIn(spring(.82f,300f),initialScale=.96f)) togetherWith
+            androidx.compose.animation.fadeOut(tween(120)) using androidx.compose.animation.SizeTransform(clip=false){_,_->spring(1f,380f)}
+    },label="software-update-state") {calm->
+        if(calm)QuietStatus(state,version,onCheck) else UpdateCard(state,onCheck,onDownload,onInstall,version,sizeBytes,releaseNotes,status,onTonight,onPause,hasPending,resumeAvailable,reduce)
+    }
+}
+
+@Composable
+private fun QuietStatus(state:NextOtaState,version:String,onCheck:()->Unit) {
+    val palette=MaterialTheme.colorScheme;val blue=palette.primary
+    val modifier=Modifier
+    run {
         Column(modifier.fillMaxWidth().padding(vertical=56.dp),horizontalAlignment=Alignment.CenterHorizontally,
             verticalArrangement=Arrangement.spacedBy(6.dp)) {
             if(state==NextOtaState.Checking) {
@@ -160,9 +185,18 @@ fun NextOtaStatusCard(
                 }
             }
         }
-        return
     }
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(palette.surface)) {
+}
+
+@Composable
+private fun UpdateCard(state:NextOtaState,onCheck:()->Unit,onDownload:()->Unit,onInstall:()->Unit,
+    version:String,sizeBytes:Long?,releaseNotes:String,status:String,onTonight:(()->Unit)?,onPause:(()->Unit)?,
+    hasPending:Boolean,resumeAvailable:Boolean,reduce:Boolean) {
+    val palette=MaterialTheme.colorScheme;val context=LocalContext.current;val blue=palette.primary
+    val uriHandler=LocalUriHandler.current
+    val sizeSpring:FiniteAnimationSpec<androidx.compose.ui.unit.IntSize> = if(reduce)snap() else spring(1f,400f)
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(palette.surface)
+        .animateContentSize(sizeSpring)) {
         Column(Modifier.padding(start=16.dp,end=16.dp,top=16.dp,bottom=12.dp)) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                 UpdateVersionArtwork(version)
@@ -176,8 +210,14 @@ fun NextOtaStatusCard(
                 }
             }
             Spacer(Modifier.height(14.dp))
-            if(state is NextOtaState.Downloading) {
-                TransferProgress(state);Spacer(Modifier.height(14.dp))
+            androidx.compose.animation.AnimatedVisibility(state is NextOtaState.Downloading,
+                enter=androidx.compose.animation.fadeIn(tween(220))+androidx.compose.animation.expandVertically(spring(1f,400f)),
+                exit=androidx.compose.animation.fadeOut(tween(150))+androidx.compose.animation.shrinkVertically(spring(1f,400f))) {
+                Column {
+                    val last=remember{mutableStateOf(NextOtaState.Downloading(0f))}
+                    if(state is NextOtaState.Downloading)last.value=state
+                    TransferProgress(last.value);Spacer(Modifier.height(14.dp))
+                }
             }
             Column(Modifier.fillMaxWidth().heightIn(max=260.dp)
                 .verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -193,7 +233,7 @@ fun NextOtaStatusCard(
                     Text("了解更多…",color=blue,fontSize=15.sp,
                         modifier=Modifier.clickable {uriHandler.openUri("https://github.com/luc700428-hash/thinn-kh-./releases/tag/v"+version.removePrefix("v"))}
                             .padding(vertical=4.dp))
-                } else Text(when(state) {
+                } else androidx.compose.animation.Crossfade(when(state) {
                     NextOtaState.UpToDate->"你的軟體已是最新版本。"
                     NextOtaState.Checking->"正在檢查軟體更新…"
                     NextOtaState.Idle,NextOtaState.Completed->"此版本已安裝在你的手機。"
@@ -202,7 +242,7 @@ fun NextOtaStatusCard(
                     NextOtaState.ReadyToInstall->"更新已準備完成，可以安裝。"
                     NextOtaState.Verifying->"正在驗證更新檔案…"
                     else->"正在準備更新內容…"
-                },fontSize=15.sp,lineHeight=21.sp,color=palette.onSurface)
+                },animationSpec=tween(if(reduce)0 else 220),label="update-message") {message->Text(message,fontSize=15.sp,lineHeight=21.sp,color=palette.onSurface)}
             }
             if(status.isNotBlank() && state !is NextOtaState.Downloading) {
                 Spacer(Modifier.height(8.dp))
@@ -237,7 +277,12 @@ fun NextOtaStatusCard(
                     .clip(RoundedCornerShape(9999.dp)).background(if(secondary)palette.onSurface.copy(alpha=.08f) else blue)) {
                 Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     if(action==null)io.atmos.weather.ui.IOSActivityIndicator(Modifier.size(16.dp),color=Color.White)
-                    Text(label,fontSize=17.sp,fontWeight=FontWeight.SemiBold,color=if(secondary)blue else Color.White)
+                    androidx.compose.animation.AnimatedContent(label,transitionSpec={
+                        (androidx.compose.animation.fadeIn(tween(180,60))+androidx.compose.animation.slideInVertically(spring(1f,500f)){it/3}) togetherWith
+                            (androidx.compose.animation.fadeOut(tween(100))+androidx.compose.animation.slideOutVertically(spring(1f,500f)){-it/3})
+                    },label="update-button") {shown->
+                        Text(shown,fontSize=17.sp,fontWeight=FontWeight.SemiBold,color=if(secondary)blue else Color.White)
+                    }
                 }
             }
             if(onTonight!=null)AppleSpringButton(onPressed=onTonight,

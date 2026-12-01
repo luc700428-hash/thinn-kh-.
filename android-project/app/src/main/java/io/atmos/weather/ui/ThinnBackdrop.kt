@@ -7,7 +7,10 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.GraphicsLayerScope
@@ -48,6 +51,11 @@ class ThinnBackdrop internal constructor(internal val layer:GraphicsLayer):Backd
     internal var ready=false
     internal var active=true
     internal var failed=false
+    /**
+     * The scene is one flat colour (a themed page's background). Blurring a flat colour gives the
+     * same flat colour, so glass over it skips the blur entirely and keeps only its tint.
+     */
+    internal var plain by mutableStateOf(false)
 
     override val isCoordinatesDependent:Boolean=true
 
@@ -81,7 +89,8 @@ private val LocalBackdropAncestors=staticCompositionLocalOf<Set<ThinnBackdrop>> 
 
 /** Descendants can sample independent scenes, but never their own capture. */
 @Composable fun ThinnBackdropCapture(source:ThinnBackdrop,modifier:Modifier=Modifier,
-    enabled:Boolean=true,content:@Composable BoxScope.()->Unit) {
+    enabled:Boolean=true,plain:Boolean=false,content:@Composable BoxScope.()->Unit) {
+    SideEffect {source.plain=plain}
     val ancestors=LocalBackdropAncestors.current
     val capture=enabled&&!LiquidGlassKit.softwareRenderedDevice
     val protectedAncestors=remember(ancestors,source,capture){if(capture)ancestors+source else ancestors}
@@ -139,7 +148,7 @@ fun Modifier.thinnBackdrop(reduceTransparency:Boolean,cornerRadius:Dp=999.dp,foc
     // Emulators render in software (SwiftShader): re-recording a sampled layer for every glass
     // piece on every frame exhausts its GPU buffers and takes the virtual device down. They get
     // the same translucent material without sampling; real phones keep the full backdrop.
-    if(reduceTransparency || source==null || source in LocalBackdropAncestors.current || LiquidGlassKit.softwareRenderedDevice) return this
+    if(reduceTransparency || source==null || source.plain || source in LocalBackdropAncestors.current || LiquidGlassKit.softwareRenderedDevice) return this
     // Phones that cannot keep up get tinted glass without sampling (see GlassQuality).
     val quality=GlassQuality.current()
     if(quality==GlassQuality.Level.LIGHT) return this
@@ -197,6 +206,55 @@ fun Modifier.thinnBackdrop(reduceTransparency:Boolean,cornerRadius:Dp=999.dp,foc
 /** A glass card or control: the glass, then a tint that stays light enough to see through. */
 @Composable
 fun Modifier.thinnGlass(reduceTransparency:Boolean,cornerRadius:Dp,tint:Color,clear:Float=.42f,
-    refract:Boolean=true,frostScale:Float=1f,liquid:Boolean=true):Modifier =
-    thinnBackdrop(reduceTransparency,cornerRadius,frostScale=frostScale,refract=refract,liquid=liquid)
+    refract:Boolean=true,frostScale:Float=1f,liquid:Boolean=true):Modifier {
+    if(!liquid) {
+        // Frosted cards: the still frost below, never a live blur (see [FrostSky]).
+        val sky=LocalFrostSky.current
+        val frost=sky!=null&&!reduceTransparency
+        val shape=RoundedCornerShape(cornerRadius)
+        return (if(frost)stillFrost(sky!!) else this)
+            .background(if(frost)tint.copy(alpha=minOf(tint.alpha,clear)) else tint,shape)
+    }
+    return thinnBackdrop(reduceTransparency,cornerRadius,frostScale=frostScale,refract=refract,liquid=liquid)
         .background(glassTint(tint,reduceTransparency,clear),RoundedCornerShape(cornerRadius))
+}
+
+/**
+ * The sky behind the weather page's frosted cards, as the colours of its gradient from the top of
+ * the window to the bottom.
+ *
+ * A frosted card blurs so deeply that what shows through is the sky's colour at that height, with
+ * the rain, clouds and skyline melted away. Blurring the live scene for every card on every frame
+ * did exactly that at a high price: with the rain moving, ten cards meant ten full-card blurs per
+ * frame, which saturated the GPU and made the page stutter. Painting the sky's colour at the card's
+ * height looks the same and costs one gradient fill, so scrolling stays smooth on every phone.
+ */
+@Immutable class FrostSky(val colors:List<Color>,val dark:Boolean) {
+    override fun equals(other:Any?)=other is FrostSky&&other.colors==colors&&other.dark==dark
+    override fun hashCode()=colors.hashCode()*31+dark.hashCode()
+}
+val LocalFrostSky=staticCompositionLocalOf<FrostSky?> {null}
+
+private class FrostSlice {
+    val top=mutableFloatStateOf(0f)
+    val height=mutableFloatStateOf(1f)
+}
+
+/** Frost lifts the colour a little, like light scattered in ground glass. */
+internal fun frostedSkyColor(color:Color,dark:Boolean):Color =
+    if(dark)androidx.compose.ui.graphics.lerp(color,Color.White,.05f) else androidx.compose.ui.graphics.lerp(color,Color.White,.16f)
+
+@Composable private fun Modifier.stillFrost(sky:FrostSky):Modifier {
+    val slice=remember {FrostSlice()}
+    val colors=remember(sky) {sky.colors.map {frostedSkyColor(it,sky.dark)}.ifEmpty {listOf(Color.Transparent,Color.Transparent)}
+        .let {if(it.size==1)listOf(it[0],it[0]) else it}}
+    // Only the drawing reads the position, so scrolling moves the gradient without recomposing.
+    return onGloballyPositioned {
+        val root=it.findRootCoordinates()
+        slice.top.floatValue=it.positionInRoot().y
+        slice.height.floatValue=root.size.height.toFloat().coerceAtLeast(1f)
+    }.drawBehind {
+        val top=slice.top.floatValue
+        drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(colors,startY=-top,endY=slice.height.floatValue-top))
+    }
+}

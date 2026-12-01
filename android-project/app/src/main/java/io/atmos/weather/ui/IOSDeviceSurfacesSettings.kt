@@ -24,52 +24,166 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.graphicsLayer
+import kotlinx.coroutines.launch
 import io.atmos.weather.notifications.XiaomiFocusBridge
+import io.atmos.weather.notifications.SurfacePreferences
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.NotificationsActive
 import io.atmos.weather.widgets.WidgetSync
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-@Composable fun IOSDeviceSurfacesSettings(onBack:()->Unit){
+/** A grouped-list section title, as in iOS Settings. */
+@Composable internal fun SettingsSectionTitle(text:String){
+ Text(text,color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=14.sp,modifier=Modifier.padding(start=16.dp,end=16.dp,top=6.dp))
+}
+/** The small explanation under a group. */
+@Composable internal fun SettingsFootnote(text:String){
+ Text(text,color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=14.sp,lineHeight=19.sp,modifier=Modifier.padding(horizontal=16.dp))
+}
+
+/** The four Q buddy widgets the launcher can place, in the order of the widget picker. */
+private data class BuddyWidgetKind(val title:String,val note:String,val receiver:Class<*>)
+private val buddyWidgets=listOf(
+ BuddyWidgetKind("天氣夥伴","現在天氣、逐時與一週預報",io.atmos.weather.widgets.WeatherBuddyWidgetReceiver::class.java),
+ BuddyWidgetKind("夥伴時鐘","即時時鐘、日期、鬧鐘與天氣",io.atmos.weather.widgets.BuddyClockWidgetReceiver::class.java),
+ BuddyWidgetKind("一週預報","未來幾天的高低溫與降雨",io.atmos.weather.widgets.BuddyForecastWidgetReceiver::class.java),
+ BuddyWidgetKind("出門小幫手","何時下雨、要帶什麼、紫外線與空氣",io.atmos.weather.widgets.BuddyOutingWidgetReceiver::class.java),
+ BuddyWidgetKind("城市地標與時間","地標天際線、夥伴、時鐘與逐時天氣",io.atmos.weather.widgets.ThinnCityWidgetReceiver::class.java),
+ BuddyWidgetKind("天氣警報","警特報、地震與你所在縣市的地圖",io.atmos.weather.widgets.ThinnAlertWidgetReceiver::class.java))
+
+/** 設定 › 小工具: look, the buddy and its mood, content, adding widgets and syncing. */
+@Composable fun WidgetSettingsPage(onBack:()->Unit){
  val ctx=LocalContext.current;val p=remember{ctx.getSharedPreferences("thinn_settings",Context.MODE_PRIVATE)};val palette=MaterialTheme.colorScheme
- var motion by remember{mutableStateOf(p.getBoolean("widget_motion_enabled",true))};var stamp by remember{mutableStateOf(p.getBoolean("widget_show_updated",true))};var agenda by remember{mutableStateOf(p.getBoolean("widget_show_agenda",true))};var weather by remember{mutableStateOf(p.getBoolean("island_weather_details",true))}
- var capability by remember{mutableStateOf<XiaomiFocusBridge.Availability?>(null)};var protocol by remember{mutableIntStateOf(0)}
+ var motion by remember{mutableStateOf(p.getBoolean("widget_motion_enabled",true))}
+ var stamp by remember{mutableStateOf(p.getBoolean("widget_show_updated",true))}
+ var agenda by remember{mutableStateOf(p.getBoolean("widget_show_agenda",true))}
+ var petHaptic by remember{mutableStateOf(p.getBoolean("widget_pet_haptic",true))}
  var widgetText by remember{mutableFloatStateOf(io.atmos.weather.widgets.WidgetTypography.read(ctx))}
- LaunchedEffect(Unit){withContext(Dispatchers.IO){XiaomiFocusBridge.availability(ctx) to XiaomiFocusBridge.protocol(ctx)}.let{capability=it.first;protocol=it.second}}
  fun changed(key:String,value:Boolean){p.edit().putBoolean(key,value).apply();WidgetSync.refreshCached(ctx)}
+ val manager=remember{android.appwidget.AppWidgetManager.getInstance(ctx)}
+ var placed by remember{mutableStateOf(buddyWidgets.associate{it.title to manager.getAppWidgetIds(android.content.ComponentName(ctx,it.receiver)).size})}
+ val owner=androidx.lifecycle.compose.LocalLifecycleOwner.current
+ DisposableEffect(owner){val o=androidx.lifecycle.LifecycleEventObserver{_,e->if(e==androidx.lifecycle.Lifecycle.Event.ON_RESUME)
+   placed=buddyWidgets.associate{it.title to manager.getAppWidgetIds(android.content.ComponentName(ctx,it.receiver)).size}}
+  owner.lifecycle.addObserver(o);onDispose{owner.lifecycle.removeObserver(o)}}
  Column(Modifier.fillMaxSize().background(palette.background).statusBarsPadding().navigationBarsPadding()){
-  IOSSettingsHeader("小工具與動態島",onBack)
-  Column(Modifier.fillMaxSize().appleBouncingScroll().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(20.dp)){
-   Text("小工具外觀",color=palette.onSurfaceVariant,fontSize=14.sp)
+  IOSSettingsHeader("小工具",onBack)
+  Column(Modifier.fillMaxSize().appleBouncingScroll().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
+   SettingsSectionTitle("外觀")
    WidgetLookSettings()
-   Text("桌面小工具",color=palette.onSurfaceVariant,fontSize=14.sp)
+   Spacer(Modifier.height(10.dp))
+   SettingsSectionTitle("Q 版夥伴")
+   BuddyMoodCard()
+   IOSV25SettingsGroup{
+    GlassToggle("夥伴動畫","漂浮、眨眼、雨滴與被摸時的跳躍；省電模式時自動停止",motion){motion=it;changed("widget_motion_enabled",it)};GlassDivider()
+    GlassToggle("摸摸時震動","點小工具上的夥伴時，手機輕輕回應",petHaptic){petHaptic=it;p.edit().putBoolean("widget_pet_haptic",it).apply()}
+   }
+   SettingsFootnote("點一下桌面上的夥伴就是摸摸牠：牠會跳起來、冒出愛心並回你一句話。心情會隨天氣、時間和你的陪伴改變。")
+   Spacer(Modifier.height(10.dp))
+   SettingsSectionTitle("顯示內容")
    IOSV25SettingsGroup{
     Column(Modifier.padding(horizontal=14.dp,vertical=12.dp)) {
      Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
-      Text("小工具字體大小",color=palette.onSurface,fontSize=16.sp)
+      Text("文字大小",color=palette.onSurface,fontSize=16.sp)
       Text("${(widgetText*100).roundToInt()}%",color=palette.onSurfaceVariant,fontSize=15.sp)
      }
-     Text("天氣夥伴  21°",fontSize=(24f*widgetText).sp,lineHeight=(32f*widgetText).sp,color=palette.onSurface,modifier=Modifier.fillMaxWidth().padding(vertical=12.dp))
+     Text("天氣夥伴  21°",fontSize=(24f*widgetText).sp,lineHeight=(32f*widgetText).sp,color=palette.onSurface,modifier=Modifier.fillMaxWidth().padding(vertical=10.dp))
      GlassSlider(widgetText,{widgetText=it},Modifier.fillMaxWidth(),valueRange=.8f..1.6f,steps=7,
       onValueChangeFinished={io.atmos.weather.widgets.WidgetTypography.save(ctx,widgetText)})
-     Text("僅套用桌面小工具",color=palette.onSurfaceVariant,fontSize=14.sp)
     };GlassDivider()
-    GlassToggle("動態天氣圖示","配合桌面、省電與減少動態效果設定",motion){motion=it;changed("widget_motion_enabled",it)};GlassDivider()
-    GlassToggle("顯示資料時間","保留快取及過期狀態",stamp){stamp=it;changed("widget_show_updated",it)};GlassDivider()
-    GlassToggle("顯示即將到來的事項","天氣時鐘版面中的下一個私人事項",agenda){agenda=it;changed("widget_show_agenda",it)}
+    GlassToggle("顯示資料時間","更新時間、快取與過期狀態",stamp){stamp=it;changed("widget_show_updated",it)};GlassDivider()
+    GlassToggle("顯示即將到來的事項","夥伴時鐘中的下一個私人事項",agenda){agenda=it;changed("widget_show_agenda",it)}
    }
-   Text("長按桌面加入小工具，共有五款 Q 版夥伴：天氣、時鐘、一週預報、出門小幫手、地震安心。可從 2×2 拉到 10×10，放得越大顯示越多資訊。",color=palette.onSurfaceVariant,fontSize=14.sp)
-   Text("天氣夥伴會隨日夜變換角色，搭配自然漂浮、眨眼、視線與雨滴水花。動畫會配合桌面與省電設定。",color=palette.onSurfaceVariant,fontSize=14.sp)
-   GlassButton(onClick={WidgetSync.refreshCached(ctx)},modifier=Modifier.fillMaxWidth()){Text("讓天氣夥伴換個表情")}
-   GlassButton(onClick={WidgetSync.request(ctx)},modifier=Modifier.fillMaxWidth()){Text("同步桌面天氣")}
-   Text("即時動態（Live Updates）",color=palette.onSurfaceVariant,fontSize=14.sp)
-   var live by remember{mutableStateOf(io.atmos.weather.notifications.LiveUpdates.status(ctx))}
-   var liveNote by remember{mutableStateOf<String?>(null)}
-   val owner=androidx.lifecycle.compose.LocalLifecycleOwner.current
-   DisposableEffect(owner){val o=androidx.lifecycle.LifecycleEventObserver{_,e->if(e==androidx.lifecycle.Lifecycle.Event.ON_RESUME)live=io.atmos.weather.notifications.LiveUpdates.status(ctx)}
-    owner.lifecycle.addObserver(o);onDispose{owner.lifecycle.removeObserver(o)}}
+   SettingsFootnote("每款小工具都能從 2×2 拉到 10×10，放得越大顯示越多：逐時、一週、出門建議與警特報。")
+   Spacer(Modifier.height(10.dp))
+   SettingsSectionTitle("加入桌面")
+   val canPin=remember{manager.isRequestPinAppWidgetSupported}
+   IOSV25SettingsGroup{
+    buddyWidgets.forEachIndexed{i,w->
+     if(i>0)GlassDivider()
+     Row(Modifier.fillMaxWidth().padding(horizontal=14.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically){
+      Column(Modifier.weight(1f)){
+       Text(w.title,color=palette.onSurface,fontSize=16.sp)
+       Text((placed[w.title]?:0).let{n->if(n>0)"已放 $n 個 · ${w.note}" else w.note},color=palette.onSurfaceVariant,fontSize=14.sp)
+      }
+      if(canPin)GlassOutlinedButton(onClick={runCatching{manager.requestPinAppWidget(android.content.ComponentName(ctx,w.receiver),null,null)}}){Text("加入")}
+     }
+    }
+   }
+   SettingsFootnote(if(canPin)"點「加入」後依桌面提示放置；也可以長按桌面 › 小工具 › thinn-khì。" else "這個桌面不支援從 App 直接加入，請長按桌面 › 小工具 › thinn-khì。")
+   Spacer(Modifier.height(10.dp))
+   SettingsSectionTitle("同步")
+   GlassButton(onClick={WidgetSync.request(ctx)},modifier=Modifier.fillMaxWidth()){Text("立即更新桌面天氣")}
+   SettingsFootnote("小工具在背景約每 15–30 分鐘更新一次，實際時間由手機的省電排程決定。")
+   Spacer(Modifier.height(100.dp))
+  }
+ }
+}
+
+/** The buddy's mood right now, three gentle needs and a way to pat it from the app. */
+@Composable private fun BuddyMoodCard(){
+ val ctx=LocalContext.current;val palette=MaterialTheme.colorScheme
+ var state by remember{mutableStateOf(io.atmos.weather.widgets.BuddyMood.now(ctx))}
+ var reply by remember{mutableStateOf<String?>(null)}
+ val face=io.atmos.weather.widgets.BuddyMood.face(state,io.atmos.weather.widgets.BuddyMood.Weather(null,null))
+ val hop=remember{androidx.compose.animation.core.Animatable(0f)}
+ val scope=rememberCoroutineScope()
+ val haptics=io.atmos.weather.haptics.LocalHapticEngine.current
+ IOSV25SettingsGroup{
+  Row(Modifier.fillMaxWidth().padding(14.dp),verticalAlignment=Alignment.CenterVertically){
+   androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(io.atmos.weather.R.drawable.buddy_vector_still_sun_day),"天氣夥伴",
+    Modifier.size(72.dp).graphicsLayer{translationY=-hop.value*22.dp.toPx();scaleY=1f+hop.value*.08f;scaleX=1f-hop.value*.05f}
+     .clickable(onClickLabel="摸摸夥伴"){
+      val line=io.atmos.weather.widgets.BuddyMood.pet(ctx)
+      io.atmos.weather.widgets.BuddyMood.startReaction(ctx,line)
+      state=io.atmos.weather.widgets.BuddyMood.now(ctx);reply=line
+      haptics?.play(io.atmos.weather.haptics.HapticEngine.Event.TAP)
+      scope.launch{hop.animateTo(1f,androidx.compose.animation.core.tween(160));hop.animateTo(0f,androidx.compose.animation.core.spring(.32f,500f))}
+      WidgetSync.refreshCached(ctx)
+     })
+   Spacer(Modifier.width(14.dp))
+   Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)){
+    Text(reply?:face.label,color=palette.onSurface,fontSize=17.sp,fontWeight=FontWeight.SemiBold)
+    MoodBar("開心",state.happy,androidx.compose.ui.graphics.Color(0xFFFF9F0A))
+    MoodBar("精神",state.energy,androidx.compose.ui.graphics.Color(0xFF30D158))
+    MoodBar("親密",state.affection,androidx.compose.ui.graphics.Color(0xFFFF375F))
+   }
+  }
+ }
+}
+
+@Composable private fun MoodBar(label:String,value:Float,color:androidx.compose.ui.graphics.Color){
+ val palette=MaterialTheme.colorScheme
+ val shown by androidx.compose.animation.core.animateFloatAsState((value/100f).coerceIn(0f,1f),androidx.compose.animation.core.spring(.8f,200f),label="mood")
+ Row(verticalAlignment=Alignment.CenterVertically){
+  Text(label,color=palette.onSurfaceVariant,fontSize=14.sp,modifier=Modifier.widthIn(min=44.dp))
+  Box(Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(99.dp)).background(palette.onSurface.copy(alpha=.08f))){
+   Box(Modifier.fillMaxHeight().fillMaxWidth(shown).clip(RoundedCornerShape(99.dp)).background(color))
+  }
+ }
+}
+
+/** 設定 › 動態島與即時動態: the status-bar Live Updates and the Xiaomi Super Island, per kind of event. */
+@Composable fun IslandSettingsPage(onBack:()->Unit){
+ val ctx=LocalContext.current;val p=remember{ctx.getSharedPreferences("thinn_settings",Context.MODE_PRIVATE)};val palette=MaterialTheme.colorScheme
+ var weather by remember{mutableStateOf(p.getBoolean("island_weather_details",true))}
+ var capability by remember{mutableStateOf<XiaomiFocusBridge.Availability?>(null)};var protocol by remember{mutableIntStateOf(0)}
+ LaunchedEffect(Unit){withContext(Dispatchers.IO){XiaomiFocusBridge.availability(ctx) to XiaomiFocusBridge.protocol(ctx)}.let{capability=it.first;protocol=it.second}}
+ var live by remember{mutableStateOf(io.atmos.weather.notifications.LiveUpdates.status(ctx))}
+ var liveNote by remember{mutableStateOf<String?>(null)}
+ var liveChoices by remember{mutableStateOf(SurfacePreferences.Group.entries.associateWith{SurfacePreferences.live(ctx,it)})}
+ var islandChoices by remember{mutableStateOf(SurfacePreferences.Group.entries.associateWith{SurfacePreferences.island(ctx,it)})}
+ val owner=androidx.lifecycle.compose.LocalLifecycleOwner.current
+ DisposableEffect(owner){val o=androidx.lifecycle.LifecycleEventObserver{_,e->if(e==androidx.lifecycle.Lifecycle.Event.ON_RESUME)live=io.atmos.weather.notifications.LiveUpdates.status(ctx)}
+  owner.lifecycle.addObserver(o);onDispose{owner.lifecycle.removeObserver(o)}}
+ Column(Modifier.fillMaxSize().background(palette.background).statusBarsPadding().navigationBarsPadding()){
+  IOSSettingsHeader("動態島與即時動態",onBack)
+  Column(Modifier.fillMaxSize().appleBouncingScroll().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
+   SettingsSectionTitle("即時動態（Live Updates）")
    IOSV25SettingsGroup{
     Column(Modifier.padding(horizontal=14.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
-     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
-      Text("狀態列即時動態",color=palette.onSurface,fontSize=16.sp)
+     TextBesideTrailing(Modifier.fillMaxWidth(),text={Text("狀態列即時動態",color=palette.onSurface,fontSize=16.sp)}){
       Text(when(live){
        io.atmos.weather.notifications.LiveUpdates.Status.ON->"已開啟"
        io.atmos.weather.notifications.LiveUpdates.Status.OFF->"已關閉"
@@ -79,24 +193,51 @@ import kotlinx.coroutines.withContext
      }
      Text(when(live){
       io.atmos.weather.notifications.LiveUpdates.Status.NOTIFICATIONS_OFF->"這支裝置目前關閉了 thinn-khì 的通知，即時動態與其他提醒都無法顯示。請先開啟通知。"
-      io.atmos.weather.notifications.LiveUpdates.Status.ONGOING_ONLY->"這台裝置的系統（Android ${android.os.Build.VERSION.RELEASE}${if(android.os.Build.VERSION.SDK_INT>=36)"，廠商版本未提供即時動態" else ""}）沒有狀態列即時動態，相同內容會以置頂常駐通知即時更新，功能不受影響。"
-      else->"軟體更新下載、地震速報倒數、即將下雨、計時器與鬧鐘稍後提醒，會以狀態列膠囊與鎖定畫面卡片即時更新。"
+      io.atmos.weather.notifications.LiveUpdates.Status.ONGOING_ONLY->"這台裝置的系統沒有狀態列即時動態，相同內容會以置頂常駐通知即時更新，功能不受影響。"
+      else->"進行中的事會以狀態列膠囊與鎖定畫面卡片即時更新，例如地震速報倒數、即將下雨與軟體更新下載。"
      },color=palette.onSurfaceVariant,fontSize=14.sp)
     }
+    if(live==io.atmos.weather.notifications.LiveUpdates.Status.OFF||live==io.atmos.weather.notifications.LiveUpdates.Status.NOTIFICATIONS_OFF){
+     GlassDivider()
+     IOSV25SettingsCell(if(live==io.atmos.weather.notifications.LiveUpdates.Status.OFF)"開啟即時動態" else "開啟通知","",Icons.Rounded.NotificationsActive,IOSColors.red,last=true){
+      liveNote=if(io.atmos.weather.notifications.LiveUpdates.openSettings(ctx))null else "這台裝置無法直接開啟設定頁，請到「設定 › 應用程式 › thinn-khì › 通知」開啟。"
+     }
+    }
    }
-   if(live==io.atmos.weather.notifications.LiveUpdates.Status.OFF||live==io.atmos.weather.notifications.LiveUpdates.Status.NOTIFICATIONS_OFF)
-    GlassOutlinedButton(onClick={
-     liveNote=if(io.atmos.weather.notifications.LiveUpdates.openSettings(ctx))null else "這台裝置無法直接開啟設定頁，請到「設定 › 應用程式 › thinn-khì › 通知」開啟。"
-    },modifier=Modifier.fillMaxWidth()){Text(if(live==io.atmos.weather.notifications.LiveUpdates.Status.OFF)"開啟即時動態" else "開啟通知")}
+   SettingsSectionTitle("要以即時動態顯示的事件")
+   IOSV25SettingsGroup{
+    SurfacePreferences.Group.entries.filter{it.live}.forEachIndexed{i,g->
+     if(i>0)GlassDivider()
+     GlassToggle(g.title,g.note,liveChoices[g]!=false){SurfacePreferences.setLive(ctx,g,it);liveChoices=liveChoices+(g to it)}
+    }
+   }
+   SettingsFootnote("關閉的項目仍會照常通知，只是不佔用狀態列膠囊。")
    GlassOutlinedButton(onClick={
     liveNote=if(io.atmos.weather.notifications.LiveUpdates.sendTest(ctx))"已送出一分鐘的示範倒數，請下拉通知或查看狀態列。" else "無法送出測試通知，請確認通知已開啟。"
    },modifier=Modifier.fillMaxWidth(),enabled=live!=io.atmos.weather.notifications.LiveUpdates.Status.NOTIFICATIONS_OFF){Text("傳送測試即時動態")}
-   liveNote?.let{Text(it,color=palette.onSurfaceVariant,fontSize=14.sp)}
-   Text("小米超級島",color=palette.onSurfaceVariant,fontSize=14.sp)
-   IOSV25SettingsGroup{GlassToggle("鬧鐘與天氣詳細資訊","僅附加有效天氣快取，保留真實標籤及操作",weather){weather=it;p.edit().putBoolean("island_weather_details",it).apply()}}
-   Text(when(capability){null->"正在檢查裝置相容性";XiaomiFocusBridge.Availability.ENABLED->"已啟用 · 系統協定 $protocol";XiaomiFocusBridge.Availability.NOT_XIAOMI->"此裝置使用通知與 App 響鈴介面";XiaomiFocusBridge.Availability.UNSUPPORTED->"此系統版本未提供相容的超級島協定";else->"系統尚未授權此 App 的焦點通知"},color=palette.onSurfaceVariant,fontSize=14.sp)
-   GlassOutlinedButton(onClick={ctx.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,ctx.packageName))},modifier=Modifier.fillMaxWidth()){Text("開啟通知設定")}
-   Text("桌面時鐘及倒數由桌面程式更新；超級島的展開、動畫與顯示由小米系統管理。資料更新排程仍受手機背景限制影響。",color=palette.onSurfaceVariant,fontSize=14.sp)
+   liveNote?.let{SettingsFootnote(it)}
+   Spacer(Modifier.height(10.dp))
+   SettingsSectionTitle("小米超級島")
+   IOSV25SettingsGroup{
+    Column(Modifier.padding(horizontal=14.dp,vertical=12.dp)){
+     TextBesideTrailing(Modifier.fillMaxWidth(),text={Text("裝置支援",color=palette.onSurface,fontSize=16.sp)}){
+      Text(when(capability){null->"檢查中";XiaomiFocusBridge.Availability.ENABLED->"已啟用";XiaomiFocusBridge.Availability.NOT_XIAOMI->"非小米裝置";XiaomiFocusBridge.Availability.UNSUPPORTED->"系統不支援";else->"尚未授權"},
+       color=palette.onSurfaceVariant,fontSize=15.sp)
+     }
+     Text(when(capability){null->"正在檢查裝置相容性";XiaomiFocusBridge.Availability.ENABLED->"系統協定 $protocol";XiaomiFocusBridge.Availability.NOT_XIAOMI->"此裝置使用通知與 App 響鈴介面";XiaomiFocusBridge.Availability.UNSUPPORTED->"此系統版本未提供相容的超級島協定";else->"系統尚未授權此 App 的焦點通知"},
+      color=palette.onSurfaceVariant,fontSize=14.sp)
+    };GlassDivider()
+    GlassToggle("鬧鐘與天氣詳細資訊","在島上附加最新的天氣快取",weather){weather=it;p.edit().putBoolean("island_weather_details",it).apply()}
+   }
+   SettingsSectionTitle("要顯示在超級島的事件")
+   IOSV25SettingsGroup{
+    SurfacePreferences.Group.entries.filter{it.island}.forEachIndexed{i,g->
+     if(i>0)GlassDivider()
+     GlassToggle(g.title,g.note,islandChoices[g]!=false){SurfacePreferences.setIsland(ctx,g,it);islandChoices=islandChoices+(g to it)}
+    }
+   }
+   GlassOutlinedButton(onClick={ctx.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,ctx.packageName))},modifier=Modifier.fillMaxWidth()){Text("開啟系統通知設定")}
+   SettingsFootnote("超級島的展開、動畫與顯示由小米系統管理；未授權或不支援的裝置會改用一般通知，內容不會遺漏。")
    Spacer(Modifier.height(100.dp))
   }
  }
@@ -155,6 +296,6 @@ import kotlinx.coroutines.withContext
   };GlassDivider()
   GlassToggle("顯示 Q 版夥伴","關閉後改顯示天氣圖示",look.buddy){set(look.copy(buddy=it))}
  }
- Text(if(look.mode==LookMode.CLEAR)"透明模式只顯示內容，文字會加上柔和陰影，在任何桌布上都看得清楚。" else "點一下小工具上的 Q 版夥伴可以摸摸牠，牠的心情會跟著天氣、時間和你的陪伴改變。",
+ Text(if(look.mode==LookMode.CLEAR)"透明模式只顯示內容，文字會加上柔和陰影，在任何桌布上都看得清楚。" else "自動會依每款小工具與當下天空變換顏色；磨砂玻璃與純色則套用到所有小工具。",
   color=palette.onSurfaceVariant,fontSize=14.sp)
 }

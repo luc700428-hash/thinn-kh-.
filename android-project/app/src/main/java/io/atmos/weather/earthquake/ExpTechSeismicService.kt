@@ -71,7 +71,7 @@ class ExpTechSeismicService : Service() {
         if (begun) return START_STICKY
         begun=true
         ensureChannels()
-        val ongoing=ongoingNotification("正在連接 ExpTech 即時地震資料；非官方保證送達的預警")
+        val ongoing=io.atmos.weather.notifications.NotificationText.localized(ongoingNotification("正在連接 ExpTech 即時地震資料；非官方保證送達的預警"))
         if (Build.VERSION.SDK_INT >= 34)
             startForeground(29150,ongoing,ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         else startForeground(29150,ongoing)
@@ -93,7 +93,7 @@ class ExpTechSeismicService : Service() {
     private fun ensureChannels() {
         val manager=getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if(manager.getNotificationChannel(STATUS_CHANNEL)==null)
-            manager.createNotificationChannel(NotificationChannel(STATUS_CHANNEL,"地震即時監測連線",NotificationManager.IMPORTANCE_LOW).apply {
+            manager.createNotificationChannel(NotificationChannel(STATUS_CHANNEL,io.atmos.weather.ui.I18n.t("地震即時監測連線"),NotificationManager.IMPORTANCE_LOW).apply {
                 setSound(null,null); description="經使用者在 App 內啟動的 ExpTech SSE 即時串流"
             })
         SeismicAlertPolicy.ensureChannels(this)
@@ -120,7 +120,7 @@ class ExpTechSeismicService : Service() {
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .addAction(android.R.drawable.ic_menu_close_clear_cancel,"停止監測",stopAction)
         if (promoted) {
-            io.atmos.weather.notifications.LiveUpdates.promote(builder,"監測中")
+            io.atmos.weather.notifications.LiveUpdates.promote(builder,"監測中",null,io.atmos.weather.notifications.SurfacePreferences.Group.MONITOR,this)
                 .addAction(android.R.drawable.ic_menu_close_clear_cancel,"取消置頂",unpinAction)
                 .setDeleteIntent(unpinAction)
         }
@@ -130,7 +130,7 @@ class ExpTechSeismicService : Service() {
         if (!begun) return
         runCatching {
             val nm=getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            nm.notify(29150,ongoingNotification(detail))
+            nm.notify(29150,io.atmos.weather.notifications.NotificationText.localized(ongoingNotification(detail)))
         }
     }
     private suspend fun runFeed(type:String,path:String) {

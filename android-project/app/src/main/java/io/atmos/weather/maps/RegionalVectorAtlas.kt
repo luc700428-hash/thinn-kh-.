@@ -157,12 +157,12 @@ fun DrawScope.drawRegionalPlaceLabels(view:TyphoonViewport,dark:Boolean) {
     }
     regionalLabels.forEach {label->
         if(view.pxPerKm<label.minScale)return@forEach
-        val (x,y)=view.project(label.lon,label.lat);val w=paint.measureText(label.text)
+        val (x,y)=view.project(label.lon,label.lat);val w=paint.measureText(io.atmos.weather.ui.tr(label.text))
         if(x<0||x>size.width||y<0||y>size.height)return@forEach
         val box=RectF((x+5*density).coerceAtMost(size.width-w-5*density),y-17*density,(x+5*density).coerceAtMost(size.width-w-5*density)+w,y+2*density)
         if(box.left<3*density||box.top<4*density||box.bottom>size.height-26*density||occupied.any {RectF.intersects(it,box)})return@forEach
         occupied+=box
         paint.color=if(dark)if(label.sea)animatedBrandArgb(0xFF98D2C2) else animatedBrandArgb(0xFFECF8F5) else if(label.sea)animatedBrandArgb(0xFF2E5E50) else animatedBrandArgb(0xFF203F36)
-        canvas.drawText(label.text,box.left,box.bottom-2*density,paint)
+        canvas.drawText(io.atmos.weather.ui.tr(label.text),box.left,box.bottom-2*density,paint)
     }
 }

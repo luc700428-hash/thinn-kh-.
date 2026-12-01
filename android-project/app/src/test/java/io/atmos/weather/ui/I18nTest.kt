@@ -41,6 +41,25 @@ class I18nTest {
         }
     }
 
+    @Test fun sentencesBuiltAtRunTimeAreTranslatedWhole() {
+        val han = Regex("[\\u4e00-\\u9fff]")
+        val samples = listOf(
+            "今天 20–25°，大致不會下雨。氣壓明顯下降，容易頭痛的人留意。",
+            "明天 18–27°，降雨機率 40%，備把折傘；早晚溫差 9°，多帶件外套。沒有警特報，空氣與氣壓也都平穩。",
+            "要帶", "建議帶", "厚外套", "設定")
+        for (lang in I18n.Lang.entries.filter { it != I18n.Lang.SYSTEM && it != I18n.Lang.ZH_TW && it != I18n.Lang.ZH_CN && it != I18n.Lang.JA }) {
+            I18n.set(ctx, lang)
+            for (s in samples) {
+                val out = I18n.t(s)
+                assertFalse("${lang.code}: $s -> $out", han.containsMatchIn(out))
+            }
+        }
+        I18n.set(ctx, I18n.Lang.EN)
+        assertEquals("Settings", I18n.t("設定"))
+        assertEquals("Today 20–25°, mostly dry. Pressure dropping noticeably; watch out if you get headaches.",
+            I18n.t("今天 20–25°，大致不會下雨。氣壓明顯下降，容易頭痛的人留意。"))
+    }
+
     @Test fun neverCallsTaiwanAPartOfChina() {
         for (lang in I18n.Lang.entries.filter { it != I18n.Lang.SYSTEM }) {
             val text = runCatching { ctx.assets.open("i18n/${lang.code}.tsv").bufferedReader().readText() }.getOrDefault("")

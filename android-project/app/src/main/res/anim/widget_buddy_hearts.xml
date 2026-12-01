@@ -1,0 +1,8 @@
+<set xmlns:android="http://schemas.android.com/apk/res/android" android:shareInterpolator="false">
+ <!-- Hearts float up from the buddy's head, grow a little and fade. -->
+ <translate android:fromYDelta="8%" android:toYDelta="-16%" android:duration="760" android:fillAfter="true" android:interpolator="@android:interpolator/decelerate_cubic"/>
+ <scale android:fromXScale="0.6" android:toXScale="1.12" android:fromYScale="0.6" android:toYScale="1.12" android:pivotX="50%" android:pivotY="40%"
+     android:duration="760" android:fillAfter="true" android:interpolator="@android:interpolator/overshoot"/>
+ <alpha android:fromAlpha="0" android:toAlpha="1" android:duration="160" android:fillAfter="true"/>
+ <alpha android:fromAlpha="1" android:toAlpha="0" android:startOffset="460" android:duration="300" android:fillAfter="true"/>
+</set>

@@ -30,8 +30,8 @@ object NlscTerrain {
             textSize=12f*density
             setShadowLayer(3f,0f,1f,android.graphics.Color.BLACK)
         }
-        drawContext.canvas.nativeCanvas.drawText(
-            "地形底圖 © 內政部國土測繪中心",8f*density,size.height-9f*density,paint)
+        drawContext.canvas.nativeCanvas.drawText(io.atmos.weather.ui.tr(
+            "地形底圖 © 內政部國土測繪中心"),8f*density,size.height-9f*density,paint)
     }
 
     // EMAP5 was the older contour-heavy backdrop; EMAP6 is cleaner and easier to read.

@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -164,7 +165,6 @@ fun AppGlassToolsPage(onBriefings:()->Unit,onUpdates:()->Unit,onDiagnostics:()->
             Entry("行事曆天氣","有地點的行程旁直接看天氣",Icons.Rounded.CalendarMonth,C.red,{onLife("calendar")}),
             Entry("自訂天氣規則","條件成立才通知，像天氣版 IFTTT",Icons.Rounded.AutoAwesome,C.indigo,{onLife("rules")}),
             Entry("家人天氣關懷","家人那裡變天時提醒，一鍵傳關心小卡",Icons.Rounded.Favorite,C.pink,{onLife("family")}),
-            Entry("天空浮水印相機","夜景天文、人像美顏、錄影，自動壓上天氣",Icons.Rounded.PhotoCamera,C.gray,{onLife("snap")}),
             Entry("我的 Q 版夥伴","摸摸牠，看牠今天的心情",Icons.Rounded.Pets,C.pink,{onLife("buddy")}),
             Entry("火車、高鐵與駕車模式","搭車看下一站天氣，開車看測速與前方天氣",Icons.Rounded.DirectionsCar,C.blue,{onLife("transit")}))),
         EntryGroup("天氣與防災",listOf(Entry("中央氣象署警特報","App 內閱讀完整公告與警戒地區",Icons.Rounded.Warning,C.red,onAlerts),
@@ -239,9 +239,9 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
     var themeOpen by rememberSaveable {mutableStateOf(false)}
     var accessibilityOpen by rememberSaveable {mutableStateOf(false)}
     var surfacesOpen by rememberSaveable {mutableStateOf(false)}
+    var islandOpen by rememberSaveable {mutableStateOf(false)}
     var languageOpen by rememberSaveable {mutableStateOf(false)}
     var dockOpen by rememberSaveable {mutableStateOf(false)}
-    var sponsorOpen by rememberSaveable {mutableStateOf(false)}
     val dockDevice=LocalDevicePosture.current?.kind
     val showDockPosition=dockDevice==DeviceKind.TABLET||dockDevice==DeviceKind.FOLDABLE||
         (dockDevice==null&&LocalWorkspaceLayout.current.tablet)
@@ -249,10 +249,10 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
     val dockPosition=rememberTabletDockPosition()
     var lastDetail by rememberSaveable {mutableStateOf("appearance")}
     val settingsScroll=rememberScrollState()
-    val detailsVisible=themeOpen || appearanceOpen || accessibilityOpen || surfacesOpen || languageOpen || sponsorOpen || (dockOpen&&showDockPosition)
+    val detailsVisible=themeOpen || appearanceOpen || accessibilityOpen || surfacesOpen || islandOpen || languageOpen || (dockOpen&&showDockPosition)
     SideEffect {onDetailVisibility(detailsVisible)}
     DisposableEffect(Unit) {onDispose {onDetailVisibility(false)}}
-    androidx.activity.compose.BackHandler(enabled=detailsVisible) {appearanceOpen=false;themeOpen=false;accessibilityOpen=false;surfacesOpen=false;languageOpen=false;dockOpen=false;sponsorOpen=false}
+    androidx.activity.compose.BackHandler(enabled=detailsVisible) {appearanceOpen=false;themeOpen=false;accessibilityOpen=false;surfacesOpen=false;islandOpen=false;languageOpen=false;dockOpen=false}
     val appearanceContent:@Composable ()->Unit = {
         IOS27AppearancePage(onBack={appearanceOpen=false},advancedSettings={
             ThinnSection("進階外觀與動態") {
@@ -292,7 +292,6 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
     }
     val palette=MaterialTheme.colorScheme
     var search by rememberSaveable {mutableStateOf("")}
-    var searching by rememberSaveable {mutableStateOf(false)}
     val match:(String)->Boolean={search.isBlank() || it.contains(search.trim(),ignoreCase=true)}
     val accessibilityContent:@Composable ()->Unit = {
         Column(Modifier.fillMaxSize().background(palette.background).statusBarsPadding().navigationBarsPadding()) {
@@ -314,92 +313,94 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
         }
     }
     AdaptivePageFrame(Modifier.background(palette.background).imePadding(),maxContentWidth=1280.dp) {
-    WorkspaceSettingsStack(nested=detailsVisible,onBack={appearanceOpen=false;themeOpen=false;accessibilityOpen=false;surfacesOpen=false;languageOpen=false;dockOpen=false;sponsorOpen=false},
+    WorkspaceSettingsStack(nested=detailsVisible,onBack={appearanceOpen=false;themeOpen=false;accessibilityOpen=false;surfacesOpen=false;islandOpen=false;languageOpen=false;dockOpen=false},
         modifier=Modifier.fillMaxSize(),root={
     Column(Modifier.fillMaxSize().background(palette.background).statusBarsPadding().navigationBarsPadding()) {
-        Box(Modifier.fillMaxWidth().height(52.dp).padding(horizontal=16.dp),contentAlignment=Alignment.Center) {
-            Text("設定",fontSize=17.sp,fontWeight=FontWeight.SemiBold,color=palette.onSurface)
-            Box(Modifier.align(Alignment.CenterEnd).size(44.dp).clip(RoundedCornerShape(9999.dp))
-                .clickable {searching=!searching;if(!searching)search=""},contentAlignment=Alignment.Center) {
-                Icon(Icons.Rounded.Search,"搜尋設定",Modifier.size(20.dp),tint=palette.onSurfaceVariant)
+        // iOS Settings: a large title, the search field always under it, then inset groups.
+        val titleCollapsed=settingsScroll.value>40
+        Box(Modifier.fillMaxWidth().height(44.dp).padding(horizontal=16.dp),contentAlignment=Alignment.Center) {
+            androidx.compose.animation.AnimatedVisibility(titleCollapsed,enter=androidx.compose.animation.fadeIn(),exit=androidx.compose.animation.fadeOut()) {
+                Text("設定",fontSize=17.sp,fontWeight=FontWeight.SemiBold,color=palette.onSurface)
             }
         }
-        Box(Modifier.fillMaxWidth().height(.5.dp).background(if(palette.background.red>.5f)
+        if(titleCollapsed)Box(Modifier.fillMaxWidth().height(.5.dp).background(if(palette.background.red>.5f)
             ThinnDesignTokens.separatorLight else ThinnDesignTokens.separatorDark))
         Column(Modifier.fillMaxSize().appleBouncingScroll().verticalScroll(settingsScroll)
             .padding(horizontal=16.dp)) {
-            if(searching) {
-                Spacer(Modifier.height(12.dp))
-                Row(Modifier.fillMaxWidth().height(40.dp).clip(RoundedCornerShape(10.dp))
-                    .background(palette.surfaceVariant).padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Search,null,Modifier.size(18.dp),tint=palette.onSurfaceVariant)
-                    Spacer(Modifier.width(8.dp))
-                    Box(Modifier.weight(1f)) {
-                        if(search.isEmpty())Text("搜尋設定",fontSize=16.sp,color=palette.onSurfaceVariant)
-                        androidx.compose.foundation.text.BasicTextField(search,{search=it},singleLine=true,
-                            textStyle=androidx.compose.ui.text.TextStyle(color=palette.onSurface,fontSize=16.sp),
-                            modifier=Modifier.fillMaxWidth())
-                    }
+            Text("設定",fontSize=34.sp,lineHeight=41.sp,fontWeight=FontWeight.Bold,color=palette.onSurface,
+                modifier=Modifier.padding(start=4.dp,bottom=10.dp).semantics{heading()})
+            Row(Modifier.fillMaxWidth().height(38.dp).clip(RoundedCornerShape(10.dp))
+                .background(palette.onSurface.copy(alpha=.07f)).padding(horizontal=10.dp),verticalAlignment=Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Search,null,Modifier.size(18.dp),tint=palette.onSurfaceVariant)
+                Spacer(Modifier.width(6.dp))
+                Box(Modifier.weight(1f)) {
+                    if(search.isEmpty())Text("搜尋",fontSize=17.sp,color=palette.onSurfaceVariant)
+                    androidx.compose.foundation.text.BasicTextField(search,{search=it},singleLine=true,
+                        textStyle=androidx.compose.ui.text.TextStyle(color=palette.onSurface,fontSize=17.sp),
+                        cursorBrush=androidx.compose.ui.graphics.SolidColor(palette.primary),
+                        modifier=Modifier.fillMaxWidth().semantics{contentDescription="搜尋設定"})
+                }
+                if(search.isNotEmpty())Box(Modifier.size(28.dp).clip(RoundedCornerShape(99.dp)).clickable{search=""},contentAlignment=Alignment.Center){
+                    Icon(Icons.Rounded.Close,"清除搜尋",Modifier.size(16.dp),tint=palette.onSurfaceVariant)
                 }
             }
-            Spacer(Modifier.height(20.dp))
-            if(match("贊助 thinn-khì")) {
-                Box(Modifier.iosAppear(0)) {
-                    io.atmos.weather.support.SponsorSettingsCard {
-                        appearanceOpen=false;themeOpen=false;accessibilityOpen=false;surfacesOpen=false;languageOpen=false;dockOpen=false
-                        lastDetail="sponsor";sponsorOpen=true
-                    }
-                }
-                Spacer(Modifier.height(24.dp))
-            }
+            Spacer(Modifier.height(22.dp))
+            fun open(detail:String){appearanceOpen=false;themeOpen=false;accessibilityOpen=false;surfacesOpen=false;islandOpen=false;languageOpen=false;dockOpen=false
+                lastDetail=detail
+                when(detail){"appearance"->appearanceOpen=true;"theme"->themeOpen=true;"surfaces"->surfacesOpen=true;"island"->islandOpen=true
+                    "language"->languageOpen=true;"dock"->dockOpen=true;else->accessibilityOpen=true}}
+            // Ordered like iOS Settings: the app itself first, then how it looks, how it reaches
+            // you, the home screen, and finally data and the system.
             val categories=listOf(
-                "外觀與操作" to listOfNotNull(
-                    if(showDockPosition)SettingsEntry("平板 Dock 位置",Icons.Rounded.Dock,IOSColors.gray,{lastDetail="dock";dockOpen=true}) else null,
-                    SettingsEntry("語言 · Language",Icons.Rounded.Translate,IOSColors.blue,{lastDetail="language";languageOpen=true}),
-                    SettingsEntry("外觀",Icons.Rounded.LightMode,IOSColors.blue,{lastDetail="appearance";appearanceOpen=true}),
-                    SettingsEntry("主題顏色",Icons.Rounded.Palette,IOSColors.cyan,{lastDetail="theme";themeOpen=true}),
+                "" to listOf(
+                    SettingsEntry("軟體更新",Icons.Rounded.SystemUpdate,IOSColors.gray,onUpdateCenter),
+                    SettingsEntry("語言 · Language",Icons.Rounded.Translate,IOSColors.blue,{open("language")},"language")),
+                "顯示與操作" to listOfNotNull(
+                    SettingsEntry("外觀",Icons.Rounded.LightMode,IOSColors.blue,{open("appearance")},"appearance"),
+                    SettingsEntry("主題顏色",Icons.Rounded.Palette,IOSColors.cyan,{open("theme")},"theme"),
                     SettingsEntry("字體與閱讀",Icons.Rounded.TextFields,IOSColors.indigo,{onAdvancedCategory("外觀")}),
                     SettingsEntry("聲音與觸覺",Icons.Rounded.VolumeUp,IOSColors.pink,{onAdvancedCategory("聲音")}),
-                    SettingsEntry("輔助使用",Icons.Rounded.AccessibilityNew,IOSColors.blue,{lastDetail="accessibility";accessibilityOpen=true})),
+                    SettingsEntry("輔助使用",Icons.Rounded.AccessibilityNew,IOSColors.blue,{open("accessibility")},"accessibility"),
+                    if(showDockPosition)SettingsEntry("平板 Dock 位置",Icons.Rounded.Dock,IOSColors.gray,{open("dock")},"dock") else null),
                 // Every notification setting in one group; 地震設定 is the same page the 地震 tab's gear opens.
-                "通知與提醒" to listOf(
-                    SettingsEntry("天氣提醒與通知",Icons.Rounded.NotificationsActive,IOSColors.orange,onBriefings),
-                    SettingsEntry("地震設定",Icons.Rounded.Sensors,IOSColors.red,onPushSettings),
-                    SettingsEntry("通知音效與背景提醒",Icons.Rounded.MusicNote,IOSColors.pink,{onAdvancedCategory("通知")})),
-                "首頁與生活" to listOf(
-                    SettingsEntry("小工具與動態島",Icons.Rounded.Widgets,IOSColors.indigo,{lastDetail="surfaces";surfacesOpen=true}),
+                "通知" to listOf(
+                    SettingsEntry("天氣提醒與通知",Icons.Rounded.NotificationsActive,IOSColors.red,onBriefings),
+                    SettingsEntry("地震設定",Icons.Rounded.Sensors,IOSColors.orange,onPushSettings),
+                    SettingsEntry("通知音效與背景提醒",Icons.Rounded.MusicNote,IOSColors.pink,{onAdvancedCategory("通知")}),
+                    SettingsEntry("動態島與即時動態",Icons.Rounded.SmartButton,IOSColors.graphite,{open("island")},"island")),
+                "主畫面與生活" to listOf(
+                    SettingsEntry("小工具",Icons.Rounded.Widgets,IOSColors.indigo,{open("surfaces")},"surfaces"),
                     SettingsEntry("穿搭與生活偏好",Icons.Rounded.Checkroom,IOSColors.green,onLifestyle)),
-                "系統與資料" to listOf(
-                    SettingsEntry("資料更新頻率",Icons.Rounded.Sync,IOSColors.cyan,{onAdvancedCategory("資料")}),
-                    SettingsEntry("軟體更新",Icons.Rounded.SystemUpdate,IOSColors.gray,onUpdateCenter),
-                    SettingsEntry("權限與系統健康",Icons.Rounded.PanTool,IOSColors.blue,onDiagnostics))
+                "資料與系統" to listOf(
+                    SettingsEntry("資料更新頻率",Icons.Rounded.Sync,IOSColors.teal,{onAdvancedCategory("資料")}),
+                    SettingsEntry("權限與系統健康",Icons.Rounded.PanTool,IOSColors.green,onDiagnostics))
             )
             val filtered=categories.map{(title,rows)->title to rows.filter{match(it.title)}}.filter{it.second.isNotEmpty()}
             val resultCount=filtered.sumOf{it.second.size}
             AdaptiveCardGrid(filtered.size,itemKey={filtered[it].first}) {index->
                 val (title,shown)=filtered[index]
                 Column {
-                    Text(title,fontSize=14.sp,color=palette.onSurfaceVariant,modifier=Modifier.padding(start=16.dp,bottom=8.dp))
+                    if(title.isNotEmpty())Text(title,fontSize=14.sp,color=palette.onSurfaceVariant,modifier=Modifier.padding(start=16.dp,bottom=7.dp))
                     IOSV25SettingsGroup {
                         shown.forEachIndexed {index,row ->IOSV25SettingsCell(row.title,"",row.icon,row.color,
-                            trailing=if(row.title=="平板 Dock 位置")dockPosition.title else "",last=index==shown.lastIndex,selected=LocalWorkspaceDetailTitle.current==row.title||
-                                (detailsVisible&&row.title==when(lastDetail){"appearance"->"外觀";"theme"->"主題顏色";"surfaces"->"小工具與動態島";"dock"->"平板 Dock 位置";else->"輔助使用"}),
-                            onClick={appearanceOpen=false;themeOpen=false;accessibilityOpen=false;surfacesOpen=false;languageOpen=false;dockOpen=false;sponsorOpen=false;row.action()})}
+                            trailing=if(row.detail=="dock")dockPosition.title else "",last=index==shown.lastIndex,selected=LocalWorkspaceDetailTitle.current==row.title||
+                                (detailsVisible&&row.detail!=null&&row.detail==lastDetail),
+                            onClick={if(row.detail==null){appearanceOpen=false;themeOpen=false;accessibilityOpen=false;surfacesOpen=false;islandOpen=false;languageOpen=false;dockOpen=false};row.action()})}
                     }
-                    Spacer(Modifier.height(20.dp))
+                    Spacer(Modifier.height(28.dp))
                 }
             }
             if(resultCount==0 && search.isNotBlank())Text("找不到符合的設定",fontSize=15.sp,color=palette.onSurfaceVariant,modifier=Modifier.padding(16.dp))
             Spacer(Modifier.height(22.dp))
-            Text("thinn-khì",color=palette.onSurfaceVariant,fontSize=12.sp,
+            Text("thinn-khì ${io.atmos.weather.BuildConfig.VERSION_NAME}",color=palette.onSurfaceVariant,fontSize=14.sp,
                 modifier=Modifier.fillMaxWidth(),textAlign=androidx.compose.ui.text.style.TextAlign.Center)
             Spacer(Modifier.height(workspaceBottomPadding(if(LocalWorkspaceLayout.current.tablet)24.dp else 120.dp)))
         }
-    }},detail={AdaptivePageFrame(maxContentWidth=760.dp){when(lastDetail){"theme"->ThemeColorPage{themeOpen=false};"appearance"->appearanceContent();"surfaces"->IOSDeviceSurfacesSettings{surfacesOpen=false};"language"->LanguagePage{languageOpen=false};"dock"->TabletDockSettingsPage{dockOpen=false};"sponsor"->io.atmos.weather.support.SponsorPage{sponsorOpen=false};else->accessibilityContent()}}})
+    }},detail={AdaptivePageFrame(maxContentWidth=760.dp){when(lastDetail){"theme"->ThemeColorPage{themeOpen=false};"appearance"->appearanceContent();"surfaces"->WidgetSettingsPage{surfacesOpen=false};"island"->IslandSettingsPage{islandOpen=false};"language"->LanguagePage{languageOpen=false};"dock"->TabletDockSettingsPage{dockOpen=false};else->accessibilityContent()}}})
     }
 }
 private data class SettingsEntry(val title:String,val icon:androidx.compose.ui.graphics.vector.ImageVector,
-    val color:Color,val action:()->Unit)
+    val color:Color,val action:()->Unit,val detail:String?=null)
 
 /** 節慶彩蛋: on/off, sounds, and a one-minute preview of any festival. */
 @Composable private fun FestivalSettings(prefs:android.content.SharedPreferences) {

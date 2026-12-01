@@ -58,7 +58,7 @@ class TaskReminderWorker(context:Context,params:WorkerParameters):CoroutineWorke
         ) return Result.success()
         val manager=applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val channel="thinn_personal_reminders"
-        manager.createNotificationChannel(NotificationChannel(channel,"個人事項提醒",NotificationManager.IMPORTANCE_DEFAULT))
+        manager.createNotificationChannel(NotificationChannel(channel,io.atmos.weather.ui.I18n.t("個人事項提醒"),NotificationManager.IMPORTANCE_DEFAULT))
         val open=Intent(applicationContext,io.atmos.weather.MainActivity::class.java).apply {
             putExtra("open_tasks",true)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)

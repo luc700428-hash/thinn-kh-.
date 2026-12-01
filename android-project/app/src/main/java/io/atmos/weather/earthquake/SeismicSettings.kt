@@ -112,7 +112,7 @@ object SeismicAlertPolicy {
                     Scenario.EEW_FIRST, Scenario.EEW_URGENT, Scenario.EEW_UPDATE -> NotificationManager.IMPORTANCE_HIGH
                     else -> NotificationManager.IMPORTANCE_DEFAULT
                 }
-                val channel = NotificationChannel(id, "地震 · ${s.title}"+(if(critical)" · 緊急模式" else ""), importance).apply {
+                val channel = NotificationChannel(id, io.atmos.weather.ui.I18n.t("地震 · ${s.title}"+(if(critical)" · 緊急模式" else "")), importance).apply {
                     description = "第三方地震資料；警報並不保證送達，演練與實際事件須明確區分。可於 Android 通知設定修改。"
                     if (soundEnabled(ctx,s)) {
                         val stable=Uri.parse("android.resource://${ctx.packageName}/raw/${ctx.resources.getResourceEntryName(sound(ctx,s))}")

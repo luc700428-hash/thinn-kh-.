@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_buddy_description">Q 날씨 친구 · 현재 날씨</string>
+    <string name="widget_buddy_forecast_name">Q 주간 예보</string>
+    <string name="widget_buddy_forecast_description">친구와 함께 보는 며칠간의 최고·최저 기온과 강수 확률</string>
+    <string name="widget_buddy_outing_name">Q 외출 도우미</string>
+    <string name="widget_buddy_outing_description">비 오는 시간, 챙길 것, 자외선과 공기를 알려 줘요</string>
+    <string name="widget_buddy_clock_name">시계와 날씨 친구</string>
+    <string name="widget_buddy_clock_description">실시간 시계, 움직이는 Q 날씨와 업데이트 상태</string>
+    <string name="widget_refresh_weather">날씨 새로고침</string>
+    <string name="widget_city_name">도시 랜드마크와 시간</string>
+    <string name="widget_city_description">도시 랜드마크 앞의 Q 친구와 실시간 시계, 날씨</string>
+    <string name="widget_alert_name">기상 특보</string>
+    <string name="widget_alert_description">내 지역의 특보, 지진, 비를 한눈에</string>
+</resources>

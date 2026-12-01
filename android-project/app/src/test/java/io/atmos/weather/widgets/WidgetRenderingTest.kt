@@ -150,6 +150,23 @@ class WidgetRenderingTest {
         }
         assertFalse(WeatherBuddyArt.still(WeatherBuddyArt.Kind.SUN,true,112).sameAs(WeatherBuddyArt.still(WeatherBuddyArt.Kind.MOON,false,112)))
     }
+    @Test fun aPatMakesTheBuddyHopWithHeartsAndAReplyThenSettle() {
+        context.getSharedPreferences("thinn_settings",0).edit().putBoolean("reduce_motion",false).commit()
+        val reading=data.copy(condition=WeatherCondition.CLEAR)
+        val line=BuddyMood.pet(context)
+        BuddyMood.startReaction(context,line)
+        val view=buddyRemote(context,reading,true,487).apply(context,FrameLayout(context))
+        val hop=view.findViewById<android.widget.ViewFlipper>(R.id.buddy_hop)
+        assertEquals(1,hop.childCount);assertNotNull(hop.inAnimation);assertTrue(hop.isAutoStart)
+        assertNotNull(view.findViewById<android.widget.ViewFlipper>(R.id.buddy_hearts).inAnimation)
+        assertEquals(line,view.findViewById<android.widget.TextView>(R.id.buddy_say).text.toString())
+        render(27,180,180,1f,"buddy_pat",reading)
+        // Once the reaction is over the buddy floats as usual again.
+        assertNull(BuddyMood.reaction(context,System.currentTimeMillis()+BuddyMood.REACTION_MS+1))
+        context.getSharedPreferences("thinn_buddy_mood",0).edit().putLong("react_until",0L).commit()
+        val calm=buddyRemote(context,reading,true,487).apply(context,FrameLayout(context))
+        assertNull(calm.findViewById<View>(R.id.buddy_hop));assertNotNull(calm.findViewById<View>(R.id.buddy_float))
+    }
     @Test(timeout=180_000) fun buddyFitsLongRealCityAtIntermediateAndLargeResizes() {
         val long=data.copy(city="台灣 · 嘉義縣 · 阿里山鄉")
         for((width,height) in listOf(160 to 160,180 to 280,320 to 240,640 to 450,800 to 600))for(scale in listOf(1f,1.5f))

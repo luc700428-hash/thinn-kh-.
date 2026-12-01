@@ -104,7 +104,7 @@ object I18n {
     fun id(s: String): Long = CRC32().apply { update(s.toByteArray(Charsets.UTF_8)) }.value
 
     private val han = Regex("[\\u4e00-\\u9fff]")
-    private val separators = listOf(" · ", "・", "，", "；", "\n", "：", " / ", "、")
+    private val separators = listOf("\n", " · ", "・", "；", "，", "：", " / ", "、")
 
     /** The text in the chosen language (unchanged in Traditional Chinese or when untranslated). */
     fun t(s: String): String {
@@ -118,11 +118,33 @@ object I18n {
 
     fun t(s: CharSequence?): CharSequence? = s?.let { t(it.toString()) }
 
-    private fun translate(s: String, depth: Int): String {
+    /**
+     * Pieces of sentences built at run time were written with the punctuation that joins them
+     * ("，大致不會下雨", "；偏涼，記得保暖", "氣壓明顯下降。"), so a piece is looked up with and
+     * without it. The translation's own leading punctuation is dropped; the caller joins pieces.
+     */
+    private fun lookup(s: String): String? {
         table[id(s)]?.let { return it }
-        if (depth > 3) return s
-        val trimmed = s.trim()
-        if (trimmed != s && trimmed.isNotEmpty()) table[id(trimmed)]?.let { return s.replace(trimmed, it) }
+        val core = s.trim().trim('，', '；', '。', '、')
+        if (core.isEmpty()) return null
+        for (variant in listOf(core, "，$core", "；$core", "$core。", "，$core。", "；$core。", "、$core")) {
+            if (variant == s) continue
+            table[id(variant)]?.let { found -> return found.trim().trimStart(',', ';', '，', '；', '、').trim().trimEnd('.', '。') }
+        }
+        return null
+    }
+
+    /** A known sentence or template, also when written with the punctuation that joined it. */
+    private fun whole(s: String, depth: Int): String? {
+        lookup(s)?.let { return it }
+        val core = s.trim().trim('，', '；', '。', '、')
+        if (core.isEmpty()) return null
+        for (variant in listOf(s, core, "，$core", "；$core", "$core。", "，$core。", "；$core。").distinct())
+            template(variant, depth)?.let { return it.trim().trimStart(',', ';', '，', '；', '、').trim().let { o -> if (variant.endsWith('。') && !s.endsWith('。')) o.trimEnd('.', '。') else o } }
+        return null
+    }
+
+    private fun template(s: String, depth: Int): String? {
         for (tp in templates) {
             if (!s.contains(tp.key)) continue
             val m = tp.regex.matchEntire(s) ?: continue
@@ -133,12 +155,64 @@ object I18n {
             m.groupValues.drop(1).forEachIndexed { i, g -> out = out.replace("{$i}", if (han.containsMatchIn(g)) translate(g, depth + 1) else g) }
             return out
         }
-        // Composite lines: translate each piece between separators.
+        return null
+    }
+
+    private fun translate(s: String, depth: Int): String {
+        table[id(s)]?.let { return it }
+        if (depth > 5) return s
+        val trimmed = s.trim()
+        if (trimmed != s && trimmed.isNotEmpty()) table[id(trimmed)]?.let { return s.replace(trimmed, it) }
+        // Several sentences: each one on its own.
+        if (s.trimEnd().dropLast(1).contains('。') || (s.contains('。') && !s.trimEnd().endsWith('。'))) {
+            val sentences = s.split('。')
+            val pieces = sentences.mapIndexedNotNull { i, x -> if (x.isBlank()) null else translate(if (i < sentences.lastIndex) "$x。" else x, depth + 1) }
+            return joinSentences(pieces, s.trimEnd().endsWith('。'))
+        }
+        whole(s, depth)?.let { return it + if (s.trimEnd().endsWith('。') && !it.endsWith('.') && !current.hanScriptOutput() && current != Lang.TH) "." else "" }
+        // Composite lines: translate each piece between separators. Neighbouring pieces are first
+        // tried together, longest first, so a sentence written with commas inside it
+        // ("，{0}起可能下雨，出門帶傘") is still found whole.
         for (sep in separators) if (s.contains(sep)) {
             val parts = s.split(sep)
-            if (parts.size > 1) return parts.joinToString(localSeparator(sep)) { if (han.containsMatchIn(it)) translate(it, depth + 1) else it }
+            if (parts.size < 2) continue
+            val out = mutableListOf<String>()
+            var i = 0
+            while (i < parts.size) {
+                var j = parts.lastIndex; var hit: String? = null
+                while (j > i) { hit = whole(parts.subList(i, j + 1).joinToString(sep), depth); if (hit != null) break; j-- }
+                if (hit != null) { out += hit; i = j + 1 }
+                else { out += if (han.containsMatchIn(parts[i])) translate(parts[i], depth + 1) else parts[i]; i++ }
+            }
+            return out.mapIndexed { k, piece ->
+                // Inside one sentence, a clause after a comma continues in lower case ("Today, mostly dry").
+                if (k > 0 && (sep == "，" || sep == "；" || sep == "、") && current != Lang.DE && !current.hanScriptOutput() &&
+                    piece.length > 1 && piece[0].isUpperCase() && !piece[1].isUpperCase()) piece.replaceFirstChar { c -> c.lowercaseChar() } else piece
+            }.joinToString(localSeparator(sep))
+        }
+        // Words between spaces ("今天 20–25°").
+        if (s.contains(' ')) {
+            val words = s.split(' ')
+            if (words.size > 1 && words.any { han.containsMatchIn(it) })
+                return words.joinToString(" ") { w -> if (han.containsMatchIn(w)) (lookup(w) ?: translate(w, depth + 1)) else w }
         }
         return s
+    }
+
+    private fun Lang.hanScriptOutput() = this == Lang.ZH_CN || this == Lang.JA
+
+    private fun joinSentences(pieces: List<String>, closed: Boolean): String {
+        if (current.hanScriptOutput()) return pieces.joinToString("") { if (it.endsWith('。')) it else "$it。" }.let { if (closed) it else it.removeSuffix("。") }
+        if (current == Lang.TH) return pieces.joinToString(" ") { it.trim() }
+        val out = StringBuilder()
+        pieces.forEachIndexed { i, p ->
+            val piece = p.trim().replaceFirstChar { it.uppercaseChar() }
+            if (out.isNotEmpty()) out.append(' ')
+            out.append(piece)
+            val last = i == pieces.lastIndex
+            if ((!last || closed) && !piece.endsWith('.') && !piece.endsWith('!') && !piece.endsWith('?') && !piece.endsWith('…')) out.append('.')
+        }
+        return out.toString()
     }
 
     /** Chinese punctuation becomes the target language's. */

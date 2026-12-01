@@ -85,7 +85,7 @@ object LiveUpdates {
         progress(b,0,60,0xFF328E74.toInt(),indeterminate=true)
         promote(b,null,end)
         return runCatching {
-            (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(TEST_ID,b.build());true
+            (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(TEST_ID,NotificationText.localized(b.build()));true
         }.getOrDefault(false)
     }
 
@@ -100,11 +100,15 @@ object LiveUpdates {
      * Applies the promotion request. [chip] is the short text in the status-bar chip (at most
      * about 7 characters are shown); with [countdownTo] the chip counts down to that time instead.
      */
-    fun promote(builder:NotificationCompat.Builder,chip:String?,countdownTo:Long?=null):NotificationCompat.Builder {
-        builder.setOngoing(true).setColorized(false).setOnlyAlertOnce(true).setRequestPromotedOngoing(true)
+    fun promote(builder:NotificationCompat.Builder,chip:String?,countdownTo:Long?=null,
+        group:SurfacePreferences.Group?=null,ctx:Context?=null):NotificationCompat.Builder {
+        // The person may keep a kind of event out of the status bar (設定 › 動態島與即時動態);
+        // it then stays an ordinary ongoing notification with the same countdown.
+        val allowed=group==null||ctx==null||SurfacePreferences.live(ctx,group)
+        builder.setOngoing(true).setColorized(false).setOnlyAlertOnce(true).setRequestPromotedOngoing(allowed)
         if(countdownTo!=null&&countdownTo>System.currentTimeMillis()) {
             builder.setWhen(countdownTo).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
-        } else if(!chip.isNullOrBlank()) builder.setShortCriticalText(chip.take(7))
+        } else if(!chip.isNullOrBlank()&&allowed) builder.setShortCriticalText(io.atmos.weather.ui.I18n.t(chip).take(7))
         return builder
     }
 
@@ -148,12 +152,12 @@ object LiveUpdates {
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(open)
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel,"關閉鬧鐘",dismiss)
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel,io.atmos.weather.ui.I18n.t("關閉鬧鐘"),dismiss)
             .setTimeoutAfter(ringAt-now+5_000L)
         progress(b,elapsed,total,0xFF328E74.toInt())
-        promote(b,null,ringAt)
+        promote(b,null,ringAt,SurfacePreferences.Group.CLOCK,ctx)
         return runCatching {
-            (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(SNOOZE_ID+alarmId,b.build());true
+            (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(SNOOZE_ID+alarmId,NotificationText.localized(b.build()));true
         }.getOrDefault(false)
     }
 

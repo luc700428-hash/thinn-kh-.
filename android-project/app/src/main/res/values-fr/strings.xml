@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_buddy_description">Compagnon Q · Météo actuelle</string>
+    <string name="widget_buddy_forecast_name">Prévisions 7 jours du compagnon Q</string>
+    <string name="widget_buddy_forecast_description">Votre compagnon avec maximales, minimales et risque de pluie des prochains jours</string>
+    <string name="widget_buddy_outing_name">Assistant sortie du compagnon Q</string>
+    <string name="widget_buddy_outing_description">Votre compagnon vous dit quand il pleuvra, quoi emporter, l’UV et l’air</string>
+    <string name="widget_buddy_clock_name">Horloge et compagnon météo</string>
+    <string name="widget_buddy_clock_description">Horloge en direct, météo Q animée et état de mise à jour</string>
+    <string name="widget_refresh_weather">Actualiser la météo</string>
+    <string name="widget_city_name">Monument et heure</string>
+    <string name="widget_city_description">Votre compagnon Q devant les monuments de la ville, avec l’heure et la météo</string>
+    <string name="widget_alert_name">Alertes météo</string>
+    <string name="widget_alert_description">Vigilances, séismes et pluie pour votre zone en un coup d’œil</string>
+</resources>

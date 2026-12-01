@@ -63,13 +63,13 @@ object FullScreenGuard {
         if (!PermissionGuide.canNotify(ctx)) return
         val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
         if (nm.getNotificationChannel(CHANNEL) == null)
-            nm.createNotificationChannel(NotificationChannel(CHANNEL, "權限提醒", NotificationManager.IMPORTANCE_HIGH))
+            nm.createNotificationChannel(NotificationChannel(CHANNEL, io.atmos.weather.ui.I18n.t("權限提醒"), NotificationManager.IMPORTANCE_HIGH))
         val open = PendingIntent.getActivity(ctx, NOTICE_ID, settingsIntent(ctx).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val app = PendingIntent.getActivity(ctx, NOTICE_ID + 1, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val text = "更新後系統關閉了「全螢幕通知」，鎖定時地震速報與鬧鐘不會直接亮起。點一下重新開啟。"
-        nm.notify(NOTICE_ID, NotificationCompat.Builder(ctx, CHANNEL)
+        nm.notify(NOTICE_ID, io.atmos.weather.notifications.NotificationText.localized(NotificationCompat.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_weather)
             .setContentTitle(io.atmos.weather.ui.I18n.t("請重新開啟全螢幕通知"))
             .setContentText(io.atmos.weather.ui.I18n.t(text))
@@ -79,7 +79,7 @@ object FullScreenGuard {
             .addAction(0, "開啟設定", open)
             .addAction(0, "打開 thinn-khì", app)
             .setAutoCancel(true)
-            .build())
+            .build()))
     }
 }
 

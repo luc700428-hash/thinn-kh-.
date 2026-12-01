@@ -92,7 +92,7 @@ fun AppUpdatePage(onClose: () -> Unit) {
         pendingDelta = ""
         lastError = null
         installerPrompted = false
-        status = if (BuildConfig.THINN_OTA_CHANNEL == "preview") "正在檢查 V25 測試更新…"
+        status = if (BuildConfig.THINN_OTA_CHANNEL == "preview") "正在檢查測試版更新…"
         else "正在檢查最新正式版本…"
         haptic?.play(HapticEngine.Event.TAP)
         scope.launch {
@@ -217,7 +217,7 @@ fun AppUpdatePage(onClose: () -> Unit) {
                     .padding(horizontal=16.dp)) {
                     Spacer(Modifier.height(14.dp))
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(palette.surface)) {
-                        ApplePullDownMenu(label="檢查新版本通知",choices=listOf("開啟","關閉"),
+                        ApplePullDownMenu(label="自動更新",choices=listOf("開啟","關閉"),
                             selected=if(automatic)"開啟" else "關閉",onChoose={choice ->
                                 automatic=choice=="開啟"
                                 prefs.edit().putBoolean("check_updates_automatically",automatic).apply()
@@ -227,12 +227,14 @@ fun AppUpdatePage(onClose: () -> Unit) {
                             .background(palette.onSurface.copy(alpha=.10f)))
                         Row(Modifier.fillMaxWidth().heightIn(min=52.dp).padding(horizontal=16.dp),
                             verticalAlignment=Alignment.CenterVertically) {
-                            Text("更新通道",fontSize=17.sp,color=palette.onSurface,modifier=Modifier.weight(1f))
-                            Text(if(BuildConfig.THINN_OTA_CHANNEL=="preview")"測試版" else "正式版",
+                            Text("測試版更新",fontSize=17.sp,color=palette.onSurface,modifier=Modifier.weight(1f))
+                            Text(if(BuildConfig.THINN_OTA_CHANNEL=="preview")"開啟" else "關閉",
                                 fontSize=17.sp,color=palette.onSurfaceVariant)
                         }
                     }
-                    Spacer(Modifier.height(16.dp))
+                    Text("開啟後，有新版本時會通知你，並可選擇今晚更新。",fontSize=14.sp,lineHeight=19.sp,
+                        color=palette.onSurfaceVariant,modifier=Modifier.padding(horizontal=16.dp,vertical=7.dp))
+                    Spacer(Modifier.height(12.dp))
                     NextOtaStatusCard(state=otaState,
                         onCheck={check()},onDownload={pending?.let {downloadOfficial(it)}},
                         onInstall={pending?.let {installOfficial(it)}},

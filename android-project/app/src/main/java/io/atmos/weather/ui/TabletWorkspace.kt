@@ -129,7 +129,7 @@ internal val LocalWorkspaceBottomClearance=staticCompositionLocalOf{0.dp}
             // Scene -> page -> Dock is acyclic: page cards sample only the sky,
             // while Dock samples the completed page outside its capture.
             val page:@Composable BoxScope.()->Unit={
-                if(layout.tablet)ThinnBackdropCapture(shellBackdrop,Modifier.matchParentSize()) {
+                if(layout.tablet)ThinnBackdropCapture(shellBackdrop,Modifier.matchParentSize(),plain=darkBackdrop==null) {
                     Box(Modifier.matchParentSize().background(shellBrush));backgroundContent()
                 }
                 Box(Modifier.fillMaxSize().then(if(layout.tablet)Modifier.windowInsetsPadding(insets).imePadding() else Modifier)) {

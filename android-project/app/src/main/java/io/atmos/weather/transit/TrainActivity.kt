@@ -82,13 +82,13 @@ object AlightReminder {
     private fun notify(ctx: Context, station: String, minutes: Int) {
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (nm.getNotificationChannel("train_alight") == null)
-            nm.createNotificationChannel(NotificationChannel("train_alight", "下車提醒", NotificationManager.IMPORTANCE_HIGH).apply { enableVibration(true) })
+            nm.createNotificationChannel(NotificationChannel("train_alight", io.atmos.weather.ui.I18n.t("下車提醒"), NotificationManager.IMPORTANCE_HIGH).apply { enableVibration(true) })
         val open = android.app.PendingIntent.getActivity(ctx, 8101, Intent(ctx, TrainActivity::class.java), android.app.PendingIntent.FLAG_IMMUTABLE)
         runCatching {
-            nm.notify(8101, NotificationCompat.Builder(ctx, "train_alight").setSmallIcon(io.atmos.weather.R.drawable.ic_stat_weather)
+            nm.notify(8101, io.atmos.weather.notifications.NotificationText.localized(NotificationCompat.Builder(ctx, "train_alight").setSmallIcon(io.atmos.weather.R.drawable.ic_stat_weather)
                 .setContentTitle(io.atmos.weather.ui.I18n.t("即將抵達 $station")).setContentText(io.atmos.weather.ui.I18n.t("約 $minutes 分鐘後到站，請準備下車，記得隨身物品。"))
                 .setPriority(NotificationCompat.PRIORITY_HIGH).setCategory(NotificationCompat.CATEGORY_REMINDER)
-                .setVibrate(longArrayOf(0, 400, 200, 400)).setAutoCancel(true).setContentIntent(open).build())
+                .setVibrate(longArrayOf(0, 400, 200, 400)).setAutoCancel(true).setContentIntent(open).build()))
         }
     }
 }

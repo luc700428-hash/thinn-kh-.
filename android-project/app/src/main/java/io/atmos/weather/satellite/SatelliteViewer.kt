@@ -513,14 +513,14 @@ private fun DrawScope.drawGraticule(v: TyphoonViewport, paint: Paint) {
     while (lon <= b.east) {
         val (x, _) = v.project(lon, 0.0)
         drawLine(line, Offset(x, 0f), Offset(x, size.height), 1f)
-        drawContext.canvas.nativeCanvas.drawText("${lon.roundToInt()}°E", x + 3, size.height - 6.dp.toPx(), paint)
+        drawContext.canvas.nativeCanvas.drawText(io.atmos.weather.ui.tr("${lon.roundToInt()}°E"), x + 3, size.height - 6.dp.toPx(), paint)
         lon += step
     }
     var lat = ceil(b.south / step) * step
     while (lat <= b.north) {
         val (_, y) = v.project(0.0, lat)
         drawLine(line, Offset(0f, y), Offset(size.width, y), 1f)
-        drawContext.canvas.nativeCanvas.drawText("${lat.roundToInt()}°N", 4.dp.toPx(), y - 3, paint)
+        drawContext.canvas.nativeCanvas.drawText(io.atmos.weather.ui.tr("${lat.roundToInt()}°N"), 4.dp.toPx(), y - 3, paint)
         lat += step
     }
 }
@@ -575,10 +575,10 @@ private fun contourColour(level: Float, isotherm: Boolean, bold: Boolean): Int =
 private fun DrawScope.haloText(text: String, x: Float, y: Float, paint: Paint, color: Color) {
     val canvas = drawContext.canvas.nativeCanvas
     paint.style = Paint.Style.STROKE; paint.strokeWidth = 3.dp.toPx(); paint.color = 0xCC000000.toInt()
-    canvas.drawText(text, x, y, paint)
+    canvas.drawText(io.atmos.weather.ui.tr(text), x, y, paint)
     paint.style = Paint.Style.FILL; paint.color = android.graphics.Color.argb((color.alpha * 255).toInt(),
         (color.red * 255).toInt(), (color.green * 255).toInt(), (color.blue * 255).toInt())
-    canvas.drawText(text, x, y, paint)
+    canvas.drawText(io.atmos.weather.ui.tr(text), x, y, paint)
 }
 
 private fun DrawScope.drawCenters(v: TyphoonViewport, centers: List<PressureCenter>, paint: Paint) {

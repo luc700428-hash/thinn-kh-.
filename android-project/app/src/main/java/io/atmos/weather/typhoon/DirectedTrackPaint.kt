@@ -21,8 +21,8 @@ internal fun DrawScope.drawTrackTime(text:String,at:Offset,cachedPaint:android.g
         typeface=android.graphics.Typeface.create("sans-serif-medium",android.graphics.Typeface.NORMAL)
         setShadowLayer(3*density,0f,density,android.graphics.Color.BLACK)
     }
-    val w=paint.measureText(text)
+    val w=paint.measureText(io.atmos.weather.ui.tr(text))
     val x=(at.x+9*density).coerceIn(5*density,(size.width-w-5*density).coerceAtLeast(5*density))
     val y=(at.y-10*density).coerceIn(18*density,(size.height-26*density).coerceAtLeast(18*density))
-    if(at.x>=0 && at.y>=0 && at.x<size.width && at.y<size.height)drawContext.canvas.nativeCanvas.drawText(text,x,y,paint)
+    if(at.x>=0 && at.y>=0 && at.x<size.width && at.y<size.height)drawContext.canvas.nativeCanvas.drawText(io.atmos.weather.ui.tr(text),x,y,paint)
 }

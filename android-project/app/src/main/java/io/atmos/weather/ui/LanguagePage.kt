@@ -39,6 +39,8 @@ fun LanguagePage(onBack: () -> Unit) {
                         chosen = lang
                         I18n.set(ctx, lang)
                         io.atmos.weather.widgets.WidgetSync.refreshCached(ctx)
+                        // Notification channel names in system settings follow the language too.
+                        runCatching { io.atmos.weather.notifications.ThinnNotificationChannels.ensure(ctx) }
                         (ctx as? Activity)?.recreate()
                     }.padding(horizontal = 16.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {

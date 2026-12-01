@@ -9,6 +9,7 @@ import androidx.glance.*
 import androidx.glance.appwidget.*
 import androidx.glance.layout.*
 import io.atmos.weather.R
+import kotlinx.coroutines.launch
 
 class WeatherBuddyWidget:AtmosWidget(27)
 class WeatherBuddyWidgetReceiver:SyncedWidgetReceiver(){override val glanceAppWidget:GlanceAppWidget=WeatherBuddyWidget()}
@@ -25,6 +26,10 @@ internal fun buddyRemote(context:Context,d:OpticalWidgetData,motion:Boolean,seed
     val say=BuddyMood.line(face,weather,(System.currentTimeMillis()/3_600_000L).toInt())
     val pat=android.app.PendingIntent.getBroadcast(context,7301,android.content.Intent(context,BuddyPetReceiver::class.java),
         android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE)
+    // Just patted: hop, hearts and an answer in a bubble, for a few seconds.
+    BuddyMood.reaction(context)?.let {line->
+        if(motion&&kind!=WeatherBuddyArt.Kind.UNKNOWN)return buddyReactRemote(context,d,kind,face,line,motion,seed,pat,sizeDp)
+    }
     // GONE auto-start ViewFlippers still own timers in a visible launcher window.
     // Static/unknown weather has no animation views at all.
     if(!motion||kind==WeatherBuddyArt.Kind.UNKNOWN){
@@ -96,6 +101,43 @@ internal fun buddyRemote(context:Context,d:OpticalWidgetData,motion:Boolean,seed
     }
 }
 /**
+ * The answer to a pat. A widget is a picture the launcher redraws, so the motion comes from the
+ * launcher's own view animations: the buddy hops (squash, stretch, a small tilt) in a loop, hearts
+ * rise from its head and its reply pops up in a bubble. After a few seconds the pat receiver
+ * redraws the widget and the buddy settles back into its everyday float.
+ */
+internal fun buddyReactRemote(context:Context,d:OpticalWidgetData,kind:WeatherBuddyArt.Kind,face:BuddyMood.Face,line:String,
+    motion:Boolean,seed:Int,pat:android.app.PendingIntent,sizeDp:Float=112f):RemoteViews {
+    val shown=io.atmos.weather.ui.tr(line)
+    return RemoteViews(context.packageName,R.layout.widget_buddy_react).apply {
+        setContentDescription(R.id.buddy_root,"天氣夥伴 · ${d.description()} · ${face.label}：$shown")
+        setOnClickPendingIntent(R.id.buddy_root,pat)
+        setTextViewText(R.id.buddy_say,shown)
+        // The reply needs room above the head; a small buddy answers with hearts and the hop only.
+        val side=sizeDp.takeIf{it.isFinite()}?:112f
+        if(side<96f)setViewVisibility(R.id.buddy_bubble,View.GONE)
+        else setTextViewTextSize(R.id.buddy_say,android.util.TypedValue.COMPLEX_UNIT_DIP,(side*.1f).coerceIn(11f,16f))
+        removeAllViews(R.id.buddy_hop)
+        addView(R.id.buddy_hop,RemoteViews(context.packageName,R.layout.widget_buddy_face).apply {
+            setImageViewResource(R.id.buddy_body,BuddyVectorResources.body(kind,d.day))
+            val eyeTop=when(kind){WeatherBuddyArt.Kind.SUN->.34f;WeatherBuddyArt.Kind.MOON->.36f;else->.42f}
+            val unit=android.util.TypedValue.COMPLEX_UNIT_DIP
+            setViewLayoutWidth(R.id.buddy_eyes,side*.47f,unit);setViewLayoutHeight(R.id.buddy_eyes,side*.28f,unit)
+            setViewLayoutMargin(R.id.buddy_eyes,RemoteViews.MARGIN_LEFT,side*.28f,unit)
+            setViewLayoutMargin(R.id.buddy_eyes,RemoteViews.MARGIN_TOP,side*eyeTop,unit)
+            removeAllViews(R.id.buddy_eyes)
+            // Happy eyes: the blink frames, held open between blinks.
+            BuddyVectorResources.eyes(kind,Math.floorMod(seed,6)).forEach {resource->
+                addView(R.id.buddy_eyes,RemoteViews(context.packageName,R.layout.widget_buddy_frame).apply {setImageViewResource(R.id.buddy_frame,resource)})
+            }
+            setInt(R.id.buddy_eyes,"setFlipInterval",110)
+            val mood=if(face==BuddyMood.Face.LOVE)R.drawable.buddy_mood_love else R.drawable.buddy_mood_happy
+            setImageViewResource(R.id.buddy_mood,mood);setViewVisibility(R.id.buddy_mood,View.VISIBLE)
+        })
+    }
+}
+
+/**
  * The quake bull: 地牛 (the earth ox) rearing up and stamping: the ground splits with a glow, stones jump, dust rolls out,
  * 24 vector frames (tools/make_quake_bull.py) looping every 1.68 s without a seam.
  */
@@ -124,10 +166,34 @@ internal fun bullRemote(context:Context,d:OpticalWidgetData,motion:Boolean):Remo
     AndroidRemoteViews(remote,GlanceModifier.width(size.dp).height(size.dp))
 }
 
-/** A tap on the buddy in a widget: a pat. The buddy reacts on every widget right away. */
+/**
+ * A tap on the buddy in a widget: a pat. A light tap is felt at once, every widget redraws with the
+ * buddy hopping and answering, and a few seconds later it settles back.
+ */
 class BuddyPetReceiver:android.content.BroadcastReceiver(){
     override fun onReceive(context:Context,intent:android.content.Intent){
-        runCatching{BuddyMood.pet(context)}
-        runCatching{WidgetSync.refreshCached(context)}
+        val line=runCatching{BuddyMood.pet(context)}.getOrNull()?:return
+        BuddyMood.startReaction(context,line)
+        runCatching{feel(context)}
+        val pending=goAsync()
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
+            try {
+                runCatching{WidgetSync.refreshAll(context)}
+                kotlinx.coroutines.delay(BuddyMood.REACTION_MS+200L)
+                runCatching{WidgetSync.refreshAll(context)}
+            } finally {pending.finish()}
+        }
+    }
+    private fun feel(context:Context) {
+        val prefs=context.getSharedPreferences("thinn_settings",Context.MODE_PRIVATE)
+        if(!prefs.getBoolean("haptics_enabled",true)||!prefs.getBoolean("widget_pet_haptic",true))return
+        val vibrator=context.getSystemService(android.os.VibratorManager::class.java)?.defaultVibrator?:return
+        if(!vibrator.hasVibrator())return
+        vibrator.vibrate(android.os.VibrationEffect.startComposition()
+            .addPrimitive(android.os.VibrationEffect.Composition.PRIMITIVE_CLICK,.7f)
+            .addPrimitive(android.os.VibrationEffect.Composition.PRIMITIVE_QUICK_RISE,.5f,60)
+            .compose().takeIf{vibrator.areAllPrimitivesSupported(android.os.VibrationEffect.Composition.PRIMITIVE_CLICK,
+                android.os.VibrationEffect.Composition.PRIMITIVE_QUICK_RISE)}
+            ?:android.os.VibrationEffect.createPredefined(android.os.VibrationEffect.EFFECT_CLICK))
     }
 }

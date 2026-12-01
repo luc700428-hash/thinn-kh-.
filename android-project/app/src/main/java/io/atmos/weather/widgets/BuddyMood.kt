@@ -72,6 +72,20 @@ object BuddyMood {
         }
     }
 
+    /** How long the hop, hearts and reply last after a pat. */
+    const val REACTION_MS = 3200L
+
+    fun startReaction(ctx: Context, line: String, now: Long = System.currentTimeMillis()) {
+        ctx.getSharedPreferences(FILE, 0).edit().putString("react_line", line).putLong("react_until", now + REACTION_MS).apply()
+    }
+
+    /** The reply while the buddy is still reacting to a pat, else null. */
+    fun reaction(ctx: Context, now: Long = System.currentTimeMillis()): String? {
+        val p = ctx.getSharedPreferences(FILE, 0)
+        val until = p.getLong("react_until", 0L)
+        return if (now < until && until - now <= REACTION_MS) p.getString("react_line", null) else null
+    }
+
     /** Opening the app counts as a visit. */
     fun visit(ctx: Context, now: Long = System.currentTimeMillis()) {
         val s = advance(read(ctx), now)

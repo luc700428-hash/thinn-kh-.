@@ -66,7 +66,7 @@ class WeatherAlarmAudioService : Service(), TextToSpeech.OnInitListener {
         private fun createChannel(ctx:Context) {
             val nm=ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             if(nm.getNotificationChannel(CHANNEL)==null) nm.createNotificationChannel(
-                NotificationChannel(CHANNEL,"天氣鬧鐘響鈴",NotificationManager.IMPORTANCE_HIGH).apply {
+                NotificationChannel(CHANNEL,io.atmos.weather.ui.I18n.t("天氣鬧鐘響鈴"),NotificationManager.IMPORTANCE_HIGH).apply {
                     description="使用者設定的鬧鐘。鈴聲由 Android 鬧鐘服務播放。"
                     setSound(null,null) // service plays the user-selected ringtone: never ring twice
                     enableVibration(false)
@@ -111,7 +111,7 @@ class WeatherAlarmAudioService : Service(), TextToSpeech.OnInitListener {
         /** Safe fallback if Android blocks foreground-service launch. Does NOT claim sound is active. */
         fun postFallbackNotification(ctx:Context,alarm:WeatherAlarm) {
             val manager=ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            runCatching { manager.notify(BASE_NOTIFICATION_ID+alarm.id,notification(ctx,alarm)) }
+            runCatching { manager.notify(BASE_NOTIFICATION_ID+alarm.id,io.atmos.weather.notifications.NotificationText.localized(notification(ctx,alarm))) }
         }
     }
 
@@ -152,7 +152,7 @@ class WeatherAlarmAudioService : Service(), TextToSpeech.OnInitListener {
                     ?: run {stopSelf();return START_NOT_STICKY}
                 stopAudio()
                 currentId=id
-                val note=notification(this,alarm)
+                val note=io.atmos.weather.notifications.NotificationText.localized(notification(this,alarm))
                 try {
                     if(Build.VERSION.SDK_INT>=29)
                         startForeground(BASE_NOTIFICATION_ID+id,note,ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)

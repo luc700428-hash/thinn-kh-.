@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_buddy_description">Compañero Q · Tiempo actual</string>
+    <string name="widget_buddy_forecast_name">Previsión de 7 días del compañero Q</string>
+    <string name="widget_buddy_forecast_description">Tu compañero con máximas, mínimas y probabilidad de lluvia de los próximos días</string>
+    <string name="widget_buddy_outing_name">Asistente para salir del compañero Q</string>
+    <string name="widget_buddy_outing_description">Tu compañero te avisa cuándo lloverá, qué llevar, el UV y el aire</string>
+    <string name="widget_buddy_clock_name">Reloj y compañero del tiempo</string>
+    <string name="widget_buddy_clock_description">Reloj en directo, tiempo Q animado y estado de actualización</string>
+    <string name="widget_refresh_weather">Actualizar el tiempo</string>
+    <string name="widget_city_name">Monumento y hora</string>
+    <string name="widget_city_description">Tu compañero Q frente a los monumentos de la ciudad, con reloj y tiempo</string>
+    <string name="widget_alert_name">Avisos meteorológicos</string>
+    <string name="widget_alert_description">Avisos, sismos y lluvia de tu zona de un vistazo</string>
+</resources>

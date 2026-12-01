@@ -1,0 +1,6 @@
+<set xmlns:android="http://schemas.android.com/apk/res/android" android:shareInterpolator="false">
+ <!-- The speech bubble pops in from the buddy and then breathes gently. -->
+ <scale android:fromXScale="0.55" android:toXScale="1" android:fromYScale="0.55" android:toYScale="1" android:pivotX="50%" android:pivotY="100%"
+     android:duration="320" android:interpolator="@android:interpolator/overshoot"/>
+ <alpha android:fromAlpha="0" android:toAlpha="1" android:duration="160"/>
+</set>

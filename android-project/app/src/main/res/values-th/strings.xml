@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_buddy_description">เพื่อนตัวจิ๋ว · อากาศตอนนี้</string>
+    <string name="widget_buddy_forecast_name">พยากรณ์ 7 วันกับเพื่อนตัวจิ๋ว</string>
+    <string name="widget_buddy_forecast_description">เพื่อนของคุณพร้อมอุณหภูมิสูงสุด ต่ำสุด และโอกาสฝนในวันข้างหน้า</string>
+    <string name="widget_buddy_outing_name">ผู้ช่วยออกนอกบ้าน</string>
+    <string name="widget_buddy_outing_description">เพื่อนบอกว่าฝนจะตกเมื่อไร ควรพกอะไร รังสี UV และคุณภาพอากาศ</string>
+    <string name="widget_buddy_clock_name">นาฬิกาและเพื่อนสภาพอากาศ</string>
+    <string name="widget_buddy_clock_description">นาฬิกาเรียลไทม์ อากาศแบบเคลื่อนไหว และสถานะการอัปเดต</string>
+    <string name="widget_refresh_weather">อัปเดตสภาพอากาศ</string>
+    <string name="widget_city_name">แลนด์มาร์กและเวลา</string>
+    <string name="widget_city_description">เพื่อนตัวจิ๋วหน้าแลนด์มาร์กของเมือง พร้อมนาฬิกาและอากาศ</string>
+    <string name="widget_alert_name">คำเตือนสภาพอากาศ</string>
+    <string name="widget_alert_description">คำเตือน แผ่นดินไหว และฝนในพื้นที่ของคุณ</string>
+</resources>

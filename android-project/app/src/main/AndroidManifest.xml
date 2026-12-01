@@ -106,6 +106,14 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/thinn_buddy_outing_widget_info"/>
         </receiver>
+        <receiver android:name=".widgets.ThinnCityWidgetReceiver" android:exported="true" android:label="@string/widget_city_name">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/thinn_city_widget_info"/>
+        </receiver>
+        <receiver android:name=".widgets.ThinnAlertWidgetReceiver" android:exported="true" android:label="@string/widget_alert_name">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/thinn_alert_widget_info"/>
+        </receiver>
         <receiver android:name=".widgets.BuddyClockRefreshReceiver" android:exported="false"/>
         <receiver android:name=".widgets.BuddyPetReceiver" android:exported="false"/>
         <receiver android:name=".permission.FullScreenGuardReceiver" android:exported="false">

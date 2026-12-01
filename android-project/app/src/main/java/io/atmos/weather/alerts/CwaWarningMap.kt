@@ -85,11 +85,11 @@ internal class WarningMapPainter {
                     val point=view.project(county.label.first,county.label.second)
                     label.typeface=if(county.name in state.titles)android.graphics.Typeface.DEFAULT_BOLD else android.graphics.Typeface.DEFAULT
                     halo.typeface=label.typeface;halo.textSize=label.textSize
-                    val w=label.measureText(county.name);val h=label.textSize
+                    val w=label.measureText(io.atmos.weather.ui.tr(county.name));val h=label.textSize
                     val candidates=listOf(Offset(-w/2,0f),Offset(5*density,-6*density),Offset(-w-5*density,12*density))
                     val box=candidates.map{d->Rect(point.x+d.x-2*density,point.y+d.y-h,point.x+d.x+w+2*density,point.y+d.y+3*density)}
                         .firstOrNull{r->rect.contains(r.topLeft)&&rect.contains(r.bottomRight)&&occupied.none{it.overlaps(r)}}
-                    if(box!=null){occupied+=box;canvas.drawText(county.name,box.left+2*density,box.bottom-3*density,halo);canvas.drawText(county.name,box.left+2*density,box.bottom-3*density,label)}
+                    if(box!=null){occupied+=box;canvas.drawText(io.atmos.weather.ui.tr(county.name),box.left+2*density,box.bottom-3*density,halo);canvas.drawText(io.atmos.weather.ui.tr(county.name),box.left+2*density,box.bottom-3*density,label)}
                 }
             }
             canvas.restoreToCount(saved)
@@ -98,7 +98,7 @@ internal class WarningMapPainter {
                 canvas.drawRoundRect(RectF(rect.left-2*density,rect.top-3*density,rect.right+2*density,rect.bottom+3*density),6*density,6*density,edge)
                 label.typeface=android.graphics.Typeface.DEFAULT_BOLD
                 val name=when(view.county){"連江縣"->"馬祖";"金門縣"->"金門";"澎湖縣"->"澎湖";else->view.county}
-                canvas.drawText(name,rect.left,rect.top-7*density,label)
+                canvas.drawText(io.atmos.weather.ui.tr(name),rect.left,rect.top-7*density,label)
             }
         }
     }

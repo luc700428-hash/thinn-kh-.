@@ -82,19 +82,19 @@ fun DrawScope.drawTaiwanPlaceLabels(project:(Double,Double)->Offset) {
     val occupied=mutableListOf<android.graphics.RectF>()
     listOf(Triple("臺灣",121.0,23.65),Triple("澎湖",119.57,23.57),
         Triple("金門",118.38,24.44),Triple("馬祖",119.95,26.17)).forEach {(name,lon,lat) ->
-        val p=project(lon,lat);val width=paint.measureText(name);val height=16*density
+        val p=project(lon,lat);val width=paint.measureText(io.atmos.weather.ui.tr(name));val height=16*density
         if(p.x<0 || p.y<0 || p.x>size.width || p.y>size.height)return@forEach
         val candidates=listOf(Offset(7*density,-7*density),Offset(7*density,19*density),
             Offset(-width-7*density,-7*density),Offset(-width-7*density,19*density))
         val box=candidates.map {off ->android.graphics.RectF(p.x+off.x,p.y+off.y-height,p.x+off.x+width,p.y+off.y+4*density)}
             .firstOrNull {r ->r.left>=4*density && r.top>=4*density && r.right<=size.width-4*density &&
                 r.bottom<=size.height-22*density && occupied.none {android.graphics.RectF.intersects(it,r)}}
-        if(box!=null) {occupied+=box;canvas.drawText(name,box.left,box.bottom-4*density,paint)}
+        if(box!=null) {occupied+=box;canvas.drawText(io.atmos.weather.ui.tr(name),box.left,box.bottom-4*density,paint)}
     }
 }
 
 fun DrawScope.drawTaiwanAtlasCredit() {
     val paint=Paint(Paint.ANTI_ALIAS_FLAG).apply {color=animatedBrandArgb(0xFFB5D4CC);textSize=9*density
         setShadowLayer(2*density,0f,0f,animatedBrandArgb(0xFF081612))}
-    drawContext.canvas.nativeCanvas.drawText("向量底圖 © 國土測繪中心 · 開放資料",9*density,size.height-8*density,paint)
+    drawContext.canvas.nativeCanvas.drawText(io.atmos.weather.ui.tr("向量底圖 © 國土測繪中心 · 開放資料"),9*density,size.height-8*density,paint)
 }

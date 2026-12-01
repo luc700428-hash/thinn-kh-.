@@ -75,6 +75,6 @@ internal object SeismicCare {
             .setAutoCancel(true).setTimeoutAfter(6 * 3600_000L)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT).build()
         val rich = io.atmos.weather.notifications.RichNotification.enrich(ctx, n, "搖晃過後，先確認安全", "${SeismicDisplayFormat.location(incident.epicenter)} 附近地震 · 留意餘震", io.atmos.weather.notifications.XiaomiFocusBridge.Kind.EARTHQUAKE_REPORT)
-        runCatching { (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(29300, rich) }
+        runCatching { (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(29300, io.atmos.weather.notifications.NotificationText.localized(rich)) }
     }
 }

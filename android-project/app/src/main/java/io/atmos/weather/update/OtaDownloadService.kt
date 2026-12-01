@@ -33,7 +33,7 @@ class OtaDownloadService:Service() {
         super.onCreate()
         OtaRetainedSession.restore(this)
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL,"App 更新下載",NotificationManager.IMPORTANCE_LOW))
+            NotificationChannel(CHANNEL,io.atmos.weather.ui.I18n.t("App 更新下載"),NotificationManager.IMPORTANCE_LOW))
     }
     override fun onStartCommand(intent:Intent?,flags:Int,startId:Int):Int {
         if(intent?.action==CANCEL) {
@@ -51,7 +51,7 @@ class OtaDownloadService:Service() {
         }
         // Must foreground promptly, even when Android redelivers after process death.
         try {
-            ServiceCompat.startForeground(this,ID,notification("正在下載更新",true),ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+            ServiceCompat.startForeground(this,ID,io.atmos.weather.notifications.NotificationText.localized(notification("正在下載更新",true)),ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
         } catch(error:Exception) {
             OtaRetainedSession.installing.value=false
             OtaRetainedSession.lastError.value=error.localizedMessage ?: "系統目前不允許背景下載，請稍後重試"
@@ -72,7 +72,7 @@ class OtaDownloadService:Service() {
                     if(SystemClock.elapsedRealtime()-lastNotice>750L) {
                         lastNotice=SystemClock.elapsedRealtime()
                         OtaRetainedSession.persist(this@OtaDownloadService)
-                        getSystemService(NotificationManager::class.java).notify(ID,notification("正在下載更新",true))
+                        getSystemService(NotificationManager::class.java).notify(ID,io.atmos.weather.notifications.NotificationText.localized(notification("正在下載更新",true)))
                     }
                 }
                 OtaRetainedSession.ready.value=true
@@ -89,7 +89,7 @@ class OtaDownloadService:Service() {
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 XiaomiFocusBridge.finish(ID)
                 if(OtaRetainedSession.ready.value) {
-                    runCatching { getSystemService(NotificationManager::class.java).notify(ID,notification("更新已準備好，開啟 App 安裝",false)) }
+                    runCatching { getSystemService(NotificationManager::class.java).notify(ID,io.atmos.weather.notifications.NotificationText.localized(notification("更新已準備好，開啟 App 安裝",false))) }
                 }
                 stopSelf(startId)
             }
@@ -115,9 +115,9 @@ class OtaDownloadService:Service() {
             io.atmos.weather.notifications.LiveUpdates.progress(builder,
                 if(total>0L) ((bytes.toDouble()/total)*1000).toInt().coerceIn(0,1000) else 0,1000,0xFF328E74.toInt(),total<=0L)
             io.atmos.weather.notifications.LiveUpdates.promote(builder,
-                if(total>0L)"${((bytes.toDouble()/total)*100).toInt().coerceIn(0,100)}%" else "更新中")
+                if(total>0L)"${((bytes.toDouble()/total)*100).toInt().coerceIn(0,100)}%" else "更新中",null,io.atmos.weather.notifications.SurfacePreferences.Group.UPDATE,this)
             val stop=PendingIntent.getService(this,1,Intent(this,OtaDownloadService::class.java).setAction(CANCEL),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-            builder.addAction(0,"暫停",stop)
+            builder.addAction(0,io.atmos.weather.ui.I18n.t("暫停"),stop)
         }
         return builder.build().let{if(ongoing)it else io.atmos.weather.notifications.RichNotification.enrich(this,it,"軟體更新已準備好",text,XiaomiFocusBridge.Kind.APP_UPDATE)}.also { note ->
             if(ongoing)runCatching {

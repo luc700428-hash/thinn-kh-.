@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_buddy_description">Rakan Q · Cuaca kini</string>
+    <string name="widget_buddy_forecast_name">Ramalan 7 hari rakan Q</string>
+    <string name="widget_buddy_forecast_description">Rakan anda dengan suhu tinggi, rendah dan peluang hujan hari-hari akan datang</string>
+    <string name="widget_buddy_outing_name">Pembantu keluar rakan Q</string>
+    <string name="widget_buddy_outing_description">Rakan anda memberitahu bila hujan, apa perlu dibawa, UV dan udara</string>
+    <string name="widget_buddy_clock_name">Jam dan rakan cuaca</string>
+    <string name="widget_buddy_clock_description">Jam masa nyata, cuaca Q beranimasi dan status kemas kini</string>
+    <string name="widget_refresh_weather">Kemas kini cuaca</string>
+    <string name="widget_city_name">Mercu tanda &amp; masa</string>
+    <string name="widget_city_description">Rakan Q di hadapan mercu tanda bandar, dengan jam dan cuaca</string>
+    <string name="widget_alert_name">Amaran cuaca</string>
+    <string name="widget_alert_description">Amaran, gempa bumi dan hujan untuk kawasan anda</string>
+</resources>

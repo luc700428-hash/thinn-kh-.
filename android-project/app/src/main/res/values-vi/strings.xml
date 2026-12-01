@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_buddy_description">Bạn Q thời tiết · Hiện tại</string>
+    <string name="widget_buddy_forecast_name">Dự báo 7 ngày cùng bạn Q</string>
+    <string name="widget_buddy_forecast_description">Bạn Q cùng nhiệt độ cao, thấp và khả năng mưa những ngày tới</string>
+    <string name="widget_buddy_outing_name">Trợ lý ra ngoài cùng bạn Q</string>
+    <string name="widget_buddy_outing_description">Bạn Q nhắc khi nào mưa, cần mang gì, tia UV và không khí</string>
+    <string name="widget_buddy_clock_name">Đồng hồ và bạn thời tiết</string>
+    <string name="widget_buddy_clock_description">Đồng hồ thời gian thực, thời tiết Q sinh động và trạng thái cập nhật</string>
+    <string name="widget_refresh_weather">Cập nhật thời tiết</string>
+    <string name="widget_city_name">Địa danh &amp; giờ</string>
+    <string name="widget_city_description">Bạn Q trước địa danh thành phố, kèm đồng hồ và thời tiết</string>
+    <string name="widget_alert_name">Cảnh báo thời tiết</string>
+    <string name="widget_alert_description">Cảnh báo, động đất và mưa tại khu vực của bạn</string>
+</resources>

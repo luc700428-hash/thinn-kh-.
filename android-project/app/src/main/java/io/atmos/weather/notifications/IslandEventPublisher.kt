@@ -52,7 +52,7 @@ object IslandEventPublisher {
             .setTimeoutAfter((evidence.expiresAtMillis - now).coerceAtMost(30 * 60_000L))
             .setOnlyAlertOnce(true).setAutoCancel(true)
             // Live Update: the chip counts down to the expected start of the rain.
-            .let{LiveUpdates.promote(it,null,evidence.issuedAtMillis+evidence.minutesUntilRain*60_000L)}
+            .let{LiveUpdates.promote(it,null,evidence.issuedAtMillis+evidence.minutesUntilRain*60_000L,SurfacePreferences.Group.RAIN,ctx)}
             .build()
         return WeatherNotificationDispatcher.post(ctx,id,message,text,evidence.locality,
             XiaomiFocusBridge.Kind.VERIFIED_MINUTE_RAIN)
@@ -69,7 +69,7 @@ object IslandEventPublisher {
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentTitle(io.atmos.weather.ui.I18n.t("計時器進行中")).setContentText(io.atmos.weather.ui.I18n.t(text))
             .setContentIntent(openApp(ctx,id))
-            .let{LiveUpdates.promote(it,null,System.currentTimeMillis()+remainingSeconds*1000L)}
+            .let{LiveUpdates.promote(it,null,System.currentTimeMillis()+remainingSeconds*1000L,SurfacePreferences.Group.CLOCK,ctx)}
             .addExtras(android.os.Bundle().apply{putLong("thinn.island.deadline",System.currentTimeMillis()+remainingSeconds*1000L)})
             .setTimeoutAfter(remainingSeconds * 1000L)
             .build()

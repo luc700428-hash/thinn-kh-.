@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_buddy_description">Q-Wetterfreund · Aktuelles Wetter</string>
+    <string name="widget_buddy_forecast_name">Q-Wetterfreund 7-Tage-Vorhersage</string>
+    <string name="widget_buddy_forecast_description">Dein Freund mit Höchst- und Tiefstwerten und Regenwahrscheinlichkeit der nächsten Tage</string>
+    <string name="widget_buddy_outing_name">Q-Ausgehhelfer</string>
+    <string name="widget_buddy_outing_description">Dein Freund sagt dir, wann es regnet, was du mitnehmen solltest, UV und Luft</string>
+    <string name="widget_buddy_clock_name">Uhr und Wetterfreund</string>
+    <string name="widget_buddy_clock_description">Live-Uhr, animiertes Q-Wetter und Aktualisierungsstatus</string>
+    <string name="widget_refresh_weather">Wetter aktualisieren</string>
+    <string name="widget_city_name">Wahrzeichen &amp; Uhrzeit</string>
+    <string name="widget_city_description">Dein Q-Freund vor den Wahrzeichen der Stadt, mit Uhr und Wetter</string>
+    <string name="widget_alert_name">Wetterwarnungen</string>
+    <string name="widget_alert_description">Warnungen, Erdbeben und Regen für deine Region</string>
+</resources>

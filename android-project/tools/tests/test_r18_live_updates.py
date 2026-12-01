@@ -16,12 +16,12 @@ class UserInitiatedLiveUpdateTests(unittest.TestCase):
         self.assertIn('promoteLive: Boolean = false',src)
         self.assertIn('if (promoteLive) request.action = ACTION_START_LIVE',src)
         self.assertIn('Build.VERSION.SDK_INT >= 36 && liveUpdateRequested',src)
-        self.assertIn('LiveUpdates.promote(builder,"監測中")',src)
+        self.assertIn('LiveUpdates.promote(builder,"監測中",null,io.atmos.weather.notifications.SurfacePreferences.Group.MONITOR,this)',src)
         self.assertIn('setOnlyAlertOnce(true)',src)
         self.assertIn('ACTION_UNPIN_LIVE',src)
         self.assertIn('"停止監測"',src)
         live=(SRC/'notifications/LiveUpdates.kt').read_text()
-        for item in ('setRequestPromotedOngoing(true)','canPostPromotedNotifications()','ProgressStyle()',
+        for item in ('setRequestPromotedOngoing(allowed)','canPostPromotedNotifications()','ProgressStyle()',
                      'ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS','setChronometerCountDown(true)','setColorized(false)'):
             self.assertIn(item,live)
     def test_every_time_critical_activity_is_a_live_update(self):

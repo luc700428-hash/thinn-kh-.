@@ -16,7 +16,7 @@ import org.robolectric.annotation.*
 class WidgetTypographySettingsRenderingTest:WeatherInformationRenderingFixture(){
     @Test fun launcherFontControlPreviewsPersistsAndLeavesAppReadingSizeAlone(){
         initializeWorkspaceWorkers(RuntimeEnvironment.getApplication())
-        for(dark in listOf(false,true))render(dark,1.5f,"widget-font-settings",{IOSDeviceSurfacesSettings{}}){view,_->
+        for(dark in listOf(false,true))render(dark,1.5f,"widget-font-settings",{WidgetSettingsPage{}}){view,_->
             val slider=nodes(view).single{it.config.contains(SemanticsActions.SetProgress)}
             assertTrue(slider.config[SemanticsActions.SetProgress].action!!.invoke(1.4f));pump(view).recycle()
             val ctx=RuntimeEnvironment.getApplication()

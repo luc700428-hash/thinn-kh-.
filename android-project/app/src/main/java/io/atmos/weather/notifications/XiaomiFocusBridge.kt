@@ -182,6 +182,7 @@ object XiaomiFocusBridge {
         kind: Kind = Kind.WEATHER_WARNING, notificationId: Int = 0
     ): Boolean {
         if (availability(context) != Availability.ENABLED) return false
+        if (!SurfacePreferences.island(context, kind)) return false
         val category = rank(kind)
         val key = "${kind.name}:$notificationId"
         val now = System.currentTimeMillis()

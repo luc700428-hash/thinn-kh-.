@@ -105,12 +105,19 @@ object ThinnNotificationChannels {
             Triple(Type.COMMUTE, "通勤天氣", NotificationManager.IMPORTANCE_DEFAULT)
         ).forEach { (type, name, importance) ->
             val id = channelId(context, type)
-            if (manager.getNotificationChannel(id) == null) {
-                manager.createNotificationChannel(NotificationChannel(id, "$name · ${chosen.title}", importance).apply {
-                    description = "thinn-khì 專屬通知音：${chosen.title}。可於手機通知設定調整或靜音。"
+            val label = io.atmos.weather.ui.I18n.t(name) + " · " + io.atmos.weather.ui.I18n.t(chosen.title)
+            val about = io.atmos.weather.ui.I18n.t("thinn-khì 專屬通知音：${chosen.title}。可於手機通知設定調整或靜音。")
+            val existing = manager.getNotificationChannel(id)
+            if (existing == null) {
+                manager.createNotificationChannel(NotificationChannel(id, label, importance).apply {
+                    description = about
                     setSound(soundUri(context, chosen.resource), attributes)
                     enableVibration(true)
                 })
+            } else if (existing.name?.toString() != label) {
+                // Same channel, renamed in the app's language. Android keeps its sound and the
+                // person's own choices (importance, vibration, mute); only the words change.
+                runCatching { manager.createNotificationChannel(NotificationChannel(id, label, existing.importance).apply { description = about }) }
             }
         }
     }

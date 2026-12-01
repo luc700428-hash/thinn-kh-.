@@ -54,11 +54,12 @@ private fun hm(h: Int, m: Int) = "%02d:%02d".format(h, m)
         .padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
         io.atmos.weather.ui.IOSIconTile(icon, tint, 29.dp)
         Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, color = MaterialTheme.colorScheme.onSurface, fontSize = 17.sp)
-            if (subtitle != null) Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp, lineHeight = 19.sp)
-        }
-        trailing()
+        io.atmos.weather.ui.TextBesideTrailing(Modifier.weight(1f), text = {
+            Column {
+                Text(title, color = MaterialTheme.colorScheme.onSurface, fontSize = 17.sp)
+                if (subtitle != null) Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp, lineHeight = 19.sp)
+            }
+        }) { Row(verticalAlignment = Alignment.CenterVertically) { trailing() } }
     }
 }
 @Composable private fun Divider() = Box(Modifier.fillMaxWidth().padding(start = 56.dp).height(.5.dp).background(MaterialTheme.colorScheme.onSurface.copy(alpha = .12f)))

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_buddy_description">Q 版天气伙伴 · 现在天气</string>
+    <string name="widget_buddy_forecast_name">Q 版一周预报</string>
+    <string name="widget_buddy_forecast_description">Q 版伙伴与未来几天的高低温、降雨概率</string>
+    <string name="widget_buddy_outing_name">Q 版出门小帮手</string>
+    <string name="widget_buddy_outing_description">Q 版伙伴提醒何时下雨、要带什么、紫外线与空气</string>
+    <string name="widget_buddy_clock_name">时光与天气伙伴</string>
+    <string name="widget_buddy_clock_description">即时时钟、Q 版动态天气与更新状态</string>
+    <string name="widget_refresh_weather">更新天气</string>
+    <string name="widget_city_name">城市地标与时间</string>
+    <string name="widget_city_description">Q 版伙伴站在城市地标前，搭配即时时钟与天气</string>
+    <string name="widget_alert_name">天气警报</string>
+    <string name="widget_alert_description">警特报、地震与下雨，一眼看懂影响你的地区</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_buddy_description">Teman Q · Cuaca saat ini</string>
+    <string name="widget_buddy_forecast_name">Prakiraan 7 hari teman Q</string>
+    <string name="widget_buddy_forecast_description">Teman Anda dengan suhu tertinggi, terendah, dan peluang hujan beberapa hari ke depan</string>
+    <string name="widget_buddy_outing_name">Asisten keluar teman Q</string>
+    <string name="widget_buddy_outing_description">Teman Anda memberi tahu kapan hujan, apa yang perlu dibawa, UV, dan udara</string>
+    <string name="widget_buddy_clock_name">Jam dan teman cuaca</string>
+    <string name="widget_buddy_clock_description">Jam waktu nyata, cuaca Q beranimasi, dan status pembaruan</string>
+    <string name="widget_refresh_weather">Perbarui cuaca</string>
+    <string name="widget_city_name">Landmark kota &amp; waktu</string>
+    <string name="widget_city_description">Teman Q di depan landmark kota, dengan jam dan cuaca</string>
+    <string name="widget_alert_name">Peringatan cuaca</string>
+    <string name="widget_alert_description">Peringatan, gempa, dan hujan untuk wilayah Anda</string>
+</resources>
