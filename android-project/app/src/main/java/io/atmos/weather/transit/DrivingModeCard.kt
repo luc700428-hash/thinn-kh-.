@@ -344,7 +344,7 @@ fun DrivingModeCard(drive: DrivingMode.Drive?, ink: Color, motion: TransitMotion
                 val map: @Composable (Modifier, @Composable () -> Unit) -> Unit = { m, corner ->
                     DriveMiniMap(lat, lon, heading, live, ds.arrow, roadName, aheadLine, alert?.camera?.let { it.lat to it.lon },
                         alert?.camera?.kind?.color() ?: Color.White, m.clickable(onClickLabel = if (mapBig) "縮小地圖" else "放大地圖") { mapBig = !mapBig },
-                        ds.look, near, corner)
+                        ds.look, ds.tilt, near, corner)
                 }
                 if (mapBig) {
                     Speedometer(live, limit, if (full) 232.dp else 172.dp)

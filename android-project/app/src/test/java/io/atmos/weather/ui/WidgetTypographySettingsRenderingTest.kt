@@ -17,7 +17,8 @@ class WidgetTypographySettingsRenderingTest:WeatherInformationRenderingFixture()
     @Test fun launcherFontControlPreviewsPersistsAndLeavesAppReadingSizeAlone(){
         initializeWorkspaceWorkers(RuntimeEnvironment.getApplication())
         for(dark in listOf(false,true))render(dark,1.5f,"widget-font-settings",{WidgetSettingsPage{}}){view,_->
-            val slider=nodes(view).single{it.config.contains(SemanticsActions.SetProgress)}
+            // The text-size slider is the first on the page (進階自訂 below adds more).
+            val slider=nodes(view).first{it.config.contains(SemanticsActions.SetProgress)}
             assertTrue(slider.config[SemanticsActions.SetProgress].action!!.invoke(1.4f));pump(view).recycle()
             val ctx=RuntimeEnvironment.getApplication()
             assertEquals(1.4f,WidgetTypography.read(ctx),.001f)

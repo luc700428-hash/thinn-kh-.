@@ -12,4 +12,6 @@
     <string name="widget_city_description">Rakan Q di hadapan mercu tanda bandar, dengan jam dan cuaca</string>
     <string name="widget_alert_name">Amaran cuaca</string>
     <string name="widget_alert_description">Amaran, gempa bumi dan hujan untuk kawasan anda</string>
+    <string name="widget_hourly_name">Cuaca setiap jam</string>
+    <string name="widget_hourly_description">Suhu kini dan terasa seperti, dengan lengkung suhu dan peluang hujan beberapa jam akan datang</string>
 </resources>

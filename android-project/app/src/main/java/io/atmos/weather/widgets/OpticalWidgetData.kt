@@ -44,7 +44,7 @@ data class OpticalWidgetData(val city:String,val temperature:String,val conditio
     alarm?.let{it.first.atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("MM/dd HH:mm"))+" · "+it.second.title}?:"尚未設定鬧鐘",alarm?.first?.toEpochMilli(),task?.let{"${it.month}/${it.day} ${"%02d:%02d".format(it.hour,it.minute)} · ${it.title}"}?:"沒有即將到來的事項",
     if(recent)push.getString("title","最近地震報告")?:"最近地震報告" else "尚無近期地震推播",if(recent)push.getString("detail","")?:"" else "請以官方災防告警為準",recent,if(available)p.getInt("widget_weather_code",-1).takeIf{it>=0} else null,
     if(available)days(p.getString("widget_days","[]"),zone,now) else emptyList(),
-    if(available)p.getString("widget_outlook","")?:"" else "",if(available)p.getString("widget_tomorrow","")?:"" else "",if(available)p.getString("widget_bring","")?:"" else "",
+    if(available)p.getString("widget_outlook","")?:"" else "",if(available)p.getString("widget_tomorrow","")?:"" else "",(io.atmos.weather.life.RuleActions.activeNote(context,now)?:if(available)p.getString("widget_bring","")?:"" else ""),
     events.firstOrNull(),events)
   }
  }

@@ -12,4 +12,6 @@
     <string name="widget_city_description">Bạn Q trước địa danh thành phố, kèm đồng hồ và thời tiết</string>
     <string name="widget_alert_name">Cảnh báo thời tiết</string>
     <string name="widget_alert_description">Cảnh báo, động đất và mưa tại khu vực của bạn</string>
+    <string name="widget_hourly_name">Thời tiết theo giờ</string>
+    <string name="widget_hourly_description">Nhiệt độ hiện tại và cảm giác, kèm đường nhiệt độ và khả năng mưa vài giờ tới</string>
 </resources>

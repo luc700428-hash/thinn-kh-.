@@ -141,6 +141,7 @@ fun EarthquakeCenterPage(onClose: () -> Unit) {
                             Text("監測資訊面板",color=white,fontSize=19.sp,fontWeight=FontWeight.SemiBold)
                             Text(if (loading) "正在查詢公開地震報告…" else "ExpTech 震後報告 · 免個人授權碼",color=cyan,fontSize=14.sp)
                             Text("ExpTech EEW：${realtime.eewStatus}",color=soft,fontSize=14.sp,lineHeight=16.sp)
+                            if(realtime.abroadStatus.isNotBlank())Text("海外地震速報：${realtime.abroadStatus}",color=soft,fontSize=14.sp,lineHeight=16.sp)
                         }
                     }
                     Spacer(Modifier.height(8.dp))

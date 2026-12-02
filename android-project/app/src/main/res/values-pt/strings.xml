@@ -12,4 +12,6 @@
     <string name="widget_city_description">Seu companheiro Q diante dos marcos da cidade, com relógio e tempo</string>
     <string name="widget_alert_name">Alertas do tempo</string>
     <string name="widget_alert_description">Alertas, terremotos e chuva da sua região num relance</string>
+    <string name="widget_hourly_name">Tempo por hora</string>
+    <string name="widget_hourly_description">Temperatura atual e sensação, com curva de temperatura e chance de chuva nas próximas horas</string>
 </resources>

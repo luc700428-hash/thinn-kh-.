@@ -32,6 +32,10 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.TransformOrigin
+import kotlin.math.abs
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -70,8 +74,26 @@ object DriveMap {
 
     /** The map's look: night colours, the daytime map, or the latest aerial photo with road names. */
     enum class Look(val label: String, internal val layers: List<NlscTiles.Layer>, val night: Boolean) {
+        AUTO("自動", listOf(NlscTiles.Layer.MAP), false),
         NIGHT("夜間", listOf(NlscTiles.Layer.MAP), true), DAY("白天", listOf(NlscTiles.Layer.MAP), false),
-        PHOTO("衛星", listOf(NlscTiles.Layer.PHOTO, NlscTiles.Layer.LABELS), false)
+        PHOTO("衛星", listOf(NlscTiles.Layer.PHOTO, NlscTiles.Layer.LABELS), false);
+        /** 自動: the night map from sunset to sunrise where you are, the day map otherwise. */
+        fun resolve(lat: Double, lon: Double, nowMs: Long): Look = if (this != AUTO) this else if (sunAltitude(lat, lon, nowMs) < -2) NIGHT else DAY
+    }
+
+    /** The sun's height above the horizon in degrees (NOAA's short formula, good to a fraction of a degree). */
+    fun sunAltitude(lat: Double, lon: Double, nowMs: Long): Double {
+        val d = nowMs / 86_400_000.0 - 10_957.5          // days since J2000.0
+        val g = Math.toRadians((357.529 + 0.98560028 * d) % 360)
+        val q = (280.459 + 0.98564736 * d) % 360
+        val l = Math.toRadians(q + 1.915 * sin(g) + 0.020 * sin(2 * g))
+        val e = Math.toRadians(23.439 - 0.00000036 * d)
+        val dec = Math.asin(sin(e) * sin(l))
+        val ra = Math.toDegrees(kotlin.math.atan2(kotlin.math.cos(e) * sin(l), kotlin.math.cos(l)))
+        val gmst = (18.697374558 + 24.06570982441908 * d) % 24 * 15
+        val ha = Math.toRadians(((gmst + lon - ra) % 360 + 540) % 360 - 180)
+        val phi = Math.toRadians(lat)
+        return Math.toDegrees(Math.asin(sin(phi) * sin(dec) + kotlin.math.cos(phi) * kotlin.math.cos(dec) * kotlin.math.cos(ha)))
     }
 
     /** The road you are on: the freeway itself, else the street the phone's geocoder names. */
@@ -129,9 +151,10 @@ object DriveMap {
 @Composable
 internal fun DriveMiniMap(lat: Double, lon: Double, heading: Double, speed: Int, arrow: DriveMap.Arrow, road: String?,
                           ahead: List<Pair<Double, Double>>, camera: Pair<Double, Double>?, cameraColor: Color,
-                          modifier: Modifier = Modifier, look: DriveMap.Look = DriveMap.Look.NIGHT,
+                          modifier: Modifier = Modifier, chosen: DriveMap.Look = DriveMap.Look.AUTO, tilt: Boolean = true,
                           nearby: List<Triple<Double, Double, Color>> = emptyList(), corner: @Composable () -> Unit = {}) {
     val ctx = LocalContext.current
+    val look = chosen.resolve(lat, lon, System.currentTimeMillis())
     val z = DriveMap.zoomFor(speed)
     // Glide between fixes (about one a second) instead of jumping.
     val wx = remember { Animatable(0f) }; val wy = remember { Animatable(0f) }
@@ -164,21 +187,39 @@ internal fun DriveMiniMap(lat: Double, lon: Double, heading: Double, speed: Int,
     Box(modifier.clip(RoundedCornerShape(20.dp)).background(Color(0xFF15191F))
         .border(.75.dp, Color.White.copy(alpha = .14f), RoundedCornerShape(20.dp))
         .semantics { contentDescription = "小地圖" + (road?.let { "，$it" } ?: "") }) {
-        Canvas(Modifier.fillMaxSize()) {
+        // 3D: the map plane leans back around your marker, like a navigation app's driving view.
+        val anchorY = if (road.isNullOrBlank()) (if (tilt) .74f else .66f) else (if (tilt) .68f else .58f)
+        val plane = if (tilt) Modifier.graphicsLayer {
+            rotationX = 52f; cameraDistance = 12f
+            transformOrigin = TransformOrigin(.5f, anchorY)
+        } else Modifier
+        Canvas(Modifier.fillMaxSize().then(plane)) {
             if (version < 0) return@Canvas   // read so a landed tile redraws
             // About 1.5 screen pixels per map pixel: building outlines and road names stay sharp.
             val tile = 128.dp.toPx(); val k = tile / 256f
-            val anchor = Offset(size.width / 2, size.height * (if (road.isNullOrBlank()) .66f else .58f))
+            val anchor = Offset(size.width / 2, size.height * anchorY)
             if (!ready) return@Canvas
             val meX = ox + wx.value; val meY = oy + wy.value
             fun screen(px: Double, py: Double) = Offset(anchor.x + ((px - meX) * k).toFloat(), anchor.y + ((py - meY) * k).toFloat())
             rotate(-turn.value, anchor) {
                 // Tiles: every one within the rotated view's reach.
-                val reach = hypot(size.width.toDouble(), size.height.toDouble()) * .8 / k
+                // Flat: a circle around you. 3D: far further ahead (the plane recedes to the horizon) but
+                // only a wedge in front, so the tile count stays about the same.
+                val ahead3d = if (tilt) 3.2 else .8
+                val reach = hypot(size.width.toDouble(), size.height.toDouble()) * ahead3d / k
                 val x0 = floor((meX - reach) / 256).toInt(); val x1 = floor((meX + reach) / 256).toInt()
                 val y0 = floor((meY - reach) / 256).toInt(); val y1 = floor((meY + reach) / 256).toInt()
+                val hr = Math.toRadians(turn.value.toDouble()); val sh = sin(hr); val ch = kotlin.math.cos(hr)
+                val back = size.height * (1 - anchorY) / k + 200; val side = size.width / 2 / k + 200
+                fun inView(tx: Int, ty: Int): Boolean {
+                    if (!tilt) return true
+                    val dx = tx * 256.0 + 128 - meX; val dy = ty * 256.0 + 128 - meY
+                    val fwd = dx * sh - dy * ch; val lat = abs(dx * ch + dy * sh)
+                    return fwd > -back && fwd < reach && lat < side + fwd.coerceAtLeast(0.0) * .85
+                }
                 val keys = HashSet<String>(); var any = false
                 for (layer in look.layers) for (tx in x0..x1) for (ty in y0..y1) {
+                    if (!inView(tx, ty)) continue
                     val zz = minOf(z, layer.maxZ)
                     keys += NlscTiles.key(layer, zz, tx, ty)
                     val img = NlscTiles.get(layer, zz, tx, ty)
@@ -193,11 +234,12 @@ internal fun DriveMiniMap(lat: Double, lon: Double, heading: Double, speed: Int,
                 // No tiles yet (or offline): a faint grid so the map still reads as a map.
                 if (!any) {
                     val step = 48.dp.toPx()
+                    val big = size.maxDimension * (if (tilt) 4 else 1)
                     val shift = Offset((((-meX * k) % step + step) % step).toFloat(), (((-meY * k) % step + step) % step).toFloat())
-                    var gx = -size.maxDimension + shift.x
-                    while (gx < size.maxDimension * 2) { drawLine(Color.White.copy(alpha = .05f), Offset(gx, -size.maxDimension), Offset(gx, size.maxDimension * 2), 1f); gx += step }
-                    var gy = -size.maxDimension + shift.y
-                    while (gy < size.maxDimension * 2) { drawLine(Color.White.copy(alpha = .05f), Offset(-size.maxDimension, gy), Offset(size.maxDimension * 2, gy), 1f); gy += step }
+                    var gx = -big + shift.x
+                    while (gx < big * 2) { drawLine(Color.White.copy(alpha = .06f), Offset(gx, -big), Offset(gx, big * 2), 1f); gx += step }
+                    var gy = -big + shift.y
+                    while (gy < big * 2) { drawLine(Color.White.copy(alpha = .06f), Offset(-big, gy), Offset(big * 2, gy), 1f); gy += step }
                 }
                 // The freeway ahead, as a route line.
                 if (ahead.size >= 2) {
@@ -216,9 +258,15 @@ internal fun DriveMiniMap(lat: Double, lon: Double, heading: Double, speed: Int,
                     drawCircle(Color.White, 8.dp.toPx(), o); drawCircle(cameraColor, 6.dp.toPx(), o)
                 }
             }
-            translate(anchor.x, anchor.y) { with(DriveMap) { arrow(arrow, 1.dp.toPx()) } }
-            // Fade the top edge, where the road runs off, as navigation apps do.
-            drawRect(Brush.verticalGradient(listOf(Color(if (look.night) 0xCC15191F else 0x5515191F), Color.Transparent), 0f, size.height * .22f))
+        }
+        // The marker and the horizon haze stay upright, outside the leaning plane.
+        Canvas(Modifier.fillMaxSize()) {
+            if (!ready) return@Canvas
+            val anchor = Offset(size.width / 2, size.height * anchorY)
+            translate(anchor.x, anchor.y) { scale(1f, if (tilt) .8f else 1f, Offset.Zero) { with(DriveMap) { arrow(arrow, 1.dp.toPx()) } } }
+            // Fade the far edge, where the road runs off, as navigation apps do.
+            val haze = if (look.night || look == DriveMap.Look.PHOTO) 0xEE15191F else 0x99E9EEF3
+            drawRect(Brush.verticalGradient(listOf(Color(haze), Color.Transparent), 0f, size.height * (if (tilt) .34f else .22f)))
         }
         Box(Modifier.align(Alignment.TopEnd).padding(7.dp)) { corner() }
         if (!road.isNullOrBlank()) {

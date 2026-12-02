@@ -1,0 +1,15 @@
+<set xmlns:android="http://schemas.android.com/apk/res/android" android:shareInterpolator="false">
+ <!-- Three puffs of hearts with the three hops, then gone (alpha holds at 0). Played once. -->
+ <translate android:fromYDelta="8%" android:toYDelta="-16%" android:duration="760" android:fillAfter="true" android:interpolator="@android:interpolator/decelerate_cubic" android:startOffset="0"/>
+ <scale android:fromXScale="0.6" android:toXScale="1.12" android:fromYScale="0.6" android:toYScale="1.12" android:pivotX="50%" android:pivotY="40%" android:duration="760" android:fillAfter="true" android:interpolator="@android:interpolator/overshoot" android:startOffset="0"/>
+ <alpha android:fromAlpha="0" android:toAlpha="1" android:duration="160" android:fillAfter="true" android:startOffset="0"/>
+ <alpha android:fromAlpha="1" android:toAlpha="0" android:duration="300" android:fillAfter="true" android:startOffset="460"/>
+ <translate android:fromYDelta="8%" android:toYDelta="-16%" android:duration="760" android:fillAfter="true" android:interpolator="@android:interpolator/decelerate_cubic" android:startOffset="760"/>
+ <scale android:fromXScale="0.6" android:toXScale="1.12" android:fromYScale="0.6" android:toYScale="1.12" android:pivotX="50%" android:pivotY="40%" android:duration="760" android:fillAfter="true" android:interpolator="@android:interpolator/overshoot" android:startOffset="760"/>
+ <alpha android:fromAlpha="0" android:toAlpha="1" android:duration="160" android:fillAfter="true" android:startOffset="760"/>
+ <alpha android:fromAlpha="1" android:toAlpha="0" android:duration="300" android:fillAfter="true" android:startOffset="1220"/>
+ <translate android:fromYDelta="8%" android:toYDelta="-16%" android:duration="760" android:fillAfter="true" android:interpolator="@android:interpolator/decelerate_cubic" android:startOffset="1520"/>
+ <scale android:fromXScale="0.6" android:toXScale="1.12" android:fromYScale="0.6" android:toYScale="1.12" android:pivotX="50%" android:pivotY="40%" android:duration="760" android:fillAfter="true" android:interpolator="@android:interpolator/overshoot" android:startOffset="1520"/>
+ <alpha android:fromAlpha="0" android:toAlpha="1" android:duration="160" android:fillAfter="true" android:startOffset="1520"/>
+ <alpha android:fromAlpha="1" android:toAlpha="0" android:duration="300" android:fillAfter="true" android:startOffset="1980"/>
+</set>

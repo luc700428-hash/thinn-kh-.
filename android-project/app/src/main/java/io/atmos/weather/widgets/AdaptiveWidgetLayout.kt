@@ -164,7 +164,7 @@ internal object AdaptiveWidgetLayout{
             val heroMaximum=minOf(88f*p.typeGrowth,w/(2f*WidgetTypography.MAX),h*.54f/(LINE*WidgetTypography.MAX),
                 primaryW/(units(d.temperature)*WidgetTypography.MAX),h*.55f/(LINE*WidgetTypography.MAX))
             val timeBudget=(h-gap*3-(maximumBodyBase+heroMaximum+(if(inline)0f else dateBase))*LINE*WidgetTypography.MAX).coerceAtLeast(0f)
-            val timeSize=fit(minOf(p.clock,28f*p.typeGrowth*p.textScale),timeSample,timeW,timeBudget)
+            val timeSize=fit(minOf(p.clock,36f*p.typeGrowth*p.textScale),timeSample,timeW,timeBudget)
             val dateSize=minOf(p.caption/p.textScale,dateBase)*p.textScale
             val clockHeight=if(inline)maxOf(timeSize,dateSize)*LINE else (timeSize+dateSize)*LINE
             val withClock=family==7&&h>=230f&&timeSize>=12f*p.textScale

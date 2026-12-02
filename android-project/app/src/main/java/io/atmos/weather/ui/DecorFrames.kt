@@ -23,8 +23,26 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
  * scrolling and transitions are untouched and still run at the display's own rate.
  */
 object DecorFrames {
-    /** Rain, snow and other moving particles. */
-    const val PARTICLES = 45
+    /**
+     * Rain, snow and other moving particles: the panel's own rate (60, 90, 120, 144, 165 Hz…) so
+     * water moves as smoothly as scrolling does; 60 on low-memory phones and 30 in battery saver.
+     * Physics runs on real elapsed time, so the speed is the same at every rate.
+     */
+    @Volatile var PARTICLES = 60
+        private set
+
+    /** Reads the display's refresh rate and the power state; called when the app comes forward. */
+    fun updateFor(activity: android.app.Activity) {
+        val hz = runCatching { (if (android.os.Build.VERSION.SDK_INT >= 30) activity.display else @Suppress("DEPRECATION") activity.windowManager.defaultDisplay)?.refreshRate }
+            .getOrNull()?.takeIf { it.isFinite() && it >= 30f } ?: 60f
+        val power = activity.getSystemService(android.os.PowerManager::class.java)
+        val low = activity.getSystemService(android.app.ActivityManager::class.java)?.isLowRamDevice == true
+        PARTICLES = when {
+            power?.isPowerSaveMode == true -> 30
+            low -> minOf(60, kotlin.math.round(hz).toInt())
+            else -> kotlin.math.round(hz).toInt().coerceIn(60, 165)
+        }
+    }
     /** Slow glows, breathing light, drifting sky. */
     const val AMBIENT = 30
 }

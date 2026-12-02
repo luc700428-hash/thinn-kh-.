@@ -82,6 +82,8 @@ class ExpTechSeismicService : Service() {
         }
         supervisor.launch { runFeed("EEW","/api/v2/eq/eew?sse=1&compress=1") }
         supervisor.launch { runFeed("RTS","/api/v1/trem/sse?topics=trem.rts.v1&mode=live") }
+        // Abroad (Japan, mainland China): the country's own early warning, relayed by Wolfx.
+        supervisor.launch { AbroadEew.run(this@ExpTechSeismicService, this) { st -> live.update { it.copy(abroadStatus = st) } } }
         return START_STICKY
     }
     override fun onDestroy() {

@@ -336,66 +336,112 @@ private fun PressureChart(o: PressurePain.Outlook, modifier: Modifier) {
 internal val weekNames = listOf("一", "二", "三", "四", "五", "六", "日")
 internal fun describe(r: WeatherRules.Rule): String {
     val days = if (r.weekdays == 127) "每天" else "每週" + weekNames.indices.filter { r.weekdays and (1 shl it) != 0 }.joinToString("") { weekNames[it] }
-    val cond = r.conditions.joinToString(" 且 ") { "${it.metric.label}${it.op.label} ${WeatherRules.fmt(it.value)}${it.metric.unit}" }
-    return "$days ${"%02d:%02d".format(r.hour, r.minute)} · ${r.period.label}$cond"
+    val joiner = if (r.match == WeatherRules.Match.ALL) " 且 " else " 或 "
+    val cond = r.conditions.joinToString(joiner) { WeatherRules.conditionText(it) }
+    val time = if (r.trigger == WeatherRules.Trigger.WATCH) "隨時留意" else "%02d:%02d".format(r.hour, r.minute)
+    return "$days $time · ${r.period.label}$cond"
 }
 
+private val ruleIcons = listOf("", "☔", "☀️", "🌡️", "🥶", "🥵", "🌬️", "⛈️", "🌫️", "🚗", "🚲", "🏃", "👕", "🧥", "🌂", "🏖️", "⛺", "🐶", "🌱", "🏠")
+
+/**
+ * The rule editor, laid out like a shortcut: 何時 → 看哪段時間 → 如果 → 就. Each block is a card;
+ * every choice is a tap, a chip or a slider, and the summary at the top reads the rule back.
+ */
 @Composable
 internal fun RuleEditor(start: WeatherRules.Rule, onDismiss: () -> Unit, onSave: (WeatherRules.Rule) -> Unit) {
     var r by remember { mutableStateOf(start) }
-    IOSFormSheet("編輯規則", onDismiss = onDismiss, onDone = { onSave(r) }, validate = { r.name.isNotBlank() && r.conditions.isNotEmpty() && r.weekdays != 0 }) {
-        Note("名稱")
-        Field(r.name, { r = r.copy(name = it.take(20)) }, "規則名稱")
-        Note("通知內容")
-        Field(r.message, { r = r.copy(message = it.take(60)) }, "條件成立時要說的話")
-        Note("檢查哪一天")
-        GlassChoiceGroup(WeatherRules.Period.entries.map { it.label }, r.period.ordinal, { r = r.copy(period = WeatherRules.Period.entries[it]) })
-        Note("什麼時候檢查")
-        IOSClockDrums(r.hour, r.minute, { r = r.copy(hour = it) }, { r = r.copy(minute = it) })
+    val scheme = MaterialTheme.colorScheme
+    IOSFormSheet("編輯規則", onDismiss = onDismiss, onDone = { onSave(r) },
+        validate = { r.name.isNotBlank() && r.conditions.isNotEmpty() && r.weekdays != 0 && r.actions.isNotEmpty() }) {
+        Column(Modifier.fillMaxWidth().frosted(16.dp, scheme.primary).padding(12.dp)) {
+            Text("${r.icon} ${r.name}".trim(), color = scheme.onSurface, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            Text(describe(r) + " → " + r.actions.joinToString("、") { it.label }, color = scheme.onSurfaceVariant, fontSize = 14.sp, lineHeight = 19.sp)
+        }
+        Note("名稱與圖示")
+        Field(r.name, { r = r.copy(name = it.take(24)) }, "規則名稱")
+        Chips(ruleIcons.map { it.ifEmpty { "無" } }, setOf(r.icon.ifEmpty { "無" })) { r = r.copy(icon = if (it == "無") "" else it) }
+
+        // ---- 何時
+        Heading("何時")
+        GlassChoiceGroup(WeatherRules.Trigger.entries.map { it.label }, r.trigger.ordinal, { r = r.copy(trigger = WeatherRules.Trigger.entries[it]) })
+        if (r.trigger == WeatherRules.Trigger.SCHEDULE) {
+            Note("每天這個時間檢查一次")
+            IOSClockDrums(r.hour, r.minute, { r = r.copy(hour = it) }, { r = r.copy(minute = it) })
+        } else {
+            Note("每小時看一次，一成立就提醒；之後至少隔")
+            Chips(listOf(1, 2, 3, 6, 12, 24).map { "$it 小時" }, setOf("${r.cooldownHours} 小時")) { l -> r = r.copy(cooldownHours = l.substringBefore(" ").toInt()) }
+            Note("安靜時段（這段時間不打擾）")
+            val quietChoices = listOf("不設定" to (-1 to -1), "22–7 點" to (22 to 7), "23–7 點" to (23 to 7), "0–6 點" to (0 to 6), "21–8 點" to (21 to 8))
+            Chips(quietChoices.map { it.first }, setOf(quietChoices.firstOrNull { it.second == (r.quietFrom to r.quietTo) }?.first ?: "")) { l ->
+                val q = quietChoices.first { it.first == l }.second; r = r.copy(quietFrom = q.first, quietTo = q.second)
+            }
+        }
+        Note("哪幾天")
         GlassWeekdayChoices(weekNames, weekNames.indices.filter { r.weekdays and (1 shl it) != 0 }.toSet()) { i ->
             r = r.copy(weekdays = r.weekdays xor (1 shl i))
         }
-        Note("條件（全部成立才通知）")
-        r.conditions.forEachIndexed { i, c ->
-            Column(Modifier.fillMaxWidth().frosted(16.dp).padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Chips(WeatherRules.Metric.entries.map { it.label }, setOf(c.metric.label)) { label ->
-                    val m = WeatherRules.Metric.entries.first { it.label == label }
-                    r = r.copy(conditions = r.conditions.mapIndexed { j, x -> if (j == i) x.copy(metric = m, value = defaultValue(m)) else x })
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Chips(WeatherRules.Op.entries.map { it.label }, setOf(c.op.label)) { label ->
-                        r = r.copy(conditions = r.conditions.mapIndexed { j, x -> if (j == i) x.copy(op = WeatherRules.Op.entries.first { it.label == label }) else x })
-                    }
-                    Spacer(Modifier.weight(1f))
-                    Text("${WeatherRules.fmt(c.value)}${c.metric.unit}", color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                }
-                val range = valueRange(c.metric)
-                GlassSlider(c.value.toFloat().coerceIn(range.start, range.endInclusive), { v ->
-                    r = r.copy(conditions = r.conditions.mapIndexed { j, x -> if (j == i) x.copy(value = v.toDouble()) else x })
-                }, Modifier.fillMaxWidth(), valueRange = range, steps = valueSteps(c.metric))
-                if (r.conditions.size > 1) Text("移除這個條件", color = ThinnDesignTokens.critical, fontSize = 14.sp,
-                    modifier = Modifier.clickable { r = r.copy(conditions = r.conditions.filterIndexed { j, _ -> j != i }) })
+        Chips(listOf("每天", "平日", "週末"), emptySet()) { l -> r = r.copy(weekdays = when (l) { "平日" -> 31; "週末" -> 96; else -> 127 }) }
+
+        // ---- 看哪段時間
+        Heading("看哪段時間")
+        Chips(WeatherRules.Period.entries.map { it.label }, setOf(r.period.label)) { l -> r = r.copy(period = WeatherRules.Period.entries.first { it.label == l }) }
+        if (r.period in setOf(WeatherRules.Period.TODAY, WeatherRules.Period.TOMORROW, WeatherRules.Period.WEEKEND, WeatherRules.Period.NEXT_7_DAYS)) {
+            Note("只看一天中的這幾個小時：${r.fromHour} 點到 ${r.toHour} 點")
+            val windows = listOf("全天" to (0 to 23), "白天 6–21" to (6 to 21), "上班 7–19" to (7 to 19), "早上 5–11" to (5 to 11), "下午 12–18" to (12 to 18), "晚上 18–23" to (18 to 23))
+            Chips(windows.map { it.first }, setOf(windows.firstOrNull { it.second == (r.fromHour to r.toHour) }?.first ?: "")) { l ->
+                val w = windows.first { it.first == l }.second; r = r.copy(fromHour = w.first, toHour = w.second)
             }
         }
-        if (r.conditions.size < 4) Text("＋ 再加一個條件", color = MaterialTheme.colorScheme.primary, fontSize = 16.sp,
+
+        // ---- 如果
+        Heading("如果")
+        GlassChoiceGroup(WeatherRules.Match.entries.map { it.label }, r.match.ordinal, { r = r.copy(match = WeatherRules.Match.entries[it]) })
+        r.conditions.forEachIndexed { i, c ->
+            fun update(f: (WeatherRules.Condition) -> WeatherRules.Condition) { r = r.copy(conditions = r.conditions.mapIndexed { j, x -> if (j == i) f(x) else x }) }
+            Column(Modifier.fillMaxWidth().frosted(16.dp).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("條件 ${i + 1}", color = scheme.onSurfaceVariant, fontSize = 14.sp)
+                WeatherRules.Metric.entries.groupBy { it.group }.forEach { (group, metrics) ->
+                    Row(verticalAlignment = Alignment.Top) {
+                        Text(group, color = scheme.onSurfaceVariant, fontSize = 14.sp, modifier = Modifier.width(40.dp).padding(top = 8.dp))
+                        Chips(metrics.map { it.label }, setOf(c.metric.label)) { label ->
+                            val m = WeatherRules.Metric.entries.first { it.label == label }
+                            update { it.copy(metric = m, value = m.start, value2 = (m.start + (m.max - m.min) / 5).coerceAtMost(m.max.toDouble())) }
+                        }
+                    }
+                }
+                Chips(WeatherRules.Op.entries.map { it.label }, setOf(c.op.label)) { label -> update { it.copy(op = WeatherRules.Op.entries.first { o -> o.label == label }) } }
+                Text(WeatherRules.conditionText(c), color = scheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                val range = c.metric.min..c.metric.max
+                GlassSlider(c.value.toFloat().coerceIn(range.start, range.endInclusive), { v -> update { it.copy(value = v.toDouble()) } },
+                    Modifier.fillMaxWidth(), valueRange = range, steps = c.metric.steps)
+                if (c.op == WeatherRules.Op.BETWEEN || c.op == WeatherRules.Op.OUTSIDE) {
+                    Note("上限")
+                    GlassSlider(c.value2.toFloat().coerceIn(range.start, range.endInclusive), { v -> update { it.copy(value2 = v.toDouble()) } },
+                        Modifier.fillMaxWidth(), valueRange = range, steps = c.metric.steps)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                    if (r.conditions.size < 8) Text("複製", color = scheme.primary, fontSize = 14.sp,
+                        modifier = Modifier.clickable { r = r.copy(conditions = r.conditions.take(i + 1) + c + r.conditions.drop(i + 1)) }.padding(vertical = 4.dp))
+                    if (r.conditions.size > 1) Text("移除這個條件", color = ThinnDesignTokens.critical, fontSize = 14.sp,
+                        modifier = Modifier.clickable { r = r.copy(conditions = r.conditions.filterIndexed { j, _ -> j != i }) }.padding(vertical = 4.dp))
+                }
+            }
+        }
+        if (r.conditions.size < 8) Text("＋ 再加一個條件", color = scheme.primary, fontSize = 16.sp,
             modifier = Modifier.clickable { r = r.copy(conditions = r.conditions + WeatherRules.Condition(WeatherRules.Metric.WIND, WeatherRules.Op.BELOW, 4.0)) }.padding(vertical = 8.dp))
+
+        // ---- 就
+        Heading("就")
+        Chips(WeatherRules.Action.entries.map { it.label }, r.actions.map { it.label }.toSet()) { l ->
+            val a = WeatherRules.Action.entries.first { it.label == l }
+            r = r.copy(actions = if (a in r.actions) r.actions - a else r.actions + a)
+        }
+        Note("要說的話（通知、語音與小工具都用這句）")
+        Field(r.message, { r = r.copy(message = it.take(80)) }, "條件成立時要說的話")
+        Note("點通知時打開")
+        Chips(WeatherRules.Open.entries.map { it.label }, setOf(r.open.label)) { l -> r = r.copy(open = WeatherRules.Open.entries.first { it.label == l }) }
     }
-}
-
-private fun valueRange(m: WeatherRules.Metric) = when (m) {
-    WeatherRules.Metric.RAIN -> 0f..100f; WeatherRules.Metric.HIGH, WeatherRules.Metric.LOW -> 0f..40f
-    WeatherRules.Metric.WIND -> 0f..12f; WeatherRules.Metric.UV -> 0f..12f; WeatherRules.Metric.AQI -> 0f..300f
-}
-/** Slider stops: every 5 % rain, every degree, every Beaufort force or UV step, every 10 AQI. */
-private fun valueSteps(m: WeatherRules.Metric) = when (m) {
-    WeatherRules.Metric.RAIN -> 19; WeatherRules.Metric.HIGH, WeatherRules.Metric.LOW -> 39
-    WeatherRules.Metric.WIND, WeatherRules.Metric.UV -> 11; WeatherRules.Metric.AQI -> 29
-}
-
-private fun defaultValue(m: WeatherRules.Metric) = when (m) {
-    WeatherRules.Metric.RAIN -> 30.0; WeatherRules.Metric.HIGH -> 30.0; WeatherRules.Metric.LOW -> 15.0
-    WeatherRules.Metric.WIND -> 4.0; WeatherRules.Metric.UV -> 6.0; WeatherRules.Metric.AQI -> 100.0
 }
 
 // ---------------------------------------------------------------- 家人天氣關懷

@@ -12,4 +12,6 @@
     <string name="widget_city_description">Teman Q di depan landmark kota, dengan jam dan cuaca</string>
     <string name="widget_alert_name">Peringatan cuaca</string>
     <string name="widget_alert_description">Peringatan, gempa, dan hujan untuk wilayah Anda</string>
+    <string name="widget_hourly_name">Cuaca per jam</string>
+    <string name="widget_hourly_description">Suhu sekarang dan terasa, dengan kurva suhu dan peluang hujan beberapa jam ke depan</string>
 </resources>

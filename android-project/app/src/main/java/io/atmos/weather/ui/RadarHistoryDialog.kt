@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.animation.togetherWith
 
 /** 降雨雷達 and 衛星雲圖 share one page; a switch under the title flips between them. */
 @Composable fun RadarHistoryDialog(onClose:()->Unit,latitude:Double=23.75,longitude:Double=120.95) {
@@ -25,8 +26,17 @@ import androidx.compose.ui.window.DialogProperties
             val switch:@Composable ()->Unit={
                 IOSSegmentedControl(listOf("降雨雷達","衛星雲圖"),mode,{mode=it},Modifier.padding(horizontal=16.dp,vertical=4.dp))
             }
-            if(mode==0)io.atmos.weather.radar.NativeRadarViewer(latitude,longitude,onClose,switch)
-            else io.atmos.weather.satellite.SatelliteViewer(latitude,longitude,onClose,switch)
+            // Switching slides the pages sideways with a fade, the way iOS segmented pages move.
+            androidx.compose.animation.AnimatedContent(mode,transitionSpec={
+                val dir=if(targetState>initialState)1 else -1
+                (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(260))+
+                    androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.spring(.9f,380f)){dir*it/5}) togetherWith
+                    (androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(180))+
+                        androidx.compose.animation.slideOutHorizontally(androidx.compose.animation.core.tween(220)){-dir*it/5})
+            },label="radar-satellite") { m ->
+                if(m==0)io.atmos.weather.radar.NativeRadarViewer(latitude,longitude,onClose,switch)
+                else io.atmos.weather.satellite.SatelliteViewer(latitude,longitude,onClose,switch)
+            }
         }
     }
 }

@@ -41,7 +41,8 @@ data class WidgetLayoutPlan(
             val bodyBase=minOf(14f*read*growth,iw/(4f*max),if(mode==Mode.STRIP)Float.MAX_VALUE else ih/(7.2f*max))
             val cityBase=bodyBase
             val heroBase=minOf(44f*read*growth,iw/(2f*max),ih*(if(mode==Mode.STRIP)1f else .54f)/(1.65f*max))
-            val clockBase=minOf(48f*read*growth,iw/(3.2f*max),ih*(if(mode==Mode.STRIP)1f else .42f)/(1.65f*max))
+            // The clock is the reason to place these widgets: as large as the space allows.
+            val clockBase=minOf(64f*read*growth,iw/(2.6f*max),ih*(if(mode==Mode.STRIP)1f else .52f)/(1.65f*max))
             val icon=minOf(iw*.40f,ih*.42f,210f*growth)
             return WidgetLayoutPlan(w,h,pad,mode,heroBase*custom,cityBase*custom,bodyBase*custom,bodyBase*.86f*custom,
                 icon,clockBase*custom,minOf(iw,ih*.55f),

@@ -135,6 +135,12 @@ class MainActivity : ComponentActivity() {
     }
     override fun onResume() {
         super.onResume()
+        io.atmos.weather.ui.DecorFrames.updateFor(this)
+        // A widget set to 「立即更新」 opens the app with this extra: refresh, then forget it.
+        if (intent?.getBooleanExtra("widget_refresh", false) == true) {
+            intent?.removeExtra("widget_refresh")
+            runCatching { io.atmos.weather.widgets.WidgetSync.request(this) }
+        }
         // Opening the app is a visit for the Q buddy's 心情引擎.
         runCatching { io.atmos.weather.widgets.BuddyMood.visit(this) }
         // Samsung resets 全螢幕通知 on every update: ask once, with the one button that fixes it.

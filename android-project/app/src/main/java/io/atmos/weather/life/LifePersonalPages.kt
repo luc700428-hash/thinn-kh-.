@@ -141,10 +141,13 @@ private fun EventCard(r: CalendarWeather.Row, done: Boolean) {
 
 // ---------------------------------------------------------------- 自訂天氣規則
 
-private fun metricIcon(m: WeatherRules.Metric) = when (m) {
-    WeatherRules.Metric.RAIN -> Icons.Rounded.Umbrella to IOSColors.blue; WeatherRules.Metric.HIGH -> Icons.Rounded.Thermostat to IOSColors.orange
-    WeatherRules.Metric.LOW -> Icons.Rounded.AcUnit to IOSColors.cyan; WeatherRules.Metric.WIND -> Icons.Rounded.Air to IOSColors.teal
-    WeatherRules.Metric.UV -> Icons.Rounded.WbSunny to IOSColors.yellow; WeatherRules.Metric.AQI -> Icons.Rounded.Masks to IOSColors.green
+private fun metricIcon(m: WeatherRules.Metric) = when (m.group) {
+    "雨" -> (if (m == WeatherRules.Metric.THUNDER) Icons.Rounded.Thunderstorm else if (m == WeatherRules.Metric.SNOW) Icons.Rounded.AcUnit else Icons.Rounded.Umbrella) to IOSColors.blue
+    "溫度" -> (if (m == WeatherRules.Metric.LOW || m == WeatherRules.Metric.FEELS_LOW || m == WeatherRules.Metric.COOLING) Icons.Rounded.AcUnit else Icons.Rounded.Thermostat) to
+        (if (m == WeatherRules.Metric.LOW || m == WeatherRules.Metric.FEELS_LOW || m == WeatherRules.Metric.COOLING) IOSColors.cyan else IOSColors.orange)
+    "風" -> Icons.Rounded.Air to IOSColors.teal
+    "陽光" -> Icons.Rounded.WbSunny to IOSColors.yellow
+    else -> (if (m == WeatherRules.Metric.HUMIDITY) Icons.Rounded.WaterDrop else Icons.Rounded.Masks) to IOSColors.green
 }
 
 @Composable
@@ -170,7 +173,7 @@ internal fun RulesPageV2() {
                 Text(if (rules.isEmpty()) "讓天氣自動提醒你" else "下一次檢查", color = dim, fontSize = 14.sp)
                 Text(next?.let { (t, r) -> "${DateTimeFormatter.ofPattern("E HH:mm", Locale.TAIWAN).format(t)} · ${r.name}" } ?: "選一個範本或自己組合",
                     color = MaterialTheme.colorScheme.onSurface, fontSize = 19.sp, fontWeight = FontWeight.Bold, lineHeight = 25.sp)
-                Text("時間到了檢查天氣，條件全部成立才通知。", color = dim, fontSize = 14.sp)
+                Text("像捷徑一樣組合：何時 · 看哪段時間 · 如果 · 就。", color = dim, fontSize = 14.sp)
             }
         }
     }
@@ -180,8 +183,8 @@ internal fun RulesPageV2() {
         Column(Modifier.fillMaxWidth().frosted(20.dp).padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f).clickable { editing = r }) {
-                    Text(r.name, color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                    Text(describeWhen(r), color = dim, fontSize = 14.sp)
+                    Text("${r.icon} ${r.name}".trim(), color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                    Text(describeWhen(r) + " · " + r.match.label + " → " + r.actions.joinToString("、") { it.label }, color = dim, fontSize = 14.sp)
                 }
                 GlassSwitch(r.enabled, { on -> save(rules.map { if (it.id == r.id) it.copy(enabled = on) else it }) })
             }
@@ -192,7 +195,7 @@ internal fun RulesPageV2() {
                     val (icon, tint) = metricIcon(c.metric)
                     Row(Modifier.frosted(99.dp, tint).padding(start = 6.dp, end = 11.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                         IOSIconTile(icon, tint, 20.dp); Spacer(Modifier.width(6.dp))
-                        Text("${c.metric.label}${c.op.label} ${WeatherRules.fmt(c.value)}${c.metric.unit}", color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                        Text(WeatherRules.conditionText(c), color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Medium)
                     }
                 }
             }
@@ -212,6 +215,8 @@ internal fun RulesPageV2() {
                         val c = ComfortStore.current(ctx)
                         val w = c?.let { LifeSources.weather(ctx, it.name, it.coordinate.latitude, it.coordinate.longitude) }
                         results = results + (r.id to w?.let { WeatherRules.evaluate(r, it, LocalDate.now(), ZoneId.systemDefault()) })
+                        // Testing also plays the actions (so you hear the voice and feel the vibration).
+                        results[r.id]?.takeIf { it.fires }?.let { v -> RuleActions.run(ctx, r, v) }
                     }
                 }) { Icon(Icons.Rounded.PlayArrow, null); Spacer(Modifier.width(4.dp)); Text("立即測試") }
                 GlassOutlinedButton(onClick = { editing = r }) { Icon(Icons.Rounded.Edit, null); Spacer(Modifier.width(4.dp)); Text("編輯") }
@@ -246,7 +251,7 @@ internal fun RulesPageV2() {
 
 private fun describeWhen(r: WeatherRules.Rule): String {
     val days = if (r.weekdays == 127) "每天" else "每週" + weekNames.indices.filter { r.weekdays and (1 shl it) != 0 }.joinToString("") { weekNames[it] }
-    return "$days ${"%02d:%02d".format(r.hour, r.minute)} 檢查${r.period.label}"
+    return if (r.trigger == WeatherRules.Trigger.WATCH) "$days 隨時留意${r.period.label}" else "$days ${"%02d:%02d".format(r.hour, r.minute)} 檢查${r.period.label}"
 }
 
 // ---------------------------------------------------------------- 家人天氣關懷

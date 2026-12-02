@@ -30,7 +30,7 @@ object DriveSound {
                         val passed: Boolean = true,
                         val style: Style = Style.NORMAL,
                         /** The heading-up map beside the speed, and the marker on it. */
-                        val map: Boolean = true, val arrow: DriveMap.Arrow = DriveMap.Arrow.NAV, val look: DriveMap.Look = DriveMap.Look.NIGHT)
+                        val map: Boolean = true, val arrow: DriveMap.Arrow = DriveMap.Arrow.NAV, val look: DriveMap.Look = DriveMap.Look.AUTO, val tilt: Boolean = true)
 
     fun read(ctx: Context): Settings = ctx.getSharedPreferences("thinn_settings", 0).let { p ->
         Settings(Chime.entries.getOrElse(p.getInt("drive_chime", 0)) { Chime.BEEP }, Pace.entries.getOrElse(p.getInt("drive_pace", 1)) { Pace.NORMAL },
@@ -39,7 +39,8 @@ object DriveSound {
             p.getBoolean("drive_approach_ticks", true), p.getBoolean("drive_passed_voice", true),
             Style.entries.getOrElse(p.getInt("drive_voice_style", 1)) { Style.NORMAL },
             p.getBoolean("drive_map", true), DriveMap.Arrow.entries.getOrElse(p.getInt("drive_arrow", 0)) { DriveMap.Arrow.NAV },
-            DriveMap.Look.entries.getOrElse(p.getInt("drive_map_look", 0)) { DriveMap.Look.NIGHT })
+            p.getString("drive_map_look_name", null)?.let { n -> DriveMap.Look.entries.firstOrNull { it.name == n } } ?: DriveMap.Look.AUTO,
+            p.getBoolean("drive_map_3d", true))
     }
 
     fun save(ctx: Context, s: Settings) {
@@ -47,7 +48,7 @@ object DriveSound {
             .putInt("drive_pitch", s.pitch.ordinal).putInt("drive_volume", s.volume).putInt("drive_early", s.early.ordinal)
             .putBoolean("drive_slow_down", s.slowDown).putBoolean("drive_over_beep", s.overSpeedBeep)
             .putBoolean("drive_approach_ticks", s.approachTicks).putBoolean("drive_passed_voice", s.passed)
-            .putInt("drive_voice_style", s.style.ordinal).putBoolean("drive_map", s.map).putInt("drive_arrow", s.arrow.ordinal).putInt("drive_map_look", s.look.ordinal).apply()
+            .putInt("drive_voice_style", s.style.ordinal).putBoolean("drive_map", s.map).putInt("drive_arrow", s.arrow.ordinal).putString("drive_map_look_name", s.look.name).putBoolean("drive_map_3d", s.tilt).apply()
     }
 
     /**

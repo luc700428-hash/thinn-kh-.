@@ -105,7 +105,7 @@ class OtaDownloadService:Service() {
     private fun notification(text:String,ongoing:Boolean):Notification {
         val open=PendingIntent.getActivity(this,0,Intent(this,MainActivity::class.java)
             .putExtra("open_update_center",true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val builder=NotificationCompat.Builder(this,CHANNEL).setSmallIcon(R.drawable.ic_stat_weather)
+        val builder=NotificationCompat.Builder(this,CHANNEL).setSmallIcon(R.drawable.ic_stat_download)
             .setContentTitle(io.atmos.weather.ui.I18n.t("thinn-khì 軟體更新")).setContentText(io.atmos.weather.ui.I18n.t(text)).setContentIntent(open)
             .setOnlyAlertOnce(true).setOngoing(ongoing).setAutoCancel(!ongoing)
         if(ongoing) {

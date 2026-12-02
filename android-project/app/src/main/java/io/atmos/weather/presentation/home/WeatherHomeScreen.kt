@@ -1395,7 +1395,16 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
         io.atmos.weather.ui.MainDetailLayer(starsOpen,{starsOpen=false}) {
             io.atmos.weather.sky.StarMapPage(state.city){starsOpen=false}
         }
-        if(!workspace.tablet) CompositionLocalProvider(
+        // A page opened over the tabs has its own controls in its corners (the star map's dock, map
+        // buttons, sheets): the tab bar steps aside instead of covering them, and returns on back.
+        // Settings pages are plain lists and keep the bar (it is how you leave them for another tab).
+        val detailOver=briefingOpen||tasksOpen||
+            updatePageOpen||earthquakePageOpen||typhoonPageOpen||weatherAlarmOpen||marineOpen||skyOpen||starsOpen||alertsOpen||insightsOpen||
+            nativeRadarOpen||lifeOpen||showLifestyleDetails
+        if(!workspace.tablet) androidx.compose.animation.AnimatedVisibility(!detailOver,
+            modifier=Modifier.align(Alignment.BottomCenter),
+            enter=androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220))+androidx.compose.animation.slideInVertically(androidx.compose.animation.core.spring(.86f,520f)){it/2},
+            exit=androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(160))+androidx.compose.animation.slideOutVertically(androidx.compose.animation.core.tween(200)){it/2}) { CompositionLocalProvider(
             io.atmos.weather.ui.LocalThinnBackdrop provides backdrop) { AppGlassNavigation(
             selected = dockRequestedTab ?: mainPager.targetPage,
             onSelect = ::navigateWorkspace,
@@ -1403,7 +1412,7 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
             minimized=dockMinimized,onExpand={dockMinimized=false},
             accessory=io.atmos.weather.next.NextToolAction("search","搜尋城市",Icons.Rounded.Search),
             onAccessory={locationOpen=true},
-            modifier = Modifier.align(Alignment.BottomCenter).testTag("floating-navigation-dock").navigationBarsPadding().padding(bottom = 16.dp)) }
+            modifier = Modifier.testTag("floating-navigation-dock").navigationBarsPadding().padding(bottom = 16.dp)) } }
         details?.let { info -> AlertDialog(onDismissRequest={details=null},
             confirmButton={ TextButton(onClick={details=null}) { Text("了解") } },
             title={Text(info.first)},text={Text(info.second)}) }

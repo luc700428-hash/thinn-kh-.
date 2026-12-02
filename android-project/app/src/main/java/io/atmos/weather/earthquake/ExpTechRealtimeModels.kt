@@ -26,6 +26,8 @@ data class EewIncident(
 data class RealtimeDisplay(
     val enabled: Boolean = false,
     val eewStatus: String = "尚未開始監測",
+    /** 海外地震速報 (JMA / CENC) when the phone is in Japan or mainland China; empty elsewhere. */
+    val abroadStatus: String = "",
     val rtsStatus: String = "尚未開始監測",
     val lastEewAt: Long = 0L,
     val lastRtsAt: Long = 0L,

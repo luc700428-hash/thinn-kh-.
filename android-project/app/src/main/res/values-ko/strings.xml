@@ -12,4 +12,6 @@
     <string name="widget_city_description">도시 랜드마크 앞의 Q 친구와 실시간 시계, 날씨</string>
     <string name="widget_alert_name">기상 특보</string>
     <string name="widget_alert_description">내 지역의 특보, 지진, 비를 한눈에</string>
+    <string name="widget_hourly_name">시간별 날씨</string>
+    <string name="widget_hourly_description">현재 기온과 체감, 앞으로 몇 시간의 기온 곡선과 강수 확률</string>
 </resources>

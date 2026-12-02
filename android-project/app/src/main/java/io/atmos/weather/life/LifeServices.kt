@@ -81,18 +81,30 @@ object LifeStore {
 
     // 自訂規則
     fun rules(ctx: Context): List<WeatherRules.Rule> = runCatching {
-        val a = JSONArray(p(ctx).getString("rules", "[]")); (0 until a.length()).map { i -> a.getJSONObject(i).let { o ->
-            val conds = o.getJSONArray("conds").let { c -> (0 until c.length()).map { j -> c.getJSONObject(j).let {
-                WeatherRules.Condition(WeatherRules.Metric.valueOf(it.getString("m")), WeatherRules.Op.valueOf(it.getString("o")), it.getDouble("v")) } } }
+        val a = JSONArray(p(ctx).getString("rules", "[]")); (0 until a.length()).mapNotNull { i -> runCatching { a.getJSONObject(i).let { o ->
+            val conds = o.getJSONArray("conds").let { c -> (0 until c.length()).mapNotNull { j -> c.getJSONObject(j).let {
+                val m = runCatching { WeatherRules.Metric.valueOf(it.getString("m")) }.getOrNull() ?: return@mapNotNull null
+                val v = it.getDouble("v")
+                WeatherRules.Condition(m, runCatching { WeatherRules.Op.valueOf(it.getString("o")) }.getOrDefault(WeatherRules.Op.BELOW), v, it.optDouble("v2", v + 10.0)) } } }
+            fun <E : Enum<E>> pick(key: String, all: Array<E>, default: E) = o.optString(key).let { k -> all.firstOrNull { it.name == k } } ?: default
             WeatherRules.Rule(o.getString("id"), o.getString("name"), o.getInt("days"), o.getInt("h"), o.getInt("min"),
-                WeatherRules.Period.valueOf(o.getString("period")), conds, o.optString("msg"), o.optBoolean("on", true))
-        } }
+                pick("period", WeatherRules.Period.entries.toTypedArray(), WeatherRules.Period.TODAY), conds, o.optString("msg"), o.optBoolean("on", true),
+                match = pick("match", WeatherRules.Match.entries.toTypedArray(), WeatherRules.Match.ALL),
+                trigger = pick("trigger", WeatherRules.Trigger.entries.toTypedArray(), WeatherRules.Trigger.SCHEDULE),
+                actions = o.optJSONArray("acts")?.let { x -> (0 until x.length()).mapNotNull { k -> runCatching { WeatherRules.Action.valueOf(x.getString(k)) }.getOrNull() }.toSet() }
+                    ?.takeIf { it.isNotEmpty() } ?: setOf(WeatherRules.Action.NOTIFY),
+                open = pick("open", WeatherRules.Open.entries.toTypedArray(), WeatherRules.Open.APP),
+                fromHour = o.optInt("from", 6), toHour = o.optInt("to", 21), cooldownHours = o.optInt("cool", 6),
+                quietFrom = o.optInt("qf", 23), quietTo = o.optInt("qt", 7), icon = o.optString("icon"))
+        } }.getOrNull() }
     }.getOrDefault(emptyList())
     fun setRules(ctx: Context, rules: List<WeatherRules.Rule>) {
         val a = JSONArray()
         rules.forEach { r -> a.put(JSONObject().put("id", r.id).put("name", r.name).put("days", r.weekdays).put("h", r.hour).put("min", r.minute)
             .put("period", r.period.name).put("msg", r.message).put("on", r.enabled)
-            .put("conds", JSONArray().apply { r.conditions.forEach { put(JSONObject().put("m", it.metric.name).put("o", it.op.name).put("v", it.value)) } })) }
+            .put("match", r.match.name).put("trigger", r.trigger.name).put("acts", JSONArray(r.actions.map { it.name })).put("open", r.open.name)
+            .put("from", r.fromHour).put("to", r.toHour).put("cool", r.cooldownHours).put("qf", r.quietFrom).put("qt", r.quietTo).put("icon", r.icon)
+            .put("conds", JSONArray().apply { r.conditions.forEach { put(JSONObject().put("m", it.metric.name).put("o", it.op.name).put("v", it.value).put("v2", it.value2)) } })) }
         p(ctx).edit().putString("rules", a.toString()).apply(); bump(); LifeScheduler.reschedule(ctx)
     }
 
@@ -237,7 +249,8 @@ object LifeScheduler {
         runCatching {
             val wm = WorkManager.getInstance(app)
             val needsHourly = LifeStore.pressureAlerts(app) || LifeStore.family(app).isNotEmpty() || LifeStore.hazardAlerts(app) ||
-                LifeStore.kit(app).any { it.expires != null }
+                LifeStore.kit(app).any { it.expires != null } ||
+                LifeStore.rules(app).any { it.enabled && it.trigger == WeatherRules.Trigger.WATCH }
             if (needsHourly) wm.enqueueUniquePeriodicWork(HOURLY, ExistingPeriodicWorkPolicy.UPDATE,
                 PeriodicWorkRequestBuilder<LifeWorker>(1, TimeUnit.HOURS).setInputData(Data.Builder().putString("kind", "hourly").build()).build())
             else wm.cancelUniqueWork(HOURLY)
@@ -245,7 +258,7 @@ object LifeScheduler {
             val rules = LifeStore.rules(app)
             rules.forEach { r ->
                 val name = "thinn_life_rule_${r.id}"
-                val at = if (r.enabled) ComfortScheduler.next(now, r.hour, r.minute, r.weekdays) else null
+                val at = if (r.enabled && r.trigger == WeatherRules.Trigger.SCHEDULE) ComfortScheduler.next(now, r.hour, r.minute, r.weekdays) else null
                 if (at == null) wm.cancelUniqueWork(name)
                 else wm.enqueueUniqueWork(name, ExistingWorkPolicy.REPLACE, OneTimeWorkRequestBuilder<LifeWorker>()
                     .setInitialDelay((at.toInstant().toEpochMilli() - System.currentTimeMillis()).coerceAtLeast(1000L), TimeUnit.MILLISECONDS)
@@ -268,6 +281,7 @@ class LifeWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
                     val (from, to) = ComfortStore.quiet(ctx)
                     val quiet = io.atmos.weather.comfort.ComfortMessages.quiet(now.atZone(zone).toLocalTime(), from, to)
                     if (LifeStore.hazardAlerts(ctx)) hazards(ctx, now)
+                    watch(ctx, now, zone)
                     if (quiet) return Result.success()
                     if (LifeStore.pressureAlerts(ctx)) pressure(ctx, now, zone)
                     family(ctx, now, zone)
@@ -286,8 +300,24 @@ class LifeWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
         val r = LifeStore.rules(ctx).firstOrNull { it.id == id && it.enabled } ?: return
         val city = ComfortStore.current(ctx) ?: return
         val w = LifeSources.weather(ctx, city.name, city.coordinate.latitude, city.coordinate.longitude) ?: return
-        val v = WeatherRules.evaluate(r, w, now.atZone(zone).toLocalDate(), zone)
-        if (v.fires) post(ctx, 39500 + (r.id.hashCode() and 0xff), ThinnNotificationChannels.Type.SMART, r.name, r.message.ifBlank { r.name }, "${r.message}\n${v.explanation}")
+        val v = WeatherRules.evaluate(r, w, now.atZone(zone).toLocalDate(), zone, now)
+        if (v.fires) RuleActions.run(ctx, r, v)
+    }
+
+    /** 隨時留意: every hour, each watching rule fires when it holds, at most once per its cooldown, never in its quiet hours. */
+    private suspend fun watch(ctx: Context, now: Instant, zone: ZoneId) {
+        val watching = LifeStore.rules(ctx).filter { it.enabled && it.trigger == WeatherRules.Trigger.WATCH }
+        if (watching.isEmpty()) return
+        val local = now.atZone(zone)
+        val day = 1 shl (local.dayOfWeek.value - 1)
+        val city = ComfortStore.current(ctx) ?: return
+        val w = LifeSources.weather(ctx, city.name, city.coordinate.latitude, city.coordinate.longitude) ?: return
+        watching.forEach { r ->
+            if (r.weekdays and day == 0 || WeatherRules.quiet(r, local.hour)) return@forEach
+            val v = WeatherRules.evaluate(r, w, local.toLocalDate(), zone, now)
+            val slot = now.epochSecond / 3600 / r.cooldownHours.coerceAtLeast(1)
+            if (v.fires && LifeStore.claim(ctx, "watch:${r.id}:$slot")) RuleActions.run(ctx, r, v)
+        }
     }
 
     private suspend fun pressure(ctx: Context, now: Instant, zone: ZoneId) {

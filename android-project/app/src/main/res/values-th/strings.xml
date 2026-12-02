@@ -12,4 +12,6 @@
     <string name="widget_city_description">เพื่อนตัวจิ๋วหน้าแลนด์มาร์กของเมือง พร้อมนาฬิกาและอากาศ</string>
     <string name="widget_alert_name">คำเตือนสภาพอากาศ</string>
     <string name="widget_alert_description">คำเตือน แผ่นดินไหว และฝนในพื้นที่ของคุณ</string>
+    <string name="widget_hourly_name">อากาศรายชั่วโมง</string>
+    <string name="widget_hourly_description">อุณหภูมิตอนนี้และที่รู้สึก พร้อมเส้นอุณหภูมิและโอกาสฝนในชั่วโมงถัดไป</string>
 </resources>

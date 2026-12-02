@@ -155,7 +155,7 @@ private fun DriveSoundSheet(onClose: () -> Unit) {
     var picked by remember { mutableIntStateOf(-1) }
     LaunchedEffect(picked) { if (picked >= 0) { kotlinx.coroutines.delay(120); player[0]?.play(DriveSound.Chime.entries[picked].sound) } }
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .6f)).clickable(onClickLabel = "關閉", onClick = onClose)) {
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+        Column(Modifier.align(Alignment.BottomCenter).statusBarsPadding().padding(top = 20.dp).fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
             .background(Color(0xFF1C1C1E)).clickable(enabled = false) {}.navigationBarsPadding().verticalScroll(rememberScrollState()).padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -186,6 +186,7 @@ private fun DriveSoundSheet(onClose: () -> Unit) {
             SoundToggle("最後 200 公尺倒數嗶聲", s.approachTicks) { set(s.copy(approachTicks = it)) }
             SoundToggle("通過後提示「已通過」與區間平均", s.passed) { set(s.copy(passed = it)) }
             SoundToggle("時速旁顯示小地圖與路名", s.map) { set(s.copy(map = it)) }
+            if (s.map) SoundChoice("地圖視角", listOf("3D", "平面"), if (s.tilt) 0 else 1) { set(s.copy(tilt = it == 0)) }
             if (s.map) SoundChoice("地圖樣式", DriveMap.Look.entries.map { it.label }, s.look.ordinal) { set(s.copy(look = DriveMap.Look.entries[it])) }
             if (s.map) SoundChoice("地圖箭頭", DriveMap.Arrow.entries.map { it.label }, s.arrow.ordinal) { set(s.copy(arrow = DriveMap.Arrow.entries[it])) }
             Text("語音使用手機內建的文字轉語音。開車請專心看路，提醒僅供參考。", color = Color.White.copy(alpha = .55f), fontSize = 14.sp)

@@ -422,7 +422,8 @@ fun EarthquakeSettingsPage(onClose: () -> Unit) {
                             Spacer(Modifier.height(10.dp))
                             Text("第三方資料與 Android 背景工作均無法保證即時送達。真正感覺搖晃時，請立刻趴下、掩護、穩住；保留手機官方災防告警。",color=ice,fontSize=14.sp,lineHeight=19.sp)
                             Spacer(Modifier.height(10.dp))
-                            Text("連線診斷\nEEW：${realtime.eewStatus}\nRTS：${realtime.rtsStatus}",color=pale,fontSize=14.sp,lineHeight=21.sp,modifier=Modifier.fillMaxWidth())
+                            Text("連線診斷\nEEW：${realtime.eewStatus}\nRTS：${realtime.rtsStatus}"+(if(realtime.abroadStatus.isNotBlank())"\n海外：${realtime.abroadStatus}" else "")+
+                                "\n人在日本或中國時，會改收當地的緊急地震速報（JMA／CENC，經 Wolfx 轉發）；馬來西亞、新加坡等地沒有公開的地震預警，只會有地震報告。",color=pale,fontSize=14.sp,lineHeight=21.sp,modifier=Modifier.fillMaxWidth())
                             Spacer(Modifier.height(10.dp))
                             Text("音效受到 Android 通知權限、通知分類、靜音與勿擾模式管理。使用者可在系統設定改變每個分類的聲音。",color=pale,fontSize=14.sp,lineHeight=21.sp)
                         }

@@ -26,7 +26,7 @@ class UpdateReminderWorker(context:Context,params:WorkerParameters):CoroutineWor
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val text="開啟軟體更新，確認並安裝新版 ${inputData.getString("version") ?: ""}"
         manager.notify(250026,io.atmos.weather.notifications.NotificationText.localized(io.atmos.weather.notifications.RichNotification.enrich(applicationContext,NotificationCompat.Builder(applicationContext,CHANNEL)
-            .setSmallIcon(R.drawable.ic_stat_weather).setContentTitle(io.atmos.weather.ui.I18n.t("thinn-khì 更新提醒"))
+            .setSmallIcon(R.drawable.ic_stat_download).setContentTitle(io.atmos.weather.ui.I18n.t("thinn-khì 更新提醒"))
             .setContentText(io.atmos.weather.ui.I18n.t(text))
             .setContentIntent(open).setAutoCancel(true).build(),"thinn-khì 更新提醒",text,io.atmos.weather.notifications.XiaomiFocusBridge.Kind.APP_UPDATE)))
         return Result.success()

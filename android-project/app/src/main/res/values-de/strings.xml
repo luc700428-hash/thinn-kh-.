@@ -12,4 +12,6 @@
     <string name="widget_city_description">Dein Q-Freund vor den Wahrzeichen der Stadt, mit Uhr und Wetter</string>
     <string name="widget_alert_name">Wetterwarnungen</string>
     <string name="widget_alert_description">Warnungen, Erdbeben und Regen für deine Region</string>
+    <string name="widget_hourly_name">Wetter stündlich</string>
+    <string name="widget_hourly_description">Aktuelle und gefühlte Temperatur mit Temperaturkurve und Regenrisiko der nächsten Stunden</string>
 </resources>

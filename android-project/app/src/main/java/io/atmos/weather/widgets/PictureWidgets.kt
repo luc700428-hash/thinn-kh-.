@@ -118,7 +118,7 @@ internal object PictureWidgets {
 
     // ── 城市地標 ─────────────────────────────────────────────────────────────
 
-    private fun sky(condition: WeatherCondition, day: Boolean): IntArray = when {
+    internal fun sky(condition: WeatherCondition, day: Boolean): IntArray = when {
         condition in listOf(WeatherCondition.RAIN, WeatherCondition.THUNDERSTORM, WeatherCondition.FREEZING_RAIN, WeatherCondition.HAIL, WeatherCondition.SLEET) ->
             if (day) intArrayOf(0xFF5F7389.toInt(), 0xFF8C9DB0.toInt(), 0xFFB5C2CF.toInt()) else intArrayOf(0xFF141B27.toInt(), 0xFF253144.toInt(), 0xFF3A4659.toInt())
         condition in listOf(WeatherCondition.FOG, WeatherCondition.HAZE, WeatherCondition.DUST, WeatherCondition.DUST_STORM) ->
@@ -128,7 +128,14 @@ internal object PictureWidgets {
         else -> if (day) intArrayOf(0xFF3C86D8.toInt(), 0xFF7DB6EC.toInt(), 0xFFC4E1F7.toInt()) else intArrayOf(0xFF0A1330.toInt(), 0xFF16244C.toInt(), 0xFF2B3D6B.toInt())
     }
 
-    fun city(ctx: Context, c: Canvasing, d: OpticalWidgetData, lat: Double, lon: Double, clockTop: Float): Bitmap {
+    /** Where the live Q buddy stands on the last picture drawn (pixels), or null where there is no room. */
+    private val buddySpot = ThreadLocal<RectF?>()
+    /** Where the live Q buddy stands on the last picture drawn on this thread (pixels), or null. */
+    var buddyAt: RectF?
+        get() = buddySpot.get()
+        set(v) = buddySpot.set(v)
+
+    fun city(ctx: Context, c: Canvasing, d: OpticalWidgetData, lat: Double, lon: Double, clockTop: Float, liveBuddy: Boolean = false): Bitmap {
         val w = c.width.toFloat(); val h = c.height.toFloat(); val u = c.scale
         val bmp = Bitmap.createBitmap(c.width, c.height, Bitmap.Config.ARGB_8888)
         val cv = Canvas(bmp)
@@ -175,10 +182,12 @@ internal object PictureWidgets {
         cv.drawRect(0f, ground, w, h, paint)
         val kind = WeatherBuddyArt.kind(d.condition, d.day)
         val buddySide = (min(w, h) * .3f).roundToInt()
+        buddyAt = null
         if (kind != WeatherBuddyArt.Kind.UNKNOWN && buddySide >= 24) {
-            val art = WeatherBuddyArt.still(kind, d.day, buddySide)
             val x = w * .34f - buddySide / 2f
-            cv.drawBitmap(art, null, RectF(x, ground - buddySide * .92f, x + buddySide, ground + buddySide * .08f), null)
+            val at = RectF(x, ground - buddySide * .92f, x + buddySide, ground + buddySide * .08f)
+            // The animated buddy (an overlay of launcher views) stands here instead of a painted one.
+            if (liveBuddy) buddyAt = at else cv.drawBitmap(WeatherBuddyArt.still(kind, d.day, buddySide), null, at, null)
         }
         // Rain and snow fall over everything.
         if (d.condition in listOf(WeatherCondition.RAIN, WeatherCondition.THUNDERSTORM, WeatherCondition.SNOW, WeatherCondition.SLEET)) {
@@ -232,7 +241,8 @@ internal object PictureWidgets {
         else -> 0xFFF2994A.toInt()
     }
 
-    fun alert(ctx: Context, c: Canvasing, d: OpticalWidgetData, atlas: WarningCountyAtlas?, county: String?, lat: Double, lon: Double, place: String): Bitmap {
+    fun alert(ctx: Context, c: Canvasing, d: OpticalWidgetData, atlas: WarningCountyAtlas?, county: String?, lat: Double, lon: Double, place: String, liveBuddy: Boolean = false): Bitmap {
+        buddyAt = null
         val w = c.width.toFloat(); val h = c.height.toFloat(); val u = c.scale
         val bmp = Bitmap.createBitmap(c.width, c.height, Bitmap.Config.ARGB_8888)
         val cv = Canvas(bmp)
@@ -286,6 +296,13 @@ internal object PictureWidgets {
                 cv.drawPath(path, paint)
             }
             paint.style = Paint.Style.FILL
+            // The Q buddy keeps watch from the strait, north-west of the island (open sea on the map).
+            if (liveBuddy) {
+                val side = min(mapRect.width(), mapRect.height()) * .34f
+                val sea = view.project(120.05, 24.9)
+                if (side >= 30f * u) buddyAt = RectF(sea.x - side * .55f, sea.y - side * .5f, sea.x + side * .45f, sea.y + side * .5f)
+                    .apply { offset(max(0f, mapRect.left - left - side * .1f), max(0f, mapRect.top - top)) }
+            }
             if (lat.isFinite() && lon.isFinite() && lat in 21.5..25.6 && lon in 119.3..122.3) {
                 val p = view.project(lon, lat)
                 paint.color = 0xFFFFFFFF.toInt(); cv.drawCircle(p.x, p.y, 6.5f * u, paint)
@@ -360,6 +377,33 @@ internal object PictureWidgets {
 
 private fun androidx.compose.ui.graphics.ImageBitmap.asAndroid(): Bitmap = asAndroidBitmap()
 
+
+/** Widget motion: the app setting, reduce motion, battery saver and the system animator scale. */
+internal fun widgetMotion(context: Context): Boolean {
+    val prefs = context.getSharedPreferences("thinn_settings", Context.MODE_PRIVATE)
+    val power = context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+    return prefs.getBoolean("widget_motion_enabled", true) && !prefs.getBoolean("reduce_motion", false) && !power.isPowerSaveMode &&
+        runCatching { android.provider.Settings.Global.getFloat(context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f }.getOrDefault(true)
+}
+
+/**
+ * Puts the live Q buddy (floating, blinking, rain at its feet, a pat makes it hop) over a picture
+ * widget at [at] (pixels of a bitmap drawn at [pxPerDp]). Tapping the buddy is a pat; the rest of
+ * the widget still opens the app.
+ */
+internal fun RemoteViews.placeBuddy(context: Context, d: OpticalWidgetData, at: RectF?, pxPerDp: Float) {
+    removeAllViews(R.id.picture_buddy)
+    if (at == null || !WidgetStyle.read(context).buddy) { setViewVisibility(R.id.picture_buddy, android.view.View.GONE); return }
+    val unit = TypedValue.COMPLEX_UNIT_DIP
+    val side = at.width() / pxPerDp
+    setViewVisibility(R.id.picture_buddy, android.view.View.VISIBLE)
+    setViewLayoutWidth(R.id.picture_buddy, side, unit); setViewLayoutHeight(R.id.picture_buddy, at.height() / pxPerDp, unit)
+    setViewLayoutMargin(R.id.picture_buddy, RemoteViews.MARGIN_LEFT, at.left / pxPerDp, unit)
+    setViewLayoutMargin(R.id.picture_buddy, RemoteViews.MARGIN_TOP, at.top / pxPerDp, unit)
+    val seed = (d.stamp xor (d.stamp ushr 32)).toInt()
+    addView(R.id.picture_buddy, buddyRemote(context, d, widgetMotion(context), seed, side))
+}
+
 /** Where the widgets are pointed: (lat, lon), county and the place name shown in the footer. */
 internal data class WidgetPlace(val lat: Double, val lon: Double, val county: String?, val name: String)
 
@@ -391,12 +435,17 @@ class ThinnCityWidget : GlanceAppWidget() {
     val density = context.resources.displayMetrics.density
     val c = PictureWidgets.canvasing(wDp, hDp, density)
     val place = widgetPlace(context)
-    val clockFont = (min(wDp, hDp) * .2f).coerceIn(26f, 72f)
+    // The clock leads: about a quarter of the short side.
+    val cs = WidgetCustom.read(context)
+    val clockFont = (min(wDp, hDp) * .26f * cs.clockScale).coerceIn(30f, 110f)
     val dateFont = (clockFont * .3f).coerceIn(11f, 18f)
     val padDp = 14f
     val clockTopDp = padDp + clockFont * 1.05f + dateFont * 1.3f
-    val bitmap = remember(revision, c, I18n_rev()) { PictureWidgets.city(context, c, d, place.lat, place.lon, clockTopDp * c.scale) }
-    val remote = remember(bitmap, clockFont, I18n_rev()) {
+    val reacting = BuddyMood.reaction(context) != null
+    val (bitmap, buddyAt) = remember(revision, c, I18n_rev()) {
+        PictureWidgets.city(context, c, d, place.lat, place.lon, clockTopDp * c.scale, liveBuddy = WidgetStyle.read(context).buddy) to PictureWidgets.buddyAt
+    }
+    val remote = remember(bitmap, clockFont, I18n_rev(), reacting, buddyAt, cs) {
         RemoteViews(context.packageName, R.layout.widget_city_clock).apply {
             setImageViewBitmap(R.id.city_bg, bitmap)
             setContentDescription(R.id.city_bg, io.atmos.weather.ui.tr("${d.city} · ${d.temperature} · ${d.description()}"))
@@ -406,13 +455,20 @@ class ThinnCityWidget : GlanceAppWidget() {
             val datePattern = DateFormat.getBestDateTimePattern(locale, "MMMdEEE")
             setCharSequence(R.id.city_date, "setFormat12Hour", datePattern)
             setCharSequence(R.id.city_date, "setFormat24Hour", datePattern)
+            when (cs.clock) {
+                WidgetCustom.Clock.H12 -> { setCharSequence(R.id.city_time, "setFormat12Hour", "h:mm"); setCharSequence(R.id.city_time, "setFormat24Hour", "h:mm") }
+                WidgetCustom.Clock.H24 -> { setCharSequence(R.id.city_time, "setFormat12Hour", "HH:mm"); setCharSequence(R.id.city_time, "setFormat24Hour", "HH:mm") }
+                WidgetCustom.Clock.SYSTEM -> {}
+            }
+            setViewVisibility(R.id.city_date, if (cs.showDate) android.view.View.VISIBLE else android.view.View.GONE)
             val unit = TypedValue.COMPLEX_UNIT_DIP
             setViewLayoutMargin(R.id.city_clock_box, RemoteViews.MARGIN_LEFT, padDp, unit)
             setViewLayoutMargin(R.id.city_clock_box, RemoteViews.MARGIN_TOP, padDp * .8f, unit)
+            placeBuddy(context, d, buddyAt, c.scale)
         }
     }
-    val open = Intent(context, MainActivity::class.java)
-    Box(GlanceModifier.fillMaxSize().cornerRadius(minOf(26f, wDp * .16f, hDp * .16f).dp).clickable(actionStartActivity(open))) {
+    val open = WidgetCustom.tapIntent(context, cs)
+    Box(GlanceModifier.fillMaxSize().cornerRadius(WidgetCustom.cornerDp(cs, wDp, hDp).dp).clickable(actionStartActivity(open))) {
         AndroidRemoteViews(remote, GlanceModifier.fillMaxSize())
     }
 }
@@ -430,10 +486,14 @@ class ThinnAlertWidget : GlanceAppWidget() {
             val density = context.resources.displayMetrics.density
             val c = PictureWidgets.canvasing(size.width.value, size.height.value, density)
             val place = widgetPlace(context)
-            val bitmap = remember(revision, c, I18n_rev()) { PictureWidgets.alert(context, c, data, atlas, place.county, place.lat, place.lon, place.name) }
-            val remote = remember(bitmap) {
+            val (bitmap, buddyAt) = remember(revision, c, I18n_rev()) {
+                PictureWidgets.alert(context, c, data, atlas, place.county, place.lat, place.lon, place.name, liveBuddy = WidgetStyle.read(context).buddy) to PictureWidgets.buddyAt
+            }
+            val reacting = BuddyMood.reaction(context) != null
+            val remote = remember(bitmap, reacting, buddyAt) {
                 RemoteViews(context.packageName, R.layout.widget_picture).apply {
                     setImageViewBitmap(R.id.picture_bg, bitmap)
+                    placeBuddy(context, data, buddyAt, c.scale)
                     val e = data.event
                     setContentDescription(R.id.picture_bg, io.atmos.weather.ui.tr(if (e != null) "${e.title} · ${e.detail}" else "目前沒有警特報"))
                 }

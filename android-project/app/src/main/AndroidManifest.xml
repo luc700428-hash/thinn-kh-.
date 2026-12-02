@@ -115,6 +115,10 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/thinn_alert_widget_info"/>
         </receiver>
+        <receiver android:name=".widgets.ThinnHourlyWidgetReceiver" android:exported="true" android:label="@string/widget_hourly_name">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/thinn_hourly_widget_info"/>
+        </receiver>
         <receiver android:name=".widgets.BuddyClockRefreshReceiver" android:exported="false"/>
         <receiver android:name=".widgets.BuddyPetReceiver" android:exported="false"/>
         <receiver android:name=".permission.FullScreenGuardReceiver" android:exported="false">

@@ -12,4 +12,6 @@
     <string name="widget_city_description">Your Q buddy in front of the city\'s landmarks, with a live clock and weather</string>
     <string name="widget_alert_name">Weather alerts</string>
     <string name="widget_alert_description">Warnings, earthquakes and rain for your area at a glance</string>
+    <string name="widget_hourly_name">Hourly weather</string>
+    <string name="widget_hourly_description">Now and feels-like, with a temperature curve and rain chance for the next hours</string>
 </resources>

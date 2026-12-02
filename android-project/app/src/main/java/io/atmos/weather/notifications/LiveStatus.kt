@@ -49,6 +49,25 @@ object LiveStatus {
         }
     }
 
+    /** 鎖定畫面與狀態通知: what the weather status shows, and when. */
+    object Prefs {
+        enum class Mode(val label: String) { OFF("關閉"), EVENTS("有事才顯示"), ALWAYS("一直顯示天氣") }
+        enum class Chip(val label: String) { TEMP("氣溫"), FEELS("體感"), RAIN("降雨機率"), AQI("空氣品質") }
+        data class Settings(val mode: Mode = Mode.EVENTS, val rainAt: Int = 60, val lookahead: Int = 2, val showPlace: Boolean = true,
+                            val chip: Chip = Chip.TEMP, val snoozeButton: Boolean = true)
+        fun read(ctx: Context): Settings = ctx.getSharedPreferences("thinn_settings", 0).let { p ->
+            Settings(Mode.entries.getOrElse(p.getInt("ls_mode", 1)) { Mode.EVENTS }, p.getInt("ls_rain_at", 60).coerceIn(30, 90),
+                p.getInt("ls_lookahead", 2).coerceIn(0, 5), p.getBoolean("ls_place", true),
+                Chip.entries.getOrElse(p.getInt("ls_chip", 0)) { Chip.TEMP }, p.getBoolean("ls_snooze", true))
+        }
+        fun save(ctx: Context, s: Settings) {
+            ctx.getSharedPreferences("thinn_settings", 0).edit().putInt("ls_mode", s.mode.ordinal).putInt("ls_rain_at", s.rainAt)
+                .putInt("ls_lookahead", s.lookahead).putBoolean("ls_place", s.showPlace).putInt("ls_chip", s.chip.ordinal)
+                .putBoolean("ls_snooze", s.snoozeButton).apply()
+            sync(ctx)
+        }
+    }
+
     private fun snoozed(ctx: Context, now: Long): Boolean =
         ctx.getSharedPreferences("thinn_settings", 0).getLong("live_status_snooze_until", 0L) > now
 
@@ -79,11 +98,11 @@ object LiveStatus {
     }
 
     /** [hours]: (time, chance %) for the coming hours, in order. */
-    internal fun rainStatus(hours: List<Pair<Long, Int>>, place: String, now: Long, zone: ZoneId): Status? {
+    internal fun rainStatus(hours: List<Pair<Long, Int>>, place: String, now: Long, zone: ZoneId, rainAt: Int = 60, lookahead: Int = 2): Status? {
         val next = hours.filter { it.first >= now - 30 * 60_000L }.take(6)
         if (next.size < 2) return null
-        val firstWet = next.indexOfFirst { it.second >= 60 }
-        if (firstWet < 0 || firstWet > 2) return null
+        val firstWet = next.indexOfFirst { it.second >= rainAt }
+        if (firstWet < 0 || firstWet > lookahead) return null
         val peak = next.maxOf { it.second }
         fun tone(p: Int) = when { p >= 80 -> 0xFF1F6FE5.toInt(); p >= 60 -> 0xFF3D8BEA.toInt(); p >= 30 -> 0xFF8DB9F0.toInt(); else -> 0xFFC9D6E3.toInt() }
         val at = hm.format(Instant.ofEpochMilli(next[firstWet].first).atZone(zone))
@@ -95,8 +114,10 @@ object LiveStatus {
 
     private fun currentStatus(ctx: Context, now: Long): Status? {
         val zone = ZoneId.systemDefault()
+        val prefs = Prefs.read(ctx)
+        if (prefs.mode == Prefs.Mode.OFF) return null
         val cache = ctx.getSharedPreferences("weather_cache", Context.MODE_PRIVATE)
-        val place = cache.getString("widget_locality", null)?.takeIf { it.isNotBlank() }
+        val place = if (!prefs.showPlace) "" else cache.getString("widget_locality", null)?.takeIf { it.isNotBlank() }
             ?: cache.getString("widget_city", "")?.let { io.atmos.weather.location.LocationLabels.microcity(it) } ?: ""
         if (SurfacePreferences.live(ctx, SurfacePreferences.Group.WARNINGS))
             warningStatus(io.atmos.weather.widgets.WidgetEvent.warningSpans(ctx, now), place, now, zone)?.let { return it }
@@ -108,10 +129,30 @@ object LiveStatus {
                     (0 until a.length()).map { a.getJSONObject(it) }.mapNotNull { h ->
                         val r = h.optInt("rain", -1); if (r !in 0..100) null else h.optLong("at") to r }
                 }.getOrDefault(emptyList())
-                rainStatus(hours, place, now, zone)?.let { return it }
+                rainStatus(hours, place, now, zone, prefs.rainAt, prefs.lookahead)?.let { return it }
+                if (prefs.mode == Prefs.Mode.ALWAYS) return weatherStatus(cache, hours, place, prefs.chip, now, zone)
             }
         }
         return null
+    }
+
+    /** 一直顯示天氣: the temperature (or what was chosen) in the chip and the next hours' rain as the bar. */
+    private fun weatherStatus(cache: android.content.SharedPreferences, hours: List<Pair<Long, Int>>, place: String, chipKind: Prefs.Chip, now: Long, zone: ZoneId): Status? {
+        val temp = cache.getInt("widget_temp", Int.MIN_VALUE).takeIf { it != Int.MIN_VALUE } ?: return null
+        val feels = cache.getInt("widget_feels", Int.MIN_VALUE).takeIf { it != Int.MIN_VALUE }
+        val aqi = cache.getInt("widget_air", -1).takeIf { it >= 0 }
+        val condition = runCatching { io.atmos.weather.domain.model.WeatherCondition.valueOf(cache.getString("widget_condition", "UNKNOWN") ?: "UNKNOWN") }
+            .getOrDefault(io.atmos.weather.domain.model.WeatherCondition.UNKNOWN)
+        val next = hours.filter { it.first >= now - 30 * 60_000L }.take(6)
+        val rain = next.maxOfOrNull { it.second }
+        val chip = when (chipKind) {
+            Prefs.Chip.TEMP -> "$temp°"; Prefs.Chip.FEELS -> "${feels ?: temp}°"
+            Prefs.Chip.RAIN -> rain?.let { "$it%" } ?: "$temp°"; Prefs.Chip.AQI -> aqi?.let { "AQI $it" } ?: "$temp°"
+        }
+        val text = listOfNotNull(place.takeIf { it.isNotBlank() }, feels?.let { "體感 $it°" }, rain?.let { "接下來降雨 $it%" }, aqi?.let { "AQI $it" }).joinToString(" · ")
+        fun tone(p: Int) = when { p >= 80 -> 0xFF1F6FE5.toInt(); p >= 60 -> 0xFF3D8BEA.toInt(); p >= 30 -> 0xFF8DB9F0.toInt(); else -> 0xFFC9D6E3.toInt() }
+        return Status(chip, "$temp° · " + io.atmos.weather.domain.model.WeatherDescriptions.label(condition, cache.getInt("widget_weather_code", -1).takeIf { it >= 0 }, null, cache.getBoolean("widget_day", true)), text, 0xFF3D8BEA.toInt(),
+            if (next.size >= 2) next.map { 60 to tone(it.second) } else listOf(60 to 0xFFC9D6E3.toInt()), 0, emptyList(), SurfacePreferences.Group.RAIN, now + 75 * 60_000L)
     }
 
     /** Re-evaluates the weather status: posts, updates or removes it. Safe to call often. */
@@ -129,7 +170,7 @@ object LiveStatus {
             .setContentTitle(I18n.t(status.title)).setContentText(I18n.t(status.text))
             .setCategory(NotificationCompat.CATEGORY_STATUS).setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(open).setSilent(true)
-            .addAction(0, I18n.t("今天不再顯示"), snooze)
+            .apply { if (Prefs.read(ctx).snoozeButton) addAction(0, I18n.t("今天不再顯示"), snooze) }
             .setTimeoutAfter((status.endsAt - now).coerceIn(60_000L, 12 * 3600_000L))
         if (Build.VERSION.SDK_INT >= 36) {
             val style = NotificationCompat.ProgressStyle().setStyledByProgress(false)
@@ -164,14 +205,14 @@ object LiveStatus {
         val over = limit != null && speed > limit
         val color = when { over -> 0xFFFF453A.toInt(); limit != null && speed >= limit - 5 -> 0xFFFFB340.toInt(); else -> 0xFF32D74B.toInt() }
         val b = NotificationCompat.Builder(ctx, CHANNEL)
-            .setSmallIcon(R.drawable.ic_stat_weather)
+            .setSmallIcon(R.drawable.ic_stat_drive)
             .setContentTitle(I18n.t("駕車模式 · $speed km/h"))
             .setContentText(I18n.t(listOfNotNull(limit?.let { "速限 $it" }, next ?: "前方沒有測速").joinToString(" · ")))
             .setCategory(NotificationCompat.CATEGORY_NAVIGATION).setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(open).setSilent(true).setOnlyAlertOnce(true)
-        val scale = maxOf(limit ?: 110, speed, 1)
-        if (Build.VERSION.SDK_INT >= 36) b.setStyle(NotificationCompat.ProgressStyle().setStyledByProgress(false)
-            .setProgressSegments(listOf(NotificationCompat.ProgressStyle.Segment(scale).setColor(color))).setProgress(speed.coerceIn(0, scale)))
+        // No progress bar here: HyperOS shows any ongoing notification with progress as a download
+        // (download icon in the island). The speed rides in the chip; the colour says how close to the limit.
+        b.setColor(color)
         LiveUpdates.promote(b, "$speed", null, SurfacePreferences.Group.DRIVING, ctx)
         runCatching { nm(ctx).notify(DRIVE_ID, NotificationText.localized(b.build())) }
     }

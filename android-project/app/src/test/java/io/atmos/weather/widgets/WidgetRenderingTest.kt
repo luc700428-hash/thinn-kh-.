@@ -157,7 +157,9 @@ class WidgetRenderingTest {
         BuddyMood.startReaction(context,line)
         val view=buddyRemote(context,reading,true,487).apply(context,FrameLayout(context))
         val hop=view.findViewById<android.widget.ViewFlipper>(R.id.buddy_hop)
-        assertEquals(1,hop.childCount);assertNotNull(hop.inAnimation);assertTrue(hop.isAutoStart)
+        // Played once, never looped: two identical faces, advanced a single time, no auto-flipping.
+        assertEquals(2,hop.childCount);assertNotNull(hop.inAnimation);assertFalse(hop.isAutoStart);assertEquals(1,hop.displayedChild)
+        assertFalse(view.findViewById<android.widget.ViewFlipper>(R.id.buddy_hearts).isAutoStart)
         assertNotNull(view.findViewById<android.widget.ViewFlipper>(R.id.buddy_hearts).inAnimation)
         assertEquals(line,view.findViewById<android.widget.TextView>(R.id.buddy_say).text.toString())
         render(27,180,180,1f,"buddy_pat",reading)

@@ -12,4 +12,6 @@
     <string name="widget_city_description">街のランドマークの前に立つQ版パートナー、時計と天気つき</string>
     <string name="widget_alert_name">気象警報</string>
     <string name="widget_alert_description">警報・地震・雨をあなたの地域でひと目で</string>
+    <string name="widget_hourly_name">時間ごとの天気</string>
+    <string name="widget_hourly_description">現在の気温と体感、この先数時間の気温カーブと降水確率</string>
 </resources>

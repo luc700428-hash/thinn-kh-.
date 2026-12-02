@@ -97,6 +97,9 @@ private val buddyWidgets=listOf(
    }
    SettingsFootnote("每款小工具都能從 2×2 拉到 10×10，放得越大顯示越多：逐時、一週、出門建議與警特報。")
    Spacer(Modifier.height(10.dp))
+   SettingsSectionTitle("進階自訂")
+   WidgetCustomSettings()
+   Spacer(Modifier.height(10.dp))
    SettingsSectionTitle("加入桌面")
    val canPin=remember{manager.isRequestPinAppWidgetSupported}
    IOSV25SettingsGroup{
@@ -204,6 +207,17 @@ private val buddyWidgets=listOf(
      }
     }
    }
+   SettingsSectionTitle("這支手機")
+   val surface=remember{io.atmos.weather.notifications.IslandSupport.current()}
+   IOSV25SettingsGroup{
+    Column(Modifier.padding(horizontal=14.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){
+     TextBesideTrailing(Modifier.fillMaxWidth(),text={Text(surface.brand,color=palette.onSurface,fontSize=16.sp)}){Text(surface.name,color=palette.onSurfaceVariant,fontSize=15.sp)}
+     Text("顯示方式："+surface.how,color=palette.onSurfaceVariant,fontSize=14.sp)
+    }
+   }
+   SettingsFootnote("支援所有 Android 品牌：小米超級島、Samsung Now Bar、Pixel 膠囊、OPPO／OnePlus 流體雲、vivo 原子島、榮耀任意門都使用 Android 16 標準的即時動態；只開放合作夥伴的系統（例如華為實況窗）會改用置頂常駐通知，內容一樣即時更新。")
+   SettingsSectionTitle("鎖定畫面的天氣狀態")
+   LockScreenStatusSettings()
    SettingsSectionTitle("要以即時動態顯示的事件")
    IOSV25SettingsGroup{
     SurfacePreferences.Group.entries.filter{it.live}.forEachIndexed{i,g->
@@ -298,4 +312,97 @@ private val buddyWidgets=listOf(
  }
  Text(if(look.mode==LookMode.CLEAR)"透明模式只顯示內容，文字會加上柔和陰影，在任何桌布上都看得清楚。" else "自動會依每款小工具與當下天空變換顏色；磨砂玻璃與純色則套用到所有小工具。",
   color=palette.onSurfaceVariant,fontSize=14.sp)
+}
+
+/** 鎖定畫面的天氣狀態: when it shows, what the chip says, the rain threshold and privacy. */
+@Composable private fun LockScreenStatusSettings(){
+ val ctx=LocalContext.current;val palette=MaterialTheme.colorScheme
+ var st by remember{mutableStateOf(io.atmos.weather.notifications.LiveStatus.Prefs.read(ctx))}
+ fun set(v:io.atmos.weather.notifications.LiveStatus.Prefs.Settings){st=v;io.atmos.weather.notifications.LiveStatus.Prefs.save(ctx,v)}
+ IOSV25SettingsGroup{
+  Column(Modifier.padding(horizontal=14.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+   Text("何時顯示",color=palette.onSurface,fontSize=16.sp)
+   GlassChoiceGroup(io.atmos.weather.notifications.LiveStatus.Prefs.Mode.entries.map{it.label},st.mode.ordinal,{set(st.copy(mode=io.atmos.weather.notifications.LiveStatus.Prefs.Mode.entries[it]))})
+   Text(when(st.mode){io.atmos.weather.notifications.LiveStatus.Prefs.Mode.OFF->"不顯示天氣狀態（地震速報、駕車等仍照常）"
+    io.atmos.weather.notifications.LiveStatus.Prefs.Mode.EVENTS->"只有警特報生效或快下雨時才出現"
+    else->"沒事時也在鎖定畫面與狀態列顯示目前天氣，有事時改顯示那件事"},color=palette.onSurfaceVariant,fontSize=14.sp)
+  };GlassDivider()
+  Column(Modifier.padding(horizontal=14.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+   Text("膠囊顯示",color=palette.onSurface,fontSize=16.sp)
+   GlassChoiceGroup(io.atmos.weather.notifications.LiveStatus.Prefs.Chip.entries.map{it.label},st.chip.ordinal,{set(st.copy(chip=io.atmos.weather.notifications.LiveStatus.Prefs.Chip.entries[it]))})
+  };GlassDivider()
+  Column(Modifier.padding(horizontal=14.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+   Text("降雨提醒門檻：${st.rainAt}%",color=palette.onSurface,fontSize=16.sp)
+   GlassSlider(st.rainAt.toFloat(),{st=st.copy(rainAt=(it/10).roundToInt()*10)},Modifier.fillMaxWidth(),valueRange=30f..90f,steps=5,onValueChangeFinished={set(st)})
+   Text("提前多久：${if(st.lookahead==0)"即將下雨" else "${st.lookahead+1} 小時內"}",color=palette.onSurface,fontSize=16.sp)
+   GlassSlider(st.lookahead.toFloat(),{st=st.copy(lookahead=it.roundToInt())},Modifier.fillMaxWidth(),valueRange=0f..5f,steps=4,onValueChangeFinished={set(st)})
+  };GlassDivider()
+  GlassToggle("顯示地點","關閉後鎖定畫面不會出現你所在的區域",st.showPlace){set(st.copy(showPlace=it))};GlassDivider()
+  GlassToggle("「今天不再顯示」按鈕","在通知上提供今天先隱藏的按鈕",st.snoozeButton){set(st.copy(snoozeButton=it))}
+ }
+}
+
+/** 小工具進階自訂: every option of [io.atmos.weather.widgets.WidgetCustom], grouped like iOS. */
+@Composable private fun WidgetCustomSettings(){
+ val ctx=LocalContext.current;val palette=MaterialTheme.colorScheme
+ var c by remember{mutableStateOf(io.atmos.weather.widgets.WidgetCustom.read(ctx))}
+ fun set(v:io.atmos.weather.widgets.WidgetCustom.Settings){c=v;io.atmos.weather.widgets.WidgetCustom.save(ctx,v)}
+ @Composable fun <E:Enum<E>> pick(title:String,all:List<E>,cur:E,label:(E)->String,onPick:(E)->Unit){
+  Column(Modifier.padding(horizontal=14.dp,vertical=10.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
+   Text(title,color=palette.onSurface,fontSize=16.sp)
+   @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+   androidx.compose.foundation.layout.FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+    all.forEach{e->io.atmos.weather.life.GlassChip(label(e),e==cur){onPick(e)}}
+   }
+  }
+ }
+ IOSV25SettingsGroup{
+  pick("背景",io.atmos.weather.widgets.WidgetCustom.Backdrop.entries,c.backdrop,{it.label}){set(c.copy(backdrop=it))};GlassDivider()
+  pick("強調色（溫度曲線）",io.atmos.weather.widgets.WidgetCustom.Accent.entries,c.accent,{it.label}){set(c.copy(accent=it))};GlassDivider()
+  pick("數字字型",io.atmos.weather.widgets.WidgetCustom.NumberFont.entries,c.numbers,{it.label}){set(c.copy(numbers=it))};GlassDivider()
+  pick("圓角",io.atmos.weather.widgets.WidgetCustom.Corner.entries,c.corner,{it.label}){set(c.copy(corner=it))};GlassDivider()
+  Column(Modifier.padding(horizontal=14.dp,vertical=10.dp)){
+   Text("背景加暗：${(c.dim*100).roundToInt()}%",color=palette.onSurface,fontSize=16.sp)
+   GlassSlider(c.dim,{c=c.copy(dim=it)},Modifier.fillMaxWidth(),valueRange=0f..0.6f,steps=5,onValueChangeFinished={set(c)})
+  };GlassDivider()
+  GlassToggle("文字陰影","在亮色桌布上更好讀",c.shadow){set(c.copy(shadow=it))}
+ }
+ SettingsSectionTitle("逐時天氣的內容")
+ IOSV25SettingsGroup{
+  Column(Modifier.padding(horizontal=14.dp,vertical=10.dp)){
+   Text("顯示幾個小時：${c.hours}",color=palette.onSurface,fontSize=16.sp)
+   GlassSlider(c.hours.toFloat(),{c=c.copy(hours=it.roundToInt())},Modifier.fillMaxWidth(),valueRange=3f..8f,steps=4,onValueChangeFinished={set(c)})
+  };GlassDivider()
+  GlassToggle("地點名稱","",c.showCity){set(c.copy(showCity=it))};GlassDivider()
+  GlassToggle("天氣描述","",c.showCondition){set(c.copy(showCondition=it))};GlassDivider()
+  GlassToggle("體感溫度","",c.showFeels){set(c.copy(showFeels=it))};GlassDivider()
+  GlassToggle("溫度曲線","",c.showCurve){set(c.copy(showCurve=it))};GlassDivider()
+  GlassToggle("每小時圖示","",c.showGlyphs){set(c.copy(showGlyphs=it))};GlassDivider()
+  GlassToggle("降雨機率","",c.showRain){set(c.copy(showRain=it))};GlassDivider()
+  GlassToggle("更新時間","",c.showUpdated){set(c.copy(showUpdated=it))}
+ }
+ SettingsSectionTitle("時鐘與夥伴")
+ IOSV25SettingsGroup{
+  pick("時間格式",io.atmos.weather.widgets.WidgetCustom.Clock.entries,c.clock,{it.label}){set(c.copy(clock=it))};GlassDivider()
+  Column(Modifier.padding(horizontal=14.dp,vertical=10.dp)){
+   Text("時鐘大小：${(c.clockScale*100).roundToInt()}%",color=palette.onSurface,fontSize=16.sp)
+   GlassSlider(c.clockScale,{c=c.copy(clockScale=it)},Modifier.fillMaxWidth(),valueRange=.8f..1.5f,steps=6,onValueChangeFinished={set(c)})
+  };GlassDivider()
+  GlassToggle("顯示日期","",c.showDate){set(c.copy(showDate=it))};GlassDivider()
+  pick("夥伴大小",io.atmos.weather.widgets.WidgetCustom.BuddySize.entries,c.buddySize,{it.label}){set(c.copy(buddySize=it))};GlassDivider()
+  pick("夥伴位置",io.atmos.weather.widgets.WidgetCustom.Side.entries,c.buddySide,{it.label}){set(c.copy(buddySide=it))};GlassDivider()
+  pick("點小工具時",io.atmos.weather.widgets.WidgetCustom.Tap.entries,c.tap,{it.label}){set(c.copy(tap=it))}
+ }
+ SettingsSectionTitle("鎖定畫面與隱私")
+ IOSV25SettingsGroup{
+  pick("鬧鐘與事項名稱",io.atmos.weather.widgets.WidgetCustom.Privacy.entries,c.hidePersonal,{it.label}){set(c.copy(hidePersonal=it))};GlassDivider()
+  pick("地點",io.atmos.weather.widgets.WidgetCustom.Privacy.entries,c.hidePlace,{it.label}){set(c.copy(hidePlace=it))};GlassDivider()
+  Column(Modifier.padding(horizontal=14.dp,vertical=10.dp)){
+   Text("自訂一句話",color=palette.onSurface,fontSize=16.sp)
+   androidx.compose.material3.OutlinedTextField(c.note,{c=c.copy(note=it.take(40))},Modifier.fillMaxWidth(),singleLine=true,
+    placeholder={Text("例如：出門記得帶鑰匙",color=palette.onSurfaceVariant,fontSize=15.sp)})
+   GlassOutlinedButton(onClick={set(c)},modifier=Modifier.padding(top=6.dp)){Text("套用")}
+  }
+ }
+ SettingsFootnote("Android 16 起，Pixel 等原生 Android 手機可以把小工具放到鎖定畫面：thinn-khì 的每款小工具都能放，放在鎖定畫面時會依上面的設定隱藏私人內容。小米、OPPO 等自訂系統的鎖定畫面由各品牌管理，可用「動態島與即時動態」裡的鎖定畫面天氣狀態代替。")
 }

@@ -12,6 +12,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
@@ -109,10 +111,11 @@ private val surfaceIds=AtomicInteger(1)
                 world.air.forEach {drop ->
                     val p=Offset(drop.x*density,drop.y*density)
                     if(drop.drip) {
+                        // A falling drop: round at the front, drawn a little long by its speed (motion blur).
                         val r=drop.radius*density
-                        drawOval(water.copy(alpha=.14f),Offset(p.x-r,p.y-r),Size(r*2,r*2.5f))
-                        drawOval(water.copy(alpha=.27f),Offset(p.x-r,p.y-r),Size(r*2,r*2.5f),style=Stroke(.4f*density))
-                        drawCircle(Color(0xDBFFFFFF),r*.23f,Offset(p.x-r*.3f,p.y-r*.3f))
+                        val speed=hypot(drop.vx,drop.vy).coerceAtLeast(1f)
+                        val streak=(speed/900f).coerceIn(0f,1.2f)
+                        drawWaterBead(p,r,r*(1.05f+streak),water,lightBackdrop,angle=Math.toDegrees(kotlin.math.atan2(-drop.vx.toDouble(),drop.vy.toDouble())).toFloat())
                     } else {
                         val speed=hypot(drop.vx,drop.vy).coerceAtLeast(1f)
                         val length=(style.trail+drop.vy*.006f)*density
@@ -133,11 +136,21 @@ private val surfaceIds=AtomicInteger(1)
                             Offset((surface.left+surface.r)*density,surface.top*density),
                             Offset((surface.right-surface.r)*density,surface.top*density),1.1f*density,StrokeCap.Round)
                     }
+                    // The wet track: a faint film that dries from the edges.
+                    surface.trail.forEach {t ->
+                        val life=(t[3]/1.6f).coerceIn(0f,1f)
+                        val y=(surface.top+t[1])*density
+                        if(y>surface.clipBottom*density)return@forEach
+                        drawCircle(water.copy(alpha=.10f*life),t[2]*density*(.6f+.4f*life),Offset((surface.left+t[0])*density,y))
+                    }
                     surface.beads.forEach {bead ->
                         val point=world.beadPoint(surface,bead)
                         if(point.y>surface.clipBottom)return@forEach
                         val r=world.radius(bead)*density
                         val stretch=(bead.neckAge/.25f).coerceIn(0f,1f)
+                        // A moving bead is drawn longer along its path, a resting one squats; both wobble a little.
+                        val motion=(bead.speed/180f).coerceIn(0f,1f)
+                        val wob=kotlin.math.sin(bead.wobble)*.06f*(1f-stretch)
                         val center=Offset(point.x*density,point.y*density+stretch*r*1.4f)
                         if(stretch>0f) {
                             neck.reset();neck.apply {
@@ -145,12 +158,9 @@ private val surfaceIds=AtomicInteger(1)
                                 cubicTo(center.x-r*.15f,center.y-r,center.x-r,center.y,center.x,center.y+r)
                                 cubicTo(center.x+r,center.y,center.x+r*.15f,center.y-r,center.x+r*.65f,point.y*density);close()
                             }
-                            drawPath(neck,water.copy(alpha=.13f))
+                            drawPath(neck,water.copy(alpha=.16f))
                         }
-                        drawOval(water.copy(alpha=.12f),center-Offset(r,r*.8f),Size(r*2,r*(1.6f+stretch*.5f)))
-                        drawOval(water.copy(alpha=.25f),center-Offset(r,r*.8f),Size(r*2,r*(1.6f+stretch*.5f)),style=Stroke(.45f*density))
-                        drawArc(Color.White.copy(alpha=.58f),205f,82f,false,center-Offset(r*.77f,r*.62f),Size(r*1.54f,r*(1.25f+stretch*.4f)),style=Stroke(.55f*density,cap=StrokeCap.Round))
-                        drawCircle(Color.White.copy(alpha=.88f),r*.23f,center-Offset(r*.28f,r*.32f))
+                        drawWaterBead(center,r*(1f+wob),r*(1.6f+stretch*.5f+motion*.45f-wob)*.5f,water,lightBackdrop)
                     }
                 }
             }
@@ -170,4 +180,23 @@ private val surfaceIds=AtomicInteger(1)
 @Composable internal fun Modifier.weatherCollisionViewport():Modifier {
  val layout=LocalRainLayout.current?:return this
  return onGloballyPositioned {coords->layout.collisionBottom=(coords.positionInWindow().y-layout.origin.y+coords.size.height)/layout.density}
+}
+
+/**
+ * One water bead on glass: almost clear in the middle, a darker rim where the light bends away,
+ * a bright caustic opposite the light (a drop is a small lens), and a sharp highlight. [rx] × [ry]
+ * are its half-axes; [angle] turns a falling drop along its path.
+ */
+internal fun androidx.compose.ui.graphics.drawscope.DrawScope.drawWaterBead(c:Offset,rx:Float,ry:Float,water:Color,light:Boolean,angle:Float=0f) {
+    if(rx<=.2f||ry<=.2f)return
+    rotate(angle,c) {
+        val tl=Offset(c.x-rx,c.y-ry);val sz=Size(rx*2,ry*2)
+        drawOval(Brush.radialGradient(listOf(water.copy(alpha=.05f),water.copy(alpha=.10f),(if(light)Color(0xFF20343C) else Color(0xFF0E1A22)).copy(alpha=.30f)),
+            c+Offset(-rx*.18f,-ry*.22f),maxOf(rx,ry)*1.15f),tl,sz)
+        drawOval((if(light)Color(0xFF2E4650) else Color(0xFF09131A)).copy(alpha=.30f),tl,sz,style=Stroke((rx*.16f).coerceIn(.5f,2.2f)))
+        // Caustic: light focused through the drop lands low and to the far side.
+        drawOval(Color.White.copy(alpha=.30f),Offset(c.x-rx*.42f,c.y+ry*.28f),Size(rx*.84f,ry*.46f))
+        drawArc(Color.White.copy(alpha=.55f),200f,90f,false,Offset(c.x-rx*.78f,c.y-ry*.80f),Size(rx*1.56f,ry*1.55f),style=Stroke((rx*.12f).coerceIn(.45f,1.6f),cap=StrokeCap.Round))
+        drawCircle(Color.White.copy(alpha=.92f),(minOf(rx,ry)*.22f).coerceAtLeast(.5f),Offset(c.x-rx*.34f,c.y-ry*.40f))
+    }
 }

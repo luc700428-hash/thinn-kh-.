@@ -102,9 +102,9 @@ internal fun buddyRemote(context:Context,d:OpticalWidgetData,motion:Boolean,seed
 }
 /**
  * The answer to a pat. A widget is a picture the launcher redraws, so the motion comes from the
- * launcher's own view animations: the buddy hops (squash, stretch, a small tilt) in a loop, hearts
- * rise from its head and its reply pops up in a bubble. After a few seconds the pat receiver
- * redraws the widget and the buddy settles back into its everyday float.
+ * launcher's own view animations, each played once: three hops that get smaller (squash, stretch, a
+ * small tilt) ending exactly at rest, hearts with each hop and its reply popping up in a bubble.
+ * When the reaction is over the pat receiver redraws the widget and the buddy floats calmly again.
  */
 internal fun buddyReactRemote(context:Context,d:OpticalWidgetData,kind:WeatherBuddyArt.Kind,face:BuddyMood.Face,line:String,
     motion:Boolean,seed:Int,pat:android.app.PendingIntent,sizeDp:Float=112f):RemoteViews {
@@ -117,8 +117,11 @@ internal fun buddyReactRemote(context:Context,d:OpticalWidgetData,kind:WeatherBu
         val side=sizeDp.takeIf{it.isFinite()}?:112f
         if(side<96f)setViewVisibility(R.id.buddy_bubble,View.GONE)
         else setTextViewTextSize(R.id.buddy_say,android.util.TypedValue.COMPLEX_UNIT_DIP,(side*.1f).coerceIn(11f,16f))
+        setTextViewText(R.id.buddy_say0,shown)
+        setTextViewTextSize(R.id.buddy_say0,android.util.TypedValue.COMPLEX_UNIT_DIP,(side*.1f).coerceIn(11f,16f))
         removeAllViews(R.id.buddy_hop)
-        addView(R.id.buddy_hop,RemoteViews(context.packageName,R.layout.widget_buddy_face).apply {
+        // Two identical faces: the flipper is advanced once, so the hops play once and the buddy rests.
+        fun hopFace()=RemoteViews(context.packageName,R.layout.widget_buddy_face).apply {
             setImageViewResource(R.id.buddy_body,BuddyVectorResources.body(kind,d.day))
             val eyeTop=when(kind){WeatherBuddyArt.Kind.SUN->.34f;WeatherBuddyArt.Kind.MOON->.36f;else->.42f}
             val unit=android.util.TypedValue.COMPLEX_UNIT_DIP
@@ -133,7 +136,10 @@ internal fun buddyReactRemote(context:Context,d:OpticalWidgetData,kind:WeatherBu
             setInt(R.id.buddy_eyes,"setFlipInterval",110)
             val mood=if(face==BuddyMood.Face.LOVE)R.drawable.buddy_mood_love else R.drawable.buddy_mood_happy
             setImageViewResource(R.id.buddy_mood,mood);setViewVisibility(R.id.buddy_mood,View.VISIBLE)
-        })
+        }
+        addView(R.id.buddy_hop,hopFace());addView(R.id.buddy_hop,hopFace())
+        showNext(R.id.buddy_hop);showNext(R.id.buddy_hearts)
+        if(side>=96f)showNext(R.id.buddy_bubble)
     }
 }
 
@@ -162,7 +168,8 @@ internal fun bullRemote(context:Context,d:OpticalWidgetData,motion:Boolean):Remo
 }
 @Composable internal fun BuddyScene(context:Context,d:OpticalWidgetData,size:Float,motion:Boolean) {
     val seed=remember(d.stamp,d.condition,d.day){(d.stamp xor (d.stamp ushr 32)).toInt()}
-    val remote=remember(d.condition,d.day,d.stamp,motion,size,d.events){buddyRemote(context,d,motion,seed,size)}
+    val reacting=BuddyMood.reaction(context)!=null
+    val remote=remember(d.condition,d.day,d.stamp,motion,size,d.events,reacting){buddyRemote(context,d,motion,seed,size)}
     AndroidRemoteViews(remote,GlanceModifier.width(size.dp).height(size.dp))
 }
 

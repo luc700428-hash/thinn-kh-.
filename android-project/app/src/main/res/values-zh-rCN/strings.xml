@@ -12,4 +12,6 @@
     <string name="widget_city_description">Q 版伙伴站在城市地标前，搭配即时时钟与天气</string>
     <string name="widget_alert_name">天气警报</string>
     <string name="widget_alert_description">警特报、地震与下雨，一眼看懂影响你的地区</string>
+    <string name="widget_hourly_name">逐时天气</string>
+    <string name="widget_hourly_description">现在的气温与体感，加上一条温度曲线看接下来几小时与降雨概率</string>
 </resources>

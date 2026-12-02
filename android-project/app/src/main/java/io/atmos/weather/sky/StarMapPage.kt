@@ -338,7 +338,9 @@ internal class SkyBuffers(c: StarSky.Catalog) {
         val gw = (w / GLOW).toInt().coerceAtLeast(1); val gh = (h / GLOW).toInt().coerceAtLeast(1)
         return glow?.takeIf { it.w == gw && it.h == gh } ?: Glow(gw, gh).also { glow = it }
     }
-    companion object { const val GLOW = 6f }
+    companion object { const val GLOW = 4f }
+    /** Fine star dust sprinkled over the Milky Way (x, y pairs). */
+    var dust = FloatArray(0)
     val lines = FloatArray(c.figures.sumOf { it.segments.size } / 3 * 2 + 8)
     val ring = FloatArray(2 * 121)
     val point = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND }
@@ -390,12 +392,13 @@ private fun DrawScope.drawSky(sky: SkyMoment, view: SkyView, fov: Float, c: Star
             val g = b.glow(w, h)
             val acc = g.acc; acc.fill(0f)
             val scale = 1f / SkyBuffers.GLOW
-            val sigma = (pxPerDeg * 1.25f * scale).coerceIn(.8f, 14f)
+            // A little tighter than before (1.1° instead of 1.25°) at a finer grid: the band keeps its shape and lanes.
+            val sigma = (pxPerDeg * 1.1f * scale).coerceIn(.8f, 14f)
             val rad = (sigma * 2.4f).toInt().coerceAtLeast(1)
             val kw = rad * 2 + 1
             if (g.kernel.size < kw * kw) g.kernel = FloatArray(kw * kw)
             for (ky in -rad..rad) for (kx in -rad..rad) g.kernel[(ky + rad) * kw + kx + rad] = kotlin.math.exp(-(kx * kx + ky * ky) / (2f * sigma * sigma))
-            val weight = floatArrayOf(.16f, .26f, .36f, .46f, .56f)
+            val weight = floatArrayOf(.12f, .24f, .38f, .54f, .7f)
             val xyz = c.milkyWay.xyz
             for (i in c.milkyWay.level.indices) {
                 val x = xyz[i * 3]; val y = xyz[i * 3 + 1]; val z = xyz[i * 3 + 2]
@@ -412,13 +415,44 @@ private fun DrawScope.drawSky(sky: SkyMoment, view: SkyView, fov: Float, c: Star
                     for (kx in -rad..rad) { val xx = gx + kx; if (xx in 0 until g.w) acc[row + xx] += wt * g.kernel[krow + kx] }
                 }
             }
-            val peak = night * 150f
+            // More contrast (faint edges stay faint, the core lights up) and colour: blue-white
+            // arms warming to a pale gold toward the bright star clouds, as in long exposures.
+            val peak = night * 190f
             for (p in acc.indices) {
-                val a = (1f - kotlin.math.exp(-acc[p] * 1.6f)) * peak
-                g.pixels[p] = (a.toInt().coerceIn(0, 255) shl 24) or 0xC8D6FF
+                val e = 1f - kotlin.math.exp(-acc[p] * 2.1f)
+                val a = (e * e * (1.35f - .35f * e)) * peak
+                val warm = (e * 1.25f - .35f).coerceIn(0f, 1f)
+                val r = (196 + 52 * warm).toInt(); val gC = (210 + 22 * warm).toInt(); val bl = (255 - 60 * warm).toInt()
+                g.pixels[p] = (a.toInt().coerceIn(0, 255) shl 24) or (r shl 16) or (gC shl 8) or bl
             }
             g.bitmap.setPixels(g.pixels, 0, g.w, 0, 0, g.w, g.h)
             canvas.drawBitmap(g.bitmap, null, android.graphics.RectF(0f, 0f, w, h), g.paint)
+            // Star dust: unresolved stars as fine grain over the brighter parts of the band, fixed to
+            // the sky (a hash of the sample), denser where the band is brighter. Only when zoomed in a bit.
+            if (fov < 95f) {
+                val need = c.milkyWay.level.size * 8
+                if (b.dust.size < need) b.dust = FloatArray(need)
+                var n = 0
+                val spread = .9f * pxPerDeg
+                for (i in c.milkyWay.level.indices) {
+                    val lv = c.milkyWay.level[i].toInt(); if (lv < 2) continue
+                    val x = xyz[i * 3]; val y = xyz[i * 3 + 1]; val z = xyz[i * 3 + 2]
+                    val lz = F[0] * x + F[1] * y + F[2] * z
+                    if (lz < .05f) continue
+                    val k = 2f / (1f + lz)
+                    val sx = cx + f * k * (R[0] * x + R[1] * y + R[2] * z); val sy = cy - f * k * (U[0] * x + U[1] * y + U[2] * z)
+                    if (sx < -spread || sy < -spread || sx > w + spread || sy > h + spread) continue
+                    var hsh = i * 1103515245 + 12345
+                    repeat(minOf(4, lv)) {
+                        hsh = hsh * 1664525 + 1013904223; val ox = ((hsh ushr 8) and 1023) / 1023f - .5f
+                        hsh = hsh * 1664525 + 1013904223; val oy = ((hsh ushr 8) and 1023) / 1023f - .5f
+                        if (n + 2 <= b.dust.size) { b.dust[n] = sx + ox * spread * 2; b.dust[n + 1] = sy + oy * spread * 2; n += 2 }
+                    }
+                }
+                b.point.color = android.graphics.Color.argb((70 * night).roundToInt().coerceIn(0, 255), 230, 236, 255)
+                b.point.strokeWidth = 1.1f * dp
+                if (n > 0) canvas.drawPoints(b.dust, 0, n, b.point)
+            }
         }
         if (showGrid) drawGrid(canvas, b, view, cx, cy, f, dp)
         // Constellation stick figures.

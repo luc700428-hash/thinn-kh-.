@@ -12,4 +12,6 @@
     <string name="widget_city_description">Tu compañero Q frente a los monumentos de la ciudad, con reloj y tiempo</string>
     <string name="widget_alert_name">Avisos meteorológicos</string>
     <string name="widget_alert_description">Avisos, sismos y lluvia de tu zona de un vistazo</string>
+    <string name="widget_hourly_name">Tiempo por horas</string>
+    <string name="widget_hourly_description">Temperatura actual y sensación, con curva de temperatura y probabilidad de lluvia de las próximas horas</string>
 </resources>

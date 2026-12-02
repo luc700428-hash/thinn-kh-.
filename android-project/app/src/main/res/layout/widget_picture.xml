@@ -1,3 +1,4 @@
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/picture_root" android:layout_width="match_parent" android:layout_height="match_parent">
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/picture_root" android:layout_width="match_parent" android:layout_height="match_parent" android:clipChildren="false">
     <ImageView android:id="@+id/picture_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY"/>
+    <FrameLayout android:id="@+id/picture_buddy" android:layout_width="0dp" android:layout_height="0dp" android:layout_gravity="top|start" android:clipChildren="false" android:visibility="gone"/>
 </FrameLayout>

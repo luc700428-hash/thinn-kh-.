@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -64,6 +65,7 @@ fun RadarThreeHourCard(weather:WeatherSnapshot) {
     val lat=weather.city.coordinate.latitude
     val lon=weather.city.coordinate.longitude
     val supported=CwaRadarObservation.coverage(lat,lon)
+    var globalAttempt by remember{mutableIntStateOf(0)}
     val zone=runCatching{ZoneId.of(weather.timeZoneId?:"Asia/Taipei")}.getOrDefault(ZoneId.of("Asia/Taipei"))
     val clock=DateTimeFormatter.ofPattern("MM/dd HH:mm").withZone(zone)
     val start=now
@@ -73,7 +75,7 @@ fun RadarThreeHourCard(weather:WeatherSnapshot) {
     GlassSurface {
         Text("降雨實況與三小時預報",fontSize=20.sp,color=ink,fontWeight=FontWeight.Bold)
         Spacer(Modifier.height(7.dp))
-        Text("即時雷達觀測 · 三小時模型預報",fontSize=14.sp,color=muted)
+        Text(if(supported)"即時雷達觀測 · 三小時模型預報" else "全球雷達觀測 · 三小時模型預報",fontSize=14.sp,color=muted)
         Spacer(Modifier.height(11.dp))
         if(supported && radar!=null) {
             val observation=radar!!
@@ -100,6 +102,21 @@ fun RadarThreeHourCard(weather:WeatherSnapshot) {
                 (if(observation.observedAt!=null)" 觀測" else " 圖檔更新")+
                 (if(observation.cached || (age?:0)>=20)" · 較早圖資" else ""),fontSize=14.sp,color=ink)
             Text("藍色標記為選擇城市的示意位置；雷達回波不等於地面降雨量。",fontSize=14.sp,color=muted)
+        } else if(!supported) {
+            // Abroad: the worldwide radar (RainViewer) instead of the CWA image.
+            var frameAt by remember(lat,lon){mutableStateOf<Long?>(-1L)}
+            Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(18.dp)).border(1.dp,Color.White.copy(alpha=.32f),RoundedCornerShape(18.dp))) {
+                io.atmos.weather.radar.GlobalRadarPreview(lat,lon,Modifier.fillMaxSize(),globalAttempt){frameAt=it}
+                Box(Modifier.align(androidx.compose.ui.Alignment.TopStart).padding(9.dp)
+                    .background(brandColor(0xD4102C24),RoundedCornerShape(12.dp)).padding(horizontal=11.dp,vertical=6.dp)) {
+                    Text("☁  全球雷達 · 觀測",fontSize=14.sp,color=Color.White)
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(when(val t=frameAt){-1L->"正在取得全球雷達…";null->"全球雷達暫時無法連線，可重試或開啟下方互動雷達。"
+                else->"RainViewer 全球雷達 · "+clock.format(Instant.ofEpochSecond(t))+" 觀測"},fontSize=14.sp,color=ink)
+            Text("國外使用全球雷達拼圖；解析度較臺灣中央氣象署雷達低，海上與雷達稀少地區可能沒有回波。底圖 © OpenStreetMap contributors。",fontSize=14.sp,color=muted)
+            GlassTextButton({globalAttempt++}) { Text("重新取得全球雷達",color=blue,fontSize=14.sp) }
         } else {
             Text(when {
                 !supported -> "選取地點超出中央氣象署雷達圖範圍，可開啟下方的 App 內雷達。"

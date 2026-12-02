@@ -116,4 +116,15 @@ class SpeedCamerasTest {
         assertTrue("${left.waitSeconds}", left.waitSeconds in 58..64)
         assertTrue("${left.maxKmh}", left.maxKmh in 55..65)
     }
+
+    @Test fun theAutomaticMapFollowsTheSun() {
+        // Taipei, 2 Dec 2026: noon local (04:00 UTC) is day, midnight (16:00 UTC) is night.
+        val noon = java.time.Instant.parse("2026-12-02T04:00:00Z").toEpochMilli()
+        val midnight = java.time.Instant.parse("2026-12-02T16:00:00Z").toEpochMilli()
+        assertTrue(DriveMap.sunAltitude(25.03, 121.56, noon) in 35.0..50.0)
+        assertTrue(DriveMap.sunAltitude(25.03, 121.56, midnight) < -30)
+        assertEquals(DriveMap.Look.DAY, DriveMap.Look.AUTO.resolve(25.03, 121.56, noon))
+        assertEquals(DriveMap.Look.NIGHT, DriveMap.Look.AUTO.resolve(25.03, 121.56, midnight))
+        assertEquals(DriveMap.Look.PHOTO, DriveMap.Look.PHOTO.resolve(25.03, 121.56, midnight))
+    }
 }

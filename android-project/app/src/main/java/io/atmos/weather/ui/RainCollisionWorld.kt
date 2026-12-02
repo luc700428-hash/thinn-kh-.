@@ -16,11 +16,15 @@ internal class RainCollisionWorld(seed:Int=7349) {
         var shiftX=0f;var shiftY=0f
         var wet=0f
         val beads=ArrayList<Bead>(28)
+        /** The wet track a sliding bead leaves behind: x, y, radius, life (s) per entry, fading as it dries. */
+        val trail=ArrayList<FloatArray>(96)
     }
     data class Air(var x:Float,var y:Float,var vx:Float,var vy:Float,val radius:Float,val drip:Boolean=false,val mass:Float=radius*radius)
     data class Spark(var x:Float,var y:Float,var vx:Float,var vy:Float,var life:Float,val owner:Int,val mass:Float)
     /** s<0 is on the flat roof; then corner, vertical edge, lower corner, pendant. */
-    data class Bead(val rightEdge:Boolean,var s:Float,var mass:Float,var speed:Float,var neckAge:Float=0f)
+    data class Bead(val rightEdge:Boolean,var s:Float,var mass:Float,var speed:Float,var neckAge:Float=0f,
+        /** Contact-line pinning: below this mass the bead clings to the glass (stick), above it slides (slip). */
+        var pin:Float=1.6f,var lastS:Float=s,var wobble:Float=0f)
     data class Point(val x:Float,val y:Float)
     val surfaces=LinkedHashMap<Int,Surface>()
     val air=ArrayList<Air>(144)
@@ -114,6 +118,7 @@ internal class RainCollisionWorld(seed:Int=7349) {
         surfaces.values.forEach {s ->
             if(!visible(s)) {s.beads.clear();s.wet=0f;return@forEach}
             s.wet=(s.wet-dt*.035f).coerceAtLeast(0f)
+            for(i in s.trail.lastIndex downTo 0){val t=s.trail[i];t[3]-=dt;if(t[3]<=0f)s.trail.removeAt(i)}
             val bottom=PI.toFloat()*s.r+(s.height-2*s.r).coerceAtLeast(0f)
             for(i in s.beads.lastIndex downTo 0) {
                 val bead=s.beads[i]
@@ -135,9 +140,25 @@ internal class RainCollisionWorld(seed:Int=7349) {
                 }
                 // Impact starts a thin surface film; gravity accelerates it down the curved rim.
                 val onSide=bead.s>=s.r*PI.toFloat()/2
-                bead.speed=(bead.speed+dt*(if(onSide)100f+bead.mass*14f else 13f+bead.mass*13f)).coerceAtMost(220f)
+                // Stick–slip: a small bead clings (surface tension pins its contact line) and only
+                // breaks free once merging has made it heavy enough; then it accelerates with real
+                // inertia, wobbles a little and keeps going until its mass is spread along a wet track.
+                val pinned=bead.mass<bead.pin && bead.speed<6f
+                if(pinned) bead.speed=(bead.speed-dt*40f).coerceAtLeast(0f)
+                else {
+                    val pull=if(onSide)(110f+bead.mass*16f) else (13f+bead.mass*13f)
+                    val drag=bead.speed*(if(onSide)1.6f else 3.2f)/(1f+bead.mass*.25f)
+                    bead.speed=(bead.speed+dt*(pull-drag)).coerceIn(0f,240f)
+                    // A moving bead sheds water into its track; when it is light again it pins.
+                    if(onSide) bead.mass=(bead.mass-dt*bead.speed*.0035f).coerceAtLeast(.15f)
+                    if(bead.mass<bead.pin*.7f && bead.speed<14f) bead.speed=0f
+                }
+                bead.wobble+=dt*(9f+bead.speed*.06f)
                 bead.s=(bead.s+bead.speed*dt).coerceAtMost(bottom)
                 bead.mass=(bead.mass-dt*.025f).coerceAtLeast(.15f)
+                if(abs(bead.s-bead.lastS)>2.2f && s.trail.size<96) {
+                    val p=beadPoint(s,bead);s.trail+=floatArrayOf(p.x-s.left,p.y-s.top,radius(bead)*.55f,1.6f);bead.lastS=bead.s
+                }
                 if(bead.s>=bottom-.001f) {
                     bead.neckAge+=dt
                     if(bead.neckAge>.23f+.18f/(1f+bead.mass)) {
@@ -180,7 +201,7 @@ internal class RainCollisionWorld(seed:Int=7349) {
         s.contour?.let {shape->
             val at=shape.nearest(x-s.left,hitY-s.top)
             val forward=shape.point(at+1f);val backward=shape.point(at-1f)
-            if(s.beads.size<24)s.beads+=Bead(forward.y>backward.y,at,mass.coerceAtLeast(.2f),speed)
+            if(s.beads.size<24)s.beads+=Bead(forward.y>backward.y,at,mass.coerceAtLeast(.2f),speed,pin=1.2f+random.nextFloat()*2.4f)
             return
         }
         val right=x>(s.left+s.right)/2
@@ -189,7 +210,7 @@ internal class RainCollisionWorld(seed:Int=7349) {
             else if(roofDistance>=0) -roofDistance else asin((-roofDistance/s.r.coerceAtLeast(.1f)).coerceIn(0f,1f))*s.r
         val nearby=s.beads.firstOrNull {it.rightEdge==right && abs(it.s-point)<5f}
         if(nearby!=null)nearby.mass=(nearby.mass+mass).coerceAtMost(28f)
-        else if(s.beads.size<24)s.beads+=Bead(right,point,mass.coerceAtLeast(.2f),speed)
+        else if(s.beads.size<24)s.beads+=Bead(right,point,mass.coerceAtLeast(.2f),speed,pin=1.2f+random.nextFloat()*2.4f)
     }
     fun roofY(s:Surface,x:Float):Float {
         s.contour?.let{return s.top+it.roof(x-s.left)}

@@ -10,6 +10,7 @@
 006db507	Dangereux
 00751e62	Confirmez sur l’écran d’installation d’Android ; la mise à niveau n’est pas encore confirmée.
 00765631	Dioxyde de soufre SO₂
+007cec22	Radar mondial indisponible ; réessayez ou ouvrez le radar ci-dessous.
 009505c3	Écouter la tonalité d’alerte sismique (pas une alerte)
 0099f592	Pluie possible d’ici {0} ({1} %)
 00a7a098	L’app ne reçoit jamais vos données de paiement
@@ -18,8 +19,10 @@
 00be94c4	Luye
 00c1590b	Dynamic Island et activités en direct
 00d3a19b	Très venteux
+00db1d24	Contenu météo horaire
 00de488e	Pas de données
 00ec8582	Peu de changement
+00f84777	Seulement ces heures : {0} h à {1} h
 01049d72	Légèrement humide
 010770ac	Levée
 01092930	Voir la vue d’ensemble officielle des alertes dans l’app
@@ -39,6 +42,7 @@
 01c17cc9	Exercice sismique · Baissez-vous / Abritez-vous / Agrippez-vous
 01c211ea	Train
 01c7e2bc	Mer des Philippines
+021a2b75	☁  Radar mondial · observé
 0233fe7b	La visibilité peut baisser
 0236c8eb	Source des données : {0} · relevés après le séisme, pas des alertes.
 023a72b3	Zen Maru Gothic
@@ -83,6 +87,7 @@
 0453fc10	Ouvrir l’écran de voyage · train et rappel de descente
 04598f90	\nPensez à renouveler le contenu pour que le kit reste prêt.
 046463e4	Touchez pour cocher ; le calendrier à droite définit une date d’expiration, avec un rappel une semaine avant pour renouveler.
+047ba37c	Sur les widgets
 04817487	Aucun radar devant
 04a7f908	Quand vous utilisez d’autres applis, l’alarme n’affiche qu’une notification. Autorisez « Afficher par-dessus les autres applis » pour ouvrir directement l’écran d’alarme.
 04af2784	Rappel d’autorisation
@@ -104,6 +109,7 @@
 05736878	Nette baisse des températures ce soir
 058acd85	Bulletin météo
 058dd65e	Indice de gêne lié à la pression ; récupération de la prévision
+05b695f5	Trajet à vélo agréable
 05bcb746	Autorisation de l’appareil photo requise
 05d93b05	Ouvrir les Réglages
 05e7a7ae	Activez pour recevoir les alertes et données de stations
@@ -124,34 +130,42 @@
 06c1fb29	Enregistré dans la galerie · touchez en bas à gauche pour modifier
 06cfb9e7	Voiture de police
 06e23c48	Autre
+06e555f3	Lire à voix haute
 06f505db	Retour aux réglages
 06faa562	Pantalon confortable
+06fb9d60	Écran de verrouillage et confidentialité
 071def85	La météo est une prévision ; suivez les alertes officielles locales.
 071e38fa	Statue de la Liberté, New York
 0730e6d3	Position actuelle · {0}, {1}
 0735bad2	Pluie verglaçante
 07a41a3d	Mobilité réduite
 07a45544	Journal système Android : {0}\n
+07a48191	 ou 
 07aabf7e	En attente de la source
+07b4b160	Heures calmes (sans alerte)
 07dbc24b	Position
 07e44e95	Des bonbons ou un sort ! Joyeux Halloween
 081cce41	Morphing du bouton lecture
 0839905a	Zones terrestres en alerte : {0}. Vérifiez si votre position est concernée.
 0848eac4	Batterie externe (chargée)
 084901d9	Détroit de Taïwan
+084a3ec4	Vibration forte
 085b8dd7	Lieu
 086507f7	Glisser pour arrêter
 086bf37a	Samsung TTS introuvable (pas de bascule automatique vers Google)
+087d2d6f	Caméra de passage à niveau : arrêtez-vous, regardez
 08927384	Dernière vérification {0} · heure de Taïwan
 08970f5e	L’horloge de la station diffère du téléphone ; confirmation en attente
 08a28fce	Progression
 08cb85b9	Aperçu rapide
+08cbe6fb	Alors
 08d13387	Estimé {0} ou plus
 08dab242	Le texte de cette annonce n’est pas encore disponible. Récupérez-le à nouveau ou ouvrez la page officielle complète ci-dessous dans l’app.
 08eb2daa	Un café
 08f43aeb	Envoyer un test d’activité en direct
 08ffaab9	{0}. Attention au verglas sur les routes d’altitude et les ponts ; évitez tout trajet sans équipement antidérapant.
 090d406e	Prochaine sortie
+091b8fae	La puce affiche
 09237b88	Éthéré · piano électrique et batterie légère · 96 BPM
 0929958b	Manches longues légères ou manches courtes
 092f333e	Triolet léger, délicat et doux
@@ -162,6 +176,7 @@
 09723850	IQA de l’air
 09740fc1	Sonnerie, rappel et minuteur
 09791a85	Progression du kit d’urgence
+097b58f9	Radar mondial RainViewer · 
 097e4ebd	© NLSC · gris : non fourni
 0983fd10	Prochaines 24 heures
 09bddfc2	Trousse de secours (compresses, antiseptique, pansements)
@@ -171,8 +186,10 @@
 0a0d0c91	Minimal
 0a0f1ab5	Les secousses sont arrivées
 0a1fe34f	60 images par seconde
+0a252d2a	Fluid Cloud
 0a312a39	Photo
 0a353080	Fête des fantômes · paix et sérénité
+0a3cf9ed	Prévision du modèle (11 jours, toutes les 6 h)
 0a40ec41	Clair
 0a41ad92	Échec de la lecture de {0}
 0a42594e	Comté de Nantou
@@ -183,6 +200,7 @@
 0aabf6c5	Niveau
 0ab6d884	à {0}
 0abb13ed	 m
+0abdcde4	Ressenti très chaud : buvez, évitez le soleil de midi
 0ac1dfbc	Faible
 0ac47126	Bruine
 0ad8a4bc	Pluie en direct
@@ -197,14 +215,17 @@
 0b2cad85	 · intensité max. estimée {0}
 0b431ef5	Actualiser les prévisions marines
 0b6f3651	Me le rappeler
+0b718aa1	Menthe
 0b7be11a	Vérification des autorisations système…
 0bb53824	Cet objectif de ce téléphone ne le permet pas
 0be830e0	UV faibles
 0bedca5d	Probabilité de pluie : non fournie par la source
 0c0c88d7	Soutien mensuel régulier au développeur
+0c1cbeb4	Chargement du radar mondial…
 0c2ae14e	Séisme · {0}
 0c32862e	Au large de Kaohsiung
 0c3750f0	Durée de répétition
+0c3ffbd8	HONOR
 0c563c7b	Boîte à musique scintillante · 108 BPM
 0c699914	Taitung
 0c6de739	Rapports de séisme
@@ -231,6 +252,7 @@
 0e141296	Les données sont anciennes ; actualisez avant de choisir quand sortir.
 0e17af6f	Fond noir, contraste élevé et grands caractères : le plus économe en batterie et en données.
 0e17b386	Ajouter
+0e203906	Alerte sismique · fortes secousses
 0e429e0e	 · bulletin {0}
 0e4929df	Qingshui
 0e4cba43	Ouvrir la carte de surveillance sismique en direct de Taïwan
@@ -239,6 +261,8 @@
 0e653510	À emporter : {0}
 0e71b6b4	Heure de publication
 0e809a74	Venteux ; tout se couvre de poussière
+0e94e978	Live Updates d’Android 16 (MagicOS 10+)
+0e964088	Appliquer
 0e99676d	Sous-vêtement thermique + couche intermédiaire chaude + manteau épais avec une couche extérieure coupe-vent et imperméable ; bonnet, écharpe, gants et chaussettes épaisses
 0eb1785c	La pluie faiblit · retour au calme
 0eb548b7	Lave torrentielle
@@ -246,6 +270,7 @@
 0efda91d	Revenir à ma position
 0f02bbb4	 · magnitude {0}
 0f2b813d	Actualités
+0f300433	Alerte sismique · {0}
 0f4f524e	Stations valides
 0f533ace	Observation / estimation actuelle
 0f56db16	Étendre le linge
@@ -254,6 +279,7 @@
 0f733e38	Épicentre en attente de confirmation par la source
 0f8b1960	Notification programmée personnalisée
 0fa79981	Appuyez longuement sur la poignée à droite pour réorganiser ; l’interrupteur masque une carte.
+0fab8b1d	Sonner
 0fb634d1	Astro (trépied requis)
 0fced7cf	Indicateur d’activité
 0fd23d16	Zoom %.1f×
@@ -348,7 +374,9 @@
 14ba39c6	Légèrement humide
 14cda423	Continuer la mise à jour
 14dc509a	Quel temps fait-il chez vous ?
+14dcf21b	Surveiller en continu
 14ddf026	Rapports de la CWA
+14fef697	Coins
 1535074d	Santé et hygiène
 153ff5be	Vitesse km/h
 1552fc72	Carte des proches
@@ -364,6 +392,7 @@
 15d7662b	Beau soleil, une belle journée pour sortir
 15dbe2cb	Aperçu des surprises festives
 15e2e1e2	Rapports de séisme publics (sans clé)
+15ee9754	Couleur du thème
 15f50eca	Lumière du jour
 15f75888	Ville de Tainan
 15f7eadf	Compte à rebours avant les secousses et intensité prévue
@@ -373,6 +402,7 @@
 164c5054	Saisissez un nom de tâche
 1683b11f	Direction
 16857ea8	Maximale, Minimale, Indice UV, Probabilité de pluie sur 12 h, Temps
+169a8aef	Fin de zone de vitesse moyenne, limite {0} km/h, respectez-la
 169b3046	Alertes officielles, trajectoires et chronologie des prévisions
 169cf298	Aller au travail / rentrer
 16a16970	Tower Bridge, Londres
@@ -390,6 +420,7 @@
 173cc07b	Donnez un nom à l’élément
 17440768	Chaque semaine
 17480fee	Jusqu’à la fin
+1755d3c2	Carrés
 17937943	Tenue :
 1797c2e6	Alertes hydrologiques en vigueur
 1799b067	❄ Neige fondue
@@ -402,6 +433,7 @@
 17f0217c	Plages officielles affichées ; les valeurs manquantes ne sont pas considérées comme 0 %.
 17f624d0	Réserve utile {0} × 10 000 t / capacité {1} × 10 000 t
 17f770f2	Données anciennes affichées ; actualisez avant de prévoir vos sorties.
+1811359b	 · Élément privé
 181364c4	Sensibilité à la température
 1819e16f	Dans les autorisations, activez « Afficher les fenêtres pop-up en arrière-plan » et « Afficher sur l’écran de verrouillage »
 1827f48f	Suivre la position
@@ -433,6 +465,7 @@
 19a2b2a0	Laver la voiture
 19af73f4	Marina Bay Sands, Singapour
 19b27034	Hors de la zone des prévisions communales de la CWA
+19ba88da	3 prochaines heures
 19d5ec93	Modéré
 19d9610d	Viêt Nam
 19dc8467	Vérification de la mise à jour
@@ -460,6 +493,7 @@
 1b1a05d9	Enregistrer le son
 1b1ee3d9	Le modèle Open-Meteo estime les PM2,5 à environ {0} μg/m³. Les personnes sensibles peuvent limiter les longues activités en extérieur. Ce n’est pas un IQA officiel mesuré.
 1b4ae928	{0}, {1}, prochain arrêt {2} dans environ {3} minutes
+1b4ec2d5	Ex. : pensez à vos clés
 1b99a21e	Changer de caméra
 1b9ec171	Page séisme
 1bc1d80e	Autorisations et rappels en arrière-plan
@@ -483,6 +517,7 @@
 1c71c08d	Auto (la plus naturelle)
 1c75802b	Rond-point de la Fontaine
 1c787ddf	Autoriser les notifications d’alarme
+1c931476	Pluie à venir {0} %
 1c99f117	{0} sélectionné. Ce n’est pas une alerte météo officielle.
 1ca8af2e	Deux notes de célesta descendantes, douces et claires
 1cb3971f	Vers {0}
@@ -513,6 +548,7 @@
 1e31007e	Bas
 1e3fa986	La pression baisse nettement. Migraines, articulations ou anciennes blessures peuvent gêner ; préparez vos médicaments habituels.
 1e460519	Récupérer l’annonce
+1e4ad00e	Excès de vitesse, limite {0} km/h, ralentissez
 1e5f0215	Vous rappelle de porter un masque et de fermer les fenêtres quand l’IQA dépasse 100
 1e68a537	Pluie attendue dans les 15 minutes
 1e776db4	Intensité maximale observée {0}.
@@ -535,7 +571,9 @@
 1f87192c	Intensité aux stations 4+
 1fb5a55c	Rapport sismique : {0}
 1fbda2b3	Radar fixe devant
+1fcf4421	Description
 1fd07fc9	\nID de build · 
+1ff65e36	Icônes horaires
 201f4ed0	Intensité aux stations tierces 4+ · trois mesures consécutives nécessaires
 2022d179	Formation de brouillard
 2030d1bd	Téléchargement… environ 
@@ -560,6 +598,7 @@
 21773c5e	Heure hors plage
 2177b29c	Activer les notifications
 217fb646	Échec de la vérification de la source officielle
+2196a19c	Position du compagnon
 21a44298	Qualité de l’air : {0}
 21a52132	À emporter
 21bdc589	Veille du Nouvel An lunaire · compte à rebours
@@ -634,6 +673,7 @@
 260b4f1e	Consomme des données et de la batterie
 2638a1d9	Compagnon météo · {0} · {1} : {2}
 266793ce	Prochain arrêt
+2672b224	Blanc papier
 2688c5ec	Fréquence de rafraîchissement maximale
 269a92e1	La grêle est possible ; éloigne-toi des fenêtres
 26a40d8f	Pour que les nouveautés continuent d’arriver
@@ -666,6 +706,7 @@
 285873cf	Heureusement que tu es là
 28599fb9	Coucher de lune
 28624f65	Surveillance en direct activée
+288c0307	Caméra de feu rouge, respectez les feux
 28977138	Ville de Taipei
 28997088	{0} : {1} · surveillance tierce ExpTech
 28a5d30e	Zhi Mang Xing
@@ -691,6 +732,9 @@
 29a112e4	Relecture d’un événement passé · pas une alerte en direct
 29a8dc20	Synchroniser la météo des widgets
 29e2d01f	Grêle
+29f72e9b	Dupliquer
+29fb8e21	entre
+29fcdcab	Masquer seulement à l’écran verrouillé
 2a037474	 · minimum sur 6 h {0} °C
 2a07c5f4	La pression commence à remonter
 2a2796bb	, pluie {0} %
@@ -733,6 +777,7 @@
 2bfc3fe2	Trop content
 2c00c757	Cet appareil utilise les notifications et l’écran d’alarme de l’app
 2c02dbca	Lent
+2c1ed26a	{0} · connexion
 2c5099ee	Direction nord
 2c586662	Les rapports de séisme sont des relevés officiels établis après un séisme, pas des alertes.
 2c71640b	Pont aux huit arches de Sanxiantai
@@ -759,6 +804,7 @@
 2d894df9	Tout ce que vous utilisez chaque jour, au même endroit
 2d97bb0d	Augmenter le contraste du texte
 2da38e3e	Prochaine prévue : {0}
+2dc07dce	Live Updates d’Android 16 (Fluid Cloud sous ColorOS 16+)
 2dc6a200	Intensité max. par zone
 2dcb7cfc	Portez une veste chaude et un pantalon ; ajoutez une couche coupe-vent et imperméable par vent fort ou temps humide.
 2dda356b	Ouvrir thinn-khì
@@ -780,6 +826,7 @@
 2ed53642	Dernier séisme
 2edfe84d	Pluie {0}
 2eedf09a	Radar de vitesse devant
+2f027801	Crépuscule
 2f414b18	Venteux
 2f6b1351	Voir l’annonce et les zones concernées
 2f74dd4f	Précédente
@@ -801,6 +848,7 @@
 306b9efe	Pluie possible dans les 30 minutes
 30767140	Traitement de la photo de nuit ; restez immobile…
 3081870c	Plus
+308b3756	Ombre du texte
 30a7f745	Sport en plein air
 30a9a7bd	 · structure des stations à confirmer
 30bf79bf	Conduite · {0} km/h
@@ -825,6 +873,7 @@
 31af9849	Presque calme
 31be9f0d	Choisir et écouter la voix chinoise la plus naturelle
 31c38781	Prévisions 7 jours
+31e61eb0	Seulement s’il se passe quelque chose
 31e92ef3	OK
 3201f8dc	Données radars : Agence nationale de police, police des autoroutes nationales et polices des comtés
 3207fb8c	Aucune sortie prévue dans les 7 prochains jours
@@ -915,6 +964,7 @@
 37448b4c	Style de carte
 3746e50e	Latin et autres
 3748e6bf	Activez la surveillance en direct dans le panneau de surveillance
+374abd5c	Nom et icône
 374b781d	Hauteur et direction des vagues, houle, courants et température de la mer
 374f47d7	Je déborde d’énergie !
 3751fcbc	Les alertes utilisent cette position pour estimer l’intensité et le délai d’arrivée chez vous.
@@ -926,6 +976,7 @@
 3789bee1	Couvrez-vous
 3794258f	Maximum des 12 prochaines heures
 3796a206	Lac du Soleil et de la Lune
+379beac2	Pas d’état météo (alertes séisme, conduite toujours affichées)
 37a00cd7	Descendre
 37a37762	Tonalité des rapports
 37ad6dec	Météo des trajets
@@ -938,6 +989,7 @@
 38269224	Himawari-9 bande 3 visible · environ 1 km · de jour uniquement
 382c58cd	{0} centres dans tout Taïwan (données ouvertes de l’Agence nationale des pompiers), intégrés à l’app pour être consultables sans courant ni internet. L’ouverture effective dépend des annonces des gouvernements locaux.
 382d266d	AM (matin) ou PM (après-midi)
+383e9a96	Zone de vitesse moyenne, longueur {0}, limite {1} km/h
 384c00d1	Sans restriction
 3855af63	Relief
 38633aa2	Surveillance désactivée
@@ -972,6 +1024,7 @@
 3a38f6a6	12 heures
 3a4ada01	Actuellement sous l’horizon ; invisible.
 3a5ee56f	Mettre à jour ce soir
+3a9430a8	Risque de neige
 3a9644a6	Choisir au hasard
 3aa26542	Progression réelle
 3aaf3347	Gros plan
@@ -989,6 +1042,7 @@
 3b771273	Bas
 3b805cd5	Typhon
 3b9bd1df	Aucune prévision horaire pour cette période. Ouvrez l’app pour les dernières données.
+3ba20773	{0} surveille {1}
 3bd0f606	Activez d’abord le mode alerte d’urgence
 3bd49c1e	Modifier la photo que vous venez de prendre
 3bdf594c	Médicaments personnels et copies des ordonnances
@@ -1041,6 +1095,7 @@
 3e5834b3	Stations
 3e6476d5	Actualiser automatiquement les rapports de séisme
 3e653314	 risque de pluie {0} %
+3e680b72	Alerte sismique à l’étranger : {0}
 3e68419d	Fin d’après-midi
 3e82b178	Pour les lecteurs du chinois simplifié
 3e9812ee	Vacances à la brise marine
@@ -1069,6 +1124,7 @@
 3fa8b133	Étoiles (classique)
 3fa95a9d	Il fait chaud ! Pense à boire
 3fab56ac	Impossible de lire cet enregistrement
+3fadf7c0	Prévisions horaires
 3fb0c184	Économie d’énergie : le verre devient des aplats translucides, le plus fluide et le plus économe
 3fca076c	Interstellaire
 3fd70621	Ce téléphone ne peut pas prévisualiser et filmer en 8K simultanément
@@ -1076,6 +1132,9 @@
 40245a7a	Je fonds…
 402e9dc7	 · arrivée
 4036c4e0	Exercice annulé ou interrompu par une vraie alerte
+404ce606	Ressenti non disponible
+404d6b88	Format de l’heure
+4050f9c4	, limite {0} km/h
 4060a366	À prendre
 4061a03b	Dounan
 409ee9b5	 · expirée
@@ -1091,9 +1150,11 @@
 412f34d7	Options
 4131eea3	Minuteur en cours
 41453219	Une tâche programmée arrive à échéance
+414a0728	Seuil d’alerte pluie : {0} %
 415aff29	Altitude {0} m
 415dc411	Compatibilité de l’appareil
 4173b15c	Ce seuil ne concerne que les rapports de séisme, pas les alertes en direct.
+41a6eefd	{0} km/h de trop, ralentissez
 41abf679	Vigilances officielles : fortes pluies, typhons, vent fort
 41afb388	Grille
 41afe5b8	Impossible de lancer le téléchargement ; réessayez plus tard
@@ -1114,6 +1175,7 @@
 42608051	Éclaircie
 426efaa7	Fête de l’aurore
 427e38bb	Consultez la dernière prévision de pluie avant de sortir
+4288bfc3	À l’étranger, la mosaïque radar mondiale est utilisée ; moins fine que le radar CWA de Taïwan, elle peut être vide en mer. Carte © OpenStreetMap contributors.
 429fe302	Le plus proche
 42a44318	Ajouté
 42af16c3	Modifier la tâche
@@ -1122,6 +1184,7 @@
 42ec8763	Lit seulement les événements avec lieu des 7 prochains jours ; les données restent sur votre téléphone.
 42ee4c87	Domicile
 430e2ac7	Activer les Live Updates
+431ab666	Ce téléphone
 4321bb05	Protégez votre tête et votre nuque ; ne retardez pas la mise à l’abri pour regarder votre téléphone
 432e85a6	Déplacement {0} · approche prévue de Taïwan, Penghu, Kinmen et Matsu
 435d6058	M+ Rounded
@@ -1177,6 +1240,7 @@
 45776e81	Trajets
 457cb99e	❄ Pluie verglaçante
 45f70d8f	 · intégrée
+46001dc1	 + Live Updates d’Android 16
 4608490a	Attention aux variations de température ce soir
 46184488	Fond noir, grands caractères, sans animation ; pour les coupures de courant
 463516aa	Couleurs : intensité max. historique du 921 (ancienne échelle) · cercles d’ondes illustrant l’exercice
@@ -1195,6 +1259,7 @@
 4728a3a9	Localisation…
 473517a9	Heure du bulletin du soir
 47352d93	Modifier l’alarme
+47829240	Plus lisible sur fond clair
 47b19e12	Ville actuelle
 47bd9748	Dernier rapport de séisme
 47dc646f	Aucun rapport de séisme pour l’instant. Une fois en ligne, vous pourrez choisir un séisme à relire.
@@ -1250,6 +1315,7 @@
 4adec52f	Contrôle de vitesse moyenne
 4b051d07	Goutte de pluie (classique)
 4b1083b7	Très lourd
+4b455bb8	\nÉtranger : {0}
 4b4ff0bb	Dernière prévision de la CWA · touchez un typhon pour voir sa chronologie
 4b5fd3f9	N Seoul Tower, Séoul
 4b65bd7b	Pas besoin de veste chaude ; au soleil, une surchemise anti-UV respirante
@@ -1314,12 +1380,14 @@
 4f23456b	Aucune secousse notable nulle part pour le moment
 4f2a7d08	Partager
 4f2ae91e	Pluie modérée
+4f405228	Toutes
 4f41a444	Nouveau rappel météo
 4f57e6d0	Réglages de l’appareil photo
 4f67ed94	Éclatant
 4f6b11ba	Nom
 4f79f40e	Nom du centre d’hébergement
 4f839bb7	Caresse-moi encore~
+4f88082d	Magic Capsule
 4f8c11b4	Changer l’expression du compagnon météo
 4f8fdab3	Houbi
 4fa02ccd	Homme
@@ -1336,7 +1404,9 @@
 504b5ae9	Réduire
 50655b6b	Appui sur la vignette de sonnerie
 507105c8	Rebond
+50845a49	Quand
 50992cc0	 · imagerie plus ancienne
+50a1a295	Live Updates d’Android 16
 50bffecc	Position trouvée. Identification de la ville et du district…
 50d471b2	Réinitialiser
 510dc77d	Non
@@ -1367,6 +1437,7 @@
 5232ffe7	Dernier rapport de séisme · {0}
 5262ed7b	Trajectoire à venir · chronologie des prévisions officielles
 526a7b28	Relectures et exercices
+526e6911	Vérifié chaque heure, alerte dès que c’est vrai ; puis attend au moins
 527294b1	Signalement envoyé
 5289ca9d	Ryūkyū
 528af34b	Mis à jour {0} · actualisé toutes les 5 minutes
@@ -1375,6 +1446,7 @@
 52a493ec	Grêle
 52a4ecec	La source n’a pas de coordonnées d’épicentre valides
 52aaa1d3	Penghu
+52c188d8	Zone de vitesse moyenne, limite {0}
 52cd0ea0	{0} proches à surveiller
 52d43ce2	Restaurer l’apparence par défaut
 52e32b67	Très froid
@@ -1404,6 +1476,7 @@
 54c8a4ba	Escapade sous le ciel bleu
 54e94192	Connecté, en attente des données des stations
 54ed025f	5 fort
+54eec568	 · Alarme
 54f00368	La pression chute rapidement, avec un risque élevé de maux de tête et de douleurs articulaires. Si vous souffrez d’asthme ou d’anciennes blessures qui se réveillent, préparez-vous et évitez de forcer.
 54f6c21a	CWA · dernier rapport de séisme
 552b8110	Rappel de mise à jour logicielle
@@ -1418,6 +1491,7 @@
 563ab143	Reconnexion
 5662883c	Point et faisceau
 5696436c	Pluie probable dans l’heure
+56b26f8b	Police des chiffres
 56c73f27	Pensez à boire avant de sortir
 56c82759	Radar fixe
 56eafb1a	Magnitude
@@ -1449,6 +1523,7 @@
 57d4a605	Conseillé
 57e029cb	(Événement sans titre)
 57ee304b	Aucun séisme ne correspond à « {0} »
+57f36849	Message (notifications, voix et widgets)
 57f6ceda	Alerte annulée
 57fcd798	Veste épaisse ou couche intermédiaire chaude + coupe-vent
 581f261f	Animation du vent
@@ -1469,6 +1544,7 @@
 58c3eb8f	Cette version est déjà installée. Vérifiez à nouveau les mises à jour.
 58cae29a	UV : {0}
 58cebeb3	Yingge
+58e9541f	À heure fixe
 58ee4491	Alerte {0} · {1}
 58fa8e25	Copier le journal des plantages (pour aider à corriger Outils / Réglages)
 59021f74	Frais
@@ -1543,6 +1619,7 @@
 5c9a30dc	À propos
 5cad39fa	 · {0} s
 5cb27dcb	Pas encore de données horaires
+5cbd4c39	au plus
 5cc204f6	Capacité
 5ce4e16d	Effacer
 5ce8821c	Intensité {0}
@@ -1589,6 +1666,7 @@
 5f781fbc	Travail
 5f839adf	Envoyer un exemple de bulletin du matin ou du soir avec la météo actuelle
 5f9c160e	Joyeuse Saint-Valentin ♥
+5fad003d	Affiché en prévision
 5fbd9997	Rappel d’exercice envoyé ; vérifiez l’écran verrouillé et le son
 5fd06c99	{0}° d’écart matin et soir ; prenez une veste légère
 5ff25e43	 · {0} éléments de stations reçus
@@ -1607,6 +1685,7 @@
 60cfccb5	Liste du kit d’urgence
 60d6fcfe	Neige en grains
 60d71068	 ; seuil de rappel parapluie {0} %
+60f4d484	Contrôles fréquents devant, attention à la vitesse
 60fdac6f	N’utilise que des alertes passées vérifiables et n’envoie jamais de vraie alerte. La voix dépend du mode silencieux, de Ne pas déranger et du moteur TTS du système.
 60fdd3bf	Graduations rotatives
 6105f899	Utiliser le radar des pluies dans l’app
@@ -1631,6 +1710,7 @@
 61ed23b4	Aucun rapport de séisme pour l’instant ; vérifiez votre connexion réseau
 61eec5cf	 · prenez un parapluie
 61f2a227	Récupération de la prévision de pression…
+61f7b4df	Arrondie
 62187a27	Position de l’utilisateur
 621e77e5	Inutile
 62268ba5	Zoom arrière sur la carte du typhon
@@ -1706,6 +1786,7 @@
 668c6879	Dieu Lion du vent de Kinmen
 6697fcb8	Dernier quartier
 669da4d4	Eaux du sud-est de Taïwan
+66a04ce3	Sakura
 66a42199	Aucun dans les 30 jours
 66ab4c09	Meilleur moment pour sortir, lavage auto et linge, risque de refroidissement et protection solaire
 66c9c66b	Rechercher
@@ -1719,6 +1800,7 @@
 676cac7e	Touchez un comté pour voir ses alertes
 678cca64	Données par comté de la CWA invérifiables pour le moment : {0}
 6792fcd1	{0} {1} minimum {2} degrés maximum {3} degrés
+67a7de48	Affiché comme : 
 67b9e8cb	Haut respirant qui évacue la transpiration ; ajoutez des manches longues anti-UV légères au soleil prolongé
 67f05ad4	Réactivez les notifications plein écran
 68022ee7	Tout
@@ -1730,6 +1812,7 @@
 683579b7	Autoriser les alarmes exactes
 6837053c	Temps
 683a0140	Préférences de tenue · entièrement sur votre téléphone
+684399ab	État météo sur l’écran de verrouillage
 68b04a97	L’essentiel du jour : {0}
 68b0572c	Illustration du modèle · pas une prévision officielle
 68b30ec5	Évitez les vestes épaisses étouffantes ; prenez une petite veste pour la climatisation
@@ -1740,9 +1823,11 @@
 68d007f2	Notifications désactivées ou données insuffisantes
 68d7ab12	Mise à jour incomplète ; annonces précédentes affichées. Vérifiez la période de validité.
 68e749d5	Visible en zoomant
+68fba485	Limite haute
 69048731	Alertes
 6908ba37	Types de catastrophes
 693c6e93	Pluie {0}%
+69682abb	, attention à la vitesse
 696942d7	Une légère vibration quand vous caressez le compagnon
 69728cf6	TREM-Net RTS / ExpTech EEW · flux tiers
 6972d2f5	Position actuelle
@@ -1751,9 +1836,12 @@
 697ebaad	Journal des plantages thinn-khì
 698085d2	Lueur des bords
 699434b4	Comté et ville de Chiayi
+6996a43b	Délai : {0}
+699f06ab	Chine · réseau d’alerte précoce sismique
 69afadc0	▶ Écouter
 69b82a07	Il y a {0} h
 69bf4630	Masquer les détails de version
+69d1967d	Droite
 69d85429	Mode train
 69db35a5	Configuration publique du projet FCM insuffisante ; impossible de s’abonner aux sujets
 69e0cded	Alertes de chute de pression brutale pour migraines et douleurs articulaires
@@ -1765,6 +1853,7 @@
 6a144121	Nombre
 6a47fdde	Shindo
 6a617a50	Rechercher une ville
+6a810d8c	, limite {0} km/h sur ce tronçon, respectez-la
 6a88716b	Long Cang
 6a997537	Jazz à la fenêtre pluvieuse
 6aa3be42	Rappels d’alertes météo
@@ -1803,6 +1892,7 @@
 6cbf188d	Il y a de la poussière dehors ; surveille la qualité de l’air
 6ccfb143	Autoriser la localisation
 6ce37000	Rappel de fraîcheur demain
+6cf47d4e	 · les secousses sont peut-être arrivées
 6d26c1ab	Activez d’abord les notifications dans les réglages du téléphone, puis programmez le rappel de mise à jour.
 6d286a4f	Test non envoyé : autorisez d’abord les notifications
 6d2bca11	Chaque élément peut être ignoré ; réglez-le plus tard dans Réglages séisme → Alertes → Les alertes peuvent-elles s’afficher ?
@@ -1815,6 +1905,7 @@
 6d8490d2	Observations : CWA · Prévisions : Open-Meteo
 6d902357	Fermer les réglages
 6dc93655	Historique des alertes
+6dde2bc4	Forte baisse demain
 6de832c3	, ressenti d’environ {0} degrés
 6e0eb964	Détails de l’alarme et de la météo
 6e15da3c	Jeu de données CWA non pris en charge
@@ -1826,6 +1917,7 @@
 6e649c7f	Intensité par zone
 6e6593ce	\nOuvrez l’app pour envoyer une carte météo attentionnée en un geste.
 6e803873	Voix / moteur
+6e82395a	, limite {0} km/h
 6e95eb87	Incruster le filigrane dans la vidéo
 6e9bb9bd	−1 heure
 6eb9315f	Désactiver les annonces vocales
@@ -1846,6 +1938,7 @@
 6fb0b29c	Humidité relative d’environ {0} % ; l’air peut sembler lourd. Choisissez des vêtements qui évacuent la transpiration.
 6fb376af	Aucune alarme réglée
 6fc3ffcd	Alertes météo
+701306d6	Affiche la météo actuelle, ou l’événement en cours s’il y en a un
 7037a148	Centre des versions et mises à jour ouvert
 704db509	fois largement ressenti
 706ec8c5	Chanson d’amour du lever du soleil
@@ -1863,6 +1956,7 @@
 7101e213	Estimation initiale sur ce téléphone : intensité estimée {1} à {0}. Elle peut être imprécise ; mettez-vous à l’abri immédiatement.
 7101e322	La comparaison des créneaux et le point de rosée sont calculés par l’app à partir des prévisions ; les alertes officielles sont dans le centre des alertes.
 71081d68	Libellé
+71144765	Attention, à {0} m : {1}
 713160e4	Vermillon
 71383416	Plus fort M{0} · {1}
 713cde81	Hauteur
@@ -1903,6 +1997,7 @@
 73a12cd7	Mise à jour nationale incomplète ; données en cache affichées. Vérifiez l’heure des annonces.
 73bb1f16	Deux notes de verre, légères
 73d0535d	Centre des réglages séisme
+73eb0302	Horloge et compagnon
 73eec14e	Volume
 73f5af38	Décontracté
 73fa46c4	Pour les alertes sismiques précoces, fiez-vous aux alertes système du téléphone et à l’Agence météorologique du Japon. Cette page affiche les informations après le séisme.
@@ -1912,6 +2007,7 @@
 7429ff26	Il neige
 745a0424	 min
 74663215	Deux jours
+746b985e	Notifications « focus » Xiaomi
 74789282	Manches courtes
 747da0c0	Utilisation de la position des 10 dernières minutes : {0} ; mise à jour de la météo…
 74932c3e	Clochette en bois
@@ -1930,6 +2026,7 @@
 7567ef6c	Affichage tête haute (miroir)
 756c52f1	Échec de la photo ; réessayez
 759396ce	 · écran actuellement à {0} Hz
+759f78f4	Titres d’alarme et de tâche
 75a81ff3	Pluie imminente
 75b3089a	Tainan
 75bbf12f	Stabilisation
@@ -1974,6 +2071,7 @@
 7892dbee	RVB masse d’air : rouge = air d’altitude sec et froid ; vert = air tropical chaud et humide ; bleu = masse d’air polaire froide
 78a05b35	Connexion SSE sismique en direct
 78a32f91	Adresse du centre d’hébergement
+78a7c6b1	Vérifié une fois par jour à cette heure
 78ae7486	Poussière
 78b2073a	Lire l’animation
 78bbe835	La pression commence à baisser ; si vous êtes sujet aux maux de tête, reposez-vous et hydratez-vous.
@@ -2029,6 +2127,7 @@
 7c356d30	Données marines indisponibles pour le moment ; réessayez
 7c3a6c9b	Infrarouge
 7c486f6f	Relecture de séisme
+7c4a2e87	Live Updates d’Android 16 (One UI 8+)
 7c5c66b5	Style de carte et calques
 7c60b727	Nouveau bulletin pour le même séisme
 7c6df640	{0} · environ {1} Mo
@@ -2057,8 +2156,10 @@
 7dc3d85c	Pression
 7dc6b6e2	Connexion aux alertes
 7dd3ffe3	Rechercher des mises à jour
+7dd42fb0	Idéal pour aérer la literie
 7df023b8	Min.
 7dff26c9	 · mise à jour officielle {0}
+7e072db8	Pluie probable dans 3 h : prenez un parapluie
 7e448ca5	Aérer
 7e699ac9	 ; chaud, hydratez-vous
 7e77cdba	 ; pensez à la protection solaire
@@ -2076,6 +2177,7 @@
 7f3c166e	Gibbeuse croissante
 7f431ced	Piano du lever du soleil
 7f45081e	Certains téléphones Xiaomi / OPPO / vivo limitent les mises à jour en arrière-plan. Pour des rappels plus fiables, réglez si besoin la batterie de l’app sur « Aucune restriction » dans ses paramètres. La consommation peut augmenter.
+7f63baa0	Plus frais qu’aujourd’hui
 7f8acd74	Surveiller automatiquement à l’ouverture de l’app
 7fbdddcd	NNE
 7fc20de5	Ville
@@ -2095,6 +2197,7 @@
 8078c64d	Autorisé · s’affiche aussi par-dessus d’autres applis
 80835fd2	CWA · Alerte typhon à terre
 80a0b9fd	Vignettage
+80bdec22	7 prochains jours
 80f83c33	Séismes passés
 8116316b	Au large de Keelung
 811a325e	Estimé {0}
@@ -2132,6 +2235,7 @@
 83331c89	Compagnon Q, {0}
 8335d737	Pression actuelle
 834ccd65	Intensité estimée
+8363a68a	Notification d’état
 836b57de	Isothermes
 83873fb3	Téléchargement en pause ; vous pouvez le reprendre
 83aff03f	Les alertes séisme et alarmes s’affichent directement sur l’écran verrouillé
@@ -2139,6 +2243,7 @@
 83da056a	Latitude
 83e9ba79	Tonalité : muette
 83fa72e0	{0}° plus lourd que la réalité
+84017356	Écart de température
 84018731	Ligne d’alerte
 8407c96d	{1} à {0} m
 840a3059	L’intensité historique maximale de ce comté est de {0} sur l’ancienne échelle ; elle peut différer à votre emplacement exact.
@@ -2181,6 +2286,8 @@
 8652e21f	Bilan des réglages
 8679066c	Temps à veste légère
 867bd9e0	Extérieur
+8697977a	Comme un raccourci : Quand · Période · Si · Alors.
+86c4dd19	Ne pas masquer
 86dfd596	Ce sont des seuils de rappel vestimentaire personnels, pas les critères officiels d’alerte au froid. La préférence « craint la chaleur » ne désactive pas les rappels de froid.
 86e3f808	Petit matin
 8720d29e	Hengchun
@@ -2195,6 +2302,7 @@
 879c30b3	+6 heures
 87d819b1	{1}{2} pourrait commencer là où vous êtes à {0}. Prenez un parapluie si vous sortez et rentrez le linge étendu dehors.
 87ee9e67	Convertisseur d’unités météo
+87eec75c	Ouvrir l’app
 87f2f73c	Vérification
 87feb240	Pour continuer à faire vivre l’app
 882a198a	{0} intensité estimée {1}.
@@ -2218,7 +2326,9 @@
 890596fa	Près de Taïwan
 89325a08	ExpTech DPIP · relais tiers non officiel
 895c080b	Utilisation de la batterie sans restriction
+89920500	Depuis Android 16, Pixel et les Android d’origine peuvent mettre des widgets sur l’écran de verrouillage : tous les widgets thinn-khì y vont et masquent le contenu privé selon les réglages ci-dessus. Xiaomi, OPPO, etc. gèrent leur propre écran ; utilisez l’état météo de l’écran de verrouillage dans Île et Live Updates.
 899811e9	, {0} sélectionnés
+8998f655	Sec et ensoleillé : aérez la literie
 89c689b2	Modifier l’heure
 89c6d16d	Grand pont de Penghu
 89d14187	Meilleur moment pour sortir
@@ -2260,6 +2370,7 @@
 8b1fc731	Comté et ville de Hsinchu
 8b21657c	Faites défiler les prévisions ; le curseur de la courbe et les infos ci-dessus bougent ensemble · {0} · {1}
 8b2d1609	Contraste
+8b30aa9b	au moins
 8b3c3dd8	Peu d’écart de température ; tenue habituelle
 8b4f1f11	Créer votre propre règle
 8b54456e	Non fournie · estimée sur ce téléphone
@@ -2301,6 +2412,7 @@
 8d177b55	Moyen
 8d2cbb77	Placez le dock là où c’est pratique
 8d455577	Fenêtre flottante
+8d53f7da	Encore {0} m, {1} km/h
 8d5939aa	+1 heure
 8d5b0612	Proche de la température réelle
 8d62cfde	Téléchargement… moins d’une minute restante
@@ -2312,9 +2424,11 @@
 8d9f291c	Conjoint
 8da50caa	Toutes les catastrophes
 8da93b41	Maximum de {1}° demain pour {0}
+8daa6332	Taille de l’horloge : {0} %
 8db9a6c0	Widgets et Dynamic Island
 8dbb72cf	Échauffez-vous à l’intérieur avant de sortir ; après l’effort, séchez-vous et remettez votre veste. Ne restez pas au vent avec des vêtements mouillés.
 8dd53edd	Alerte séisme
+8ddb657d	Ressenti minimal
 8df36ed4	Prenez une veste légère pour la climatisation et la soirée
 8e08f2b8	Filigrane
 8e0ddd6f	Carte, {0} lieux
@@ -2376,6 +2490,7 @@
 920fe76a	Ça fait du bien !
 92135739	Comté de Lienchiang
 921d0fb9	Baissez-vous pour éviter de tomber
+921fc707	Accueil météo
 9224449e	Sélectionné
 922642ef	Tokyo
 92520881	Tonalités et voix
@@ -2384,6 +2499,7 @@
 9269cdf5	Fangliao
 92764420	On fait de notre mieux aujourd’hui aussi !
 927b82f0	Écriture manuscrite élégante
+9295f080	Heure de mise à jour
 9299204b	Sous 21 °C, prenez une veste pour sortir
 929f6746	Pas un appareil Xiaomi
 92aa85fa	La prévision ne couvre pas encore cette heure
@@ -2431,6 +2547,7 @@
 94eb754a	Séoul
 94fd8ede	Qualité {0} · {1}
 9502d12b	● Position observée
+950f0cda	Live Window
 951c40f9	Aucune trajectoire officielle de cyclone tropical à afficher
 9535dd54	Recherchez puis touchez un nom de lieu pour le choisir ; vous pourrez ensuite toucher OK.
 9558e25e	Un parapluie pliant, pour être tranquille
@@ -2475,6 +2592,7 @@
 973d028e	Monument de {0} :
 97494365	Minutes
 976c9f2c	Jours de répétition, sonnerie et répétition d’alarme
+977631e5	Heures d’orage
 979520ef	Utilisée
 97a5d109	État de la mer et vagues
 97ade731	Mettre à jour maintenant
@@ -2489,6 +2607,7 @@
 98130d5e	Lever du soleil
 981a1d7e	À venir · en vigueur à partir de {0}
 9822ea3d	Histogramme du mode pro
+982c2167	Radar mondial · prévision 3 h
 98325fef	Lettrage POP dessiné à la main, mignon
 98345ce5	{0}° d’écart matin et soir ; risque de refroidissement, prenez une veste
 984c9b08	Le modèle Open-Meteo indique que l’épaisseur optique des aérosols ou les signaux de poussière pourraient être élevés. Les aérosols sont de fines particules en suspension ; cela ne signifie pas qu’une tempête de poussière est en cours. Vérifiez auprès des stations du ministère de l’Environnement.
@@ -2501,6 +2620,7 @@
 98dcf482	Les alertes peuvent-elles s’afficher ?
 98dd5394	Données historiques 921 de la CWA · exercice de scénario local
 98fa7028	Mode conduite
+990ec594	 · arrivée dans environ {0} s
 99397a4a	Stable
 99926dc4	Regardez la tendance des pluies avant de sortir
 99b18012	Jupiter
@@ -2550,6 +2670,7 @@
 9bbc0ba9	Aucun réglage, aucun geste
 9bbf3925	En train, la météo du prochain arrêt ; au volant, les radars et la météo devant vous
 9bdae664	La surveillance affiche une notification permanente ; l’économie d’énergie d’Android peut toutefois couper la connexion.
+9be36aee	Chargement du modèle
 9bf3cc88	Intensité minimale 1 · par défaut 3. L’intensité n’est pas la magnitude M.
 9c02985b	Il manque : {0}
 9c11a1a4	Pas encore de notes de version pour cette version ; consultez la page de publication.
@@ -2615,12 +2736,15 @@
 9f07d6cc	Bleu
 9f1d820e	Pluie probable ; n’oubliez pas le parapluie
 9f3812ce	Position du dock sur tablette
+9f47c297	Gauche
 9f5faa41	Arrivée
 9f697304	Neptune
 9f6af06c	Éclaircies et passages nuageux
 9f834b73	Se connecter à {0}
 9f8d2bec	Mer et ciel
 9f988179	Les données de la CWA ne sont plus à jour
+9f9f83a8	Très arrondi
+9fba3a41	Fine
 9fbb5c4b	Carte de répartition des intensités
 9fbf36a4	Meilleur créneau
 9fc761df	Aucune alarme. Touchez + en haut à droite pour ajouter un réveil.
@@ -2663,6 +2787,7 @@ a1d23bf5	Les 22 comtés et villes ont été vérifiés
 a1dba421	Impossible de lire la photo ; reprenez-la
 a1ef742c	Aucune alerte reçue récemment.
 a2007845	Expiré depuis {0} jours
+a21ac726	{0}\nBaissez-vous, abritez-vous, tenez · {1} bulletin {2}\nIntensité et arrivée estimées par le téléphone ; suivez les alertes officielles
 a232aade	Alerte typhon en mer et à terre
 a24a929e	Touchez une unité pour la changer ; ⇄ inverse source et cible. La conversion fonctionne hors ligne.
 a25517ca	Trajectoires, heures et alertes suivent les annonces de la CWA ; la carte zoome hors ligne sans ouvrir de site.
@@ -2701,6 +2826,7 @@ a48895ca	Intensité inférieure à 1
 a49ffe44	Afficher une mini-carte et le nom de la route
 a4b0d0dd	Première configuration
 a4b3b10b	Écriture manuscrite soignée
+a4c7b50a	Notification permanente
 a4dd04cb	Groove ensoleillé
 a4e7a8e1	Direction est
 a500d244	jeu.
@@ -2709,6 +2835,7 @@ a51c87ff	thinn-khì · surveillance sismique en direct de Taïwan
 a5271222	Activé · protocole système {0}
 a539499b	Seuil d’alerte
 a53d3660	Dernier séisme · {0}
+a53e61e0	Week-end
 a54bcc83	La clé API de la CWA est invalide ou désactivée
 a552a767	Radar de carrefour
 a56a9500	Mensuel
@@ -2719,6 +2846,7 @@ a58cacd6	Développement continu chaque mois
 a58d44ab	{0}° plus chaud que l’air
 a5b3cfc8	, limite {0}
 a5b6a19f	Le seuil de rappel parapluie doit être compris entre 20 % et 90 %
+a5babf32	Compatible avec toutes les marques Android : Super Island Xiaomi, Now Bar Samsung, puces Pixel, Fluid Cloud OPPO / OnePlus, Atomic Island vivo et Magic Capsule HONOR utilisent les Live Updates standard d’Android 16 ; les systèmes réservés aux partenaires (comme Live Window de Huawei) reçoivent une notification permanente mise à jour en direct.
 a5cb8d6e	Étranger
 a5e27508	Formule de température ressentie de la CWA · température, humidité et vent mesurés à la station voisine
 a5e2d063	Statut en direct
@@ -2739,6 +2867,7 @@ a6b514e3	À propos du paiement
 a6cddeb0	Manches courtes respirantes ; protégez-vous du soleil et hydratez-vous
 a6e1f1cd	Autoriser
 a701a91c	Live Updates de la barre d’état
+a70db7f6	{0} · déconnecté, nouvel essai
 a712cc96	Recharger la page officielle
 a7137b14	Eaux du nord-est de Taïwan
 a7149ad5	Derniers rapports de séisme
@@ -2769,6 +2898,7 @@ a7ebedfa	Formule de soutien régulière
 a7f987da	Taille du texte
 a8207b43	 Vous
 a82604ef	Adapté au clair et au sombre
+a82dabec	Ressenti environ {0}°
 a82f73ad	Pluies torrentielles
 a831c29c	Kai manuscrit chaleureux
 a83622c5	Moyenne {0} km/h, ralentissez
@@ -2791,6 +2921,7 @@ a911c9f0	Supérettes
 a9351af9	N
 a93d3244	Deux notes douces, nettes et franches
 a94131fa	Observations et prévisions : plateforme de données ouvertes de la CWA
+a9432983	hors de
 a9476ea3	Guitare d’après-midi
 a9604972	Vous avez atteint la limite de 5 notifications
 a963a93d	Année
@@ -2808,6 +2939,7 @@ a9e7c64a	Tianzhong
 aa119d20	Monoxyde de carbone CO
 aa22dfb9	Appliquez un réglage courant en un geste ; chaque élément reste réglable ensuite.
 aa46af0b	Distance
+aa4f1a04	Nom du lieu
 aa534768	Tempo lent après la pluie
 aa563a56	Rétro
 aa5fc0f6	Verre
@@ -2930,6 +3062,7 @@ b075a1de	Autorisations système
 b07e9b75	Relecture terminée (pas une vraie alerte)
 b0a1d355	Côté tenue, privilégiez des vêtements respirants, hydratez-vous et évitez une longue exposition au soleil.
 b0aac6ea	Vêtements
+b0c7ef51	Heures de pluie
 b0d480f6	Données trop volumineuses
 b0dd4a33	Épicentre
 b0ed3089	La bruine se forme · gouttes de pluie haptiques
@@ -2975,6 +3108,7 @@ b2dfacf7	Paiement seulement après confirmation
 b2e4e0b9	Prévisions : MET Norway · CC BY 4.0 (source de secours)
 b2e861c8	SE
 b2efc59d	Impossible d’enregistrer la tâche
+b2f672ed	Taille du compagnon
 b30e2978	Air
 b31ee470	© NLSC
 b3205e1a	Modèle météo et prévisions : Open-Meteo ↗
@@ -2989,6 +3123,7 @@ b3d3f1c1	Intensité estimée {0}
 b3e56e2f	Chaud
 b3f3d2a0	Consultez l’état de la requête
 b415f016	Grande température
+b42664f9	Désactivé, votre zone n’apparaît pas
 b43d8505	Haut à manches longues ou maille légère
 b447945d	Simplifie transitions, balayages lumineux et déplacements
 b447afce	Nom de la règle
@@ -3002,6 +3137,7 @@ b499c6c7	Mauvaise visibilité
 b4a86a97	Bruine modérée
 b4af5cba	Non accordé
 b4b062ae	Ressenti d’environ {0} °C ; veste chaude et plusieurs couches.
+b4ccbd8f	Au toucher
 b4cd4e90	Notifications ciblées / Super Island Xiaomi
 b4cfb1c9	Expire le {0}
 b4d5081b	Grand Bouddha de Baguashan
@@ -3032,6 +3168,7 @@ b6166837	Un bon repas par mois
 b6559780	Tonalité : activée
 b6690501	Conditions non remplies actuellement ; pas de notification
 b679d5cc	Ruisui
+b6a091f1	Condition {0}
 b6bb76d3	Événements affichés sur la Super Island
 b6bd02ce	Mise à jour logicielle
 b6e5a654	Iansui
@@ -3039,10 +3176,13 @@ b711aa9a	Impossible d’obtenir votre position actuelle. Allez dans un endroit d
 b729f20c	Supérieur à
 b748017f	En cas de coupure de courant ou de réseau
 b751ebb5	Alarmes que vous avez réglées. Le son est joué par le service d’alarme d’Android.
+b76368de	Vue de la carte
+b7a3f581	Heures affichées : {0}
 b7aeac11	{0} {1} h {2} min
 b7b68015	Risque de pluie en hausse dans les {0} prochaines heures
 b7b8d8d7	Cette version est déjà installée sur votre téléphone.
 b7c36a32	Rafale maximale
+b7da9b31	Au moins une
 b7dfbd52	ExpTech SSE fournit des alertes sismiques précoces et des données de stations en temps réel par un tiers, sans délai d’alerte garanti officiellement. La surveillance doit être activée et peut manquer des alertes hors ligne, en économie d’énergie ou en cas de problème réseau.
 b8045a3c	Très chaud
 b806c683	UV forts ; prévoyez chapeau, protection solaire et eau, et faites des pauses.
@@ -3053,11 +3193,13 @@ b81ee946	{0} ; voix : {1} (le système n’indique pas le moteur réel)
 b8267cbb	CWA · radar haute résolution de Taïwan · 2 dernières heures
 b83be995	Passez une agréable journée.
 b8519858	Détection par station
+b864255e	{0} · {1} · à {2} km · intensité estimée ici {3}
 b867bae4	Surveillance en direct
 b87dc6be	Prudence à vélo ou avec un parapluie
 b899f8f9	Afficher l’heure des données
 b8a8a155	Doux
 b8c3b3e1	Séismes récents
+b8c7462f	Quels jours
 b8c77c17	À faire
 b8e2b001	ven.
 b8f497fc	Trois notes de marimba, rondes et légères
@@ -3080,15 +3222,18 @@ b9c2d04f	La page officielle est momentanément indisponible ; l’annonce et les
 b9c2f39e	Baisse de {0} hPa en 24 h
 b9cd7184	Cette annonce a expiré
 b9ced829	Côte nord de Keelung
+b9e8005a	, moyenne {0} km/h
 b9f0eb60	Push cloud (secours)
 ba074882	{0} · n° {1}
 ba0d94fe	Exercice de sécurité local thinn-khì
 ba307704	Pingtung
 ba4cc535	600 m
 ba4fd454	Très chaud ; hydratez-vous et protégez-vous du soleil
+ba53df5c	Ciel
 ba57a824	Lancer la relecture
 ba608b73	Mises à jour de version
 ba62bb20	Travail et école normalement
+ba69c652	Personnalisation avancée
 ba71e0ee	{1}/{0}, {2} fois
 ba721c44	Zones maritimes en alerte
 ba74ac3b	Cactus Ming
@@ -3118,6 +3263,7 @@ bb85207c	Naturel
 bbdd345f	Marimba et cordes pincées · s’adapte à la météo
 bbf0ce08	 et 
 bbf2c1e0	Libellé de l’alarme
+bbf85d40	Bouton « Masquer aujourd’hui »
 bc0cfa9e	 · par défaut
 bc112691	Baisse de 3 hPa en 3 h ou de 10 hPa en 24 h (approche d’un typhon ou d’un front)
 bc174fa3	Vague de froid
@@ -3153,6 +3299,7 @@ bd9ebb97	Ressenti
 bda8a7e1	
 bdb57110	{0}, {1} prends soin de toi ❤
 bdb62bc5	Évitez les espaces dégagés, les verrières et les hauteurs ; organisez vos activités selon les alertes officielles.
+bdc67619	Votre phrase
 bddd3d2c	Bonne année !
 bde27698	Yunlin
 bde333b8	{0}° d’écart entre les deux lieux ; prévoyez une couche en plus
@@ -3183,6 +3330,7 @@ bf28cb5f	1. Coupez le gaz et l’électricité, n’allumez aucune flamme\n2. Me
 bf2cff1c	Mises à jour d’alerte
 bf391f6b	(pluie la plus probable vers {0})
 bf41ecd0	Méthode d’évaluation
+bf5f7d3f	À plat
 bf67327d	Il y a {0} mois
 bf7277ff	Voie lactée
 bf776845	Deux sens
@@ -3210,6 +3358,7 @@ c091db3c	Piano doux au rythme marqué · s’adapte à la météo
 c0ca6877	Carte des intensités par comté :
 c0e0f70c	Premier quartier
 c0ed0204	Wanhua
+c0fe0b60	, respectez la limitation
 c11004bc	Coloré selon l’intensité par comté de la source ;
 c1106dd0	Violent orage
 c122cdb8	Soleil doux
@@ -3225,6 +3374,7 @@ c19e599c	Gare de Taichung
 c19fc72d	Franchissement de passage à niveau
 c1b91ec4	Image radar de la CWA ; affiche des observations, pas une prévision à trois heures
 c1c18173	L’application ne répond pas
+c1c732d4	Quand l’afficher
 c1df51d4	Détection · forte
 c1ef8f94	Plein écran lorsque verrouillé
 c1f503e6	Doux · marimba pincé · 92 BPM
@@ -3234,6 +3384,7 @@ c2117a4b	Retour au lieu choisi
 c213e133	Bienvenue
 c21e2f84	Promenade matinale en forêt
 c229f933	{0} : {1}° actuellement
+c24e1372	Ressenti maximal
 c27c3025	Bulletin du soir
 c282a394	Données du typhon trop volumineuses
 c288e97c	{0} fois une magnitude 4
@@ -3243,6 +3394,7 @@ c2bcdcc9	Ondulation (classique)
 c2ec65d5	Les notifications de thinn-khì sont désactivées sur cet appareil ; activités en direct et rappels ne peuvent pas s’afficher. Activez d’abord les notifications.
 c344354a	Réinitialiser la carte
 c34b35dc	respectez la limitation
+c350e23d	Now Bar et puce de la barre d’état
 c3732a8f	Surveillance non démarrée
 c390cbd0	 · intérieur
 c3920f42	Oui : il fait frais, portez une veste facile à retirer
@@ -3252,6 +3404,7 @@ c39f0ed1
 c3bb516e	Pas encore de position. Localisez-vous d’abord sur l’écran d’accueil
 c3cec9e7	EEEE d MMM
 c3dc118e	Vous dépassez de {0} km/h
+c3dfbfba	Vous dépassez, toujours dans la zone, limite {0} km/h
 c3e6dd38	Frais ; échauffez-vous d’abord
 c3ef0470	{0}\nSymptômes choisis : {1}.
 c41f20ca	Connexion aux stations, en attente de la première observation…
@@ -3283,6 +3436,7 @@ c59f097e	Compagnon météo
 c5a994c3	Déplacer {0} vers la gauche
 c5b52f0a	Nouvelle alerte sismique valide reçue
 c5d14502	Activez les services de localisation
+c5dac3e4	24 h
 c606a92f	Hausse de {0}°
 c60ab551	Précipitations
 c60d72ee	Brouillard
@@ -3291,6 +3445,7 @@ c637c236	Préparation de la mise à jour…
 c64484c5	Sous 10 °C, couvrez-vous entièrement avant de sortir
 c66a209c	Début de zone de contrôle de vitesse moyenne
 c66a9a81	Côté tenue, des vêtements légers et confortables suffisent ; adaptez selon votre activité.
+c671652a	Orages possibles : abritez-vous
 c6775f61	Pêche
 c67c5754	Trains et horaires : TDX du ministère des Transports. Pour l’arrivée réelle, suivez les annonces en gare et à bord.
 c67d5672	Arrivée prévue {0}
@@ -3299,6 +3454,8 @@ c6b5dabb	Émise
 c6deb984	Magazine
 c6f28ff7	Zones d’alerte à Taïwan
 c7055e87	Ciel clair
+c70a9d68	Notification permanente (dès One UI 8)
+c70be886	Bien plus froid demain : prévoyez un manteau
 c725e0ed	Enregistrement…
 c72adf2d	Forêt
 c73f1b29	Marquer {0}
@@ -3344,6 +3501,7 @@ c975bd7b	Règles météo personnalisées
 c98c23d5	Cache hors ligne affiché ; peut être dépassé
 c98e6a5c	Prochains arrêts
 c999011d	Pont brisé de Longteng
+c9aafb50	Petit
 c9bb8042	Annonce vocale des alertes
 c9e5891e	Vous avertit après la publication d’un rapport par la CWA ; pas une alerte précoce
 c9f5dfc8	Un mot météo pour {0}
@@ -3379,6 +3537,7 @@ cb78e208	Indice UV d’environ {0}. Pour une longue activité en extérieur, pr�
 cb9802d7	Estimé avec le modèle de référence américain ; pas l’IQA officiel du ministère de l’Environnement de Taïwan
 cb9999bc	Pas encore une alerte typhon officielle en mer / à terre
 cb9b01c9	Lieu personnalisé
+cba4f2dd	Afficher le lieu
 cbbc3d3d	Erreur de localisation. Vérifiez le réseau et les services de localisation, puis réessayez.
 cbd4b5ab	Récentes
 cbd89ff8	Nuit claire
@@ -3427,6 +3586,7 @@ cdce3800	Voir les zones d’alerte et les consignes dans l’app ›
 cdd39a35	Intensité par zone :
 cdd7b5d4	Risque de pluie {0} %
 cddd4a24	Émise officiellement {0}
+cde96097	Radar
 cdfe47e7	Magnitude pas encore fournie.
 ce0b0556	, risque de pluie {0} %
 ce0dc073	Choisir comment soutenir
@@ -3466,6 +3626,7 @@ d047fe2f	Fête nationale
 d0543df4	Temple Chaotian de Beigang
 d056e148	Élévation des cartes
 d07fc40d	Prêt
+d088472b	En semaine
 d08bf32f	En attente de données
 d08d9ce1	Aucun rappel intelligent pendant cette plage (bulletins et alertes séisme non concernés)
 d08e4ea7	Fréquence de mise à jour
@@ -3478,6 +3639,7 @@ d0b8ba37	Rechercher un outil
 d0e4e148	ZCOOL XiaoWei
 d104c32d	Source des données : USGS Earthquake Hazards Program
 d10ae2f4	Chargement du catalogue d’étoiles…
+d12fdd48	Revenir à ma position
 d1320446	Cache · {0}
 d132687d	Il fera très chaud demain pour {0} ; rappelez-lui de boire et d’éviter de sortir à midi.
 d14ad360	Verre liquide complet : chaque carte bénéficie d’une réfraction en verre épais ; nécessite un téléphone plus puissant
@@ -3487,6 +3649,7 @@ d17f513f	Source Han Serif
 d1859472	Enregistré dans la galerie (Movies/thinn-khi)
 d18a4877	Saturation
 d193e4a7	Dans environ {0} h
+d196b2dc	Période
 d19a600a	Au début de l’événement
 d1aaa2df	×{0}
 d1c29a03	Échec du téléchargement de la mise à jour
@@ -3507,6 +3670,7 @@ d2723259	Taipei 101
 d278af6c	Gardez un œil sur la météo de vos proches
 d28ee03b	EEEE d MMM
 d2963f8f	Manteau chaud
+d2b184ff	Grand
 d2b80405	Vert : sans souci, orange : prudence, rouge : mieux vaut éviter ; le risque de refroidissement et la protection solaire indiquent quoi prévoir aujourd’hui.
 d2b9cec8	Séismes mondiaux USGS · dans un rayon de 2 000 km
 d2ba4f78	Ce soir, le ciel est très calme
@@ -3517,8 +3681,10 @@ d3021b97	ven.
 d30255f7	Données par comté de la CWA confirmées ; {0} avis émis (périodes à venir comprises)
 d32219fa	{0} {1} – {2} · pluie {3} % · {4}°
 d33174bc	Fondu du menu
+d3451511	, contrôle : {0}
 d358f0c3	Résolution maximale, qualité JPEG 100
 d35e8da4	Vitesse d’écoulement
+d368508f	Super Island
 d39b8a69	Orages, glace ou neige possibles
 d3acd36b	Max. historique
 d3adb721	Magnitude 7,3, profondeur 8 kilomètres. Le rapport historique indique une intensité maximale de 7 à Nantou.
@@ -3526,6 +3692,7 @@ d3ba8ed8	Moyenne {0} km/h
 d3c6bc78	Plaine de Lanyang
 d3e58133	Tendu
 d4045b4b	Village de maisons en pierre de Matsu
+d4186af9	Blanc pur
 d4188bf9	{0}:{1} · touchez pour ouvrir l’écran d’alarme
 d421bab4	Début {0}
 d43779cc	Fermetures bureaux et écoles
@@ -3554,6 +3721,7 @@ d5339eb3	Radar
 d5378ab3	Rouge : en vigueur · Ambre : à venir · Gris : non cité cette fois
 d54c89c3	Deux notes montantes, fraîches et jamais criardes
 d55aa53c	Planètes
+d56057ba	Chaleur : hydratez-vous
 d574cba2	Son de notification thinn-khì : {0}. Réglable ou désactivable dans les réglages de notification du téléphone.
 d580b3b0	Partager une photo du ciel
 d5bc7c4c	Pluie possible ; pensez au parapluie
@@ -3571,12 +3739,15 @@ d6b69ae9	Bonheur
 d6cddab4	Sélectionné — touchez Écouter
 d6cea866	Hors ligne
 d6cf71ae	Source de l’APK non fiable
+d6d43013	{0} h
 d70b0eda	Dernière mise à jour {0}
 d7253c6d	Galerie
 d72a20dc	Dernières nouvelles
+d7329149	Demain matin
 d7437df9	Neige fondue
 d762fb1c	{0} · valable jusqu’à {1}
 d79f8a49	Évitez vers {0} {1} : {2}
+d7a03b97	Temps agréable pour le trajet : idéal à vélo
 d7a6d6d1	d MMM HH:mm
 d7bc139e	Proche de la température de l’air
 d828af6a	Mars
@@ -3600,6 +3771,8 @@ d99d3bd1	En attente d’observations valides
 d9a13d42	Taïwan et îles éloignées
 d9a14546	Ce rapport n’indique pas l’intensité par zone
 d9be6fae	Hualien
+d9d28577	Japon · alerte sismique de la JMA
+d9db0e41	Assombrir le fond : {0} %
 d9e810ab	Intensité aux stations 2+
 d9f70d80	Style griffonné épais
 da085cd8	Ça tremble ! Abrite-toi et protège ta tête
@@ -3607,7 +3780,10 @@ da178b97	Annonce officielle récente · validité à confirmer
 da2ce86d	Intensité 4+
 da309a78	Netteté
 da3966f2	Lien
+da3b7ad6	Ouvre au toucher
 da56da4e	Maximale
+da5bb809	Isobares tous les 4 hPa (1000 hPa en gras), isothermes tous les 3 °C, barbules en nœuds ; H anticyclone, L dépression. Plus c’est loin, moins c’est sûr.
+da79edcc	, limite {0}
 daa2aefb	Variations marquées de température dans les prochaines heures
 daa317bc	Aucune fermeture actuellement
 dad5ead0	thinn-khi-enregistrement-
@@ -3615,6 +3791,7 @@ db1a74ea	Taïwan · Kaohsiung
 db22b6a5	Passage au mode standard
 db2a5987	Dernier rapport de séisme · Bœuf de la Terre
 db2f6bb7	Bleu nuit
+db345309	Un bouton pour masquer aujourd’hui
 db4774d2	Avis
 db5597b7	Gibbeuse décroissante
 db5e4cfe	Impossible de démarrer l’enregistrement
@@ -3644,6 +3821,7 @@ dcbdb5ca	Veste chaude facile à adapter entre intérieur et extérieur
 dcdba250	Chargement des rapports de séisme plus anciens…
 dce6031d	Cristal
 dd007f6c	Auto : choisi selon les performances du téléphone, réduit automatiquement en cas de saccades
+dd1c37b3	Couleur d’accent (courbe)
 dd305e82	contrôle : {0}
 dd45bf43	Lorsqu’une véritable EEW valide est détectée, la nouvelle notification joue une tonalité sismique dédiée et annonce « Baissez-vous, abritez-vous, agrippez-vous ». Exercices, annulations et données anciennes ne déclenchent jamais de vraie alerte.
 dd4bf788	Xiaoliuqiu
@@ -3661,6 +3839,7 @@ dd9a769f	Agrandir la carte
 dda19ac5	Suivi des rapports de séisme (compilation tierce)
 dda96e46	 · en ligne
 ddb4e52c	Échec de l’abonnement au sujet FCM : {0}
+ddbb41c9	Live Updates d’Android 16 (OriginOS 6+)
 ddc2b355	Fait clignoter la lampe torche jusqu’à 30 secondes si une intensité 4+ est estimée chez vous
 ddd408a6	Calques en cache affichés
 ddd676d0	Annonce pendant les relectures en précisant qu’il s’agit d’un événement passé
@@ -3714,6 +3893,7 @@ e077b58d	NO
 e0a84681	Aucune fermeture de bureaux ou d’écoles annoncée
 e0bdf088	{0}
 e0d2a6a0	Chaussures de marche ou de sport confortables et antidérapantes
+e1028976	Toujours masquer
 e1054345	Météo en direct
 e10ea750	Rebond gélatine vertical
 e12711aa	Désactivé, une icône météo s’affiche à la place
@@ -3745,13 +3925,16 @@ e2eaeff1	Vagues venant de {0} · période {1}
 e2ee8b5c	Ressenti {0} °C (air {1} °C ; préférence {2}){3}
 e2f6384e	Démarrer l’itinéraire
 e3151a45	Maximale
+e320ee72	Notification permanente (Live Window réservée aux partenaires)
 e3370033	Observations en direct en cours de mise à jour
 e3535ed4	Votre position
 e35afee8	Soleil
+e3648aee	\nAu Japon ou en Chine continentale, l’alerte locale est reçue (JMA / CENC via Wolfx) ; la Malaisie, Singapour, etc. n’ont pas d’alerte précoce publique, seulement des rapports.
 e3741219	Démonstration · pas une vraie alerte sismique
 e37fe166	Échec du téléchargement de l’APK (HTTP {0})
 e3b82e5a	UV
 e3bce1dc	Épicentre à confirmer
+e3c77022	Huawei
 e3fc4dbf	Ressenti d’environ {0} °C ; tenue de tous les jours confortable et respirante.
 e40e9cdf	Niveau
 e4111b92	Radar : CWA · image originale 3600 × 3600
@@ -3775,6 +3958,7 @@ e51060dd	Plus frais plus tard ; pensez à une veste
 e523a732	Masse d’air froid
 e5276234	Partager la carte météo du jour
 e539a952	Eaux de l’île Dongsha
+e54eb356	Courbe de température
 e5727b79	Horloge du compagnon
 e57315b0	Minimum de demain pour {0} vers {1}° ; pensez à vous couvrir.
 e57fcee1	Couleur du thème : {0}
@@ -3809,6 +3993,7 @@ e71114c7	Ralentissez au volant
 e719536f	{0} sur {1} terminés
 e71a51a5	Non autorisé
 e71c7ad9	Original
+e737f77f	Aucun
 e752fdc6	Sélection : intensité {0}+
 e76085cb	Humidité
 e761a1ac	Aujourd’hui {0}–{1}°, {2}
@@ -3843,6 +4028,7 @@ e9b4ee22	Réduire la carte
 e9d2be5a	mer.
 e9e33524	Vous êtes à {0} ; intensité estimée {1}.
 e9f2a8f5	La source n’a pas d’heure d’origine fiable
+ea0d100e	Minuit
 ea0df945	Dégradation de la qualité de l’air
 ea0e05a0	Les annonces récentes peuvent inclure des mises à jour ou des levées ; consultez le texte original.
 ea1f5237	Recevoir les notifications séisme de Taïwan et des îles éloignées
@@ -3928,6 +4114,7 @@ ef191e4f	D’après la prévision sur 6 h, pas besoin particulier de parapluie, 
 ef2ce0b2	L’IQA américain modélisé est d’environ {0}. Ce n’est pas l’IQA officiel du ministère de l’Environnement de Taïwan. Les personnes sensibles peuvent adapter leurs activités en plein air.
 ef33e4fb	Certaines images sont incomplètes ; consultez les heures chargées ou rechargez
 ef3a216f	Taitung
+ef59ac6b	Seulement en cas d’alerte ou de pluie imminente
 ef5b8f25	{0} fermetures
 ef634de5	Direction ouest
 ef6f5e24	La qualité de l’air est une estimation de modèle, pas l’IQA officiel du ministère de l’Environnement.
@@ -3947,12 +4134,14 @@ efca8b47	Averses
 efcd818e	Ligne d’alerte non connectée ; tentative en cours
 efd72fed	Surveillance sismique en direct à Taïwan
 efdb23fb	Localisation
+efe206ba	Recharger le radar mondial
 eff94b98	Température prévue d’environ {0} à {1} °C
 f01fd327	Animation et verre
 f0375744	Préférences de tenue et de mode de vie
 f03fc213	Contenu affiché
 f06743a6	Prochaine vérification
 f072477c	Protection solaire modérée en journée
+f08a799b	Puce de la barre d’état
 f0957257	Jusqu’à {0}
 f0a6b863	Prévision
 f0ae2b6f	Soir
@@ -3973,17 +4162,22 @@ f16476be	Intensité estimée localement
 f165bb87	Touchez pour voir chaque alerte et ses zones
 f1677424	Enregistrement…
 f16c95d0	Sud du détroit de Taïwan
+f1780524	Notification permanente (Live Updates dès Android 16)
 f17a0d2a	Prévisions sur {0} jours
 f17b14da	Alertes météo
 f1839113	Lire
 f184a3f0	Éclaircies · Taipei
 f1a2b414	Actualiser
+f1a4c1ec	{0} · en direct
 f1b232e0	Imperméable
 f1c53635	Lueur du bouton
 f1c6313d	☁ Nuageux
+f1e9a5f9	Serif
 f2032956	Secousses violentes
 f2461fe4	Forte neige passagère
 f259ae25	Préparation des informations météo
+f25ad370	Vigilance orages
+f27cabfd	Plus chaud qu’aujourd’hui
 f286a63e	Complet
 f2bba934	Plantage du code natif
 f2c5a698	Météo actuelle, heure par heure et 7 jours
@@ -4025,6 +4219,7 @@ f44be58d	Autorisez la localisation sur l’écran météo principal, ou choisiss
 f44e7d04	Comté de Yunlin
 f4511564	Votre seuil de parapluie n’est pas atteint dans les 6 h, mais surveillez la météo du retour ; superposez les couches pour les écarts intérieur/extérieur.
 f4565d2f	Il fait {0}° et la température descendra vers {1}° ce soir. Prenez une veste si vous rentrez tard.
+f468ebfd	Si
 f4aadbaf	Prévision du modèle côtier · températures en mer et à terre calculées séparément
 f4c307f3	Information chaleur
 f4c79d9c	Chronomètre
@@ -4051,6 +4246,7 @@ f5e08b79	Plutôt nuageux avec éclaircies
 f601442f	Kit d’urgence
 f6087e41	Vigilance {0}
 f621432e	Pas encore de données de probabilité de pluie
+f661c852	12 prochaines heures
 f67d8e03	Ressenti jusqu’à {0}° ; attention au coup de chaleur
 f69121d0	aussi feu rouge
 f69914cd	Secousses nettes
@@ -4075,6 +4271,7 @@ f7fd9894	Neige
 f803f1c0	À plus de 1,2 km de la voie ferrée
 f8041091	Le soleil et les nuages se promènent
 f80b41fc	Notifications météo
+f824880c	Atomic Island
 f82f5999	Aucune prévision horaire de pluie pour le moment
 f836b0f9	Matcha
 f840f663	Profondeur
@@ -4120,6 +4317,7 @@ fa618bf2	Données vérifiées toutes les 20 minutes ; les prévisions officielle
 fa6e54ce	Échec du téléchargement ; vérifiez le réseau et réessayez
 fa865c76	, {0}° de plus qu’aujourd’hui
 fa95fcfc	Alerte typhon officielle émise · touchez pour voir
+fa9a0917	Toujours afficher la météo
 faa8405d	Guanshan
 fac19d1c	Pas encore de prévision sur 6 h ; vérifiez la météo et votre retour avant de partir.
 facfe0dc	Bulletins du matin et du soir, tenue et conseils météo
@@ -4132,6 +4330,7 @@ fb17eb88	Notes de piano
 fb28b5b5	Pivoter de 90° à droite
 fb34c54f	gardez une vitesse moyenne
 fb36674d	Taïwan
+fb4b0033	Lavande
 fb4da2ae	Plutôt chaud
 fb594dbb	Fond de carte vectoriel © NLSC · données d’alerte : CWA
 fb87e06f	Alerte sismique précoce reçue ! Attention aux fortes secousses ! Ceci est un exercice fictif sur ce téléphone, pas un vrai séisme.
@@ -4139,6 +4338,7 @@ fbac353b	Effacer la recherche
 fbaccc3d	Vent {0} m/s
 fbb04af6	Heure de relecture {0} (heure de Taïwan)
 fbb375a1	Chasse fixe
+fbb9d301	Afficher la date
 fbbe1df1	Toutes les heures sont à l’heure de Taïwan
 fbdaa6c1	Ouvrir les autorisations de l’app
 fbeead68	lun.
@@ -4181,6 +4381,7 @@ fe250382	Fortes rafales : évitez la côte, les hauteurs et les enseignes ; repo
 fe3f34c5	Modifier l’écran d’accueil
 fe720bb7	Démarrer l’enregistrement
 fe8a8301	Sac de couchage léger ou couverture chaude
+fe8df592	Étroite
 fe8f6575	Ce téléphone ne prend pas en charge la vidéo 8K
 fe90a47e	Ville, bourg ou latitude,longitude
 fedd910a	Ces données d’avis ne contiennent aucune annonce ; les autres alertes sont visibles dans les cartes officielles ci-dessous.
@@ -4199,6 +4400,7 @@ ff949a07	Keelung
 ff99d8ee	Récupération de la chronologie satellite…
 ff9c3d7d	Shanghai
 ffb1eb44	Vitesse du vent
+ffb5b170	Centre sismique
 ffbda922	Particules fines
 ffe902dd	Haut de sport respirant, idéal pour courir et faire du sport
 fff2d17a	Lourd

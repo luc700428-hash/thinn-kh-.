@@ -1,10 +1,15 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/buddy_root" android:layout_width="match_parent" android:layout_height="match_parent" android:clipChildren="false">
- <!-- A pat: the buddy hops, hearts rise and it answers in a bubble (see buddyReactRemote). -->
- <ViewFlipper android:id="@+id/buddy_hearts" android:layout_width="match_parent" android:layout_height="match_parent" android:autoStart="true" android:flipInterval="760" android:inAnimation="@anim/widget_buddy_hearts" android:clipChildren="false">
+ <!-- A pat: the buddy hops three times (smaller each time), hearts rise and it answers in a bubble
+      (see buddyReactRemote). Every flipper holds two identical children and is advanced ONCE with
+      showNext, so each animation plays a single time and the buddy comes to rest; it never loops. -->
+ <ViewFlipper android:id="@+id/buddy_hearts" android:layout_width="match_parent" android:layout_height="match_parent" android:autoStart="false" android:animateFirstView="true" android:inAnimation="@anim/widget_buddy_hearts_once" android:clipChildren="false">
+  <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:src="@drawable/widget_buddy_hearts" android:alpha="0" android:importantForAccessibility="no"/>
   <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:src="@drawable/widget_buddy_hearts" android:importantForAccessibility="no"/>
  </ViewFlipper>
- <ViewFlipper android:id="@+id/buddy_hop" android:layout_width="match_parent" android:layout_height="match_parent" android:autoStart="true" android:flipInterval="760" android:inAnimation="@anim/widget_buddy_hop" android:clipChildren="false"/>
- <ViewFlipper android:id="@+id/buddy_bubble" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|center_horizontal" android:autoStart="true" android:flipInterval="2400" android:inAnimation="@anim/widget_buddy_bubble">
+ <ViewFlipper android:id="@+id/buddy_hop" android:layout_width="match_parent" android:layout_height="match_parent" android:autoStart="false" android:animateFirstView="true" android:inAnimation="@anim/widget_buddy_hop_once" android:clipChildren="false"/>
+ <ViewFlipper android:id="@+id/buddy_bubble" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|center_horizontal" android:autoStart="false" android:animateFirstView="true" android:inAnimation="@anim/widget_buddy_bubble">
+  <TextView android:id="@+id/buddy_say0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:visibility="invisible"
+      android:paddingStart="9dp" android:paddingEnd="9dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:maxLines="1" android:textSize="12sp"/>
   <TextView android:id="@+id/buddy_say" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/widget_buddy_bubble"
       android:paddingStart="9dp" android:paddingEnd="9dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:maxLines="1" android:ellipsize="end"
       android:textColor="#FF2B2F38" android:textSize="12sp" android:textStyle="bold"/>

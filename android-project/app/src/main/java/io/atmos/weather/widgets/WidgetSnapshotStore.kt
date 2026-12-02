@@ -64,6 +64,7 @@ object WidgetSnapshotStore {
             .putString("widget_city",io.atmos.weather.location.LocationLabels.city(weather.city).name)
             .putString("widget_city_id",weather.city.id)
             .putInt("widget_temp",weather.temperatureC.toInt())
+            .putInt("widget_feels",weather.feelsLikeC?.let{kotlin.math.round(it).toInt()}?:Int.MIN_VALUE)
             .putString("widget_condition",weather.condition.name)
             .putInt("widget_rain",weather.nextHourRainProbabilityPct ?: -1)
             .putInt("widget_snow",weather.nextHours.firstOrNull()?.snowfallProbabilityPct ?: -1)
