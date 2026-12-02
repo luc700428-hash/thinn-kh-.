@@ -86,7 +86,7 @@ jobs:
           gradle --no-daemon --no-configuration-cache --console=plain \
             --project-dir android-project --max-workers=2 \
             --init-script "$RUNNER_TEMP/thinn-test-memory.gradle" \
-            '-Dorg.gradle.jvmargs=-Xmx2300m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8' \
+            '-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8' \
             -Pkotlin.compiler.execution.strategy=in-process \
             :app:testDebugUnitTest :app:lintRelease
       - name: Report failing JVM tests and lint errors
@@ -134,7 +134,7 @@ jobs:
         run: >-
           gradle --no-daemon --no-configuration-cache --console=plain
           --project-dir android-project --max-workers=2
-          '-Dorg.gradle.jvmargs=-Xmx2300m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8'
+          '-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8'
           -Pkotlin.compiler.execution.strategy=in-process
           :app:assembleDebug :app:assembleDebugAndroidTest
       - name: Enable Android emulator acceleration
