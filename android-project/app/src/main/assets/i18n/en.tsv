@@ -48,6 +48,7 @@
 023a72b3	Zen Maru Gothic
 024540de	Stop
 0246e233	Undo
+0252767e	Notifications off
 025463cf	Personal task reminders
 027e8f48	Very poor; drive carefully
 0290fa18	Welcome to thinn-khì
@@ -297,6 +298,7 @@
 10581470	Update file
 105f3344	Delete this alarm
 10615931	{0} {1}:00
+10ab6ba7	Events turned off still notify as usual.
 10b134e7	All done — let's start
 10b72f2e	UV index about {0} ({1}) for the next few hours. Wear sunscreen and a hat, and stay in the shade where you can.
 10d46478	Don't stay in open areas or under trees
@@ -331,6 +333,7 @@
 126195a1	Bookish Ming type
 126a85a4	Monitoring live; stop or unpin from the notification
 128ad219	Clear bell
+128d56e4	Try it
 1292d915	Film
 12936a80	active
 12aa7ad0	Couldn't save; check your phone's storage
@@ -452,6 +455,7 @@
 189b8e41	Good morning. This is a preview of the weather alarm voice.
 18a0b091	Increase
 18b39c22	Steady rain
+18b6d810	Only when rain is coming or a warning is in effect
 18b826c4	Earthquake alert · report {0}
 18c04c08	Translations use official local terms. If anything reads awkwardly, please let us know. Official source text such as CWA warnings is shown as issued.
 190d48ff	Moderate breeze
@@ -478,6 +482,8 @@
 1a365044	Not valid live data · no intensity calculated
 1a4ebd0b	Mostly clear night
 1a56025f	1999/09/21 historical scenario · not a live alert
+1a7058c5	Turn it on in Settings › Apps › thinn-khì › Notifications.
+1a7750ad	The bigger the widget, the more it shows.
 1a8eb8bb	Weather alarms and reminders right on time
 1a9db36b	Phone media volume is 0; turn it up with the volume keys
 1ab075ec	FCM topic subscription active
@@ -523,10 +529,12 @@
 1cb3971f	To {0}
 1cca1230	Tonight's highlights
 1d2f5bc5	Merging…
+1d435dec	Earthquake alerts and rain countdowns appear in the Now Bar and status bar.
 1d4ec78c	Wind
 1d54c585	A successful subscription doesn't mean the backend is deployed or that a lawful real-time warning source is in place. This service can't guarantee notification before an earthquake arrives; for emergency information rely on the CWA and your phone's official emergency alerts.
 1d69c980	Notification sounds · choose from 20
 1d7189d0	{0} min
+1d7a8b08	☂ Rain within 1 hour
 1d984d12	Monitor
 1d9dac82	Allow camera
 1da29707	Share weather
@@ -785,6 +793,7 @@
 2c83c321	Direction of movement
 2c96e7d8	White balance
 2c97a70b	Good laundry day tomorrow
+2c9c336d	Once on, earthquake alerts, rain countdowns and download progress appear here live.
 2c9cde0a	Updating CWA announcements…
 2ca76c81	Intensity at your location awaiting source
 2cbdaa1b	Zoom {0}×
@@ -1020,6 +1029,7 @@
 39f10b90	Now about {0}°C · {1}
 39f1afcd	When automatic is on, appearance follows your phone's system setting; manual mode keeps your choice.
 39fb2c8c	Relative humidity
+3a1322a3	This One UI version only opens the Now Bar to Samsung-approved apps, so events show as a pinned notification and in the status bar; from One UI 8.5 they enter the Now Bar.
 3a21cc31	Test source event (no alert)
 3a2d8444	Pausing download…
 3a34d49b	To be updated
@@ -1028,6 +1038,7 @@
 3a5ee56f	Updates tonight
 3a9430a8	Chance of snow
 3a9644a6	Pick at random
+3a9f1b47	Rain in {0} min
 3aa26542	Real progress
 3aaf3347	Close-up
 3abf34b1	Humidity about {0}%; slow to dry
@@ -1045,6 +1056,7 @@
 3b805cd5	Typhoon
 3b9bd1df	No hourly forecast for this period. Open the app for the latest data.
 3ba20773	{0} watching {1}
+3ba89d19	Notifications are off, so earthquake alerts and rain countdowns can’t appear.
 3bd0f606	Please turn on emergency alert mode first
 3bd49c1e	Edit the photo you just took
 3bdf594c	Personal medicines and copies of prescriptions
@@ -1219,6 +1231,7 @@
 4492ada3	Post-earthquake data, not an early earthquake warning
 4495bf14	Low
 449fe339	Test data
+44a5ace0	More options
 44a5d037	Sky now
 44afa021	Earthquake information
 44bf7585	Triple
@@ -1452,10 +1465,12 @@
 52aaa1d3	Penghu
 52c188d8	Average speed zone, limit {0}
 52cd0ea0	{0} family members need attention
+52d3566c	Alert only at {0}% chance of rain or more
 52d43ce2	Restore default appearance
 52e32b67	Very cold
 52edffa9	If the air quality model runs high, sensitive groups should limit strenuous outdoor activity.
 530f5951	View
+531b71f5	Always shows the current weather, or the event when something happens
 5324c8cb	Aurora synth
 5340a15a	WSW
 53445c60	Inspired by the open-source TREM-Lite project
@@ -1546,6 +1561,7 @@
 58af7bbe	Steadier footage while walking
 58ba3375	Every widget resizes from 2×2 to 10×10; the bigger it is, the more it shows: hourly, weekly, going-out tips and warnings.
 58c3eb8f	This version is already installed. Check for updates again.
+58ca24e5	Add weather
 58cae29a	UV: {0}
 58cebeb3	Yingge
 58dc9793	22–7 h
@@ -1636,6 +1652,7 @@
 5d1a8020	Third-party data source · not a government disaster alert
 5d1dd1f0	Download
 5d2319e0	No planets above the horizon now; try moving the time forward.
+5d265bf9	Notification mode
 5d298b4c	Show watermark in viewfinder
 5d4ab47e	Not scheduled
 5d58904d	Old injury aches
@@ -1767,6 +1784,7 @@
 65270f81	Data & system
 6535a809	Below 10°C, dress fully for the cold
 653b32f2	Quiet hours
+655509f1	Ahead: {0}
 6558a95f	Valentine's Day
 6563aa57	Remember your umbrella
 6578a955	Different from the forecast — switched to the weather you see and fetching the latest observations and radar. Thank you!
@@ -1862,6 +1880,7 @@
 6a88716b	Long Cang
 6a997537	Rainy window jazz
 6aa3be42	Weather warning alerts
+6aadb28e	Ongoing events appear in the status-bar chip and on the lock screen.
 6ab4795c	Invalid APK version format
 6ac157ce	Ishigaki Island
 6adaa451	Rainlight beat
@@ -1923,12 +1942,14 @@
 6e6593ce	\nOpen the app to send a weather check-in card in one tap.
 6e803873	Voice / engine
 6e82395a	, limit {0} km/h
+6e8ec0a9	A one-minute demo was sent — check the lock screen or status bar.
 6e95eb87	Record watermark into video
 6e9bb9bd	−1 hour
 6eb9315f	Turn off voice alerts
 6ec6e386	Northwest Pacific
 6ee3f299	4 frames
 6ee52721	Add family member
+6ee5a1d0	Couldn’t send — make sure notifications are on.
 6ef217d3	Zhuifen
 6efcff4b	Font weight
 6f26354e	Xizhi
@@ -2123,6 +2144,7 @@
 7bac8020	Maximum wind speed
 7bb8ee32	Gusts up to about {0} km/h. Secure items on balconies and watch for crosswinds when cycling or near the sea.
 7bbed12e	Morning dew
+7bc2c149	Events to show
 7bd53a62	Drag to reorder
 7bdf1511	Masks, wet wipes and hygiene items
 7bfd69e8	Retry
@@ -2669,6 +2691,7 @@
 9b6a5d25	Enter on-board mode
 9b7089a5	Nothing to worry about
 9b7764e9	{0}:{1}
+9b8de2c4	Earthquakes, rain and alarms appear in the Super Island at the top.
 9b8ecc74	Contour
 9b9fd751	Five-storey pagoda, Kyoto
 9baa2575	Oriental Pearl Tower, Shanghai
@@ -2728,6 +2751,7 @@
 9e2f8502	Sun and moon positions can't be calculated for this place right now; try another date or place.
 9e56520c	No tasks yet
 9e5aeabb	☼ Partly cloudy
+9e7efca4	Tap the buddy on your home screen to pat it.
 9e81f72e	One small request at a time
 9e89576f	Chishang
 9e8b1014	Updating weather
@@ -2795,6 +2819,7 @@ a1dba421	Couldn't read the photo; please shoot again
 a1ef742c	No alerts received recently.
 a2007845	Expired {0} days ago
 a21ac726	{0}\nDrop, cover, hold on · {1} report {2}\nLocal intensity and arrival are estimated on this phone; follow your local government's alerts
+a22b8a50	Off
 a232aade	Sea and land typhoon warning
 a24a929e	Tap a unit to switch; ⇄ swaps source and target. Conversion works offline.
 a25517ca	Tracks, times and warnings follow CWA announcements; the map zooms offline without opening a website.
@@ -2938,6 +2963,7 @@ a98664f8	I like you best
 a98a3fa7	Map arrow
 a9be3f9c	Watch for airborne particles and low visibility
 a9c4a79d	Replay {0} {1}
+a9cbfe2e	This phone uses a pinned notification that updates live, with everything included.
 a9d4bbc7	Can't open this photo
 a9de8f75	Main shaking
 a9deeb03	Frequent police presence
@@ -3180,6 +3206,7 @@ b679d5cc	Ruisui
 b6a091f1	Condition {0}
 b6bb76d3	Events shown on the Super Island
 b6bd02ce	Software update
+b6d7302b	No weather (earthquake alerts and driving still show)
 b6e5a654	Iansui
 b711aa9a	Can't get your current location. Move to an open area, check GPS and network, and try again.
 b729f20c	Above
@@ -3364,6 +3391,7 @@ c0549065	 · wake-up weather voice
 c05bb728	Passed the {0}
 c06e83c1	Tue
 c07776ce	Miaoli
+c084d1d3	Show the current weather on alarm and timer islands
 c091db3c	Soft piano with a clear beat · adapts to weather
 c0ca6877	County intensity map:
 c0e0f70c	First quarter
@@ -3627,6 +3655,7 @@ cf791117	Microphone permission is needed to record
 cf7c3ed7	+3 hours
 cfd3d0ea	Within six hours it gets cooler around {0}, with temperature or feels-like about {1}°C; take your jacket for the trip back.
 cfe5209f	Taiwan high-res
+cfe878e5	When rain is near
 cfeb4703	Ethereal · electric piano groove · 100 BPM
 d0079610	Widget appearance
 d01ebebb	W
@@ -3679,6 +3708,7 @@ d23f15b6	Update ready; open the app to install
 d24525a1	Sensitive groups take care
 d24c3561	Updating weather
 d267dc2d	Refresh warnings
+d26a6545	Long-press the home screen › Widgets › thinn-khì.
 d2723259	Taipei 101
 d278af6c	Check the weather where your family is
 d28ee03b	EEEE, MMM dd
@@ -3931,6 +3961,7 @@ e22ec60f	In the heat, drink water and limit long sun exposure.
 e230a6d5	Affects {0}
 e244ef7e	Light freezing rain
 e254bd4a	Not updated for over 20 seconds · station observation temporarily unavailable
+e25a8b86	Widgets on the lock screen hide private details as set here.
 e26fae57	{0} items to go
 e2878b68	Before you head out, open thinn-khì to refresh the forecast and check any warnings from the Central Weather Administration.
 e2990b71	Latest observation
@@ -4350,6 +4381,7 @@ fb36674d	Taiwan
 fb4b0033	Lavender
 fb4da2ae	Hot
 fb594dbb	Vector base map © NLSC · warning data: CWA
+fb6b68d3	Lock-screen weather
 fb87e06f	Earthquake early warning received! Brace for strong shaking! This is a fictional local drill, not a real earthquake.
 fbac353b	Clear search
 fbaccc3d	Wind speed {0} m/s

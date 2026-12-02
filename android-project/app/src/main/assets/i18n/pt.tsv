@@ -48,6 +48,7 @@
 023a72b3	Zen Maru Gothic
 024540de	Parar
 0246e233	Desfazer
+0252767e	Notificações desativadas
 025463cf	Lembretes de tarefas pessoais
 027e8f48	Muito ruim; dirija com cuidado
 0290fa18	Boas-vindas ao thinn-khì
@@ -297,6 +298,7 @@
 10581470	Arquivo de atualização
 105f3344	Excluir este alarme
 10615931	{0} {1}h
+10ab6ba7	Os eventos desativados continuam a ser notificados normalmente.
 10b134e7	Tudo pronto: vamos começar
 10b72f2e	Índice UV de cerca de {0} ({1}) nas próximas horas. Use protetor solar e chapéu, e fique na sombra quando puder.
 10d46478	Não fique em áreas abertas nem embaixo de árvores
@@ -331,6 +333,7 @@
 126195a1	Ming como a dos livros
 126a85a4	Monitorando ao vivo; pare ou desafixe pela notificação
 128ad219	Sino claro
+128d56e4	Experimentar
 1292d915	Filme
 12936a80	ativas
 12aa7ad0	Não foi possível salvar; verifique o armazenamento do celular
@@ -452,6 +455,7 @@
 189b8e41	Bom dia. Esta é uma prévia da voz do alarme meteorológico.
 18a0b091	Aumentar
 18b39c22	Chuva contínua
+18b6d810	Só quando a chuva se aproxima ou há um aviso
 18b826c4	Alerta de terremoto · relatório {0}
 18c04c08	As traduções usam a terminologia oficial local. Se algo soar estranho, avise a gente. Textos oficiais originais, como os alertas da CWA, aparecem como foram emitidos.
 190d48ff	Brisa moderada
@@ -478,6 +482,8 @@
 1a365044	Dados ao vivo inválidos · sem intensidade calculada
 1a4ebd0b	Noite com poucas nuvens
 1a56025f	Cenário histórico de 21/09/1999 · não é um alerta ao vivo
+1a7058c5	Ative em Definições › Apps › thinn-khì › Notificações.
+1a7750ad	Quanto maior o widget, mais ele mostra.
 1a8eb8bb	Alarmes e lembretes do tempo pontuais ao segundo
 1a9db36b	O volume de mídia do celular está em 0; aumente com os botões de volume
 1ab075ec	Assinatura do tópico do FCM ativa
@@ -523,10 +529,12 @@
 1cb3971f	Sentido {0}
 1cca1230	Destaques desta noite
 1d2f5bc5	Combinando…
+1d435dec	Alertas de sismo e contagem de chuva aparecem na Now Bar e na barra de estado.
 1d4ec78c	Vento
 1d54c585	Uma assinatura bem-sucedida não significa que o backend está implantado nem que há uma fonte legal de alertas em tempo real. Este serviço não garante avisos antes de o terremoto chegar; em emergências, confie na CWA e nos alertas oficiais de emergência do seu celular.
 1d69c980	Sons de notificação · 20 para escolher
 1d7189d0	{0} min
+1d7a8b08	☂ Chuva em 1 h
 1d984d12	Monitorar
 1d9dac82	Permitir câmera
 1da29707	Compartilhar o tempo
@@ -785,6 +793,7 @@
 2c83c321	Direção de deslocamento
 2c96e7d8	Balanço de branco
 2c97a70b	Amanhã é bom para secar roupa
+2c9c336d	Depois de ativar, alertas de sismo, contagens de chuva e transferências aparecem aqui ao vivo.
 2c9cde0a	Atualizando comunicados da CWA…
 2ca76c81	Intensidade na sua localização aguardando a fonte
 2cbdaa1b	Zoom {0}×
@@ -1020,6 +1029,7 @@
 39f10b90	Agora cerca de {0}°C · {1}
 39f1afcd	Com o automático ativado, a aparência segue a configuração do sistema do celular; o modo manual mantém sua escolha.
 39fb2c8c	Umidade relativa
+3a1322a3	Nesta versão do One UI a Now Bar só aceita apps aprovadas pela Samsung; os eventos aparecem como notificação fixa e na barra de estado, e a partir do One UI 8.5 na Now Bar.
 3a21cc31	Evento de teste da fonte (sem alerta)
 3a2d8444	Pausando o download…
 3a34d49b	Aguardando atualização
@@ -1028,6 +1038,7 @@
 3a5ee56f	Atualizar hoje à noite
 3a9430a8	Chance de neve
 3a9644a6	Escolher ao acaso
+3a9f1b47	Chuva em {0} min
 3aa26542	Progresso real
 3aaf3347	Close
 3abf34b1	Umidade de cerca de {0}%; demora a secar
@@ -1045,6 +1056,7 @@
 3b805cd5	Tufão
 3b9bd1df	Não há previsão por hora para este período. Abra o app para ver os dados mais recentes.
 3ba20773	{0} vigiando {1}
+3ba89d19	As notificações estão desativadas: alertas de sismo e contagens de chuva não podem aparecer.
 3bd0f606	Ative primeiro o modo de alerta de emergência
 3bd49c1e	Editar a foto que você acabou de tirar
 3bdf594c	Medicamentos pessoais e cópias das receitas
@@ -1219,6 +1231,7 @@
 4492ada3	Dados posteriores ao terremoto, não é um alerta antecipado
 4495bf14	Baixo
 449fe339	Dados de teste
+44a5ace0	Mais opções
 44a5d037	O céu agora
 44afa021	Informações sobre terremotos
 44bf7585	Triplo
@@ -1452,10 +1465,12 @@
 52aaa1d3	Penghu
 52c188d8	Trecho de velocidade média, limite {0}
 52cd0ea0	{0} familiares precisam de atenção
+52d3566c	Avisar só com {0}% ou mais de probabilidade de chuva
 52d43ce2	Restaurar aparência padrão
 52e32b67	Muito frio
 52edffa9	Se o modelo de qualidade do ar indicar valores altos, pessoas sensíveis devem limitar atividades intensas ao ar livre.
 530f5951	Ver
+531b71f5	Mostra sempre o tempo atual ou o evento quando acontece
 5324c8cb	Sintetizador aurora
 5340a15a	OSO
 53445c60	Inspirado no projeto de código aberto TREM-Lite
@@ -1546,6 +1561,7 @@
 58af7bbe	Imagem mais estável ao caminhar
 58ba3375	Cada widget vai de 2×2 a 10×10; quanto maior, mais mostra: por hora, semana, dicas de saída e alertas.
 58c3eb8f	Esta versão já está instalada. Procure atualizações novamente.
+58ca24e5	Incluir o tempo
 58cae29a	UV: {0}
 58cebeb3	Yingge
 58dc9793	22–7 h
@@ -1636,6 +1652,7 @@
 5d1a8020	Fonte de dados de terceiros · não é um alerta governamental de desastres
 5d1dd1f0	Baixar
 5d2319e0	Nenhum planeta acima do horizonte agora; tente avançar o horário.
+5d265bf9	Modo notificação
 5d298b4c	Mostrar marca d'água no visor
 5d4ab47e	Não agendado
 5d58904d	Dor de lesões antigas
@@ -1767,6 +1784,7 @@
 65270f81	Dados e sistema
 6535a809	Abaixo de 10°C, agasalhe-se bem
 653b32f2	Horário silencioso
+655509f1	Antecedência: {0}
 6558a95f	Dia dos Namorados
 6563aa57	Não esqueça o guarda-chuva
 6578a955	Diferente da previsão: mudamos para o tempo que você vê e estamos buscando as últimas observações e o radar. Obrigado!
@@ -1862,6 +1880,7 @@
 6a88716b	Long Cang
 6a997537	Jazz de janela chuvosa
 6aa3be42	Alertas meteorológicos
+6aadb28e	Os eventos em curso aparecem na cápsula da barra de estado e no ecrã de bloqueio.
 6ab4795c	Formato de versão do APK inválido
 6ac157ce	Ilha Ishigaki
 6adaa451	Batida de luz e chuva
@@ -1923,12 +1942,14 @@
 6e6593ce	\nAbra o app para enviar um cartão de carinho do tempo com um toque.
 6e803873	Voz / mecanismo
 6e82395a	, limite {0} km/h
+6e8ec0a9	Demo de um minuto enviada: veja o ecrã de bloqueio ou a barra de estado.
 6e95eb87	Gravar a marca d'água no vídeo
 6e9bb9bd	−1 hora
 6eb9315f	Desativar avisos de voz
 6ec6e386	Pacífico Noroeste
 6ee3f299	4 fotos
 6ee52721	Adicionar familiar
+6ee5a1d0	Não foi possível enviar: verifique se as notificações estão ativas.
 6ef217d3	Zhuifen
 6efcff4b	Espessura da fonte
 6f26354e	Xizhi
@@ -2123,6 +2144,7 @@
 7bac8020	Vento máximo
 7bb8ee32	Rajadas de até cerca de {0} km/h. Prenda objetos na varanda e cuidado com vento lateral de bicicleta ou perto do mar.
 7bbed12e	Orvalho da manhã
+7bc2c149	Eventos a mostrar
 7bd53a62	Arraste para reordenar
 7bdf1511	Máscaras, lenços umedecidos e itens de higiene
 7bfd69e8	Tentar de novo
@@ -2669,6 +2691,7 @@
 9b6a5d25	Entrar no modo viagem
 9b7089a5	Nada com que se preocupar
 9b7764e9	{0}h{1}
+9b8de2c4	Sismos, chuva e alarmes aparecem na Super Island no topo.
 9b8ecc74	Relevo
 9b9fd751	Pagode de cinco andares, Quioto
 9baa2575	Torre Pérola Oriental, Xangai
@@ -2728,6 +2751,7 @@
 9e2f8502	Não é possível calcular agora as posições do sol e da lua para este lugar; tente outra data ou outro lugar.
 9e56520c	Ainda não há tarefas
 9e5aeabb	☼ Parcialmente nublado
+9e7efca4	Toque no companheiro no ecrã inicial para lhe fazer festas.
 9e81f72e	Um pequeno pedido de cada vez
 9e89576f	Chishang
 9e8b1014	Atualizando o tempo
@@ -2795,6 +2819,7 @@ a1dba421	Não foi possível ler a foto; fotografe de novo
 a1ef742c	Nenhum alerta recebido recentemente.
 a2007845	Vencido há {0} dias
 a21ac726	{0}\nAbaixe-se, proteja-se, segure-se · {1} aviso {2}\nIntensidade e chegada estimadas pelo telefone; siga os alertas oficiais
+a22b8a50	Desativado
 a232aade	Alerta de tufão marítimo e terrestre
 a24a929e	Toque numa unidade para trocá-la; ⇄ inverte origem e destino. A conversão funciona offline.
 a25517ca	Trajetórias, horários e alertas seguem os comunicados da CWA; o mapa amplia offline, sem abrir nenhum site.
@@ -2938,6 +2963,7 @@ a98664f8	Você é meu favorito
 a98a3fa7	Seta do mapa
 a9be3f9c	Atenção a partículas em suspensão e baixa visibilidade
 a9c4a79d	Reprodução {0} {1}
+a9cbfe2e	Este telemóvel usa uma notificação fixa atualizada ao vivo, igualmente completa.
 a9d4bbc7	Não é possível abrir esta foto
 a9de8f75	Tremor principal
 a9deeb03	Presença policial frequente
@@ -3180,6 +3206,7 @@ b679d5cc	Ruisui
 b6a091f1	Condição {0}
 b6bb76d3	Eventos na Super Island
 b6bd02ce	Atualização de software
+b6d7302b	Sem tempo (alertas de sismo e condução continuam)
 b6e5a654	Iansui
 b711aa9a	Não foi possível obter sua localização atual. Vá para um lugar aberto, verifique o GPS e a rede e tente de novo.
 b729f20c	Maior que
@@ -3364,6 +3391,7 @@ c0549065	 · voz meteorológica ao acordar
 c05bb728	Passou pelo {0}
 c06e83c1	Ter
 c07776ce	Miaoli
+c084d1d3	Mostrar o tempo atual nas ilhas de alarme e temporizador
 c091db3c	Piano suave com batida marcada · adapta-se ao tempo
 c0ca6877	Mapa de intensidade por condado:
 c0e0f70c	Quarto crescente
@@ -3627,6 +3655,7 @@ cf791117	É preciso permissão do microfone para gravar
 cf7c3ed7	+3 horas
 cfd3d0ea	Nas próximas seis horas esfria por volta das {0}, com temperatura ou sensação de cerca de {1}°C; leve o casaco para a volta.
 cfe5209f	Taiwan alta resolução
+cfe878e5	Quando a chuva está perto
 cfeb4703	Etéreo · groove de piano elétrico · 100 BPM
 d0079610	Aparência do widget
 d01ebebb	O
@@ -3679,6 +3708,7 @@ d23f15b6	Atualização pronta; abra o app para instalar
 d24525a1	Grupos sensíveis, atenção
 d24c3561	Atualizando o tempo
 d267dc2d	Atualizar alertas
+d26a6545	Toque longo no ecrã inicial › Widgets › thinn-khì.
 d2723259	Taipei 101
 d278af6c	O tempo onde sua família está
 d28ee03b	EEEE, dd 'de' MMM
@@ -3931,6 +3961,7 @@ e22ec60f	No calor, beba água e limite a exposição prolongada ao sol.
 e230a6d5	Afeta {0}
 e244ef7e	Chuva congelante fraca
 e254bd4a	Sem atualização há mais de 20 segundos · observação da estação temporariamente indisponível
+e25a8b86	Os widgets no ecrã de bloqueio ocultam dados privados conforme estes ajustes.
 e26fae57	Faltam {0}
 e2878b68	Antes de sair, abra o thinn-khì para atualizar a previsão e confira os alertas da Administração Central de Meteorologia.
 e2990b71	Última observação
@@ -4350,6 +4381,7 @@ fb36674d	Taiwan
 fb4b0033	Lavanda
 fb4da2ae	Calor
 fb594dbb	Mapa base vetorial © NLSC · dados de alertas: CWA
+fb6b68d3	Tempo no ecrã de bloqueio
 fb87e06f	Alerta antecipado de terremoto recebido! Prepare-se para tremores fortes! Este é um simulado local fictício, não um terremoto real.
 fbac353b	Limpar pesquisa
 fbaccc3d	Velocidade do vento {0} m/s

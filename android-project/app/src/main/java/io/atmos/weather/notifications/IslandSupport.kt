@@ -31,6 +31,16 @@ object IslandSupport {
         }
     }
 
+    fun isSamsung() = Build.MANUFACTURER.equals("samsung", true) || Build.BRAND.equals("samsung", true)
+
+    /** One UI as Samsung writes it in ro.build.version.oneui (80500 = One UI 8.5); null elsewhere. */
+    fun oneUi(): Int? = runCatching {
+        Class.forName("android.os.SystemProperties").getMethod("get", String::class.java).invoke(null, "ro.build.version.oneui") as String
+    }.getOrNull()?.trim()?.toIntOrNull()?.takeIf { it > 0 }
+
+    /** One UI 8.5 opened the Now Bar to third-party Live Updates marked as automation notifications. */
+    fun samsungNowBarOpen(version: Int? = oneUi()) = version == null || version >= 80500
+
     /** Every brand and how it is reached, for the settings list. */
     val all = listOf("Xiaomi", "samsung", "Google", "OnePlus", "vivo", "HONOR", "HUAWEI", "motorola")
 }

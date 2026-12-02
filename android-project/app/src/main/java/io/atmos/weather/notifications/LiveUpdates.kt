@@ -63,6 +63,9 @@ object LiveUpdates {
     }
 
     const val TEST_ID=740990
+    const val SAMSUNG_AUTOMATION="android.ongoingActivityNoti.automation"
+    const val SAMSUNG_AUTOMATION_PACKAGE="android.ongoingActivityNoti.automationPackage"
+    fun isSamsung()=Build.MANUFACTURER.equals("samsung",true)||Build.BRAND.equals("samsung",true)
 
     /**
      * A one-minute sample Live Update, so the user can see what the chip and lock-screen card look
@@ -83,7 +86,7 @@ object LiveUpdates {
             .setContentIntent(open)
             .setTimeoutAfter(61_000L)
         progress(b,0,60,0xFF328E74.toInt(),indeterminate=true)
-        promote(b,null,end)
+        promote(b,"測試",end,ctx=ctx)
         return runCatching {
             (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(TEST_ID,NotificationText.localized(b.build()));true
         }.getOrDefault(false)
@@ -106,6 +109,13 @@ object LiveUpdates {
         // it then stays an ordinary ongoing notification with the same countdown.
         val allowed=group==null||ctx==null||SurfacePreferences.live(ctx,group)
         builder.setOngoing(true).setColorized(false).setOnlyAlertOnce(true).setRequestPromotedOngoing(allowed)
+        // Samsung One UI 8.5+ only lets allow-listed apps into the Now Bar and status-bar chip,
+        // unless the notification is marked as an automation Live Update (its own SystemUI key).
+        // The private "style" key is deliberately not set: it would send it to Samsung's card path.
+        if(allowed&&isSamsung())builder.addExtras(android.os.Bundle(2).apply {
+            putBoolean(SAMSUNG_AUTOMATION,true)
+            if(ctx!=null)putString(SAMSUNG_AUTOMATION_PACKAGE,ctx.packageName)
+        })
         if(countdownTo!=null&&countdownTo>System.currentTimeMillis()) {
             builder.setWhen(countdownTo).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
         } else if(!chip.isNullOrBlank()&&allowed) builder.setShortCriticalText(io.atmos.weather.ui.I18n.t(chip).take(7))

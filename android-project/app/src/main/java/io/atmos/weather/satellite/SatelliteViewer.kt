@@ -76,6 +76,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.sync.withLock
+import androidx.compose.runtime.snapshotFlow
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -243,11 +246,16 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
     // Forecast pictures and overlays are built once per step, off the main thread, and kept.
     val pictures = remember(ahead) { mutableStateMapOf<Int, ForecastPictures>() }
     val stepOverlays = remember(ahead) { mutableStateMapOf<Int, FieldOverlay>() }
-    LaunchedEffect(forecastIndex, ahead) {
-        val s = step ?: return@LaunchedEffect
-        if (forecastIndex !in pictures) withContext(Dispatchers.Default) { runCatching { ForecastPictures.build(s.second) }.getOrNull() }?.let { pictures[forecastIndex] = it }
-        if (forecastIndex !in stepOverlays) withContext(Dispatchers.Default) { runCatching { FieldOverlay.build(s.second.grid) }.getOrNull() }?.let { stepOverlays[forecastIndex] = it }
+    // The shown step and the next three are prepared ahead, so playback never waits for a build.
+    LaunchedEffect(forecastIndex.coerceAtLeast(0), ahead) {
+        val from = forecastIndex.coerceAtLeast(0)
+        for (k in from..minOf(from + 3, ahead.lastIndex)) {
+            val s = ahead[k].second
+            if (k !in pictures) withContext(Dispatchers.Default) { runCatching { ForecastPictures.build(s) }.getOrNull() }?.let { pictures[k] = it }
+            if (k !in stepOverlays) withContext(Dispatchers.Default) { runCatching { FieldOverlay.build(s.grid) }.getOrNull() }?.let { stepOverlays[k] = it }
+        }
     }
+    fun ready(i: Int) = i < frames.size || (i - frames.size).let { it in pictures && it in stepOverlays }
     // The camera is read only while drawing and in effects, so a drag redraws the map and nothing else.
     fun currentView() = if (size.width > 0 && pxPerKm > 0) viewport(centerLon, centerLat, pxPerKm, size) else null
     // Tiles for a wide margin around the view (about three screens across): dragging within it needs
@@ -273,7 +281,14 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
         if (frames.isEmpty() || tiles.isEmpty()) return@LaunchedEffect
         loaded.set(frames.sumOf { t -> tiles.count { SatelliteSource.cached(channel, t, it) != null } })
         progress = loaded.get() * 100 / needed.coerceAtLeast(1)
-        val ticker = launch { while (isActive) { delay(450); revision++; progress = (loaded.get() * 100 / needed.coerceAtLeast(1)).coerceIn(0, 100) } }
+        val ticker = launch {
+            var seen = -1
+            while (isActive) {
+                delay(700)
+                val n = loaded.get()
+                if (n != seen) { seen = n; revision++; progress = (n * 100 / needed.coerceAtLeast(1)).coerceIn(0, 100) }
+            }
+        }
         suspend fun fetch(time: Instant, list: List<SatelliteSource.Tile>, count: Boolean) = supervisorScope {
             list.map { tile -> launch {
                 if (SatelliteSource.cached(channel, time, tile) == null) {
@@ -292,7 +307,10 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
         if (!playing || reduce || total < 2) return@LaunchedEffect
         while (isActive) {
             delay(if (index >= total - 1) 1400L else stepMs(index >= frames.size).toLong())
-            index = if (index >= total - 1) 0 else index + 1
+            val next = if (index >= total - 1) 0 else index + 1
+            var waited = 0
+            while (!ready(next) && waited < 3000) { delay(50); waited += 50 }
+            index = next
         }
     }
     // Wind particles run only while the layer is on and the page is visible.
@@ -312,6 +330,7 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
         }
     }
     val atlas = rememberRegionalVectorAtlas()
+    val atlasHolder = rememberUpdatedState(atlas)
     val textPaint = remember { Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD) } }
     val taipei = remember { ZoneId.of("Asia/Taipei") }
     val timeLabel = when {
@@ -345,10 +364,32 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
     var drawnLon by remember { mutableDoubleStateOf(centerLon) }
     var drawnLat by remember { mutableDoubleStateOf(centerLat) }
     var drawnScale by remember { mutableDoubleStateOf(0.0) }
-    LaunchedEffect(centerLon, centerLat, pxPerKm, size) {
-        if (pxPerKm <= 0) return@LaunchedEffect
-        if (drawnScale > 0) delay(120)
-        drawnLon = centerLon; drawnLat = centerLat; drawnScale = pxPerKm
+    // Read inside a snapshot flow (not in composition), so a drag never recomposes the page.
+    LaunchedEffect(Unit) {
+        snapshotFlow { listOf(centerLon, centerLat, pxPerKm, size.width.toDouble(), size.height.toDouble()) }.collectLatest { c ->
+            if (c[2] <= 0) return@collectLatest
+            if (drawnScale > 0) delay(120)
+            drawnLon = c[0]; drawnLat = c[1]; drawnScale = c[2]
+        }
+    }
+    // Land, coastlines and the lat/lon grid are baked into pictures off the main thread whenever
+    // the view comes to rest; frames, fades and playback then only place those pictures.
+    val density = LocalDensity.current
+    var landBake by remember { mutableStateOf<Baked?>(null) }
+    var lineBake by remember { mutableStateOf<Baked?>(null) }
+    val bakeMask = SatelliteLayer.GRID.bit or SatelliteLayer.COAST.bit
+    LaunchedEffect(atlasHolder.value, density.density) {
+        val atlas = atlasHolder.value
+        snapshotFlow { listOf(drawnLon, drawnLat, drawnScale, size.width.toDouble(), size.height.toDouble(), (layers and bakeMask).toDouble()) }
+            .distinctUntilChanged().collectLatest { k ->
+                if (k[2] <= 0 || k[3] <= 0 || k[4] <= 0) return@collectLatest
+                val w = k[3].toInt(); val h = k[4].toInt(); val mask = k[5].toInt()
+                val v = viewport(k[0], k[1], k[2], IntSize(w, h))
+                val (land, lines) = withContext(Dispatchers.Default) {
+                    bakeMutex.withLock { bake(v, w, h, atlas, mask, density.density, density.fontScale) }
+                }
+                landBake = Baked(land, k[0], k[1], k[2]); lineBake = Baked(lines, k[0], k[1], k[2])
+            }
     }
     fun drawnView() = if (size.width > 0 && drawnScale > 0) viewport(drawnLon, drawnLat, drawnScale, size) else null
     val follow = Modifier.graphicsLayer {
@@ -363,7 +404,6 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
         val v = drawnView() ?: return
         if (i < frames.size) { drawSatellite(v, channel, frames, i, tiles, overview); return }
         val k = i - frames.size
-        atlas?.draw(this, v, true)
         pictures[k]?.let { pic ->
             val (x0, y0) = v.project(WeatherField.WEST, WeatherField.NORTH); val (x1, y1) = v.project(WeatherField.EAST, WeatherField.SOUTH)
             val dst = IntOffset(x0.roundToInt(), y0.roundToInt()); val dsz = IntSize((x1 - x0).roundToInt(), (y1 - y0).roundToInt())
@@ -371,9 +411,19 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
             if (layers and SatelliteLayer.RAIN.bit != 0) drawImage(pic.rain, dstOffset = dst, dstSize = dsz, filterQuality = androidx.compose.ui.graphics.FilterQuality.High)
         }
     }
-    val shownOverlay = if (index < frames.size) overlay else stepOverlays[index - frames.size]
+    fun overlayAt(i: Int) = if (i < frames.size) overlay else stepOverlays[i - frames.size]
+    val shownOverlay = overlayAt(index)
+    val fromOverlay = if (fromIndex != index && fromIndex in 0 until total) overlayAt(fromIndex) else null
+    fun DrawScope.fieldLines(o: FieldOverlay) {
+        val v = drawnView() ?: return
+        if (layers and SatelliteLayer.ISOTHERMS.bit != 0) drawContours(v, o.isothermLines, textPaint, isotherm = true)
+        if (layers and SatelliteLayer.ISOBARS.bit != 0) drawContours(v, o.isobarLines, textPaint, isotherm = false)
+        if (layers and SatelliteLayer.WIND.bit != 0) drawBarbs(v, o.grid)
+    }
     Box(Modifier.fillMaxSize().background(MapChrome.Back)) {
-        Box(Modifier.fillMaxSize().onSizeChanged { size = it }.pointerInput(Unit) {
+        // The first size also sets the starting zoom right here, so the map can never be left without a
+        // scale (which made it impossible to drag).
+        Box(Modifier.fillMaxSize().onSizeChanged { size = it; if (pxPerKm <= 0.0 && it.width > 0) pxPerKm = it.width / (28.0 * 111.2 * COS) }.pointerInput(Unit) {
             detectTransformGestures { centroid, pan, zoom, _ ->
                 if (size.width <= 0 || pxPerKm <= 0) return@detectTransformGestures
                 val min = size.width / (70.0 * 111.2 * COS); val max = 5.0
@@ -388,8 +438,11 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
             Box(Modifier.fillMaxSize().then(follow)) {
                 // Each layer is its own drawing, so a cross-fade only changes a layer's alpha and the
                 // contours are not redrawn when the time changes, nor the pictures when a layer does.
+                if (forecastNow || (fromIndex >= frames.size && fromIndex != index)) Canvas(Modifier.fillMaxSize()) {
+                    val v = drawnView() ?: return@Canvas
+                    landBake?.let { placeBaked(it, v) }
+                }
                 Canvas(Modifier.fillMaxSize()) {
-                    @Suppress("UNUSED_EXPRESSION") revision
                     if (fromIndex != index && fromIndex in 0 until total) picture(fromIndex)
                 }
                 Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = if (fromIndex != index && fromIndex in 0 until total) fade.value else 1f }) {
@@ -398,13 +451,17 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
                 }
                 Canvas(Modifier.fillMaxSize()) {
                     val v = drawnView() ?: return@Canvas
-                    if (layers and SatelliteLayer.GRID.bit != 0) drawGraticule(v, textPaint)
-                    if (layers and SatelliteLayer.COAST.bit != 0) atlas?.draw(this, v, true, outline = 0xE6F2D27A.toInt(), outlineDp = 1.1f)
-                    val o = shownOverlay ?: return@Canvas
-                    if (layers and SatelliteLayer.ISOTHERMS.bit != 0) drawContours(v, o.isothermLines, textPaint, isotherm = true)
-                    if (layers and SatelliteLayer.ISOBARS.bit != 0) drawContours(v, o.isobarLines, textPaint, isotherm = false)
-                    if (layers and SatelliteLayer.WIND.bit != 0) drawBarbs(v, o.grid)
-                    if (layers and SatelliteLayer.CENTERS.bit != 0) drawCenters(v, o.centers, textPaint)
+                    lineBake?.let { placeBaked(it, v) }
+                }
+                // Contours and wind barbs of the two times dissolve into each other with the clouds.
+                if (fromOverlay != null && fromOverlay !== shownOverlay) Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = 1f - fade.value }) { fieldLines(fromOverlay) }
+                Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = if (fromOverlay != null && fromOverlay !== shownOverlay) fade.value else 1f }) { shownOverlay?.let { fieldLines(it) } }
+                // Highs and lows glide along their tracks from one time to the next.
+                if (layers and SatelliteLayer.CENTERS.bit != 0) Canvas(Modifier.fillMaxSize()) {
+                    val v = drawnView() ?: return@Canvas
+                    val to = shownOverlay?.centers ?: return@Canvas
+                    val from = if (fromOverlay != null && fromOverlay !== shownOverlay) fromOverlay.centers else null
+                    drawCenters(v, glideCenters(from, to, fade.value), textPaint)
                 }
             }
             if (flowOn) Canvas(Modifier.fillMaxSize()) {
@@ -440,12 +497,20 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
             MapRoundButton(Icons.Rounded.MyLocation, "回到所在地", { centerLon = longitude.coerceIn(80.0, 170.0); centerLat = latitude.coerceIn(-10.0, 55.0); if (size.width > 0) pxPerKm = size.width / (28.0 * 111.2 * COS) })
         }
 
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 10.dp)) {
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             androidx.compose.animation.AnimatedVisibility(layers and SatelliteLayer.RAIN.bit != 0 && forecastNow,
                 enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) { RainLegend(Modifier.padding(bottom = 8.dp)) }
             if (fieldStatus.isNotEmpty()) MapNote(fieldStatus, Modifier.padding(bottom = 6.dp))
             MapTimelineCard(playing, total > 1 && !reduce, { playing = !playing },
-                timeline = { m -> MapTimeline(index.toFloat(), total, frames.size, { playing = false; index = it.roundToInt() }, m) }) {
+                timeline = { m ->
+                    // While playing, the thumb glides at the same pace as the pictures dissolve.
+                    val thumb = remember { androidx.compose.animation.core.Animatable(index.toFloat()) }
+                    LaunchedEffect(index) {
+                        if (playing && index > thumb.value) thumb.animateTo(index.toFloat(), androidx.compose.animation.core.tween(stepMs(index >= frames.size), easing = androidx.compose.animation.core.LinearEasing))
+                        else thumb.snapTo(index.toFloat())
+                    }
+                    MapTimeline(thumb.value, total, frames.size, { playing = false; index = it.roundToInt() }, m)
+                }) {
                 MapChip("現在", index == frames.lastIndex, Modifier.weight(1f)) { playing = false; index = frames.lastIndex.coerceAtLeast(0) }
                 MapChip("明天", false, Modifier.weight(1f), enabled = ahead.isNotEmpty()) { playing = false; jumpTo(ahead, 1)?.let { index = frames.size + it } }
                 MapChip("3 天後", false, Modifier.weight(1f), enabled = ahead.isNotEmpty()) { playing = false; jumpTo(ahead, 3)?.let { index = frames.size + it } }
@@ -703,5 +768,52 @@ private fun DrawScope.drawBarbs(v: TyphoonViewport, grid: WeatherGrid) {
             val p = base()
             drawLine(color, p, Offset(p.x + px * feather * .55f + sx * feather * .2f, p.y + py * feather * .55f + sy * feather * .2f), w, StrokeCap.Round)
         }
+    }
+}
+
+
+/** A picture baked for one view, placed again (shifted and scaled) for any nearby view. */
+private class Baked(val image: ImageBitmap, val lon: Double, val lat: Double, val scale: Double)
+
+private val bakeMutex = kotlinx.coroutines.sync.Mutex()
+private val bakePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD) }
+
+/** Land (opaque, under the forecast clouds) and coast + grid (transparent, over them) for [v]. */
+private fun bake(v: TyphoonViewport, w: Int, h: Int, atlas: io.atmos.weather.maps.RegionalVectorAtlas?, mask: Int, density: Float, fontScale: Float): Pair<ImageBitmap, ImageBitmap> {
+    val d = androidx.compose.ui.unit.Density(density, fontScale)
+    val size = androidx.compose.ui.geometry.Size(w.toFloat(), h.toFloat())
+    val land = ImageBitmap(w, h, androidx.compose.ui.graphics.ImageBitmapConfig.Rgb565)
+    androidx.compose.ui.graphics.drawscope.CanvasDrawScope().draw(d, androidx.compose.ui.unit.LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(land), size) {
+        drawRect(MapChrome.Back); atlas?.draw(this, v, true)
+    }
+    val lines = ImageBitmap(w, h, androidx.compose.ui.graphics.ImageBitmapConfig.Argb8888)
+    androidx.compose.ui.graphics.drawscope.CanvasDrawScope().draw(d, androidx.compose.ui.unit.LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(lines), size) {
+        if (mask and SatelliteLayer.GRID.bit != 0) drawGraticule(v, bakePaint)
+        if (mask and SatelliteLayer.COAST.bit != 0) atlas?.draw(this, v, true, outline = 0xE6F2D27A.toInt(), outlineDp = 1.1f)
+    }
+    return land to lines
+}
+
+private fun DrawScope.placeBaked(b: Baked, v: TyphoonViewport) {
+    val k = v.pxPerKm / b.scale
+    val cx = size.width / 2.0; val cy = size.height / 2.0
+    val centre = v.project(b.lon, b.lat)
+    val x = centre.first - cx * k; val y = centre.second - cy * k
+    drawImage(b.image, dstOffset = IntOffset(x.roundToInt(), y.roundToInt()),
+        dstSize = IntSize((b.image.width * k).roundToInt(), (b.image.height * k).roundToInt()),
+        filterQuality = androidx.compose.ui.graphics.FilterQuality.Low)
+}
+
+/**
+ * Highs and lows between two times: each is matched to the nearest centre of the same kind at the
+ * other time (within 12°) and slides there; unmatched ones simply appear at the end.
+ */
+internal fun glideCenters(from: List<PressureCenter>?, to: List<PressureCenter>, t: Float): List<PressureCenter> {
+    if (from.isNullOrEmpty() || t >= 1f) return to
+    val e = t * t * (3 - 2 * t)
+    return to.mapNotNull { c ->
+        val m = from.filter { it.high == c.high }.minByOrNull { (it.lat - c.lat).pow(2) + (it.lon - c.lon).pow(2) }
+        if (m == null || (m.lat - c.lat).pow(2) + (m.lon - c.lon).pow(2) > 144.0) { if (t > .5f) c else null }
+        else PressureCenter(c.high, m.lat + (c.lat - m.lat) * e, m.lon + (c.lon - m.lon) * e, m.hPa + (c.hPa - m.hPa) * e)
     }
 }

@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -133,7 +134,8 @@ object MapChrome {
 
 /** The bottom card: play, the timeline, then a row of chips. */
 @Composable fun MapTimelineCard(playing: Boolean, canPlay: Boolean, onPlay: () -> Unit, timeline: @Composable (Modifier) -> Unit, chips: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MapChrome.Card)
+    // Tablets and unfolded foldables: the controls keep a phone-like width instead of stretching.
+    Column(Modifier.widthIn(max = 720.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MapChrome.Card)
         .border(.6.dp, Color.White.copy(alpha = .12f), RoundedCornerShape(24.dp)).padding(horizontal = 10.dp, vertical = 9.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             MapRoundButton(if (playing) androidx.compose.material.icons.Icons.Rounded.Pause else androidx.compose.material.icons.Icons.Rounded.PlayArrow,
@@ -206,7 +208,7 @@ object MapChrome {
     AnimatedVisibility(visible, modifier = Modifier.align(Alignment.BottomCenter),
         enter = slideInVertically(spring(.88f, 420f)) { it } + fadeIn(),
         exit = slideOutVertically(tween(220)) { it } + fadeOut()) {
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(Color(0xF2121820))
+        Column(Modifier.widthIn(max = 600.dp).fillMaxWidth().clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(Color(0xF2121820))
             .navigationBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(title, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
@@ -225,5 +227,5 @@ object MapChrome {
 
 /** The top area: status bar inset, the bar, then the switches below it. */
 @Composable fun MapTopArea(content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
+    Column(Modifier.widthIn(max = 560.dp).fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
 }

@@ -53,7 +53,6 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
     val radarMaxZoom=if(cwa)CwaHighDefinitionRadar.MAX_ZOOM else RadarTilePolicy.RADAR_MAX_ZOOM
     var frames by remember{mutableStateOf<List<RadarFrame>>(emptyList())}
     var position by remember{mutableFloatStateOf(0f)}
-    val currentPosition by rememberUpdatedState(position)
     var playing by remember{mutableStateOf(false)}
     var attempt by remember{mutableIntStateOf(0)};var status by remember{mutableStateOf("正在取得雷達時間軸…")}
     var opacity by remember(cwa){mutableFloatStateOf(if(cwa)1f else .75f)}
@@ -133,7 +132,7 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
                 }
                 prepareMotion()
                 while(isActive) {
-                    val next=RadarPlayback.loadOrder(frames.size,currentPosition).map{frames[it]}
+                    val next=RadarPlayback.loadOrder(frames.size,position).map{frames[it]}
                         .firstOrNull{it.path !in buffered && attempted.add(it.path)}?:break
                     val images=if(next.path.startsWith("cwa:")) {
                         try{CwaHighDefinitionRadar.tiles(context,next,radarTiles)}
@@ -167,14 +166,18 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
             }
         }
     }
-    val sample=RadarPlayback.sample(if(reduce)position.roundToInt().toFloat() else position,frames.size)
-    val first=frames.getOrNull(sample.lower);val second=frames.getOrNull(sample.upper)
-    val lower=first?.let{buffered[it.path]};val upper=second?.let{buffered[it.path]}
-    val prepared=if(first!=null&&second!=null&&lower!=null&&upper!=null)
-        RadarScene(first,second,sample.fraction,lower,upper,motions[first.path to second.path]) else null
+    // The playback position changes every display frame, so it is read only while drawing (and in
+    // a few derived values that change rarely): playing never recomposes the page.
     val memory=remember(cwa){RadarSceneMemory()}
-    val scene=prepared?:memory.scene
-    SideEffect {if(prepared!=null)memory.scene=prepared}
+    fun sceneAt(p:Float):RadarScene? {
+        val sample=RadarPlayback.sample(if(reduce)p.roundToInt().toFloat() else p,frames.size)
+        val first=frames.getOrNull(sample.lower);val second=frames.getOrNull(sample.upper)
+        val lower=first?.let{buffered[it.path]};val upper=second?.let{buffered[it.path]}
+        val prepared=if(first!=null&&second!=null&&lower!=null&&upper!=null)
+            RadarScene(first,second,sample.fraction,lower,upper,motions[first.path to second.path]) else null
+        if(prepared!=null)memory.scene=prepared
+        return prepared?:memory.scene
+    }
     val painter=remember{RadarTemporalPainter()}
     val fetching=baseFetching||radarFetching
     val tileFailure=baseFailure||radarFailure
@@ -182,8 +185,11 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
     // equal round buttons, the timeline card and a layers sheet.
     var sheet by remember{mutableStateOf(false)}
     val timeFormat=remember{DateTimeFormatter.ofPattern("MM/dd HH:mm").withZone(ZoneId.of("Asia/Taipei"))}
-    val displayTime=scene?.let{it.first.time+((it.second.time-it.first.time)*it.fraction).roundToLong()}
-    val timeText=displayTime?.let{"觀測 "+timeFormat.format(Instant.ofEpochSecond(it))}?:status
+    val timeText by remember(reduce){derivedStateOf{
+        sceneAt(position)?.let{"觀測 "+timeFormat.format(Instant.ofEpochSecond(it.first.time+((it.second.time-it.first.time)*it.fraction).roundToLong()))}?:status
+    }}
+    val atLatest by remember{derivedStateOf{frames.isNotEmpty()&&position>=frames.lastIndex}}
+    val outsideCwa by remember{derivedStateOf{cwa&&!CwaHighDefinitionRadar.covers(camera.latitude,camera.longitude)}}
     Box(Modifier.fillMaxSize().background(if(dark)RadarMapStyle.darkBackground else RadarMapStyle.lightBackground)) {
         Box(Modifier.fillMaxSize().onSizeChanged{size=it}) {
             Canvas(Modifier.fillMaxSize().pointerInput(density,cwa) {
@@ -193,7 +199,7 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
                 }
             }) {
                 drawRadarLayers(camera,density,base,emptyMap(),opacity,dark)
-                scene?.let{painter.draw(this,camera,density,it,opacity)}
+                sceneAt(position)?.let{painter.draw(this,camera,density,it,opacity)}
                 val world=camera.world(density)
                 val dx=((RadarProjection.x(longitude)-RadarProjection.x(camera.longitude)+1.5)%1-.5)*world
                 val point=Offset((size.width/2+dx).toFloat(),(size.height/2+(RadarProjection.y(latitude)-RadarProjection.y(camera.latitude))*world).toFloat())
@@ -219,7 +225,7 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
                 !animationReady&&radarFetching->if(motionPending>0&&readyCount==frames.size)"準備連續動畫…" else "預載回放 $readyCount/${frames.size}"
                 baseFetching->"載入底圖…"
                 tileFailure&&!fetching->"部分圖資未完整，可查看已載入時段或重新讀取"
-                cwa&&!CwaHighDefinitionRadar.covers(camera.latitude,camera.longitude)->"超出臺灣高解析圖資範圍，可切換全球雷達"
+                outsideCwa->"超出臺灣高解析圖資範圍，可切換全球雷達"
                 pastNativeLimit->"底圖持續放大；回波細節已達資料來源上限"
                 else->null
             }
@@ -230,11 +236,11 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
             io.atmos.weather.ui.MapRoundButton(Icons.Rounded.Remove,"縮小",{camera=camera.copy(zoom=(camera.zoom-.5).coerceAtLeast(2.0))})
             io.atmos.weather.ui.MapRoundButton(Icons.Rounded.MyLocation,"回到選擇地點",{camera=if(cwa&&!CwaHighDefinitionRadar.covers(latitude,longitude))RadarCamera() else RadarCamera(latitude,longitude,6.5).normalized()})
         }
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(horizontal=12.dp,vertical=10.dp)) {
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(horizontal=12.dp,vertical=10.dp),horizontalAlignment=Alignment.CenterHorizontally) {
             io.atmos.weather.ui.MapTimelineCard(playing,(animationReady||playing)&&frames.size>1&&!reduce,{if(!playing&&position>=frames.lastIndex)position=0f;playing=!playing},
                 timeline={m->io.atmos.weather.ui.MapTimeline(position,frames.size,frames.size,{playing=false;position=selectLoaded(if(reduce)it.roundToInt().toFloat() else it)},m,snap=false,enabled=canScrub&&frames.size>1)}) {
                 io.atmos.weather.ui.MapChip("前一張",false,Modifier.weight(1f),enabled=canScrub){playing=false;position=RadarPlayback.step(position,-1,frames.indices.filter{frames[it].path in buffered})}
-                io.atmos.weather.ui.MapChip("最新",position>=frames.lastIndex&&frames.isNotEmpty(),Modifier.weight(1f),enabled=canScrub){playing=false;position=selectLoaded(frames.lastIndex.toFloat())}
+                io.atmos.weather.ui.MapChip("最新",atLatest,Modifier.weight(1f),enabled=canScrub){playing=false;position=selectLoaded(frames.lastIndex.toFloat())}
                 io.atmos.weather.ui.MapChip("後一張",false,Modifier.weight(1f),enabled=canScrub){playing=false;position=RadarPlayback.step(position,1,frames.indices.filter{frames[it].path in buffered})}
                 io.atmos.weather.ui.MapChip("重新讀取",false,Modifier.weight(1f)){attempt++;tileRetry++}
             }
