@@ -44,6 +44,20 @@ import io.atmos.weather.maps.rememberRegionalVectorAtlas
 import io.atmos.weather.radar.RadarProjection
 import io.atmos.weather.typhoon.TyphoonViewport
 import io.atmos.weather.ui.AppSystemBars
+import io.atmos.weather.ui.MapChrome
+import io.atmos.weather.ui.MapChip
+import io.atmos.weather.ui.MapHaze
+import io.atmos.weather.ui.MapLayerTile
+import io.atmos.weather.ui.MapNote
+import io.atmos.weather.ui.MapPills
+import io.atmos.weather.ui.MapRoundButton
+import io.atmos.weather.ui.MapSheet
+import io.atmos.weather.ui.MapTileGrid
+import io.atmos.weather.ui.MapTimeline
+import io.atmos.weather.ui.MapTimelineCard
+import io.atmos.weather.ui.MapTopArea
+import io.atmos.weather.ui.MapTopBar
+import androidx.compose.ui.graphics.graphicsLayer
 import io.atmos.weather.ui.AppText as Text
 import io.atmos.weather.ui.GlassChoiceGroup
 import io.atmos.weather.ui.GlassIconButton
@@ -277,7 +291,7 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
     LaunchedEffect(playing, total, reduce, allLoaded) {
         if (!playing || reduce || total < 2) return@LaunchedEffect
         while (isActive) {
-            delay(if (index >= total - 1) 1400 else if (index >= frames.size) 450 else 600)
+            delay(if (index >= total - 1) 1400L else stepMs(index >= frames.size).toLong())
             index = if (index >= total - 1) 0 else index + 1
         }
     }
@@ -317,239 +331,160 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
         if (index == shownIndex) return@LaunchedEffect
         fromIndex = shownIndex; shownIndex = index
         if (reduce) { fade.snapTo(1f); return@LaunchedEffect }
-        fade.snapTo(0f); fade.animateTo(1f, androidx.compose.animation.core.tween(if (playing) 420 else 240, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+        // Playing: each picture dissolves into the next over the whole step, linearly, so the clouds
+        // flow like video instead of jumping frame by frame. Scrubbing: a quick soft fade.
+        fade.snapTo(0f)
+        fade.animateTo(1f, if (playing) androidx.compose.animation.core.tween(stepMs(index >= frames.size), easing = androidx.compose.animation.core.LinearEasing)
+            else androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing))
     }
     var sheet by remember { mutableStateOf(false) }
     val forecastNow = index >= frames.size && step != null
-    Box(Modifier.fillMaxSize().background(Color(0xFF05080D))) {
-        // ---- the map, edge to edge
-        Box(Modifier.fillMaxSize().onSizeChanged { size = it }) {
-            Canvas(Modifier.fillMaxSize().pointerInput(Unit) {
-                detectTransformGestures { centroid, pan, zoom, _ ->
-                    if (size.width <= 0 || pxPerKm <= 0) return@detectTransformGestures
-                    val min = size.width / (70.0 * 111.2 * COS); val max = 5.0
-                    val next = (pxPerKm * zoom).coerceIn(min, max)
-                    val dx = centroid.x - size.width / 2.0; val dy = centroid.y - size.height / 2.0
-                    val lonAt = centerLon + dx / (pxPerKm * 111.2 * COS); val latAt = centerLat - dy / (pxPerKm * 111.2)
-                    centerLon = (lonAt - dx / (next * 111.2 * COS) - pan.x / (next * 111.2 * COS)).coerceIn(80.0, 170.0)
-                    centerLat = (latAt + dy / (next * 111.2) + pan.y / (next * 111.2)).coerceIn(-10.0, 55.0)
-                    pxPerKm = next
+    // The map is drawn for the view the camera had when it last came to rest. While a finger moves
+    // it, the drawn layers are only shifted and scaled on the GPU (no redraw at all), and the picture
+    // is redrawn sharp 120 ms after the gesture pauses. This is what keeps panning smooth.
+    var drawnLon by remember { mutableDoubleStateOf(centerLon) }
+    var drawnLat by remember { mutableDoubleStateOf(centerLat) }
+    var drawnScale by remember { mutableDoubleStateOf(0.0) }
+    LaunchedEffect(centerLon, centerLat, pxPerKm, size) {
+        if (pxPerKm <= 0) return@LaunchedEffect
+        if (drawnScale > 0) delay(120)
+        drawnLon = centerLon; drawnLat = centerLat; drawnScale = pxPerKm
+    }
+    fun drawnView() = if (size.width > 0 && drawnScale > 0) viewport(drawnLon, drawnLat, drawnScale, size) else null
+    val follow = Modifier.graphicsLayer {
+        if (drawnScale > 0 && pxPerKm > 0) {
+            val sc = (pxPerKm / drawnScale).toFloat()
+            scaleX = sc; scaleY = sc
+            translationX = ((drawnLon - centerLon) * 111.2 * COS * pxPerKm).toFloat()
+            translationY = ((centerLat - drawnLat) * 111.2 * pxPerKm).toFloat()
+        }
+    }
+    fun DrawScope.picture(i: Int) {
+        val v = drawnView() ?: return
+        if (i < frames.size) { drawSatellite(v, channel, frames, i, tiles, overview); return }
+        val k = i - frames.size
+        atlas?.draw(this, v, true)
+        pictures[k]?.let { pic ->
+            val (x0, y0) = v.project(WeatherField.WEST, WeatherField.NORTH); val (x1, y1) = v.project(WeatherField.EAST, WeatherField.SOUTH)
+            val dst = IntOffset(x0.roundToInt(), y0.roundToInt()); val dsz = IntSize((x1 - x0).roundToInt(), (y1 - y0).roundToInt())
+            if (layers and SatelliteLayer.CLOUD.bit != 0) drawImage(pic.cloud, dstOffset = dst, dstSize = dsz, filterQuality = androidx.compose.ui.graphics.FilterQuality.High)
+            if (layers and SatelliteLayer.RAIN.bit != 0) drawImage(pic.rain, dstOffset = dst, dstSize = dsz, filterQuality = androidx.compose.ui.graphics.FilterQuality.High)
+        }
+    }
+    val shownOverlay = if (index < frames.size) overlay else stepOverlays[index - frames.size]
+    Box(Modifier.fillMaxSize().background(MapChrome.Back)) {
+        Box(Modifier.fillMaxSize().onSizeChanged { size = it }.pointerInput(Unit) {
+            detectTransformGestures { centroid, pan, zoom, _ ->
+                if (size.width <= 0 || pxPerKm <= 0) return@detectTransformGestures
+                val min = size.width / (70.0 * 111.2 * COS); val max = 5.0
+                val next = (pxPerKm * zoom).coerceIn(min, max)
+                val dx = centroid.x - size.width / 2.0; val dy = centroid.y - size.height / 2.0
+                val lonAt = centerLon + dx / (pxPerKm * 111.2 * COS); val latAt = centerLat - dy / (pxPerKm * 111.2)
+                centerLon = (lonAt - dx / (next * 111.2 * COS) - pan.x / (next * 111.2 * COS)).coerceIn(80.0, 170.0)
+                centerLat = (latAt + dy / (next * 111.2) + pan.y / (next * 111.2)).coerceIn(-10.0, 55.0)
+                pxPerKm = next
+            }
+        }) {
+            Box(Modifier.fillMaxSize().then(follow)) {
+                // Each layer is its own drawing, so a cross-fade only changes a layer's alpha and the
+                // contours are not redrawn when the time changes, nor the pictures when a layer does.
+                Canvas(Modifier.fillMaxSize()) {
+                    @Suppress("UNUSED_EXPRESSION") revision
+                    if (fromIndex != index && fromIndex in 0 until total) picture(fromIndex)
                 }
-            }) {
-                @Suppress("UNUSED_EXPRESSION") revision
-                val v = currentView() ?: return@Canvas
-                val t = fade.value
-                fun picture(i: Int, alpha: Float): FieldOverlay? {
-                    if (i < frames.size) { drawSatellite(v, channel, frames, i, tiles, overview, alpha); return overlay }
-                    val k = i - frames.size
-                    if (alpha >= .999f) atlas?.draw(this, v, true)
-                    pictures[k]?.let { pic ->
-                        val (x0, y0) = v.project(WeatherField.WEST, WeatherField.NORTH); val (x1, y1) = v.project(WeatherField.EAST, WeatherField.SOUTH)
-                        val dst = IntOffset(x0.roundToInt(), y0.roundToInt()); val dsz = IntSize((x1 - x0).roundToInt(), (y1 - y0).roundToInt())
-                        if (layers and SatelliteLayer.CLOUD.bit != 0) drawImage(pic.cloud, dstOffset = dst, dstSize = dsz, alpha = alpha, filterQuality = androidx.compose.ui.graphics.FilterQuality.High)
-                        if (layers and SatelliteLayer.RAIN.bit != 0) drawImage(pic.rain, dstOffset = dst, dstSize = dsz, alpha = alpha, filterQuality = androidx.compose.ui.graphics.FilterQuality.High)
-                    }
-                    return stepOverlays[k]
+                Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = if (fromIndex != index && fromIndex in 0 until total) fade.value else 1f }) {
+                    @Suppress("UNUSED_EXPRESSION") revision
+                    picture(index)
                 }
-                if (t < 1f && fromIndex in 0 until total && fromIndex != index) picture(fromIndex, 1f)
-                val o = picture(index, if (t < 1f && fromIndex != index) t else 1f)
-                if (layers and SatelliteLayer.GRID.bit != 0) drawGraticule(v, textPaint)
-                if (layers and SatelliteLayer.COAST.bit != 0) atlas?.draw(this, v, true, outline = 0xE6F2D27A.toInt(), outlineDp = 1.1f)
-                if (o != null) {
+                Canvas(Modifier.fillMaxSize()) {
+                    val v = drawnView() ?: return@Canvas
+                    if (layers and SatelliteLayer.GRID.bit != 0) drawGraticule(v, textPaint)
+                    if (layers and SatelliteLayer.COAST.bit != 0) atlas?.draw(this, v, true, outline = 0xE6F2D27A.toInt(), outlineDp = 1.1f)
+                    val o = shownOverlay ?: return@Canvas
                     if (layers and SatelliteLayer.ISOTHERMS.bit != 0) drawContours(v, o.isothermLines, textPaint, isotherm = true)
                     if (layers and SatelliteLayer.ISOBARS.bit != 0) drawContours(v, o.isobarLines, textPaint, isotherm = false)
                     if (layers and SatelliteLayer.WIND.bit != 0) drawBarbs(v, o.grid)
                     if (layers and SatelliteLayer.CENTERS.bit != 0) drawCenters(v, o.centers, textPaint)
                 }
-                val (px, py) = v.project(longitude, latitude)
-                drawCircle(Color.White, 7.dp.toPx(), Offset(px, py))
-                drawCircle(brandColor(0xFF2F7CF6), 5.dp.toPx(), Offset(px, py))
             }
             if (flowOn) Canvas(Modifier.fillMaxSize()) {
                 @Suppress("UNUSED_EXPRESSION") flowTick
                 currentView()?.let { drawFlow(it, flow) }
             }
-            // Haze at the top and bottom so the floating controls always read over clouds.
-            Box(Modifier.fillMaxWidth().height(150.dp).align(Alignment.TopCenter).background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xCC05080D), Color.Transparent))))
-            Box(Modifier.fillMaxWidth().height(230.dp).align(Alignment.BottomCenter).background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Color(0xE605080D)))))
+            Canvas(Modifier.fillMaxSize()) {
+                val v = currentView() ?: return@Canvas
+                val (px, py) = v.project(longitude, latitude)
+                drawCircle(Color.White, 7.dp.toPx(), Offset(px, py))
+                drawCircle(MapChrome.Blue, 5.dp.toPx(), Offset(px, py))
+            }
+            MapHaze()
         }
 
-        // ---- top: back · title and time · layers
-        Column(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                SatRound(Icons.Rounded.ArrowBackIosNew, "返回", onClose)
-                Spacer(Modifier.width(10.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("衛星雲圖", color = Color.White, fontSize = 19.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-                    androidx.compose.animation.AnimatedContent(timeLabel ?: status, transitionSpec = {
-                        (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180)) + androidx.compose.animation.slideInVertically { it / 3 }) togetherWith
-                            (androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120)) + androidx.compose.animation.slideOutVertically { -it / 3 })
-                    }, label = "time") { label ->
-                        Text(label, color = if (forecastNow) Color(0xFFFFD479) else Color.White.copy(alpha = .78f), fontSize = 14.sp, maxLines = 1)
-                    }
-                }
-                SatRound(Icons.Rounded.Layers, "圖層", { sheet = !sheet }, active = sheet)
+        MapTopArea {
+            MapTopBar("衛星雲圖", timeLabel ?: status, forecastNow, onClose) {
+                MapRoundButton(Icons.Rounded.Layers, "圖層", { sheet = !sheet }, active = sheet)
             }
-            Spacer(Modifier.height(6.dp))
             modeSwitch()
-            Spacer(Modifier.height(4.dp))
-            // Channels as pills that slide their highlight.
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(99.dp)).background(Color(0x66141A22)).padding(3.dp)) {
-                SatelliteSource.Channel.entries.forEach { ch ->
-                    val on = ch == channel
-                    val bg by androidx.compose.animation.animateColorAsState(if (on) Color(0xFF2F7CF6) else Color.Transparent, androidx.compose.animation.core.tween(220), label = "ch")
-                    Box(Modifier.weight(1f).clip(RoundedCornerShape(99.dp)).background(bg).clickable(onClickLabel = ch.label) {
-                        if (channel != ch) { channel = ch; prefs.edit().putInt("satellite_channel", ch.ordinal).apply() }
-                    }.padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
-                        Text(ch.label, color = Color.White, fontSize = 14.sp, fontWeight = if (on) androidx.compose.ui.text.font.FontWeight.SemiBold else null)
-                    }
-                }
-            }
-            if (needed > 0 && !allLoaded) {
-                Spacer(Modifier.height(6.dp))
-                Box(Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(99.dp)).background(Color.White.copy(alpha = .15f))) {
-                    val p by androidx.compose.animation.core.animateFloatAsState(progress / 100f, label = "load")
-                    Box(Modifier.fillMaxWidth(p).fillMaxHeight().background(Color(0xFF7CC4FF)))
-                }
+            MapPills(SatelliteSource.Channel.entries.map { it.label }, channel.ordinal, { i ->
+                channel = SatelliteSource.Channel.entries[i]; prefs.edit().putInt("satellite_channel", i).apply()
+            })
+            if (needed > 0 && !allLoaded) Box(Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(99.dp)).background(Color.White.copy(alpha = .15f))) {
+                val p by androidx.compose.animation.core.animateFloatAsState(progress / 100f, label = "load")
+                Box(Modifier.fillMaxWidth(p).fillMaxHeight().background(MapChrome.Sky))
             }
         }
 
-        // ---- right: zoom and home
         Column(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SatRound(Icons.Rounded.Add, "放大", { pxPerKm = (pxPerKm * 1.5).coerceAtMost(5.0) })
-            SatRound(Icons.Rounded.Remove, "縮小", { if (size.width > 0) pxPerKm = (pxPerKm / 1.5).coerceAtLeast(size.width / (70.0 * 111.2 * COS)) })
-            SatRound(Icons.Rounded.MyLocation, "回到所在地", { centerLon = longitude.coerceIn(80.0, 170.0); centerLat = latitude.coerceIn(-10.0, 55.0); if (size.width > 0) pxPerKm = size.width / (28.0 * 111.2 * COS) })
+            MapRoundButton(Icons.Rounded.Add, "放大", { pxPerKm = (pxPerKm * 1.5).coerceAtMost(5.0) })
+            MapRoundButton(Icons.Rounded.Remove, "縮小", { if (size.width > 0) pxPerKm = (pxPerKm / 1.5).coerceAtLeast(size.width / (70.0 * 111.2 * COS)) })
+            MapRoundButton(Icons.Rounded.MyLocation, "回到所在地", { centerLon = longitude.coerceIn(80.0, 170.0); centerLat = latitude.coerceIn(-10.0, 55.0); if (size.width > 0) pxPerKm = size.width / (28.0 * 111.2 * COS) })
         }
 
-        // ---- bottom: legend, then the timeline
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 10.dp)) {
             androidx.compose.animation.AnimatedVisibility(layers and SatelliteLayer.RAIN.bit != 0 && forecastNow,
                 enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) { RainLegend(Modifier.padding(bottom = 8.dp)) }
-            if (fieldStatus.isNotEmpty()) Text(fieldStatus, color = Color.White.copy(alpha = .7f), fontSize = 14.sp, modifier = Modifier.padding(bottom = 6.dp))
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color(0xD9121820))
-                .border(.6.dp, Color.White.copy(alpha = .12f), RoundedCornerShape(22.dp)).padding(horizontal = 10.dp, vertical = 8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    SatRound(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (playing) "暫停動畫" else "播放動畫",
-                        { if (total > 1 && !reduce) playing = !playing }, active = playing, fill = Color(0xFF2F7CF6))
-                    Spacer(Modifier.width(8.dp))
-                    SatTimeline(index, frames.size, total, { playing = false; index = it }, Modifier.weight(1f).height(44.dp))
-                }
-                Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    SatChip("現在", index == frames.lastIndex, Modifier.weight(1f)) { playing = false; index = frames.lastIndex.coerceAtLeast(0) }
-                    SatChip("明天", false, Modifier.weight(1f), enabled = ahead.isNotEmpty()) { playing = false; jumpTo(ahead, 1)?.let { index = frames.size + it } }
-                    SatChip("3 天後", false, Modifier.weight(1f), enabled = ahead.isNotEmpty()) { playing = false; jumpTo(ahead, 3)?.let { index = frames.size + it } }
-                    SatChip("7 天後", false, Modifier.weight(1f), enabled = ahead.isNotEmpty()) { playing = false; jumpTo(ahead, 7)?.let { index = frames.size + it } }
-                }
+            if (fieldStatus.isNotEmpty()) MapNote(fieldStatus, Modifier.padding(bottom = 6.dp))
+            MapTimelineCard(playing, total > 1 && !reduce, { playing = !playing },
+                timeline = { m -> MapTimeline(index.toFloat(), total, frames.size, { playing = false; index = it.roundToInt() }, m) }) {
+                MapChip("現在", index == frames.lastIndex, Modifier.weight(1f)) { playing = false; index = frames.lastIndex.coerceAtLeast(0) }
+                MapChip("明天", false, Modifier.weight(1f), enabled = ahead.isNotEmpty()) { playing = false; jumpTo(ahead, 1)?.let { index = frames.size + it } }
+                MapChip("3 天後", false, Modifier.weight(1f), enabled = ahead.isNotEmpty()) { playing = false; jumpTo(ahead, 3)?.let { index = frames.size + it } }
+                MapChip("7 天後", false, Modifier.weight(1f), enabled = ahead.isNotEmpty()) { playing = false; jumpTo(ahead, 7)?.let { index = frames.size + it } }
             }
         }
 
-        // ---- layers sheet
-        androidx.compose.animation.AnimatedVisibility(sheet, modifier = Modifier.align(Alignment.BottomCenter),
-            enter = androidx.compose.animation.slideInVertically(androidx.compose.animation.core.spring(.88f, 420f)) { it } + androidx.compose.animation.fadeIn(),
-            exit = androidx.compose.animation.slideOutVertically(androidx.compose.animation.core.tween(220)) { it } + androidx.compose.animation.fadeOut()) {
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(Color(0xF2121820))
-                .navigationBarsPadding().padding(16.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("圖層", color = Color.White, fontSize = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, modifier = Modifier.weight(1f))
-                    Text("完成", color = Color(0xFF7CC4FF), fontSize = 16.sp, modifier = Modifier.clickable { sheet = false }.padding(6.dp))
+        MapSheet(sheet, "圖層", { sheet = false }) {
+            Text(if (forecastNow) "數值模式預報（未來 11 天，每 6 小時）" else status, color = Color.White.copy(alpha = .65f), fontSize = 14.sp)
+            Spacer(Modifier.height(10.dp))
+            MapTileGrid(SatelliteLayer.entries.toList()) { layer, m ->
+                val on = layers and layer.bit != 0
+                // Some layers exist only in the forecast or need the model field: say so instead of looking broken.
+                val needsModel = layer in setOf(SatelliteLayer.ISOBARS, SatelliteLayer.CENTERS, SatelliteLayer.WIND, SatelliteLayer.ISOTHERMS, SatelliteLayer.FLOW)
+                val forecastOnly = layer == SatelliteLayer.CLOUD || layer == SatelliteLayer.RAIN
+                val note = when { forecastOnly && !forecastNow -> "預報時顯示"; needsModel && overlay == null -> "載入中"; else -> null }
+                MapLayerTile(layerIcon(layer), layer.label, on, if (on) note else null, m) {
+                    layers = layers xor layer.bit; prefs.edit().putInt("satellite_layers_v2", layers).apply()
                 }
-                Text(if (forecastNow) "數值模式預報（未來 11 天，每 6 小時）" else status, color = Color.White.copy(alpha = .65f), fontSize = 14.sp)
-                Spacer(Modifier.height(10.dp))
-                SatelliteLayer.entries.chunked(3).forEach { row ->
-                    Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        row.forEach { layer ->
-                            val on = layers and layer.bit != 0
-                            // Some layers exist only in the forecast or need the model field: say so instead of looking broken.
-                            val needsModel = layer in setOf(SatelliteLayer.ISOBARS, SatelliteLayer.CENTERS, SatelliteLayer.WIND, SatelliteLayer.ISOTHERMS, SatelliteLayer.FLOW)
-                            val forecastOnly = layer == SatelliteLayer.CLOUD || layer == SatelliteLayer.RAIN
-                            val hint = when { forecastOnly && !forecastNow -> "拖到預報才顯示"; needsModel && overlay == null -> "模式資料載入中"; else -> null }
-                            SatLayerTile(layer, on, hint, Modifier.weight(1f)) {
-                                layers = layers xor layer.bit; prefs.edit().putInt("satellite_layers_v2", layers).apply()
-                            }
-                        }
-                        repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
-                    }
-                }
-                Text("等壓線每 4 hPa（1000 hPa 加粗）、等溫線每 3°C、風標單位為節；H 為高壓、L 為低壓。預報越遠越不確定。",
-                    color = Color.White.copy(alpha = .6f), fontSize = 14.sp, lineHeight = 19.sp)
-                Spacer(Modifier.height(6.dp))
-                Text("衛星：日本氣象廳 向日葵 9 號 · NASA GIBS ↗", color = Color(0xFF7CC4FF), fontSize = 14.sp,
-                    modifier = Modifier.clickable { uri.openUri("https://www.earthdata.nasa.gov/gibs") }.padding(vertical = 4.dp))
-                Text("氣象模式與預報：Open-Meteo ↗", color = Color(0xFF7CC4FF), fontSize = 14.sp,
-                    modifier = Modifier.clickable { uri.openUri("https://open-meteo.com") }.padding(vertical = 4.dp))
             }
+            Text("等壓線每 4 hPa（1000 hPa 加粗）、等溫線每 3°C、風標單位為節；H 為高壓、L 為低壓。預報越遠越不確定。",
+                color = Color.White.copy(alpha = .6f), fontSize = 14.sp, lineHeight = 19.sp)
+            Spacer(Modifier.height(6.dp))
+            Text("衛星：日本氣象廳 向日葵 9 號 · NASA GIBS ↗", color = MapChrome.Sky, fontSize = 14.sp,
+                modifier = Modifier.clickable { uri.openUri("https://www.earthdata.nasa.gov/gibs") }.padding(vertical = 4.dp))
+            Text("氣象模式與預報：Open-Meteo ↗", color = MapChrome.Sky, fontSize = 14.sp,
+                modifier = Modifier.clickable { uri.openUri("https://open-meteo.com") }.padding(vertical = 4.dp))
         }
     }
 }
 
-@Composable
-private fun SatRound(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit, active: Boolean = false, fill: Color = Color(0x99141A22)) {
-    val bg by androidx.compose.animation.animateColorAsState(if (active) Color(0xFF2F7CF6) else fill, label = "round")
-    Box(Modifier.size(44.dp).clip(androidx.compose.foundation.shape.CircleShape).background(bg)
-        .border(.6.dp, Color.White.copy(alpha = .18f), androidx.compose.foundation.shape.CircleShape)
-        .clickable(onClickLabel = label, onClick = onClick), contentAlignment = Alignment.Center) {
-        Icon(icon, label, tint = Color.White, modifier = Modifier.size(21.dp))
-    }
+private fun layerIcon(layer: SatelliteLayer) = when (layer) {
+    SatelliteLayer.ISOBARS -> Icons.Rounded.Waves; SatelliteLayer.CENTERS -> Icons.Rounded.Adjust; SatelliteLayer.WIND -> Icons.Rounded.Flag
+    SatelliteLayer.ISOTHERMS -> Icons.Rounded.Thermostat; SatelliteLayer.FLOW -> Icons.Rounded.Air; SatelliteLayer.CLOUD -> Icons.Rounded.Cloud
+    SatelliteLayer.RAIN -> Icons.Rounded.WaterDrop; SatelliteLayer.GRID -> Icons.Rounded.GridOn; SatelliteLayer.COAST -> Icons.Rounded.Map
 }
 
-@Composable
-private fun SatChip(label: String, on: Boolean, modifier: Modifier, enabled: Boolean = true, onClick: () -> Unit) {
-    val bg by androidx.compose.animation.animateColorAsState(if (on) Color(0xFF2F7CF6) else Color.White.copy(alpha = .08f), label = "chip")
-    Box(modifier.clip(RoundedCornerShape(99.dp)).background(bg).clickable(enabled = enabled, onClick = onClick).padding(vertical = 7.dp), contentAlignment = Alignment.Center) {
-        Text(label, color = Color.White.copy(alpha = if (enabled) 1f else .4f), fontSize = 14.sp, maxLines = 1)
-    }
-}
-
-@Composable
-private fun SatLayerTile(layer: SatelliteLayer, on: Boolean, hint: String?, modifier: Modifier, onToggle: () -> Unit) {
-    val bg by androidx.compose.animation.animateColorAsState(if (on) Color(0xFF2F7CF6).copy(alpha = .32f) else Color.White.copy(alpha = .06f), label = "tile")
-    val edge by androidx.compose.animation.animateColorAsState(if (on) Color(0xFF7CC4FF) else Color.White.copy(alpha = .12f), label = "edge")
-    val icon = when (layer) {
-        SatelliteLayer.ISOBARS -> Icons.Rounded.Waves; SatelliteLayer.CENTERS -> Icons.Rounded.Adjust; SatelliteLayer.WIND -> Icons.Rounded.Flag
-        SatelliteLayer.ISOTHERMS -> Icons.Rounded.Thermostat; SatelliteLayer.FLOW -> Icons.Rounded.Air; SatelliteLayer.CLOUD -> Icons.Rounded.Cloud
-        SatelliteLayer.RAIN -> Icons.Rounded.WaterDrop; SatelliteLayer.GRID -> Icons.Rounded.GridOn; SatelliteLayer.COAST -> Icons.Rounded.Map
-    }
-    Column(modifier.clip(RoundedCornerShape(16.dp)).background(bg).border(1.dp, edge, RoundedCornerShape(16.dp))
-        .clickable(onClickLabel = layer.label, onClick = onToggle).padding(horizontal = 8.dp, vertical = 10.dp),
-        horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(icon, null, tint = if (on) Color.White else Color.White.copy(alpha = .7f), modifier = Modifier.size(22.dp))
-        Spacer(Modifier.height(4.dp))
-        Text(layer.label, color = Color.White, fontSize = 14.sp, maxLines = 1)
-        if (hint != null && on) Text(hint, color = Color(0xFFFFD479), fontSize = 14.sp, maxLines = 1)
-    }
-}
-
-/**
- * The time bar: observations on the left (solid), the forecast on the right (tinted), the "now"
- * mark between them, and a thumb that follows the finger; tap anywhere to jump.
- */
-@Composable
-private fun SatTimeline(index: Int, observed: Int, total: Int, onSeek: (Int) -> Unit, modifier: Modifier) {
-    if (total <= 0) { Box(modifier); return }
-    val shown by androidx.compose.animation.core.animateFloatAsState(index.toFloat(), androidx.compose.animation.core.spring(.9f, 600f), label = "thumb")
-    Canvas(modifier.pointerInput(total) {
-        fun at(x: Float) = ((x / size.width) * (total - 1)).roundToInt().coerceIn(0, total - 1)
-        detectTapGestures { onSeek(at(it.x)) }
-    }.pointerInput(total) {
-        fun at(x: Float) = ((x / size.width) * (total - 1)).roundToInt().coerceIn(0, total - 1)
-        detectHorizontalDragGestures { change, _ -> onSeek(at(change.position.x)) }
-    }) {
-        val mid = size.height / 2; val h = 6.dp.toPx()
-        fun x(i: Float) = if (total <= 1) 0f else i / (total - 1) * size.width
-        val nowX = x((observed - 1).coerceAtLeast(0).toFloat())
-        drawRoundRect(Color.White.copy(alpha = .16f), Offset(0f, mid - h / 2), androidx.compose.ui.geometry.Size(size.width, h), androidx.compose.ui.geometry.CornerRadius(h))
-        drawRoundRect(Color(0xFF7CC4FF).copy(alpha = .75f), Offset(0f, mid - h / 2), androidx.compose.ui.geometry.Size(nowX, h), androidx.compose.ui.geometry.CornerRadius(h))
-        if (total > observed) drawRoundRect(Color(0xFFFFD479).copy(alpha = .35f), Offset(nowX, mid - h / 2), androidx.compose.ui.geometry.Size(size.width - nowX, h), androidx.compose.ui.geometry.CornerRadius(h))
-        // Day ticks across the forecast part (every 4 steps = a day at 6-hourly steps).
-        var i = observed + 3
-        while (i < total) { val tx = x(i.toFloat()); drawLine(Color.White.copy(alpha = .35f), Offset(tx, mid - h), Offset(tx, mid + h), 1.dp.toPx()); i += 4 }
-        drawLine(Color.White, Offset(nowX, mid - h * 1.6f), Offset(nowX, mid + h * 1.6f), 2.dp.toPx(), StrokeCap.Round)
-        val tx = x(shown)
-        drawCircle(Color.Black.copy(alpha = .35f), 11.dp.toPx(), Offset(tx, mid + 1.dp.toPx()))
-        drawCircle(Color.White, 10.dp.toPx(), Offset(tx, mid))
-        drawCircle(if (index >= observed) Color(0xFFFFB800) else Color(0xFF2F7CF6), 5.dp.toPx(), Offset(tx, mid))
-    }
-}
+/** How long one picture lasts while playing: observations every 10 minutes, forecast steps every 6 hours. */
+private fun stepMs(forecast: Boolean) = if (forecast) 620 else 520
 
 /** The first forecast step at least [days] days from now (Taipei noon when possible). */
 private fun jumpTo(ahead: List<Pair<Instant, ForecastStep>>, days: Int): Int? {

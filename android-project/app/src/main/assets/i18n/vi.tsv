@@ -615,6 +615,7 @@
 22a2250e	Hải đăng bến cảng
 22acfe2e	Đi làm buổi sáng
 22bbc985	Nông
+22cfb878	0–6 giờ
 22d58502	1,5 km
 22dffd35	Chỉ số UV dự báo cao trong vài giờ tới. Nhớ chống nắng.
 22e40dd4	Cường độ và cấu trúc tâm bão
@@ -1005,6 +1006,7 @@
 39313b4c	Thời gian giữa các con sóng
 393188de	Kiểu thông báo
 39378976	Huyện Đài Đông
+39437c62	Bản đồ nền © OpenStreetMap contributors ↗
 3953b1a2	Sửa
 395ffd64	Còn {0} mét
 39868459	Hiển thị 30 phút sau khi nhận; tự cập nhật khi có báo cáo mới đã kiểm chứng.
@@ -1313,6 +1315,7 @@
 4ad9ea9f	3 ngày
 4ade7372	Cường độ ước tính tại vị trí của bạn: {0}
 4adec52f	Đo tốc độ trung bình
+4af0c837	Cơ quan Khí tượng Nhật Bản JMA
 4b051d07	Giọt mưa (cổ điển)
 4b1083b7	Rất oi bức
 4b455bb8	\nNước ngoài: {0}
@@ -1391,6 +1394,7 @@
 4f8c11b4	Đổi biểu cảm cho bạn thời tiết
 4f8fdab3	Houbi
 4fa02ccd	Nam tính
+4fa783d0	23–7 giờ
 4fbf00e1	Đi làm lịch sự
 4fd09be4	Hơi lạnh; mang thêm áo khoác
 4fd5b46e	Đang có mưa. Chú ý đường trơn và tầm nhìn.
@@ -1544,6 +1548,7 @@
 58c3eb8f	Phiên bản này đã được cài. Hãy kiểm tra cập nhật lại.
 58cae29a	UV: {0}
 58cebeb3	Yingge
+58dc9793	22–7 giờ
 58e9541f	Theo giờ
 58ee4491	Cảnh báo {0} · {1}
 58fa8e25	Sao chép nhật ký sự cố (để sửa trang Công cụ / Cài đặt)
@@ -2267,6 +2272,7 @@
 85181f81	Ra ngoài nên che nắng, chống nắng và tránh phơi nắng lâu.
 85273e70	Mưa phùn
 8545c6b7	Ngoài khơi huyện Hoa Liên (mô phỏng)
+855e70a2	Ban ngày 6–21
 8573ff33	Zuoying
 857f44d4	Không tìm thấy đường đi dự báo hợp lệ
 85800153	Lạnh
@@ -2552,6 +2558,7 @@
 9535dd54	Sau khi tìm, nhấn vào tên địa điểm để chọn; chọn xong mới nhấn được "Xong".
 9558e25e	Mang ô gấp cho yên tâm
 955a2411	Giọt nước
+9563c8fd	Mạng cảnh báo động đất Trung Quốc CENC
 95659280	Gió hơi mạnh
 956b8a0e	Cơn bão này
 956f9efa	Cần vị trí chính xác
@@ -2805,6 +2812,7 @@ a33bd176	Đang kiểm tra khả năng tương thích của thiết bị
 a341c611	Tàu hỏa, đường sắt cao tốc & chế độ lái xe
 a366a6f7	Quần dài ấm, tránh hở mắt cá chân
 a369b2e3	Lật ngang
+a37f98b8	Chiều 12–18
 a38066b6	Đang mưa
 a3972de0	Hiện ở trên đường chân trời
 a3c55f60	Chất lượng cao · 48 kHz 256 kbps
@@ -3077,6 +3085,7 @@ b15b82d7	Tên đường
 b168655a	⚡ Chú ý dông
 b170c8f4	Khóa gas, kiểm tra lối thoát và người nhà, chú ý dư chấn
 b179d747	Đã công bố nghỉ làm nghỉ học
+b179f991	Tải lại
 b17a459f	Zhongli
 b17fa4db	Khách sạn Viên Sơn
 b180d5ad	Chưa có dữ liệu huyện/thành phố hợp lệ
@@ -3279,6 +3288,7 @@ bc903ea3	Đã ban hành · sắp tới, chưa có hiệu lực
 bc950d5a	Bóng thẻ
 bca630f9	Xóa {0}
 bcae6b1b	Đang lấy vị trí GPS…
+bcb6c00a	Dữ liệu mở CWA HTTP {0}
 bcc9156a	Vệ tinh: Himawari-9 của JMA · NASA GIBS ↗
 bcd68ce7	Thang màu cường độ
 bcea9d19	Bạn ở {0}
@@ -3463,6 +3473,7 @@ c73f43cf	Thường ngày
 c762d07b	Đã nhận cảnh báo động đất trực tiếp
 c76b4437	Thử thông báo tiêu điểm thinn-khì
 c772ade1	Lượng nên dự trữ
+c78278e1	Tối 18–23
 c78853b4	Hướng
 c795460f	Âm u hoặc nhiều mây
 c7b54214	Gợi ý này dùng thời tiết cũ, hãy làm mới trước khi đi.
@@ -3497,6 +3508,7 @@ c93bd023	Đang xem trước
 c93d1be9	Cập nhật widget và nền được lên lịch nhanh nhất khoảng mỗi 15 phút, thực tế có thể trễ do tiết kiệm pin của hệ thống; widget đồng bộ ảnh chụp thời tiết và cảnh mốc gần nhất.
 c94a4eaf	Không có
 c959bba0	Nhận cảnh báo và dữ liệu trạm của bên thứ ba khi chạy nền
+c9651714	Mới nhất
 c975bd7b	Quy tắc thời tiết tùy chỉnh
 c98c23d5	Đang hiện bộ nhớ đệm ngoại tuyến, có thể đã cũ
 c98e6a5c	Các ga sắp dừng
@@ -3631,6 +3643,7 @@ d08bf32f	Đang chờ dữ liệu
 d08d9ce1	Không gửi nhắc nhở thông minh trong khoảng này (bản tin và cảnh báo động đất không bị ảnh hưởng)
 d08e4ea7	Tần suất cập nhật
 d0926aae	Bắt đầu
+d0a053f3	Sáng 5–11
 d0ad0d76	Đang lấy dòng thời gian radar…
 d0afd86e	Khi dùng ứng dụng, cảnh báo hiện ngay; cho phép "Bật cửa sổ cảnh báo" để cảnh báo cũng hiện khi dùng ứng dụng khác.
 d0b1f0a7	Nhắc áo khoác: dưới 21°C mang áo khoác; dưới 10°C giữ ấm đầy đủ; dưới 4°C đặc biệt giữ ấm đầu, cổ và tay chân. Nếu cảm nhận lạnh hơn sẽ nhắc sớm hơn.
@@ -3712,6 +3725,7 @@ d4901d76	Hiện ở dưới đường chân trời
 d4a6419a	{0}\nThời gian: {1}
 d4be77c8	Đã phát hành thinn-khì {0}
 d4bf57cd	Mất kết nối, đang chờ kết nối lại
+d4e01f89	Giờ làm 7–19
 d4f05c01	Vùng biển cảnh báo: {0}. Tránh xa bờ biển và các hoạt động trên biển.
 d50867d6	Căn chỉnh và chồng {0} ảnh chụp liên tiếp
 d51bd394	T7
@@ -3924,6 +3938,7 @@ e29e8e5e	Cảnh báo hiện ngay cả khi dùng ứng dụng khác
 e2eaeff1	Sóng từ {0} · chu kỳ {1}
 e2ee8b5c	Cảm giác {0}°C (nhiệt độ {1}°C; sở thích trang phục {2}){3}
 e2f6384e	Bắt đầu dẫn đường
+e3013c87	21–8 giờ
 e3151a45	Cao nhất
 e320ee72	Thông báo ghim (Live Window chỉ cho đối tác)
 e3370033	Đang cập nhật quan trắc trực tiếp
@@ -4227,6 +4242,7 @@ f4cd43b8	Dung tích hữu hiệu hiện tại
 f4d228e4	Cứ từ từ thôi
 f4ef7538	Fenglin
 f4fd5562	Làng Cần Bích, Mã Tổ
+f5012795	Hiện khi xem dự báo
 f5101c0c	Sanyi
 f51919f8	M {0} · cường độ lớn nhất {1}
 f5229dd2	Ấm áp · piano nỉ và hòa âm · 80 BPM
@@ -4248,6 +4264,7 @@ f6087e41	Cảnh báo {0}
 f621432e	Chưa có dữ liệu xác suất mưa
 f661c852	12 giờ tới
 f67d8e03	Cảm giác lên tới {0}°; cẩn thận say nắng
+f684a4be	Độ trong suốt tiếng vọng {0}%
 f69121d0	kèm camera vượt đèn đỏ
 f69914cd	Rung lắc rõ
 f6abb359	Dễ chịu

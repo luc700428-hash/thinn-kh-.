@@ -35,6 +35,30 @@ class SatelliteViewerRenderingTest {
         return if (view is ViewGroup) (0 until view.childCount).flatMap { nodes(view.getChildAt(it)) } else emptyList()
     }
 
+    private fun render(name: String, content: @androidx.compose.runtime.Composable () -> Unit): String {
+        val c = Robolectric.buildActivity(ComponentActivity::class.java).setup(); val a = c.get()
+        val view = ComposeView(a)
+        view.setContent { ThinnAppTheme { content() } }
+        val w = 822; val h = 1782
+        val parent = FrameLayout(a).apply { addView(view, ViewGroup.LayoutParams(w, h)) }; a.setContentView(parent)
+        repeat(12) {
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(150))
+            parent.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY)); parent.layout(0, 0, w, h)
+        }
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { parent.draw(Canvas(it)) }
+        File("build/life-pages").apply { mkdirs() }.let { File(it, "$name.png").outputStream().use { s -> bmp.compress(Bitmap.CompressFormat.PNG, 100, s) } }
+        val text = nodes(parent).flatMap { n -> (if (n.config.contains(SemanticsProperties.Text)) n.config[SemanticsProperties.Text].map { it.text } else emptyList()) +
+            (if (n.config.contains(SemanticsProperties.ContentDescription)) n.config[SemanticsProperties.ContentDescription] else emptyList()) }.joinToString("|")
+        c.pause().stop().destroy()
+        return text
+    }
+
+    @Test fun radarUsesTheSameMapDesign() {
+        val text = render("radar") { io.atmos.weather.radar.NativeRadarViewer(25.03, 121.56, onClose = {}) {
+            io.atmos.weather.ui.MapPills(listOf("降雨雷達", "衛星雲圖"), 0, {}) } }
+        assertTrue(text, text.contains("降雨雷達") && text.contains("臺灣高解析") && text.contains("全球雷達") && text.contains("重新讀取") && text.contains("圖層") && text.contains("放大"))
+    }
+
     @Test fun controlsFloatOverTheFullMap() {
         val c = Robolectric.buildActivity(ComponentActivity::class.java).setup(); val a = c.get()
         val view = ComposeView(a)

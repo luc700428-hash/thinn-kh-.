@@ -42,7 +42,8 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
     val uri=LocalUriHandler.current
     val context=LocalContext.current.applicationContext;val density=LocalDensity.current.density
     val palette=MaterialTheme.colorScheme
-    val dark=palette.background.luminance()<.4f
+    // The map pages share one dark design (as 衛星雲圖), whatever the app theme.
+    val dark=true
     AppSystemBars(dark)
     val lifecycle=LocalLifecycleOwner.current
     val cameraState=remember(latitude,longitude){mutableStateOf(RadarCamera(latitude,longitude,6.5).normalized())}
@@ -177,12 +178,14 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
     val painter=remember{RadarTemporalPainter()}
     val fetching=baseFetching||radarFetching
     val tileFailure=baseFailure||radarFailure
-    Column(Modifier.fillMaxSize().background(palette.background).statusBarsPadding().navigationBarsPadding()) {
-        IOSSettingsHeader("降雨雷達",onClose)
-        modeSwitch()
-        io.atmos.weather.ui.AdaptiveMapInspector(Modifier.weight(1f),map={mapModifier->
-        Box(mapModifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(22.dp))
-            .background(if(dark)RadarMapStyle.darkBackground else RadarMapStyle.lightBackground).onSizeChanged{size=it}) {
+    // Same design as 衛星雲圖 (io.atmos.weather.ui.MapChrome): full-bleed map, floating bar, equal pills,
+    // equal round buttons, the timeline card and a layers sheet.
+    var sheet by remember{mutableStateOf(false)}
+    val timeFormat=remember{DateTimeFormatter.ofPattern("MM/dd HH:mm").withZone(ZoneId.of("Asia/Taipei"))}
+    val displayTime=scene?.let{it.first.time+((it.second.time-it.first.time)*it.fraction).roundToLong()}
+    val timeText=displayTime?.let{"觀測 "+timeFormat.format(Instant.ofEpochSecond(it))}?:status
+    Box(Modifier.fillMaxSize().background(if(dark)RadarMapStyle.darkBackground else RadarMapStyle.lightBackground)) {
+        Box(Modifier.fillMaxSize().onSizeChanged{size=it}) {
             Canvas(Modifier.fillMaxSize().pointerInput(density,cwa) {
                 detectTransformGestures {centroid,pan,zoom,_->
                     val bounded=if(cwa)minOf(zoom,2.0.pow(CwaHighDefinitionRadar.MAX_ZOOM-camera.zoom).toFloat()) else zoom
@@ -194,50 +197,58 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
                 val world=camera.world(density)
                 val dx=((RadarProjection.x(longitude)-RadarProjection.x(camera.longitude)+1.5)%1-.5)*world
                 val point=Offset((size.width/2+dx).toFloat(),(size.height/2+(RadarProjection.y(latitude)-RadarProjection.y(camera.latitude))*world).toFloat())
-                drawCircle(brandColor(0x55369A7E),13.dp.toPx(),point);drawCircle(Color.White,7.dp.toPx(),point)
-                drawCircle(brandColor(0xFF308970),5.dp.toPx(),point)
+                drawCircle(Color.White,7.dp.toPx(),point)
+                drawCircle(io.atmos.weather.ui.MapChrome.Blue,5.dp.toPx(),point)
             }
-            Column(Modifier.align(Alignment.TopEnd).padding(9.dp)) {
-                GlassIconButton(onClick={camera=camera.copy(zoom=(camera.zoom+.5).coerceAtMost(if(cwa)CwaHighDefinitionRadar.MAX_ZOOM.toDouble() else RadarTilePolicy.CAMERA_MAX_ZOOM))}){androidx.compose.material3.Icon(Icons.Rounded.Add,"放大")}
-                Spacer(Modifier.height(7.dp))
-                GlassIconButton(onClick={camera=camera.copy(zoom=(camera.zoom-.5).coerceAtLeast(2.0))}){androidx.compose.material3.Icon(Icons.Rounded.Remove,"縮小")}
-                Spacer(Modifier.height(7.dp))
-                GlassIconButton(onClick={camera=if(cwa&&!CwaHighDefinitionRadar.covers(latitude,longitude))RadarCamera() else RadarCamera(latitude,longitude,6.5).normalized()}){androidx.compose.material3.Icon(Icons.Rounded.MyLocation,"回到選擇地點")}
-            }
-            if(!animationReady&&radarFetching)Text(if(motionPending>0&&readyCount==frames.size)"準備連續動畫…" else "預載回放 $readyCount/${frames.size}",color=Color.White,modifier=Modifier.align(Alignment.TopStart).padding(12.dp).background(brandColor(0xD013372D)),fontSize=14.sp)
-            else if(baseFetching)Text("載入底圖…",color=Color.White,modifier=Modifier.align(Alignment.TopStart).padding(12.dp).background(brandColor(0xC013372D)),fontSize=14.sp)
-            if(cwa&&!CwaHighDefinitionRadar.covers(camera.latitude,camera.longitude))Text("超出臺灣高解析圖資範圍，可切換全球雷達",color=Color.White,fontSize=14.sp,modifier=Modifier.align(Alignment.BottomCenter).padding(bottom=44.dp).background(brandColor(0xE013372D)).padding(8.dp))
-            if(tileFailure&&!fetching)Text("部分圖資未完整，可查看已載入時段或重新讀取",color=Color.White,fontSize=14.sp,modifier=Modifier.align(Alignment.TopStart).padding(10.dp).background(brandColor(0xE013372D)))
-            Text("底圖 © OpenStreetMap contributors",color=Color.White,fontSize=14.sp,modifier=Modifier.align(Alignment.BottomStart).background(brandColor(0xD013372D)).clickable{uri.openUri("https://www.openstreetmap.org/copyright")}.padding(7.dp))
+            MapHaze()
         }
-        },controls={
-        GlassChoiceGroup(listOf("臺灣高解析","全球雷達"),if(cwa)0 else 1,{index->
-            val next=index==0
-            if(next!=cwa) {
-                playing=false;frames=emptyList();position=0f;cwa=next;status="正在取得雷達時間軸…"
-                if(next && !CwaHighDefinitionRadar.covers(camera.latitude,camera.longitude))camera=RadarCamera()
-                else if(next)camera=camera.copy(zoom=camera.zoom.coerceAtMost(CwaHighDefinitionRadar.MAX_ZOOM.toDouble()))
+        io.atmos.weather.ui.MapTopArea {
+            io.atmos.weather.ui.MapTopBar("降雨雷達",timeText,false,onClose) {
+                io.atmos.weather.ui.MapRoundButton(Icons.Rounded.Layers,"圖層",{sheet=!sheet},active=sheet)
             }
-        },modifier=Modifier.padding(horizontal=16.dp,vertical=5.dp))
-        Text(status,color=palette.onSurfaceVariant,modifier=Modifier.padding(horizontal=18.dp),fontSize=14.sp)
-        Column(Modifier.padding(horizontal=4.dp)) {
-            val timeFormat=remember{DateTimeFormatter.ofPattern("MM/dd HH:mm").withZone(ZoneId.of("Asia/Taipei"))}
-            val displayTime=scene?.let{it.first.time+((it.second.time-it.first.time)*it.fraction).roundToLong()}
-            val time=displayTime?.let{timeFormat.format(Instant.ofEpochSecond(it))}?:"尚無時間資料"
-            if(pastNativeLimit)Text("底圖持續放大；回波細節已達資料來源上限",color=palette.onSurfaceVariant,fontSize=14.sp)
-            Text("回放時間 $time（台灣時間）",color=palette.onSurface,fontSize=15.sp)
-            Row(verticalAlignment=Alignment.CenterVertically) {
-                GlassIconButton({playing=false;position=RadarPlayback.step(position,-1,frames.indices.filter{frames[it].path in buffered})},enabled=canScrub){androidx.compose.material3.Icon(Icons.Rounded.SkipPrevious,"前一張")}
-                GlassIconButton({if(!playing&&position>=frames.lastIndex)position=0f;playing=!playing},enabled=(animationReady||playing)&&frames.size>1&&!reduce){androidx.compose.material3.Icon(if(playing)Icons.Rounded.Pause else Icons.Rounded.PlayArrow,if(playing)"暫停回波動畫" else "播放回波動畫")}
-                GlassSlider(position,{playing=false;position=selectLoaded(if(reduce)it.roundToInt().toFloat() else it)},Modifier.weight(1f),valueRange=0f..frames.lastIndex.coerceAtLeast(1).toFloat(),steps=0,enabled=canScrub&&frames.size>1)
-                GlassIconButton({playing=false;position=RadarPlayback.step(position,1,frames.indices.filter{frames[it].path in buffered})},enabled=canScrub){androidx.compose.material3.Icon(Icons.Rounded.SkipNext,"後一張")}
-                GlassIconButton({attempt++;tileRetry++}){androidx.compose.material3.Icon(Icons.Rounded.Refresh,"重新讀取雷達")}
+            modeSwitch()
+            io.atmos.weather.ui.MapPills(listOf("臺灣高解析","全球雷達"),if(cwa)0 else 1,{index->
+                val next=index==0
+                if(next!=cwa) {
+                    playing=false;frames=emptyList();position=0f;cwa=next;status="正在取得雷達時間軸…"
+                    if(next && !CwaHighDefinitionRadar.covers(camera.latitude,camera.longitude))camera=RadarCamera()
+                    else if(next)camera=camera.copy(zoom=camera.zoom.coerceAtMost(CwaHighDefinitionRadar.MAX_ZOOM.toDouble()))
+                }
+            })
+            val note=when {
+                !animationReady&&radarFetching->if(motionPending>0&&readyCount==frames.size)"準備連續動畫…" else "預載回放 $readyCount/${frames.size}"
+                baseFetching->"載入底圖…"
+                tileFailure&&!fetching->"部分圖資未完整，可查看已載入時段或重新讀取"
+                cwa&&!CwaHighDefinitionRadar.covers(camera.latitude,camera.longitude)->"超出臺灣高解析圖資範圍，可切換全球雷達"
+                pastNativeLimit->"底圖持續放大；回波細節已達資料來源上限"
+                else->null
             }
-            Row(verticalAlignment=Alignment.CenterVertically){Text("回波透明度",color=palette.onSurfaceVariant,fontSize=14.sp);GlassSlider(opacity,{opacity=it},Modifier.weight(1f),valueRange=.2f..1f)}
-            if(cwa)Text("回波：中央氣象署 · 原始 3600 × 3600 圖資",color=palette.primary,fontSize=14.sp,modifier=Modifier.padding(vertical=4.dp))
-            else Text("Weather data by RainViewer ↗",color=palette.primary,fontSize=14.sp,modifier=Modifier.clickable{uri.openUri("https://www.rainviewer.com")}.padding(vertical=4.dp))
-            Text("原始圖層時間為回波合成時間；中間僅為動畫過渡，非新增觀測或未來預測。空白亦可能是圖資不足。",color=palette.onSurfaceVariant,fontSize=14.sp,modifier=Modifier.padding(bottom=7.dp))
+            androidx.compose.animation.AnimatedVisibility(note!=null){io.atmos.weather.ui.MapNote(note.orEmpty())}
         }
-        })
+        Column(Modifier.align(Alignment.CenterEnd).padding(end=12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+            io.atmos.weather.ui.MapRoundButton(Icons.Rounded.Add,"放大",{camera=camera.copy(zoom=(camera.zoom+.5).coerceAtMost(if(cwa)CwaHighDefinitionRadar.MAX_ZOOM.toDouble() else RadarTilePolicy.CAMERA_MAX_ZOOM))})
+            io.atmos.weather.ui.MapRoundButton(Icons.Rounded.Remove,"縮小",{camera=camera.copy(zoom=(camera.zoom-.5).coerceAtLeast(2.0))})
+            io.atmos.weather.ui.MapRoundButton(Icons.Rounded.MyLocation,"回到選擇地點",{camera=if(cwa&&!CwaHighDefinitionRadar.covers(latitude,longitude))RadarCamera() else RadarCamera(latitude,longitude,6.5).normalized()})
+        }
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(horizontal=12.dp,vertical=10.dp)) {
+            io.atmos.weather.ui.MapTimelineCard(playing,(animationReady||playing)&&frames.size>1&&!reduce,{if(!playing&&position>=frames.lastIndex)position=0f;playing=!playing},
+                timeline={m->io.atmos.weather.ui.MapTimeline(position,frames.size,frames.size,{playing=false;position=selectLoaded(if(reduce)it.roundToInt().toFloat() else it)},m,snap=false,enabled=canScrub&&frames.size>1)}) {
+                io.atmos.weather.ui.MapChip("前一張",false,Modifier.weight(1f),enabled=canScrub){playing=false;position=RadarPlayback.step(position,-1,frames.indices.filter{frames[it].path in buffered})}
+                io.atmos.weather.ui.MapChip("最新",position>=frames.lastIndex&&frames.isNotEmpty(),Modifier.weight(1f),enabled=canScrub){playing=false;position=selectLoaded(frames.lastIndex.toFloat())}
+                io.atmos.weather.ui.MapChip("後一張",false,Modifier.weight(1f),enabled=canScrub){playing=false;position=RadarPlayback.step(position,1,frames.indices.filter{frames[it].path in buffered})}
+                io.atmos.weather.ui.MapChip("重新讀取",false,Modifier.weight(1f)){attempt++;tileRetry++}
+            }
+        }
+        MapSheet(sheet,"圖層",{sheet=false}) {
+            Text(status,color=Color.White.copy(alpha=.65f),fontSize=14.sp)
+            Spacer(Modifier.height(10.dp))
+            Text("回波透明度 ${(opacity*100).roundToInt()}%",color=Color.White,fontSize=15.sp)
+            GlassSlider(opacity,{opacity=it},Modifier.fillMaxWidth(),valueRange=.2f..1f)
+            Spacer(Modifier.height(6.dp))
+            if(cwa)Text("回波：中央氣象署 · 原始 3600 × 3600 圖資",color=io.atmos.weather.ui.MapChrome.Sky,fontSize=14.sp,modifier=Modifier.padding(vertical=4.dp))
+            else Text("Weather data by RainViewer ↗",color=io.atmos.weather.ui.MapChrome.Sky,fontSize=14.sp,modifier=Modifier.clickable{uri.openUri("https://www.rainviewer.com")}.padding(vertical=4.dp))
+            Text("底圖 © OpenStreetMap contributors ↗",color=io.atmos.weather.ui.MapChrome.Sky,fontSize=14.sp,modifier=Modifier.clickable{uri.openUri("https://www.openstreetmap.org/copyright")}.padding(vertical=4.dp))
+            Text("原始圖層時間為回波合成時間；中間僅為動畫過渡，非新增觀測或未來預測。空白亦可能是圖資不足。",color=Color.White.copy(alpha=.6f),fontSize=14.sp,lineHeight=19.sp)
+        }
     }
 }

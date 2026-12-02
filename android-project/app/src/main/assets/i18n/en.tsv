@@ -615,6 +615,7 @@
 22a2250e	Harbour lighthouse
 22acfe2e	Morning commute
 22bbc985	Shallow
+22cfb878	0–6 h
 22d58502	1.5 km
 22dffd35	UV levels are forecast to be high in the next few hours. Remember sun protection.
 22e40dd4	Central intensity and structure
@@ -1005,6 +1006,7 @@
 39313b4c	Time between waves
 393188de	Announcements
 39378976	Taitung County
+39437c62	Base map © OpenStreetMap contributors ↗
 3953b1a2	Edit
 395ffd64	{0} metres left
 39868459	Shown for 30 minutes after receipt; updates automatically when a new verified report arrives.
@@ -1313,6 +1315,7 @@
 4ad9ea9f	3 days
 4ade7372	Estimated intensity {0} at your location
 4adec52f	Average speed check
+4af0c837	Japan Meteorological Agency (JMA)
 4b051d07	Raindrop (classic)
 4b1083b7	Very muggy
 4b455bb8	\nAbroad: {0}
@@ -1391,6 +1394,7 @@
 4f8c11b4	Give the weather buddy a new expression
 4f8fdab3	Houbi
 4fa02ccd	Man
+4fa783d0	23–7 h
 4fbf00e1	Smart commute
 4fd09be4	Chilly; take an extra jacket
 4fd5b46e	It's raining now. Watch for slippery roads and reduced visibility.
@@ -1544,6 +1548,7 @@
 58c3eb8f	This version is already installed. Check for updates again.
 58cae29a	UV: {0}
 58cebeb3	Yingge
+58dc9793	22–7 h
 58e9541f	At a time
 58ee4491	{0} warning · {1}
 58fa8e25	Copy crash log (to help fix Tools / Settings)
@@ -2267,6 +2272,7 @@
 85181f81	Use shade and sun protection outdoors, and watch for long sun exposure.
 85273e70	Drizzle
 8545c6b7	Off the coast of Hualien County (simulated)
+855e70a2	Daytime 6–21
 8573ff33	Zuoying
 857f44d4	No consistent valid forecast track found
 85800153	Cold
@@ -2552,6 +2558,7 @@
 9535dd54	Search, then tap a place name to choose it; you can tap Done once it's chosen.
 9558e25e	A folding umbrella for peace of mind
 955a2411	Water drop
+9563c8fd	China Earthquake Early Warning (CENC)
 95659280	A bit windy
 956b8a0e	This typhoon
 956f9efa	Precise location needed
@@ -2805,6 +2812,7 @@ a33bd176	Checking device compatibility
 a341c611	Trains, HSR & driving mode
 a366a6f7	Warm trousers; keep your ankles covered
 a369b2e3	Flip horizontally
+a37f98b8	Afternoon 12–18
 a38066b6	Raining
 a3972de0	Above the horizon now
 a3c55f60	High quality · 48 kHz 256 kbps
@@ -3077,6 +3085,7 @@ b15b82d7	Street names
 b168655a	⚡ Watch for thunderstorms
 b170c8f4	Turn off gas, check exits and family, watch for aftershocks
 b179d747	Closures announced
+b179f991	Reload
 b17a459f	Zhongli
 b17fa4db	The Grand Hotel Taipei
 b180d5ad	No valid county data yet
@@ -3279,6 +3288,7 @@ bc903ea3	Issued · upcoming, not yet in effect
 bc950d5a	Card shadow
 bca630f9	Remove {0}
 bcae6b1b	Getting GPS position…
+bcb6c00a	CWA open data HTTP {0}
 bcc9156a	Satellite: JMA Himawari-9 · NASA GIBS ↗
 bcd68ce7	Intensity scale
 bcea9d19	You're in {0}
@@ -3463,6 +3473,7 @@ c73f43cf	Everyday casual
 c762d07b	Live earthquake alert received
 c76b4437	thinn-khì focus notification test
 c772ade1	Suggested amount
+c78278e1	Evening 18–23
 c78853b4	
 c795460f	Overcast or cloudy
 c7b54214	This advice uses older weather; refresh before you leave.
@@ -3497,6 +3508,7 @@ c93bd023	Previewing
 c93d1be9	Widget and background updates are scheduled at most about every 15 minutes and may be delayed by system battery saving; widgets sync the latest weather and landmark snapshot.
 c94a4eaf	Not provided
 c959bba0	Receives third-party alerts and station data in the background
+c9651714	Latest
 c975bd7b	Custom weather rules
 c98c23d5	Showing offline cache; may be out of date
 c98e6a5c	Upcoming stops
@@ -3631,6 +3643,7 @@ d08bf32f	Waiting for data
 d08d9ce1	No smart alerts during this time (briefings and earthquake alerts are unaffected)
 d08e4ea7	Update frequency
 d0926aae	Start
+d0a053f3	Morning 5–11
 d0ad0d76	Getting the radar timeline…
 d0afd86e	Alerts show directly while you use the app; allow "Alert pop-up" for them to pop up over other apps too.
 d0b1f0a7	Jacket reminder: take a jacket below 21°C; dress fully for the cold below 10°C; keep your head, neck and limbs especially warm below 4°C. If it feels colder, you'll be reminded earlier.
@@ -3712,6 +3725,7 @@ d4901d76	Below the horizon now
 d4a6419a	{0}\nTime: {1}
 d4be77c8	thinn-khì {0} released
 d4bf57cd	Disconnected, waiting to reconnect
+d4e01f89	Work 7–19
 d4f05c01	Sea warning areas: {0}. Stay away from the coast and avoid activities at sea.
 d50867d6	{0}-frame burst aligned and stacked
 d51bd394	Sat
@@ -3924,6 +3938,7 @@ e29e8e5e	Alerts pop up immediately even while you use other apps
 e2eaeff1	Waves from {0} · period {1}
 e2ee8b5c	Feels like {0}°C (air {1}°C; preference {2}){3}
 e2f6384e	Start navigation
+e3013c87	21–8 h
 e3151a45	High
 e320ee72	Pinned notification (Live Window is partner-only)
 e3370033	Live observations updating
@@ -4227,6 +4242,7 @@ f4cd43b8	Current effective capacity
 f4d228e4	Take it easy
 f4ef7538	Fenglin
 f4fd5562	Qinbi Village, Matsu
+f5012795	Shown in forecast
 f5101c0c	Sanyi
 f51919f8	M {0} · max intensity {1}
 f5229dd2	Warm · felt piano and harmonies · 80 BPM
@@ -4248,6 +4264,7 @@ f6087e41	{0} warning
 f621432e	No rain probability data yet
 f661c852	Next 12 hours
 f67d8e03	Feels as hot as {0}°; watch for heatstroke
+f684a4be	Echo opacity {0}%
 f69121d0	also red-light camera
 f69914cd	Noticeable shaking
 f6abb359	Comfortable

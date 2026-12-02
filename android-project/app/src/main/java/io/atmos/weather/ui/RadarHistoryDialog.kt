@@ -24,7 +24,8 @@ import androidx.compose.animation.togetherWith
                 io.atmos.weather.satellite.SatelliteSource.warmUp(context,widthPx,channel){ io.atmos.weather.satellite.FieldOverlay.build(it) }
             }
             val switch:@Composable ()->Unit={
-                IOSSegmentedControl(listOf("降雨雷達","衛星雲圖"),mode,{mode=it},Modifier.padding(horizontal=16.dp,vertical=4.dp))
+                // The same pill row as every other switch on the map pages (same height, same motion).
+                io.atmos.weather.ui.MapPills(listOf("降雨雷達","衛星雲圖"),mode,{mode=it})
             }
             // Switching slides the pages sideways with a fade, the way iOS segmented pages move.
             androidx.compose.animation.AnimatedContent(mode,transitionSpec={

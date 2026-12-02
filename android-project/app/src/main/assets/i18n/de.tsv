@@ -615,6 +615,7 @@
 22a2250e	Hafenleuchtturm
 22acfe2e	Morgendlicher Arbeitsweg
 22bbc985	Flach
+22cfb878	0–6 Uhr
 22d58502	1,5 km
 22dffd35	Die UV-Werte sollen in den nächsten Stunden hoch sein. Denk an Sonnenschutz.
 22e40dd4	Kernintensität und Struktur
@@ -1005,6 +1006,7 @@
 39313b4c	Zeit zwischen den Wellen
 393188de	Ansagen
 39378976	Landkreis Taitung
+39437c62	Karte © OpenStreetMap contributors ↗
 3953b1a2	Bearbeiten
 395ffd64	Noch {0} Meter
 39868459	Wird nach Empfang 30 Minuten angezeigt; bei einem neuen geprüften Bericht automatische Aktualisierung.
@@ -1313,6 +1315,7 @@
 4ad9ea9f	3 Tage
 4ade7372	Geschätzte Intensität {0} an deinem Standort
 4adec52f	Abschnittskontrolle
+4af0c837	Japanischer Wetterdienst JMA
 4b051d07	Regentropfen (klassisch)
 4b1083b7	Sehr schwül
 4b455bb8	\nAusland: {0}
@@ -1391,6 +1394,7 @@
 4f8c11b4	Dem Wetter-Begleiter einen neuen Gesichtsausdruck geben
 4f8fdab3	Houbi
 4fa02ccd	Männlich
+4fa783d0	23–7 Uhr
 4fbf00e1	Pendeln, schick
 4fd09be4	Kühl; eine Jacke mehr mitnehmen
 4fd5b46e	Es regnet. Achte auf glatte Straßen und Sicht.
@@ -1544,6 +1548,7 @@
 58c3eb8f	Diese Version ist bereits installiert. Bitte erneut nach Updates suchen.
 58cae29a	UV: {0}
 58cebeb3	Yingge
+58dc9793	22–7 Uhr
 58e9541f	Zu fester Zeit
 58ee4491	{0} Warnung · {1}
 58fa8e25	Absturzprotokoll kopieren (zur Behebung von Werkzeuge / Einstellungen)
@@ -2267,6 +2272,7 @@
 85181f81	Draußen Schatten suchen, Sonnenschutz verwenden und lange Sonne meiden.
 85273e70	Nieselregen
 8545c6b7	Vor der Küste des Landkreises Hualien (Simulation)
+855e70a2	Tagsüber 6–21
 8573ff33	Zuoying
 857f44d4	Keine gültige Zugbahnprognose gefunden
 85800153	Kalt
@@ -2552,6 +2558,7 @@
 9535dd54	Nach der Suche auf einen Ortsnamen tippen, um ihn zu wählen; erst dann lässt sich „Fertig“ antippen.
 9558e25e	Ein Taschenschirm zur Sicherheit
 955a2411	Wassertropfen
+9563c8fd	Chinesisches Erdbebenwarnnetz CENC
 95659280	Etwas windig
 956b8a0e	Dieser Taifun
 956f9efa	Genauer Standort erforderlich
@@ -2805,6 +2812,7 @@ a33bd176	Gerätekompatibilität wird geprüft
 a341c611	Zug-, Hochgeschwindigkeitszug- und Fahrmodus
 a366a6f7	Warme Hose; Knöchel bedeckt halten
 a369b2e3	Horizontal spiegeln
+a37f98b8	Nachmittag 12–18
 a38066b6	Es regnet
 a3972de0	Derzeit über dem Horizont
 a3c55f60	Hohe Qualität · 48 kHz 256 kbit/s
@@ -3077,6 +3085,7 @@ b15b82d7	Straßennamen
 b168655a	⚡ Vorsicht Gewitter
 b170c8f4	Gas abdrehen, Ausgänge und Familie prüfen, auf Nachbeben achten
 b179d747	Arbeits- und Schulausfall angekündigt
+b179f991	Neu laden
 b17a459f	Zhongli
 b17fa4db	Grand Hotel Taipeh
 b180d5ad	Noch keine gültigen Kreisdaten
@@ -3279,6 +3288,7 @@ bc903ea3	Ausgegeben · bevorstehend, noch nicht in Kraft
 bc950d5a	Kartenschatten
 bca630f9	{0} entfernen
 bcae6b1b	GPS-Position wird ermittelt …
+bcb6c00a	CWA-Open-Data HTTP {0}
 bcc9156a	Satellit: JMA Himawari-9 · NASA GIBS ↗
 bcd68ce7	Intensitätsskala
 bcea9d19	Du bist in {0}
@@ -3463,6 +3473,7 @@ c73f43cf	Alltag und Freizeit
 c762d07b	Live-Erdbebenwarnung empfangen
 c76b4437	thinn-khì Test der Fokusbenachrichtigung
 c772ade1	Empfohlene Menge
+c78278e1	Abend 18–23
 c78853b4	
 c795460f	Bedeckt oder bewölkt
 c7b54214	Dieser Vorschlag beruht auf älteren Wetterdaten; vor dem Losgehen bitte aktualisieren.
@@ -3497,6 +3508,7 @@ c93bd023	Vorschau aktiv
 c93d1be9	Widget- und Hintergrundaktualisierungen werden höchstens etwa alle 15 Minuten geplant und können durch Energiesparfunktionen verzögert werden; Widgets übernehmen den neuesten Wetter- und Wahrzeichen-Schnappschuss.
 c94a4eaf	Nicht angegeben
 c959bba0	Empfängt Warnungen und Stationsdaten von Drittanbietern im Hintergrund
+c9651714	Neueste
 c975bd7b	Eigene Wetterregeln
 c98c23d5	Offline-Cache wird angezeigt; könnte veraltet sein
 c98e6a5c	Nächste Halte
@@ -3631,6 +3643,7 @@ d08bf32f	Warte auf Daten
 d08d9ce1	Keine intelligenten Hinweise in dieser Zeit (Berichte und Erdbebenwarnungen sind nicht betroffen)
 d08e4ea7	Aktualisierungshäufigkeit
 d0926aae	Start
+d0a053f3	Morgen 5–11
 d0ad0d76	Radar-Zeitleiste wird abgerufen …
 d0afd86e	Während du die App nutzt, erscheinen Warnungen direkt; erlaube „Warnungs-Pop-up“, damit sie auch über anderen Apps erscheinen.
 d0b1f0a7	Jacken-Erinnerung: unter 21 °C eine Jacke mitnehmen; unter 10 °C komplett warm anziehen; unter 4 °C Kopf, Hals und Gliedmaßen besonders warm halten. Fühlt es sich kälter an, wirst du früher erinnert.
@@ -3712,6 +3725,7 @@ d4901d76	Derzeit unter dem Horizont
 d4a6419a	{0}\nZeit: {1}
 d4be77c8	thinn-khì {0} veröffentlicht
 d4bf57cd	Getrennt, warte auf erneute Verbindung
+d4e01f89	Arbeit 7–19
 d4f05c01	Seewarngebiete: {0}. Halte dich von der Küste fern und meide Aktivitäten auf See.
 d50867d6	{0} Serienbilder ausgerichtet und gestapelt
 d51bd394	Sa
@@ -3924,6 +3938,7 @@ e29e8e5e	Warnungen erscheinen sofort, auch während du andere Apps nutzt
 e2eaeff1	Wellen aus {0} · Periode {1}
 e2ee8b5c	Gefühlt {0} °C (Luft {1} °C; Vorliebe {2}){3}
 e2f6384e	Navigation starten
+e3013c87	21–8 Uhr
 e3151a45	Höchstwert
 e320ee72	Dauerhafte Benachrichtigung (Live Window nur für Partner)
 e3370033	Live-Beobachtungen werden aktualisiert
@@ -4227,6 +4242,7 @@ f4cd43b8	Aktueller nutzbarer Speicher
 f4d228e4	Immer mit der Ruhe
 f4ef7538	Fenglin
 f4fd5562	Dorf Qinbi, Matsu
+f5012795	Bei Vorhersage sichtbar
 f5101c0c	Sanyi
 f51919f8	M {0} · max. Intensität {1}
 f5229dd2	Warm · Filzklavier und Harmonien · 80 BPM
@@ -4248,6 +4264,7 @@ f6087e41	Warnung: {0}
 f621432e	Noch keine Daten zur Regenwahrscheinlichkeit
 f661c852	Nächste 12 Std.
 f67d8e03	Gefühlt bis {0}°; Vorsicht vor Hitzschlag
+f684a4be	Echo-Deckkraft {0} %
 f69121d0	auch Rotlicht
 f69914cd	Deutliche Erschütterungen
 f6abb359	Angenehm

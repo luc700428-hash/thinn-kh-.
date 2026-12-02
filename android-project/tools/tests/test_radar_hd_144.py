@@ -12,7 +12,8 @@ class RadarHd144(unittest.TestCase):
   self.assertIn('/2/0_1.png',policy);self.assertIn('hd-raw-512',policy)
  def test_theme_binding_preserves_weather_colour_semantics(self):
   ui=(SRC/'radar/NativeRadarViewer.kt').read_text();paint=(SRC/'radar/RadarMapRendering.kt').read_text()
-  self.assertIn('palette.background.luminance()',ui);self.assertIn('RadarMapStyle.darkBackground',ui)
+  # The map pages share one dark design (MapChrome); the base map is still filtered for dark.
+  self.assertIn('val dark=true',ui);self.assertIn('RadarMapStyle.darkBackground',ui)
   self.assertIn('paint(base,1f,RadarMapStyle.baseFilter(dark)',paint)
   self.assertIn('paint(echoes,opacity.coerceIn(0f,1f),null',paint)
   self.assertIn('回波細節已達資料來源上限',ui)

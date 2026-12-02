@@ -615,6 +615,7 @@
 22a2250e	Mercusuar pelabuhan
 22acfe2e	Perjalanan pagi
 22bbc985	Dangkal
+22cfb878	0–6
 22d58502	1,5 km
 22dffd35	Tingkat UV diperkirakan tinggi dalam beberapa jam ke depan. Jangan lupa perlindungan matahari.
 22e40dd4	Intensitas dan struktur pusat
@@ -1005,6 +1006,7 @@
 39313b4c	Waktu antar-gelombang
 393188de	Gaya pengumuman
 39378976	Kabupaten Taitung
+39437c62	Peta dasar © OpenStreetMap contributors ↗
 3953b1a2	Edit
 395ffd64	{0} meter lagi
 39868459	Ditampilkan 30 menit setelah diterima; otomatis diperbarui saat ada laporan baru yang terverifikasi.
@@ -1313,6 +1315,7 @@
 4ad9ea9f	3 hari
 4ade7372	Perkiraan intensitas {0} di lokasi Anda
 4adec52f	Pengukuran kecepatan rata-rata
+4af0c837	Badan Meteorologi Jepang JMA
 4b051d07	Tetes hujan (klasik)
 4b1083b7	Sangat gerah
 4b455bb8	\nLuar negeri: {0}
@@ -1391,6 +1394,7 @@
 4f8c11b4	Ganti ekspresi kawan cuaca
 4f8fdab3	Houbi
 4fa02ccd	Pria
+4fa783d0	23–7
 4fbf00e1	Rapi untuk kerja
 4fd09be4	Agak dingin; bawa jaket tambahan
 4fd5b46e	Sedang hujan. Waspadai jalan licin dan jarak pandang.
@@ -1544,6 +1548,7 @@
 58c3eb8f	Versi ini sudah terpasang. Periksa pembaruan lagi.
 58cae29a	UV: {0}
 58cebeb3	Yingge
+58dc9793	22–7
 58e9541f	Pada jam tertentu
 58ee4491	Peringatan {0} · {1}
 58fa8e25	Salin log kerusakan (untuk membantu memperbaiki Alat / Setelan)
@@ -2267,6 +2272,7 @@
 85181f81	Gunakan peneduh dan perlindungan matahari di luar, dan waspadai paparan matahari yang lama.
 85273e70	Gerimis
 8545c6b7	Lepas pantai Kabupaten Hualien (simulasi)
+855e70a2	Siang hari 6–21
 8573ff33	Zuoying
 857f44d4	Tidak ditemukan lintasan prakiraan yang valid
 85800153	Dingin
@@ -2552,6 +2558,7 @@
 9535dd54	Cari, lalu ketuk nama tempat untuk memilihnya; setelah dipilih Anda dapat mengetuk "Selesai".
 9558e25e	Payung lipat agar lebih tenang
 955a2411	Tetes air
+9563c8fd	Jaringan Peringatan Gempa Tiongkok CENC
 95659280	Agak berangin
 956b8a0e	Topan ini
 956f9efa	Perlu lokasi akurat
@@ -2805,6 +2812,7 @@ a33bd176	Memeriksa kompatibilitas perangkat
 a341c611	Kereta, kereta cepat & mode mengemudi
 a366a6f7	Celana panjang hangat, jangan sampai pergelangan kaki terbuka
 a369b2e3	Balik horizontal
+a37f98b8	Siang 12–18
 a38066b6	Sedang hujan
 a3972de0	Saat ini di atas cakrawala
 a3c55f60	Kualitas tinggi · 48 kHz 256 kbps
@@ -3077,6 +3085,7 @@ b15b82d7	Nama jalan
 b168655a	⚡ Waspadai hujan petir
 b170c8f4	Matikan gas, periksa jalur keluar dan keluarga, waspadai gempa susulan
 b179d747	Libur kerja & sekolah diumumkan
+b179f991	Muat ulang
 b17a459f	Zhongli
 b17fa4db	The Grand Hotel Taipei
 b180d5ad	Belum ada data kabupaten/kota yang valid
@@ -3279,6 +3288,7 @@ bc903ea3	Diterbitkan · mendatang, belum berlaku
 bc950d5a	Bayangan kartu
 bca630f9	Hapus {0}
 bcae6b1b	Mendapatkan posisi GPS…
+bcb6c00a	Data terbuka CWA HTTP {0}
 bcc9156a	Satelit: JMA Himawari-9 · NASA GIBS ↗
 bcd68ce7	Skala warna intensitas
 bcea9d19	Anda di {0}
@@ -3463,6 +3473,7 @@ c73f43cf	Santai harian
 c762d07b	Peringatan gempa langsung diterima
 c76b4437	Uji notifikasi fokus thinn-khì
 c772ade1	Jumlah yang disarankan
+c78278e1	Malam 18–23
 c78853b4	
 c795460f	Mendung atau berawan
 c7b54214	Saran ini memakai data cuaca lama; perbarui sebelum berangkat.
@@ -3497,6 +3508,7 @@ c93bd023	Pratinjau saat ini
 c93d1be9	Pembaruan widget dan latar belakang dijadwalkan paling cepat sekitar setiap 15 menit dan dapat tertunda karena penghemat baterai sistem; widget menyinkronkan cuaca dan cuplikan landmark terbaru.
 c94a4eaf	Tidak tersedia
 c959bba0	Menerima peringatan dan data stasiun pihak ketiga di latar belakang
+c9651714	Terbaru
 c975bd7b	Aturan cuaca khusus
 c98c23d5	Menampilkan cache offline; mungkin sudah usang
 c98e6a5c	Pemberhentian berikutnya
@@ -3631,6 +3643,7 @@ d08bf32f	Menunggu data
 d08d9ce1	Tidak ada pengingat pintar selama periode ini (ringkasan dan peringatan gempa tidak terpengaruh)
 d08e4ea7	Frekuensi pembaruan
 d0926aae	Mulai
+d0a053f3	Pagi 5–11
 d0ad0d76	Mengambil linimasa radar…
 d0afd86e	Saat memakai aplikasi, peringatan langsung tampil; izinkan "Munculan peringatan" agar juga muncul saat memakai aplikasi lain.
 d0b1f0a7	Pengingat jaket: bawa jaket di bawah 21°C; berpakaian hangat lengkap di bawah 10°C; jaga kepala, leher, dan anggota tubuh ekstra hangat di bawah 4°C. Jika terasa lebih dingin, Anda akan diingatkan lebih awal.
@@ -3712,6 +3725,7 @@ d4901d76	Saat ini di bawah cakrawala
 d4a6419a	{0}\nWaktu: {1}
 d4be77c8	thinn-khì {0} dirilis
 d4bf57cd	Terputus, menunggu tersambung lagi
+d4e01f89	Kerja 7–19
 d4f05c01	Wilayah peringatan laut: {0}. Jauhi pantai dan hindari aktivitas di laut.
 d50867d6	{0} bingkai beruntun diselaraskan dan ditumpuk
 d51bd394	Sab
@@ -3924,6 +3938,7 @@ e29e8e5e	Peringatan langsung muncul meski Anda memakai aplikasi lain
 e2eaeff1	Ombak dari {0} · periode {1}
 e2ee8b5c	Terasa {0}°C (udara {1}°C; preferensi {2}){3}
 e2f6384e	Mulai navigasi
+e3013c87	21–8
 e3151a45	Tertinggi
 e320ee72	Notifikasi tetap (Live Window hanya untuk mitra)
 e3370033	Pengamatan langsung sedang diperbarui
@@ -4227,6 +4242,7 @@ f4cd43b8	Kapasitas efektif saat ini
 f4d228e4	Pelan-pelan saja
 f4ef7538	Fenglin
 f4fd5562	Desa Qinbi, Matsu
+f5012795	Ditampilkan saat prakiraan
 f5101c0c	Sanyi
 f51919f8	M {0} · intensitas maks {1}
 f5229dd2	Hangat · piano felt dan harmoni · 80 BPM
@@ -4248,6 +4264,7 @@ f6087e41	Peringatan {0}
 f621432e	Belum ada data peluang hujan
 f661c852	12 jam ke depan
 f67d8e03	Terasa hingga {0}°; waspadai sengatan panas
+f684a4be	Transparansi gema {0}%
 f69121d0	juga kamera lampu merah
 f69914cd	Guncangan terasa jelas
 f6abb359	Nyaman

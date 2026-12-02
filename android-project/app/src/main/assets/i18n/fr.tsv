@@ -615,6 +615,7 @@
 22a2250e	Phare du port
 22acfe2e	Trajet du matin
 22bbc985	Superficiel
+22cfb878	0–6 h
 22d58502	1,5 km
 22dffd35	L’indice UV devrait être élevé dans les prochaines heures. Pensez à vous protéger du soleil.
 22e40dd4	Intensité et structure du centre
@@ -1005,6 +1006,7 @@
 39313b4c	Temps entre deux vagues
 393188de	Annonces
 39378976	Comté de Taitung
+39437c62	Fond de carte © OpenStreetMap contributors ↗
 3953b1a2	Modifier
 395ffd64	Encore {0} mètres
 39868459	Affiché 30 minutes après réception ; mis à jour automatiquement à l’arrivée d’un nouveau rapport vérifié.
@@ -1313,6 +1315,7 @@
 4ad9ea9f	3 jours
 4ade7372	Intensité estimée {0} à votre position
 4adec52f	Contrôle de vitesse moyenne
+4af0c837	Agence météorologique du Japon JMA
 4b051d07	Goutte de pluie (classique)
 4b1083b7	Très lourd
 4b455bb8	\nÉtranger : {0}
@@ -1391,6 +1394,7 @@
 4f8c11b4	Changer l’expression du compagnon météo
 4f8fdab3	Houbi
 4fa02ccd	Homme
+4fa783d0	23–7 h
 4fbf00e1	Habillé pour le travail
 4fd09be4	Frais ; prenez une veste en plus
 4fd5b46e	Il pleut. Attention aux routes glissantes et à la visibilité.
@@ -1544,6 +1548,7 @@
 58c3eb8f	Cette version est déjà installée. Vérifiez à nouveau les mises à jour.
 58cae29a	UV : {0}
 58cebeb3	Yingge
+58dc9793	22–7 h
 58e9541f	À heure fixe
 58ee4491	Alerte {0} · {1}
 58fa8e25	Copier le journal des plantages (pour aider à corriger Outils / Réglages)
@@ -2267,6 +2272,7 @@
 85181f81	Abritez-vous et protégez-vous du soleil dehors ; attention aux expositions prolongées.
 85273e70	Bruine
 8545c6b7	Au large du comté de Hualien (simulation)
+855e70a2	Journée 6–21
 8573ff33	Zuoying
 857f44d4	Aucune trajectoire prévue valide
 85800153	Froid
@@ -2552,6 +2558,7 @@
 9535dd54	Recherchez puis touchez un nom de lieu pour le choisir ; vous pourrez ensuite toucher OK.
 9558e25e	Un parapluie pliant, pour être tranquille
 955a2411	Goutte d’eau
+9563c8fd	Réseau d’alerte sismique chinois CENC
 95659280	Un peu venteux
 956b8a0e	Ce typhon
 956f9efa	Position précise requise
@@ -2805,6 +2812,7 @@ a33bd176	Vérification de la compatibilité de l’appareil
 a341c611	Trains, grande vitesse et mode conduite
 a366a6f7	Pantalon chaud ; ne laissez pas les chevilles découvertes
 a369b2e3	Retourner horizontalement
+a37f98b8	Après-midi 12–18
 a38066b6	Il pleut
 a3972de0	Actuellement au-dessus de l’horizon
 a3c55f60	Haute qualité · 48 kHz 256 kbit/s
@@ -3077,6 +3085,7 @@ b15b82d7	Noms des rues
 b168655a	⚡ Orages possibles
 b170c8f4	Coupez le gaz, vérifiez les sorties et vos proches, attention aux répliques
 b179d747	Fermetures annoncées
+b179f991	Recharger
 b17a459f	Zhongli
 b17fa4db	Grand Hôtel de Taipei
 b180d5ad	Aucune donnée de comté valide pour l’instant
@@ -3279,6 +3288,7 @@ bc903ea3	Émise · à venir, pas encore en vigueur
 bc950d5a	Ombre des cartes
 bca630f9	Supprimer {0}
 bcae6b1b	Obtention de la position GPS…
+bcb6c00a	Données ouvertes CWA HTTP {0}
 bcc9156a	Satellite : JMA Himawari-9 · NASA GIBS ↗
 bcd68ce7	Échelle des intensités
 bcea9d19	Vous êtes à {0}
@@ -3463,6 +3473,7 @@ c73f43cf	Décontracté
 c762d07b	Alerte sismique en direct reçue
 c76b4437	Test de notification ciblée thinn-khì
 c772ade1	Quantité conseillée
+c78278e1	Soir 18–23
 c78853b4	
 c795460f	Couvert ou nuageux
 c7b54214	Ce conseil utilise une météo ancienne ; actualisez avant de partir.
@@ -3497,6 +3508,7 @@ c93bd023	Aperçu en cours
 c93d1be9	Les mises à jour des widgets et en arrière-plan sont programmées au mieux toutes les 15 minutes environ et peuvent être retardées par l’économie d’énergie ; les widgets synchronisent la dernière météo et la vignette du monument.
 c94a4eaf	Non fourni
 c959bba0	Reçoit en arrière-plan les alertes et données de stations tierces
+c9651714	Dernière
 c975bd7b	Règles météo personnalisées
 c98c23d5	Cache hors ligne affiché ; peut être dépassé
 c98e6a5c	Prochains arrêts
@@ -3631,6 +3643,7 @@ d08bf32f	En attente de données
 d08d9ce1	Aucun rappel intelligent pendant cette plage (bulletins et alertes séisme non concernés)
 d08e4ea7	Fréquence de mise à jour
 d0926aae	Démarrer
+d0a053f3	Matin 5–11
 d0ad0d76	Récupération de la chronologie radar…
 d0afd86e	Les alertes s’affichent directement pendant l’utilisation de l’app ; autorisez « Fenêtre d’alerte » pour qu’elles apparaissent aussi par-dessus d’autres applis.
 d0b1f0a7	Rappel veste : sous 21 °C prenez une veste ; sous 10 °C couvrez-vous entièrement ; sous 4 °C gardez tête, cou et membres bien au chaud. Si le ressenti est plus froid, le rappel arrive plus tôt.
@@ -3712,6 +3725,7 @@ d4901d76	Actuellement sous l’horizon
 d4a6419a	{0}\nHeure : {1}
 d4be77c8	thinn-khì {0} est disponible
 d4bf57cd	Déconnecté, en attente de reconnexion
+d4e01f89	Travail 7–19
 d4f05c01	Zones maritimes en alerte : {0}. Éloignez-vous du littoral et évitez les activités en mer.
 d50867d6	Rafale de {0} images alignées et empilées
 d51bd394	sam.
@@ -3924,6 +3938,7 @@ e29e8e5e	Les alertes s’affichent immédiatement même dans d’autres applis
 e2eaeff1	Vagues venant de {0} · période {1}
 e2ee8b5c	Ressenti {0} °C (air {1} °C ; préférence {2}){3}
 e2f6384e	Démarrer l’itinéraire
+e3013c87	21–8 h
 e3151a45	Maximale
 e320ee72	Notification permanente (Live Window réservée aux partenaires)
 e3370033	Observations en direct en cours de mise à jour
@@ -4227,6 +4242,7 @@ f4cd43b8	Capacité utile actuelle
 f4d228e4	Prends ton temps
 f4ef7538	Fenglin
 f4fd5562	Village de Qinbi, Matsu
+f5012795	Affiché en prévision
 f5101c0c	Sanyi
 f51919f8	M {0} · intensité max. {1}
 f5229dd2	Chaleureux · piano feutré et harmonies · 80 BPM
@@ -4248,6 +4264,7 @@ f6087e41	Vigilance {0}
 f621432e	Pas encore de données de probabilité de pluie
 f661c852	12 prochaines heures
 f67d8e03	Ressenti jusqu’à {0}° ; attention au coup de chaleur
+f684a4be	Opacité des échos {0} %
 f69121d0	aussi feu rouge
 f69914cd	Secousses nettes
 f6abb359	Agréable
