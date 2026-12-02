@@ -58,6 +58,13 @@ object WidgetEvent {
     fun current(ctx: Context, now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault()): Event? =
         pick(p(ctx).getString("eew", null), p(ctx).getString("warnings", null), p(ctx).getString("quake", null), now, zone)
 
+    /** Warnings in effect now (or starting within 12 hours): title, start and end. */
+    fun warningSpans(ctx: Context, now: Long = System.currentTimeMillis()): List<Triple<String, Long, Long>> = runCatching {
+        val a = JSONArray(p(ctx).getString("warnings", "[]"))
+        (0 until a.length()).map { a.getJSONObject(it) }.filter { now < it.getLong("e") && it.getLong("s") - now <= 12 * 3600_000L }
+            .map { Triple(it.getString("t"), it.getLong("s"), it.getLong("e")) }.distinctBy { it.first }.sortedBy { it.second }
+    }.getOrDefault(emptyList())
+
     /** Every event showing now, most urgent first: the widgets rotate through them. */
     fun all(ctx: Context, now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault()): List<Event> =
         pickAll(p(ctx).getString("eew", null), p(ctx).getString("warnings", null), p(ctx).getString("quake", null), now, zone)

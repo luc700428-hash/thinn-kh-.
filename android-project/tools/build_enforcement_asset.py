@@ -201,6 +201,8 @@ def osm(asset_dir, osm_json):
 def write(asset_dir, rows):
     seen = set(); keep = []
     for r in rows:
+        # One line per row: official cells sometimes hold line breaks, which older app versions dropped.
+        r = {k: " ".join(str(v or "").split()) for k, v in r.items()}
         k = (r["kind"], r["lat"][:8], r["lon"][:9], r["direction"])
         if k in seen: continue
         seen.add(k); keep.append(r)

@@ -330,6 +330,26 @@ internal object PictureWidgets {
             }
             paint.color = color; cv.drawCircle(w - pad, pad, 4f * u, paint)
         }
+        // The next hours' chance of rain as small bars, like a radar strip, when there is room.
+        val hours = d.hours.take(6).mapNotNull { hr -> hr.rain.removeSuffix("%").toIntOrNull()?.let { hr.time to it } }
+        val barsH = (headFont * 1.1f).coerceAtLeast(18f * u)
+        val barsTop = h - pad * 2.2f - barsH - headFont * .95f
+        if (!compact && hours.size >= 3 && barsTop > y + headFont * .3f && textW > 90f * u) {
+            val cap = text((headFont * .4f).coerceAtLeast(10f * u), soft)
+            cv.drawText(tr("接下來幾小時的降雨機率"), pad, barsTop - headFont * .2f, cap)
+            val gap = 4f * u; val bw = ((textW - gap * (hours.size - 1)) / hours.size).coerceAtMost(30f * u)
+            hours.forEachIndexed { i, (_, p) ->
+                val x = pad + i * (bw + gap)
+                paint.color = 0x22FFFFFF; cv.drawRoundRect(RectF(x, barsTop, x + bw, barsTop + barsH), 3f * u, 3f * u, paint)
+                val fill = barsH * (p.coerceIn(5, 100) / 100f)
+                paint.color = when { p >= 70 -> 0xFF3D8BEA.toInt(); p >= 40 -> 0xFFF2C94C.toInt(); else -> 0xFF4CC38A.toInt() }
+                cv.drawRoundRect(RectF(x, barsTop + barsH - fill, x + bw, barsTop + barsH), 3f * u, 3f * u, paint)
+            }
+            val ticks = text((headFont * .36f).coerceAtLeast(9f * u), soft).apply { textAlign = Paint.Align.LEFT }
+            cv.drawText(hours.first().first, pad, barsTop + barsH + headFont * .45f, ticks)
+            ticks.textAlign = Paint.Align.RIGHT
+            cv.drawText(hours.last().first, pad + hours.size * (bw + gap) - gap, barsTop + barsH + headFont * .45f, ticks)
+        }
         // Footer: where and when.
         val foot = text((headFont * .42f).coerceAtLeast(10f * u), soft)
         val at = if (d.stamp > 0) DateTimeFormatter.ofPattern("HH:mm").format(Instant.ofEpochMilli(d.stamp).atZone(ZoneId.systemDefault())) else "—"

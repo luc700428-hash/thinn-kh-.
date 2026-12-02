@@ -124,15 +124,10 @@ fun TrainScreen(pip: Boolean, onExit: () -> Unit, onFloat: () -> Unit) {
     LaunchedEffect(Unit) { if (!granted) ask.launch(Manifest.permission.ACCESS_FINE_LOCATION) }
     val motion = rememberTransitMotion(granted, saidCar = false)
     val trip = motion.trip
-    var train by remember { mutableStateOf<TrainService.Train?>(null) }
+    val train: TrainService.Train? = null
     var weather by remember { mutableStateOf<List<StationWeather?>>(emptyList()) }
     var target by remember { mutableStateOf(AlightReminder.target(ctx)) }
     var picking by remember { mutableStateOf(false) }
-    LaunchedEffect(trip?.previous?.name, trip?.next?.name) {
-        val t = trip ?: return@LaunchedEffect; val prev = t.previous ?: return@LaunchedEffect
-        if (train == null || train?.stops?.none { TrainService.norm(it.station) == TrainService.norm(t.next.name) } == true)
-            train = TrainService.identify(ctx, t.line == RailMode.Line.HSR, prev.name, t.next.name)
-    }
     LaunchedEffect(trip?.next?.name, trip?.terminal?.name) {
         val t = trip ?: return@LaunchedEffect
         while (true) { weather = stationWeather(listOf(t.next, t.terminal)); delay(10 * 60_000L) }
@@ -229,11 +224,7 @@ fun TrainScreen(pip: Boolean, onExit: () -> Unit, onFloat: () -> Unit) {
                     }
                 }
             }
-            Text(when {
-                !TrainService.configured -> "班次辨識需要 TDX 金鑰（未設定時以定位與速度估算）。到站時間為估算，請以車站與車上廣播為準。"
-                train == null && trip != null -> "正在比對今天的時刻表…到站時間以車站與車上廣播為準。"
-                else -> "班次與表定時間：交通部 TDX。實際到站以車站與車上廣播為準。"
-            }, color = p.onSurfaceVariant, fontSize = 14.sp)
+            Text("到站時間依定位與車速估算，請以車站與車上廣播為準。", color = p.onSurfaceVariant, fontSize = 14.sp)
         }
     }
 }

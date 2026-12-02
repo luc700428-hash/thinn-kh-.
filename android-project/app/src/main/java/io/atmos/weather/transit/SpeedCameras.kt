@@ -75,8 +75,7 @@ object SpeedCameras {
     /** Rows of 測速執法設置點 (the file as the source publishes it). */
     fun parseMoi(text: String): List<Camera> {
         val out = ArrayList<Camera>()
-        text.removePrefix("\uFEFF").lineSequence().drop(1).forEach { line ->
-            val f = csv(line)
+        records(text.removePrefix("\uFEFF")).drop(1).forEach { f ->
             if (f.size < 9) return@forEach
             val lon = f[5].trim().toDoubleOrNull() ?: return@forEach; val lat = f[6].trim().toDoubleOrNull() ?: return@forEach
             if (lat !in 21.5..26.5 || lon !in 118.0..122.5) return@forEach
@@ -92,8 +91,7 @@ object SpeedCameras {
     fun parseUnified(text: String): List<Camera> {
         val out = ArrayList<Camera>()
         var zoneId = 0
-        text.lineSequence().drop(1).forEach { line ->
-            val f = csv(line)
+        records(text.removePrefix("\uFEFF")).drop(1).forEach { f ->
             if (f.size < 10) return@forEach
             val lat = f[1].toDoubleOrNull() ?: return@forEach; val lon = f[2].toDoubleOrNull() ?: return@forEach
             val limit = f[4].toIntOrNull()
@@ -116,14 +114,28 @@ object SpeedCameras {
         return out
     }
 
-    private fun csv(line: String): List<String> {
-        val out = ArrayList<String>(); val b = StringBuilder(); var q = false
-        for (c in line) when {
-            c == '"' -> q = !q
-            c == ',' && !q -> { out += b.toString(); b.clear() }
-            else -> b.append(c)
+    /** RFC 4180 rows: quoted fields may hold commas, doubled quotes and line breaks (some official rows do). */
+    internal fun records(text: String): Sequence<List<String>> = sequence {
+        var row = ArrayList<String>(); val b = StringBuilder(); var q = false; var i = 0; var broken = false
+        fun cell(): String { val v = b.toString().trim(); b.clear(); return if (broken) { broken = false; v.split(Regex("\\s+")).joinToString(" ") } else v }
+        while (i < text.length) {
+            val c = text[i]
+            when {
+                q && c == '"' && i + 1 < text.length && text[i + 1] == '"' -> { b.append('"'); i++ }
+                c == '"' -> q = !q
+                q && (c == '\n' || c == '\r') -> { b.append(' '); broken = true }
+                c == ',' && !q -> row += cell()
+                c == '\n' || c == '\r' -> {
+                    if (c == '\r' && i + 1 < text.length && text[i + 1] == '\n') i++
+                    row += cell()
+                    if (row.size > 1 || row[0].isNotEmpty()) yield(row)
+                    row = ArrayList()
+                }
+                else -> b.append(c)
+            }
+            i++
         }
-        out += b.toString(); return out
+        if (b.isNotEmpty() || row.isNotEmpty()) { row += cell(); yield(row) }
     }
 
     // ---------------------------------------------------------------- personal marks
@@ -153,6 +165,57 @@ object SpeedCameras {
         prefs.edit().putStringSet("marks", set).apply()
         cached = null
     }
+
+    /** What the driver can report from the dashboard. */
+    enum class Report(val label: String, val kind: Kind?) {
+        MOBILE("流動測速", Kind.MOBILE), POLICE("警車臨檢", Kind.POLICE), NEW_CAMERA("新增測速", Kind.SPEED), GONE("已無測速", null)
+    }
+
+    private const val HIDDEN = "hidden"
+    /** Places the driver said have no camera (any kind), kept 120 days. */
+    private fun hidden(ctx: Context): List<Pair<Double, Double>> {
+        val now = System.currentTimeMillis()
+        return ctx.getSharedPreferences(MARKS, Context.MODE_PRIVATE).getStringSet(HIDDEN, emptySet()).orEmpty().mapNotNull { s ->
+            val p = s.split('|'); runCatching { if (now - p[2].toLong() > 120L * 86_400_000L) null else p[0].toDouble() to p[1].toDouble() }.getOrNull()
+        }
+    }
+
+    /**
+     * A report from the dashboard. 流動測速, 警車 and a new camera become personal marks announced
+     * like any camera from then on; "這裡沒有測速" hides [current] (the camera ahead or just
+     * passed) or, without one, any camera within 60 m. The last report can be undone.
+     */
+    fun report(ctx: Context, r: Report, lat: Double, lon: Double, heading: Double, current: Camera?) {
+        val prefs = ctx.getSharedPreferences(MARKS, Context.MODE_PRIVATE)
+        if (r.kind != null) {
+            mark(ctx, r.kind, lat, lon, heading)
+            prefs.edit().putString("last_report", "mark|${"%.6f".format(java.util.Locale.US, lat)}|${"%.6f".format(java.util.Locale.US, lon)}").apply()
+        } else {
+            val target = current ?: load(ctx).near(lat, lon, 80.0).minByOrNull { Freeways.metres(lat, lon, it.lat, it.lon) }
+                ?.takeIf { Freeways.metres(lat, lon, it.lat, it.lon) < 60 } ?: return
+            if (target.markedAt > 0L) unmark(ctx, target)
+            val entry = "${"%.6f".format(java.util.Locale.US, target.lat)}|${"%.6f".format(java.util.Locale.US, target.lon)}|${System.currentTimeMillis()}"
+            prefs.edit().putStringSet(HIDDEN, prefs.getStringSet(HIDDEN, emptySet()).orEmpty() + entry).putString("last_report", "hide|$entry").apply()
+        }
+        cached = null
+    }
+
+    fun undoLastReport(ctx: Context) {
+        val prefs = ctx.getSharedPreferences(MARKS, Context.MODE_PRIVATE)
+        val last = prefs.getString("last_report", null) ?: return
+        val p = last.split('|')
+        if (p[0] == "mark") {
+            val lat = p[1].toDoubleOrNull(); val lon = p[2].toDoubleOrNull()
+            val set = prefs.getStringSet("marks", emptySet()).orEmpty()
+            val newest = set.filter { s -> s.split('|').let { it.size > 4 && it[1] == p[1] && it[2] == p[2] } }.maxByOrNull { it.split('|')[4].toLongOrNull() ?: 0L }
+            if (lat != null && lon != null && newest != null) prefs.edit().putStringSet("marks", set - newest).apply()
+        } else prefs.edit().putStringSet(HIDDEN, prefs.getStringSet(HIDDEN, emptySet()).orEmpty() - last.removePrefix("hide|")).apply()
+        prefs.edit().remove("last_report").apply()
+        cached = null
+    }
+
+    /** How many places the driver has marked or hidden (shown in the report panel). */
+    fun reportCount(ctx: Context): Int = marks(ctx).size + hidden(ctx).size
 
     // ---------------------------------------------------------------- index
 
@@ -188,7 +251,9 @@ object SpeedCameras {
         val freshAll = File(ctx.filesDir, "roads/enforcement.csv")
         val extra = (if (freshAll.isFile) runCatching { parseUnified(freshAll.readText()) }.getOrNull()?.takeIf { it.size > 100 } else null)
             ?: runCatching { parseUnified(ctx.assets.open("roads/enforcement.csv").bufferedReader().use { it.readText() }) }.getOrDefault(emptyList())
-        return Index(moi + extra + marks(ctx), Freeways.load(ctx)).also { cached = it }
+        val gone = hidden(ctx)
+        val all = (moi + extra + marks(ctx)).filter { c -> gone.none { (la, lo) -> Freeways.metres(la, lo, c.lat, c.lon) < 30 } }
+        return Index(all, Freeways.load(ctx)).also { cached = it }
     }
 
     /** Built every day by the repository's road-data workflow from every county's list. */
@@ -289,7 +354,54 @@ object SpeedCameras {
         return ZoneRun(start.zone!!, nowMs, 0.0, lat, lon)
     }
 
-    /** "前方 400 公尺，固定測速，速限 60" for the voice. */
+    /** The first announcement for a camera, in the chosen amount of detail. */
+    fun speech(a: Alert, style: DriveSound.Style): String {
+        val m = ((a.metres / 100).roundToInt() * 100).coerceAtLeast(100)
+        val c = a.camera
+        val normal = "注意，前方 $m 公尺，${c.kind.label}" + (c.limit?.let { "，速限 $it 公里" } ?: "") +
+            when { c.kind == Kind.TECH && c.catches.isNotEmpty() -> "，${c.catches}"; c.alsoRedLight -> "，兼闖紅燈照相"; else -> "" }
+        return when (style) {
+            DriveSound.Style.BRIEF -> c.kind.label + (c.limit?.let { "，限速 $it" } ?: "")
+            DriveSound.Style.DETAILED -> detailed(c)
+            else -> normal
+        }
+    }
+
+    /** The 詳細 sentences, as a dedicated radar detector words them. */
+    fun detailed(c: Camera): String {
+        val lim = c.limit?.let { "，限速 $it 公里" } ?: ""
+        val radar = c.items.contains("雷達")
+        return when (c.kind) {
+            Kind.SPEED -> (if (radar) "前方有雷達測速照相" else "前方有固定測速照相") + lim
+            Kind.ZONE -> "前方為區間測速路段起點" + (c.limit?.let { "，本路段速限 $it 公里，請依速限行駛" } ?: "，請依速限行駛")
+            Kind.TECH -> (if (radar) "前方有雷達測速照相" else "前方有路口科技執法") +
+                (c.catches.takeIf { it.isNotEmpty() }?.let { "，取締$it" } ?: "") + lim
+            Kind.RED_LIGHT -> "前方有闖紅燈照相，請依號誌行駛"
+            Kind.RAIL -> "前方有平交道照相，請停看聽"
+            Kind.MOBILE -> "前方常有流動測速" + (c.limit?.let { "，限速 $it 公里" } ?: "，請注意車速")
+            Kind.POLICE -> "前方常有警車臨檢，請注意車速"
+        }
+    }
+
+    /** Near the far end of a 區間測速. */
+    fun zoneEnd(z: Zone, style: DriveSound.Style, avg: Int?): String = when (style) {
+        DriveSound.Style.DETAILED -> "前方為區間測速路段終點，本路段速限 ${z.limit} 公里，請依速限行駛"
+        DriveSound.Style.BRIEF -> "區間終點"
+        else -> "前方區間測速終點" + (avg?.let { "，平均時速 $it" } ?: "")
+    }
+
+    /** What is left of a 區間測速 at [nowMs]: metres to go, seconds you must still take, the fastest average for the rest. */
+    data class ZoneLeft(val metres: Double, val waitSeconds: Int, val maxKmh: Int?)
+    fun zoneLeft(run: ZoneRun, nowMs: Long): ZoneLeft {
+        val span = Freeways.metres(run.zone.fromLat, run.zone.fromLon, run.zone.toLat, run.zone.toLon)
+        val toGo = Freeways.metres(run.lastLat, run.lastLon, run.zone.toLat, run.zone.toLon).coerceAtMost(span)
+        val elapsed = (nowMs - run.startMs) / 1000.0
+        // At the limit the whole zone takes span / limit; arriving sooner means the average was too high.
+        val wait = (span / (run.zone.limit / 3.6) - elapsed).roundToInt().coerceAtLeast(0)
+        return ZoneLeft(toGo, wait, if (wait > 0) (toGo / wait * 3.6).roundToInt().coerceAtMost(run.zone.limit * 2) else null)
+    }
+
+    /** "前方 400 公尺，固定測速，速限 60" for the card. */
     fun speech(a: Alert): String {
         val m = ((a.metres / 100).roundToInt() * 100).coerceAtLeast(100)
         val c = a.camera

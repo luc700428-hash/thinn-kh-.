@@ -153,6 +153,17 @@ class LifePagesRenderingTest {
                     io.atmos.weather.transit.TransitMotion(null, null, 116, ch, cp.first, cp.second, 2L))
             }
             assertTrue(camera, camera.contains("固定測速") && camera.contains(cam.label) && camera.contains("超速 6") && camera.contains("請減速") && camera.contains("公尺"))
+            // The full-screen dashboard (radar-unit layout): the same facts, the riding feel, and the big camera countdown.
+            val full = render("drive-full", dark, { it.contains("下個出口") && it.contains("騎乘體感") && it.contains("流動測速") }) {
+                io.atmos.weather.transit.DrivingModeCard(io.atmos.weather.transit.DrivingMode.Drive(98, hd, p.first, p.second, hd), androidx.compose.ui.graphics.Color.White,
+                    io.atmos.weather.transit.TransitMotion(null, null, 104, hd, p.first, p.second, 3L), io.atmos.weather.transit.DriveLayout.FULL)
+            }
+            assertTrue(full, full.contains("台中交流道") && full.contains("104") && full.contains("km/h") && full.contains("騎乘體感") && full.contains("前方沒有測速"))
+            val fullCamera = render("drive-full-camera", dark, { it.contains("固定測速") && it.contains("請減速") }) {
+                io.atmos.weather.transit.DrivingModeCard(io.atmos.weather.transit.DrivingMode.Drive(116, ch, cp.first, cp.second, ch), androidx.compose.ui.graphics.Color.White,
+                    io.atmos.weather.transit.TransitMotion(null, null, 116, ch, cp.first, cp.second, 4L), io.atmos.weather.transit.DriveLayout.FULL)
+            }
+            assertTrue(fullCamera, fullCamera.contains("超速 6") && fullCamera.contains("公尺"))
             val levels = listOf(Triple("石門水庫", "臺灣北區", 72.0), Triple("翡翠水庫", "臺灣北區", 91.0), Triple("寶山第二水庫", "臺灣北區", 48.0),
                 Triple("德基水庫", "臺灣中區", 64.0), Triple("鯉魚潭水庫", "臺灣中區", 55.0), Triple("曾文水庫", "臺灣南區", 31.0), Triple("南化水庫", "臺灣南區", 22.0),
                 Triple("鳥嘴潭人工湖", "臺灣中區", 80.0)).mapIndexed { i, (n, r, pct) ->

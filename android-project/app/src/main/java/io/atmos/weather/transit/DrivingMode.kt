@@ -68,4 +68,22 @@ object DrivingMode {
         (chance ?: 0) >= 50 -> "可能飄雨"
         else -> "無雨"
     }
+
+    /**
+     * 騎乘體感: roughly how warm the air feels at [speedKmh] on a scooter or a bike. The riding
+     * speed plus half the ambient wind (direction unknown) is the wind on the body; at 10 °C and
+     * below that is the wind chill index (Environment Canada / NWS), above it Steadman's apparent
+     * temperature with humidity (as the Bureau of Meteorology uses). Never warmer than standing still.
+     */
+    fun ridingFeel(tempC: Double, humidityPct: Int?, windMs: Double?, speedKmh: Int): Double {
+        val v = speedKmh.coerceIn(0, 200) + (windMs ?: 0.0).coerceIn(0.0, 40.0) * 3.6 * .5
+        if (tempC <= 10.0 && v >= 4.8) {
+            val p = Math.pow(v, .16)
+            return minOf(tempC, 13.12 + .6215 * tempC - 11.37 * p + .3965 * tempC * p)
+        }
+        val e = (humidityPct ?: 70).coerceIn(0, 100) / 100.0 * 6.105 * Math.exp(17.27 * tempC / (237.7 + tempC))
+        val still = tempC + .33 * e - 4.0
+        val moving = tempC + .33 * e - .70 * (v / 3.6) - 4.0
+        return minOf(moving, maxOf(still, tempC)).coerceAtLeast(tempC - 25)
+    }
 }

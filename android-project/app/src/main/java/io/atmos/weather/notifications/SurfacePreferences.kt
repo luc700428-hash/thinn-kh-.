@@ -12,8 +12,9 @@ object SurfacePreferences {
     enum class Group(val title: String, val note: String, val kinds: Set<XiaomiFocusBridge.Kind>, val live: Boolean, val island: Boolean) {
         EEW("地震速報", "倒數到搖晃抵達與預估震度", setOf(XiaomiFocusBridge.Kind.SEISMIC_EEW), live = true, island = true),
         MONITOR("地震即時監測", "測站偵測到搖晃與監測連線狀態", setOf(XiaomiFocusBridge.Kind.STATION_DETECTION), live = true, island = true),
-        WARNINGS("天氣警特報", "豪雨、颱風、強風等官方警特報", setOf(XiaomiFocusBridge.Kind.WEATHER_WARNING, XiaomiFocusBridge.Kind.WARNING_SUMMARY), live = false, island = true),
-        RAIN("即將下雨", "雨快到了，倒數到開始下雨", setOf(XiaomiFocusBridge.Kind.VERIFIED_MINUTE_RAIN), live = true, island = true),
+        WARNINGS("天氣警特報", "豪雨、颱風、強風等官方警特報，顯示到失效為止", setOf(XiaomiFocusBridge.Kind.WEATHER_WARNING, XiaomiFocusBridge.Kind.WARNING_SUMMARY), live = true, island = true),
+        RAIN("即將下雨", "接下來幾小時的降雨機率，雨快到時倒數", setOf(XiaomiFocusBridge.Kind.VERIFIED_MINUTE_RAIN), live = true, island = true),
+        DRIVING("駕車模式", "時速、速限與前方測速", emptySet(), live = true, island = false),
         CLOCK("鬧鐘與計時器", "響鈴、稍後提醒與計時倒數", setOf(XiaomiFocusBridge.Kind.ALARM_RINGING, XiaomiFocusBridge.Kind.TIMER_RUNNING), live = true, island = true),
         UPDATE("軟體更新", "下載進度與安裝提醒", setOf(XiaomiFocusBridge.Kind.APP_UPDATE), live = true, island = true),
         QUAKE_REPORT("地震報告", "中央氣象署發布的地震報告", setOf(XiaomiFocusBridge.Kind.EARTHQUAKE_REPORT), live = false, island = true),

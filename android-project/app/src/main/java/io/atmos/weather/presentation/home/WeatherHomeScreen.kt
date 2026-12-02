@@ -362,13 +362,15 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
         io.atmos.weather.location.Region.update(context, state.city.coordinate.latitude, state.city.coordinate.longitude)
     }
     var insightsOpen by remember {mutableStateOf(false)}
-    var alertsOpen by remember {mutableStateOf(false)}
+    // 即時狀態 notification: a warning opens the warnings page, rain opens the radar.
+    var alertsOpen by remember {mutableStateOf((context as? android.app.Activity)?.intent?.getBooleanExtra("open_alerts",false)==true)}
     var alertTitle by remember {mutableStateOf<String?>(null)}
     var alertUrl by remember {mutableStateOf<String?>(null)}
     LaunchedEffect(fromClockWidget) {
         if(fromClockWidget)(context as? android.app.Activity)?.intent?.removeExtra("open_weather_alarms")
     }
     LaunchedEffect(fromUpdateNotification) { if (fromUpdateNotification) (context as? android.app.Activity)?.intent?.removeExtra("open_update_center") }
+    LaunchedEffect(Unit) { (context as? android.app.Activity)?.intent?.apply { removeExtra("open_alerts"); removeExtra("open_radar") } }
     // Android predictive-back / gesture returns to the previous UI layer,
     // not to Activity.finish() while tools, seismic, settings or sheets are open.
     BackHandler(enabled=locationOpen || settingsOpen || lifestyleSettingsOpen ||
@@ -523,7 +525,7 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
         if(demoRemaining>0)soundVolume.coerceAtLeast(.65f) else soundVolume,
         if (demoCondition == WeatherCondition.THUNDERSTORM) 95 else if (demoCondition == WeatherCondition.RAIN) 61 else snapshot?.weatherCode,
         snapshot?.visibilityM, thunderCue + demoThunderCue,isNight=snapshot?.isDay==false,retryToken=soundRetryToken)
-    var nativeRadarOpen by remember {mutableStateOf(false)}
+    var nativeRadarOpen by remember {mutableStateOf((context as? android.app.Activity)?.intent?.getBooleanExtra("open_radar",false)==true)}
     var reportOpen by remember { mutableStateOf(false) }
     var details by remember { mutableStateOf<Pair<String,String>?>(null) }
     var showLifestyleDetails by remember { mutableStateOf(false) }

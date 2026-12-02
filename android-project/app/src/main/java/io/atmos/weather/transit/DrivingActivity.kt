@@ -66,6 +66,11 @@ class DrivingActivity : ComponentActivity() {
         setContent { ThinnAppTheme { DrivingScreen(pip, onExit = { finish() }, onFloat = { floating() }) } }
     }
 
+    override fun onDestroy() {
+        io.atmos.weather.notifications.LiveStatus.endDrive(this)
+        super.onDestroy()
+    }
+
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
         if (Build.VERSION.SDK_INT < 31) floating()
@@ -137,30 +142,52 @@ private fun DriveSoundSheet(onClose: () -> Unit) {
     var s by remember { mutableStateOf(DriveSound.read(ctx)) }
     fun set(v: DriveSound.Settings) { s = v; DriveSound.save(ctx, v) }
     val tts = remember { arrayOfNulls<android.speech.tts.TextToSpeech>(1) }
+    val player = remember { arrayOfNulls<DriveSound.Player>(1) }
+    DisposableEffect(s.volume) {
+        player[0] = runCatching { DriveSound.Player(ctx, s.volume) }.getOrNull()
+        onDispose { player[0]?.close(); player[0] = null }
+    }
     DisposableEffect(Unit) {
         tts[0] = runCatching { android.speech.tts.TextToSpeech(ctx.applicationContext) { } }.getOrNull()
         onDispose { runCatching { tts[0]?.shutdown() } }
     }
+    // Picking a chime plays it, like choosing a ringtone.
+    var picked by remember { mutableIntStateOf(-1) }
+    LaunchedEffect(picked) { if (picked >= 0) { kotlinx.coroutines.delay(120); player[0]?.play(DriveSound.Chime.entries[picked].sound) } }
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .6f)).clickable(onClickLabel = "關閉", onClick = onClose)) {
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
             .background(Color(0xFF1C1C1E)).clickable(enabled = false) {}.navigationBarsPadding().verticalScroll(rememberScrollState()).padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("提示音與語音", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text("播報、提示音與地圖", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 Text("試聽", color = Color(0xFF64D2FF), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clip(RoundedCornerShape(99.dp)).clickable {
-                    s.chime.tone?.let { t -> runCatching { android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC, s.volume).startTone(t, s.chime.ms) } }
-                    tts[0]?.let { t -> runCatching { t.language = java.util.Locale.TAIWAN; t.setSpeechRate(s.pace.rate); t.setPitch(s.pitch.pitch)
-                        t.speak("前方五百公尺，固定測速，速限一百", android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "test") } }
+                    player[0]?.play(s.chime.sound)
+                    tts[0]?.let { t -> runCatching { t.language = io.atmos.weather.ui.I18n.locale; t.setSpeechRate(s.pace.rate); t.setPitch(s.pitch.pitch)
+                        player[0]?.let { p -> t.setAudioAttributes(p.attributesForSpeech) }
+                        t.speak(io.atmos.weather.ui.I18n.t("前方五百公尺，固定測速，速限一百"), android.speech.tts.TextToSpeech.QUEUE_ADD, null, "test") } }
                 }.padding(horizontal = 10.dp, vertical = 4.dp))
                 Spacer(Modifier.width(6.dp))
                 Text("完成", color = Color(0xFFFFD60A), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable(onClick = onClose).padding(6.dp))
             }
-            SoundChoice("提示音", DriveSound.Chime.entries.map { it.label }, s.chime.ordinal) { set(s.copy(chime = DriveSound.Chime.entries[it])) }
+            SoundChoice("播報方式", DriveSound.Style.entries.map { it.label }, s.style.ordinal) { set(s.copy(style = DriveSound.Style.entries[it])) }
+            Text(when (s.style) {
+                DriveSound.Style.DETAILED -> "例如「前方有固定測速照相，限速 80 公里」；區間測速會說起點、終點與「您已超速，目前還在區間測速路段」。"
+                DriveSound.Style.NORMAL -> "說出距離、種類與速限，約 300 公尺再提醒，超速時說「您已超速」。"
+                DriveSound.Style.BRIEF -> "只說種類與限速，超速時說「超速」，不報剩餘距離。"
+                DriveSound.Style.TONES -> "不說話，只用提示音、倒數嗶聲與超速輕敲。"
+            }, color = Color.White.copy(alpha = .6f), fontSize = 14.sp)
+            SoundChoice("提示音", DriveSound.Chime.entries.map { it.label }, s.chime.ordinal) { set(s.copy(chime = DriveSound.Chime.entries[it])); picked = it }
             SoundChoice("語速", DriveSound.Pace.entries.map { it.label }, s.pace.ordinal) { set(s.copy(pace = DriveSound.Pace.entries[it])) }
             SoundChoice("音調", DriveSound.Pitch.entries.map { it.label }, s.pitch.ordinal) { set(s.copy(pitch = DriveSound.Pitch.entries[it])) }
             SoundChoice("提早提醒", DriveSound.Early.entries.map { it.label }, s.early.ordinal) { set(s.copy(early = DriveSound.Early.entries[it])) }
             SoundChoice("音量", listOf("40%", "70%", "100%"), when { s.volume <= 50 -> 0; s.volume <= 80 -> 1; else -> 2 }) { set(s.copy(volume = listOf(40, 70, 100)[it])) }
             SoundToggle("接近時仍超速，說「請減速」", s.slowDown) { set(s.copy(slowDown = it)) }
+            SoundToggle("超過速限時輕敲提醒", s.overSpeedBeep) { set(s.copy(overSpeedBeep = it)) }
+            SoundToggle("最後 200 公尺倒數嗶聲", s.approachTicks) { set(s.copy(approachTicks = it)) }
+            SoundToggle("通過後提示「已通過」與區間平均", s.passed) { set(s.copy(passed = it)) }
+            SoundToggle("時速旁顯示小地圖與路名", s.map) { set(s.copy(map = it)) }
+            if (s.map) SoundChoice("地圖樣式", DriveMap.Look.entries.map { it.label }, s.look.ordinal) { set(s.copy(look = DriveMap.Look.entries[it])) }
+            if (s.map) SoundChoice("地圖箭頭", DriveMap.Arrow.entries.map { it.label }, s.arrow.ordinal) { set(s.copy(arrow = DriveMap.Arrow.entries[it])) }
             Text("語音使用手機內建的文字轉語音。開車請專心看路，提醒僅供參考。", color = Color.White.copy(alpha = .55f), fontSize = 14.sp)
         }
     }

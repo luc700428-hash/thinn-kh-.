@@ -48,6 +48,8 @@ object WidgetSync {
             } catch(cancel:CancellationException){throw cancel}
             catch(error:Exception){failure=error}
         }
+        // The weather status notification follows the same data as the widgets.
+        runCatching{io.atmos.weather.notifications.LiveStatus.sync(context)}
         failure?.let{throw it}
     }
     fun updateVisible(context:Context) { refreshCached(context) }

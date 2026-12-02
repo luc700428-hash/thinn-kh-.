@@ -156,9 +156,10 @@ object RichNotification {
 
     fun enrich(ctx: Context, n: Notification, title: String, detail: String, kind: XiaomiFocusBridge.Kind): Notification = runCatching {
         val promoted = n.extras.getBoolean("android.requestPromotedOngoing", false) || (n.flags and FLAG_PROMOTED) != 0
-        if (promoted && keepsSystemLook(kind)) return n
-        // Everything else trades the status-bar chip for the picture card the person asked for.
-        if (promoted) n.extras.remove("android.requestPromotedOngoing")
+        // A Live Update keeps the system's own look: Android refuses to promote a notification
+        // with custom views, so decorating it was what kept Live Updates from ever starting.
+        // Whether something may be a Live Update at all is the person's choice (SurfacePreferences).
+        if (promoted) return n
         @Suppress("DEPRECATION")
         if (n.contentView != null || n.bigContentView != null) return n
         val card = cardFor(ctx, n, title, detail, kind)

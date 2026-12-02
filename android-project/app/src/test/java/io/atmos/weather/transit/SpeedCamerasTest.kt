@@ -36,6 +36,18 @@ class SpeedCamerasTest {
         assertFalse(moi.any { it.label.contains("中國") })
     }
 
+    @Test fun noOfficialRowIsDroppedEvenWhenAFieldSpansLines() {
+        // Some rows quote a field across a line break ("超速\n(東向21.4K)"); every one must still parse.
+        val text = File("src/main/assets/roads/enforcement.csv").readText()
+        val rows = SpeedCameras.records(text).drop(1).count { it.size >= 10 && it[1].toDoubleOrNull() != null }
+        assertEquals(rows, extra.size)
+        assertTrue(extra.any { it.kind == SpeedCameras.Kind.ZONE && it.label.contains("台64") })
+        val rec = SpeedCameras.records("a,b\n\"x, \"\"y\"\"\n z\",2\r\nlast,3").toList()
+        assertEquals(listOf(listOf("a", "b"), listOf("x, \"y\" z", "2"), listOf("last", "3")), rec)
+        // Every national row with coordinates (the file also repeats its header in Chinese).
+        assertEquals(SpeedCameras.records(File("src/main/assets/roads/speed_cameras.csv").readText()).count { it.size >= 9 && it[5].toDoubleOrNull() != null }, moi.size)
+    }
+
     @Test fun onTheFreewayTheCameraAheadIsMeasuredAlongTheRoadAndOnlyForItsDirection() {
         val (cam, at) = index.onChain.entries.filter { it.key.label.startsWith("國道一號南向") && it.value.at > 1500 }.maxBy { it.value.at }.let { it.key to it.value }
         val spot = Freeways.Spot(at.chain, (at.at - 800).coerceAtLeast(0.0), 0.0)
@@ -85,5 +97,23 @@ class SpeedCamerasTest {
         assertEquals("前方 400 公尺，固定測速，速限 60", SpeedCameras.speech(SpeedCameras.Alert(c, 380.0)))
         assertEquals(300.0, SpeedCameras.lookahead(30), .1); assertEquals(1500.0, SpeedCameras.lookahead(200), .1)
         assertEquals(916.7, SpeedCameras.lookahead(110), .1)
+    }
+
+    @Test fun theAnnouncementFollowsTheChosenStyle() {
+        val cam = SpeedCameras.Camera(SpeedCameras.Kind.SPEED, 25.0, 121.5, null, 110, "國道一號南向 100K")
+        val a = SpeedCameras.Alert(cam, 812.0)
+        assertEquals("固定測速，限速 110", SpeedCameras.speech(a, DriveSound.Style.BRIEF))
+        assertEquals("注意，前方 800 公尺，固定測速，速限 110 公里", SpeedCameras.speech(a, DriveSound.Style.NORMAL))
+        assertEquals("前方有固定測速照相，限速 110 公里", SpeedCameras.speech(a, DriveSound.Style.DETAILED))
+        assertEquals("前方有雷達測速照相，限速 80 公里", SpeedCameras.detailed(cam.copy(limit = 80, items = "雷達測速照相")))
+        val zone = SpeedCameras.Zone(1, 80, "台64區間", 25.0, 121.5, 25.0, 121.52)
+        assertEquals("前方為區間測速路段起點，本路段速限 80 公里，請依速限行駛",
+            SpeedCameras.detailed(cam.copy(kind = SpeedCameras.Kind.ZONE, limit = 80, zone = zone)))
+        assertEquals("前方為區間測速路段終點，本路段速限 80 公里，請依速限行駛", SpeedCameras.zoneEnd(zone, DriveSound.Style.DETAILED, 78))
+        // 2 km at 80 km/h takes 90 s at least: after 30 s, 60 s are left for the remaining distance.
+        val run = SpeedCameras.ZoneRun(zone, 0L, 1000.0, 25.0, 121.51)
+        val left = SpeedCameras.zoneLeft(run, 30_000L)
+        assertTrue("${left.waitSeconds}", left.waitSeconds in 58..64)
+        assertTrue("${left.maxKmh}", left.maxKmh in 55..65)
     }
 }
