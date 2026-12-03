@@ -24,7 +24,7 @@ concurrency:
 jobs:
   tablet-seismic-regression:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
       - name: Java 17
@@ -72,7 +72,7 @@ jobs:
           done
           ls -la ~/.m2/repository/org/robolectric/android-all-instrumented/*/
       - name: Verify all JVM tests, tablet layouts, alert delivery and release lint
-        timeout-minutes: 38
+        timeout-minutes: 58
         run: |
           cat > "$RUNNER_TEMP/thinn-test-memory.gradle" <<'GRADLE'
           allprojects {

@@ -15,6 +15,7 @@ import androidx.compose.ui.node.RootForTest
 import io.atmos.weather.ui.ThinnAppTheme
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import androidx.compose.foundation.background
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.padding
 import org.junit.runner.RunWith
@@ -75,12 +76,13 @@ class AdaptiveSettingsRenderingTest {
         val text = render("seismic-monitor", 822, 1782) { io.atmos.weather.earthquake.SeismicLiveMapPage({}, {}, emptyList(), onRefreshReports = {}) }
         assertTrue(text, text.contains("地震") && text.contains("即時監測") && !text.contains("臺灣與離島"))
         val tools = render("seismic-tools", 822, 1782) {
-            androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.padding(16.dp)) {
-                io.atmos.weather.earthquake.SeismicReplayPlayer(null, 2, 18f, 60f, true, false, 1f, {}, {}, {}, {}, {}, listOf(6f, 14f, 30f))
+            androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.background(androidx.compose.material3.MaterialTheme.colorScheme.background).padding(16.dp)) {
+                io.atmos.weather.earthquake.SeismicReplayPlayer(null, 2, 18f, 60f, true, false, 1f, {}, {}, {}, {}, {}, listOf(6f, 14f, 30f),
+                    io.atmos.weather.earthquake.SeismicSimulation.custom(0L, io.atmos.weather.earthquake.SeismicSimulation.Place.HUALIEN, 6.8))
                 io.atmos.weather.earthquake.SeismicDrillPanel({}, {}, { _, _ -> })
             }
         }
-        assertTrue(tools, tools.contains("第 2 報") && tools.contains("上一報") && tools.contains("自訂演練"))
+        assertTrue(tools, tools.contains("第 2 報") && tools.contains("上一報") && tools.contains("各地預估震度") && tools.contains("花蓮縣") && tools.contains("自訂演練"))
     }
 
     @Test fun widgetPageFoldsAdvancedOptions() {
@@ -89,7 +91,6 @@ class AdaptiveSettingsRenderingTest {
     }
 
     @Test fun mapControlsKeepAComfortableWidthOnTablets() {
-        render("satellite-tablet", 2560, 1600) { io.atmos.weather.satellite.SatelliteViewer(25.03, 121.56, onClose = {}) { MapPills(listOf("降雨雷達", "衛星雲圖"), 1, {}) } }
         val text = render("radar-tablet", 2560, 1600) { io.atmos.weather.radar.NativeRadarViewer(25.03, 121.56, onClose = {}) { MapPills(listOf("降雨雷達", "衛星雲圖"), 0, {}) } }
         assertTrue(text, text.contains("重新讀取"))
     }

@@ -348,6 +348,7 @@
 13114ae4	Hitung mundur Tahun Baru
 13135d04	Peringatan CWA belum diperiksa
 13180e1e	Stasiun terhenti
+1320eb04	Tidak ada guncangan berarti
 13230929	Celana panjang hangat dan kaus kaki, tambah lapisan termal jika perlu; jangan biarkan pergelangan kaki terkena angin
 133c6efd	Ketuk untuk memutar selama satu menit
 1353d46b	UV terlalu kuat
@@ -862,6 +863,7 @@
 2fd1c75e	Kabut tebal
 30119f25	Menara kontrol Bandara Taoyuan
 301ce729	Setelah melapor, layar utama, animasi cuaca, dan widget berubah sesuai yang Anda lihat selama satu jam, dan pengamatan terbaru diambil ulang.
+301ef0ae	Maks {0}
 3028330e	Arah datang gelombang
 302fc9d5	Kabupaten
 303892ae	Hanya membaca kalender Anda; tidak pernah mengubahnya
@@ -2768,6 +2770,7 @@
 9d2b45d4	Tim thinn-khì
 9d39ceb4	Tampilkan sebagai notifikasi tetap
 9d486748	Ikuti informasi kualitas udara terbaru
+9d53b43a	Menunggu buletin pertama
 9d64b06d	Tertinggi
 9d651617	Gempa terasa setempat
 9d6af222	Lepas pantai Tamsui

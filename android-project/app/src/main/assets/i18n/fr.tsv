@@ -348,6 +348,7 @@
 13114ae4	Compte à rebours du Nouvel An
 13135d04	Alertes de la CWA pas encore vérifiées
 13180e1e	Stations en pause
+1320eb04	Aucune secousse notable
 13230929	Pantalon chaud et chaussettes, avec un collant thermique si besoin ; protégez vos chevilles du vent
 133c6efd	Touchez pour lire pendant une minute
 1353d46b	UV très forts
@@ -862,6 +863,7 @@
 2fd1c75e	Brouillard dense
 30119f25	Tour de contrôle de l’aéroport de Taoyuan
 301ce729	Après votre signalement, l’écran d’accueil, l’animation météo et les widgets affichent ce que vous voyez pendant une heure, et les dernières observations sont récupérées.
+301ef0ae	Max {0}
 3028330e	Direction d’où viennent les vagues
 302fc9d5	Comté
 303892ae	Lit votre agenda uniquement ; ne le modifie jamais
@@ -2768,6 +2770,7 @@
 9d2b45d4	L’équipe thinn-khì
 9d39ceb4	Afficher en notification permanente
 9d486748	Suivez les dernières informations sur la qualité de l’air
+9d53b43a	En attente du premier bulletin
 9d64b06d	Max.
 9d651617	Séisme ressenti localement
 9d6af222	Au large de Tamsui

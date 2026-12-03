@@ -1,5 +1,7 @@
 package io.atmos.weather.earthquake
 
+import androidx.compose.animation.animateContentSize
+import io.atmos.weather.ui.ThinnOpticalMaterial
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -100,60 +102,100 @@ import io.atmos.weather.ui.iosJellyPress
     }
 }
 
+/**
+ * The replay player, laid out like an earthquake report: the big intensity tile and place, the
+ * key numbers, the player, then every county's estimate as it was at this moment of the replay.
+ */
 @Composable internal fun SeismicReplayPlayer(report:EarthquakeReport?,serial:Int?,position:Float,duration:Float,playing:Boolean,
     finished:Boolean,speed:Float,onSeek:(Float)->Unit,onToggle:()->Unit,onSpeed:(Float)->Unit,onVoice:(()->Unit)?,onStop:()->Unit,
-    marks:List<Float> = emptyList()) {
+    marks:List<Float> = emptyList(),incident:EewIncident?=null) {
     val palette=MaterialTheme.colorScheme
     val accent=seismicCautionInk
-    Column(Modifier.fillMaxWidth().testTag("seismic-replay-player"),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+    val counties=incident?.localIntensityByCounty.orEmpty().filterValues{CwaEarthquakeParser.intensityRank(it)>0}
+        .entries.sortedByDescending{CwaEarthquakeParser.intensityRank(it.value)}
+    val maxNow=counties.firstOrNull()?.value
+    Column(Modifier.fillMaxWidth().testTag("seismic-replay-player").animateContentSize(),verticalArrangement=Arrangement.spacedBy(14.dp)) {
+        // Headline, as on the report page.
         Row(verticalAlignment=Alignment.CenterVertically) {
-            SeismicIntensityTile(report?.maxIntensity,44.dp)
-            Spacer(Modifier.width(12.dp))
+            SeismicIntensityTile(report?.maxIntensity,72.dp)
+            Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text(report?.shortLocation?:"歷史地震",color=palette.onSurface,fontSize=18.sp,fontWeight=FontWeight.Bold,
-                    maxLines=1,overflow=TextOverflow.Ellipsis)
-                Text("${report?.let{reportTime(it,"yyyy/MM/dd HH:mm")}?:""} · ${SeismicDisplayFormat.magnitude(report?.magnitude)}",
-                    color=palette.onSurfaceVariant,fontSize=14.sp)
+                Text("歷史回放",color=accent,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
+                Text(report?.shortLocation?:"歷史地震",color=palette.onSurface,fontSize=24.sp,fontWeight=FontWeight.Bold,lineHeight=30.sp,
+                    maxLines=2,overflow=TextOverflow.Ellipsis)
+                Text(report?.let{reportTime(it,"yyyy/MM/dd HH:mm:ss")}?:"",color=palette.onSurfaceVariant,fontSize=15.sp)
             }
             Box(Modifier.size(40.dp).clip(CircleShape).background(palette.onSurface.copy(alpha=.07f)).clickable(role=Role.Button,onClick=onStop)
                 .semantics{contentDescription="結束回放"},contentAlignment=Alignment.Center) {
                 Icon(Icons.Rounded.Close,null,tint=palette.onSurfaceVariant)
             }
         }
-        Row(verticalAlignment=Alignment.CenterVertically) {
-            // The big round play button, the same shape as the map pages' player.
-            Box(Modifier.size(56.dp).clip(CircleShape).background(palette.primary).clickable(role=Role.Button,onClick=onToggle)
-                .semantics{contentDescription=if(playing)"暫停回放" else "播放回放"},contentAlignment=Alignment.Center) {
-                androidx.compose.animation.Crossfade(playing,animationSpec=androidx.compose.animation.core.tween(180),label="播放鍵形變") {p->
-                    Icon(if(p)Icons.Rounded.Pause else Icons.Rounded.PlayArrow,null,tint=palette.onPrimary,modifier=Modifier.size(30.dp))
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+            listOf("規模" to SeismicDisplayFormat.magnitude(report?.magnitude),"深度" to SeismicDisplayFormat.depth(report?.depthKm),
+                "最大震度" to (report?.maxIntensity?.removeSuffix("級")?.trim()?.takeIf{it.isNotBlank()}?.let{SeismicDisplayFormat.symbol(it)+" 級"}?:"—"),
+                "速報" to (serial?.let{"第 $it 報"}?:"—")).forEach{(k,v)->
+                Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(ThinnOpticalMaterial.surface).padding(vertical=12.dp),
+                    horizontalAlignment=Alignment.CenterHorizontally) {
+                    androidx.compose.animation.AnimatedContent(v,label="replay-stat") { t ->
+                        Text(t,color=if(k=="速報"&&serial!=null)accent else palette.onSurface,fontSize=17.sp,fontWeight=FontWeight.Bold,maxLines=1)
+                    }
+                    Text(k,color=palette.onSurfaceVariant,fontSize=14.sp)
                 }
-            }
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f)) {
-                Row(verticalAlignment=Alignment.CenterVertically) {
-                    Text(if(finished)"回放完成" else "震後 ${position.toInt()} 秒",color=palette.onSurface,fontSize=16.sp,fontWeight=FontWeight.SemiBold,modifier=Modifier.weight(1f))
-                    Text(serial?.let{"第 $it 報"}?:"尚未發布",color=if(serial!=null)accent else palette.onSurfaceVariant,
-                        fontSize=15.sp,fontWeight=FontWeight.SemiBold,modifier=Modifier.iosHeartbeat(serial,strong=true))
-                }
-                Spacer(Modifier.height(8.dp))
-                ReplayTimeline(position,duration,marks,accent,onSeek)
             }
         }
-        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            val prev=marks.lastOrNull{it<position-.5f}
-            val next=marks.firstOrNull{it>position+.5f}
-            RoundTool(Icons.Rounded.SkipPrevious,"上一報",prev!=null){prev?.let{onSeek(it)}}
-            RoundTool(Icons.Rounded.SkipNext,"下一報",next!=null){next?.let{onSeek(it)}}
-            Spacer(Modifier.weight(1f))
-            listOf(1f,2f,4f).forEach{s->
-                val on=s==speed
-                Box(Modifier.height(38.dp).clip(RoundedCornerShape(999.dp)).background(if(on)palette.primary else palette.onSurface.copy(alpha=.07f))
-                    .clickable(role=Role.RadioButton){onSpeed(s)}.semantics{contentDescription="${s.toInt()} 倍速"}
-                    .padding(horizontal=13.dp),contentAlignment=Alignment.Center) {
-                    Text("${s.toInt()}×",color=if(on)palette.onPrimary else palette.onSurface,fontSize=15.sp,fontWeight=FontWeight.SemiBold)
+        // The player.
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(ThinnOpticalMaterial.surface).padding(14.dp),
+            verticalArrangement=Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment=Alignment.CenterVertically) {
+                Box(Modifier.size(56.dp).clip(CircleShape).background(palette.primary).clickable(role=Role.Button,onClick=onToggle)
+                    .semantics{contentDescription=if(playing)"暫停回放" else "播放回放"},contentAlignment=Alignment.Center) {
+                    androidx.compose.animation.Crossfade(playing,animationSpec=androidx.compose.animation.core.tween(180),label="播放鍵形變") {p->
+                        Icon(if(p)Icons.Rounded.Pause else Icons.Rounded.PlayArrow,null,tint=palette.onPrimary,modifier=Modifier.size(30.dp))
+                    }
+                }
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Row(verticalAlignment=Alignment.CenterVertically) {
+                        Text(if(finished)"回放完成" else "震後 ${position.toInt()} 秒",color=palette.onSurface,fontSize=16.sp,fontWeight=FontWeight.SemiBold,modifier=Modifier.weight(1f))
+                        Text("${duration.toInt()} 秒",color=palette.onSurfaceVariant,fontSize=14.sp)
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    ReplayTimeline(position,duration,marks,accent,onSeek)
                 }
             }
-            if(onVoice!=null)RoundTool(Icons.Rounded.RecordVoiceOver,"重播語音",true,onVoice)
+            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                val prev=marks.lastOrNull{it<position-.5f}
+                val next=marks.firstOrNull{it>position+.5f}
+                RoundTool(Icons.Rounded.SkipPrevious,"上一報",prev!=null){prev?.let{onSeek(it)}}
+                RoundTool(Icons.Rounded.SkipNext,"下一報",next!=null){next?.let{onSeek(it)}}
+                Spacer(Modifier.weight(1f))
+                listOf(1f,2f,4f).forEach{s->
+                    val on=s==speed
+                    Box(Modifier.height(38.dp).clip(RoundedCornerShape(999.dp)).background(if(on)palette.primary else palette.onSurface.copy(alpha=.07f))
+                        .clickable(role=Role.RadioButton){onSpeed(s)}.semantics{contentDescription="${s.toInt()} 倍速"}
+                        .padding(horizontal=13.dp),contentAlignment=Alignment.Center) {
+                        Text("${s.toInt()}×",color=if(on)palette.onPrimary else palette.onSurface,fontSize=15.sp,fontWeight=FontWeight.SemiBold)
+                    }
+                }
+                if(onVoice!=null)RoundTool(Icons.Rounded.RecordVoiceOver,"重播語音",true,onVoice)
+            }
+        }
+        // Every county's estimate at this moment, highest first — it grows as the bulletins arrive.
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(ThinnOpticalMaterial.surface).padding(14.dp).animateContentSize(),
+            verticalArrangement=Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment=Alignment.CenterVertically) {
+                Text("各地預估震度",color=palette.onSurface,fontSize=18.sp,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
+                if(maxNow!=null)Text("最大 ${SeismicDisplayFormat.symbol(maxNow)} 級",color=accent,fontSize=15.sp,fontWeight=FontWeight.SemiBold)
+            }
+            if(counties.isEmpty())Text(if(serial==null)"等待第一報" else "各地無明顯搖晃",color=palette.onSurfaceVariant,fontSize=14.sp)
+            counties.take(12).forEach{(county,grade)->
+                Row(verticalAlignment=Alignment.CenterVertically) {
+                    androidx.compose.animation.AnimatedContent(grade,label="county-grade") { g -> SeismicIntensityTile(g,36.dp) }
+                    Spacer(Modifier.width(12.dp))
+                    Text(county,color=palette.onSurface,fontSize=16.sp,fontWeight=FontWeight.SemiBold,modifier=Modifier.weight(1f))
+                    Text("${SeismicDisplayFormat.symbol(grade)} 級",color=palette.onSurfaceVariant,fontSize=15.sp)
+                }
+            }
         }
     }
 }

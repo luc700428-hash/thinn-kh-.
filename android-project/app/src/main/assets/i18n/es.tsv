@@ -348,6 +348,7 @@
 13114ae4	Cuenta atrás de Año Nuevo
 13135d04	Avisos de la CWA aún no consultados
 13180e1e	Estaciones en pausa
+1320eb04	Sin sacudidas notables
 13230929	Pantalón de abrigo y calcetines, con capa térmica si hace falta; protege los tobillos del viento
 133c6efd	Toca para reproducir durante un minuto
 1353d46b	UV muy alto
@@ -862,6 +863,7 @@
 2fd1c75e	Niebla densa
 30119f25	Torre de control del aeropuerto de Taoyuan
 301ce729	Tras informar, la pantalla de inicio, la animación del tiempo y los widgets muestran durante una hora lo que ves, y se vuelven a obtener las últimas observaciones.
+301ef0ae	Máx. {0}
 3028330e	Dirección de las olas (de procedencia)
 302fc9d5	Condado
 303892ae	Solo lee tu calendario, nunca lo modifica
@@ -2768,6 +2770,7 @@
 9d2b45d4	El equipo de thinn-khì
 9d39ceb4	Mostrar como notificación persistente
 9d486748	Sigue la información más reciente sobre la calidad del aire
+9d53b43a	Esperando el primer boletín
 9d64b06d	Máx.
 9d651617	Sismo sentido localmente
 9d6af222	Frente a Tamsui

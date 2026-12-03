@@ -33,7 +33,13 @@ object SeismicSimulation {
     /** A drill the person sets up: any of [Place] and a magnitude; county intensities are estimated locally. */
     fun custom(nowMs:Long,place:Place,magnitude:Double):EewIncident {
         val m=magnitude.coerceIn(4.0,8.0)
-        val counties=SeismicCountyEstimate.estimate(m,place.depthKm,place.lat,place.lon).values
+        // Peak ground acceleration at each county's nearest town, read on CWA's 2020 intensity scale.
+        val counties=SeismicCountyEstimate.towns.mapValues{(_,pts)->
+            val km=pts.minOf{(la,lo)->TaiwanEewScope.haversineKm(place.lat,place.lon,la,lo)}
+            val r=kotlin.math.hypot(km,place.depthKm).coerceAtLeast(10.0)
+            val pga=1.657*kotlin.math.exp(1.533*m)*Math.pow(r,-1.607)
+            when{pga<.8->"0";pga<2.5->"1";pga<8->"2";pga<25->"3";pga<80->"4";pga<140->"5弱";pga<250->"5強";pga<440->"6弱";pga<800->"6強";else->"7"}
+        }
         return EewIncident(id="TRAINING_LOCAL_ONLY",serial=1,source="thinn-khì 本機防災演練",issuedAtMs=nowMs,
             epicenter="${place.label}（模擬）",magnitude=m,depthKm=place.depthKm,latitude=place.lat,longitude=place.lon,
             cancelled=false,test=true,urgent=false,originAtMs=nowMs-2000L,

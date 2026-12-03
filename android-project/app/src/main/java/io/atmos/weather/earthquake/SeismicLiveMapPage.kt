@@ -506,6 +506,7 @@ fun SeismicLiveMapPage(
                         report=replayReport,serial=replayIncident?.serial,position=replayPosition,duration=replayDuration,
                         playing=replayPlaying,finished=!replayPlaying&&replayPosition>=replayDuration,speed=replaySpeed,
                         marks=replayFrames.map{((it.issuedAtMs-replayBase)/1000f).coerceIn(0f,replayDuration)}.distinct(),
+                        incident=replayIncident,
                         onSeek={replayPosition=it;lastReplayShown=""},
                         onToggle={
                             if(replayPosition>=replayDuration){replayPosition=0f;lastReplayShown="";replayStatus="回放中";replayPlaying=true}

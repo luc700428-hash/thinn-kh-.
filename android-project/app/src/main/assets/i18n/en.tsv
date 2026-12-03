@@ -348,6 +348,7 @@
 13114ae4	New Year countdown
 13135d04	CWA warnings not checked yet
 13180e1e	Stations paused
+1320eb04	No noticeable shaking anywhere
 13230929	Warm trousers and socks, with a thermal layer if needed; keep your ankles out of the wind
 133c6efd	Tap to play for one minute
 1353d46b	Strong UV
@@ -862,6 +863,7 @@
 2fd1c75e	Dense fog
 30119f25	Taoyuan Airport control tower
 301ce729	After you report, the home screen, weather animation and widgets switch to what you see for one hour, and the latest observations are fetched again.
+301ef0ae	Max {0}
 3028330e	Wave direction (from)
 302fc9d5	County
 303892ae	Reads your calendar only; never changes it
@@ -2768,6 +2770,7 @@
 9d2b45d4	thinn-khì team
 9d39ceb4	Show as a persistent notification
 9d486748	Follow the latest air quality information
+9d53b43a	Waiting for the first bulletin
 9d64b06d	High
 9d651617	Locally felt earthquake
 9d6af222	Off Tamsui
