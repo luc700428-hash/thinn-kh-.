@@ -15,6 +15,8 @@ import androidx.compose.ui.node.RootForTest
 import io.atmos.weather.ui.ThinnAppTheme
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.padding
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
@@ -60,6 +62,25 @@ class AdaptiveSettingsRenderingTest {
             assertTrue(text, text.contains("動態島與即時動態") && text.contains("試試看") && text.contains("要顯示的事件") && text.contains("地震速報") && text.contains("鎖定畫面的天氣"))
             assertTrue(text, !text.contains("支援所有 Android 品牌") && !text.contains("系統協定"))
         }
+    }
+
+    @Test fun appearancePageShowsPreviews() {
+        val text = render("appearance-phone", 822, 1782) { IOS27AppearancePage({}) {
+            SettingsSectionTitle("玻璃"); IOSV25SettingsGroup { GlassPreviewArt(.66f, .55f, .65f, false) }
+            SettingsSectionTitle("動態"); IOSV25SettingsGroup { MotionPreviewArt(.5f, .5f, false) } } }
+        assertTrue(text, text.contains("外觀") && text.contains("自動") && text.contains("玻璃") && !text.contains("手動模式會保留"))
+    }
+
+    @Test fun seismicMonitorAndToolsAreQuiet() {
+        val text = render("seismic-monitor", 822, 1782) { io.atmos.weather.earthquake.SeismicLiveMapPage({}, {}, emptyList(), onRefreshReports = {}) }
+        assertTrue(text, text.contains("地震") && text.contains("即時監測") && !text.contains("臺灣與離島"))
+        val tools = render("seismic-tools", 822, 1782) {
+            androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.padding(16.dp)) {
+                io.atmos.weather.earthquake.SeismicReplayPlayer(null, 2, 18f, 60f, true, false, 1f, {}, {}, {}, {}, {}, listOf(6f, 14f, 30f))
+                io.atmos.weather.earthquake.SeismicDrillPanel({}, {}, { _, _ -> })
+            }
+        }
+        assertTrue(tools, tools.contains("第 2 報") && tools.contains("上一報") && tools.contains("自訂演練"))
     }
 
     @Test fun widgetPageFoldsAdvancedOptions() {

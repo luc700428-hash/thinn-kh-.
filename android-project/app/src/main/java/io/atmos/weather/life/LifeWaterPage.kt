@@ -161,7 +161,6 @@ internal fun WaterBody(levels: List<Reservoirs.Level>?, alerts: List<NcdrFeed.Al
             ColorLegend(WaterLook.legend, total?.let { WaterLook.legendIndex(it) })
         }
         Spacer(Modifier.height(10.dp))
-        Text("水庫：有效蓄水量 ÷ 有效容量（經濟部水利署，每小時）；警戒：國家災害防救科技中心。", color = p.onSurfaceVariant, fontSize = 14.sp, lineHeight = 19.sp)
     }
     if (alerts.isNotEmpty()) {
         SectionTitle("水情警戒中", Icons.Rounded.Warning, IOSColors.red, "${alerts.size} 則")

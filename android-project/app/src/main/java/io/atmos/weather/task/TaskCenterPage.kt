@@ -97,8 +97,6 @@ fun TaskCenterPage(onClose:()->Unit) {
                 }
             }
             Spacer(Modifier.height(20.dp))
-            Text("事項會儲存在這台手機。若開啟提醒，Android 可能因省電設定延遲通知；系統通知權限必須已開啟。",
-                color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=14.sp,lineHeight=18.sp)
         }
         }
     }

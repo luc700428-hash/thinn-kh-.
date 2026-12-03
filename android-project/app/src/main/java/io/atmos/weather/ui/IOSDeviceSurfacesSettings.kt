@@ -283,9 +283,7 @@ private fun surfaceIcon(g:SurfacePreferences.Group):Pair<androidx.compose.ui.gra
   };GlassDivider()
   GlassToggle("顯示 Q 版夥伴","關閉後改顯示天氣圖示",look.buddy){set(look.copy(buddy=it))}
  }
- Text(if(look.mode==LookMode.CLEAR)"透明模式只顯示內容，文字會加上柔和陰影，在任何桌布上都看得清楚。" else "自動會依每款小工具與當下天空變換顏色；磨砂玻璃與純色則套用到所有小工具。",
-  color=palette.onSurfaceVariant,fontSize=14.sp)
-}
+ }
 
 /** 鎖定畫面的天氣狀態: a picture of the choice, when it shows and what the chip says; the rest folded away. */
 @Composable private fun LockScreenStatusSettings(){

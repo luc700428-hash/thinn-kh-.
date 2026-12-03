@@ -256,6 +256,27 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
         }
     }
     fun ready(i: Int) = i < frames.size || (i - frames.size).let { it in pictures && it in stepOverlays }
+    fun gridAt(i: Int) = if (i < frames.size) overlay?.grid else (stepOverlays[i - frames.size]?.grid ?: ahead.getOrNull(i - frames.size)?.second?.grid)
+    // Between two times the whole field is blended in MORPH sub-steps: isobars, isotherms, wind and
+    // highs/lows move continuously, and the forecast clouds and rain morph instead of dissolving.
+    // Each pair is built off the main thread just before it is needed, and kept while playing.
+    val morphs = remember(ahead, overlay) { mutableStateMapOf<Long, Morph>() }
+    suspend fun buildMorph(a: Int, b: Int) {
+        val key = a.toLong() shl 32 or b.toLong()
+        if (key in morphs || a == b || a !in 0 until total || b !in 0 until total) return
+        val ga = gridAt(a) ?: return; val gb = gridAt(b) ?: return
+        val sa = ahead.getOrNull(a - frames.size)?.second; val sb = ahead.getOrNull(b - frames.size)?.second
+        val built = withContext(Dispatchers.Default) {
+            runCatching {
+                val lines = (0..MORPH).map { k -> ga.blend(gb, k / MORPH.toFloat())?.let { FieldOverlay.build(it) } ?: return@runCatching null }
+                val pics = if (a >= frames.size && sa != null && sb != null)
+                    (0..MORPH).map { k -> sa.blend(sb, k / MORPH.toFloat())?.let { ForecastPictures.build(it) } ?: return@runCatching null } else null
+                Morph(lines, pics)
+            }.getOrNull()
+        }
+        if (built != null) { morphs[key] = built; if (morphs.size > 16) morphs.keys.firstOrNull { it != key }?.let { morphs.remove(it) } }
+    }
+    LaunchedEffect(index, total, overlay, stepOverlays.size) { buildMorph(index, index + 1); if (index + 1 >= total) buildMorph(index, 0) }
     // The camera is read only while drawing and in effects, so a drag redraws the map and nothing else.
     fun currentView() = if (size.width > 0 && pxPerKm > 0) viewport(centerLon, centerLat, pxPerKm, size) else null
     // Tiles for a wide margin around the view (about three screens across): dragging within it needs
@@ -309,7 +330,7 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
             delay(if (index >= total - 1) 1400L else stepMs(index >= frames.size).toLong())
             val next = if (index >= total - 1) 0 else index + 1
             var waited = 0
-            while (!ready(next) && waited < 3000) { delay(50); waited += 50 }
+            while ((!ready(next) || (index.toLong() shl 32 or next.toLong()) !in morphs) && waited < 2000) { delay(50); waited += 50 }
             index = next
         }
     }
@@ -349,6 +370,7 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
     LaunchedEffect(index) {
         if (index == shownIndex) return@LaunchedEffect
         fromIndex = shownIndex; shownIndex = index
+        if (!playing && !reduce) buildMorph(fromIndex, index)
         if (reduce) { fade.snapTo(1f); return@LaunchedEffect }
         // Playing: each picture dissolves into the next over the whole step, linearly, so the clouds
         // flow like video instead of jumping frame by frame. Scrubbing: a quick soft fade.
@@ -400,6 +422,12 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
             translationY = ((centerLat - drawnLat) * 111.2 * pxPerKm).toFloat()
         }
     }
+    fun DrawScope.drawForecast(v: TyphoonViewport, pic: ForecastPictures, alpha: Float) {
+        val (x0, y0) = v.project(WeatherField.WEST, WeatherField.NORTH); val (x1, y1) = v.project(WeatherField.EAST, WeatherField.SOUTH)
+        val dst = IntOffset(x0.roundToInt(), y0.roundToInt()); val dsz = IntSize((x1 - x0).roundToInt(), (y1 - y0).roundToInt())
+        if (layers and SatelliteLayer.CLOUD.bit != 0) drawImage(pic.cloud, dstOffset = dst, dstSize = dsz, alpha = alpha, filterQuality = androidx.compose.ui.graphics.FilterQuality.High)
+        if (layers and SatelliteLayer.RAIN.bit != 0) drawImage(pic.rain, dstOffset = dst, dstSize = dsz, alpha = alpha, filterQuality = androidx.compose.ui.graphics.FilterQuality.High)
+    }
     fun DrawScope.picture(i: Int) {
         val v = drawnView() ?: return
         if (i < frames.size) { drawSatellite(v, channel, frames, i, tiles, overview); return }
@@ -442,17 +470,37 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
                     val v = drawnView() ?: return@Canvas
                     landBake?.let { placeBaked(it, v) }
                 }
-                Canvas(Modifier.fillMaxSize()) {
-                    if (fromIndex != index && fromIndex in 0 until total) picture(fromIndex)
-                }
-                Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = if (fromIndex != index && fromIndex in 0 until total) fade.value else 1f }) {
-                    @Suppress("UNUSED_EXPRESSION") revision
-                    picture(index)
+                val morph = if (fromIndex != index) morphs[fromIndex.toLong() shl 32 or index.toLong()] else null
+                val morphPics = morph?.pictures
+                if (morphPics != null) Canvas(Modifier.fillMaxSize()) {
+                    // The forecast clouds and rain themselves change shape between the two times.
+                    val v = drawnView() ?: return@Canvas
+                    val pos = fade.value * MORPH; val k = pos.toInt().coerceIn(0, MORPH); val f = pos - k
+                    drawForecast(v, morphPics[k], 1f)
+                    if (f > .01f && k < MORPH) drawForecast(v, morphPics[k + 1], f)
+                } else {
+                    Canvas(Modifier.fillMaxSize()) {
+                        if (fromIndex != index && fromIndex in 0 until total) picture(fromIndex)
+                    }
+                    Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = if (fromIndex != index && fromIndex in 0 until total) fade.value else 1f }) {
+                        @Suppress("UNUSED_EXPRESSION") revision
+                        picture(index)
+                    }
                 }
                 Canvas(Modifier.fillMaxSize()) {
                     val v = drawnView() ?: return@Canvas
                     lineBake?.let { placeBaked(it, v) }
                 }
+                val morphLines = morph?.lines
+                if (morphLines != null) {
+                    // Redrawn only when the blend reaches the next sub-step (MORPH per change of time).
+                    val sub by remember(morphLines) { derivedStateOf { (fade.value * MORPH).roundToInt().coerceIn(0, MORPH) } }
+                    Canvas(Modifier.fillMaxSize()) {
+                        val o = morphLines[sub]
+                        fieldLines(o)
+                        if (layers and SatelliteLayer.CENTERS.bit != 0) drawnView()?.let { drawCenters(it, o.centers, textPaint) }
+                    }
+                } else {
                 // Contours and wind barbs of the two times dissolve into each other with the clouds.
                 if (fromOverlay != null && fromOverlay !== shownOverlay) Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = 1f - fade.value }) { fieldLines(fromOverlay) }
                 Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = if (fromOverlay != null && fromOverlay !== shownOverlay) fade.value else 1f }) { shownOverlay?.let { fieldLines(it) } }
@@ -462,6 +510,7 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
                     val to = shownOverlay?.centers ?: return@Canvas
                     val from = if (fromOverlay != null && fromOverlay !== shownOverlay) fromOverlay.centers else null
                     drawCenters(v, glideCenters(from, to, fade.value), textPaint)
+                }
                 }
             }
             if (flowOn) Canvas(Modifier.fillMaxSize()) {
@@ -531,13 +580,9 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
                     layers = layers xor layer.bit; prefs.edit().putInt("satellite_layers_v2", layers).apply()
                 }
             }
-            Text("等壓線每 4 hPa（1000 hPa 加粗）、等溫線每 3°C、風標單位為節；H 為高壓、L 為低壓。預報越遠越不確定。",
-                color = Color.White.copy(alpha = .6f), fontSize = 14.sp, lineHeight = 19.sp)
             Spacer(Modifier.height(6.dp))
-            Text("衛星：日本氣象廳 向日葵 9 號 · NASA GIBS ↗", color = MapChrome.Sky, fontSize = 14.sp,
-                modifier = Modifier.clickable { uri.openUri("https://www.earthdata.nasa.gov/gibs") }.padding(vertical = 4.dp))
-            Text("氣象模式與預報：Open-Meteo ↗", color = MapChrome.Sky, fontSize = 14.sp,
-                modifier = Modifier.clickable { uri.openUri("https://open-meteo.com") }.padding(vertical = 4.dp))
+            Text("© JMA · NASA GIBS · Open-Meteo", color = Color.White.copy(alpha = .5f), fontSize = 14.sp,
+                modifier = Modifier.padding(vertical = 4.dp))
         }
     }
 }
@@ -549,7 +594,13 @@ private fun layerIcon(layer: SatelliteLayer) = when (layer) {
 }
 
 /** How long one picture lasts while playing: observations every 10 minutes, forecast steps every 6 hours. */
-private fun stepMs(forecast: Boolean) = if (forecast) 620 else 520
+private fun stepMs(forecast: Boolean) = if (forecast) 760 else 520
+
+/** Sub-steps between two times. */
+private const val MORPH = 16
+
+/** One change of time, blended: the field (lines, wind, highs/lows) and, for forecasts, the pictures. */
+private class Morph(val lines: List<FieldOverlay>, val pictures: List<ForecastPictures>?)
 
 /** The first forecast step at least [days] days from now (Taipei noon when possible). */
 private fun jumpTo(ahead: List<Pair<Instant, ForecastStep>>, days: Int): Int? {

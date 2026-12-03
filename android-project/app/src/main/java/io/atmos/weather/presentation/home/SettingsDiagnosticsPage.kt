@@ -62,10 +62,7 @@ fun SettingsDiagnosticsPage(onClose:()->Unit) {
         Column(Modifier.fillMaxWidth().heightIn(max=720.dp).appleBouncingScroll().verticalScroll(rememberScrollState())
             .padding(horizontal=20.dp).padding(bottom=30.dp), verticalArrangement=Arrangement.spacedBy(12.dp)) {
             Text((if(io.atmos.weather.ui.HighRefreshWindow.highRefresh(LocalContext.current))"動畫目標 166 Hz" else "更新率由系統自動調整")+" · 螢幕目前 ${displayHz?.let {"%.0f".format(it)} ?: "未取得"} Hz",color=MaterialTheme.colorScheme.onSurface,fontSize=14.sp)
-            Text("螢幕更新率不等於實際繪製 FPS；省電、溫控與手機設定仍有最終控制權。",color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=14.sp)
             io.atmos.weather.ui.IOSSettingsHeader("設定健康檢查",onClose)
-            Text("讀取系統實際授權與背景工作狀態。顯示 ENQUEUED 只代表已排程，不保證準時通知。",
-                color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=14.sp)
             HealthStatus("通知權限",if(notifications)"已允許" else "未允許／遭系統關閉",notifications)
             HealthStatus("定位權限",if(location)"已允許" else "未授權，定位相關資訊可能無法取得",location)
             HealthStatus("版本更新自動檢查",if(updateEnabled)"開啟 · ${workStates["thinn_update_auto_check"]?:"讀取中"}" else "已停用",updateEnabled && workStates["thinn_update_auto_check"]?.contains("ENQUEUED")==true)
@@ -94,8 +91,6 @@ fun SettingsDiagnosticsPage(onClose:()->Unit) {
                     clipboard.setPrimaryClip(android.content.ClipData.newPlainText("thinn-khì 繪製紀錄",graphics))
                 }) { Text("複製繪製紀錄",fontSize=14.sp) }
             }
-            Text("音效受到靜音、勿擾及各通知通道設定影響；焦點通知由裝置廠商決定。",
-                color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=14.sp)
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick={
                     runCatching {ctx.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,

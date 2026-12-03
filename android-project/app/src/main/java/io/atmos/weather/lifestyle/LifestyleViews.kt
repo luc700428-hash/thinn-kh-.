@@ -90,8 +90,6 @@ fun LifestyleSettingsPage(onClose: () -> Unit) {
         .statusBarsPadding().navigationBarsPadding().appleBouncingScroll().verticalScroll(rememberScrollState()).padding(start=16.dp, end=16.dp, bottom=120.dp)) {
         io.atmos.weather.ui.IOSSettingsHeader("智慧生活",onClose)
         Spacer(Modifier.height(7.dp))
-        Text("依現在與未來六小時的氣溫、體感、風雨調整穿搭。建議直接在手機產生，不需另外申請服務。",
-            color=detailColor, fontSize=15.sp)
         Spacer(Modifier.height(17.dp))
         Text("穿搭個人偏好 · 完全在手機運作", color=textColor, fontSize=18.sp, fontWeight=FontWeight.Bold)
         Spacer(Modifier.height(7.dp))
@@ -108,10 +106,7 @@ fun LifestyleSettingsPage(onClose: () -> Unit) {
         Text("未來六小時降雨機率達 ${umbrellaThreshold.toInt()}% 提醒帶傘", color=textColor, fontSize=15.sp)
         Slider(value=umbrellaThreshold, onValueChange={umbrellaThreshold=it}, valueRange=20f..90f,
             steps=6, modifier=Modifier.fillMaxWidth())
-        Text("偏好只改變衣物與雨具建議，不會修改實際氣象資料或政府警報。", color=detailColor, fontSize=14.sp)
         Spacer(Modifier.height(18.dp))
-        Text("外套提醒：低於 21°C 帶件外套；低於 10°C 完整保暖；低於 4°C 加強頭頸與四肢保暖。若體感更冷，也會提前提醒。",color=textColor,fontSize=15.sp,lineHeight=23.sp)
-        Text("以上是個人穿搭提醒門檻，並非官方低溫特報標準。怕熱偏好也不會關閉低溫保暖提醒。",color=detailColor,fontSize=14.sp,lineHeight=21.sp)
         Spacer(Modifier.height(16.dp))
         Button(onClick={
             LifestylePreferenceStore.save(context,LifestylePreferences(comfort,style,umbrellaThreshold.toInt()))

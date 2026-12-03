@@ -152,7 +152,6 @@ fun OutfitPage(weather: WeatherSnapshot, stale: Boolean, onOpenSettings: () -> U
                 }
                 Icon(Icons.Rounded.ChevronRight, null, tint = p.onSurfaceVariant)
             }
-            Text("依現在與未來 6 小時的氣溫、體感、風雨推估；官方災害警報以中央氣象署發布為準。", color = p.onSurfaceVariant, fontSize = 14.sp, lineHeight = 19.sp)
         }
     }
 }

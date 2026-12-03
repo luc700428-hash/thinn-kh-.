@@ -120,72 +120,27 @@ private fun LockPreview(dark: Boolean, chosen: Boolean, onChoose: () -> Unit) {
     }
 }
 
+/** 設定 › 外觀: light, dark or automatic, shown as two lock screens; then glass, motion and festivals. */
 @Composable
 fun IOS27AppearancePage(onBack: () -> Unit, advancedSettings: @Composable () -> Unit = {}) {
     androidx.activity.compose.BackHandler(onBack = onBack)
     val context = LocalContext.current
     IOS27AppearanceMode.initialize(context)
     val selection = IOS27AppearanceMode.value
-    var advancedOpen by remember { mutableStateOf(false) }
     val auto = selection == "auto"
     val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
     val darkChosen = if (auto) systemDark else selection == "dark"
-    val surface=MaterialTheme.colorScheme.surface
-    val primary=MaterialTheme.colorScheme.onSurface
-    val page=MaterialTheme.colorScheme.background
-    Column(Modifier.fillMaxSize().background(page).statusBarsPadding().navigationBarsPadding()
-        .padding(bottom=104.dp).appleBouncingScroll().verticalScroll(rememberScrollState())
-        .padding(horizontal=16.dp)) {
-        Box(Modifier.fillMaxWidth().height(68.dp), contentAlignment=Alignment.Center) {
-            IOS27RoundControl("‹", onBack, modifier=Modifier.align(Alignment.CenterStart).size(40.dp), fill=surface,foreground=primary)
-            Text("外觀", fontSize=20.sp,color=primary,fontWeight=FontWeight.SemiBold)
-        }
-        Spacer(Modifier.height(19.dp))
-        Text("外觀", color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=15.sp,
-            modifier=Modifier.padding(start=12.dp,bottom=10.dp))
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(surface)) {
-            Row(Modifier.fillMaxWidth().padding(top=25.dp,bottom=22.dp),
-                horizontalArrangement=Arrangement.SpaceEvenly) {
+    SettingsPageScaffold("外觀", onBack) {
+        IOSV25SettingsGroup {
+            Row(Modifier.fillMaxWidth().padding(top=22.dp,bottom=18.dp), horizontalArrangement=Arrangement.SpaceEvenly) {
                 LockPreview(false,!darkChosen) { IOS27AppearanceMode.update(context,"light") }
                 LockPreview(true,darkChosen) { IOS27AppearanceMode.update(context,"dark") }
             }
-            Box(Modifier.fillMaxWidth().padding(start=16.dp).height(.5.dp)
-                .background(if(MaterialTheme.colorScheme.background.red > .5f) ThinnDesignTokens.separatorLight else ThinnDesignTokens.separatorDark))
-            Row(Modifier.fillMaxWidth().heightIn(min=55.dp).padding(horizontal=18.dp),
-                verticalAlignment=Alignment.CenterVertically) {
-                Text("自動",Modifier.weight(1f),fontSize=17.sp,color=primary)
-                GlassSwitch(checked=auto,onCheckedChange={ selected ->
-                    IOS27AppearanceMode.update(context,if(selected) "auto" else if(systemDark) "dark" else "light")
-                })
-            }
-            Box(Modifier.fillMaxWidth().padding(start=16.dp).height(.5.dp)
-                .background(if(MaterialTheme.colorScheme.background.red > .5f) ThinnDesignTokens.separatorLight else ThinnDesignTokens.separatorDark))
-            Row(Modifier.fillMaxWidth().heightIn(min=55.dp).iosJellyPress().clickable {
-                context.startActivity(android.content.Intent(android.provider.Settings.ACTION_DISPLAY_SETTINGS))
-            }.padding(horizontal=18.dp),
-                verticalAlignment=Alignment.CenterVertically) {
-                Text("選項",Modifier.weight(1f),fontSize=17.sp,color=primary)
-                Text(if(auto) "跟隨系統外觀  ›" else "手動選取  ›",fontSize=15.sp,
-                    color=MaterialTheme.colorScheme.onSurfaceVariant)
+            GlassDivider()
+            GlassToggle("自動","",auto) { selected ->
+                IOS27AppearanceMode.update(context,if(selected) "auto" else if(systemDark) "dark" else "light")
             }
         }
-        Spacer(Modifier.height(15.dp))
-        Text("開啟自動時，外觀跟隨手機系統設定；手動模式會保留你的選擇。",
-            color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=14.sp,
-            modifier=Modifier.padding(horizontal=12.dp))
-        Spacer(Modifier.height(22.dp))
-        // Advanced controls are on-demand; the main Settings page stays iOS grouped.
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-            .background(surface).clickable { advancedOpen=!advancedOpen }
-            .padding(horizontal=17.dp,vertical=17.dp),verticalAlignment=Alignment.CenterVertically) {
-            Text("進階外觀與動態",color=primary,fontSize=17.sp,modifier=Modifier.weight(1f))
-            Text(if(advancedOpen) "收起  ﹀" else "開啟  ›",
-                color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=15.sp)
-        }
-        if(advancedOpen) {
-            Spacer(Modifier.height(18.dp))
-            advancedSettings()
-        }
-        Spacer(Modifier.height(30.dp))
+        advancedSettings()
     }
 }

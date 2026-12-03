@@ -41,7 +41,7 @@ class CwaWarningDetailsRenderingTest:WeatherInformationRenderingFixture() {
                     contrast(n,palette.surface);assertFalse("Clipped: $label at $scale",layout(n).hasVisualOverflow)
                 }
                 settle(view){nodes(view).any{n->n.config.contains(SemanticsProperties.ContentDescription)&&n.config[SemanticsProperties.ContentDescription].any{it.contains("涉及")&&it.contains("苗栗縣")&&it.contains("臺東縣")}}}
-                click(view,"在 App 內查看官方圖表與完整頁面");assertTrue(official)
+                click(view,"官方完整頁面");assertTrue(official)
                 click(view,"更新警特報");assertEquals(1,retries)
             }
         }

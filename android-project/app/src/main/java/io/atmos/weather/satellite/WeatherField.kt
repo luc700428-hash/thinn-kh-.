@@ -237,3 +237,32 @@ internal object WeatherField {
         return Barb(flags, full, if (rest >= 5) 1 else 0, false)
     }
 }
+
+/** Blends two arrays of the same shape; NaN wherever either side is missing. */
+private fun mix(a: Array<FloatArray>, b: Array<FloatArray>, t: Float) = Array(a.size) { r ->
+    FloatArray(a[r].size) { c -> val x = a[r][c]; val y = b.getOrNull(r)?.getOrNull(c) ?: Float.NaN; if (x.isNaN() || y.isNaN()) Float.NaN else x + (y - x) * t }
+}
+
+/**
+ * The field part-way between two times, so isobars, isotherms, wind and highs/lows can be drawn
+ * moving smoothly instead of jumping. Wind blends as a vector, so it turns rather than flips.
+ * Null when the grids do not line up.
+ */
+internal fun WeatherGrid.blend(o: WeatherGrid, t: Float): WeatherGrid? {
+    if (rows != o.rows || cols != o.cols) return null
+    val u0 = Array(rows) { FloatArray(cols) }; val v0 = Array(rows) { FloatArray(cols) }
+    val u1 = Array(rows) { FloatArray(cols) }; val v1 = Array(rows) { FloatArray(cols) }
+    for (r in 0 until rows) for (c in 0 until cols) {
+        val a = Math.toRadians(windFrom[r][c].toDouble()); val b = Math.toRadians(o.windFrom[r][c].toDouble())
+        u0[r][c] = (-windKnots[r][c] * kotlin.math.sin(a)).toFloat(); v0[r][c] = (-windKnots[r][c] * kotlin.math.cos(a)).toFloat()
+        u1[r][c] = (-o.windKnots[r][c] * kotlin.math.sin(b)).toFloat(); v1[r][c] = (-o.windKnots[r][c] * kotlin.math.cos(b)).toFloat()
+    }
+    val u = mix(u0, u1, t); val v = mix(v0, v1, t)
+    val speed = Array(rows) { r -> FloatArray(cols) { c -> kotlin.math.hypot(u[r][c], v[r][c]) } }
+    val from = Array(rows) { r -> FloatArray(cols) { c -> ((Math.toDegrees(kotlin.math.atan2(-u[r][c].toDouble(), -v[r][c].toDouble())) + 360.0) % 360.0).toFloat() } }
+    val time = if (this.time != null && o.time != null) Instant.ofEpochSecond(this.time.epochSecond + ((o.time.epochSecond - this.time.epochSecond) * t).toLong()) else o.time
+    return WeatherGrid(lats, lons, mix(pressure, o.pressure, t), mix(temperature, o.temperature, t), speed, from, time)
+}
+
+internal fun ForecastStep.blend(o: ForecastStep, t: Float): ForecastStep? =
+    grid.blend(o.grid, t)?.let { ForecastStep(it, mix(cloud, o.cloud, t), mix(rain, o.rain, t)) }

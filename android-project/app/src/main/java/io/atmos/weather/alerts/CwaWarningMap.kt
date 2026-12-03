@@ -156,8 +156,7 @@ internal class WarningMapPainter {
                 painter.draw(drawContext.canvas.nativeCanvas,this.size.width,this.size.height,this.density,density.fontScale,loaded,state,selectedCounty,colours,zoom,pan)
             }
             Text("紅色：已生效 · 琥珀色：預告時段 · 灰色：本次未列示",color=palette.onSurface,fontSize=14.sp)
-            Text("縣市標示不代表全區受影響；山區、沿海與局部地區請核對原文。離島以分圖呈現。",color=palette.onSurfaceVariant,fontSize=14.sp)
-            Text("向量底圖 © 國土測繪中心 · 警示資料：中央氣象署",color=palette.onSurfaceVariant,fontSize=14.sp)
+            Text("© 國土測繪中心",color=palette.onSurfaceVariant,fontSize=14.sp)
             GlassTextButton({zoom=1f;pan=Offset.Zero;selectedCounty=null}){Text("重設地圖視角")}
         } else Text(if(atlasFailed)"向量地圖暫時無法繪製，下方警示地區與公告仍可閱讀。" else "正在準備臺灣向量地圖…",color=palette.onSurfaceVariant,fontSize=15.sp)
         val warned=CwaWarningGeography.counties.filter{it in state.titles}

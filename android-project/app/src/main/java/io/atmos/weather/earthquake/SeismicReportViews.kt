@@ -300,7 +300,6 @@ data class SeismicOlderReports(val loading:Boolean,val failed:Boolean,val allLoa
                 report.imageUrl?.let{url->GlassOutlinedButton(onClick={runCatching{uri.openUri(url)}},modifier=Modifier.weight(1f)){Text("震度分布圖")}}
                 report.shakemapUrl?.let{url->GlassOutlinedButton(onClick={runCatching{uri.openUri(url)}},modifier=Modifier.weight(1f)){Text("等震度圖")}}
             }
-            Text("資料來源：${if(report.number!=null)"中央氣象署地震報告" else "地震報告"} · 震後紀錄，並非預警。",color=palette.onSurfaceVariant,fontSize=14.sp)
         }
     }
 }

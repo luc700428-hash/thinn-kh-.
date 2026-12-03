@@ -52,7 +52,6 @@ fun LanguagePage(onBack: () -> Unit) {
                     }
                 }
             }
-            Text("翻譯以各地正式用語撰寫；若有不通順之處，歡迎回報。氣象署等官方原文（例如警特報內容）會保留原文顯示。", color = p.onSurfaceVariant, fontSize = 14.sp)
         }
     }
 }

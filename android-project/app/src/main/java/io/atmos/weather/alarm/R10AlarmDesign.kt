@@ -309,8 +309,6 @@ fun R10AlarmEditor(initial:WeatherAlarm?,onClose:()->Unit,onDelete:(WeatherAlarm
             .padding(20.dp).verticalScroll(rememberScrollState())) {
             Text("鬧鐘播報引擎",fontSize=23.sp,fontWeight=FontWeight.Bold,color=ink)
             Spacer(Modifier.height(8.dp))
-            Text("每支手機分開設定。Samsung TTS 需要手機已安裝繁中離線聲線；Bixby 非公開 TTS。",
-                fontSize=14.sp,color=secondary)
             SamsungTtsSelector.choices(ctx).forEach { item ->
                 Text((if(SamsungTtsSelector.selected(ctx)==item.id)"●  " else "○  ")+item.title,
                     color=ink,fontSize=15.sp,
@@ -390,7 +388,7 @@ private fun R10RingtonePicker(selected:String?,onChoose:(String)->Unit,onClose:(
             }
             // Weather speech remains removed; the rebuilt suite uses melody and nature.
             Text("鈴聲館",color=ink,fontSize=25.sp,fontWeight=FontWeight.Bold)
-            Text("輕柔、溫暖、空靈三種風格各 4 首柔和原創鈴聲，加上 20 首會隨天氣變化的流行曲。點選試聽，按右上角勾號套用。",
+            Text("點選試聽，按 ✓ 套用。",
                 color=secondary,fontSize=14.sp,modifier=Modifier.padding(top=8.dp,bottom=18.dp))
             // Every tile has exactly the same size: a fixed height (scaled with the text size),
             // one-line titles and two-line descriptions, and the press feedback scales uniformly.

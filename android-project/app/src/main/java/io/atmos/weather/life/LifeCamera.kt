@@ -204,7 +204,6 @@ internal fun SnapPageV2(snapshot: WeatherSnapshot?) {
             }
         }
     }
-    Note("左右滑動取景畫面可切換模式。夜景放上腳架會自動進入天文模式（最長累積 5 分鐘）；人像可即時磨皮美白，存檔再瘦臉大眼。拍完自動存相簿，點左下角縮圖可再編輯。")
     if (cameraOpen) CameraScreen(facts, template, cameraMode, onClose = { cameraOpen = false; cameraMode = CamMode.PHOTO }, onPhoto = { b, edit -> cameraOpen = false; editing = b to edit })
     editing?.let { (b, e) -> EditorScreen(b, e, facts, onClose = { editing = null }) }
 }

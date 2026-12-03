@@ -110,8 +110,6 @@ import java.time.format.DateTimeFormatter
                 }
                 val missing=hazards.filter{h->result?.bulletins.orEmpty().none{it.title.contains(h.phenomenon)}}
                 missing.distinctBy{it.title}.forEach{h->GlassSurface(Modifier.iosAppearNext()) {GlassAction(h.title,h.county){onSelect(h.title)}}}
-                if(!loading && result?.failed==false && result.bulletins.isEmpty())
-                    Text("本次特報內容資料未列出公告；其他種類警報可在下方官方圖表中查看。",color=p.onSurfaceVariant)
                 if(weatherNotices.isNotEmpty()) {
                     Text("近期官方公告",color=p.onSurface,fontSize=20.sp,fontWeight=FontWeight.SemiBold)
                     Text("近期公告可能包含更新或解除訊息，請核對原文。",color=p.onSurfaceVariant,fontSize=14.sp)
@@ -160,12 +158,9 @@ import java.time.format.DateTimeFormatter
                         Text(bulletin.text,modifier=Modifier.fillMaxWidth(),color=p.onSurface,fontSize=17.sp,lineHeight=28.sp)
                     } else if(notice?.summary?.isNotBlank()==true)SelectionContainer {
                         Text(notice.summary,modifier=Modifier.fillMaxWidth(),color=p.onSurface,fontSize=17.sp,lineHeight=28.sp)
-                    } else Text("尚未取得此公告文字。可重新取得，或在 App 內開啟下方官方完整頁面。",color=p.onSurfaceVariant,fontSize=16.sp)
-                    if(bulletin==null&&notice!=null)Text("目前為官方 RSS 摘要；完整公告與圖表可在 App 內開啟。",color=p.onSurfaceVariant,fontSize=14.sp)
-                    Spacer(Modifier.height(12.dp))
-                    Text("資料來源：中央氣象署 · 官方內容原文",color=p.onSurfaceVariant,fontSize=14.sp)
+                    } else Text("尚未取得公告內容。",color=p.onSurfaceVariant,fontSize=16.sp)
                 }
-                GlassButton({onOfficial(title)},modifier=Modifier.fillMaxWidth()){Text("在 App 內查看官方圖表與完整頁面")}
+                GlassButton({onOfficial(title)},modifier=Modifier.fillMaxWidth()){Text("官方完整頁面")}
             }
             if(!loading)GlassTextButton(onRetry){Text("更新警特報")}
         }

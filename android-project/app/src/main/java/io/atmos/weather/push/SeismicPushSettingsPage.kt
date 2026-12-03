@@ -29,11 +29,11 @@ fun SeismicPushPanel() {
     val ctx = LocalContext.current
     var enabled by remember { mutableStateOf(SeismicPushRegistration.optedIn(ctx)) }
     var status by remember {
-        mutableStateOf("FCM 主題是輔助通知，並非官方災防警報，送達可能受省電與網路影響。")
+        mutableStateOf("")
     }
     GlassToggle(
         "接收台灣與離島地震推播",
-        "App 沒開著時的備援；免費 FCM 主題傳輸，可能因省電、離線或網路而延遲",
+        "App 沒開著時的備援",
         enabled
     ) { target ->
         if (!SeismicPushRegistration.configured()) {
@@ -51,8 +51,6 @@ fun SeismicPushPanel() {
     }
     Text(status, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp, lineHeight = 20.sp)
     Spacer(Modifier.height(6.dp))
-    Text("訂閱成功不等於後端已部署，也不代表取得合法即時預警來源。本服務不能保證地震到達前通知；緊急防災資訊以中央氣象署和手機官方災防告警為準。",
-        color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp, lineHeight = 20.sp)
 }
 
 @Composable
@@ -60,7 +58,7 @@ fun SeismicPushSettingsPage(onClose: () -> Unit) {
     val ctx = LocalContext.current
     var enabled by remember { mutableStateOf(SeismicPushRegistration.optedIn(ctx)) }
     var status by remember {
-        mutableStateOf("FCM 主題是輔助通知，並非官方災防警報，送達可能受省電與網路影響。")
+        mutableStateOf("")
     }
     Column(
         Modifier.fillMaxSize()
@@ -68,8 +66,6 @@ fun SeismicPushSettingsPage(onClose: () -> Unit) {
             .appleBouncingScroll().verticalScroll(rememberScrollState()).padding(horizontal=16.dp).padding(bottom=120.dp)
     ) {
         io.atmos.weather.ui.IOSSettingsHeader("台灣地震通知",onClose)
-        Text("需主動同意；僅涵蓋台灣本島與離島，不冒充官方災防細胞廣播。",
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(18.dp))
         GlassSurface(Modifier.iosAppearNext()) {
             Text("FCM ${if (SeismicPushRegistration.configured()) "已配置" else "尚未配置"}", color = MaterialTheme.colorScheme.onSurface)
@@ -95,11 +91,7 @@ fun SeismicPushSettingsPage(onClose: () -> Unit) {
             }
             Text(status, color = MaterialTheme.colorScheme.onSurface, fontSize = 15.sp)
             Spacer(Modifier.height(10.dp))
-            Text("訂閱成功不等於後端已部署，也不代表取得合法即時預警來源。啟用前應完成 Cloudflare Worker、FCM 發送及實機驗證。",
-                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
             Spacer(Modifier.height(10.dp))
-            Text("本服務不能保證地震到達前通知；緊急防災資訊以中央氣象署和手機官方災防告警為準。",
-                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
         }
         Spacer(Modifier.height(22.dp))
         GlassButton(onClick = onClose) { Text("返回設定") }

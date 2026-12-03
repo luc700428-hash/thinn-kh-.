@@ -173,9 +173,7 @@ fun WeatherIndicatorGrid(weather: WeatherSnapshot) {
                     repeat(columns - chunk.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
-            if (tiles.any { it.kind == HomeDetailTiles.Kind.AIR }) {
-                Text("空氣品質為模型推估，非環境部官方 AQI。", color = HomeInk.secondary, fontSize = 14.sp,
-                    modifier = Modifier.padding(start = 4.dp, top = 2.dp))
+            if (false) {
             }
         }
     }

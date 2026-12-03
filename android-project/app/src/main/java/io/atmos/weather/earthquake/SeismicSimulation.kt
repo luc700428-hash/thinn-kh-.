@@ -21,4 +21,22 @@ object SeismicSimulation {
             "臺南市" to "1", "高雄市" to "1", "屏東縣" to "1",
             "澎湖縣" to "0", "金門縣" to "0", "連江縣" to "0")
     )
+
+    /** Where a custom drill can be centred: real seismic zones around Taiwan. */
+    enum class Place(val label:String,val lat:Double,val lon:Double,val depthKm:Double) {
+        HUALIEN("花蓮外海",23.90,121.72,18.0), YILAN("宜蘭外海",24.62,122.00,20.0),
+        TAIPEI("臺北",25.05,121.55,10.0), TAICHUNG("臺中",24.20,120.75,10.0),
+        CHIAYI("嘉義",23.45,120.55,12.0), TAINAN("臺南",23.05,120.30,12.0),
+        TAITUNG("臺東",22.90,121.25,15.0), PINGTUNG("屏東外海",22.20,120.40,25.0),
+    }
+
+    /** A drill the person sets up: any of [Place] and a magnitude; county intensities are estimated locally. */
+    fun custom(nowMs:Long,place:Place,magnitude:Double):EewIncident {
+        val m=magnitude.coerceIn(4.0,8.0)
+        val counties=SeismicCountyEstimate.estimate(m,place.depthKm,place.lat,place.lon).values
+        return EewIncident(id="TRAINING_LOCAL_ONLY",serial=1,source="thinn-khì 本機防災演練",issuedAtMs=nowMs,
+            epicenter="${place.label}（模擬）",magnitude=m,depthKm=place.depthKm,latitude=place.lat,longitude=place.lon,
+            cancelled=false,test=true,urgent=false,originAtMs=nowMs-2000L,
+            localIntensityByCounty=SeismicCountyEstimate.towns.keys.associateWith{counties[it]?:"0"})
+    }
 }

@@ -52,7 +52,7 @@ class SeismicR6Tests(unittest.TestCase):
     def test_earthquake_report_banner_sources(self):
         home=src('presentation/home/WeatherHomeScreen.kt')
         self.assertIn('中央氣象署 · 最新地震報告',home)
-        self.assertIn('最新地震報告 · 第三方彙整',home)
+        self.assertIn('"最新地震報告"',home)
         self.assertIn('RecentEarthquakeNoticeStore.current(context)',home)
         self.assertIn('RecentEarthquakeNoticeStore.dismiss(context,report.id)',home)
     def test_report_persists_only_verified_new_event(self):

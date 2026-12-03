@@ -983,8 +983,6 @@ private fun CameraSettingsSheet(p: CameraPrefs, qualities: List<String>, fps60: 
                 ToggleRow("取景時顯示浮水印", "拍之前就看到成品", p.liveMark) { onChange(p.copy(liveMark = it)) }
                 ToggleRow("專業模式直方圖", "看亮部與暗部是否過曝", p.histogram) { onChange(p.copy(histogram = it)) }
             }
-            Text("照片與影片只存在你的手機：照片在 Pictures/thinn-khi，影片在 Movies/thinn-khi，錄音在 Recordings/thinn-khi。",
-                color = Color.White.copy(alpha = .55f), fontSize = 14.sp)
         }
     }
 }

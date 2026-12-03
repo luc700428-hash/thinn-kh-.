@@ -229,3 +229,45 @@ private fun openAt(t:Float)=when{t<.12f->0f;t<.30f->FastOutSlowInEasing.transfor
         }
     }
 }
+
+/** A glass card over a bright sky, drawn with the chosen transparency, frost and edge light. */
+@Composable fun GlassPreviewArt(opacity:Float,frost:Float,edge:Float,solid:Boolean,modifier:Modifier=Modifier) {
+    Box(modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(18.dp))
+        .background(Brush.linearGradient(listOf(Color(0xFF3A7BD5),Color(0xFF7F5AF0),Color(0xFFF59E66)),Offset.Zero,Offset(900f,500f))),
+        contentAlignment=Alignment.Center) {
+        // Shapes behind the glass, so its see-through and frost are visible.
+        Canvas(Modifier.fillMaxSize()) {
+            drawCircle(Color(0xFFFFD36B),size.minDimension*.2f,Offset(size.width*.17f,size.height*.28f))
+            drawCircle(Color.White.copy(alpha=.75f),size.minDimension*.16f,Offset(size.width*.66f,size.height*.62f))
+            drawCircle(Color.White.copy(alpha=.6f),size.minDimension*.12f,Offset(size.width*.75f,size.height*.5f))
+        }
+        val fill=if(solid)Color(0xFF1C1C1E).copy(alpha=.92f) else Color.White.copy(alpha=(.10f+.45f*frost)*(1.15f-opacity*.9f))
+        Column(Modifier.fillMaxWidth(.72f).height(92.dp).clip(RoundedCornerShape(22.dp)).background(fill)
+            .border(1.2.dp,Brush.linearGradient(listOf(Color.White.copy(alpha=.15f+.75f*edge),Color.White.copy(alpha=.05f+.2f*edge))),RoundedCornerShape(22.dp))
+            .padding(14.dp),verticalArrangement=Arrangement.Center) {
+            Text("26°",color=Color.White,fontSize=30.sp,fontWeight=FontWeight.Light)
+            Text("晴時多雲",color=Color.White.copy(alpha=.9f),fontSize=14.sp)
+        }
+    }
+}
+
+/** A ball that springs from side to side with the chosen speed and bounce; plays three times. */
+@Composable fun MotionPreviewArt(speed:Float,bounce:Float,reduce:Boolean,modifier:Modifier=Modifier) {
+    val x=remember{Animatable(0f)}
+    var replay by remember{mutableIntStateOf(0)}
+    LaunchedEffect(speed,bounce,reduce,replay){
+        if(reduce){x.snapTo(1f);return@LaunchedEffect}
+        val spec=spring<Float>(dampingRatio=1f-.65f*bounce.coerceIn(0f,1f),stiffness=120f+700f*speed.coerceIn(0f,1f))
+        repeat(3){x.animateTo(1f,spec);kotlinx.coroutines.delay(500);x.animateTo(0f,spec);kotlinx.coroutines.delay(500)}
+        x.animateTo(1f,spec)
+    }
+    val accent=MaterialTheme.colorScheme.primary
+    Box(modifier.fillMaxWidth().height(96.dp).clip(RoundedCornerShape(18.dp)).background(accent.copy(alpha=.10f))
+        .clickable(onClickLabel="重播"){replay++}.padding(horizontal=18.dp),contentAlignment=Alignment.CenterStart) {
+        Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(accent.copy(alpha=.18f)))
+        Box(Modifier.fillMaxWidth().layout{m,c->
+            val ball=44.dp.roundToPx();val p=m.measure(androidx.compose.ui.unit.Constraints.fixed(ball,ball))
+            layout(c.maxWidth,ball){p.place(((c.maxWidth-ball)*x.value).roundToInt(),0)}
+        }.clip(CircleShape).background(accent))
+    }
+}

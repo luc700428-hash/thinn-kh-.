@@ -184,8 +184,6 @@ fun BuddyPage(snapshot: WeatherSnapshot?) {
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(ThinnOpticalMaterial.surface).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("現在的心情：${face.label}", color = p.onSurface, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-            Text("牠會跟著時間想睡或有精神，下雨時悶悶的、太熱太冷會說出來，有警報時會害怕。很久沒來看牠會寂寞；每天摸摸牠，親密度會慢慢累積。在桌面小工具上點一下夥伴，也算摸摸牠。",
-                color = p.onSurfaceVariant, fontSize = 14.sp, lineHeight = 21.sp)
         }
     }
 }

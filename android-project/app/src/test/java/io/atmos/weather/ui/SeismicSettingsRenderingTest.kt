@@ -40,7 +40,7 @@ class SeismicSettingsRenderingTest:WeatherInformationRenderingFixture(){
                     save(sheet,"seismic-$label-$dark-${(scale*100).toInt()}")
                     if(label=="速報"){
                         assertTrue(nodes(sheet).any{text(it,"已選擇：3 級以上")})
-                        assertTrue(nodes(sheet).any{text(it,"最低 1 級 · 預設 3 級。震度與規模 M 不同。")})
+                        assertTrue(nodes(sheet).any{text(it,"預設 3 級")})
                     }
                     if(label=="報告")assertTrue(nodes(sheet).any{text(it,"固定音高的三聲電子提示，沒有音樂旋律。")})
                 }

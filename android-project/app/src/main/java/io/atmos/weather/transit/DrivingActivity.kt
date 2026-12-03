@@ -189,7 +189,6 @@ private fun DriveSoundSheet(onClose: () -> Unit) {
             if (s.map) SoundChoice("地圖視角", listOf("3D", "平面"), if (s.tilt) 0 else 1) { set(s.copy(tilt = it == 0)) }
             if (s.map) SoundChoice("地圖樣式", DriveMap.Look.entries.map { it.label }, s.look.ordinal) { set(s.copy(look = DriveMap.Look.entries[it])) }
             if (s.map) SoundChoice("地圖箭頭", DriveMap.Arrow.entries.map { it.label }, s.arrow.ordinal) { set(s.copy(arrow = DriveMap.Arrow.entries[it])) }
-            Text("語音使用手機內建的文字轉語音。開車請專心看路，提醒僅供參考。", color = Color.White.copy(alpha = .55f), fontSize = 14.sp)
         }
     }
 }

@@ -111,8 +111,8 @@ fun WorldQuakePage(lat: Double, lon: Double) {
             }
         }
         item {
-            Text(if (japan) "緊急地震速報請以手機系統與日本氣象廳的推播為準；這裡顯示震後的地震資訊。"
-                else "這個地區沒有公開的地震速報（預警）來源，這裡顯示的是發生後的地震報告。地震時請先保護自己。",
+            Text(if (japan) "顯示震後的地震資訊"
+                else "此地區沒有公開速報，顯示震後報告",
                 color = p.onSurfaceVariant, fontSize = 14.sp, lineHeight = 20.sp,
                 modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(ThinnOpticalMaterial.surface).padding(14.dp))
         }
@@ -137,6 +137,6 @@ fun WorldQuakePage(lat: Double, lon: Double) {
                 Text(if (q.shindo != null) "震度" else q.source, color = p.onSurfaceVariant, fontSize = 14.sp)
             }
         }
-        item { Text("資料來源：USGS Earthquake Hazards Program" + if (japan) "、気象庁（P2P地震情報 API）" else "", color = p.onSurfaceVariant, fontSize = 14.sp) }
+        item { Text("USGS" + if (japan) "、気象庁（P2P地震情報 API）" else "", color = p.onSurfaceVariant, fontSize = 14.sp) }
     }
 }

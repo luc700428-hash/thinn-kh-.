@@ -106,7 +106,7 @@ internal fun CalendarPageV2() {
         items.forEach { r -> EventCard(r, done) }
     }
     if (list != null && list.isEmpty()) GlassSurface(Modifier.fillMaxWidth()) {
-        Body("在行事曆的行程裡加上地點（例如「臺南市美術館」），就會出現在這裡。")
+        Body("行程加上地點就會出現在這裡")
     }
 }
 
@@ -173,7 +173,6 @@ internal fun RulesPageV2() {
                 Text(if (rules.isEmpty()) "讓天氣自動提醒你" else "下一次檢查", color = dim, fontSize = 14.sp)
                 Text(next?.let { (t, r) -> "${DateTimeFormatter.ofPattern("E HH:mm", Locale.TAIWAN).format(t)} · ${r.name}" } ?: "選一個範本或自己組合",
                     color = MaterialTheme.colorScheme.onSurface, fontSize = 19.sp, fontWeight = FontWeight.Bold, lineHeight = 25.sp)
-                Text("像捷徑一樣組合：何時 · 看哪段時間 · 如果 · 就。", color = dim, fontSize = 14.sp)
             }
         }
     }
@@ -364,7 +363,6 @@ internal fun TransitPageV2() {
     var driving by remember { mutableStateOf(LifeStore.drivingCard(ctx)) }
     LifeHero(IOSColors.blue) {
         Text("不用設定、不用按", color = MaterialTheme.colorScheme.onSurface, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-        Text("開著天氣頁時，App 依定位與速度判斷你在搭車還是開車，卡片自己出現在溫度下方。", color = dim, fontSize = 14.sp, lineHeight = 19.sp)
         Spacer(Modifier.height(14.dp))
         InsightTiles(Triple("高鐵模式", "≥140 km/h", "沿高鐵線"), Triple("火車模式", "30–140", "沿台鐵各線"), Triple("駕車模式", "20–150", "離鐵路 1.2 公里外"))
     }
@@ -374,13 +372,12 @@ internal fun TransitPageV2() {
         IOSIconTile(Icons.Rounded.DirectionsCar, IOSColors.blue, 44.dp); Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text("進入駕車模式", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            Text("全螢幕時速、測速照相語音、國道出口與前方天氣；切到導航時自動變成浮動視窗。", color = Color.White.copy(alpha = .7f), fontSize = 14.sp, lineHeight = 19.sp)
         }
         Icon(Icons.Rounded.ChevronRight, null, tint = Color.White.copy(alpha = .7f))
     }
     io.atmos.weather.transit.TrainPanel()
     listOf(Triple(Icons.Rounded.Train, IOSColors.orange, "高鐵模式" to "顯示下一站、約幾分鐘到站，以及下一站和終點的天氣。"),
-        Triple(Icons.Rounded.DirectionsRailway, IOSColors.blue, "火車模式" to "含山線、海線、宜蘭線、花東線與南迴線。公路常貼著鐵軌，所以會先問「是不是在搭火車」，在開車就點「我在開車」。"),
+        Triple(Icons.Rounded.DirectionsRailway, IOSColors.blue, "火車模式" to "搭火車時顯示前方路段天氣"),
         Triple(Icons.Rounded.DirectionsCar, IOSColors.green, "駕車模式" to "大字顯示前方約 15 與 45 分鐘路段會不會下雨，全程不需要點按。")).forEach { (icon, tint, t) ->
         Row(Modifier.fillMaxWidth().frosted(18.dp).padding(14.dp), verticalAlignment = Alignment.Top) {
             IOSIconTile(icon, tint, 34.dp); Spacer(Modifier.width(12.dp))
@@ -391,5 +388,4 @@ internal fun TransitPageV2() {
             if (t.first == "駕車模式") GlassSwitch(driving, { driving = it; LifeStore.setDrivingCard(ctx, it) })
         }
     }
-    Note("需要「精確位置」權限，只在你開著天氣頁時判斷，不會在背景追蹤位置。上下班帶傘提醒在「天氣提醒與通知」裡設定家與公司。")
 }

@@ -101,7 +101,6 @@ fun RadarThreeHourCard(weather:WeatherSnapshot) {
             Text("中央氣象署 · "+(time?.let{clock.format(Instant.ofEpochMilli(it))}?:"圖資時間未提供")+
                 (if(observation.observedAt!=null)" 觀測" else " 圖檔更新")+
                 (if(observation.cached || (age?:0)>=20)" · 較早圖資" else ""),fontSize=14.sp,color=ink)
-            Text("藍色標記為選擇城市的示意位置；雷達回波不等於地面降雨量。",fontSize=14.sp,color=muted)
         } else if(!supported) {
             // Abroad: the worldwide radar (RainViewer) instead of the CWA image.
             var frameAt by remember(lat,lon){mutableStateOf<Long?>(-1L)}
@@ -115,11 +114,11 @@ fun RadarThreeHourCard(weather:WeatherSnapshot) {
             Spacer(Modifier.height(8.dp))
             Text(when(val t=frameAt){-1L->"正在取得全球雷達…";null->"全球雷達暫時無法連線，可重試或開啟下方互動雷達。"
                 else->"RainViewer 全球雷達 · "+clock.format(Instant.ofEpochSecond(t))+" 觀測"},fontSize=14.sp,color=ink)
-            Text("國外使用全球雷達拼圖；解析度較臺灣中央氣象署雷達低，海上與雷達稀少地區可能沒有回波。底圖 © OpenStreetMap contributors。",fontSize=14.sp,color=muted)
+            Text("© OpenStreetMap contributors",fontSize=14.sp,color=muted)
             GlassTextButton({globalAttempt++}) { Text("重新取得全球雷達",color=blue,fontSize=14.sp) }
         } else {
             Text(when {
-                !supported -> "選取地點超出中央氣象署雷達圖範圍，可開啟下方的 App 內雷達。"
+                !supported -> "超出雷達範圍"
                 loading -> "正在讀取中央氣象署雷達觀測圖…"
                 else -> "雷達連線未完成，請重試，或開啟下方互動雷達。"
             },fontSize=14.sp,color=warning)
@@ -129,9 +128,9 @@ fun RadarThreeHourCard(weather:WeatherSnapshot) {
         }
         Spacer(Modifier.height(13.dp))
         Text("氣象預報 · 接下來三小時",fontSize=15.sp,color=ink,fontWeight=FontWeight.SemiBold)
-        Text(if(rain!=null) "最高降水機率：$rain%" else "降水機率：資料來源未提供",
+        Text(if(rain!=null) "最高降水機率：$rain%" else "降水機率 —",
             color=ink,fontSize=16.sp)
-        Text(if(snow!=null) "最高降雪機率：$snow%" else "降雪機率：資料來源未提供",
+        Text(if(snow!=null) "最高降雪機率：$snow%" else "降雪機率 —",
             fontSize=14.sp,color=muted)
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(7.dp)) {
             range.take(3).forEach { hour ->
@@ -153,6 +152,5 @@ fun RadarThreeHourCard(weather:WeatherSnapshot) {
         Spacer(Modifier.height(10.dp))
         GlassAction("在 App 內操作降雨雷達", "近 2 小時回波 · 縮放、拖曳與播放",onClick=onHistory)
         Spacer(Modifier.height(5.dp))
-        Text("雷達為歷史觀測；未來三小時是數值預報，並非衛星預測雲圖。",fontSize=14.sp,color=muted)
     }
 }

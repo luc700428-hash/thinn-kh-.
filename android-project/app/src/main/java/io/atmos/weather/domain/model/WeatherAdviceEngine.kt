@@ -71,8 +71,8 @@ object WeatherAdviceEngine {
                 (weather.visibilityM ?: Double.MAX_VALUE) < 1800.0
             val heading = if (severe) "懸浮微粒與能見度請留意" else "空氣中懸浮微粒可能較多"
             val detail = if (severe)
-                "氣象模型推估空氣混濁且能見度偏低；請確認環境部實測空品與中央氣象署警報。此非官方沙塵暴通知。"
-            else "Open-Meteo 模型顯示氣膠光學厚度或揚塵訊號可能偏高；氣膠是空氣中的微小懸浮粒子，不等於正在發生沙塵暴。可再查詢環境部測站確認。"
+                "空氣混濁、能見度偏低，外出可戴口罩。"
+            else "可能有揚塵，敏感族群減少戶外活動。"
             suggestions += WeatherAdvice(heading,detail,if(severe) 8 else 4)
         }
         if ((weather.currentUv ?: 0.0) >= 6) suggestions += WeatherAdvice("紫外線偏強", "外出建議遮陽、防曬，並留意長時間日曬。", 6)

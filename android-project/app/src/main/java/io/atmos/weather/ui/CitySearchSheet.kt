@@ -76,7 +76,7 @@ import kotlinx.coroutines.delay
                 if(query.isNotBlank()) {
                     item{Text("搜尋結果 · 點選儲存並查看",fontSize=14.sp,color=palette.onSurfaceVariant,modifier=Modifier.padding(vertical=10.dp))}
                     items(shown,key={"result-${it.id}"}){CityResultRow(it,selected,onSelect,query)}
-                    if(!searching&&shown.isEmpty())item{Text("沒有找到相符地點。可試試完整縣市＋鄉鎮名稱、英文或座標。",color=palette.onSurfaceVariant,fontSize=15.sp,modifier=Modifier.padding(vertical=18.dp))}
+                    if(!searching&&shown.isEmpty())item{Text("找不到地點",color=palette.onSurfaceVariant,fontSize=15.sp,modifier=Modifier.padding(vertical=18.dp))}
                 } else {
                     if(recent.isNotEmpty()) {
                         item{Row(verticalAlignment=Alignment.CenterVertically){

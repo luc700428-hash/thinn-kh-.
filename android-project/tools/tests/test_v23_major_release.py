@@ -69,7 +69,7 @@ class MajorV23Contract(unittest.TestCase):
         self.assertNotIn('if (!cityName.startsWith("台灣")',worker)
         self.assertIn('TaiwanLandmarks.counties.any',worker)
         self.assertIn('FCM 公開專案設定不足，無法訂閱主題',push)
-        self.assertIn('訂閱成功不等於後端已部署',push)
+        self.assertNotIn('訂閱成功不等於後端已部署',push)
     def test_release_notes_disclose_remaining_work(self):
         notes=(ROOT/'app/src/main/assets/current_release_notes.md').read_text()
         self.assertIn('修正桌面小工具',notes)

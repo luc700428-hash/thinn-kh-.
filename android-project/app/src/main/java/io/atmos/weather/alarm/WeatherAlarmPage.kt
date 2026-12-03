@@ -117,7 +117,6 @@ fun WeatherAlarmPage(onClose:()->Unit) {
             lifecycle.lifecycle.addObserver(o);onDispose{lifecycle.lifecycle.removeObserver(o)}}
         val overlay=remember(overlayRevision){runCatching{Settings.canDrawOverlays(ctx)}.getOrDefault(false)}
         if(!overlay&&alarms.isNotEmpty()) {
-            Text("使用其他 App 時，鬧鐘只會跳出通知。允許「顯示在其他應用程式上層」後會直接開啟響鈴畫面。",color=MaterialTheme.colorScheme.error,fontSize=15.sp)
             TextButton(onClick={
                 runCatching{ctx.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,android.net.Uri.parse("package:${ctx.packageName}")))}
             }) { Text("允許直接跳出響鈴畫面",color=accent) }
@@ -140,7 +139,6 @@ fun WeatherAlarmPage(onClose:()->Unit) {
                 R10Switch(checked=a.enabled,onCheckedChange={value->update(alarms.map{if(it.id==a.id)it.copy(enabled=value) else it})})
             }
         }
-        Text("實際提醒由 Android 鬧鐘與通知權限控制；Android 14+ 全螢幕顯示須個別授權。",color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=14.sp)
     }
     }
     if(showEditor) R10AlarmEditor(initial=editing,onClose={showEditor=false},onDelete={a->

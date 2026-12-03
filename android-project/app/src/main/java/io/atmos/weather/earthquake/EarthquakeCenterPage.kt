@@ -117,7 +117,6 @@ fun EarthquakeCenterPage(onClose: () -> Unit) {
                     IconButton(onClick={haptics?.play(HapticEngine.Event.TAP);onClose()}) {Icon(Icons.Rounded.ArrowBack,"返回",tint=white)}
                     Column(Modifier.weight(1f)) {
                         Text("臺灣即時地震監測",fontSize=25.sp,fontWeight=FontWeight.Bold,color=white)
-                        Text("thinn-khì · ExpTech 即時速報與防災引導",fontSize=14.sp,color=soft)
                     }
                     IconButton(onClick = { settingsOpen = true }) { Icon(Icons.Rounded.Settings,"地震設定",tint=cyan,modifier=Modifier.size(27.dp)) }
                 }
@@ -145,7 +144,6 @@ fun EarthquakeCenterPage(onClose: () -> Unit) {
                         }
                     }
                     Spacer(Modifier.height(8.dp))
-                    Text("ExpTech SSE 是第三方地震速報與測站即時資料；沒有官方保證的提前秒數。監測需要使用者開啟，離線、系統省電或網路異常時可能無法即時收到。",color=soft,fontSize=14.sp,lineHeight=19.sp)
                 }
                 Spacer(Modifier.height(13.dp))
                 SeismicGlass {
@@ -154,7 +152,6 @@ fun EarthquakeCenterPage(onClose: () -> Unit) {
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text("第二頁 · 全臺即時監測地圖",color=white,fontSize=17.sp,fontWeight=FontWeight.Bold)
-                            Text("EEW／RTS 狀態、測站震度、加速度、震央及歷史事件",color=soft,fontSize=14.sp,lineHeight=17.sp)
                         }
                         IconButton(onClick={monitorOpen=true;haptics?.play(HapticEngine.Event.TAP)}) {
                             Icon(Icons.Rounded.ChevronRight,"開啟地圖",tint=cyan)
@@ -183,7 +180,6 @@ fun EarthquakeCenterPage(onClose: () -> Unit) {
                 Spacer(Modifier.height(13.dp))
                 SeismicGlass {
                     Text("ExpTech · 秒級資料串流",color=white,fontSize=18.sp,fontWeight=FontWeight.Bold)
-                    Text("EEW 速報與 TREM-Net 測站 SSE，臺北／高雄節點自動備援。資料提供者為 ExpTech，非政府官方警報。",color=soft,fontSize=14.sp,lineHeight=18.sp)
                     Spacer(Modifier.height(10.dp))
                     Row(verticalAlignment=Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -211,8 +207,6 @@ fun EarthquakeCenterPage(onClose: () -> Unit) {
                         Text("來源 ${item.source} · 第 ${item.serial} 報 · ID ${item.id}",color=soft,fontSize=14.sp)
                     }
                     Spacer(Modifier.height(10.dp))
-                    Text("偵測到真實且時間有效的 EEW 時，新通知將播放專屬地震警示音並提示『趴下、掩護、穩住』。演練、取消、舊資料不發出真實警報。",color=soft,fontSize=14.sp,lineHeight=18.sp)
-                    Text("必須允許通知；Android 靜音、勿擾、背景管理或服務故障仍可能讓警報延遲或漏收。",color=orange,fontSize=14.sp,lineHeight=17.sp)
                     TextButton(onClick={ SeismicSound.play(context,SeismicSound.Kind.EEW_PREVIEW) }) {
                         Icon(Icons.Rounded.PlayArrow,null,tint=cyan)
                         Text("試聽地震速報專屬音（非警報）",color=cyan,fontSize=14.sp)
@@ -230,7 +224,6 @@ fun EarthquakeCenterPage(onClose: () -> Unit) {
                     Spacer(Modifier.height(9.dp))
                     LocalMotionTrace()
                     Spacer(Modifier.height(9.dp))
-                    Text("公開 ExpTech 來源提供震後報告；ExpTech SSE 提供第三方即時測站與速報。本機波形僅為加速度示意。尚未提供可信的到達秒數預估。",color=soft,fontSize=14.sp,lineHeight=17.sp)
                 }
                 Spacer(Modifier.height(13.dp))
                 SeismicGlass {
@@ -307,7 +300,6 @@ fun EarthquakeCenterPage(onClose: () -> Unit) {
                             Text("開啟設定")
                         }
                     }
-                    Text("地震警示音獨立於原有八款天氣通知音；個別類型可試聽、控制聲音與通知。測站震度與 gal 自動警報尚待驗證。",color=soft,fontSize=14.sp,lineHeight=18.sp)
                 }
                 Spacer(Modifier.height(13.dp))
                 SeismicGlass {
@@ -322,13 +314,11 @@ fun EarthquakeCenterPage(onClose: () -> Unit) {
 沿海：強烈或長時間搖晃停止後，留意官方海嘯警報，必要時前往高處。""",color=soft,fontSize=15.sp,lineHeight=20.sp)
                     Spacer(Modifier.height(7.dp))
                     TextButton(onClick={uri.openUri("https://scweb.cwa.gov.tw/zh-tw/earthquake/data")}) {Text("前往中央氣象署地震測報中心",color=cyan)}
-                    Text("已獨立串接 ExpTech DPIP 公開 SSE 端點；不是 TREM-Lite 官方 Android 版本，也未複製其 AGPL 原始碼。商用或公開大量佈署前請先確認 API 使用條款。",color=soft,fontSize=14.sp,lineHeight=17.sp)
                     TextButton(onClick={uri.openUri("https://github.com/ExpTechTW/TREM-Lite")}) {Text("參考 TREM-Lite 開源專案",color=cyan)}
                 }
                 Spacer(Modifier.height(13.dp))
                 SeismicGlass {
                     Text("地震防護演練 · 趴下／掩護／穩住",color=white,fontSize=17.sp,fontWeight=FontWeight.Bold)
-                    Text("12 秒三階段全畫面動畫、原創提示音、觸覺回饋與可選中文語音。只有使用者主動開始演練時才會播放；絕不以假警報冒充真實地震。",color=soft,fontSize=14.sp,lineHeight=19.sp)
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                         listOf("趴下","掩護","穩住").forEachIndexed { index, title ->
@@ -347,12 +337,9 @@ fun EarthquakeCenterPage(onClose: () -> Unit) {
                         Spacer(Modifier.width(8.dp))
                         Text("體驗完整地震預警演練")
                     }
-                    Text("模擬警示畫面、22 縣市震度、P/S 波動畫、演練音與語音。全程標示演練，不發送推播或真實警報。",
-                        color=soft,fontSize=14.sp,lineHeight=19.sp,modifier=Modifier.padding(top=7.dp,bottom=12.dp))
                     Button(onClick={drillOpen=true;haptics?.play(HapticEngine.Event.TAP)},modifier=Modifier.fillMaxWidth()) {
                         Icon(Icons.Rounded.PlayArrow,null);Spacer(Modifier.width(8.dp));Text("開始 12 秒防護演練")
                     }
-                    Text("演練音效獨立播放；震後報告與即時速報可在專屬地震設定中心逐項控制，與八款一般天氣通知音分開。",color=soft,fontSize=14.sp,lineHeight=17.sp,modifier=Modifier.padding(top=9.dp))
                     Row(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                         TextButton(onClick={SeismicSound.play(context,SeismicSound.Kind.DRILL_START)}) { Text("試聽演練音",color=cyan) }
                         TextButton(onClick={SeismicSound.play(context,SeismicSound.Kind.COMPLETE)}) { Text("試聽結束音",color=cyan) }

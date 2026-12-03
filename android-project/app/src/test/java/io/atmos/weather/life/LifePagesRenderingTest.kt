@@ -175,7 +175,7 @@ class LifePagesRenderingTest {
             val snap = render("snap", dark) { Column { LifeFeatureContent("snap", snapshot()) {} } }
             assertTrue(snap, snap.contains("開啟相機") && snap.contains("雜誌") && snap.contains("夜景天文"))
             val transit = render("transit", dark) { Column { LifeFeatureContent("transit", null) {} } }
-            assertTrue(transit, transit.contains("駕車模式") && transit.contains("南迴線"))
+            assertTrue(transit, transit.contains("駕車模式") && transit.contains("火車模式"))
             val family = render("family", dark) { Column { LifeFeatureContent("family", null) {} } }
             assertTrue(family, family.contains("新增家人") && family.contains("關心家人"))
             val calendar = render("calendar", dark) { Column { LifeFeatureContent("calendar", null) {} } }

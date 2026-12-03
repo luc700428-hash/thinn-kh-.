@@ -145,7 +145,7 @@ class WeatherInformationAlertsRenderingTest:WeatherInformationRenderingFixture()
                 assertFalse(layout(body).hasVisualOverflow)
                 assertEquals(scale,layout(title).layoutInput.density.fontScale,.001f)
                 assertTrue(nodes(view).any{text(it,b.areas.joinToString("、"))})
-                click(view,"在 App 內查看官方圖表與完整頁面");assertTrue(opened)
+                click(view,"官方完整頁面");assertTrue(opened)
             }
         }
     }

@@ -139,7 +139,6 @@ internal fun ClosurePageV2() {
             GlassSwitch(notify, { notify = it; LifeStore.setHazardAlerts(ctx, it) })
         }
     }
-    Note("資料來自國家災害防救科技中心的官方示警（人事行政總處發布）；正式公告以人事行政總處為準。")
 }
 
 @Composable
@@ -202,7 +201,6 @@ internal fun KitPageV2() {
             Column(Modifier.weight(1f)) {
                 Text(when { fraction >= 1f -> "防災包已備齊"; packed == 0 -> "開始準備防災包"; else -> "還差 ${items.size - packed} 項" },
                     color = MaterialTheme.colorScheme.onSurface, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                Text("點一下打勾；右邊的日曆設定到期日，到期前一週提醒你汰換。", color = dim, fontSize = 14.sp, lineHeight = 19.sp)
             }
         }
         Spacer(Modifier.height(14.dp))
@@ -340,7 +338,6 @@ internal fun ShelterPageV2() {
                 }
             }
         }
-        Note("藍點是你，綠點是避難處所；點一下可查看。拖曳移動、雙指或點兩下放大；右上角可換標準、衛星、地形，並疊上 AED、超商與消防栓。")
         SectionTitle("附近 ${near.size} 處", Icons.Rounded.MapsHomeWork, IOSColors.green)
         near.drop(1).forEach { n ->
             Row(Modifier.fillMaxWidth().frosted(18.dp).iosJellyPress().clickable { navigate(n.shelter) }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -361,7 +358,7 @@ internal fun ShelterPageV2() {
         Icon(Icons.Rounded.CloudDownload, null); Spacer(Modifier.width(6.dp)); Text("更新名單")
     }
     if (status.isNotEmpty()) Note(status)
-    Note("全台 ${list?.size ?: "…"} 處（內政部消防署開放資料），已內建在 App 裡，停電斷網也查得到；實際開設以各縣市政府公告為準。")
+    Note("全台 ${list?.size ?: "…"} 處 · 離線可查")
 }
 
 // ---------------------------------------------------------------- 災難省電模式
@@ -398,5 +395,5 @@ internal fun DisasterSettingsV2(onClose: () -> Unit) {
             }
         }
     }
-    Note("關閉後會恢復你原本的動態與透明度設定。建議同時開啟手機的省電模式並調低螢幕亮度。")
+    Note("關閉後恢復原本設定")
 }

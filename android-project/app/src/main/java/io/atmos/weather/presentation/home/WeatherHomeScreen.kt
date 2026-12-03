@@ -920,7 +920,7 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                             Icon(Icons.Rounded.WarningAmber,contentDescription=null,tint=Color.White)
                             Spacer(Modifier.width(9.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(if(report.sourceOfficial) "中央氣象署 · 最新地震報告" else "最新地震報告 · 第三方彙整",
+                                Text(if(report.sourceOfficial) "中央氣象署 · 最新地震報告" else "最新地震報告",
                                     fontSize=17.sp,fontWeight=FontWeight.Bold,color=Color.White)
                                 Text("震後資料，並非提前地震預警",fontSize=14.sp,color=Color.White.copy(alpha=.9f))
                             }
@@ -935,8 +935,6 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                         Spacer(Modifier.height(8.dp))
                         Text("${report.location} · 規模 ${"%.1f".format(java.util.Locale.US,report.magnitude)}",
                             color=Color.White,fontSize=16.sp,fontWeight=FontWeight.SemiBold)
-                        Text("收到後顯示 30 分鐘；有新的已驗證報告會自動更新。",
-                            color=Color.White.copy(alpha=.85f),fontSize=14.sp)
                         if(report.sourceOfficial && report.officialUrl.startsWith("https://")) {
                             Spacer(Modifier.height(10.dp))
                             Text("查看官方報告",color=Color(0xFF8E1F27),fontSize=15.sp,fontWeight=FontWeight.SemiBold,
@@ -1070,10 +1068,7 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                         color=weatherSky.ink,fontSize=15.sp,modifier=Modifier.fillMaxWidth(),textAlign=TextAlign.Center)
                 }
                 Spacer(Modifier.height(22.dp))
-                Text(if(snapshot?.sourceId?.endsWith("cwa")==true)(if(snapshot.observationStation!=null)"觀測與預報：中央氣象署開放資料平台" else "預報：中央氣象署開放資料平台") else if(snapshot?.sourceId=="met-norway")"預報：挪威氣象局 MET Norway · CC BY 4.0（備援來源）" else if(snapshot?.observationStation!=null)"觀測：中央氣象署 · 預報：Open-Meteo" else "預報：Open-Meteo.com · 依其授權條款使用",color=weatherSky.secondary,fontSize=14.sp,
-                    modifier=Modifier.fillMaxWidth(),textAlign=TextAlign.Center)
-                Spacer(Modifier.height(8.dp))
-                Text("天氣是預測資訊，請以當地官方警報為準。",color=weatherSky.secondary,fontSize=14.sp,
+                Text(if(snapshot?.sourceId?.endsWith("cwa")==true)"中央氣象署" else if(snapshot?.sourceId=="met-norway")"MET Norway · CC BY 4.0" else "Open-Meteo · CC BY 4.0",color=weatherSky.secondary,fontSize=14.sp,
                     modifier=Modifier.fillMaxWidth(),textAlign=TextAlign.Center)
                     }) // forecast panes: one shared state, responsive single/dual columns
                     }} // sky-following theme
@@ -1147,11 +1142,9 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                 Spacer(Modifier.height(15.dp))
                 HorizontalDivider(color=White.copy(alpha=.13f))
                 Spacer(Modifier.height(17.dp))
-                Text("桌面與背景更新由 Android 排程；Widget 同步最近一次天氣資料，實際更新可能受省電影響。",color=TextSoft,fontSize=14.sp)
                         }
                         "外觀" -> {
                 Text("字體與閱讀",fontSize=19.sp,color=White,fontWeight=FontWeight.SemiBold)
-                Text("調整文字大小、粗細與字體。文字大小支援 100–150%，變更會立即套用；中文字體第一次選用時會下載。",color=TextSoft,fontSize=14.sp)
                 Spacer(Modifier.height(10.dp))
                 AppearanceSlider("字體大小",appearance.fontScale,1f..1.5f,
                     "${(appearance.fontScale*100).roundToInt()}%",commitOnRelease=true) {appearance=appearance.copy(fontScale=it)}
@@ -1163,11 +1156,9 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                         }
                         "通知" -> {
                 Text("天氣警特報提醒",color=White,fontSize=17.sp)
-                Text("APP 通知統一優先使用焦點通知／超級島；是否上島仍由系統授權與小米核准情境決定。未獲支援時以一般通知呈現，避免漏接警特報。",color=TextSoft,fontSize=14.sp)
                 Spacer(Modifier.height(13.dp))
                 var selectedNotificationTone by remember { mutableStateOf(ThinnNotificationChannels.selectedToneId(context)) }
                 Text("通知音 · 20 款任選",color=White,fontSize=19.sp,fontWeight=FontWeight.SemiBold)
-                Text("輕柔、溫暖、空靈三種柔和風格，以及經典音色。警特報、早晚報、智慧提醒與通勤通知會一起套用。",color=TextSoft,fontSize=14.sp)
                 Spacer(Modifier.height(9.dp))
                 var toneStyle by remember { mutableStateOf(ThinnNotificationChannels.tone(selectedNotificationTone).style) }
                 io.atmos.weather.ui.GlassChoiceGroup(ThinnNotificationChannels.styles.map{it.second},
@@ -1220,7 +1211,6 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                         }
                     }
                 },modifier=Modifier.fillMaxWidth()) { Text("使用所選音效發送測試通知",color=White,fontSize=14.sp) }
-                Text("每個音效均使用獨立的 Android 通知通道。若沒有聲音，請確認通知權限、手機音量、靜音／勿擾及通知通道設定；系統仍有最終控制權。",color=TextSoft,fontSize=14.sp)
 
                 if (XiaomiFocusBridge.isXiaomi()) {
                     Spacer(Modifier.height(10.dp))
@@ -1258,9 +1248,7 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                             } else (context as? android.app.Activity)?.let(PermissionGuide::openAppNotificationSettings)
                         }) { Text("測試通知",color=White,fontSize=14.sp) }
                     }
-                    Text("單則警特報、特報摘要、測試通知均走統一發送入口。測試明確標註非正式警報。焦點通知與超級島需系統授權及小米對應情境審核，不保證每則上島。",color=TextSoft,fontSize=14.sp)
                 }
-                Text("官方 RSS 對照所在地，背景約每 15 分鐘排程檢查，實際可能延遲；並非緊急細胞廣播替代品。",color=TextSoft,fontSize=14.sp)
                 Spacer(Modifier.height(16.dp))
                 TextButton(onClick={settingsOpen=false;alertTitle=null;alertUrl=null;alertsOpen=true}) { Text("查看中央氣象署官方警報",color=White) }
                 Spacer(Modifier.height(12.dp))
@@ -1270,13 +1258,11 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                 Text("定位：${if(PermissionGuide.hasLocation(context)) "已允許" else "尚未允許"}；通知：${if(PermissionGuide.canNotify(context)) "已允許" else "已關閉或未允許"}",
                     color=TextSoft,fontSize=15.sp)
                 if (!PermissionGuide.hasLocation(context) || !PermissionGuide.canNotify(context)) {
-                    Text("權限關閉時不會反覆跳出系統授權視窗，可自行重新開啟。",color=TextSoft,fontSize=14.sp)
                     TextButton(onClick={ (context as? android.app.Activity)?.let(PermissionGuide::openAppDetails) }) {
                         Text("前往 App 權限設定",color=White)
                     }
                 }
                 if (PermissionGuide.needsBatteryGuidance(context)) {
-                    Text("部分小米／OPPO／vivo 等手機會限制背景更新。若要提高提醒可靠度，請自行前往應用程式設定，視需要將省電策略改成「無限制」。耗電可能增加。",color=TextSoft,fontSize=14.sp)
                     TextButton(onClick={ (context as? android.app.Activity)?.let(PermissionGuide::openBatterySettings) }) {
                         Text("開啟省電策略設定指引",color=White)
                     }
@@ -1297,12 +1283,10 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                     Spacer(Modifier.width(8.dp))
                     Text(if(soundPreviewActive)"停止試聽" else "試聽目前天氣音效 · 8 秒")
                 }
-                Text("僅在 App 前景播放；媒體音量、音訊焦點與系統音訊設定會一併生效。",color=TextSoft,fontSize=14.sp)
                 Spacer(Modifier.height(22.dp))
                 HorizontalDivider(color=White.copy(alpha=.13f))
                 Spacer(Modifier.height(20.dp))
                 Text("觸覺回饋 · Haptic Engine",color=White,fontSize=19.sp,fontWeight=FontWeight.SemiBold)
-                Text("所有天氣、點擊、拖曳與回彈觸覺統一調整；新安裝預設 100%，向左調至 0% 即關閉。",color=TextSoft,fontSize=14.sp)
                 Spacer(Modifier.height(12.dp))
                 Text("觸覺回饋強度 ${(hapticSettings.master*100).roundToInt()}%",
                     fontSize=15.sp,fontWeight=FontWeight.Medium,color=White)
@@ -1330,7 +1314,6 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                 } else if(demoCompleted) {
                     Text("10 秒天氣演示已結束",color=TextSoft,fontSize=14.sp)
                 }
-                Text("示範事件僅在 App 內觸發畫面、雨聲和觸覺，不會發送虛構的官方氣象警報或手機緊急通知。",color=TextSoft,fontSize=14.sp)
                 Spacer(Modifier.height(17.dp))
                 GlassCard(enableDrag=true) {
                     Text("thinn-khì · 即時預覽",fontSize=15.sp,fontFamily=appearance.family,
@@ -1343,7 +1326,6 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                     Text("恢復預設外觀",color=White)
                 }
                 Spacer(Modifier.height(9.dp))
-                Text("桌面與背景更新最快約每 15 分鐘排程一次，實際可能受系統省電措施延遲；Widget 會同步最近一次天氣和地標快照。",color=TextSoft,fontSize=14.sp)
                 Spacer(Modifier.height(20.dp))
                         }
                     }
@@ -1908,7 +1890,6 @@ internal fun DailyGuidanceCard(weather:WeatherSnapshot,stale:Boolean,countyWarni
             },color=soft,fontSize=15.sp,lineHeight=22.sp,maxLines=3)
             if(localWarning!=null) {
                 Spacer(Modifier.height(4.dp))
-                Text("依中央氣象署公告產生的規則式提醒，非 AI 推測警戒範圍。",color=soft,fontSize=14.sp)
             }
             }
             Spacer(Modifier.height(14.dp))

@@ -76,7 +76,7 @@ internal object SeismicIntensityColors {
     }
     val labels=remember{Paint(Paint.ANTI_ALIAS_FLAG).apply{typeface=Typeface.create("sans-serif-medium",Typeface.NORMAL)}}
     Column(modifier){
-        if(compact)Text((if(historical)"縣市歷史震度 · 舊制" else if(simulation)"演練情境震度（虛構）" else if(estimated)"縣市震度推算（來源未提供）" else "來源縣市預估震度")+
+        if(compact)Text((if(historical)"縣市歷史震度 · 舊制" else if(simulation)"演練情境震度（虛構）" else if(estimated)"縣市震度推算" else "來源縣市預估震度")+
             (subtitle?.let{" · $it"}?:""),fontSize=14.sp,lineHeight=18.sp,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.fillMaxWidth())
         if(!compact&&!historical&&!observed&&values.isEmpty()){
             Text("此速報未附縣市震度；灰色不代表無震。",color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=14.sp,lineHeight=21.sp,modifier=Modifier.fillMaxWidth())

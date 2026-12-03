@@ -19,7 +19,7 @@ class ReleaseContractTests(unittest.TestCase):
         self.assertIn('HomeTile("穿什麼"',src)
         self.assertIn('HomeTile("雨具"',src)
         grid=(HOME.parent/'WeatherGauges.kt').read_text()
-        self.assertIn('模型推估，非環境部官方 AQI',grid)
+        self.assertNotIn('模型推估，非環境部官方 AQI',grid)
     def test_workflow_builds_tracked_source_not_old_pinned_archive(self):
         src=WORKFLOW.read_text()
         self.assertIn('project=android-project',src)

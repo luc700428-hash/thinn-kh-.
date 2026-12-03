@@ -110,7 +110,6 @@ import java.util.Locale
                             val result=number?.let {EverydayToolMath.convert(it,units[source],units[target])}
                             Text(result?.let {String.format(Locale.US,"%.4f",it).trimEnd('0').trimEnd('.')+" "+units[target].symbol} ?: "請輸入有效數值",
                                 fontSize=32.sp,lineHeight=42.sp,color=palette.primary,fontWeight=FontWeight.SemiBold)
-                            Text("點選單位即可切換，⇄ 交換來源與目標；換算可離線使用。",fontSize=14.sp,color=palette.onSurfaceVariant)
                         }
                         "世界時鐘" -> {
                             val formatter=DateTimeFormatter.ofPattern("HH:mm:ss")

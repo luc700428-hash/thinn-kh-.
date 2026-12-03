@@ -57,11 +57,11 @@ object SeismicAlertPolicy {
         EEW_FIRST("eew_first", "地震預警", "收到有效的新地震速報", R.raw.thinn_eq_eew_primary),
         EEW_URGENT("eew_urgent", "緊急地震速報", "來源發布警報時，使用獨立的緊急提醒", R.raw.thinn_eq_eew_urgent),
         EEW_UPDATE("eew_update", "預警更新", "同一地震事件發出新報次", R.raw.thinn_eq_eew_update),
-        DETECT_WEAK("detect_weak", "檢知・弱", "第三方測站震度 1 以上 · 需連續三筆確認", R.raw.thinn_eq_detect_weak),
-        DETECT_MEDIUM("detect_medium", "檢知・中", "第三方測站震度 2 以上 · 需連續三筆確認", R.raw.thinn_eq_detect_medium),
-        DETECT_STRONG("detect_strong", "檢知・強", "第三方測站震度 4 以上 · 需連續三筆確認", R.raw.thinn_eq_detect_strong),
-        GAL_MEDIUM("gal_medium", "加速度・中", "第三方測站大於等於 8 gal · 連續三筆確認", R.raw.thinn_eq_gal_medium),
-        GAL_STRONG("gal_strong", "加速度・強", "第三方測站大於等於 200 gal · 連續三筆確認", R.raw.thinn_eq_gal_strong),
+        DETECT_WEAK("detect_weak", "檢知・弱", "測站震度 1 以上", R.raw.thinn_eq_detect_weak),
+        DETECT_MEDIUM("detect_medium", "檢知・中", "測站震度 2 以上", R.raw.thinn_eq_detect_medium),
+        DETECT_STRONG("detect_strong", "檢知・強", "測站震度 4 以上", R.raw.thinn_eq_detect_strong),
+        GAL_MEDIUM("gal_medium", "加速度・中", "測站 8 gal 以上", R.raw.thinn_eq_gal_medium),
+        GAL_STRONG("gal_strong", "加速度・強", "測站 200 gal 以上", R.raw.thinn_eq_gal_strong),
         REPORT("report", "震後地震報告", "震後報告通知；不是提前預警", R.raw.thinn_eq_report_signal)
     }
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("thinn_seismic_v15", Context.MODE_PRIVATE)
@@ -113,7 +113,7 @@ object SeismicAlertPolicy {
                     else -> NotificationManager.IMPORTANCE_DEFAULT
                 }
                 val channel = NotificationChannel(id, io.atmos.weather.ui.I18n.t("地震 · ${s.title}"+(if(critical)" · 緊急模式" else "")), importance).apply {
-                    description = "第三方地震資料；警報並不保證送達，演練與實際事件須明確區分。可於 Android 通知設定修改。"
+                    description = "地震速報與報告"
                     if (soundEnabled(ctx,s)) {
                         val stable=Uri.parse("android.resource://${ctx.packageName}/raw/${ctx.resources.getResourceEntryName(sound(ctx,s))}")
                         val attributes=if(critical)AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build() else attr
@@ -270,11 +270,9 @@ fun EarthquakeSettingsPage(onClose: () -> Unit) {
                                     }
                                 }
                             }
-                            Text("速報會依此位置估算你這裡的震度與抵達秒數。",color=pale,fontSize=14.sp,lineHeight=20.sp,modifier=Modifier.padding(top=8.dp))
                         }
                         SettingsPanel("提醒門檻") {
                             Text("已選擇：${SeismicDisplayFormat.symbol(minimum)} 級以上",fontSize=17.sp,lineHeight=24.sp,fontWeight=FontWeight.SemiBold,color=MaterialTheme.colorScheme.onSurface,modifier=Modifier.fillMaxWidth())
-                            Text("你這裡的預估震度達到門檻，才會跳出速報畫面、通知與語音。",color=pale,fontSize=14.sp,lineHeight=20.sp,modifier=Modifier.fillMaxWidth())
                             Spacer(Modifier.height(10.dp))
                             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                                 SeismicAlertThreshold.grades.forEach{grade->
@@ -293,12 +291,12 @@ fun EarthquakeSettingsPage(onClose: () -> Unit) {
                                     }
                                 }
                             }
-                            Text("最低 1 級 · 預設 3 級。震度與規模 M 不同。",color=pale,fontSize=14.sp,lineHeight=21.sp,modifier=Modifier.fillMaxWidth().padding(top=8.dp))
+                            Text("預設 3 級",color=pale,fontSize=14.sp,lineHeight=21.sp,modifier=Modifier.fillMaxWidth().padding(top=8.dp))
                             HorizontalDivider(modifier=Modifier.padding(vertical=12.dp),color=divider)
                             SettingsSwitch("震度未知時也提醒","來源沒有你這裡的震度時，仍顯示速報並標示未知",unknown){unknown=it;pref.edit().putBoolean("eew_notify_unknown_local",it).apply()}
                         }
                         SettingsPanel("提醒方式") {
-                            SettingsSwitch("勿擾時也響","速報以鬧鐘音量播放警報音與語音；手機開勿擾也聽得到（完全靜音除外）",critical) {
+                            SettingsSwitch("勿擾時也響","以鬧鐘音量播放",critical) {
                                 critical=it;SeismicCriticalMode.setEnabled(ctx,it);if(it)fullscreen=true
                             }
                             HorizontalDivider(modifier=Modifier.padding(vertical=12.dp),color=divider)
@@ -321,7 +319,7 @@ fun EarthquakeSettingsPage(onClose: () -> Unit) {
                             io.atmos.weather.ui.GlassChoiceGroup(SeismicAlertPolicy.soundStyles.map{it.second},SeismicAlertPolicy.soundStyles.indexOfFirst{it.first==quakeStyle},
                                 {i->quakeStyle=SeismicAlertPolicy.soundStyles[i].first;SeismicAlertPolicy.setSoundStyle(ctx,quakeStyle)
                                     SeismicPreviewPlayer.play(ctx,SeismicAlertPolicy.Scenario.EEW_FIRST)})
-                            Text("速報、緊急速報、更新與地震報告會一起換成這個風格；點選即試聽。",color=pale,fontSize=14.sp,lineHeight=20.sp,modifier=Modifier.padding(top=8.dp))
+                            Text("點選試聽",color=pale,fontSize=14.sp,lineHeight=20.sp,modifier=Modifier.padding(top=8.dp))
                             HorizontalDivider(color=divider,modifier=Modifier.padding(vertical=12.dp))
                             val eew=listOf(SeismicAlertPolicy.Scenario.EEW_FIRST,SeismicAlertPolicy.Scenario.EEW_URGENT,SeismicAlertPolicy.Scenario.EEW_UPDATE)
                             eew.forEachIndexed { i,scenario ->
@@ -374,7 +372,6 @@ fun EarthquakeSettingsPage(onClose: () -> Unit) {
                                     }
                                 }) { Text(if(realtime.enabled) "停止" else "啟動") }
                             }
-                            Text("監測時會顯示常駐通知；Android 省電機制仍可能中斷連線。",color=pale,fontSize=14.sp,lineHeight=21.sp,modifier=Modifier.fillMaxWidth().padding(top=6.dp))
                             HorizontalDivider(color=divider,modifier=Modifier.padding(vertical=12.dp))
                             SettingsSwitch("開啟 APP 時自動監測", "會消耗網路與電量",autoStartRealtime) {
                                 autoStartRealtime=it
@@ -399,7 +396,6 @@ fun EarthquakeSettingsPage(onClose: () -> Unit) {
                         }
                         SettingsPanel("測站檢知 · 進階") {
                             Row(Modifier.fillMaxWidth().clickable{stationsOpen=!stationsOpen},verticalAlignment=Alignment.CenterVertically) {
-                                Text("第三方測站連續三筆達門檻時提醒，預設關閉。這不是地震預警。",color=pale,fontSize=14.sp,lineHeight=19.sp,modifier=Modifier.weight(1f))
                                 Icon(if(stationsOpen)Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,if(stationsOpen)"收合" else "展開",tint=pale)
                             }
                             if(stationsOpen) {
@@ -415,17 +411,10 @@ fun EarthquakeSettingsPage(onClose: () -> Unit) {
                         }
                     }
                     else -> {
-                        SettingsPanel("資料來源與安全") {
-                            Text("thinn-khì · 臺灣即時地震監測",color=MaterialTheme.colorScheme.onSurface,fontSize=17.sp,fontWeight=FontWeight.Bold)
-                            Spacer(Modifier.height(8.dp))
-                            Text("速報與測站：ExpTech 公開即時串流；地震報告：中央氣象署開放資料。此功能為獨立實作，並非官方 App。",color=pale,fontSize=14.sp,lineHeight=19.sp)
+                        SettingsPanel("連線狀態") {
+                            Text("速報：${realtime.eewStatus}\n測站：${realtime.rtsStatus}"+(if(realtime.abroadStatus.isNotBlank())"\n海外：${realtime.abroadStatus}" else ""),
+                                color=pale,fontSize=14.sp,lineHeight=21.sp,modifier=Modifier.fillMaxWidth())
                             Spacer(Modifier.height(10.dp))
-                            Text("第三方資料與 Android 背景工作均無法保證即時送達。真正感覺搖晃時，請立刻趴下、掩護、穩住；保留手機官方災防告警。",color=ice,fontSize=14.sp,lineHeight=19.sp)
-                            Spacer(Modifier.height(10.dp))
-                            Text("連線診斷\nEEW：${realtime.eewStatus}\nRTS：${realtime.rtsStatus}"+(if(realtime.abroadStatus.isNotBlank())"\n海外：${realtime.abroadStatus}" else "")+
-                                "\n人在日本或中國時，會改收當地的緊急地震速報（JMA／CENC，經 Wolfx 轉發）；馬來西亞、新加坡等地沒有公開的地震預警，只會有地震報告。",color=pale,fontSize=14.sp,lineHeight=21.sp,modifier=Modifier.fillMaxWidth())
-                            Spacer(Modifier.height(10.dp))
-                            Text("音效受到 Android 通知權限、通知分類、靜音與勿擾模式管理。使用者可在系統設定改變每個分類的聲音。",color=pale,fontSize=14.sp,lineHeight=21.sp)
                         }
                     }
                 }

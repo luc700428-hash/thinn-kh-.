@@ -16,7 +16,7 @@ class RadarHd144(unittest.TestCase):
   self.assertIn('val dark=true',ui);self.assertIn('RadarMapStyle.darkBackground',ui)
   self.assertIn('paint(base,1f,RadarMapStyle.baseFilter(dark)',paint)
   self.assertIn('paint(echoes,opacity.coerceIn(0f,1f),null',paint)
-  self.assertIn('回波細節已達資料來源上限',ui)
+  self.assertIn('已達最高解析度',ui)
  def test_166_request_reaches_all_app_window_types(self):
   self.assertIn('TARGET_HZ=166f',(SRC/'ui/RefreshRatePolicy.kt').read_text())
   host=(SRC/'ui/HighRefreshWindow.kt').read_text()
@@ -29,5 +29,5 @@ class RadarHd144(unittest.TestCase):
  def test_diagnostics_shows_system_rate_separately_from_the_target(self):
   s=(SRC/'presentation/home/SettingsDiagnosticsPage.kt').read_text()
   self.assertIn('動畫目標 166 Hz',s);self.assertIn('rememberDisplayRefreshRate()',s)
-  self.assertIn('不等於實際繪製 FPS',s)
+  self.assertNotIn('不等於實際繪製 FPS',s)
 if __name__=='__main__':unittest.main()

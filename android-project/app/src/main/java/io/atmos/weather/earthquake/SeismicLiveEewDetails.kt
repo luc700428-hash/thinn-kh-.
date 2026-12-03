@@ -71,7 +71,7 @@ import kotlin.math.ceil
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("各地預估震度", color = palette.onSurfaceVariant, fontSize = 14.sp, modifier = Modifier.weight(1f))
             if (counties.estimated && counties.values.isNotEmpty())
-                Text("來源未提供 · 本機推算", color = palette.onSurfaceVariant, fontSize = 14.sp)
+                Text("推算", color = palette.onSurfaceVariant, fontSize = 14.sp)
         }
         if (counties.values.isEmpty()) Text("等待來源提供規模與震央…", color = palette.onSurfaceVariant, fontSize = 14.sp)
         else SeismicCountyChips(counties.values, chipHeight = 28.dp)

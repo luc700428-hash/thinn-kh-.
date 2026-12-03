@@ -6,6 +6,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
@@ -255,39 +256,46 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
     androidx.activity.compose.BackHandler(enabled=detailsVisible) {appearanceOpen=false;themeOpen=false;accessibilityOpen=false;surfacesOpen=false;islandOpen=false;languageOpen=false;dockOpen=false}
     val appearanceContent:@Composable ()->Unit = {
         IOS27AppearancePage(onBack={appearanceOpen=false},advancedSettings={
-            ThinnSection("進階外觀與動態") {
+            // 玻璃: a live preview card, then the three looks and the fine controls.
+            Spacer(Modifier.height(6.dp))
+            SettingsSectionTitle("玻璃")
+            IOSV25SettingsGroup {
                 var glassChoice by remember { mutableStateOf(prefs.getInt(GlassQuality.SETTING,0)) }
-                Text("玻璃效果",fontSize=17.sp,color=MaterialTheme.colorScheme.onSurface,modifier=Modifier.padding(top=4.dp))
-                Text(when(glassChoice){1->"完整液態玻璃：所有卡片都有厚玻璃折射，需要較強的手機"
-                    2->"省電：玻璃改為半透明色塊，最流暢、最省電"
-                    else->"自動：依手機效能選擇，畫面不順時會自動降低"},fontSize=14.sp,
-                    color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.padding(bottom=6.dp))
-                IOSSegmentedControl(listOf("自動","完整","省電"),glassChoice,{glassChoice=it;GlassQuality.choose(context,it)})
-                Spacer(Modifier.height(8.dp))
-                GlassDivider()
-                GlassToggle("降低透明度","加強文字對比",reduceTransparency) {
-                    reduceTransparency=it; prefs.edit().putBoolean("reduce_transparency",it).apply()
+                Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                    GlassPreviewArt(appearance.glassOpacity,appearance.glassFrost,appearance.edgeLight,reduceTransparency)
+                    IOSSegmentedControl(listOf("自動","完整","省電"),glassChoice,{glassChoice=it;GlassQuality.choose(context,it)})
                 }
                 GlassDivider()
-                GlassToggle("減少動態效果","簡化轉場和位移",reduceMotion) {
+                GlassTrackingSlider("透明感",appearance.glassOpacity) { onAppearance(appearance.copy(glassOpacity=it)) }
+                GlassTrackingSlider("霧化",appearance.glassFrost) { onAppearance(appearance.copy(glassFrost=it)) }
+                GlassTrackingSlider("邊緣光",appearance.edgeLight) { onAppearance(appearance.copy(edgeLight=it)) }
+                GlassDivider()
+                GlassToggle("降低透明度","",reduceTransparency) {
+                    reduceTransparency=it; prefs.edit().putBoolean("reduce_transparency",it).apply()
+                }
+            }
+            // 動態: a springing ball shows speed and bounce as they are changed.
+            Spacer(Modifier.height(6.dp))
+            SettingsSectionTitle("動態")
+            IOSV25SettingsGroup {
+                Column(Modifier.padding(14.dp)) { MotionPreviewArt(appearance.liquidMotion,appearance.springiness,reduceMotion) }
+                GlassTrackingSlider("速度",appearance.liquidMotion) { onAppearance(appearance.copy(liquidMotion=it)) }
+                GlassTrackingSlider("彈性",appearance.springiness) { onAppearance(appearance.copy(springiness=it)) }
+                GlassDivider()
+                GlassToggle("減少動態效果","",reduceMotion) {
                     reduceMotion=it; prefs.edit().putBoolean("reduce_motion",it).apply()
                 }
                 GlassDivider()
                 var highRefresh by remember { mutableStateOf(HighRefreshWindow.highRefresh(context)) }
                 val activityView=androidx.compose.ui.platform.LocalView.current
-                GlassToggle("最高螢幕更新率","強制以手機最高 Hz 繪製；較耗電、較熱。關閉時由系統自動調整",highRefresh) {
+                GlassToggle("最高更新率","",highRefresh) {
                     highRefresh=it; HighRefreshWindow.setHighRefresh(context,it)
                     (context as? android.app.Activity)?.let { a -> HighRefreshWindow.apply(a.window,a.window.decorView) } ?: HighRefreshWindow.apply(null,activityView)
                 }
-                GlassDivider()
-                FestivalSettings(prefs)
-                GlassDivider()
-                GlassTrackingSlider("玻璃透明感",appearance.glassOpacity) { onAppearance(appearance.copy(glassOpacity=it)) }
-                GlassTrackingSlider("玻璃霧化",appearance.glassFrost) { onAppearance(appearance.copy(glassFrost=it)) }
-                GlassTrackingSlider("邊緣光效",appearance.edgeLight) { onAppearance(appearance.copy(edgeLight=it)) }
-                GlassTrackingSlider("流動速度",appearance.liquidMotion) { onAppearance(appearance.copy(liquidMotion=it)) }
-                GlassTrackingSlider("回彈彈性",appearance.springiness) { onAppearance(appearance.copy(springiness=it)) }
             }
+            Spacer(Modifier.height(6.dp))
+            SettingsSectionTitle("節慶")
+            IOSV25SettingsGroup { FestivalSettings(prefs) }
         })
     }
     val palette=MaterialTheme.colorScheme
@@ -406,27 +414,27 @@ private data class SettingsEntry(val title:String,val icon:androidx.compose.ui.g
 @Composable private fun FestivalSettings(prefs:android.content.SharedPreferences) {
     var effects by remember { mutableStateOf(prefs.getBoolean(io.atmos.weather.festival.FestivalDirector.SETTING,true)) }
     var sound by remember { mutableStateOf(prefs.getBoolean(io.atmos.weather.festival.FestivalSound.SETTING,true)) }
-    GlassToggle("節慶彩蛋","聖誕雪花與聖誕老人、跨年倒數煙火、春節燈籠等",effects) {
+    GlassToggle("節慶彩蛋","",effects) {
         effects=it; prefs.edit().putBoolean(io.atmos.weather.festival.FestivalDirector.SETTING,it).apply()
         if(!it) io.atmos.weather.festival.FestivalDirector.stopPreview()
     }
     GlassDivider()
-    GlassToggle("節慶音效","鈴鐺、聖誕歌、煙火聲；手機靜音時不播放",sound) {
+    GlassToggle("節慶音效","",sound) {
         sound=it; prefs.edit().putBoolean(io.atmos.weather.festival.FestivalSound.SETTING,it).apply()
     }
     if(effects) {
         GlassDivider()
-        Text("預覽節慶彩蛋",fontSize=17.sp,color=MaterialTheme.colorScheme.onSurface,modifier=Modifier.padding(top=8.dp))
-        Text("點一下即可播放一分鐘",fontSize=14.sp,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.padding(bottom=6.dp))
-        androidx.compose.foundation.layout.FlowRow(horizontalArrangement=androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
-            verticalArrangement=androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),modifier=Modifier.padding(bottom=8.dp)) {
+        Text("預覽",fontSize=15.sp,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.padding(start=16.dp,top=12.dp,bottom=8.dp))
+        // One scrolling row of equal pills, the same pill used everywhere else.
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start=14.dp,end=14.dp,bottom=14.dp),
+            horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             io.atmos.weather.festival.Festival.entries.forEach { f ->
                 val on=io.atmos.weather.festival.FestivalDirector.preview?.festival==f
-                Box(Modifier.clip(RoundedCornerShape(9999.dp))
-                    .background(if(on)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
+                Box(Modifier.height(38.dp).clip(RoundedCornerShape(9999.dp))
+                    .background(if(on)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha=.07f))
                     .clickable { if(on) io.atmos.weather.festival.FestivalDirector.stopPreview() else io.atmos.weather.festival.FestivalDirector.startPreview(f) }
-                    .padding(horizontal=14.dp,vertical=8.dp)) {
-                    Text(f.label,fontSize=14.sp,color=if(on)MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant)
+                    .padding(horizontal=16.dp),contentAlignment=Alignment.Center) {
+                    Text(f.label,fontSize=15.sp,color=if(on)MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,maxLines=1)
                 }
             }
         }

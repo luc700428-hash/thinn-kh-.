@@ -47,8 +47,6 @@ import io.atmos.weather.ui.iosJellyPress
         V25TaiwanVoice.say(t, "早安！今天 22–28°C，多雲時晴，降雨機率 20%。出門可以帶把折疊傘。", TextToSpeech.QUEUE_FLUSH, "voice-preview")
     }
     io.atmos.weather.ui.IOSFormSheet("播報聲音", onDismiss = onClose) {
-        Text("選一個聽起來最自然的聲音。標示「線上」的聲音最像真人，需要網路；地震速報一律使用手機內建聲音，確保立刻播出。",
-            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp, lineHeight = 20.sp)
         if (engine != null && voices.isEmpty()) Text("這支手機沒有可用的中文語音。可到系統設定 › 文字轉語音 安裝 Google 語音服務的中文（台灣）語音。",
             color = MaterialTheme.colorScheme.onSurface, fontSize = 15.sp)
         val rows = listOf<Voice?>(null) + voices.take(12)

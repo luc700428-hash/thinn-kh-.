@@ -224,9 +224,9 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
             val note=when {
                 !animationReady&&radarFetching->if(motionPending>0&&readyCount==frames.size)"準備連續動畫…" else "預載回放 $readyCount/${frames.size}"
                 baseFetching->"載入底圖…"
-                tileFailure&&!fetching->"部分圖資未完整，可查看已載入時段或重新讀取"
-                outsideCwa->"超出臺灣高解析圖資範圍，可切換全球雷達"
-                pastNativeLimit->"底圖持續放大；回波細節已達資料來源上限"
+                tileFailure&&!fetching->"部分時段未載入"
+                outsideCwa->"超出臺灣範圍，可切換全球雷達"
+                pastNativeLimit->"已達最高解析度"
                 else->null
             }
             androidx.compose.animation.AnimatedVisibility(note!=null){io.atmos.weather.ui.MapNote(note.orEmpty())}
@@ -251,10 +251,7 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
             Text("回波透明度 ${(opacity*100).roundToInt()}%",color=Color.White,fontSize=15.sp)
             GlassSlider(opacity,{opacity=it},Modifier.fillMaxWidth(),valueRange=.2f..1f)
             Spacer(Modifier.height(6.dp))
-            if(cwa)Text("回波：中央氣象署 · 原始 3600 × 3600 圖資",color=io.atmos.weather.ui.MapChrome.Sky,fontSize=14.sp,modifier=Modifier.padding(vertical=4.dp))
-            else Text("Weather data by RainViewer ↗",color=io.atmos.weather.ui.MapChrome.Sky,fontSize=14.sp,modifier=Modifier.clickable{uri.openUri("https://www.rainviewer.com")}.padding(vertical=4.dp))
-            Text("底圖 © OpenStreetMap contributors ↗",color=io.atmos.weather.ui.MapChrome.Sky,fontSize=14.sp,modifier=Modifier.clickable{uri.openUri("https://www.openstreetmap.org/copyright")}.padding(vertical=4.dp))
-            Text("原始圖層時間為回波合成時間；中間僅為動畫過渡，非新增觀測或未來預測。空白亦可能是圖資不足。",color=Color.White.copy(alpha=.6f),fontSize=14.sp,lineHeight=19.sp)
+            Text((if(cwa)"" else "RainViewer · ")+"© OpenStreetMap contributors",color=Color.White.copy(alpha=.5f),fontSize=14.sp,modifier=Modifier.clickable{uri.openUri("https://www.openstreetmap.org/copyright")}.padding(vertical=4.dp))
         }
     }
 }

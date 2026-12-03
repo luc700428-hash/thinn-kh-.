@@ -41,7 +41,7 @@ class CitiesRadarBuddy(unittest.TestCase):
  def test_native_radar_bounds_attribution_and_cache(self):
   s=(SRC/'radar/RadarRepository.kt').read_text();ui=(SRC/'radar/NativeRadarViewer.kt').read_text()
   self.assertIn('Semaphore(4)',s);self.assertIn('7*86400000L',s);self.assertIn('48L*1024*1024',s)
-  self.assertIn('Weather data by RainViewer',ui);self.assertIn('openstreetmap.org/copyright',ui)
+  self.assertIn('RainViewer · ',ui);self.assertIn('openstreetmap.org/copyright',ui)
   self.assertIn('detectTransformGestures',ui);self.assertIn('Lifecycle.State.STARTED',ui)
  def test_embedded_update_notes_match_release_notes(self):
   self.assertEqual((ROOT/'tools/stable_maintenance_notes.md').read_bytes(),(ASSETS/'current_release_notes.md').read_bytes())

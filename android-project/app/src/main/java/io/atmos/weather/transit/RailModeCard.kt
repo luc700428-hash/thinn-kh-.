@@ -203,7 +203,6 @@ fun RailModeCard(trip: RailMode.Trip?, ink: Color, onCar: (() -> Unit)? = null) 
             Spacer(Modifier.height(6.dp))
             Text("打開搭車中畫面 · 班次與下車提醒", color = MaterialTheme.colorScheme.primary, fontSize = 15.sp, fontWeight = FontWeight.Medium,
                 modifier = Modifier.clickable { TrainActivity.open(context) }.padding(vertical = 6.dp))
-            Text("依手機定位與速度判斷；到站時間為估算，請以車站與車上廣播為準。", fontSize = 14.sp, color = ink.copy(alpha = .6f))
         }
     }
 }

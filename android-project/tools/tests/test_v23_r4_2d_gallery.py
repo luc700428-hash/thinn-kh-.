@@ -27,7 +27,7 @@ class No2DLandmarkGallery(unittest.TestCase):
  def test_aerosol_evidence_bound(self):
   src=(JAVA/'domain/model/WeatherAdviceEngine.kt').read_text()
   self.assertNotIn('"空氣中氣膠／沙塵偏多"',src)
-  self.assertIn('氣膠光學厚度',src)
+  self.assertIn('可能有揚塵',src)
  def test_no_client_cwa_secrets(self):
   for p in JAVA.rglob('*.kt'):
    self.assertIsNone(re.search(r'CWA-[A-F0-9]{8}-[A-F0-9]{4}-',p.read_text()),str(p))

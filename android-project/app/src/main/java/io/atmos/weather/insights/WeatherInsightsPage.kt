@@ -119,7 +119,6 @@ import kotlin.math.roundToInt
             val life=remember(weather,now){LifeIndex.build(weather,now)}
             if(life.isNotEmpty()) {
                 Text("生活指數",color=p.onSurface,fontSize=21.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=6.dp))
-                Text("綠色放心、橘色留意、紅色最好避免；著涼風險與防曬看的是今天要不要多準備。",color=p.onSurfaceVariant,fontSize=14.sp,lineHeight=19.sp)
                 Column(Modifier.testTag("insights-life"),verticalArrangement=Arrangement.spacedBy(10.dp)) {
                     life.chunked(2).forEachIndexed{rowIndex,row->
                         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
@@ -155,10 +154,7 @@ import kotlin.math.roundToInt
                 Pollutant("PM₂.₅",weather.pm25);Pollutant("PM₁₀",weather.pm10);Pollutant("臭氧 O₃",weather.ozone)
                 Pollutant("二氧化氮 NO₂",weather.nitrogenDioxide);Pollutant("二氧化硫 SO₂",weather.sulfurDioxide)
                 Pollutant("一氧化碳 CO",weather.carbonMonoxide);Pollutant("揚塵",weather.airborneDust)
-                Text("缺值顯示未提供，不代表零污染；這是網格估算，不是你所在街道的實測。",color=p.onSurfaceVariant,fontSize=14.sp,lineHeight=19.sp,modifier=Modifier.padding(top=6.dp))
             }
-            Text((if(weather.observationStation!=null)"目前溫濕風採中央氣象署測站實測；" else "")+"時段比較與露點由 App 依預報計算；官方警報請見警特報中心。",
-                color=p.onSurfaceVariant,fontSize=14.sp,lineHeight=19.sp)
         }
     }
 }

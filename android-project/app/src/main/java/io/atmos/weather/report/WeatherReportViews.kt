@@ -68,8 +68,6 @@ fun WeatherReportSheet(weather: WeatherSnapshot?, report: WeatherReports.Report?
                 if (done == null) Column {
                     Text("你那邊現在是什麼天氣？", fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
                     Spacer(Modifier.height(4.dp))
-                    Text("回報後，首頁、天氣動畫與小工具會立即改成你看到的天氣，維持一小時，並重新取得最新觀測。",
-                        fontSize = 15.sp, color = palette.onSurfaceVariant)
                     Spacer(Modifier.height(14.dp))
                     WeatherReports.Kind.entries.chunked(3).forEach { row ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -124,8 +124,8 @@ import androidx.compose.ui.graphics.graphicsLayer
                     Spacer(Modifier.height(10.dp))
                     val probabilityMessage=when {
                         probabilityLoading->"正在取得官方機率…"
-                        CwaWindProbability.fetchState==CwaWindProbability.FetchState.CACHED->"更新暫時失敗，顯示先前取得的官方資料，請核對發布時間；缺值不代表 0%。"
-                        officialProbability?.cityTable!=null->"0% 是官方公布值；參考點數值不代表精確地址，也不是颱風登陸機率。"
+                        CwaWindProbability.fetchState==CwaWindProbability.FetchState.CACHED->"更新失敗，顯示先前資料"
+                        officialProbability?.cityTable!=null->""
                         officialProbability!=null->"目前顯示官方等值區間；缺值不推定為 0%。"
                         CwaWindProbability.fetchState==CwaWindProbability.FetchState.STALE->"官方檔案時間較舊，暫不當作目前機率；未提供不代表 0%。"
                         CwaWindProbability.fetchState==CwaWindProbability.FetchState.NO_USABLE_REGIONS->"官方暫無可核對的機率範圍；未提供不代表 0%。"
@@ -139,7 +139,6 @@ import androidx.compose.ui.graphics.graphicsLayer
                 warnings.filter{it.title.contains("颱風")||it.summary.contains("颱風警報")}.forEach {warning->
                     GlassSurface(Modifier.iosAppearNext()) {GlassAction(warning.title,warning.summary.take(120)){selectedWarning=warning}}
                 }
-                Text("路徑、時間與警報以中央氣象署公告為準；地圖可離線縮放，不另開網站。",color=palette.onSurfaceVariant,fontSize=14.sp)
             }
         }
     }
@@ -243,6 +242,5 @@ import androidx.compose.ui.graphics.graphicsLayer
         Row(horizontalArrangement=Arrangement.spacedBy(16.dp)) {
             Text("● 實測位置",color=observed,fontSize=14.sp);Text("┄ 官方預報 →",color=predicted,fontSize=14.sp)
         }
-        Text("雙指縮放、拖移 · 32 倍原生向量縮放 · 時間為臺灣時間",color=palette.onSurfaceVariant,fontSize=14.sp)
     }
 }

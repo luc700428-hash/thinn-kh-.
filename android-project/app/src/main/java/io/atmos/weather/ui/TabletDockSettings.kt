@@ -87,7 +87,6 @@ internal object TabletDockGeometry {
         IOSSettingsHeader("平板 Dock 位置",onBack)
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),verticalArrangement=Arrangement.spacedBy(18.dp)) {
             AppText("把 Dock 放在順手的位置",fontSize=26.sp,lineHeight=38.sp,fontWeight=FontWeight.Bold,color=p.onSurface)
-            AppText("位置調整會立即套用，並替頁面保留空間，方便閱讀與操作。",fontSize=16.sp,lineHeight=26.sp,color=p.onSurfaceVariant)
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(p.surface).selectableGroup()) {
                 TabletDockPosition.entries.forEachIndexed {index,position->
                     val selected=current==position
@@ -104,7 +103,6 @@ internal object TabletDockGeometry {
                     if(index<TabletDockPosition.entries.lastIndex)GlassDivider()
                 }
             }
-            AppText("適用於平板與展開的折疊畫面。手機維持底部 Dock；視窗較窄或較矮時會暫用底部，放大後恢復你選的位置。",fontSize=14.sp,lineHeight=24.sp,color=p.onSurfaceVariant)
         }
     }
 }

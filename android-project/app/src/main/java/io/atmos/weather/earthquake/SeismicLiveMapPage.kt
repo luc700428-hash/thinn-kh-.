@@ -152,7 +152,7 @@ fun SeismicLiveMapPage(
                 if (frames.isNotEmpty()) { found = report to frames; break }
             }
             if (found == null) {
-                replayStatus = "沒有可核對的歷史速報，無法回放"
+                replayStatus = "這筆地震沒有速報紀錄"
                 return@launch
             }
             val (report, frames) = found
@@ -275,11 +275,12 @@ fun SeismicLiveMapPage(
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().background(palette.background).statusBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("地震",fontSize=34.sp,fontWeight=FontWeight.Bold,color=light,letterSpacing=(-1).sp)
-                    Text(if(inReplay) "歷史回放 · 非即時" else if(fresh) "即時觀測更新中" else "等待有效觀測",fontSize=14.sp,
-                        color=if(fresh)seismicHealthyInk else muted)
-                }
+                Text("地震",fontSize=34.sp,fontWeight=FontWeight.Bold,color=light,letterSpacing=(-1).sp)
+                Spacer(Modifier.width(12.dp))
+                // One capsule says the state; no sentences.
+                SeismicStateCapsule(when { inReplay -> "回放中"; !live.enabled -> "未開啟"; fresh -> "即時"; else -> "連線中" },
+                    when { inReplay -> seismicCautionInk; fresh -> seismicHealthyInk; else -> muted }, pulse = fresh && !inReplay && !reduceMotion)
+                Spacer(Modifier.weight(1f))
                 IconButton(onClick=onSettings) {Icon(Icons.Rounded.Tune,"地震設定",tint=light)}
             }
             SeismicSectionPicker(section,{section=it},Modifier.padding(horizontal=16.dp).padding(bottom=10.dp))
@@ -304,11 +305,6 @@ fun SeismicLiveMapPage(
                     maxI?.let {"%.1f".format(Locale.US,it)}?:"—",maxPga?.let {"%.1f".format(Locale.US,it)}?:"—",readingLabel)}},
                 leading={mapHeight->
                 MapGlass(Modifier.testTag("seismic-monitor-map-card")) {
-                    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                        Text("臺灣與離島",fontSize=19.sp,fontWeight=FontWeight.SemiBold,color=light,modifier=Modifier.weight(1f))
-                        Text("TREM-Net",fontSize=14.sp,color=muted)
-                    }
-                    Spacer(Modifier.height(12.dp))
                     Box(Modifier.fillMaxWidth(),contentAlignment=Alignment.Center) {
                     SeismicLayerSelector(layer,{layer=it;selected=null})
                     }
@@ -426,12 +422,10 @@ fun SeismicLiveMapPage(
                         }
                         androidx.compose.foundation.text.BasicText(io.atmos.weather.ui.tr("底圖 © 國土測繪中心"),Modifier.align(Alignment.BottomEnd).padding(8.dp),
                             style=androidx.compose.ui.text.TextStyle(color=if(dark)brandColor(0xFFB0D0C7) else brandColor(0xFF2B5045),fontSize=14.sp))
-                        Column(Modifier.align(Alignment.TopStart).padding(12.dp)) {
-                            Text("TREM-Net 測站",color=if(dark)Color.White else brandColor(0xFF163F34),fontSize=15.sp,fontWeight=FontWeight.SemiBold)
-                            Text("${stations.size} 站 · ${currentStations.size} 站有效觀測",
-                                color=if(dark)brandColor(0xFFBFE9DD) else brandColor(0xFF295E4F),fontSize=14.sp,
-                                maxLines=1)
-                        }
+                        if(stations.isNotEmpty())Text("${currentStations.size} / ${stations.size} 站",
+                            color=if(dark)Color.White else brandColor(0xFF163F34),fontSize=14.sp,fontWeight=FontWeight.SemiBold,maxLines=1,
+                            modifier=Modifier.align(Alignment.TopStart).padding(12.dp).clip(RoundedCornerShape(99.dp))
+                                .background(if(dark)Color.Black.copy(alpha=.32f) else Color.White.copy(alpha=.6f)).padding(horizontal=10.dp,vertical=5.dp))
                         Column(Modifier.align(Alignment.TopEnd).padding(10.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
                             FilledTonalIconButton(onClick={zoom=(zoom*1.5f).coerceAtMost(32f)},modifier=Modifier.size(44.dp)) {
                                 Icon(Icons.Rounded.Add,"放大")
@@ -445,21 +439,20 @@ fun SeismicLiveMapPage(
                         }
                         if (!fresh || expiredStationCount>0 || (stations.isEmpty() && layer!="震央")) {
                             Text(when {
-                                !live.enabled -> "可在監測面板開啟即時監測"
-                                live.lastRtsAt>timestamp+2_000L -> "測站時間與手機不同步，等待確認"
-                                rtsHealth==SeismicFeedState.STALE -> "超過 20 秒未更新 · 測站觀測暫時失效"
-                                live.lastRtsAt<=0L -> "正在連接測站，等待第一筆觀測…"
-                                expiredStationCount>0 -> "$expiredStationCount 站超過 20 秒未更新，已標示暫時失效"
-                                else -> "尚未取得可定位的測站資料"
+                                !live.enabled -> "即時監測未開啟"
+                                live.lastRtsAt>timestamp+2_000L -> "等待時間校正"
+                                rtsHealth==SeismicFeedState.STALE -> "測站暫停更新"
+                                live.lastRtsAt<=0L -> "連線中…"
+                                expiredStationCount>0 -> "$expiredStationCount 站暫停更新"
+                                else -> "等待測站"
                             },
-                                color=Color.White,modifier=Modifier.align(Alignment.BottomCenter).padding(12.dp)
+                                color=Color.White,modifier=Modifier.align(Alignment.BottomCenter).padding(start=12.dp,end=12.dp,bottom=34.dp)
                                     .clip(RoundedCornerShape(12.dp)).background(brandColor(0xC80D251E)).padding(10.dp),fontSize=14.sp)
                         }
                     }
 
                     Spacer(Modifier.height(10.dp))
                     SeismicStationLegend()
-                    Text("雙指縮放、點選測站 · 波圈為時間驅動示意",fontSize=14.sp,color=muted)
                     (stations.firstOrNull{it.id==selected?.id}?:selected)?.let {station ->
                         Spacer(Modifier.height(12.dp))
                         HorizontalDivider(color=palette.outlineVariant)
@@ -477,10 +470,7 @@ fun SeismicLiveMapPage(
                 if(section=="監測") {
                 MapGlass {
                     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text("即時監測",fontSize=19.sp,color=light,fontWeight=FontWeight.SemiBold)
-                            Text(if(live.enabled) "背景接收第三方速報與測站" else "開啟後接收速報與測站",fontSize=14.sp,color=muted)
-                        }
+                        Text("即時監測",fontSize=19.sp,color=light,fontWeight=FontWeight.SemiBold,modifier=Modifier.weight(1f))
                         io.atmos.weather.ui.GlassSwitch(checked=live.enabled,onCheckedChange={enabled ->
                             if(enabled)ExpTechSeismicService.start(ctx) else ExpTechSeismicService.stop(ctx)
                         })
@@ -494,16 +484,16 @@ fun SeismicLiveMapPage(
                             SeismicFeedState.LIVE->"更新中";SeismicFeedState.STALE->"資料已過期";SeismicFeedState.STOPPED->"未啟動";else->"等待有效資料"
                         },fresh,Modifier.weight(1f))
                     }
-                    Spacer(Modifier.height(10.dp))
-                    Text("${devicePlace?.name ?: "尚未定位"} · 最後觀測 ${if(hasObservedFrame)formatted(live.lastRtsAt) else "—"}",fontSize=14.sp,color=muted)
+                    if(hasObservedFrame){Spacer(Modifier.height(10.dp))
+                    Text("${devicePlace?.name?.let{"$it · "}?:""}${formatted(live.lastRtsAt)}",fontSize=14.sp,color=muted)}
                 }
                 if(incidentRecent || inReplay) MapGlass {
                     val shown=displayQuake
                     if(shown!=null) SeismicLiveEewDetails(shown,devicePlace,waveNow,inReplay)
                     else {
-                        Text(if(inReplay)"歷史資料回放中" else "收到地震預警 · 第三方來源",color=seismicCautionInk,fontSize=16.sp,fontWeight=FontWeight.SemiBold)
-                        Text(SeismicDisplayFormat.location(quake?.epicenter ?: replayReport?.location ?: "震央位置待來源確認"),fontSize=21.sp,color=light,fontWeight=FontWeight.SemiBold)
-                        Text(if(inReplay)"過去事件的教育回放，並非目前警報。" else "立即趴下、掩護、穩住。",fontSize=14.sp,color=muted)
+                        Text(if(inReplay)"歷史回放" else "收到地震預警 · 第三方來源",color=seismicCautionInk,fontSize=16.sp,fontWeight=FontWeight.SemiBold)
+                        Text(SeismicDisplayFormat.location(quake?.epicenter ?: replayReport?.location ?: "震央確認中"),fontSize=21.sp,color=light,fontWeight=FontWeight.SemiBold)
+                        if(!inReplay)Text("趴下、掩護、穩住",fontSize=15.sp,color=light)
                     }
                 }
                 SeismicCountyMaxPanel(currentStations)
@@ -515,7 +505,8 @@ fun SeismicLiveMapPage(
                     if(inReplay||replayStatus=="回放完成（非真實預警）"&&replayReport!=null) SeismicReplayPlayer(
                         report=replayReport,serial=replayIncident?.serial,position=replayPosition,duration=replayDuration,
                         playing=replayPlaying,finished=!replayPlaying&&replayPosition>=replayDuration,speed=replaySpeed,
-                        onSeek={replayPosition=it},
+                        marks=replayFrames.map{((it.issuedAtMs-replayBase)/1000f).coerceIn(0f,replayDuration)}.distinct(),
+                        onSeek={replayPosition=it;lastReplayShown=""},
                         onToggle={
                             if(replayPosition>=replayDuration){replayPosition=0f;lastReplayShown="";replayStatus="回放中";replayPlaying=true}
                             else {replayStatus="回放中";replayPlaying=!replayPlaying}
@@ -535,19 +526,17 @@ fun SeismicLiveMapPage(
                 MapGlass(Modifier.iosAppear(1)) {
                     SeismicDrillPanel(
                         onGeneral={simulation=SeismicSimulation.scenario(System.currentTimeMillis())},
-                        onChiChi={simulation=SeismicSimulation.scenario(System.currentTimeMillis(),strong=true)})
+                        onChiChi={simulation=SeismicSimulation.scenario(System.currentTimeMillis(),strong=true)},
+                        onCustom={place,magnitude->simulation=SeismicSimulation.custom(System.currentTimeMillis(),place,magnitude)})
                 }
                 MapGlass {
                     Row(Modifier.fillMaxWidth().clickable {diagnosticsExpanded=!diagnosticsExpanded},verticalAlignment=Alignment.CenterVertically) {
-                        Text("資料來源與接收紀錄",color=light,fontSize=16.sp,modifier=Modifier.weight(1f))
+                        Text("接收紀錄",color=light,fontSize=16.sp,modifier=Modifier.weight(1f))
                         Icon(if(diagnosticsExpanded)Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,null,tint=muted)
                     }
                     androidx.compose.animation.AnimatedVisibility(diagnosticsExpanded) {
                         Column(Modifier.padding(top=12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                            Text("TREM-Net RTS / ExpTech EEW · 第三方串流",fontSize=14.sp,color=muted)
-                            Text("震後報告：$reportSource",fontSize=14.sp,color=muted)
-                            Text("測站位置：${live.stationMetadataStatus}",fontSize=14.sp,color=muted)
-                            if(live.recentIncidents.isEmpty())Text("尚未收到新的速報",fontSize=14.sp,color=muted)
+                            if(live.recentIncidents.isEmpty())Text("尚無紀錄",fontSize=14.sp,color=muted)
                             live.recentIncidents.take(6).forEach {event ->
                                 Text("${formatted(event.issuedAtMs)} · ${event.epicenter} · 第 ${event.serial} 報 · ${when{event.test->"演練／測試";event.cancelled->"已取消";else->"速報"}}",fontSize=14.sp,color=muted)
                             }
@@ -555,7 +544,6 @@ fun SeismicLiveMapPage(
                     }
                 }
                 }
-                Text("速報可能受網路、資料時效與系統省電影響；請以官方災防告警為準。",color=muted,fontSize=14.sp,lineHeight=18.sp,modifier=Modifier.padding(horizontal=8.dp))
             })
         }
         overlay?.let { event ->
@@ -604,11 +592,23 @@ private fun SeismicSetupReminder(missing:List<String>,onOpen:()->Unit) {
             Icon(Icons.Rounded.Warning,null,tint=seismicCautionInk)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text("地震來時可能只會收到通知",color=palette.onSurface,fontSize=17.sp,fontWeight=FontWeight.SemiBold)
-                Text("還差：${missing.joinToString("、")}",color=palette.onSurfaceVariant,fontSize=14.sp,lineHeight=20.sp)
+                Text("還差 ${missing.size} 項設定",color=palette.onSurface,fontSize=17.sp,fontWeight=FontWeight.SemiBold)
+                Text(missing.joinToString("、"),color=palette.onSurfaceVariant,fontSize=14.sp,lineHeight=20.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
             }
-            Text("前往設定",color=palette.primary,fontSize=15.sp,fontWeight=FontWeight.SemiBold)
+            Text("設定",color=palette.primary,fontSize=15.sp,fontWeight=FontWeight.SemiBold)
         }
+    }
+}
+
+/** 即時 / 連線中 / 未開啟 / 回放中 with a breathing dot while live. */
+@Composable
+private fun SeismicStateCapsule(label:String,color:Color,pulse:Boolean) {
+    val beat=if(pulse)io.atmos.weather.ui.rememberDecorPhase(1600,from=.35f,to=1f) else rememberUpdatedState(1f)
+    Row(Modifier.clip(RoundedCornerShape(99.dp)).background(color.copy(alpha=.14f)).padding(horizontal=10.dp,vertical=5.dp)
+        .semantics{contentDescription="狀態 $label"},verticalAlignment=Alignment.CenterVertically) {
+        Box(Modifier.size(8.dp).graphicsLayer{alpha=beat.value}.clip(CircleShape).background(color))
+        Spacer(Modifier.width(6.dp))
+        Text(label,color=color,fontSize=14.sp,fontWeight=FontWeight.SemiBold,maxLines=1)
     }
 }
 

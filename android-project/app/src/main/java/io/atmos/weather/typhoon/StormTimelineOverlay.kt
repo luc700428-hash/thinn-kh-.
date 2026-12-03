@@ -188,7 +188,6 @@ fun StormTimelineOverlay(storm:StormTimeline,onDismiss:()->Unit) {
                     io.atmos.weather.ui.GlassSlider(value=progress,onValueChange={progress=it},
                         valueRange=0f..maxStep,steps=(storm.fixes.size-2).coerceAtLeast(0),
                         onValueChangeFinished={progress=progress.roundToInt().toFloat()},modifier=Modifier.fillMaxWidth())
-                    StormText("左右拖動：查看官方各預報時刻；時間之間僅為動畫，非新增預報",12,muted)
                 }
                 GlassPlate(Modifier.fillMaxWidth()) {
                     StormText("中心強度與結構",18,cream,FontWeight.SemiBold)
@@ -202,7 +201,6 @@ fun StormTimelineOverlay(storm:StormTimeline,onDismiss:()->Unit) {
                     }
                     StormValue("行進方向",TyphoonDirection.zh(chosen.officialDirection) ?: "官方資料未提供此時刻移向")
                 }
-                StormText("每 20 分鐘檢查資料；官方預報依發布時間更新。預報路徑有不確定性，警報以中央氣象署為準。",13,muted)
                 Spacer(Modifier.height(8.dp))
             }
         }

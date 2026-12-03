@@ -32,7 +32,7 @@ class CwaWarningFallbackRenderingTest:WeatherInformationRenderingFixture() {
                 assertFalse(nodes(view).any{text(it,"臺灣警戒範圍")})
                 assertTrue("The available summary must precede an unavailable map",summary.boundsInRoot.top<900)
                 click(view,"重新取得公告");assertEquals(1,retries)
-                click(view,"在 App 內查看官方圖表與完整頁面");assertTrue(opened)
+                click(view,"官方完整頁面");assertTrue(opened)
             }
         }
     }

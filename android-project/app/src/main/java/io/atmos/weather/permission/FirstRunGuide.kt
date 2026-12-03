@@ -206,7 +206,7 @@ private fun Checklist(onDone: () -> Unit) {
                 PermissionRow(item, granted[item] == true, last = i == items.lastIndex, index = i) { ask(item) }
             }
         }
-        Text("每一項都可以略過；之後可在「地震設定 → 速報 → 速報能不能跳出來」重新設定。", color = palette.onSurfaceVariant,
+        Text("每一項都可以略過。", color = palette.onSurfaceVariant,
             fontSize = 14.sp, lineHeight = 21.sp, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp))
         Spacer(Modifier.height(24.dp))
         val all = count == items.size

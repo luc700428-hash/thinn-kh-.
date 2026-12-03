@@ -63,6 +63,21 @@ class WeatherFieldTest {
         assertTrue(fine.all{row->row.all{it>=993.99f}})
     }
 
+    @Test fun blendedFieldMovesTheLowSmoothlyAndTurnsTheWind() {
+        val g=WeatherField.parse(sampleJson())
+        // The same field shifted one grid column east (the low moves from 124°E to 126°E).
+        val shifted=WeatherGrid(g.lats,g.lons,Array(g.rows){r->FloatArray(g.cols){c->g.pressure[r][(c-1).coerceAtLeast(0)]}},
+            g.temperature,Array(g.rows){FloatArray(g.cols){10f}},Array(g.rows){FloatArray(g.cols){90f}},g.time)
+        val calm=WeatherGrid(g.lats,g.lons,g.pressure,g.temperature,Array(g.rows){FloatArray(g.cols){10f}},Array(g.rows){FloatArray(g.cols){0f}},g.time)
+        assertEquals(124.0,WeatherField.centers(calm.blend(shifted,0f)!!).single{!it.high}.lon,0.01)
+        assertEquals(126.0,WeatherField.centers(calm.blend(shifted,1f)!!).single{!it.high}.lon,0.01)
+        val half=calm.blend(shifted,.5f)!!
+        // North wind and east wind blend into a north-east wind, not a flip through south.
+        assertEquals(45f,half.windFrom[0][0],1f)
+        assertEquals(7.07f,half.windKnots[0][0],.05f)
+        assertTrue(half.pressure.all{row->row.all{it.isNaN()||it>=993.99f}})
+    }
+
     @Test fun elevenDayForecastParsesEveryStepAndSamplesSmoothly() {
         val steps=6
         val sb=StringBuilder("[")

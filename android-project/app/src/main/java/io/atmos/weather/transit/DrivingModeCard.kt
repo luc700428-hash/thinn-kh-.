@@ -398,8 +398,7 @@ fun DrivingModeCard(drive: DrivingMode.Drive?, ink: Color, motion: TransitMotion
             }
             report?.let { ReportPanel(current, it, onUndo = { SpeedCameras.undoLastReport(ctx); marksVersion++ }) }
             Spacer(Modifier.height(8.dp))
-            Text("測速資料：警政署、國道公路警察局與各縣市警察局" + (if (st != null) "，路網 © OpenStreetMap" else "") +
-                "。速度以 GPS 為準，請依路旁標誌行駛，開車請專心看路。", fontSize = 14.sp, lineHeight = 19.sp, color = Color.White.copy(alpha = .5f))
+            if (st != null) Text("© OpenStreetMap", fontSize = 14.sp, color = Color.White.copy(alpha = .5f))
         }
         // A night dashboard in any theme: deep graphite glass, white type, colour only where it means something.
         BoxWithConstraints(Modifier.fillMaxWidth()) {

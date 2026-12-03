@@ -253,8 +253,8 @@ fun AppUpdatePage(onClose: () -> Unit) {
                         reduceTransparency=prefs.getBoolean("reduce_transparency",false))
                     Spacer(Modifier.height(9.dp))
                     Text(if(reminderStatus.isNotBlank())reminderStatus else
-                        "選擇「今晚更新」後，將在今晚提醒你安裝。Android 安裝時仍需由你確認。",
-                        fontSize=12.sp,lineHeight=17.sp,color=palette.onSurfaceVariant,
+                        "今晚提醒你安裝",
+                        fontSize=14.sp,lineHeight=17.sp,color=palette.onSurfaceVariant,
                         modifier=Modifier.padding(horizontal=16.dp))
                     Spacer(Modifier.height(20.dp))
                     Text(if(showBuildDetails)"收起版本詳情" else "版本詳情",
