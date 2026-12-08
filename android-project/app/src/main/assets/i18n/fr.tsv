@@ -642,6 +642,7 @@
 22a2250e	Phare du port
 22acfe2e	Trajet du matin
 22bbc985	Superficiel
+22ce15ae	Compagnon
 22cfb878	0–6 h
 22d58502	1,5 km
 22dffd35	L’indice UV devrait être élevé dans les prochaines heures. Pensez à vous protéger du soleil.
@@ -1819,6 +1820,7 @@
 63ec6a4a	Compte à rebours du Nouvel An · {0}
 63f109f5	Dans 3 jours
 63fd4139	Sécurité et eau
+63fe661f	Horloge, date et prochaines heures
 64350ddc	Intensité {0}+
 647967f0	Guangfu
 647bcf7e	Actualiser la météo des widgets
@@ -1918,6 +1920,7 @@
 699434b4	Comté et ville de Chiayi
 6996a43b	Délai : {0}
 699f06ab	Chine · réseau d’alerte précoce sismique
+69a5a21a	Confidentialité
 69afadc0	▶ Écouter
 69b82a07	Il y a {0} h
 69bf4630	Masquer les détails de version
@@ -2085,6 +2088,7 @@
 73a12cd7	Mise à jour nationale incomplète ; données en cache affichées. Vérifiez l’heure des annonces.
 73bb1f16	Deux notes de verre, légères
 73d0535d	Centre des réglages séisme
+73e1bdc8	Contenu
 73eb0302	Horloge et compagnon
 73eec14e	Volume
 73f5af38	Décontracté
@@ -2148,6 +2152,7 @@
 77dfba3b	Utiliser le volume d’alarme
 780a774f	La roue de droite indique l’heure de fin (0–23).
 78178424	Ensuite　{0} · {1}
+781b99ea	Arrêter l’aperçu
 782014fa	Basé sur : {0}
 78344a66	Apparence et commandes
 78372eb3	Peut accueillir
@@ -2175,6 +2180,7 @@
 795824df	Opacité du radar
 795c85bd	Zones terrestres en alerte
 7965ae6b	L’IQA est d’environ {0} ({1}, estimation du modèle). Les personnes sensibles devraient limiter les activités extérieures, porter un masque dehors et fermer les fenêtres.
+796674b6	Alerte séisme reçue
 7985045b	Tsunami
 79a626f2	Désactivée
 79a68973	Suit les réglages du lanceur, de l’économie d’énergie et de la réduction des animations
@@ -2214,6 +2220,7 @@
 7c2ce6e1	◌ Poussière
 7c311a4a	Animations du compagnon
 7c356d30	Données marines indisponibles pour le moment ; réessayez
+7c36601f	Intensité prévue ici {0}
 7c3a6c9b	Infrarouge
 7c486f6f	Relecture de séisme
 7c4a2e87	Live Updates d’Android 16 (One UI 8+)
@@ -2483,6 +2490,7 @@
 8bc65aaa	surveillez votre vitesse
 8bc7058d	Impossible d’ouvrir le programme d’installation
 8bd88f79	Nom de la tâche
+8bf1fb10	Heure par heure
 8bf892b3	Osaka
 8bff4b96	Alertes du comté pas encore vérifiées
 8c1d0a6d	Photos et vidéos restent uniquement sur votre téléphone : photos dans Pictures/thinn-khi, vidéos dans Movies/thinn-khi, enregistrements dans Recordings/thinn-khi.
@@ -3556,6 +3564,7 @@ c51136c8	Pluie attendue dans les 5 minutes
 c51ce6a3	Autour de Taïwan
 c51d8a73	Comté de Hsinchu
 c51f59cc	Attention aux rafales lors des activités en extérieur
+c531ccde	Ajouter {0}
 c53d0f60	Pointez le téléphone vers le ciel pour trouver constellations, planètes et Voie lactée en direct
 c54d0fd7	Modifier {0}
 c55963fa	Minimale
@@ -3834,6 +3843,7 @@ d3adb721	Magnitude 7,3, profondeur 8 kilomètres. Le rapport historique indique 
 d3ba8ed8	Moyenne {0} km/h
 d3c6bc78	Plaine de Lanyang
 d3e58133	Tendu
+d3ec5adf	Arrivée
 d4045b4b	Village de maisons en pierre de Matsu
 d4186af9	Blanc pur
 d4188bf9	{0}:{1} · touchez pour ouvrir l’écran d’alarme
@@ -4537,6 +4547,7 @@ fcdeba8c	La pluie fait tant de bruit…
 fce43c82	Short léger
 fd306613	Transparence du verre
 fd5c0bdb	Balayage lumineux
+fd60bd0b	Aperçu : {0}
 fd6157e4	L’essentiel des 6 prochaines heures
 fd73ff42	Intensité {0} chez vous
 fd7b9d32	Votre logiciel est à jour.

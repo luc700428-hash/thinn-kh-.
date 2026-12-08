@@ -229,8 +229,17 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
     val staleNote = !playback && !fresh && live.lastRtsAt > 0L
     // Each fresh frame from the network gives the quiet stations a brief glow, so a working feed is visible.
     val stationFlash = remember { Animatable(0f) }
+    val lastBreath = remember { mutableLongStateOf(0L) }
+    val breathScope = rememberCoroutineScope()
     LaunchedEffect(live.lastRtsAt) {
-        if (stations.isNotEmpty() && fresh && !reduceMotion && !playback) { stationFlash.snapTo(1f); stationFlash.animateTo(0f, tween(700, easing = LinearOutSlowInEasing)) }
+        // A calm breath, at most every few seconds: a soft brightening that fades slowly, not a
+        // ring per network frame (frames arrive every second and that looked frantic).
+        if (stations.isNotEmpty() && fresh && !reduceMotion && !playback && !stationFlash.isRunning &&
+            System.currentTimeMillis() - lastBreath.longValue > 3200L) {
+            lastBreath.longValue = System.currentTimeMillis()
+            // On its own scope: the next frame (a second later) must not cut the breath short.
+            breathScope.launch { stationFlash.animateTo(1f, tween(900, easing = FastOutSlowInEasing)); stationFlash.animateTo(0f, tween(1600, easing = FastOutSlowInEasing)) }
+        }
     }
     val incident = if (playback) shown else liveQuake
     val epicenter: Pair<Double, Double>? = when (mode) {
@@ -247,7 +256,7 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
     val clock: State<Long> = if (playback) remember(originMs) { derivedStateOf { originMs + (position.floatValue * 1000).toLong() } } else liveClock
     val maxI = counted.mapNotNull { it.intensity }.maxOrNull()
     val maxPga = counted.mapNotNull { it.accelerationGal }.maxOrNull()
-    val pulse: State<Float> = if (reduceMotion) rememberUpdatedState(.55f) else io.atmos.weather.ui.rememberDecorPhase(1900, from = .18f, to = 1f)
+    val pulse: State<Float> = if (reduceMotion) rememberUpdatedState(.55f) else io.atmos.weather.ui.rememberDecorPhase(2800, from = .18f, to = 1f)
 
     BoxWithConstraints(Modifier.fillMaxSize().background(MapChrome.Back)) {
         val wide = maxWidth >= 840.dp
@@ -282,13 +291,20 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
 
         // ---------- Readout, scale and zoom, over the map ----------
         val mapTop = with(density) { insetTop.toDp() }
+        // The live readout and colour key belong to the monitor (and to a running replay);
+        // reports and the replay list get the room instead.
+        val monitorOverlays = (section == 0 || playback) && (incident == null || wide)
+        var bannerH by remember { mutableIntStateOf(0) }
+        val bannerShift by animateDpAsState(if (incident != null && !wide) with(density) { bannerH.toDp() } + 10.dp else 0.dp, spring(.9f, 380f), label = "banner-shift")
+        AnimatedVisibility(monitorOverlays, enter = fadeIn(tween(220)), exit = fadeOut(tween(160))) {
         Column(Modifier.padding(start = with(density) { insetLeft.toDp() } + 12.dp, top = mapTop + 4.dp).width(with(density) { (156 * fontScale.coerceIn(1f, 1.6f)).dp })
             .testTag("seismic-observation-summary"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             MonitorReadout(maxI, maxPga, counted.size, stations.size, if (playback) clock.value else live.lastRtsAt.takeIf { it > 0 } ?: now, playback)
             if (staleNote) Text("上次觀測，非即時", color = Color(0xFFFFC069), fontSize = 14.sp, maxLines = 1,
                 modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(MapChrome.Card).padding(horizontal = 10.dp, vertical = 4.dp))
         }
-        Column(Modifier.align(Alignment.TopEnd).padding(end = 12.dp, top = mapTop + 4.dp), horizontalAlignment = Alignment.End,
+        }
+        Column(Modifier.align(Alignment.TopEnd).padding(end = 12.dp, top = mapTop + 4.dp + bannerShift), horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // Phones pinch to zoom; the buttons only earn their space on big screens.
             if (wide) {
@@ -296,18 +312,17 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
                 MapRoundButton(Icons.Rounded.Remove, "縮小", { zoom = (zoom / 1.5f).coerceAtLeast(1f); if (zoom == 1f) pan = Offset.Zero })
             }
             MapRoundButton(Icons.Rounded.CenterFocusStrong, "重置地圖", { zoom = 1f; pan = Offset.Zero; selected = null })
-            IntensityScale()
+            AnimatedVisibility(monitorOverlays, enter = fadeIn(tween(220)), exit = fadeOut(tween(160))) { IntensityScale() }
         }
 
-        // ---------- The warning card (live, replay or drill) ----------
-        AnimatedVisibility(incident != null, Modifier.align(Alignment.TopCenter).padding(top = mapTop + 4.dp)
-            .padding(start = with(density) { insetLeft.toDp() } + 152.dp, end = 70.dp).widthIn(max = 420.dp),
-            enter = fadeIn(tween(220)) + slideInVertically(spring(.85f, 380f)) { -it / 3 }, exit = fadeOut(tween(160)) + slideOutVertically(spring(1f, 500f)) { -it / 4 }) {
+        // ---------- 地震速報 (live, replay or drill): one full-width card over the map ----------
+        AnimatedVisibility(incident != null, Modifier.align(Alignment.TopStart).padding(top = mapTop + 4.dp)
+            .padding(start = with(density) { insetLeft.toDp() } + if (wide) 180.dp else 12.dp, end = if (wide) 70.dp else 12.dp)
+            .then(if (wide) Modifier.widthIn(max = 460.dp) else Modifier.fillMaxWidth()).onSizeChanged { bannerH = it.height },
+            enter = fadeIn(tween(220)) + slideInVertically(spring(.78f, 340f)) { -it / 2 } + androidx.compose.animation.scaleIn(spring(.72f, 380f), .92f),
+            exit = fadeOut(tween(160)) + slideOutVertically(spring(1f, 500f)) { -it / 3 }) {
             val inc = incident
-            if (inc != null) Column(Modifier.clip(RoundedCornerShape(22.dp)).background(MapChrome.Card)
-                .border(1.dp, seismicCautionInk.copy(alpha = .45f), RoundedCornerShape(22.dp)).padding(12.dp)) {
-                SeismicLiveEewDetails(inc, devicePlace, clock, playback)
-            }
+            if (inc != null) SeismicEewBanner(inc, devicePlace, clock, when (mode) { MonitorMode.REPLAY -> "replay"; MonitorMode.DRILL -> "drill"; else -> "live" }, pulse)
         }
 
         // ---------- A tapped station ----------
@@ -322,7 +337,9 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
         // ---------- The sheet ----------
         val sheetModifier = if (wide) Modifier.padding(start = 16.dp, top = mapTop, bottom = bottomClear).width(panelWidth).fillMaxHeight()
             else Modifier.align(Alignment.BottomCenter).padding(bottom = bottomClear).fillMaxWidth().onSizeChanged { sheetH = it.height }
-        val maxSheet = if (wide) maxHeight else (maxHeight - with(density) { headerH.toDp() } - bottomClear - 150.dp).coerceAtLeast(220.dp)
+        // Reports and the replay list leave only a strip of map; the monitor keeps more of it.
+        val mapReserve by animateDpAsState(if (incident != null && !wide) bannerShift + 70.dp else if (section == 0 || playback) 150.dp else 96.dp, spring(.9f, 380f), label = "map-reserve")
+        val maxSheet = if (wide) maxHeight else (maxHeight - with(density) { headerH.toDp() } - bottomClear - mapReserve).coerceAtLeast(220.dp)
         MonitorSheet(sheetModifier, wide, maxSheet, section) {
             AnimatedContent(section to playback, transitionSpec = {
                 (fadeIn(tween(220)) + slideInVertically(spring(.9f, 400f)) { it / 8 }) togetherWith fadeOut(tween(140))
@@ -477,8 +494,7 @@ private fun MonitorMap(dark: Boolean, now: Long, lastRtsAt: Long, fresh: Boolean
                         drawCircle(hue, 3.1.dp.toPx() * dotScale, at)
                         if (offline) drawCircle(Color(0xFFFF7682).copy(alpha = if (!fresh || reduceMotion) .55f else .25f + .6f * pulse.value),
                             (5f + 3f * pulse.value).dp.toPx() * dotScale, at, style = Stroke(1.8.dp.toPx() * dotScale))
-                        else if (glow > .001f) drawCircle(io.atmos.weather.ui.brandColor(0xFF85D4BE).copy(alpha = .6f * glow),
-                            (4f + 6f * (1f - glow)).dp.toPx() * dotScale, at, style = Stroke(1.4.dp.toPx() * dotScale))
+                        else if (glow > .001f) drawCircle(hue.copy(alpha = .22f * glow), 6.dp.toPx() * dotScale, at)
                     }
                 }
                 if (epicenter != null && layer != "測站") {

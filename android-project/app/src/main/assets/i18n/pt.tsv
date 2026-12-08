@@ -642,6 +642,7 @@
 22a2250e	Farol do porto
 22acfe2e	Trajeto de ida
 22bbc985	Raso
+22ce15ae	Companheiro
 22cfb878	0–6 h
 22d58502	1,5 km
 22dffd35	A previsão indica índice UV alto nas próximas horas. Não esqueça a proteção solar.
@@ -1819,6 +1820,7 @@
 63ec6a4a	Contagem regressiva para o Ano-Novo · {0}
 63f109f5	Em 3 dias
 63fd4139	Segurança e água
+63fe661f	Relógio, data e as próximas horas
 64350ddc	Intensidade {0}+
 647967f0	Guangfu
 647bcf7e	Atualizar agora o tempo dos widgets
@@ -1918,6 +1920,7 @@
 699434b4	Condado e cidade de Chiayi
 6996a43b	Antecedência: {0}
 699f06ab	China · rede de alerta sísmico antecipado
+69a5a21a	Privacidade
 69afadc0	▶ Ouvir
 69b82a07	Há {0} h
 69bf4630	Ocultar detalhes da versão
@@ -2085,6 +2088,7 @@
 73a12cd7	A atualização nacional não terminou; mostrando dados em cache. Confira os horários dos comunicados.
 73bb1f16	Dois tons de vidro, leves
 73d0535d	Central de configurações de terremotos
+73e1bdc8	Conteúdo
 73eb0302	Relógio e companheiro
 73eec14e	Volume
 73f5af38	Casual
@@ -2148,6 +2152,7 @@
 77dfba3b	Usar volume do alarme
 780a774f	A roda da direita é a hora de término (0–23).
 78178424	Depois　{0} · {1}
+781b99ea	Parar prévia
 782014fa	Com base em: {0}
 78344a66	Aparência e controles
 78372eb3	Pode acolher
@@ -2175,6 +2180,7 @@
 795824df	Opacidade do radar
 795c85bd	Áreas terrestres em alerta
 7965ae6b	O AQI está agora em cerca de {0} ({1}, estimativa do modelo). Pessoas sensíveis devem limitar as atividades ao ar livre; use máscara na rua e mantenha as janelas fechadas.
+796674b6	Alerta de sismo recebido
 7985045b	Tsunami
 79a626f2	Desativado
 79a68973	Segue as configurações do launcher, da economia de bateria e de "Reduzir movimento"
@@ -2214,6 +2220,7 @@
 7c2ce6e1	◌ Poeira
 7c311a4a	Animações do companheiro
 7c356d30	Dados marítimos indisponíveis agora; tente de novo
+7c36601f	Intensidade prevista aqui {0}
 7c3a6c9b	Infravermelho
 7c486f6f	Reprodução de terremotos
 7c4a2e87	Live Updates do Android 16 (One UI 8+)
@@ -2483,6 +2490,7 @@
 8bc65aaa	atenção à velocidade
 8bc7058d	Não é possível abrir o instalador
 8bd88f79	Nome da tarefa
+8bf1fb10	Por hora
 8bf892b3	Osaka
 8bff4b96	Alertas do condado ainda não verificados
 8c1d0a6d	Fotos e vídeos ficam só no seu celular: fotos em Pictures/thinn-khi, vídeos em Movies/thinn-khi e gravações em Recordings/thinn-khi.
@@ -3556,6 +3564,7 @@ c51136c8	Chuva prevista em 5 minutos
 c51ce6a3	Arredores de Taiwan
 c51d8a73	Condado de Hsinchu
 c51f59cc	Atenção a rajadas durante atividades ao ar livre
+c531ccde	Adicionar {0}
 c53d0f60	Aponte o celular para o céu para encontrar constelações, planetas e a Via Láctea ao vivo
 c54d0fd7	Editar {0}
 c55963fa	Mínima
@@ -3834,6 +3843,7 @@ d3adb721	Magnitude 7,3, profundidade de 8 quilômetros. O relatório histórico 
 d3ba8ed8	Média {0} km/h
 d3c6bc78	Planície de Lanyang
 d3e58133	Apertado
+d3ec5adf	Chegou
 d4045b4b	Casas de pedra de Matsu
 d4186af9	Branco puro
 d4188bf9	{0}:{1} · toque para abrir a tela do alarme
@@ -4537,6 +4547,7 @@ fcdeba8c	A chuva está tão barulhenta…
 fce43c82	Bermuda leve
 fd306613	Transparência do vidro
 fd5c0bdb	Brilho
+fd60bd0b	Prévia: {0}
 fd6157e4	Próximas 6 horas
 fd73ff42	Intensidade {0} onde você está
 fd7b9d32	Seu software está atualizado.

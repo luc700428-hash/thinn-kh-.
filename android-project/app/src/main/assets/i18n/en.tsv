@@ -642,6 +642,7 @@
 22a2250e	Harbour lighthouse
 22acfe2e	Morning commute
 22bbc985	Shallow
+22ce15ae	Buddy
 22cfb878	0–6 h
 22d58502	1.5 km
 22dffd35	UV levels are forecast to be high in the next few hours. Remember sun protection.
@@ -1819,6 +1820,7 @@
 63ec6a4a	New Year countdown · {0}
 63f109f5	In 3 days
 63fd4139	Safety & water
+63fe661f	Clock, date and the next few hours
 64350ddc	Intensity {0}+
 647967f0	Guangfu
 647bcf7e	Update widget weather now
@@ -1918,6 +1920,7 @@
 699434b4	Chiayi County & City
 6996a43b	How early: {0}
 699f06ab	China · China Earthquake Early Warning Network
+69a5a21a	Privacy
 69afadc0	▶ Preview
 69b82a07	{0} hr ago
 69bf4630	Hide version details
@@ -2085,6 +2088,7 @@
 73a12cd7	Nationwide update didn't finish; showing cached data. Check announcement times.
 73bb1f16	Two glass tones, light
 73d0535d	Earthquake settings centre
+73e1bdc8	Content
 73eb0302	Clock and buddy
 73eec14e	Volume
 73f5af38	Casual
@@ -2148,6 +2152,7 @@
 77dfba3b	Use alarm volume
 780a774f	The right wheel is the ending hour (0–23).
 78178424	After that　{0} · {1}
+781b99ea	Stop preview
 782014fa	Based on: {0}
 78344a66	Appearance & controls
 78372eb3	Can house
@@ -2175,6 +2180,7 @@
 795824df	Radar opacity
 795c85bd	Land warning areas
 7965ae6b	AQI is about {0} now ({1}, model estimate). Sensitive groups should limit outdoor activity; wear a mask outside and keep windows closed.
+796674b6	Earthquake warning
 7985045b	Tsunami
 79a626f2	Off
 79a68973	Follows launcher, battery saving and reduce motion settings
@@ -2214,6 +2220,7 @@
 7c2ce6e1	◌ Dust
 7c311a4a	Buddy animations
 7c356d30	Marine data unavailable right now; please retry
+7c36601f	Expected intensity here {0}
 7c3a6c9b	Infrared
 7c486f6f	Earthquake replay
 7c4a2e87	Android 16 Live Updates (One UI 8+)
@@ -2483,6 +2490,7 @@
 8bc65aaa	watch your speed
 8bc7058d	Can't open the installer
 8bd88f79	Task name
+8bf1fb10	Hourly
 8bf892b3	Osaka
 8bff4b96	County warnings not checked yet
 8c1d0a6d	Photos and videos stay only on your phone: photos in Pictures/thinn-khi, videos in Movies/thinn-khi, recordings in Recordings/thinn-khi.
@@ -3556,6 +3564,7 @@ c51136c8	Rain expected within 5 minutes
 c51ce6a3	Around Taiwan
 c51d8a73	Hsinchu County
 c51f59cc	Watch for gusts during outdoor activities
+c531ccde	Add {0}
 c53d0f60	Point your phone at the sky to find constellations, planets and the Milky Way live
 c54d0fd7	Edit {0}
 c55963fa	Low
@@ -3834,6 +3843,7 @@ d3adb721	Magnitude 7.3, depth 8 kilometres. The historical report gave a maximum
 d3ba8ed8	Average {0} km/h
 d3c6bc78	Lanyang Plain
 d3e58133	Tight
+d3ec5adf	Here
 d4045b4b	Matsu stone houses
 d4186af9	Pure white
 d4188bf9	{0}:{1} · tap to open the alarm screen
@@ -4537,6 +4547,7 @@ fcdeba8c	The rain is so noisy…
 fce43c82	Light shorts
 fd306613	Glass transparency
 fd5c0bdb	Shine
+fd60bd0b	Preview {0}
 fd6157e4	Next 6 hours
 fd73ff42	Intensity {0} where you are
 fd7b9d32	Your software is up to date.

@@ -49,7 +49,7 @@ import kotlin.math.sin
  * backdrop, and it acts out what the page changes. Every scene plays three times and rests
  * (tap to replay), animates only while laying out and drawing, and keeps still under 減少動態效果.
  */
-enum class SettingsArtKind { LANGUAGE, THEME, READING, SOUND, ACCESSIBILITY, DOCK, BRIEFINGS, SEISMIC, TONES, LIFESTYLE, REFRESH, HEALTH }
+enum class SettingsArtKind { LANGUAGE, THEME, READING, SOUND, ACCESSIBILITY, DOCK, BRIEFINGS, SEISMIC, TONES, LIFESTYLE, REFRESH, HEALTH, FESTIVAL }
 
 private const val TAU = (2 * PI).toFloat()
 private fun ease(x: Float) = FastOutSlowInEasing.transform(x.coerceIn(0f, 1f))
@@ -71,6 +71,7 @@ private fun sceneFor(kind: SettingsArtKind, accent: Color): Scene = when (kind) 
     SettingsArtKind.LIFESTYLE -> Scene(Color(0xFF0D4A34), Color(0xFF2FB477), Color(0xFFB8FFD9), Color(0xFFFFE08A))
     SettingsArtKind.REFRESH -> Scene(Color(0xFF042C3A), Color(0xFF1592A8), Color(0xFF7FF0FF), Color(0xFF8AFFC1))
     SettingsArtKind.HEALTH -> Scene(Color(0xFF07351E), Color(0xFF1E9E55), Color(0xFF9DFFB8), Color(0xFF7FD4FF))
+    SettingsArtKind.FESTIVAL -> Scene(Color(0xFF07071A), Color(0xFF231546), Color(0xFFFF6FA0), Color(0xFFFFC94D))
 }
 
 /** The shared backdrop: a deep gradient, two slow coloured lights and a sheen from the top-left. */
@@ -129,6 +130,71 @@ private fun Modifier.glass(shape: Shape, elevation: Dp = 14.dp, tint: Color = Co
             SettingsArtKind.LIFESTYLE -> LifestyleScene(t)
             SettingsArtKind.REFRESH -> RefreshScene(t, refreshMinutes)
             SettingsArtKind.HEALTH -> HealthScene(t)
+            SettingsArtKind.FESTIVAL -> FestivalScene(t)
+        }
+    }
+}
+
+// ---------------------------------------------------------------- 節慶
+
+/**
+ * A night skyline. Three shells rise one after another and open into glowing sparks that fall
+ * and fade; lanterns drift up between them, and a glass card says the day.
+ */
+@Composable private fun FestivalScene(t: State<Float>) {
+    val shells = remember { listOf(Triple(.24f, .34f, Color(0xFFFF6FA0)), Triple(.7f, .28f, Color(0xFFFFC94D)), Triple(.48f, .2f, Color(0xFF7FD4FF))) }
+    Box(Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize()) {
+            val p = t.value
+            // Skyline.
+            val ground = size.height * .86f
+            val sky = androidx.compose.ui.graphics.Path().apply {
+                moveTo(0f, size.height); lineTo(0f, ground)
+                listOf(.06f to .8f, .12f to .74f, .18f to .78f, .26f to .66f, .3f to .66f, .34f to .76f, .44f to .7f, .5f to .58f, .52f to .58f,
+                    .56f to .72f, .66f to .76f, .72f to .68f, .8f to .78f, .9f to .72f, 1f to .8f).forEach { (x, y) -> lineTo(size.width * x, size.height * y) }
+                lineTo(size.width, size.height); close()
+            }
+            // Lanterns.
+            repeat(5) { i ->
+                val lp = ((p * 1.4f + i * .21f) % 1f)
+                val c = Offset(size.width * (.12f + i * .19f) + sin(lp * TAU + i) * 6.dp.toPx(), size.height * (1.02f - lp * .95f))
+                val a = (sin(lp * PI.toFloat())).coerceAtLeast(0f)
+                drawCircle(Brush.radialGradient(listOf(Color(0xFFFFB04D).copy(alpha = .5f * a), Color.Transparent), c, 16.dp.toPx()), 16.dp.toPx(), c)
+                drawRoundRect(Color(0xFFFF8A3D).copy(alpha = .95f * a), Offset(c.x - 4.dp.toPx(), c.y - 5.dp.toPx()), androidx.compose.ui.geometry.Size(8.dp.toPx(), 10.dp.toPx()),
+                    androidx.compose.ui.geometry.CornerRadius(3.dp.toPx()))
+            }
+            // Shells: rise, burst, fall.
+            shells.forEachIndexed { i, (sx, sy, col) ->
+                val start = i * .26f; val q = ((p - start) / .5f)
+                if (q <= 0f || q >= 1f) return@forEachIndexed
+                val top = Offset(size.width * sx, size.height * sy)
+                if (q < .28f) {
+                    val r = ease(q / .28f)
+                    val head = Offset(top.x, ground - (ground - top.y) * r)
+                    drawLine(Brush.verticalGradient(listOf(col.copy(alpha = .8f), Color.Transparent), head.y, head.y + 34.dp.toPx()), head, Offset(head.x, head.y + 34.dp.toPx()), 2.dp.toPx(), StrokeCap.Round)
+                    drawCircle(Color.White, 2.dp.toPx(), head)
+                } else {
+                    val b = (q - .28f) / .72f
+                    val reach = ease(b.coerceAtMost(.6f) / .6f) * minOf(size.width, size.height) * .3f
+                    val fade = 1f - ease((b - .35f) / .65f)
+                    drawCircle(Brush.radialGradient(listOf(col.copy(alpha = .32f * fade), Color.Transparent), top, reach * 1.3f + 1f), reach * 1.3f + 1f, top)
+                    val n = 22
+                    repeat(n) { k ->
+                        val ang = k * TAU / n + i
+                        val drop = b * b * 26.dp.toPx()
+                        val end = Offset(top.x + cos(ang) * reach, top.y + sin(ang) * reach + drop)
+                        val tail = Offset(top.x + cos(ang) * reach * .72f, top.y + sin(ang) * reach * .72f + drop * .7f)
+                        drawLine(Brush.linearGradient(listOf(Color.Transparent, col.copy(alpha = fade)), tail, end), tail, end, 2.2.dp.toPx(), StrokeCap.Round)
+                        drawCircle(lerp(col, Color.White, .6f).copy(alpha = fade), 1.8.dp.toPx(), end)
+                    }
+                }
+            }
+            drawPath(sky, Color(0xFF05050D))
+        }
+        Column(Modifier.align(Alignment.BottomStart).padding(start = 16.dp, bottom = 14.dp).graphicsLayer { val a = t.step(.5f, .66f); alpha = a; translationY = (1f - a) * 14.dp.toPx() }
+            .glass(RoundedCornerShape(18.dp), 10.dp).padding(horizontal = 14.dp, vertical = 9.dp)) {
+            Text("新年快樂！", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text("00:00:00", color = Color.White.copy(alpha = .85f), fontSize = 14.sp)
         }
     }
 }

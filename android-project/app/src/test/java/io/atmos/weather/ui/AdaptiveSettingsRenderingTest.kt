@@ -85,6 +85,21 @@ class AdaptiveSettingsRenderingTest {
         assertTrue(tools, tools.contains("第 2 報") && tools.contains("上一報") && tools.contains("各地預估震度") && tools.contains("花蓮縣") && tools.contains("自訂演練"))
     }
 
+    @Test fun eewBannerReadsAtAGlance() {
+        val now = System.currentTimeMillis()
+        io.atmos.weather.earthquake.SeismicUserLocation.choose(org.robolectric.RuntimeEnvironment.getApplication(), "嘉義市")
+        val inc = io.atmos.weather.earthquake.EewIncident("banner", 3, "cwa", now, "嘉義縣大埔鄉", 6.4, 12.0, 23.2, 120.6, false, false, originAtMs = now - 4_000,
+            localIntensityByCounty = mapOf("嘉義市" to "6弱", "嘉義縣" to "6強", "臺南市" to "5強", "雲林縣" to "5弱", "南投縣" to "4", "高雄市" to "4", "臺中市" to "3"),
+            arrivalAtMsByCounty = mapOf("嘉義市" to now + 9_000))
+        val text = render("eew-banner", 822, 600) {
+            androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.background(androidx.compose.ui.graphics.Color.Black).padding(12.dp)) {
+                io.atmos.weather.earthquake.SeismicEewBanner(inc, io.atmos.weather.earthquake.SeismicUserLocation.current(org.robolectric.RuntimeEnvironment.getApplication()),
+                    androidx.compose.runtime.remember { androidx.compose.runtime.mutableLongStateOf(now) }, "live", androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(1f) })
+            }
+        }
+        assertTrue(text, text.contains("收到地震預警") && text.contains("第 3 報") && text.contains("M 6.4"))
+    }
+
     @Test fun widgetPageGroupsEveryOptionUnderAPreview() {
         val text = render("widgets-fold", 1380, 1682) { WidgetSettingsPage {} }
         assertTrue(text, text.contains("卡片") && text.contains("透明度") && text.contains("磨砂") && !text.contains("進階自訂"))

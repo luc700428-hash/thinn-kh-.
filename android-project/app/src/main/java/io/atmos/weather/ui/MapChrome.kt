@@ -1,4 +1,14 @@
 package io.atmos.weather.ui
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import kotlinx.coroutines.launch
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -114,15 +124,92 @@ object MapChrome {
 
 /** A row of equal pills (same height everywhere), the chosen one filled; the fill slides by colour. */
 @Composable fun MapPills(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth().height(MapChrome.PillHeight).clip(RoundedCornerShape(99.dp)).background(MapChrome.Glass)
-        .border(.6.dp, Color.White.copy(alpha = .12f), RoundedCornerShape(99.dp)).padding(3.dp)) {
-        options.forEachIndexed { i, label ->
-            val on = i == selected
-            val bg by animateColorAsState(if (on) MapChrome.Blue else Color.Transparent, tween(220), label = "pill")
-            Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(99.dp)).background(bg)
-                .clickable(onClickLabel = label) { if (!on) onSelect(i) }
-                .semantics { this.selected = on; this.role = androidx.compose.ui.semantics.Role.Tab }, contentAlignment = Alignment.Center) {
-                Text(label, color = Color.White, fontSize = 15.sp, fontWeight = if (on) FontWeight.SemiBold else null, maxLines = 1, textAlign = TextAlign.Center)
+    LiquidSegments(options, selected, onSelect, modifier.fillMaxWidth().height(MapChrome.PillHeight))
+}
+
+/**
+ * A segmented switch that moves like the Dock: tap a segment, or press the glass and drag it
+ * across. While held the lens lifts, clears and catches the light under the finger; it follows
+ * the finger almost one to one, stretches along its motion and springs onto the nearest segment
+ * when let go. Every map page and the earthquake page use this one control.
+ */
+@Composable fun LiquidSegments(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier,
+                               fill: Color = MapChrome.Blue, track: Color = MapChrome.Glass, ink: Color = Color.White, inkOn: Color = Color.White,
+                               darkGlass: Boolean = true) {
+    val n = options.size.coerceAtLeast(1)
+    val head = remember { androidx.compose.animation.core.Animatable(selected.toFloat()) }
+    val tail = remember { androidx.compose.animation.core.Animatable(selected.toFloat()) }
+    val energy = remember { androidx.compose.animation.core.Animatable(0f) }
+    var held by remember { mutableStateOf(false) }
+    var finger by remember { mutableStateOf<Offset?>(null) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val current by androidx.compose.runtime.rememberUpdatedState(selected)
+    val pick by androidx.compose.runtime.rememberUpdatedState(onSelect)
+    val light = GlassLight.current(false)
+    fun settle(to: Int) {
+        scope.launch { head.animateTo(to.toFloat(), spring(.72f, 420f)) }
+        scope.launch { tail.animateTo(to.toFloat(), spring(.86f, 240f)) }
+    }
+    LaunchedEffect(selected) { if (!held) settle(selected) }
+    val shown by remember { derivedStateOf { head.value.roundToInt().coerceIn(0, n - 1) } }
+    Box(modifier.clip(RoundedCornerShape(99.dp)).background(track).border(.6.dp, Color.White.copy(alpha = .12f), RoundedCornerShape(99.dp))
+        .pointerInput(n) {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                val slot = size.width / n.toFloat()
+                held = true; finger = down.position
+                scope.launch { energy.animateTo(1f, spring(.6f, 520f)) }
+                var moved = false
+                while (true) {
+                    val event = awaitPointerEvent()
+                    val c = event.changes.firstOrNull { it.id == down.id } ?: break
+                    if (!c.pressed) break
+                    if (!moved && kotlin.math.abs(c.position.x - down.position.x) > viewConfiguration.touchSlop) moved = true
+                    if (moved) {
+                        c.consume()
+                        finger = c.position
+                        val at = (c.position.x / slot - .5f).coerceIn(0f, n - 1f)
+                        scope.launch { head.animateTo(at, spring(LiquidGlassKit.FOLLOW_DAMPING, LiquidGlassKit.FOLLOW_STIFFNESS)) }
+                        scope.launch { tail.animateTo(at, spring(.9f, 260f)) }
+                    }
+                }
+                val target = if (moved) head.value.roundToInt().coerceIn(0, n - 1) else (down.position.x / slot).toInt().coerceIn(0, n - 1)
+                held = false; finger = null
+                scope.launch { energy.animateTo(0f, spring(.7f, 300f)) }
+                settle(target)
+                if (target != current) pick(target)
+            }
+        }
+        ) {
+        androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
+            val slot = size.width / n
+            val e = energy.value
+            val st = LiquidGlassKit.stretch(head.value - tail.value)
+            val pad = 3.dp.toPx()
+            val w = (slot - pad * 2) * (1f + st + .10f * e)
+            val h = (size.height - pad * 2) * (1f - st * .3f + .08f * e)
+            val cx = slot * (head.value + .5f); val cy = size.height / 2f
+            val rect = androidx.compose.ui.geometry.Rect(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
+            val path = LiquidGlassKit.capsule(rect)
+            // At rest a solid coloured pill; held, it clears into glass so the labels show through.
+            drawPath(path, fill.copy(alpha = 1f - .62f * e.coerceIn(0f, 1f)))
+            liquidGlassEdge(path, light, e, darkGlass, finger, rect)
+        }
+        Row(Modifier.matchParentSize()) {
+            options.forEachIndexed { i, label ->
+                val on = i == shown
+                Box(Modifier.weight(1f).fillMaxHeight().semantics(mergeDescendants = true) {
+                    this.selected = i == selected; this.role = androidx.compose.ui.semantics.Role.Tab
+                    onClick(label) { if (i != current) { settle(i); pick(i) }; true }
+                }.graphicsLayer {
+                    // Labels under the lifted lens grow a touch, like the Dock icons.
+                    val near = (1f - kotlin.math.abs(head.value - i)).coerceIn(0f, 1f)
+                    val z = 1f + (LiquidGlassKit.MAGNIFY - 1f + .04f) * energy.value * near
+                    scaleX = z; scaleY = z
+                }, contentAlignment = Alignment.Center) {
+                    val c by androidx.compose.animation.animateColorAsState(if (on && energy.value < .5f) inkOn else ink, tween(180), label = "segment-ink")
+                    Text(label, color = c, fontSize = 15.sp, fontWeight = if (on) FontWeight.SemiBold else null, maxLines = 1, textAlign = TextAlign.Center)
+                }
             }
         }
     }

@@ -642,6 +642,7 @@
 22a2250e	Mercusuar pelabuhan
 22acfe2e	Perjalanan pagi
 22bbc985	Dangkal
+22ce15ae	Teman
 22cfb878	0–6
 22d58502	1,5 km
 22dffd35	Tingkat UV diperkirakan tinggi dalam beberapa jam ke depan. Jangan lupa perlindungan matahari.
@@ -1819,6 +1820,7 @@
 63ec6a4a	Hitung mundur Tahun Baru · {0}
 63f109f5	3 hari lagi
 63fd4139	Keselamatan & air
+63fe661f	Jam, tanggal, dan beberapa jam ke depan
 64350ddc	Intensitas {0}+
 647967f0	Guangfu
 647bcf7e	Perbarui cuaca widget sekarang
@@ -1918,6 +1920,7 @@
 699434b4	Kabupaten & Kota Chiayi
 6996a43b	Seberapa awal: {0}
 699f06ab	Tiongkok · Jaringan Peringatan Dini Gempa
+69a5a21a	Privasi
 69afadc0	▶ Putar contoh
 69b82a07	{0} jam lalu
 69bf4630	Ciutkan detail versi
@@ -2085,6 +2088,7 @@
 73a12cd7	Pembaruan nasional belum selesai; menampilkan data cache. Periksa waktu pengumuman.
 73bb1f16	Dua nada kaca, ringan
 73d0535d	Pusat setelan gempa
+73e1bdc8	Konten
 73eb0302	Jam dan teman
 73eec14e	Volume
 73f5af38	Santai
@@ -2148,6 +2152,7 @@
 77dfba3b	Gunakan volume alarm
 780a774f	Roda kanan adalah jam selesai (0–23).
 78178424	Berikutnya lagi　{0} · {1}
+781b99ea	Hentikan pratinjau
 782014fa	Dasar penilaian: {0}
 78344a66	Tampilan & kontrol
 78372eb3	Dapat menampung
@@ -2175,6 +2180,7 @@
 795824df	Opasitas radar
 795c85bd	Wilayah peringatan darat
 7965ae6b	AQI saat ini sekitar {0} ({1}, perkiraan model). Kelompok sensitif sebaiknya mengurangi aktivitas luar ruangan, memakai masker saat keluar, dan menutup jendela.
+796674b6	Peringatan gempa diterima
 7985045b	Tsunami
 79a626f2	Nonaktif
 79a68973	Mengikuti setelan peluncur, hemat daya, dan kurangi gerakan
@@ -2214,6 +2220,7 @@
 7c2ce6e1	◌ Debu
 7c311a4a	Animasi teman
 7c356d30	Data laut saat ini tidak tersedia; coba lagi
+7c36601f	Perkiraan intensitas di sini {0}
 7c3a6c9b	Inframerah
 7c486f6f	Pemutaran ulang gempa
 7c4a2e87	Pembaruan Langsung Android 16 (One UI 8+)
@@ -2483,6 +2490,7 @@
 8bc65aaa	perhatikan kecepatan
 8bc7058d	Penginstal tidak dapat dibuka
 8bd88f79	Nama tugas
+8bf1fb10	Per jam
 8bf892b3	Osaka
 8bff4b96	Peringatan kabupaten/kota belum diperiksa
 8c1d0a6d	Foto dan video hanya tersimpan di ponsel Anda: foto di Pictures/thinn-khi, video di Movies/thinn-khi, rekaman suara di Recordings/thinn-khi.
@@ -3556,6 +3564,7 @@ c51136c8	Hujan diperkirakan dalam 5 menit
 c51ce6a3	Sekitar Taiwan
 c51d8a73	Kabupaten Hsinchu
 c51f59cc	Waspadai embusan angin saat beraktivitas di luar
+c531ccde	Tambahkan {0}
 c53d0f60	Arahkan ponsel ke langit untuk menemukan rasi bintang, planet, dan Bima Sakti secara langsung
 c54d0fd7	Edit {0}
 c55963fa	Terendah
@@ -3834,6 +3843,7 @@ d3adb721	Magnitudo 7,3, kedalaman 8 kilometer. Laporan historis mencatat intensi
 d3ba8ed8	Rata-rata {0} km/j
 d3c6bc78	Dataran Lanyang
 d3e58133	Menipis
+d3ec5adf	Tiba
 d4045b4b	Rumah batu Matsu
 d4186af9	Putih bersih
 d4188bf9	{0}:{1} · ketuk untuk membuka layar alarm
@@ -4537,6 +4547,7 @@ fcdeba8c	Suara hujannya berisik…
 fce43c82	Celana pendek tipis
 fd306613	Transparansi kaca
 fd5c0bdb	Kilau
+fd60bd0b	Pratinjau {0}
 fd6157e4	Sorotan 6 jam ke depan
 fd73ff42	Intensitas {0} di tempat Anda
 fd7b9d32	Perangkat lunak Anda sudah versi terbaru.

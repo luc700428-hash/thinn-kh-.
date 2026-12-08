@@ -32,6 +32,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
@@ -79,186 +81,210 @@ private val WidgetSpring = spring<Float>(dampingRatio = .82f, stiffness = 380f)
     fun flag(key: String, v: Boolean) { p.edit().putBoolean(key, v).apply(); WidgetSync.refreshCached(ctx) }
 
     val manager = remember { android.appwidget.AppWidgetManager.getInstance(ctx) }
-    var placed by remember { mutableStateOf(buddyWidgetKinds.associate { it.title to manager.getAppWidgetIds(android.content.ComponentName(ctx, it.receiver)).size }) }
-    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
-    DisposableEffect(owner) {
-        val o = androidx.lifecycle.LifecycleEventObserver { _, e ->
-            if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME)
-                placed = buddyWidgetKinds.associate { it.title to manager.getAppWidgetIds(android.content.ComponentName(ctx, it.receiver)).size }
-        }
-        owner.lifecycle.addObserver(o); onDispose { owner.lifecycle.removeObserver(o) }
-    }
+    val canPin = remember { manager.isRequestPinAppWidgetSupported }
+    var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
 
     SettingsPageScaffold("小工具", onBack) {
-        // ---------- The live preview ----------
+        // 1. What it will look like.
         IOSV25SettingsGroup {
             WidgetLivePreview(look, custom, textScale, motion, agenda, Modifier.padding(10.dp))
         }
 
-        // ---------- 卡片 ----------
-        SettingsSectionTitle("卡片")
-        IOSV25SettingsGroup {
-            Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                IOSSegmentedControl(WidgetStyle.Mode.entries.map { if (it == WidgetStyle.Mode.GLASS) "玻璃" else it.label }, look.mode.ordinal,
-                    { saveLook(look.copy(mode = WidgetStyle.Mode.entries[it])) })
-            }
-            AnimatedVisibility(look.mode == WidgetStyle.Mode.GLASS || look.mode == WidgetStyle.Mode.AUTO,
-                enter = fadeIn(tween(200)) + expandVertically(spring(1f, 380f)), exit = fadeOut(tween(140)) + shrinkVertically(spring(1f, 500f))) {
-                Column {
-                    GlassDivider()
-                    PercentSlider("透明度", 1f - look.glassOpacity, { look = look.copy(glassOpacity = 1f - it) }) { saveLook(look) }
-                    PercentSlider("磨砂", look.frost, { look = look.copy(frost = it) }) { saveLook(look) }
-                }
-            }
-            AnimatedVisibility(look.mode == WidgetStyle.Mode.SOLID,
-                enter = fadeIn(tween(200)) + expandVertically(spring(1f, 380f)), exit = fadeOut(tween(140)) + shrinkVertically(spring(1f, 500f))) {
-                Column {
-                    GlassDivider()
-                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        (WidgetStyle.COLORS + AppThemeColors.saved.primaryArgb.toInt()).forEach { c ->
-                            val on = look.color == c
-                            val ring by animateDpAsState(if (on) 3.dp else 1.dp, spring(.7f, 500f), label = "swatch")
-                            Box(Modifier.size(36.dp).clip(CircleShape).background(Color(c))
-                                .border(ring, if (on) palette.primary else palette.outlineVariant, CircleShape)
-                                .clickable(onClickLabel = "選擇這個顏色") { saveLook(look.copy(color = c)) })
-                        }
-                    }
-                    PercentSlider("不透明度", look.alpha, { look = look.copy(alpha = it.coerceAtLeast(.15f)) }) { saveLook(look) }
-                }
-            }
-            GlassDivider()
-            ChoiceRow("文字顏色", WidgetStyle.Ink.entries.map { it.label }, look.ink.ordinal) { saveLook(look.copy(ink = WidgetStyle.Ink.entries[it])) }
-            GlassDivider()
-            ChoiceRow("圓角", WidgetCustom.Corner.entries.map { it.label }, custom.corner.ordinal) { saveCustom(custom.copy(corner = WidgetCustom.Corner.entries[it])) }
-            GlassDivider()
-            GlassToggle("文字陰影", "", custom.shadow) { saveCustom(custom.copy(shadow = it)) }
-        }
-
-        // ---------- 文字與數字 ----------
-        SettingsSectionTitle("文字與數字")
-        IOSV25SettingsGroup {
-            Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("文字大小", color = palette.onSurface, fontSize = 16.sp)
-                    Text("${(textScale * 100).roundToInt()}%", color = palette.onSurfaceVariant, fontSize = 15.sp)
-                }
-                Text("天氣夥伴  21°", fontSize = (24f * textScale).sp, lineHeight = (32f * textScale).sp, color = palette.onSurface,
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
-                GlassSlider(textScale, { textScale = it }, Modifier.fillMaxWidth(), valueRange = .8f..1.6f, steps = 7,
-                    onValueChangeFinished = { io.atmos.weather.widgets.WidgetTypography.save(ctx, textScale) })
-            }
-            GlassDivider()
-            ChoiceRow("數字字型", WidgetCustom.NumberFont.entries.map { it.label }, custom.numbers.ordinal) { saveCustom(custom.copy(numbers = WidgetCustom.NumberFont.entries[it])) }
-            GlassDivider()
-            Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("溫度曲線顏色", color = palette.onSurface, fontSize = 16.sp)
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    WidgetCustom.Accent.entries.forEach { a ->
-                        val on = a == custom.accent
-                        val grow by animateFloatAsState(if (on) 1.12f else 1f, spring(.55f, 500f), label = "accent")
-                        Box(Modifier.size(34.dp).graphicsLayer { scaleX = grow; scaleY = grow }.clip(CircleShape)
-                            .background(Brush.linearGradient(listOf(Color(a.start), Color(a.end))))
-                            .border(if (on) 2.5.dp else 0.dp, palette.primary, CircleShape)
-                            .clickable(onClickLabel = a.label) { saveCustom(custom.copy(accent = a)) })
-                    }
-                }
-            }
-        }
-
-        // ---------- 時鐘 ----------
-        SettingsSectionTitle("時鐘")
-        IOSV25SettingsGroup {
-            ChoiceRow("時間格式", WidgetCustom.Clock.entries.map { it.label }, custom.clock.ordinal) { saveCustom(custom.copy(clock = WidgetCustom.Clock.entries[it])) }
-            GlassDivider()
-            PercentSlider("時鐘大小", custom.clockScale, { custom = custom.copy(clockScale = it) }, .8f..1.5f) { saveCustom(custom) }
-            GlassDivider()
-            GlassToggle("顯示日期", "", custom.showDate) { saveCustom(custom.copy(showDate = it)) }
-        }
-
-        // ---------- Q 版夥伴 ----------
-        SettingsSectionTitle("Q 版夥伴")
-        BuddyMoodCard()
-        IOSV25SettingsGroup {
-            GlassToggle("顯示夥伴", "", look.buddy) { saveLook(look.copy(buddy = it)) }
-            AnimatedVisibility(look.buddy, enter = fadeIn(tween(200)) + expandVertically(spring(1f, 380f)), exit = fadeOut(tween(140)) + shrinkVertically(spring(1f, 500f))) {
-                Column {
-                    GlassDivider()
-                    ChoiceRow("大小", WidgetCustom.BuddySize.entries.map { it.label }, custom.buddySize.ordinal) { saveCustom(custom.copy(buddySize = WidgetCustom.BuddySize.entries[it])) }
-                    GlassDivider()
-                    ChoiceRow("位置", WidgetCustom.Side.entries.map { it.label }, custom.buddySide.ordinal) { saveCustom(custom.copy(buddySide = WidgetCustom.Side.entries[it])) }
-                    GlassDivider()
-                    GlassToggle("動畫", "", motion) { motion = it; flag("widget_motion_enabled", it) }
-                    GlassDivider()
-                    GlassToggle("摸摸時震動", "", petHaptic) { petHaptic = it; p.edit().putBoolean("widget_pet_haptic", it).apply() }
-                }
-            }
-        }
-
-        // ---------- 顯示的資訊 ----------
-        SettingsSectionTitle("顯示的資訊")
-        IOSV25SettingsGroup {
-            PercentSlider("逐時顯示", custom.hours.toFloat(), { custom = custom.copy(hours = it.roundToInt()) }, 3f..8f, steps = 4, format = { "${it.roundToInt()} 小時" }) { saveCustom(custom) }
-            GlassDivider()
-            GlassToggle("地點", "", custom.showCity) { saveCustom(custom.copy(showCity = it)) }; GlassDivider()
-            GlassToggle("天氣描述", "", custom.showCondition) { saveCustom(custom.copy(showCondition = it)) }; GlassDivider()
-            GlassToggle("體感溫度", "", custom.showFeels) { saveCustom(custom.copy(showFeels = it)) }; GlassDivider()
-            GlassToggle("溫度曲線", "", custom.showCurve) { saveCustom(custom.copy(showCurve = it)) }; GlassDivider()
-            GlassToggle("天氣圖示", "", custom.showGlyphs) { saveCustom(custom.copy(showGlyphs = it)) }; GlassDivider()
-            GlassToggle("降雨機率", "", custom.showRain) { saveCustom(custom.copy(showRain = it)) }; GlassDivider()
-            GlassToggle("更新時間", "", custom.showUpdated) { saveCustom(custom.copy(showUpdated = it)); flag("widget_show_updated", it) }; GlassDivider()
-            GlassToggle("下一個事項", "", agenda) { agenda = it; flag("widget_show_agenda", it) }
-        }
-
-        // ---------- 天氣圖小工具 ----------
-        SettingsSectionTitle("天氣圖小工具的背景")
-        IOSV25SettingsGroup {
-            PictureBackdropPreview(custom, Modifier.padding(10.dp))
-            ChoiceRow("背景", WidgetCustom.Backdrop.entries.map { it.label }, custom.backdrop.ordinal) { saveCustom(custom.copy(backdrop = WidgetCustom.Backdrop.entries[it])) }
-            GlassDivider()
-            PercentSlider("加暗", custom.dim, { custom = custom.copy(dim = it) }, 0f..0.6f) { saveCustom(custom) }
-        }
-
-        // ---------- 點一下 ----------
-        SettingsSectionTitle("點一下小工具")
-        IOSV25SettingsGroup {
-            TapPreview(custom.tap, Modifier.padding(10.dp))
-            ChoiceRow("打開", WidgetCustom.Tap.entries.map { it.label }, custom.tap.ordinal) { saveCustom(custom.copy(tap = WidgetCustom.Tap.entries[it])) }
-        }
-
-        // ---------- 隱私 ----------
-        SettingsSectionTitle("鎖定畫面與隱私")
-        IOSV25SettingsGroup {
-            PrivacyPreview(custom, Modifier.padding(10.dp))
-            ChoiceRow("鬧鐘與事項名稱", WidgetCustom.Privacy.entries.map { it.label }, custom.hidePersonal.ordinal) { saveCustom(custom.copy(hidePersonal = WidgetCustom.Privacy.entries[it])) }
-            GlassDivider()
-            ChoiceRow("地點", WidgetCustom.Privacy.entries.map { it.label }, custom.hidePlace.ordinal) { saveCustom(custom.copy(hidePlace = WidgetCustom.Privacy.entries[it])) }
-            GlassDivider()
-            Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-                Text("自訂一句話", color = palette.onSurface, fontSize = 16.sp)
-                androidx.compose.material3.OutlinedTextField(custom.note, { custom = custom.copy(note = it.take(40)) }, Modifier.fillMaxWidth(), singleLine = true,
-                    placeholder = { Text("例如：出門記得帶鑰匙", color = palette.onSurfaceVariant, fontSize = 15.sp) })
-                GlassOutlinedButton(onClick = { saveCustom(custom) }, modifier = Modifier.padding(top = 6.dp)) { Text("套用") }
-            }
-        }
-
-        // ---------- 加入桌面 ----------
+        // 2. Put one on the home screen: a row of cards, one tap each.
         SettingsSectionTitle("加入桌面")
-        val canPin = remember { manager.isRequestPinAppWidgetSupported }
-        IOSV25SettingsGroup {
-            buddyWidgetKinds.forEachIndexed { i, w ->
-                if (i > 0) GlassDivider()
-                Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(w.title, color = palette.onSurface, fontSize = 16.sp)
-                        Text((placed[w.title] ?: 0).let { n -> if (n > 0) "已放 $n 個 · ${w.note}" else w.note }, color = palette.onSurfaceVariant, fontSize = 14.sp)
-                    }
-                    if (canPin) GlassOutlinedButton(onClick = { runCatching { manager.requestPinAppWidget(android.content.ComponentName(ctx, w.receiver), null, null) } }) { Text("加入") }
-                }
-            }
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            buddyWidgetKinds.forEach { w -> WidgetAddCard(w, canPin) { runCatching { manager.requestPinAppWidget(android.content.ComponentName(ctx, w.receiver), null, null) } } }
         }
         if (!canPin) SettingsFootnote("請長按桌面 › 小工具 › thinn-khì。")
+
+        // 3. Change it, one topic at a time.
+        Spacer(Modifier.height(6.dp))
+        LiquidSegments(listOf("外觀", "內容", "夥伴", "隱私"), tab, { tab = it }, Modifier.fillMaxWidth().height(44.dp),
+            fill = palette.primary, track = palette.onSurface.copy(alpha = .07f), ink = palette.onSurface, inkOn = palette.onPrimary,
+            darkGlass = palette.background.red < .5f)
+        AnimatedContent(tab, transitionSpec = {
+            val dir = if (targetState > initialState) 1 else -1
+            (fadeIn(tween(220)) + androidx.compose.animation.slideInHorizontally(spring(.9f, 380f)) { dir * it / 6 }) togetherWith
+                (fadeOut(tween(140)) + androidx.compose.animation.slideOutHorizontally(tween(180)) { -dir * it / 6 })
+        }, label = "widget-tab") { t ->
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                when (t) {
+                    0 -> {
+                    SettingsSectionTitle("卡片")
+                    IOSV25SettingsGroup {
+                        Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            IOSSegmentedControl(WidgetStyle.Mode.entries.map { if (it == WidgetStyle.Mode.GLASS) "玻璃" else it.label }, look.mode.ordinal,
+                                { saveLook(look.copy(mode = WidgetStyle.Mode.entries[it])) })
+                        }
+                        AnimatedVisibility(look.mode == WidgetStyle.Mode.GLASS || look.mode == WidgetStyle.Mode.AUTO,
+                            enter = fadeIn(tween(200)) + expandVertically(spring(1f, 380f)), exit = fadeOut(tween(140)) + shrinkVertically(spring(1f, 500f))) {
+                            Column {
+                                GlassDivider()
+                                PercentSlider("透明度", 1f - look.glassOpacity, { look = look.copy(glassOpacity = 1f - it) }) { saveLook(look) }
+                                PercentSlider("磨砂", look.frost, { look = look.copy(frost = it) }) { saveLook(look) }
+                            }
+                        }
+                        AnimatedVisibility(look.mode == WidgetStyle.Mode.SOLID,
+                            enter = fadeIn(tween(200)) + expandVertically(spring(1f, 380f)), exit = fadeOut(tween(140)) + shrinkVertically(spring(1f, 500f))) {
+                            Column {
+                                GlassDivider()
+                                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 12.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    (WidgetStyle.COLORS + AppThemeColors.saved.primaryArgb.toInt()).forEach { c ->
+                                        val on = look.color == c
+                                        val ring by animateDpAsState(if (on) 3.dp else 1.dp, spring(.7f, 500f), label = "swatch")
+                                        Box(Modifier.size(36.dp).clip(CircleShape).background(Color(c))
+                                            .border(ring, if (on) palette.primary else palette.outlineVariant, CircleShape)
+                                            .clickable(onClickLabel = "選擇這個顏色") { saveLook(look.copy(color = c)) })
+                                    }
+                                }
+                                PercentSlider("不透明度", look.alpha, { look = look.copy(alpha = it.coerceAtLeast(.15f)) }) { saveLook(look) }
+                            }
+                        }
+                        GlassDivider()
+                        ChoiceRow("文字顏色", WidgetStyle.Ink.entries.map { it.label }, look.ink.ordinal) { saveLook(look.copy(ink = WidgetStyle.Ink.entries[it])) }
+                        GlassDivider()
+                        ChoiceRow("圓角", WidgetCustom.Corner.entries.map { it.label }, custom.corner.ordinal) { saveCustom(custom.copy(corner = WidgetCustom.Corner.entries[it])) }
+                        GlassDivider()
+                        GlassToggle("文字陰影", "", custom.shadow) { saveCustom(custom.copy(shadow = it)) }
+                    }
+
+                    SettingsSectionTitle("文字與數字")
+                    IOSV25SettingsGroup {
+                        Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text("文字大小", color = palette.onSurface, fontSize = 16.sp)
+                                Text("${(textScale * 100).roundToInt()}%", color = palette.onSurfaceVariant, fontSize = 15.sp)
+                            }
+                            Text("天氣夥伴  21°", fontSize = (24f * textScale).sp, lineHeight = (32f * textScale).sp, color = palette.onSurface,
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
+                            GlassSlider(textScale, { textScale = it }, Modifier.fillMaxWidth(), valueRange = .8f..1.6f, steps = 7,
+                                onValueChangeFinished = { io.atmos.weather.widgets.WidgetTypography.save(ctx, textScale) })
+                        }
+                        GlassDivider()
+                        ChoiceRow("數字字型", WidgetCustom.NumberFont.entries.map { it.label }, custom.numbers.ordinal) { saveCustom(custom.copy(numbers = WidgetCustom.NumberFont.entries[it])) }
+                        GlassDivider()
+                        Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("溫度曲線顏色", color = palette.onSurface, fontSize = 16.sp)
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                WidgetCustom.Accent.entries.forEach { a ->
+                                    val on = a == custom.accent
+                                    val grow by animateFloatAsState(if (on) 1.12f else 1f, spring(.55f, 500f), label = "accent")
+                                    Box(Modifier.size(34.dp).graphicsLayer { scaleX = grow; scaleY = grow }.clip(CircleShape)
+                                        .background(Brush.linearGradient(listOf(Color(a.start), Color(a.end))))
+                                        .border(if (on) 2.5.dp else 0.dp, palette.primary, CircleShape)
+                                        .clickable(onClickLabel = a.label) { saveCustom(custom.copy(accent = a)) })
+                                }
+                            }
+                        }
+                    }
+
+                    SettingsSectionTitle("天氣圖小工具的背景")
+                    IOSV25SettingsGroup {
+                        PictureBackdropPreview(custom, Modifier.padding(10.dp))
+                        ChoiceRow("背景", WidgetCustom.Backdrop.entries.map { it.label }, custom.backdrop.ordinal) { saveCustom(custom.copy(backdrop = WidgetCustom.Backdrop.entries[it])) }
+                        GlassDivider()
+                        PercentSlider("加暗", custom.dim, { custom = custom.copy(dim = it) }, 0f..0.6f) { saveCustom(custom) }
+                    }
+
+                    }
+                    1 -> {
+                    SettingsSectionTitle("時鐘")
+                    IOSV25SettingsGroup {
+                        ChoiceRow("時間格式", WidgetCustom.Clock.entries.map { it.label }, custom.clock.ordinal) { saveCustom(custom.copy(clock = WidgetCustom.Clock.entries[it])) }
+                        GlassDivider()
+                        PercentSlider("時鐘大小", custom.clockScale, { custom = custom.copy(clockScale = it) }, .8f..1.5f) { saveCustom(custom) }
+                        GlassDivider()
+                        GlassToggle("顯示日期", "", custom.showDate) { saveCustom(custom.copy(showDate = it)) }
+                    }
+
+                    SettingsSectionTitle("顯示的資訊")
+                    IOSV25SettingsGroup {
+                        PercentSlider("逐時顯示", custom.hours.toFloat(), { custom = custom.copy(hours = it.roundToInt()) }, 3f..8f, steps = 4, format = { "${it.roundToInt()} 小時" }) { saveCustom(custom) }
+                        GlassDivider()
+                        GlassToggle("地點", "", custom.showCity) { saveCustom(custom.copy(showCity = it)) }; GlassDivider()
+                        GlassToggle("天氣描述", "", custom.showCondition) { saveCustom(custom.copy(showCondition = it)) }; GlassDivider()
+                        GlassToggle("體感溫度", "", custom.showFeels) { saveCustom(custom.copy(showFeels = it)) }; GlassDivider()
+                        GlassToggle("溫度曲線", "", custom.showCurve) { saveCustom(custom.copy(showCurve = it)) }; GlassDivider()
+                        GlassToggle("天氣圖示", "", custom.showGlyphs) { saveCustom(custom.copy(showGlyphs = it)) }; GlassDivider()
+                        GlassToggle("降雨機率", "", custom.showRain) { saveCustom(custom.copy(showRain = it)) }; GlassDivider()
+                        GlassToggle("更新時間", "", custom.showUpdated) { saveCustom(custom.copy(showUpdated = it)); flag("widget_show_updated", it) }; GlassDivider()
+                        GlassToggle("下一個事項", "", agenda) { agenda = it; flag("widget_show_agenda", it) }
+                    }
+
+                    SettingsSectionTitle("點一下小工具")
+                    IOSV25SettingsGroup {
+                        TapPreview(custom.tap, Modifier.padding(10.dp))
+                        ChoiceRow("打開", WidgetCustom.Tap.entries.map { it.label }, custom.tap.ordinal) { saveCustom(custom.copy(tap = WidgetCustom.Tap.entries[it])) }
+                    }
+
+                    }
+                    2 -> {
+                    SettingsSectionTitle("Q 版夥伴")
+                    BuddyMoodCard()
+                    IOSV25SettingsGroup {
+                        GlassToggle("顯示夥伴", "", look.buddy) { saveLook(look.copy(buddy = it)) }
+                        AnimatedVisibility(look.buddy, enter = fadeIn(tween(200)) + expandVertically(spring(1f, 380f)), exit = fadeOut(tween(140)) + shrinkVertically(spring(1f, 500f))) {
+                            Column {
+                                GlassDivider()
+                                ChoiceRow("大小", WidgetCustom.BuddySize.entries.map { it.label }, custom.buddySize.ordinal) { saveCustom(custom.copy(buddySize = WidgetCustom.BuddySize.entries[it])) }
+                                GlassDivider()
+                                ChoiceRow("位置", WidgetCustom.Side.entries.map { it.label }, custom.buddySide.ordinal) { saveCustom(custom.copy(buddySide = WidgetCustom.Side.entries[it])) }
+                                GlassDivider()
+                                GlassToggle("動畫", "", motion) { motion = it; flag("widget_motion_enabled", it) }
+                                GlassDivider()
+                                GlassToggle("摸摸時震動", "", petHaptic) { petHaptic = it; p.edit().putBoolean("widget_pet_haptic", it).apply() }
+                            }
+                        }
+                    }
+
+                    }
+                    else -> {
+                    SettingsSectionTitle("鎖定畫面與隱私")
+                    IOSV25SettingsGroup {
+                        PrivacyPreview(custom, Modifier.padding(10.dp))
+                        ChoiceRow("鬧鐘與事項名稱", WidgetCustom.Privacy.entries.map { it.label }, custom.hidePersonal.ordinal) { saveCustom(custom.copy(hidePersonal = WidgetCustom.Privacy.entries[it])) }
+                        GlassDivider()
+                        ChoiceRow("地點", WidgetCustom.Privacy.entries.map { it.label }, custom.hidePlace.ordinal) { saveCustom(custom.copy(hidePlace = WidgetCustom.Privacy.entries[it])) }
+                        GlassDivider()
+                        Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+                            Text("自訂一句話", color = palette.onSurface, fontSize = 16.sp)
+                            androidx.compose.material3.OutlinedTextField(custom.note, { custom = custom.copy(note = it.take(40)) }, Modifier.fillMaxWidth(), singleLine = true,
+                                placeholder = { Text("例如：出門記得帶鑰匙", color = palette.onSurfaceVariant, fontSize = 15.sp) })
+                            GlassOutlinedButton(onClick = { saveCustom(custom) }, modifier = Modifier.padding(top = 6.dp)) { Text("套用") }
+                        }
+                    }
+                    }
+                }
+            }
+        }
         GlassButton(onClick = { WidgetSync.request(ctx) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text("立即更新桌面天氣") }
+    }
+}
+
+/** One widget to add: a small picture of it, its name, and the 加入 button. */
+@Composable private fun WidgetAddCard(w: BuddyWidgetKind, canPin: Boolean, onAdd: () -> Unit) {
+    val palette = MaterialTheme.colorScheme
+    val (icon, colors) = when (w.receiver.simpleName) {
+        "WeatherBuddyWidgetReceiver" -> Icons.Rounded.WbSunny to listOf(Color(0xFF4A90E2), Color(0xFF8CC8F5))
+        "BuddyClockWidgetReceiver" -> Icons.Rounded.Schedule to listOf(Color(0xFF5856D6), Color(0xFF9D9BF5))
+        "BuddyForecastWidgetReceiver" -> Icons.Rounded.CalendarMonth to listOf(Color(0xFF34C759), Color(0xFF8EE3A8))
+        "BuddyOutingWidgetReceiver" -> Icons.Rounded.Umbrella to listOf(Color(0xFF0FA3B1), Color(0xFF7FD6E3))
+        "ThinnCityWidgetReceiver" -> Icons.Rounded.LocationCity to listOf(Color(0xFFFF9F0A), Color(0xFFFFD08A))
+        "ThinnHourlyWidgetReceiver" -> Icons.Rounded.ShowChart to listOf(Color(0xFF2F7BF5), Color(0xFF7FD4FF))
+        else -> Icons.Rounded.Warning to listOf(Color(0xFFFF453A), Color(0xFFFF9F0A))
+    }
+    Column(Modifier.width(150.dp).clip(RoundedCornerShape(22.dp)).background(palette.surface).border(.6.dp, palette.outlineVariant.copy(alpha = .5f), RoundedCornerShape(22.dp))
+        .clickable(enabled = canPin, onClickLabel = "加入 ${w.title}", onClick = onAdd).padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.fillMaxWidth().height(84.dp).clip(RoundedCornerShape(16.dp)).background(Brush.linearGradient(colors))
+            .drawBehind { drawRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = .28f), Color.Transparent), 0f, size.height * .6f)) }, contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = Color.White, modifier = Modifier.size(38.dp))
+        }
+        Text(w.title, color = palette.onSurface, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Text(w.note, color = palette.onSurfaceVariant, fontSize = 14.sp, maxLines = 2, lineHeight = 18.sp, modifier = Modifier.height(36.dp))
+        if (canPin) Box(Modifier.fillMaxWidth().height(34.dp).clip(CircleShape).background(palette.primary), contentAlignment = Alignment.Center) {
+            Text("加入", color = palette.onPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        }
     }
 }
 
@@ -305,7 +331,8 @@ private val WidgetSpring = spring<Float>(dampingRatio = .82f, stiffness = 380f)
     val reduce = rememberAppleReduceMotion()
     // Like the other settings pictures: the wallpaper drifts and the buddy floats for a few
     // cycles, then both rest (they start again whenever the page is opened).
-    val drift = rememberArtLoop(14000, .3f)
+    // The wallpaper stays still: a blurred copy of a moving picture was the page's main cost.
+    val drift = remember { mutableFloatStateOf(.3f) }
     val bob = rememberArtLoop(3600, .5f)
     val float = remember(motion) { derivedStateOf { if (!motion) 0f else .5f - .5f * kotlin.math.cos(bob.value * 2f * Math.PI.toFloat()) } }
     val glassy = look.mode == WidgetStyle.Mode.GLASS || look.mode == WidgetStyle.Mode.AUTO
@@ -339,14 +366,21 @@ private val WidgetSpring = spring<Float>(dampingRatio = .82f, stiffness = 380f)
             // Frosted glass: the wallpaper behind the card, blurred by the frost.
             if (glassy) Wallpaper(Modifier.fillMaxSize().blur((2f + 26f * frost).dp), drift)
             Box(Modifier.fillMaxSize().background(fill))
-            if (frost > .01f) Canvas(Modifier.fillMaxSize()) {
+            // Grain: the points are worked out once per size and then only redrawn at the new strength.
+            if (frost > .01f) Box(Modifier.fillMaxSize().drawWithCache {
                 var seed = 0x1F2E3D
-                repeat((size.width * size.height / 260f * frost).toInt().coerceAtMost(2400)) { i ->
+                val n = (size.width * size.height / 260f).toInt().coerceAtMost(2400)
+                val light = ArrayList<Offset>(n / 2 + 1); val dark = ArrayList<Offset>(n / 2 + 1)
+                repeat(n) { i ->
                     seed = seed * 1103515245 + 12345; val x = ((seed ushr 8) and 0xFFFF) / 65535f * size.width
                     seed = seed * 1103515245 + 12345; val y = ((seed ushr 8) and 0xFFFF) / 65535f * size.height
-                    drawCircle(if (i % 2 == 0) Color.White.copy(alpha = .14f * frost) else Color.Black.copy(alpha = .08f * frost), .9f, Offset(x, y))
+                    (if (i % 2 == 0) light else dark).add(Offset(x, y))
                 }
-            }
+                onDrawBehind {
+                    drawPoints(light, androidx.compose.ui.graphics.PointMode.Points, Color.White.copy(alpha = .14f * frost), 1.8f)
+                    drawPoints(dark, androidx.compose.ui.graphics.PointMode.Points, Color.Black.copy(alpha = .08f * frost), 1.8f)
+                }
+            })
             if (edge > .01f) Box(Modifier.fillMaxSize().border(1.2.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = .75f * edge), Color.White.copy(alpha = .08f * edge),
                 Color.White.copy(alpha = .4f * edge))), RoundedCornerShape(corner)))
 

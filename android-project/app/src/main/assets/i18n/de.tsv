@@ -642,6 +642,7 @@
 22a2250e	Hafenleuchtturm
 22acfe2e	Morgendlicher Arbeitsweg
 22bbc985	Flach
+22ce15ae	Begleiter
 22cfb878	0–6 Uhr
 22d58502	1,5 km
 22dffd35	Die UV-Werte sollen in den nächsten Stunden hoch sein. Denk an Sonnenschutz.
@@ -1819,6 +1820,7 @@
 63ec6a4a	Countdown ins neue Jahr · {0}
 63f109f5	In 3 Tagen
 63fd4139	Katastrophenschutz und Wasser
+63fe661f	Uhr, Datum und die nächsten Stunden
 64350ddc	Intensität {0}+
 647967f0	Guangfu
 647bcf7e	Widget-Wetter jetzt aktualisieren
@@ -1918,6 +1920,7 @@
 699434b4	Landkreis und Stadt Chiayi
 6996a43b	Vorlauf: {0}
 699f06ab	China · Erdbeben-Frühwarnnetz
+69a5a21a	Datenschutz
 69afadc0	▶ Anhören
 69b82a07	Vor {0} Std.
 69bf4630	Versionsdetails ausblenden
@@ -2085,6 +2088,7 @@
 73a12cd7	Landesweite Aktualisierung unvollständig; zwischengespeicherte Daten werden angezeigt. Prüfe die Meldungszeiten.
 73bb1f16	Zwei Glastöne, leicht
 73d0535d	Erdbeben-Einstellungszentrale
+73e1bdc8	Inhalt
 73eb0302	Uhr und Begleiter
 73eec14e	Lautstärke
 73f5af38	Freizeit
@@ -2148,6 +2152,7 @@
 77dfba3b	Weckerlautstärke verwenden
 780a774f	Das rechte Rad ist die Endstunde (0–23).
 78178424	Danach　{0} · {1}
+781b99ea	Vorschau beenden
 782014fa	Grundlage: {0}
 78344a66	Erscheinungsbild und Bedienung
 78372eb3	Unterbringung möglich
@@ -2175,6 +2180,7 @@
 795824df	Radar-Deckkraft
 795c85bd	Landwarngebiete
 7965ae6b	Der AQI liegt bei etwa {0} ({1}, Modellschätzung). Empfindliche Personen sollten weniger draußen sein, eine Maske tragen und die Fenster schließen.
+796674b6	Erdbebenwarnung erhalten
 7985045b	Tsunami
 79a626f2	Aus
 79a68973	Richtet sich nach Launcher, Energiesparen und „Bewegung reduzieren“
@@ -2214,6 +2220,7 @@
 7c2ce6e1	◌ Staub
 7c311a4a	Freund-Animationen
 7c356d30	Seewetterdaten derzeit nicht verfügbar; bitte erneut versuchen
+7c36601f	Erwartete Intensität hier {0}
 7c3a6c9b	Infrarot
 7c486f6f	Erdbeben-Wiedergabe
 7c4a2e87	Android-16-Live-Updates (ab One UI 8)
@@ -2483,6 +2490,7 @@
 8bc65aaa	auf das Tempo achten
 8bc7058d	Installationsprogramm kann nicht geöffnet werden
 8bd88f79	Name der Aufgabe
+8bf1fb10	Stündlich
 8bf892b3	Osaka
 8bff4b96	Kreiswarnungen noch nicht geprüft
 8c1d0a6d	Fotos und Videos bleiben nur auf deinem Telefon: Fotos unter Pictures/thinn-khi, Videos unter Movies/thinn-khi, Aufnahmen unter Recordings/thinn-khi.
@@ -3556,6 +3564,7 @@ c51136c8	Regen innerhalb von 5 Minuten erwartet
 c51ce6a3	Rund um Taiwan
 c51d8a73	Landkreis Hsinchu
 c51f59cc	Vorsicht vor Böen bei Aktivitäten im Freien
+c531ccde	{0} hinzufügen
 c53d0f60	Telefon an den Himmel halten und Sternbilder, Planeten und Milchstraße live finden
 c54d0fd7	{0} bearbeiten
 c55963fa	Tiefstwert
@@ -3834,6 +3843,7 @@ d3adb721	Magnitude 7,3, Tiefe 8 Kilometer. Der historische Bericht nennt eine ma
 d3ba8ed8	Schnitt {0} km/h
 d3c6bc78	Lanyang-Ebene
 d3e58133	Knapp
+d3ec5adf	Da
 d4045b4b	Steinhaussiedlung auf Matsu
 d4186af9	Reinweiß
 d4188bf9	{0}:{1} · tippen, um den Weckbildschirm zu öffnen
@@ -4537,6 +4547,7 @@ fcdeba8c	Der Regen ist so laut …
 fce43c82	Leichte Shorts
 fd306613	Glastransparenz
 fd5c0bdb	Glanz
+fd60bd0b	Vorschau: {0}
 fd6157e4	Die nächsten 6 Stunden
 fd73ff42	Intensität {0} bei dir
 fd7b9d32	Deine Software ist auf dem neuesten Stand.

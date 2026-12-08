@@ -33,8 +33,8 @@ class BuddyClockRenderingTest {
                 assertTrue(clock.width>0&&clock.height>0)
                 val date=children.single{it.id==R.id.buddy_clock_date} as TextClock
                 assertEquals(View.VISIBLE,date.visibility)
-                assertEquals("M月d日",date.format12Hour.toString());assertEquals("M月d日",date.format24Hour.toString())
-                assertTrue(date.text.toString().matches(Regex("[0-9]{1,2}月[0-9]{1,2}日")))
+                assertTrue(date.format12Hour.toString() in setOf("M月d日","M月d日 EEE"));assertEquals(date.format12Hour.toString(),date.format24Hour.toString())
+                assertTrue(date.text.toString().matches(Regex("[0-9]{1,2}月[0-9]{1,2}日( 週.)?")))
                 assertEquals("$name cut off its month/day date",0,date.layout.getEllipsisCount(0))
                 val temp=children.single{it.id==R.id.buddy_clock_temp} as TextView
                 assertTrue(temp.text.startsWith("24°"))

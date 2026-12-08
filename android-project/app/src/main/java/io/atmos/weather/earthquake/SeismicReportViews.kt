@@ -119,13 +119,8 @@ data class SeismicOlderReports(val loading:Boolean,val failed:Boolean,val allLoa
         else->true
     }}.sortedByDescending{it.origin}
     Column(Modifier.fillMaxWidth().testTag("seismic-report-list"),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment=Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("地震報告",color=palette.onSurface,fontSize=22.sp,fontWeight=FontWeight.Bold)
-                Text(source,color=palette.onSurfaceVariant,fontSize=14.sp)
-            }
-            if(loading)Text("更新中…",color=palette.onSurfaceVariant,fontSize=14.sp)
-        }
+        // The switch above already says 地震報告; only the refresh state is shown here.
+        if(loading)Text("更新中…",color=palette.onSurfaceVariant,fontSize=14.sp)
         // iOS 27 filter capsules: clear glass with the shared sun-lit rim; the chosen one is tinted.
         val opaque=io.atmos.weather.ui.rememberAppleReduceTransparency()
         val light=io.atmos.weather.ui.GlassLight.current(follow=!opaque)

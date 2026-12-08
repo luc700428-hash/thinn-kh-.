@@ -221,7 +221,6 @@ internal object SeismicReportFacts {
             }
         }
         Spacer(Modifier.height(4.dp))
-        Text("每一格是一次地震，顏色是最大震度", color = palette.onSurfaceVariant, fontSize = 14.sp)
     }
 }
 

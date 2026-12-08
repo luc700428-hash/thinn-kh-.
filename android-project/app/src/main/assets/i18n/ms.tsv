@@ -642,6 +642,7 @@
 22a2250e	Rumah api pelabuhan
 22acfe2e	Perjalanan pagi
 22bbc985	Cetek
+22ce15ae	Rakan
 22cfb878	0–6
 22d58502	1.5 km
 22dffd35	Tahap UV diramal tinggi dalam beberapa jam akan datang. Jangan lupa perlindungan matahari.
@@ -1819,6 +1820,7 @@
 63ec6a4a	Kiraan detik Tahun Baharu · {0}
 63f109f5	Dalam 3 hari
 63fd4139	Keselamatan & air
+63fe661f	Jam, tarikh dan beberapa jam akan datang
 64350ddc	Keamatan {0}+
 647967f0	Guangfu
 647bcf7e	Kemas kini cuaca widget sekarang
@@ -1918,6 +1920,7 @@
 699434b4	Daerah & Bandar Chiayi
 6996a43b	Seawal: {0}
 699f06ab	China · Rangkaian Amaran Awal Gempa China
+69a5a21a	Privasi
 69afadc0	▶ Pratonton
 69b82a07	{0} jam lalu
 69bf4630	Sembunyikan butiran versi
@@ -2085,6 +2088,7 @@
 73a12cd7	Kemas kini seluruh negara tidak selesai; menunjukkan data cache. Semak masa pengumuman.
 73bb1f16	Dua nada kaca, ringan
 73d0535d	Pusat tetapan gempa bumi
+73e1bdc8	Kandungan
 73eb0302	Jam dan rakan
 73eec14e	Kelantangan
 73f5af38	Santai
@@ -2148,6 +2152,7 @@
 77dfba3b	Guna kelantangan penggera
 780a774f	Roda kanan ialah jam tamat (0–23).
 78178424	Selepas itu　{0} · {1}
+781b99ea	Hentikan pratonton
 782014fa	Berdasarkan: {0}
 78344a66	Penampilan & kawalan
 78372eb3	Boleh menempatkan
@@ -2175,6 +2180,7 @@
 795824df	Kelegapan radar
 795c85bd	Kawasan amaran darat
 7965ae6b	AQI sekarang kira-kira {0} ({1}, anggaran model). Golongan sensitif patut mengurangkan aktiviti luar; pakai pelitup muka di luar dan tutup tingkap.
+796674b6	Amaran gempa diterima
 7985045b	Tsunami
 79a626f2	Dimatikan
 79a68973	Mengikut tetapan pelancar, penjimatan bateri dan kurangkan gerakan
@@ -2214,6 +2220,7 @@
 7c2ce6e1	◌ Debu
 7c311a4a	Animasi rakan
 7c356d30	Data marin tidak tersedia sekarang; sila cuba lagi
+7c36601f	Jangkaan keamatan di sini {0}
 7c3a6c9b	Inframerah
 7c486f6f	Main semula gempa bumi
 7c4a2e87	Kemas kini Langsung Android 16 (One UI 8+)
@@ -2483,6 +2490,7 @@
 8bc65aaa	perhatikan kelajuan
 8bc7058d	Tidak dapat membuka pemasang
 8bd88f79	Nama tugasan
+8bf1fb10	Setiap jam
 8bf892b3	Osaka
 8bff4b96	Amaran daerah belum disemak
 8c1d0a6d	Foto dan video hanya kekal pada telefon anda: foto dalam Pictures/thinn-khi, video dalam Movies/thinn-khi, rakaman dalam Recordings/thinn-khi.
@@ -3556,6 +3564,7 @@ c51136c8	Hujan dijangka dalam 5 minit
 c51ce6a3	Sekitar Taiwan
 c51d8a73	Daerah Hsinchu
 c51f59cc	Berhati-hati dengan tiupan angin semasa aktiviti luar
+c531ccde	Tambah {0}
 c53d0f60	Halakan telefon ke langit untuk mencari buruj, planet dan Bima Sakti secara langsung
 c54d0fd7	Edit {0}
 c55963fa	Rendah
@@ -3834,6 +3843,7 @@ d3adb721	Magnitud 7.3, kedalaman 8 kilometer. Laporan sejarah mencatatkan keamat
 d3ba8ed8	Purata {0} km/j
 d3c6bc78	Dataran Lanyang
 d3e58133	Ketat
+d3ec5adf	Tiba
 d4045b4b	Rumah batu Matsu
 d4186af9	Putih
 d4188bf9	{0}:{1} · ketik untuk membuka skrin penggera
@@ -4537,6 +4547,7 @@ fcdeba8c	Bunyi hujan bisingnya…
 fce43c82	Seluar pendek ringan
 fd306613	Ketelusan kaca
 fd5c0bdb	Kilauan
+fd60bd0b	Pratonton {0}
 fd6157e4	6 jam akan datang
 fd73ff42	Keamatan {0} di tempat anda
 fd7b9d32	Perisian anda sudah terkini.

@@ -25,6 +25,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import io.atmos.weather.ui.AppleNavSymbols
 import androidx.compose.ui.graphics.graphicsLayer
@@ -295,6 +297,8 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
             }
             Spacer(Modifier.height(6.dp))
             SettingsSectionTitle("節慶")
+            SettingsArt(SettingsArtKind.FESTIVAL)
+            Spacer(Modifier.height(10.dp))
             IOSV25SettingsGroup { FestivalSettings(prefs) }
         })
     }
@@ -411,6 +415,45 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
 private data class SettingsEntry(val title:String,val icon:androidx.compose.ui.graphics.vector.ImageVector,
     val color:Color,val action:()->Unit,val detail:String?=null)
 
+/** One festival to preview: its colours, its symbol and its name; pressing sinks it like a key. */
+@Composable private fun FestivalTile(f:io.atmos.weather.festival.Festival,on:Boolean,onClick:()->Unit) {
+    val (icon,colors)=when(f) {
+        io.atmos.weather.festival.Festival.NEW_YEAR,io.atmos.weather.festival.Festival.NEW_YEARS_EVE->Icons.Rounded.Celebration to listOf(Color(0xFF231546),Color(0xFF6A3FD0))
+        io.atmos.weather.festival.Festival.LUNAR_NEW_YEAR->Icons.Rounded.AutoAwesome to listOf(Color(0xFFB3121F),Color(0xFFFF5A3D))
+        io.atmos.weather.festival.Festival.LANTERN->Icons.Rounded.Lightbulb to listOf(Color(0xFFC2410C),Color(0xFFFFB04D))
+        io.atmos.weather.festival.Festival.VALENTINE,io.atmos.weather.festival.Festival.QIXI->Icons.Rounded.Favorite to listOf(Color(0xFFD81B60),Color(0xFFFF8FB4))
+        io.atmos.weather.festival.Festival.CHILDREN->Icons.Rounded.ChildCare to listOf(Color(0xFF0A84FF),Color(0xFF7FD4FF))
+        io.atmos.weather.festival.Festival.QINGMING->Icons.Rounded.Spa to listOf(Color(0xFF1E7A4C),Color(0xFF8EE3A8))
+        io.atmos.weather.festival.Festival.MOTHERS_DAY->Icons.Rounded.LocalFlorist to listOf(Color(0xFFE0365F),Color(0xFFFFB3C6))
+        io.atmos.weather.festival.Festival.DRAGON_BOAT->Icons.Rounded.Rowing to listOf(Color(0xFF0F766E),Color(0xFF5EEAD4))
+        io.atmos.weather.festival.Festival.FATHERS_DAY->Icons.Rounded.Man to listOf(Color(0xFF1D4ED8),Color(0xFF93C5FD))
+        io.atmos.weather.festival.Festival.GHOST_FESTIVAL->Icons.Rounded.Nightlight to listOf(Color(0xFF3B2A6B),Color(0xFF8B7BD8))
+        io.atmos.weather.festival.Festival.MID_AUTUMN->Icons.Rounded.Brightness3 to listOf(Color(0xFF1E2A55),Color(0xFFFFC94D))
+        io.atmos.weather.festival.Festival.TEACHERS_DAY->Icons.Rounded.School to listOf(Color(0xFF7C3AED),Color(0xFFC4B5FD))
+        io.atmos.weather.festival.Festival.NATIONAL_DAY->Icons.Rounded.Flag to listOf(Color(0xFFB91C1C),Color(0xFF2563EB))
+        io.atmos.weather.festival.Festival.HALLOWEEN->Icons.Rounded.Pets to listOf(Color(0xFF1C1917),Color(0xFFF97316))
+        io.atmos.weather.festival.Festival.WINTER_SOLSTICE->Icons.Rounded.AcUnit to listOf(Color(0xFF0E7490),Color(0xFFBAE6FD))
+        io.atmos.weather.festival.Festival.CHRISTMAS->Icons.Rounded.Park to listOf(Color(0xFF14532D),Color(0xFFDC2626))
+    }
+    val source=remember{androidx.compose.foundation.interaction.MutableInteractionSource()}
+    val pressed by source.collectIsPressedAsState()
+    val scale by animateFloatAsState(if(pressed) .94f else 1f,spring(.6f,700f),label="festival-tile")
+    val ring by animateFloatAsState(if(on) 1f else 0f,spring(.8f,400f),label="festival-on")
+    Column(Modifier.width(92.dp).graphicsLayer{scaleX=scale;scaleY=scale}
+        .clickable(source,null,onClickLabel=if(on)"停止預覽" else "預覽 ${f.label}",onClick=onClick),horizontalAlignment=Alignment.CenterHorizontally) {
+        Box(Modifier.size(84.dp).drawBehind{
+            if(ring>0f) drawRoundRect(colors[1].copy(alpha=.55f*ring),topLeft=Offset(-4.dp.toPx(),-4.dp.toPx()),
+                size=androidx.compose.ui.geometry.Size(size.width+8.dp.toPx(),size.height+8.dp.toPx()),cornerRadius=androidx.compose.ui.geometry.CornerRadius(26.dp.toPx()),
+                style=androidx.compose.ui.graphics.drawscope.Stroke(2.5.dp.toPx()))
+        }.clip(RoundedCornerShape(22.dp)).background(Brush.linearGradient(colors))
+            .drawBehind{drawRect(Brush.verticalGradient(listOf(Color.White.copy(alpha=.3f),Color.Transparent),0f,size.height*.55f))},contentAlignment=Alignment.Center) {
+            Icon(if(on) Icons.Rounded.Stop else icon,null,tint=Color.White,modifier=Modifier.size(36.dp))
+        }
+        Text(f.label,fontSize=14.sp,color=MaterialTheme.colorScheme.onSurface,maxLines=1,modifier=Modifier.padding(top=6.dp),
+            fontWeight=if(on) FontWeight.SemiBold else null)
+    }
+}
+
 /** 節慶彩蛋: on/off, sounds, and a one-minute preview of any festival. */
 @Composable private fun FestivalSettings(prefs:android.content.SharedPreferences) {
     var effects by remember { mutableStateOf(prefs.getBoolean(io.atmos.weather.festival.FestivalDirector.SETTING,true)) }
@@ -426,17 +469,12 @@ private data class SettingsEntry(val title:String,val icon:androidx.compose.ui.g
     if(effects) {
         GlassDivider()
         Text("預覽",fontSize=15.sp,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.padding(start=16.dp,top=12.dp,bottom=8.dp))
-        // One scrolling row of equal pills, the same pill used everywhere else.
+        // One scrolling row of small picture tiles, one per festival; the playing one glows.
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start=14.dp,end=14.dp,bottom=14.dp),
-            horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            horizontalArrangement=Arrangement.spacedBy(10.dp)) {
             io.atmos.weather.festival.Festival.entries.forEach { f ->
                 val on=io.atmos.weather.festival.FestivalDirector.preview?.festival==f
-                Box(Modifier.height(38.dp).clip(RoundedCornerShape(9999.dp))
-                    .background(if(on)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha=.07f))
-                    .clickable { if(on) io.atmos.weather.festival.FestivalDirector.stopPreview() else io.atmos.weather.festival.FestivalDirector.startPreview(f) }
-                    .padding(horizontal=16.dp),contentAlignment=Alignment.Center) {
-                    Text(f.label,fontSize=15.sp,color=if(on)MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,maxLines=1)
-                }
+                FestivalTile(f,on) { if(on) io.atmos.weather.festival.FestivalDirector.stopPreview() else io.atmos.weather.festival.FestivalDirector.startPreview(f) }
             }
         }
     }

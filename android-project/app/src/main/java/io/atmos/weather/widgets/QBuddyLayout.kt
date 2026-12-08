@@ -33,10 +33,24 @@ internal object QBuddyLayout {
             if (width >= 1 && height >= 1 && top >= 0 && top + height <= h + .1f && x >= 0 && x + width <= w + .1f)
                 out += WidgetRegion(kind, x, top, width, height, text, font, soft, lines, bold, index)
         }
-        fun fit(desired: Float, text: String, width: Float, maxHeight: Float) = minOf(desired / p.textScale,
-            width / (units(text) * WidgetTypography.MAX), maxHeight / (LINE * WidgetTypography.MAX)) * p.textScale
+        // r59: text spends more of its space at the usual size and still fits at the largest one.
+        val roomK = (.8f + .2f * (p.textScale - 1f) / (WidgetTypography.MAX - 1f)).coerceIn(.62f, 1f)
+        fun fit(desired: Float, text: String, width: Float, maxHeight: Float) = minOf(desired,
+            width / (units(text) * 1.08f) * roomK, maxHeight / LINE * roomK)
 
+        /**
+         * The big reading (the clock's time, the buddy's temperature). It is one line of digits, so
+         * it needs less line height than text, and it spends more of its space at the usual text
+         * size while still fitting at the largest one.
+         */
+        val heroLine = 1.42f
+        fun heroFit(desired: Float, text: String, width: Float, maxHeight: Float): Float {
+            val k = (.8f + .2f * (p.textScale - 1f) / (WidgetTypography.MAX - 1f)).coerceIn(.62f, 1f)
+            return minOf(desired, width / ((units(text) + .2f) * 1.02f) * k, maxHeight / heroLine * k)
+        }
         val clock = family == 8
+        /** Line height for the time: a 12-hour time carries 上午/下午, which sits taller than digits. */
+        val timeLine = if (hour24) heroLine else 1.56f
         val ev = d.event
         // Under the temperature: the condition, or the warning's title while one is on.
         val condition = ev?.title ?: d.description()
@@ -115,7 +129,7 @@ internal object QBuddyLayout {
         fun reading(x: Float, top: Float, width: Float, rowH: Float) {
             // The temperature keeps the size it always had; the condition joins only when readable.
             val font = fit(p.body, d.temperature, width, rowH)
-            val tempW = minOf(width, (units(d.temperature) + .3f) * font * WidgetTypography.MAX)
+            val tempW = minOf(width, (units(d.temperature) + .5f) * font * 1.1f)
             val rest = width - tempW - gap
             val (text, cf) = if (rest > 0f) conditionLine(rest, rowH) else condition to 0f
             if (cf >= 8f) {
@@ -138,6 +152,8 @@ internal object QBuddyLayout {
             minOf(p.caption / p.textScale, width / (4.5f * WidgetTypography.MAX), maxHeight / (LINE * WidgetTypography.MAX)) * p.textScale
         val headerH = (usable * .13f).coerceIn(18f, 70f)
         val minimumHero = if (heroBeside) 44f else 24f + gap + 13f * LINE * WidgetTypography.MAX + (if (clock) gap + 13f * LINE * WidgetTypography.MAX else 0f)
+        /** Whether today's high and low already sit under the temperature. */
+        var rangeShown = false
         val cityLabel = if (ev != null) "${ev.kind.label} · $city" else city
         if (clock) {
             // The clock widget shows the time big in its hero; its header is the city.
@@ -146,7 +162,7 @@ internal object QBuddyLayout {
             if (ev != null || usable - headerH - gap >= minimumHero && !(!heroBeside && usable < 170f)) {
                 val cityFont = minOf(p.city, headerH / LINE)
                 // The clock's header names the condition first, then the place.
-                add(WidgetRegion.Kind.TEXT, 0f, 0f, w, cityFont * LINE, ev?.title ?: "$condition · $city", cityFont, bold = true)
+                add(WidgetRegion.Kind.TEXT, 0f, 0f, w, cityFont * LINE, ev?.title ?: city, cityFont, bold = true)
                 if (ev != null) titleShown = true
                 y = headerH + gap
             }
@@ -177,28 +193,38 @@ internal object QBuddyLayout {
             val side = minOf(w * buddyShare, (usable - y) * heightShare, 340f).coerceAtLeast(40f).coerceAtMost(usable - y)
             val pw = w - side - gap
             if (clock) {
-                // The clock gets its own height, so a modest buddy never limits the time's size.
-                val heroH = maxOf(side, minOf((usable - y) * .44f, 260f))
-                val rowReserve = heroH * .32f
-                val dateW = pw * .56f; val dateFont = dateRowFont(dateW, rowReserve)
-                val timeFont = fit(p.clock * 1.6f, timeSample, pw, (heroH - rowReserve - gap).coerceAtLeast(14f))
-                add(WidgetRegion.Kind.TIME, 0f, y, pw, timeFont * LINE, font = timeFont)
-                val rowTop = y + heroH - rowReserve
-                add(WidgetRegion.Kind.DATE, 0f, rowTop, dateW, dateFont * LINE, font = dateFont, soft = true)
-                reading(dateW + gap, rowTop, pw - dateW - gap, rowReserve)
+                // r59: the time is the picture. A big time, the date under it, then the weather
+                // in one line, all left-aligned to the same edge; the buddy keeps the right.
+                val line = 25f
+                val heroH = maxOf(side, minOf((usable - y) * .52f, 300f), line * 4.4f).coerceAtMost(usable - y)
+                val readH = maxOf(heroH * .18f, line); val dateH = maxOf(heroH * .16f, line)
+                val timeFont = heroFit(p.clock * 2.4f, timeSample, pw, (heroH - readH - dateH - gap * 2).coerceAtLeast(14f) * heroLine / timeLine)
+                add(WidgetRegion.Kind.TIME, 0f, y, pw, timeFont * timeLine, font = timeFont)
+                val dateTop = y + timeFont * timeLine + gap * .5f
+                val longDate = fit(p.body * 1.15f, "11月17日 週二", pw, dateH)
+                val dateText = if (longDate >= 9f) "M月d日 EEE" else "M月d日"
+                val dateFont = if (longDate >= 9f) longDate else fit(p.body * 1.15f, "11月17日", pw, dateH)
+                add(WidgetRegion.Kind.DATE, 0f, dateTop, pw, dateFont * LINE, dateText, dateFont, soft = true)
+                reading(0f, dateTop + dateFont * LINE + gap, pw, (y + heroH - dateTop - dateFont * LINE - gap).coerceIn(10f, readH * 1.4f))
                 add(WidgetRegion.Kind.ART, w - side, y + (heroH - side) / 2f, side, side)
                 y += heroH - side
             } else {
                 // The reading: temperature with the condition under it, sized by the widget alone.
                 // A small buddy never squeezes the condition: the reading gets a minimum height.
-                val condH = maxOf(side * .24f, 9f * LINE * WidgetTypography.MAX)
-                val heroH = maxOf(side, condH + 16f * LINE * WidgetTypography.MAX)
-                val tempFont = fit(p.hero * 1.3f, d.temperature, pw, heroH - condH)
+                // r59: a large temperature, and the condition with today's high and low under it.
+                val condH = maxOf(side * .2f, 25f)
+                val heroH = maxOf(side, condH + 16f * LINE * WidgetTypography.MAX, minOf((usable - y) * .5f, 260f)).coerceAtMost(usable - y)
+                // With room, today's high and low get their own line under the condition.
+                val rangeH = if (family == 7 && ev == null && heroH - condH * 2 >= 22f * heroLine) condH else 0f
+                val tempFont = heroFit(p.hero * 2.6f, d.temperature, pw, heroH - condH - rangeH)
                 val (condText, condFont) = conditionLine(pw, condH)
-                val block = tempFont * LINE + condFont * LINE
+                val rangeFont = if (rangeH > 0f) fit(p.body, range, pw, rangeH) else 0f
+                val showRange = rangeFont >= 8f
+                val block = tempFont * heroLine + condFont * LINE + (if (showRange) rangeFont * LINE else 0f)
                 val top = y + (heroH - block).coerceAtLeast(0f) / 2f
-                add(WidgetRegion.Kind.TEMPERATURE, 0f, top, pw, tempFont * LINE, d.temperature, tempFont, bold = true)
-                add(WidgetRegion.Kind.TEXT, 0f, top + tempFont * LINE, pw, condFont * LINE, condText, condFont, soft = ev == null, bold = ev != null)
+                add(WidgetRegion.Kind.TEMPERATURE, 0f, top, pw, tempFont * heroLine, d.temperature, tempFont, bold = true)
+                add(WidgetRegion.Kind.TEXT, 0f, top + tempFont * heroLine, pw, condFont * LINE, condText, condFont, soft = ev == null, bold = ev != null)
+                if (showRange) { add(WidgetRegion.Kind.TEXT, 0f, top + tempFont * heroLine + condFont * LINE, pw, rangeFont * LINE, range, rangeFont, soft = true); rangeShown = true }
                 add(WidgetRegion.Kind.ART, w - side, y + (heroH - side) / 2f, side, side)
                 y += heroH - side
             }
@@ -209,15 +235,15 @@ internal object QBuddyLayout {
             // Non-clock: the temperature plus the condition line under it (readable even at the smallest text size).
             val conditionMin = 9f * LINE * WidgetTypography.MAX
             val readingMin = if (clock) 13f * LINE * WidgetTypography.MAX + gap + rowReserve else 16f * LINE * WidgetTypography.MAX + conditionMin
-            val clockTime = usable * .30f
+            val clockTime = usable * .36f
             val side = (if (clock) minOf(w * .86f, usable - y - clockTime - minOf(rowReserve, usable * .20f) - gap * 3, 260f)
                 else minOf(w * .86f, (usable - y - readingMin - gap) * (if (usable - y > 320f) .46f else 1f), 260f)).coerceAtLeast(0f)
             if (side >= 24f) { add(WidgetRegion.Kind.ART, (w - side) / 2f, y, side, side); y += side + gap }
             if (clock) {
                 val row = minOf(rowReserve, usable * .20f)
                 val timeReserve = minOf(usable - y - row - gap, clockTime).coerceAtLeast(12f)
-                val timeFont = fit(p.clock * 1.3f, timeSample, w, timeReserve)
-                add(WidgetRegion.Kind.TIME, 0f, y, w, timeFont * LINE, font = timeFont); y += timeReserve + gap
+                val timeFont = heroFit(p.clock * 2.2f, timeSample, w, timeReserve * heroLine / timeLine)
+                add(WidgetRegion.Kind.TIME, 0f, y, w, timeFont * timeLine, font = timeFont); y += timeReserve + gap
                 val dateW = w * .58f; val dateFont = dateRowFont(dateW, row)
                 add(WidgetRegion.Kind.DATE, 0f, y, dateW, dateFont * LINE, font = dateFont, soft = true)
                 reading(dateW + gap, y, w - dateW - gap, row)
@@ -226,10 +252,10 @@ internal object QBuddyLayout {
                 val reserve = minOf(usable - y, maxOf(usable * .34f, readingMin)).coerceAtLeast(14f)
                 // Temperature, with the condition on the line under it.
                 val condH = maxOf(reserve * .36f, conditionMin).coerceAtMost(reserve * .5f)
-                val tempFont = fit(p.hero, d.temperature, w, reserve - condH)
-                add(WidgetRegion.Kind.TEMPERATURE, 0f, y, w, tempFont * LINE, d.temperature, tempFont, bold = true)
+                val tempFont = heroFit(p.hero * 2f, d.temperature, w, reserve - condH)
+                add(WidgetRegion.Kind.TEMPERATURE, 0f, y, w, tempFont * heroLine, d.temperature, tempFont, bold = true)
                 val (condText, condFont) = conditionLine(w, condH)
-                add(WidgetRegion.Kind.TEXT, 0f, y + tempFont * LINE, w, condFont * LINE, condText, condFont, soft = ev == null, bold = ev != null)
+                add(WidgetRegion.Kind.TEXT, 0f, y + tempFont * heroLine, w, condFont * LINE, condText, condFont, soft = ev == null, bold = ev != null)
                 y += reserve + gap
             }
         }
@@ -240,7 +266,7 @@ internal object QBuddyLayout {
             if (value.isBlank() || this.y + height > bottom + .1f) return false
             add(WidgetRegion.Kind.TEXT, x, this.y, this.w, height, value, font, soft, lines, bold); this.y += height + gap; return true
         }
-        fun Column.description(): Boolean = text(range, p.caption, soft = true)
+        fun Column.description(): Boolean = !rangeShown && text(range, p.caption, soft = true)
         fun Column.hours(): Boolean {
             if (d.hours.isEmpty()) return false
             val art = 26f * p.typeGrowth

@@ -642,6 +642,7 @@
 22a2250e	Hải đăng bến cảng
 22acfe2e	Đi làm buổi sáng
 22bbc985	Nông
+22ce15ae	Bạn đồng hành
 22cfb878	0–6 giờ
 22d58502	1,5 km
 22dffd35	Chỉ số UV dự báo cao trong vài giờ tới. Nhớ chống nắng.
@@ -1819,6 +1820,7 @@
 63ec6a4a	Đếm ngược năm mới · {0}
 63f109f5	Sau 3 ngày
 63fd4139	Phòng chống thiên tai & nguồn nước
+63fe661f	Đồng hồ, ngày và vài giờ tới
 64350ddc	Cường độ {0} trở lên
 647967f0	Guangfu
 647bcf7e	Cập nhật thời tiết tiện ích ngay
@@ -1918,6 +1920,7 @@
 699434b4	Huyện & thành phố Gia Nghĩa
 6996a43b	Báo trước: {0}
 699f06ab	Trung Quốc · Mạng cảnh báo sớm động đất
+69a5a21a	Quyền riêng tư
 69afadc0	▶ Nghe thử
 69b82a07	{0} giờ trước
 69bf4630	Thu gọn chi tiết phiên bản
@@ -2085,6 +2088,7 @@
 73a12cd7	Cập nhật toàn quốc chưa xong; đang hiện dữ liệu bộ nhớ đệm. Hãy kiểm tra thời gian thông báo.
 73bb1f16	Hai tiếng thủy tinh, nhẹ nhàng
 73d0535d	Trung tâm cài đặt động đất
+73e1bdc8	Nội dung
 73eb0302	Đồng hồ và bạn đồng hành
 73eec14e	Âm lượng
 73f5af38	Thường ngày
@@ -2148,6 +2152,7 @@
 77dfba3b	Dùng âm lượng báo thức
 780a774f	Bánh xe bên phải là giờ kết thúc (0–23).
 78178424	Kế tiếp　{0} · {1}
+781b99ea	Dừng xem trước
 782014fa	Căn cứ: {0}
 78344a66	Giao diện & thao tác
 78372eb3	Có thể bố trí
@@ -2175,6 +2180,7 @@
 795824df	Độ trong suốt radar
 795c85bd	Khu vực cảnh báo trên đất liền
 7965ae6b	AQI hiện khoảng {0} ({1}, ước tính mô hình). Nhóm nhạy cảm nên hạn chế ra ngoài, đeo khẩu trang khi ra ngoài và đóng cửa sổ trong nhà.
+796674b6	Đã nhận cảnh báo động đất
 7985045b	Sóng thần
 79a626f2	Chưa bật
 79a68973	Theo cài đặt màn hình chính, tiết kiệm pin và giảm hiệu ứng chuyển động
@@ -2214,6 +2220,7 @@
 7c2ce6e1	◌ Bụi
 7c311a4a	Hoạt ảnh bạn Q
 7c356d30	Hiện không lấy được dữ liệu biển, vui lòng thử lại
+7c36601f	Cường độ dự kiến tại đây {0}
 7c3a6c9b	Hồng ngoại
 7c486f6f	Phát lại động đất
 7c4a2e87	Live Updates Android 16 (One UI 8+)
@@ -2483,6 +2490,7 @@
 8bc65aaa	hãy chú ý tốc độ
 8bc7058d	Không mở được trình cài đặt
 8bd88f79	Tên việc
+8bf1fb10	Theo giờ
 8bf892b3	Osaka
 8bff4b96	Chưa kiểm tra cảnh báo của huyện/thành phố
 8c1d0a6d	Ảnh và video chỉ lưu trên điện thoại của bạn: ảnh ở Pictures/thinn-khi, video ở Movies/thinn-khi, ghi âm ở Recordings/thinn-khi.
@@ -3556,6 +3564,7 @@ c51136c8	Dự kiến mưa trong 5 phút
 c51ce6a3	Quanh Đài Loan
 c51d8a73	Huyện Tân Trúc
 c51f59cc	Chú ý gió giật khi hoạt động ngoài trời
+c531ccde	Thêm {0}
 c53d0f60	Hướng điện thoại lên trời để tìm chòm sao, hành tinh và Ngân Hà theo thời gian thực
 c54d0fd7	Sửa {0}
 c55963fa	Thấp nhất
@@ -3834,6 +3843,7 @@ d3adb721	Độ lớn 7,3, độ sâu 8 ki-lô-mét. Báo cáo lịch sử ghi nh
 d3ba8ed8	Trung bình {0} km/h
 d3c6bc78	Đồng bằng Lan Dương
 d3e58133	Căng thẳng
+d3ec5adf	Đã đến
 d4045b4b	Làng nhà đá Mã Tổ
 d4186af9	Trắng tinh
 d4188bf9	{0}:{1} · nhấn để mở màn hình báo thức
@@ -4537,6 +4547,7 @@ fcdeba8c	Tiếng mưa ồn quá…
 fce43c82	Quần short mỏng
 fd306613	Độ trong của kính
 fd5c0bdb	Vệt sáng
+fd60bd0b	Xem trước {0}
 fd6157e4	Điểm chính 6 giờ tới
 fd73ff42	Cường độ {0} nơi bạn ở
 fd7b9d32	Phần mềm của bạn đã là bản mới nhất.

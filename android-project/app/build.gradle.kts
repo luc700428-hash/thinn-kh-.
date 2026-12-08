@@ -74,6 +74,10 @@ android {
         // Native Compose tests recreate Android Loopers; isolate their static dispatcher/render state.
         unitTests.all {
             it.forkEvery = 1
+            // Tests run with assertions on, which turns on kotlinx.coroutines debug mode: every
+            // coroutine resume then renames the thread. Animated pages resume coroutines every frame,
+            // and the renaming alone made single render tests take minutes on CI.
+            it.systemProperty("kotlinx.coroutines.debug", "off")
             // Maven Central answers GitHub runners with 429 (too many requests); Robolectric then
             // fails whole test classes. Google's official mirror of Maven Central serves the same files.
             it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
