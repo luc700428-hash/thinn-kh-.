@@ -70,8 +70,10 @@ fun rememberDecorPhase(periodMs: Int, from: Float = 0f, to: Float = 1f, reverse:
         val o = LifecycleEventObserver { _, _ -> started = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) }
         lifecycle.addObserver(o); onDispose { lifecycle.removeObserver(o) }
     }
-    LaunchedEffect(enabled, started, periodMs, from, to, reverse) {
-        if (!enabled || !started || periodMs <= 0) return@LaunchedEffect
+    // Decoration waits while the opening film plays, so the film and the first load get the phone.
+    val film = AppIntro.playing.value
+    LaunchedEffect(enabled, started, periodMs, from, to, reverse, film) {
+        if (!enabled || !started || periodMs <= 0 || film) return@LaunchedEffect
         val start = withFrameNanos { it }
         var last = start
         while (true) {

@@ -131,10 +131,10 @@ private fun Modifier.fillFraction(f:()->Float)=layout { m,c ->
  * Plays the little demo three times, then rests on its most telling moment ([rest]); it starts
  * again whenever the page comes back. With reduced motion it simply shows that moment.
  */
-@Composable private fun rememberArtLoop(ms:Int,rest:Float):State<Float> {
+@Composable internal fun rememberArtLoop(ms:Int,rest:Float,replay:Int=0):State<Float> {
     val t=remember{Animatable(rest)}
     val reduce=rememberAppleReduceMotion()
-    LaunchedEffect(reduce){
+    LaunchedEffect(reduce,replay){
         if(reduce){t.snapTo(rest);return@LaunchedEffect}
         repeat(3){t.snapTo(0f);t.animateTo(1f,tween(ms,easing=LinearEasing))}
         t.snapTo(0f);t.animateTo(rest,tween((ms*rest).toInt(),easing=LinearEasing))

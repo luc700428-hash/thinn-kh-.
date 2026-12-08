@@ -21,15 +21,18 @@
 00d3a19b	Gió rất mạnh
 00db1d24	Nội dung thời tiết theo giờ
 00de488e	Chưa có dữ liệu
+00e98f89	Thu gọn bảng
 00ec8582	Ít thay đổi
 00f84777	Chỉ các giờ này trong ngày: {0}:00 đến {1}:00
 01049d72	Hơi ẩm
 010770ac	Đã dỡ bỏ
 01092930	Xem tổng quan cảnh báo chính thức trong ứng dụng
+010b70c0	Khả năng mưa 70% từ 16:00
 010ff665	Thấp · lái xe chậm lại
 0129221a	Một tiếng trong trẻo, tối giản
 012d1422	Khúc dạo đầu buổi sáng
 0131d291	Nóng
+0141e2ce	07:00 · Chạy bộ sáng
 014aa4a4	Cảnh báo của Cơ quan Khí tượng Trung ương.
 0158d0b8	Sau {0} giờ
 0167b707	Phù hợp
@@ -93,6 +96,7 @@
 04817487	Phía trước không có camera tốc độ
 04a7f908	Khi bạn dùng ứng dụng khác, báo thức chỉ hiện thông báo. Cho phép "Hiển thị trên ứng dụng khác" để mở thẳng màn hình báo thức.
 04af2784	Nhắc quyền
+04c7c6f5	Mờ kính
 04c9f045	Hiện chưa có cường độ dự kiến do nguồn cung cấp cho {0}.
 04d1d852	Ước tính 
 04e2642e	Bắt đầu {0}
@@ -130,6 +134,7 @@
 066e2130	Chế độ đêm gốc của điện thoại
 06a29a43	Tạm thời không cập nhật được báo cáo động đất, vui lòng thử lại sau
 06ab457c	17 thg 11
+06b64b97	Mỗi
 06c1fb29	Đã lưu vào thư viện · nhấn góc dưới trái để chỉnh sửa
 06cfb9e7	Xe cảnh sát
 06e23c48	Khác
@@ -184,6 +189,7 @@
 0983fd10	24 giờ tới
 09bddfc2	Túi sơ cứu (gạc, iốt, băng cá nhân)
 09bf2781	Một lần
+09dc52c1	Làm tối
 09e4f1e9	Trạm: {1}
 09e77a88	, mát hơn hôm nay {0}°
 09fe3dd8	Vị trí hiện tại · {0}
@@ -247,6 +253,7 @@
 0d26a2cb	Ngôi nhà thời tiết thu nhỏ
 0d4ae2b8	Các khoảng thời gian dưới đây là dữ liệu huyện/thành phố cho {0}
 0d4b7eaa	Dự báo 24 giờ
+0d73da5e	Khi chạm tiện ích
 0d833f9a	Nháy đèn pin khi động đất mạnh
 0d83619b	Chúc mừng năm mới · an khang thịnh vượng!
 0d96e45f	{0}\nNằm xuống, che chắn, bám chặt · {1} bản tin {2}\nCảnh báo của bên thứ ba, không phải tin nhắn cảnh báo thiên tai của chính phủ
@@ -326,9 +333,11 @@
 11af6ef7	Xem thay đổi trong vài giờ tới
 11b6b25b	Báo cáo tại đây
 11d8981f	Hợp mặc nhiều lớp
+11dcc1ab	Màn hình khóa
 11decfec	Mắt to
 11faaf89	Thời tiết dễ chịu
 1206a8c3	Bạn thời tiết đổi vai theo ngày đêm, cùng chuyển động bay bổng tự nhiên, chớp mắt, nhìn quanh và té nước mưa. Hoạt ảnh tuân theo cài đặt màn hình chính và tiết kiệm pin.
+1232c018	Sáng mai 16°
 123bd4ff	Ước tính PGA ban đầu trên máy · cấp chi tiết chờ xác nhận
 12506dd4	{0} hPa
 1256ee9f	{0} cường độ {1}
@@ -595,6 +604,7 @@
 203a01a8	Ứng dụng chưa có quyền thông báo tiêu điểm của Xiaomi; dùng thông báo Android thông thường
 205e6dd6	Tải xuống thất bại, vui lòng thử lại
 2079d304	Điều kiện (chỉ thông báo khi thỏa mãn tất cả)
+20c02fe7	Cảnh báo mưa lớn: mưa to buổi chiều
 20cc7574	Sức chứa {0} người
 20d26407	Độ lớn {0}.
 20e053bd	Jinlun
@@ -656,6 +666,7 @@
 238fa169	Giọng đọc phát lại lịch sử
 239f6903	Ngọc bích
 23a5ca23	Xanh biển
+23eb6682	Thông tin hiển thị
 23fec528	Dọc các tuyến đường sắt Đài Loan
 24072e20	{0} người thân · chấm xanh ổn định, chấm đỏ cần chú ý
 2413f2df	Khi nào ổn định lại
@@ -697,6 +708,7 @@
 269a92e1	Có thể có mưa đá, tránh xa cửa sổ nhé
 26a40d8f	Để tính năng mới tiếp tục ra mắt
 26b0207f	Đã bật
+26b72399	Nắng có mây 26°
 26cb20f0	{1} sau {0} phút
 26cbd776	Ngày Nhà giáo
 26d39db8	Địa điểm hiện tại
@@ -776,6 +788,7 @@
 2ad39004	Tốc độ, giới hạn và camera phía trước
 2ad45a64	Kính mờ
 2adf34cd	Cầu Đại Khê
+2aeeea8a	Mở rộng bảng
 2b007be7	Pha lê (cổ điển)
 2b15de51	Báo thức thời tiết
 2b1b2b55	Mẫu một chạm
@@ -1028,6 +1041,7 @@
 38d1c41c	Bắt đầu chuẩn bị túi phòng thiên tai
 38dc60dd	giới hạn đoạn này {0} km/h
 39280750	Tết Trung thu
+392f4fd4	Cảnh báo động đất · nguồn bên thứ ba · bản tin {0}
 39313b4c	Thời gian giữa các con sóng
 393188de	Kiểu thông báo
 39378976	Huyện Đài Đông
@@ -1038,6 +1052,7 @@
 399078e7	Cảnh báo động đất, cảnh báo thời tiết, mưa và báo thức
 39919a5f	Báo thức mới
 39bd0a1b	Không lành mạnh
+39bea97a	Bản đồ trạm và tâm chấn Đài Loan
 39bf7b02	Được bạn vuốt ve hạnh phúc quá
 39c22a21	Cảm ơn bạn! Dù vừa rồi có hoàn tất ủng hộ hay không, việc bạn sử dụng đã là sự ủng hộ lớn nhất.
 39c76e67	Tạm thời không lấy được dữ liệu thời tiết
@@ -1323,6 +1338,7 @@
 49582a3b	Phim
 495bee0b	Chưa định vị.
 49696f93	Không nên
+49792f73	Màu đường nhiệt độ
 4979ea54	Đây là mô hình đơn giản, không phải dự báo chính thức.
 499912c4	Đồng hồ và đếm ngược của widget do màn hình chính cập nhật; việc mở rộng, hoạt ảnh và hiển thị Super Island do hệ thống Xiaomi quản lý. Lịch cập nhật dữ liệu vẫn chịu giới hạn chạy nền của điện thoại.
 499ab256	Chìa khóa dự phòng
@@ -1538,6 +1554,7 @@
 56b26f8b	Phông chữ số
 56c73f27	Nhớ uống nước trước khi ra ngoài
 56c82759	Camera tốc độ cố định
+56dd2f10	12 giây
 56eafb1a	Cấp sao
 56ef32b8	Đang đi tàu (tàu hỏa · đường sắt cao tốc)
 56fa1b72	Giáng sinh
@@ -1575,6 +1592,7 @@
 584eba7e	Thông báo khi chỉ số từ "Lưu ý" trở lên, tối đa mỗi ngày một lần; không làm phiền trong giờ yên lặng.
 58546c63	Ảnh đang chỉnh sửa
 58559c1b	Điểm sương {0}° · {1}
+585a6dd8	Giông chiều
 585add7d	Source Han Sans KR
 585c5147	Đang reo
 5868a05b	Cảm nhận rõ
@@ -1607,6 +1625,7 @@
 59a9e339	Đã lưu vào Ghi âm/thinn-khi
 59b01ff2	{0} · cường độ lớn nhất {1}
 59b0b077	Nangang
+59bebe71	Hoạt ảnh minh họa, chạm để phát lại
 59c1569f	Cuối tuần này
 59cf9332	Hôm nay thấp nhất {0} độ, cao nhất {1} độ, hiện tại {2} độ
 59d9f1c2	Chỉ số UV
@@ -1622,11 +1641,13 @@
 5a68ead5	☁  Phản hồi radar · quan trắc
 5a6f4957	Ngoài khơi Đài Nam
 5a7bd2cc	Tiện ích cập nhật nền khoảng 15–30 phút một lần; thời gian thực tế tùy chế độ tiết kiệm pin.
+5a7c799d	Hoạt ảnh
 5a80e54e	Neo Soul · groove thư thái và hợp âm bảy · 86 BPM
 5a8b24ae	Bảo tàng Lan Dương
 5a8e5d08	Bộ nhớ hệ thống thấp
 5a96763a	Hẹn giờ còn {0} phút {1} giây
 5aa9c53e	Ngày này không có trăng mọc
+5abffe65	Số giờ hiển thị
 5ac0f135	Địa điểm của tôi
 5acfcb69	Thêm áo khoác
 5ad88508	Đang chờ dữ liệu thời tiết
@@ -1655,6 +1676,7 @@
 5bc320b8	◈ Cảnh báo mưa đá
 5bd0de6f	Dự phòng khi ứng dụng đóng
 5bd12d76	Hướng gió
+5bdfa267	☀ Sáng mai 16°, mang thêm áo khoác
 5be70462	Chia sẻ thời tiết hôm nay
 5be9ff14	Tiêu chuẩn
 5bf26ec9	Cao · thời tiết ổn định hơn
@@ -1786,6 +1808,7 @@
 6351f310	Shuangxi
 636a3bf8	Guitar mộc gảy ngón · 94 BPM
 636c9369	Đã xóa điểm camera này
+636e174d	07:00 · Báo thức
 6373acc3	Kết thúc diễn tập mô phỏng
 637ade7c	Biển chữ KEELUNG, Cơ Long
 637b9d58	Xám là không có dữ liệu; vòng sóng chỉ để minh họa, không phải dự báo thời gian đến.
@@ -1854,6 +1877,7 @@
 675db49f	Các sự kiện đang diễn ra cập nhật trực tiếp trên thanh trạng thái và màn hình khóa, như đếm ngược cảnh báo động đất, mưa sắp đến và tải bản cập nhật.
 676b7e78	Mưa phùn băng nhẹ
 676cac7e	Nhấn vào huyện/thành phố để xem cảnh báo
+6775407f	Chữ và số
 678cca64	Hiện không xác minh được dữ liệu huyện/thành phố của CWA: {0}
 6792fcd1	{0} {1} thấp nhất {2} độ cao nhất {3} độ
 67a7de48	Hiển thị: 
@@ -1911,6 +1935,7 @@
 6a617a50	Tìm thành phố
 6a810d8c	, giới hạn đoạn này {0} km/h, chạy đúng tốc độ
 6a88716b	Long Cang
+6a948097	07:00 Chạy bộ sáng
 6a997537	Jazz bên cửa sổ mưa
 6aa3be42	Nhắc cảnh báo thời tiết
 6aadb28e	Sự kiện đang diễn ra hiện ở viên trạng thái và màn hình khóa.
@@ -2205,6 +2230,7 @@
 7cfe8b33	Có thể mưa trong {0} giờ tới
 7cfedfc5	Bạn Q của tôi
 7d001f59	Lân cận
+7d018f28	Không tìm thấy dữ liệu trận động đất này
 7d0c7a5c	Kết nối giám sát động đất trực tiếp
 7d11704b	Vòng sóng phát lại thể hiện thời gian
 7d308c99	Hướng điện thoại lên trời hoặc kéo bằng ngón tay
@@ -2233,6 +2259,7 @@
 7ebda96e	Ấm áp · kalimba và pad ấm · 88 BPM
 7ec0e039	Cùng ra ngoài nhé!
 7ec78276	Kiểm tra lại / sửa lịch
+7edad275	Thẻ
 7eea6d02	Phiên bản hệ thống này không có giao thức Super Island tương thích
 7ef49635	Đã tránh trú
 7efbb4a5	Bản cập nhật này có gì mới
@@ -2349,6 +2376,7 @@
 85f59300	Áo khoác dày và khăn quàng; giữ ấm
 85ffbf0d	Đài Bắc 101
 860a002e	Gangshan
+86285cb1	Vị trí
 8652e21f	Kiểm tra tình trạng cài đặt
 8679066c	Hợp với áo khoác mỏng
 867bd9e0	Ngoài trời
@@ -2517,6 +2545,7 @@
 8ed02220	Tóm tắt chính thức
 8ed6d025	Chi tiết thời tiết hiện tại
 8eead0e1	Sau {0} phút
+8eef723c	Chạy nền
 8f1c6bb2	Lên trên
 8f5c8d9f	Không khởi tạo được quay 8K
 8f5fe827	Cửa sổ bật lên nền (Xiaomi)
@@ -2567,6 +2596,7 @@
 9269cdf5	Fangliao
 92764420	Hôm nay cùng cố gắng nhé!
 927b82f0	Chữ viết tay phóng khoáng
+92878dbc	Thứ Ba, 8/12
 92942368	Chưa có bản ghi
 9295f080	Thời gian cập nhật
 9299204b	Dưới 21°C, ra ngoài mang áo khoác
@@ -2596,6 +2626,7 @@
 93cc91e4	Tạm thời không lấy được dự báo 11 ngày
 93ce0f17	AQI {0}; nên đóng cửa sổ
 93f3aa13	Đường sắt cao tốc
+9400f55c	Việc tiếp theo
 9406bc98	Đang xác định bạn đi chuyến nào…
 94117dc7	Mặt trời mọc {0}
 941af4ca	Lời nhắn khi điều kiện thỏa mãn
@@ -2683,6 +2714,7 @@
 984c9b08	Mô hình Open-Meteo cho thấy độ dày quang học sol khí hoặc tín hiệu bụi có thể cao. Sol khí là các hạt li ti lơ lửng trong không khí; điều này không có nghĩa đang có bão bụi. Hãy kiểm tra trạm của Bộ Môi trường để xác nhận.
 9864f92c	Khả năng tuyết —
 98837327	Chọn mẫu hoặc tự tạo
+9899d683	Phát lại
 98a17456	Chúc mừng năm mới · an khang thịnh vượng
 98ae6da9	Cổng Đông Tân Trúc (Nghênh Hi Môn)
 98bb8425	Đang phát âm nền thời tiết hiện tại
@@ -2694,6 +2726,7 @@
 990ec594	 · đến sau khoảng {0} giây
 99397a4a	Ổn định
 99926dc4	Xem xu hướng mưa trước khi ra ngoài
+999e598e	Mở
 99b18012	Sao Mộc
 99b879e9	{0} trạm · {1} trạm có quan trắc hợp lệ
 99c09ccf	❄ Dự báo tuyết và đóng băng
@@ -2848,6 +2881,7 @@ a0fc4c9b	Trạng thái giọng nói gần nhất:
 a10c2fb3	Thường không cần áo dày; ở lâu trong phòng lạnh có thể mang áo khoác mỏng
 a10cc5a3	Trắng da
 a11049a7	Áo sơ mi hoặc áo dài tay có cổ mỏng, tùy cảm nhận thêm áo len
+a1106a75	Hiện bạn nhỏ
 a113a700	Trăng non
 a11d9e10	Đã gửi đếm ngược minh họa một phút, hãy kéo thanh thông báo xuống hoặc xem thanh trạng thái.
 a1248832	Tuyết vừa
@@ -2962,6 +2996,7 @@ a761ce8f	Âm thanh khác đang tạm chiếm quyền phát; quay lại ứng d�
 a76c9eec	Không tìm thấy cài đặt phù hợp
 a78b068c	Đã kết thúc minh họa thời tiết 10 giây
 a792c09d	Xem trước
+a7972080	⚠ Cảnh báo mưa lớn: miền Bắc
 a7980f0a	Không đọc được RSS chính thức: {0}
 a7a6b5b1	Cường độ dự kiến tại vị trí của bạn
 a7adb55f	{0} giờ {1}
@@ -3078,6 +3113,7 @@ ad00c241	Buổi sáng
 ad0765fd	Cảm giác dưới 10°; mặc ấm khi ra ngoài
 ad0b2181	Xác suất mưa
 ad2981a9	Hiển thị & thao tác
+ad400807	Cảm giác 26°
 ad4c7166	Xem cảnh báo
 ad4fc78c	Vì sao mặc như vậy
 ad598dde	Gia tốc · vừa
@@ -3264,6 +3300,7 @@ b748017f	Dùng khi mất điện hoặc mất mạng
 b751ebb5	Báo thức bạn đặt. Âm thanh do dịch vụ báo thức Android phát.
 b76368de	Góc nhìn bản đồ
 b7a3f581	Số giờ hiển thị: {0}
+b7ad8af5	Mang ô
 b7aeac11	{0} {1} giờ {2} phút
 b7b68015	Xác suất mưa tăng trong {0} giờ tới
 b7b8d8d7	Phiên bản này đã được cài trên điện thoại.
@@ -3376,6 +3413,7 @@ bd1ff865	Xử lý ảnh thất bại, vui lòng chụp lại
 bd356b6f	Màu chủ đề
 bd5700bd	, có thể mưa
 bd63dcd8	Do ECPay xử lý
+bd803bda	Chiều có mưa rào, nhớ mang ô
 bd884476	Minh họa còn {0} giây
 bd8ea76a	5 yếu
 bd8f188e	Phông Nhật tròn dễ đọc
@@ -3452,6 +3490,7 @@ c0ed0204	Wanhua
 c0fe0b60	, chạy đúng tốc độ
 c11004bc	Tô màu theo cường độ huyện/thành phố từ nguồn;
 c1106dd0	Dông mạnh
+c1133b25	Màn hình chính
 c122cdb8	Nắng ấm
 c13f99fb	Đang cập nhật dữ liệu thời tiết
 c14b2ea3	Quay lại
@@ -3483,6 +3522,7 @@ c28c78e9	Lịch trình phải có địa điểm mới hiện
 c2b211e4	Vị trí điện thoại (tên huyện/thành phố ước theo tâm gần nhất)
 c2bcdcc9	Gợn sóng (cổ điển)
 c2ec65d5	Thiết bị này đang tắt thông báo của thinn-khì nên hoạt động trực tiếp và các nhắc nhở khác không hiện được. Hãy bật thông báo trước.
+c33f18ae	Đồng hồ
 c344354a	Đặt lại bản đồ
 c34b35dc	hãy chạy đúng tốc độ cho phép
 c350e23d	Now Bar và chip thanh trạng thái
@@ -3501,6 +3541,7 @@ c3ef0470	{0}\nTriệu chứng bạn đã đặt: {1}.
 c41f20ca	Đang kết nối trạm, chờ quan trắc đầu tiên…
 c43b0a4e	Mỗi {0}
 c441d663	Tiếp tục quay
+c45f185a	Mang thêm áo khoác
 c48b0b9d	Găng tay lao động, ủng đi mưa
 c48ddd10	Không khí tốt để chạy bộ buổi sáng
 c48e912f	Trạng thái đường cảnh báo chờ xác nhận
@@ -3752,6 +3793,7 @@ d193e4a7	Khoảng {0} giờ nữa
 d196b2dc	Khoảng thời gian
 d19a600a	Khi lịch trình bắt đầu
 d1aaa2df	{0}×
+d1b5a671	Biểu tượng thời tiết
 d1c29a03	Tải bản cập nhật thất bại
 d1db49b4	Gió giật mạnh, ra ngoài chú ý an toàn
 d1dc0199	Phía trước có camera phạt nguội tại giao lộ
@@ -3899,6 +3941,7 @@ db2a5987	Báo cáo động đất mới nhất · Địa Ngưu
 db2f6bb7	Xanh nửa đêm
 db345309	Nút ẩn trong hôm nay
 db4774d2	Tin cảnh báo
+db53cdab	Quận Đại An, Đài Bắc
 db5597b7	Trăng khuyết cuối tháng
 db5e4cfe	Không bắt đầu được quay
 db6485e2	Việc của tôi
@@ -3919,6 +3962,7 @@ dc28f13c	Báo cáo động đất
 dc2d7375	UV khá mạnh
 dc76137d	Chữ Khải bút lông ngay ngắn
 dc95e211	Nhắc sớm
+dc9c7d09	Cỡ đồng hồ
 dcafa599	Tự chọn giọng tốt nhất trên điện thoại
 dcb1c5f7	Source Han Serif SC
 dcb5338d	Cường độ dự kiến theo huyện/thành phố từ nguồn
@@ -4256,6 +4300,7 @@ efdb23fb	Đang định vị
 efe206ba	Tải lại radar toàn cầu
 eff94b98	Nhiệt độ dự báo khoảng {0}–{1}°C
 f01fd327	Hoạt ảnh và kính
+f036e8fc	Phát lại & diễn tập
 f0375744	Sở thích trang phục & đời sống
 f03fc213	Nội dung hiển thị
 f06743a6	Lần kiểm tra tiếp theo
@@ -4320,6 +4365,7 @@ f378977b	Cập nhật thất bại, vẫn dùng danh sách tích hợp
 f37a4143	Đang đọc lịch
 f38332db	Mang áo khoác dự phòng; lát nữa hoặc ngoài trời dưới 21°C
 f38fc01e	Thông tin thời tiết in thẳng vào video
+f39ac87e	Nền tiện ích hình ảnh
 f3a23691	Bản tin sau
 f3a3fc18	So sánh {0} dựa trên xác suất mưa, nhiệt độ cảm nhận, tốc độ gió và UV dự báo; đây là gợi ý tương đối, không bảo đảm an toàn.
 f3a6352f	Đang cảnh báo động đất · Địa Ngưu
@@ -4382,6 +4428,7 @@ f72a55e1	Tỷ lệ vàng
 f73b9e78	Nằm xuống, che chắn, bám chặt
 f7749090	Không làm phiền
 f77951e9	Số hiệu
+f7895408	Aa Nắng 26°
 f7a5d640	Diễn biến bão
 f7a80286	Giúp widget, hoạt ảnh và nhắc nhở ngày càng tốt hơn
 f7a86529	Big Ben, London
@@ -4415,6 +4462,7 @@ f8fe1918	Hôm nay hơi lạnh, nhớ giữ ấm
 f93362ca	Nóng hơn hôm nay {0}°
 f9366cd5	Nằm xuống, che chắn, bám chặt! Tâm chấn tại thị trấn Tập Tập, huyện Nam Đầu, 23,85 độ vĩ bắc, 120,82 độ kinh đông.
 f9387377	Vị trí tâm
+f949f4fe	Giám sát động đất
 f94e40ed	Vị trí: {0}; thông báo: {1}
 f951f5f0	Âm thông báo & nhắc nhở nền
 f95200b3	Nguồn: Cơ quan Khí tượng Trung ương · nguyên văn chính thức
@@ -4426,6 +4474,7 @@ f981fcc6	UV {0}
 f991217d	City Pop · piano điện và bass nảy · 104 BPM
 f9984428	Chiếu sáng & liên lạc
 f9b14b5a	Đang mưa tuyết, giữ ấm và chú ý đường
+f9b3845d	☂ Chiều có giông, nhớ mang ô
 f9c08758	Đây là thời tiết mới nhất tại {0}, cập nhật khoảng {1} phút trước.
 f9d0aa11	Tính theo dự báo theo giờ
 f9d6d088	Sau {0} ngày
@@ -4440,9 +4489,11 @@ fa6e54ce	Tải xuống thất bại, hãy kiểm tra mạng rồi thử lại
 fa865c76	, nóng hơn hôm nay {0}°
 fa95fcfc	Đã có cảnh báo bão chính thức · nhấn để xem
 fa9a0917	Luôn hiện thời tiết
+fa9cadf4	Khu vực phía Bắc lưu ý
 faa8405d	Guanshan
 fac19d1c	Chưa có dự báo sáu giờ tới; hãy xem lại thời tiết và kế hoạch về trước khi đi.
 facfe0dc	Bản tin sáng tối, trang phục và mẹo thời tiết
+fad0b751	Vừa cập nhật
 faecfac3	Chọn chủ đề của bạn
 faefb970	Ra ngoài mang áo khoác, sáng sớm và tối thêm một lớp
 faf795c5	Natural Earth 10m · © NLSC
@@ -4456,6 +4507,7 @@ fb4b0033	Oải hương
 fb4da2ae	Trời khá nóng
 fb594dbb	Bản đồ nền vector © NLSC · dữ liệu cảnh báo: CWA
 fb6b68d3	Thời tiết trên màn hình khóa
+fb71bab6	Cường độ {0} · PGA {1} gal
 fb87e06f	Đã nhận cảnh báo động đất! Đề phòng rung lắc mạnh! Đây là diễn tập mô phỏng giả định trên máy, không phải động đất thật.
 fbac353b	Xóa tìm kiếm
 fbaccc3d	Tốc độ gió {0} m/s
@@ -4503,6 +4555,7 @@ fe1dbadd	Thời gian cập nhật, bộ nhớ đệm và trạng thái cũ
 fe2432cc	Hỗ trợ dịch vụ thông báo đẩy và dữ liệu
 fe250382	Gió giật khá mạnh, tránh bờ biển, nơi cao và biển hiệu; khi mưa gió lớn hãy hoãn việc ra ngoài không cần thiết.
 fe3f34c5	Sửa màn hình chính
+fe68a825	Trạm đang cập nhật
 fe720bb7	Bắt đầu ghi âm
 fe8a8301	Túi ngủ gọn nhẹ hoặc chăn giữ ấm
 fe8df592	Hẹp
@@ -4525,6 +4578,7 @@ ff8de0ad	Gia Nghĩa
 ff949a07	Cơ Long
 ff99d8ee	Đang lấy dòng thời gian vệ tinh…
 ff9c3d7d	Thượng Hải
+ffa23b3d	Độ trong suốt
 ffb1eb44	Tốc độ gió
 ffb5b170	Trung tâm động đất
 ffbda922	Bụi mịn

@@ -17,13 +17,12 @@ class R9Contracts(unittest.TestCase):
         self.assertIn('.thinnGlass(', self.panel)
 
     def test_service_cards_adapt_to_text_and_keep_observation_status(self):
-        self.assertIn('heightIn(min=72.dp)',self.map)
-        self.assertIn('readingLabel',self.map)
-        summary=(SRC/'earthquake/SeismicObservationSummary.kt').read_text()
-        self.assertIn('SeismicObservationSummary(',self.map)
-        for label in ('有效測站','最大震度','最大 PGA','最新觀測'):
-            self.assertIn(label,summary)
-        self.assertNotIn('TextOverflow.Ellipsis',summary)
+        # The strong-motion readout over the monitor map: time, 最大震度, 最大 PGA and 有效測站.
+        readout=self.map.split('private fun MonitorReadout(',1)[1].split('\n}\n',1)[0]
+        for label in ('有效測站','最大震度','最大 PGA'):
+            self.assertIn(label,readout)
+        self.assertIn('SimpleDateFormat',readout)
+        self.assertNotIn('TextOverflow.Ellipsis',readout)
 
     def test_no_stale_readings_as_live(self):
         self.assertIn('上次觀測，非即時', self.map)
@@ -46,12 +45,12 @@ class R9Contracts(unittest.TestCase):
         self.assertIn('if (offline)', self.map)
 
     def test_blue_flash_needs_fresh_frame(self):
-        self.assertIn('stationFlash.value', self.map)
-        self.assertIn('fresh && stationFlash.value', self.map)
+        self.assertIn('stationFlash.asState()', self.map)
+        self.assertIn('LaunchedEffect(live.lastRtsAt)', self.map)
         self.assertIn('stations.isNotEmpty() && fresh', self.map)
 
     def test_motion_accessibility(self):
-        self.assertIn('reduce_motion',self.map)
+        self.assertIn('rememberAppleReduceMotion()',self.map)
         self.assertIn('reduce_transparency',self.panel)
 
 if __name__=='__main__':

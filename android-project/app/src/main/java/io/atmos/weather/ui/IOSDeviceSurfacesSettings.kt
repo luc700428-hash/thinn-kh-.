@@ -46,8 +46,8 @@ import kotlinx.coroutines.withContext
 }
 
 /** The four Q buddy widgets the launcher can place, in the order of the widget picker. */
-private data class BuddyWidgetKind(val title:String,val note:String,val receiver:Class<*>)
-private val buddyWidgets=listOf(
+internal data class BuddyWidgetKind(val title:String,val note:String,val receiver:Class<*>)
+internal val buddyWidgetKinds=listOf(
  BuddyWidgetKind("天氣夥伴","現在天氣、逐時與一週預報",io.atmos.weather.widgets.WeatherBuddyWidgetReceiver::class.java),
  BuddyWidgetKind("夥伴時鐘","即時時鐘、日期、鬧鐘與天氣",io.atmos.weather.widgets.BuddyClockWidgetReceiver::class.java),
  BuddyWidgetKind("一週預報","未來幾天的高低溫與降雨",io.atmos.weather.widgets.BuddyForecastWidgetReceiver::class.java),
@@ -55,73 +55,8 @@ private val buddyWidgets=listOf(
  BuddyWidgetKind("城市地標與時間","地標天際線、夥伴、時鐘與逐時天氣",io.atmos.weather.widgets.ThinnCityWidgetReceiver::class.java),
  BuddyWidgetKind("天氣警報","警特報、地震與你所在縣市的地圖",io.atmos.weather.widgets.ThinnAlertWidgetReceiver::class.java))
 
-/** 設定 › 小工具: look, the buddy and its mood, content, adding widgets and syncing. */
-@Composable fun WidgetSettingsPage(onBack:()->Unit){
- val ctx=LocalContext.current;val p=remember{ctx.getSharedPreferences("thinn_settings",Context.MODE_PRIVATE)};val palette=MaterialTheme.colorScheme
- var motion by remember{mutableStateOf(p.getBoolean("widget_motion_enabled",true))}
- var stamp by remember{mutableStateOf(p.getBoolean("widget_show_updated",true))}
- var agenda by remember{mutableStateOf(p.getBoolean("widget_show_agenda",true))}
- var petHaptic by remember{mutableStateOf(p.getBoolean("widget_pet_haptic",true))}
- var widgetText by remember{mutableFloatStateOf(io.atmos.weather.widgets.WidgetTypography.read(ctx))}
- fun changed(key:String,value:Boolean){p.edit().putBoolean(key,value).apply();WidgetSync.refreshCached(ctx)}
- val manager=remember{android.appwidget.AppWidgetManager.getInstance(ctx)}
- var placed by remember{mutableStateOf(buddyWidgets.associate{it.title to manager.getAppWidgetIds(android.content.ComponentName(ctx,it.receiver)).size})}
- val owner=androidx.lifecycle.compose.LocalLifecycleOwner.current
- DisposableEffect(owner){val o=androidx.lifecycle.LifecycleEventObserver{_,e->if(e==androidx.lifecycle.Lifecycle.Event.ON_RESUME)
-   placed=buddyWidgets.associate{it.title to manager.getAppWidgetIds(android.content.ComponentName(ctx,it.receiver)).size}}
-  owner.lifecycle.addObserver(o);onDispose{owner.lifecycle.removeObserver(o)}}
- SettingsPageScaffold("小工具",onBack){
-   SettingsSectionTitle("外觀")
-   WidgetLookSettings()
-   Spacer(Modifier.height(10.dp))
-   SettingsSectionTitle("Q 版夥伴")
-   BuddyMoodCard()
-   IOSV25SettingsGroup{
-    GlassToggle("夥伴動畫","漂浮、眨眼、雨滴與被摸時的跳躍；省電模式時自動停止",motion){motion=it;changed("widget_motion_enabled",it)};GlassDivider()
-    GlassToggle("摸摸時震動","點小工具上的夥伴時，手機輕輕回應",petHaptic){petHaptic=it;p.edit().putBoolean("widget_pet_haptic",it).apply()}
-   }
-   SettingsFootnote("點一下桌面上的夥伴就能摸摸牠。")
-   Spacer(Modifier.height(10.dp))
-   SettingsSectionTitle("顯示內容")
-   IOSV25SettingsGroup{
-    Column(Modifier.padding(horizontal=14.dp,vertical=12.dp)) {
-     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
-      Text("文字大小",color=palette.onSurface,fontSize=16.sp)
-      Text("${(widgetText*100).roundToInt()}%",color=palette.onSurfaceVariant,fontSize=15.sp)
-     }
-     Text("天氣夥伴  21°",fontSize=(24f*widgetText).sp,lineHeight=(32f*widgetText).sp,color=palette.onSurface,modifier=Modifier.fillMaxWidth().padding(vertical=10.dp))
-     GlassSlider(widgetText,{widgetText=it},Modifier.fillMaxWidth(),valueRange=.8f..1.6f,steps=7,
-      onValueChangeFinished={io.atmos.weather.widgets.WidgetTypography.save(ctx,widgetText)})
-    };GlassDivider()
-    GlassToggle("顯示資料時間","更新時間、快取與過期狀態",stamp){stamp=it;changed("widget_show_updated",it)};GlassDivider()
-    GlassToggle("顯示即將到來的事項","夥伴時鐘中的下一個私人事項",agenda){agenda=it;changed("widget_show_agenda",it)}
-   }
-   SettingsFootnote("小工具拉得越大，顯示的內容越多。")
-   IOSV25SettingsGroup{ SettingsDisclosure("進階自訂"){ Column(Modifier.padding(horizontal=12.dp).padding(bottom=12.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){ WidgetCustomSettings() } } }
-   Spacer(Modifier.height(10.dp))
-   SettingsSectionTitle("加入桌面")
-   val canPin=remember{manager.isRequestPinAppWidgetSupported}
-   IOSV25SettingsGroup{
-    buddyWidgets.forEachIndexed{i,w->
-     if(i>0)GlassDivider()
-     Row(Modifier.fillMaxWidth().padding(horizontal=14.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically){
-      Column(Modifier.weight(1f)){
-       Text(w.title,color=palette.onSurface,fontSize=16.sp)
-       Text((placed[w.title]?:0).let{n->if(n>0)"已放 $n 個 · ${w.note}" else w.note},color=palette.onSurfaceVariant,fontSize=14.sp)
-      }
-      if(canPin)GlassOutlinedButton(onClick={runCatching{manager.requestPinAppWidget(android.content.ComponentName(ctx,w.receiver),null,null)}}){Text("加入")}
-     }
-    }
-   }
-   if(!canPin)SettingsFootnote("請長按桌面 › 小工具 › thinn-khì。")
-   Spacer(Modifier.height(10.dp))
-   SettingsSectionTitle("同步")
-   GlassButton(onClick={WidgetSync.request(ctx)},modifier=Modifier.fillMaxWidth()){Text("立即更新桌面天氣")}
-  }
-}
-
 /** The buddy's mood right now, three gentle needs and a way to pat it from the app. */
-@Composable private fun BuddyMoodCard(){
+@Composable internal fun BuddyMoodCard(){
  val ctx=LocalContext.current;val palette=MaterialTheme.colorScheme
  var state by remember{mutableStateOf(io.atmos.weather.widgets.BuddyMood.now(ctx))}
  var reply by remember{mutableStateOf<String?>(null)}
@@ -231,60 +166,6 @@ private fun surfaceIcon(g:SurfacePreferences.Group):Pair<androidx.compose.ui.gra
  SurfacePreferences.Group.TASKS->Icons.Rounded.Event to IOSColors.purple
 }
 
-/** 小工具外觀: card style, colour, opacity, text colour and the buddy, with a live preview on a sample wallpaper. */
-@Composable private fun WidgetLookSettings() {
- val ctx=LocalContext.current;val palette=MaterialTheme.colorScheme
- var look by remember{mutableStateOf(io.atmos.weather.widgets.WidgetStyle.read(ctx))}
- fun set(v:io.atmos.weather.widgets.WidgetStyle.Settings){look=v;io.atmos.weather.widgets.WidgetStyle.save(ctx,v)}
- val W=io.atmos.weather.widgets.WidgetStyle
- // Preview: a sample wallpaper with a small card drawn the chosen way.
- Box(Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(24.dp))
-  .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(androidx.compose.ui.graphics.Color(0xFF3B5BA9),androidx.compose.ui.graphics.Color(0xFFE38A7A),androidx.compose.ui.graphics.Color(0xFFF3C77A)))),
-  contentAlignment=Alignment.Center){
-  val card=when(look.mode){
-   LookMode.SOLID->androidx.compose.ui.graphics.Color(look.color).copy(alpha=look.alpha)
-   LookMode.CLEAR->androidx.compose.ui.graphics.Color.Transparent
-   LookMode.GLASS->androidx.compose.ui.graphics.Color.White.copy(alpha=.28f)
-   LookMode.AUTO->androidx.compose.ui.graphics.Color(0xFF4F86D9)}
-  val pal=W.palette(look,true,0)
-  val ink=if(look.mode==LookMode.SOLID||look.mode==LookMode.CLEAR)androidx.compose.ui.graphics.Color(pal.ink) else androidx.compose.ui.graphics.Color.White
-  Row(Modifier.width(230.dp).height(100.dp).clip(RoundedCornerShape(22.dp)).background(card).padding(14.dp),
-   verticalAlignment=Alignment.CenterVertically){
-   Column(Modifier.weight(1f)){
-    Text("24°",color=ink,fontSize=34.sp,fontWeight=FontWeight.Light)
-    Text("晴時多雲 · 臺北",color=ink.copy(alpha=.85f),fontSize=14.sp)
-   }
-   if(look.buddy)androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(io.atmos.weather.R.drawable.buddy_vector_still_sun_day),null,Modifier.size(64.dp))
-  }
- }
- IOSV25SettingsGroup{
-  Column(Modifier.padding(horizontal=14.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
-   Text("背景",color=palette.onSurface,fontSize=16.sp)
-   IOSSegmentedControl(LookMode.entries.map{it.label},look.mode.ordinal,{set(look.copy(mode=LookMode.entries[it]))})
-   if(look.mode==LookMode.SOLID){
-    Text("顏色",color=palette.onSurface,fontSize=16.sp)
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(10.dp)){
-     (W.COLORS+AppThemeColors.saved.primaryArgb.toInt()).forEach{c->
-      val on=look.color==c
-      Box(Modifier.size(38.dp).clip(CircleShape).background(androidx.compose.ui.graphics.Color(c))
-       .border(if(on)3.dp else 1.dp,if(on)palette.primary else palette.outlineVariant,CircleShape)
-       .clickable(onClickLabel="選擇這個顏色"){set(look.copy(color=c))})
-     }
-    }
-    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
-     Text("不透明度",color=palette.onSurface,fontSize=16.sp);Text("${(look.alpha*100).roundToInt()}%",color=palette.onSurfaceVariant,fontSize=15.sp)
-    }
-    GlassSlider(look.alpha,{look=look.copy(alpha=it)},Modifier.fillMaxWidth(),valueRange=.15f..1f,onValueChangeFinished={set(look)})
-   }
-   if(look.mode==LookMode.SOLID||look.mode==LookMode.CLEAR){
-    Text("文字顏色",color=palette.onSurface,fontSize=16.sp)
-    IOSSegmentedControl(LookInk.entries.map{it.label},look.ink.ordinal,{set(look.copy(ink=LookInk.entries[it]))})
-   }
-  };GlassDivider()
-  GlassToggle("顯示 Q 版夥伴","關閉後改顯示天氣圖示",look.buddy){set(look.copy(buddy=it))}
- }
- }
-
 /** 鎖定畫面的天氣狀態: a picture of the choice, when it shows and what the chip says; the rest folded away. */
 @Composable private fun LockScreenStatusSettings(){
  val ctx=LocalContext.current;val palette=MaterialTheme.colorScheme
@@ -318,69 +199,4 @@ private fun surfaceIcon(g:SurfacePreferences.Group):Pair<androidx.compose.ui.gra
    }
   }
  }
-}
-
-/** 小工具進階自訂: every option of [io.atmos.weather.widgets.WidgetCustom], grouped like iOS. */
-@Composable private fun WidgetCustomSettings(){
- val ctx=LocalContext.current;val palette=MaterialTheme.colorScheme
- var c by remember{mutableStateOf(io.atmos.weather.widgets.WidgetCustom.read(ctx))}
- fun set(v:io.atmos.weather.widgets.WidgetCustom.Settings){c=v;io.atmos.weather.widgets.WidgetCustom.save(ctx,v)}
- @Composable fun <E:Enum<E>> pick(title:String,all:List<E>,cur:E,label:(E)->String,onPick:(E)->Unit){
-  Column(Modifier.padding(horizontal=14.dp,vertical=10.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){
-   Text(title,color=palette.onSurface,fontSize=16.sp)
-   @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-   androidx.compose.foundation.layout.FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-    all.forEach{e->io.atmos.weather.life.GlassChip(label(e),e==cur){onPick(e)}}
-   }
-  }
- }
- IOSV25SettingsGroup{
-  pick("背景",io.atmos.weather.widgets.WidgetCustom.Backdrop.entries,c.backdrop,{it.label}){set(c.copy(backdrop=it))};GlassDivider()
-  pick("強調色（溫度曲線）",io.atmos.weather.widgets.WidgetCustom.Accent.entries,c.accent,{it.label}){set(c.copy(accent=it))};GlassDivider()
-  pick("數字字型",io.atmos.weather.widgets.WidgetCustom.NumberFont.entries,c.numbers,{it.label}){set(c.copy(numbers=it))};GlassDivider()
-  pick("圓角",io.atmos.weather.widgets.WidgetCustom.Corner.entries,c.corner,{it.label}){set(c.copy(corner=it))};GlassDivider()
-  Column(Modifier.padding(horizontal=14.dp,vertical=10.dp)){
-   Text("背景加暗：${(c.dim*100).roundToInt()}%",color=palette.onSurface,fontSize=16.sp)
-   GlassSlider(c.dim,{c=c.copy(dim=it)},Modifier.fillMaxWidth(),valueRange=0f..0.6f,steps=5,onValueChangeFinished={set(c)})
-  };GlassDivider()
-  GlassToggle("文字陰影","在亮色桌布上更好讀",c.shadow){set(c.copy(shadow=it))}
- }
- SettingsSectionTitle("逐時天氣的內容")
- IOSV25SettingsGroup{
-  Column(Modifier.padding(horizontal=14.dp,vertical=10.dp)){
-   Text("顯示幾個小時：${c.hours}",color=palette.onSurface,fontSize=16.sp)
-   GlassSlider(c.hours.toFloat(),{c=c.copy(hours=it.roundToInt())},Modifier.fillMaxWidth(),valueRange=3f..8f,steps=4,onValueChangeFinished={set(c)})
-  };GlassDivider()
-  GlassToggle("地點名稱","",c.showCity){set(c.copy(showCity=it))};GlassDivider()
-  GlassToggle("天氣描述","",c.showCondition){set(c.copy(showCondition=it))};GlassDivider()
-  GlassToggle("體感溫度","",c.showFeels){set(c.copy(showFeels=it))};GlassDivider()
-  GlassToggle("溫度曲線","",c.showCurve){set(c.copy(showCurve=it))};GlassDivider()
-  GlassToggle("每小時圖示","",c.showGlyphs){set(c.copy(showGlyphs=it))};GlassDivider()
-  GlassToggle("降雨機率","",c.showRain){set(c.copy(showRain=it))};GlassDivider()
-  GlassToggle("更新時間","",c.showUpdated){set(c.copy(showUpdated=it))}
- }
- SettingsSectionTitle("時鐘與夥伴")
- IOSV25SettingsGroup{
-  pick("時間格式",io.atmos.weather.widgets.WidgetCustom.Clock.entries,c.clock,{it.label}){set(c.copy(clock=it))};GlassDivider()
-  Column(Modifier.padding(horizontal=14.dp,vertical=10.dp)){
-   Text("時鐘大小：${(c.clockScale*100).roundToInt()}%",color=palette.onSurface,fontSize=16.sp)
-   GlassSlider(c.clockScale,{c=c.copy(clockScale=it)},Modifier.fillMaxWidth(),valueRange=.8f..1.5f,steps=6,onValueChangeFinished={set(c)})
-  };GlassDivider()
-  GlassToggle("顯示日期","",c.showDate){set(c.copy(showDate=it))};GlassDivider()
-  pick("夥伴大小",io.atmos.weather.widgets.WidgetCustom.BuddySize.entries,c.buddySize,{it.label}){set(c.copy(buddySize=it))};GlassDivider()
-  pick("夥伴位置",io.atmos.weather.widgets.WidgetCustom.Side.entries,c.buddySide,{it.label}){set(c.copy(buddySide=it))};GlassDivider()
-  pick("點小工具時",io.atmos.weather.widgets.WidgetCustom.Tap.entries,c.tap,{it.label}){set(c.copy(tap=it))}
- }
- SettingsSectionTitle("鎖定畫面與隱私")
- IOSV25SettingsGroup{
-  pick("鬧鐘與事項名稱",io.atmos.weather.widgets.WidgetCustom.Privacy.entries,c.hidePersonal,{it.label}){set(c.copy(hidePersonal=it))};GlassDivider()
-  pick("地點",io.atmos.weather.widgets.WidgetCustom.Privacy.entries,c.hidePlace,{it.label}){set(c.copy(hidePlace=it))};GlassDivider()
-  Column(Modifier.padding(horizontal=14.dp,vertical=10.dp)){
-   Text("自訂一句話",color=palette.onSurface,fontSize=16.sp)
-   androidx.compose.material3.OutlinedTextField(c.note,{c=c.copy(note=it.take(40))},Modifier.fillMaxWidth(),singleLine=true,
-    placeholder={Text("例如：出門記得帶鑰匙",color=palette.onSurfaceVariant,fontSize=15.sp)})
-   GlassOutlinedButton(onClick={set(c)},modifier=Modifier.padding(top=6.dp)){Text("套用")}
-  }
- }
- SettingsFootnote("放在鎖定畫面的小工具會依這裡的設定隱藏私人內容。")
 }

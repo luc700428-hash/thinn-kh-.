@@ -44,8 +44,7 @@ import androidx.compose.ui.unit.sp
   }
   AppText("挑選你的主題",color=p.onSurface,fontSize=25.sp,fontWeight=FontWeight.Bold,
    modifier=Modifier.padding(horizontal=20.dp,vertical=8.dp))
-  AppText("點選卡片預覽，按右上角勾號套用。標誌維持薄荷綠。",color=p.onSurfaceVariant,
-   fontSize=14.sp,lineHeight=23.sp,modifier=Modifier.padding(start=20.dp,end=20.dp,bottom=18.dp))
+  SettingsArt(SettingsArtKind.THEME,Modifier.padding(start=20.dp,end=20.dp,bottom=18.dp))
   ThemeColorPicker(Modifier.weight(1f),draft){color->draft=color;AppThemeColors.preview(token,color)}
  }
 }

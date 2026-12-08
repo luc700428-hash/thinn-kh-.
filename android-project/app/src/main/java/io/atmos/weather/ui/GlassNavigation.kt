@@ -308,6 +308,7 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
                 Text("輔助使用",fontSize=17.sp,fontWeight=FontWeight.SemiBold,color=palette.onSurface)
             }
             Column(Modifier.padding(16.dp)) {
+                SettingsArt(SettingsArtKind.ACCESSIBILITY,Modifier.padding(bottom=14.dp),reduceMotion=reduceMotion,reduceTransparency=reduceTransparency)
                 IOSV25SettingsGroup {
                     GlassToggle("減少動態效果","簡化轉場、掃光與位移",reduceMotion) {
                         reduceMotion=it;prefs.edit().putBoolean("reduce_motion",it).apply()

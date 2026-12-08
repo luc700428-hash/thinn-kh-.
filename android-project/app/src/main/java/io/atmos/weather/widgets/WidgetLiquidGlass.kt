@@ -40,7 +40,7 @@ internal object WidgetLiquidGlass {
 
     /** [top], [bottom] and [accent] are read as opaque RGB; transparency belongs to this renderer. */
     fun render(width:Int,height:Int,cornerRadiusPx:Float,top:Int,bottom:Int,accent:Int,dark:Boolean,
-        knownBackdrop:Boolean,opacity:Float,edge:Float):Bitmap {
+        knownBackdrop:Boolean,opacity:Float,edge:Float,frost:Float=0f):Bitmap {
         val w=width.coerceIn(1,640);val h=height.coerceIn(1,640)
         val bitmap=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);val c=Canvas(bitmap)
         val wf=w.toFloat();val hf=h.toFloat();val inset=1f
@@ -57,6 +57,21 @@ internal object WidgetLiquidGlass {
         c.drawRoundRect(rect,radius,radius,p)
 
         c.save();c.clipPath(Path().apply{addRoundRect(rect,radius,radius,Path.Direction.CW)})
+        // 1b. Frost: a milky veil and a fine grain, the way frosted glass scatters what is behind it.
+        val f=frost.takeIf{it.isFinite()}?.coerceIn(0f,1f)?:0f
+        if(f>0f) {
+            p.shader=LinearGradient(0f,0f,0f,hf,white(f*(if(dark).20f else .34f)),white(f*(if(dark).12f else .24f)),Shader.TileMode.CLAMP)
+            c.drawRect(rect,p);p.shader=null
+            val grain=Paint().apply{strokeWidth=maxOf(1f,unit*.9f)}
+            var seed=0x2F6E2B1
+            val n=(wf*hf/90f*f).toInt().coerceAtMost(6000)
+            repeat(n){
+                seed=seed*1103515245+12345;val x=((seed ushr 8) and 0xFFFF)/65535f*wf
+                seed=seed*1103515245+12345;val y=((seed ushr 8) and 0xFFFF)/65535f*hf
+                grain.color=if(it%2==0)white(.10f*f) else black(.06f*f)
+                c.drawPoint(x,y,grain)
+            }
+        }
         // 2. Theme colour pooling in the lower-right.
         p.shader=RadialGradient(wf*.96f,hf*1.02f,maxOf(wf,hf)*.78f,
             intArrayOf(tint(accent,(if(dark)0x30 else 0x26)/255f),tint(accent,0f)),null,Shader.TileMode.CLAMP)

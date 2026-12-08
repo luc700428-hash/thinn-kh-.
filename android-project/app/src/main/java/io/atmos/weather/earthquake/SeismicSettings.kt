@@ -220,6 +220,7 @@ fun EarthquakeSettingsPage(onClose: () -> Unit) {
         Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().navigationBarsPadding()) {
             io.atmos.weather.ui.IOSSettingsHeader("地震設定",onClose)
             Spacer(Modifier.height(8.dp))
+            io.atmos.weather.ui.SettingsArt(io.atmos.weather.ui.SettingsArtKind.SEISMIC,Modifier.padding(bottom=10.dp))
             val monitorTabs=listOf("速報","報告","監測","關於")
             io.atmos.weather.next.NextReorderableToolDock(
                 actions=monitorTabs.mapIndexed {i,title->io.atmos.weather.next.NextToolAction(title,title,

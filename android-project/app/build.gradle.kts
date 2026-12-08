@@ -49,6 +49,15 @@ android {
         buildConfigField("String", "THINN_CWA_API_KEY", "\"$cwaKey\"")
     }
     buildFeatures { compose = true; buildConfig = true }
+    buildTypes {
+        // Release builds go through R8: Compose and the other libraries are optimised and trimmed,
+        // which makes scrolling, animation and start-up markedly smoother. The app's own classes
+        // are kept whole and nothing is renamed, so reflection and stack traces behave as before.
+        getByName("release") {
+            isMinifyEnabled = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

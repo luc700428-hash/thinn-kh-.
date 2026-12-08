@@ -22,9 +22,9 @@ class TaiwanVectorAtlas private constructor(private val levels:List<Level>) {
     private val land=Paint(Paint.ANTI_ALIAS_FLAG).apply { color=animatedBrandArgb(0xFF264E43);style=Paint.Style.FILL }
     private val edge=Paint(Paint.ANTI_ALIAS_FLAG).apply {color=animatedBrandArgb(0xFF82B6A7);style=Paint.Style.STROKE;strokeJoin=Paint.Join.ROUND}
 
-    fun draw(scope:DrawScope,dark:Boolean=true,project:(Double,Double)->Offset) {
-        land.color=if(dark)animatedBrandArgb(0xFF264E43) else 0xffb4d8d1.toInt()
-        edge.color=if(dark)animatedBrandArgb(0xFF82B6A7) else animatedBrandArgb(0xFF476F64)
+    fun draw(scope:DrawScope,dark:Boolean=true,landArgb:Int?=null,edgeArgb:Int?=null,project:(Double,Double)->Offset) {
+        land.color=landArgb?:if(dark)animatedBrandArgb(0xFF264E43) else 0xffb4d8d1.toInt()
+        edge.color=edgeArgb?:if(dark)animatedBrandArgb(0xFF82B6A7) else animatedBrandArgb(0xFF476F64)
         val origin=project(118.0,30.0)
         val unit=project(119.0,29.0)
         val sx=unit.x-origin.x;val sy=unit.y-origin.y

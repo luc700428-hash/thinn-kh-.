@@ -34,6 +34,8 @@ class SourceContractTests(unittest.TestCase):
         self.assertIn('defaultMinSize(48.dp,48.dp)',controls)
     def test_stale_station_points_not_cleared(self):
         seismic=(JAVA/'earthquake/SeismicLiveMapPage.kt').read_text()
-        self.assertIn('val stations = live.stations.filter',seismic)
+        # Stale points stay on the map, greyed: their last readings are not shown as live.
+        self.assertIn('live.stations.filter { SeismicGeo.visible(it.latitude, it.longitude) }',seismic)
+        self.assertIn('s.copy(intensity = null, accelerationGal = null)',seismic)
         self.assertIn('上次觀測，非即時',seismic)
 if __name__=='__main__':unittest.main()

@@ -51,14 +51,14 @@ class R3FiveUserReports(unittest.TestCase):
 
     def test_historical_replay_speaks_only_first_frame(self):
         s=source('earthquake/SeismicLiveMapPage.kt')
-        self.assertIn('if(!replaySpoken && SeismicSpeech.enabled',s)
-        self.assertIn('SeismicSpeech.speak(ctx,SeismicSpeech.replay(report,incident))',s)
-        self.assertIn('重播語音',s)
+        self.assertIn('!replaySpoken && SeismicSpeech.enabled',s)
+        self.assertIn('SeismicSpeech.speak(ctx, SeismicSpeech.replay(r, inc))',s)
+        self.assertIn('重播語音',source('earthquake/SeismicToolViews.kt'))
         self.assertIn('這不是現在發生的地震',source('earthquake/SeismicSpeech.kt'))
 
     def test_existing_float_map_fix_kept(self):
         s=source('earthquake/SeismicLiveMapPage.kt')
-        self.assertIn('size.width.toFloat(),size.height.toFloat()',s)
+        self.assertRegex(s,r'size\.width\.toFloat\(\),\s*size\.height\.toFloat\(\)')
 
     def test_cwa_secret_not_in_app_code(self):
         import re

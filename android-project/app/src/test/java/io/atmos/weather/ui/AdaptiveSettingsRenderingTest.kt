@@ -85,9 +85,20 @@ class AdaptiveSettingsRenderingTest {
         assertTrue(tools, tools.contains("第 2 報") && tools.contains("上一報") && tools.contains("各地預估震度") && tools.contains("花蓮縣") && tools.contains("自訂演練"))
     }
 
-    @Test fun widgetPageFoldsAdvancedOptions() {
+    @Test fun widgetPageGroupsEveryOptionUnderAPreview() {
         val text = render("widgets-fold", 1380, 1682) { WidgetSettingsPage {} }
-        assertTrue(text, text.contains("進階自訂") && !text.contains("數字字型"))
+        assertTrue(text, text.contains("卡片") && text.contains("透明度") && text.contains("磨砂") && !text.contains("進階自訂"))
+        render("widgets-phone", 822, 1782) { WidgetSettingsPage {} }
+    }
+
+    @Test fun everySettingsArtDraws() {
+        // At rest (as with 減少動態效果), so the picture shows each scene's finished moment.
+        org.robolectric.RuntimeEnvironment.getApplication().getSharedPreferences("thinn_settings", 0).edit().putBoolean("reduce_motion", true).commit()
+        render("settings-arts", 822, 5800) {
+            androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.padding(16.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)) {
+                SettingsArtKind.entries.forEach { SettingsArt(it) }
+            }
+        }
     }
 
     @Test fun mapControlsKeepAComfortableWidthOnTablets() {

@@ -76,7 +76,7 @@ class WidgetRefreshAction:ActionCallback {
     val bitmap=remember(size,index,colors,density,tone,data.condition,data.day,prefs.getFloat("v4_opacity",.66f),prefs.getFloat("v4_edge",.65f),look){
         if(plain)WidgetStyle.background((plan.width*density).toInt(),(plan.height*density).toInt(),corner*density,look)
         else if(clear)WidgetGlassRenderer.background((plan.width*density).toInt(),(plan.height*density).toInt(),index,
-            prefs.getFloat("v4_edge",.65f),prefs.getFloat("v4_opacity",.66f),alert,corner*density,tone.copy(dark=glassDark))
+            prefs.getFloat("v4_edge",.65f),look.glassOpacity,alert,corner*density,tone.copy(dark=glassDark),look.frost)
         else IOSWidgetSky.render((plan.width*density).toInt(),(plan.height*density).toInt(),corner*density,style,colors,data.condition,data.day)
     }
     val power=context.getSystemService(Context.POWER_SERVICE) as PowerManager

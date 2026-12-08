@@ -44,8 +44,9 @@ class SeismicTabletDashboardRenderingTest:TabletDockFixture() {
                     assertTrue(nodes(view).single{text(it,"測站")&&it.config.contains(SemanticsProperties.Selected)}.config[SemanticsProperties.Selected])
                     assertTrue(map.size.width>250);assertTrue(map.size.height>=180)
                     val summary=tagged(view,"seismic-observation-summary")
-                    if(w==1280)assertTrue(summary.positionInRoot.x>map.positionInRoot.x+map.size.width)
-                    else if(w<=600)assertTrue(summary.positionInRoot.y+summary.size.height<=map.positionInRoot.y)
+                    // The strong-motion readout floats over the full-screen map, inside its bounds.
+                    assertTrue(summary.positionInRoot.x>=map.positionInRoot.x&&summary.positionInRoot.y>=map.positionInRoot.y)
+                    assertTrue(summary.positionInRoot.x+summary.size.width<=map.positionInRoot.x+map.size.width)
                     save(view,"seismic-dashboard-${w}x$h-$dark-$scale")
                     for(label in listOf("有效測站","最大震度","最大 PGA")) {
                         val result=layout(nodes(view).single{text(it,label)})

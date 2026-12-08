@@ -18,7 +18,9 @@ class WidgetTypographySettingsRenderingTest:WeatherInformationRenderingFixture()
         initializeWorkspaceWorkers(RuntimeEnvironment.getApplication())
         for(dark in listOf(false,true))render(dark,1.5f,"widget-font-settings",{WidgetSettingsPage{}}){view,_->
             // The text-size slider is the first on the page (進階自訂 below adds more).
-            val slider=nodes(view).first{it.config.contains(SemanticsActions.SetProgress)}
+            // The text-size slider is the one that runs from 80% to 160%.
+            val slider=nodes(view).first{it.config.contains(SemanticsActions.SetProgress)&&it.config.contains(androidx.compose.ui.semantics.SemanticsProperties.ProgressBarRangeInfo)&&
+                it.config[androidx.compose.ui.semantics.SemanticsProperties.ProgressBarRangeInfo].range.endInclusive==1.6f}
             assertTrue(slider.config[SemanticsActions.SetProgress].action!!.invoke(1.4f));pump(view).recycle()
             val ctx=RuntimeEnvironment.getApplication()
             assertEquals(1.4f,WidgetTypography.read(ctx),.001f)

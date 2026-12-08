@@ -44,6 +44,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -117,7 +120,8 @@ object MapChrome {
             val on = i == selected
             val bg by animateColorAsState(if (on) MapChrome.Blue else Color.Transparent, tween(220), label = "pill")
             Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(99.dp)).background(bg)
-                .clickable(onClickLabel = label) { if (!on) onSelect(i) }, contentAlignment = Alignment.Center) {
+                .clickable(onClickLabel = label) { if (!on) onSelect(i) }
+                .semantics { this.selected = on; this.role = androidx.compose.ui.semantics.Role.Tab }, contentAlignment = Alignment.Center) {
                 Text(label, color = Color.White, fontSize = 15.sp, fontWeight = if (on) FontWeight.SemiBold else null, maxLines = 1, textAlign = TextAlign.Center)
             }
         }

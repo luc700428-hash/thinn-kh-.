@@ -108,7 +108,7 @@ import io.atmos.weather.ui.iosJellyPress
  */
 @Composable internal fun SeismicReplayPlayer(report:EarthquakeReport?,serial:Int?,position:Float,duration:Float,playing:Boolean,
     finished:Boolean,speed:Float,onSeek:(Float)->Unit,onToggle:()->Unit,onSpeed:(Float)->Unit,onVoice:(()->Unit)?,onStop:()->Unit,
-    marks:List<Float> = emptyList(),incident:EewIncident?=null) {
+    marks:List<Float> = emptyList(),incident:EewIncident?=null,drill:EewIncident?=null) {
     val palette=MaterialTheme.colorScheme
     val accent=seismicCautionInk
     val counties=incident?.localIntensityByCounty.orEmpty().filterValues{CwaEarthquakeParser.intensityRank(it)>0}
@@ -117,22 +117,22 @@ import io.atmos.weather.ui.iosJellyPress
     Column(Modifier.fillMaxWidth().testTag("seismic-replay-player").animateContentSize(),verticalArrangement=Arrangement.spacedBy(14.dp)) {
         // Headline, as on the report page.
         Row(verticalAlignment=Alignment.CenterVertically) {
-            SeismicIntensityTile(report?.maxIntensity,72.dp)
+            SeismicIntensityTile(report?.maxIntensity?:maxNow,72.dp)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
-                Text("歷史回放",color=accent,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
-                Text(report?.shortLocation?:"歷史地震",color=palette.onSurface,fontSize=24.sp,fontWeight=FontWeight.Bold,lineHeight=30.sp,
+                Text(if(drill!=null)"演練" else "歷史回放",color=accent,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
+                Text(report?.shortLocation?:drill?.epicenter?.let{SeismicDisplayFormat.location(it)}?:"歷史地震",color=palette.onSurface,fontSize=24.sp,fontWeight=FontWeight.Bold,lineHeight=30.sp,
                     maxLines=2,overflow=TextOverflow.Ellipsis)
                 Text(report?.let{reportTime(it,"yyyy/MM/dd HH:mm:ss")}?:"",color=palette.onSurfaceVariant,fontSize=15.sp)
             }
             Box(Modifier.size(40.dp).clip(CircleShape).background(palette.onSurface.copy(alpha=.07f)).clickable(role=Role.Button,onClick=onStop)
-                .semantics{contentDescription="結束回放"},contentAlignment=Alignment.Center) {
+                .semantics{contentDescription=if(drill!=null)"結束演練" else "結束回放"},contentAlignment=Alignment.Center) {
                 Icon(Icons.Rounded.Close,null,tint=palette.onSurfaceVariant)
             }
         }
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-            listOf("規模" to SeismicDisplayFormat.magnitude(report?.magnitude),"深度" to SeismicDisplayFormat.depth(report?.depthKm),
-                "最大震度" to (report?.maxIntensity?.removeSuffix("級")?.trim()?.takeIf{it.isNotBlank()}?.let{SeismicDisplayFormat.symbol(it)+" 級"}?:"—"),
+            listOf("規模" to SeismicDisplayFormat.magnitude(report?.magnitude?:drill?.magnitude),"深度" to SeismicDisplayFormat.depth(report?.depthKm?:drill?.depthKm),
+                "最大震度" to ((report?.maxIntensity?.removeSuffix("級")?.trim()?.takeIf{it.isNotBlank()}?:maxNow)?.let{SeismicDisplayFormat.symbol(it)+" 級"}?:"—"),
                 "速報" to (serial?.let{"第 $it 報"}?:"—")).forEach{(k,v)->
                 Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(ThinnOpticalMaterial.surface).padding(vertical=12.dp),
                     horizontalAlignment=Alignment.CenterHorizontally) {

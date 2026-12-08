@@ -31,7 +31,7 @@ import kotlin.math.ceil
     val intensity = local.intensity ?: SeismicCountyEstimate.forPlace(counties, place?.name)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(if (replay) "歷史資料回放中" else "地震速報 · 第 ${incident.serial} 報", color = seismicCautionInk, fontSize = 16.sp,
+            Text(if (replay) "歷史資料回放中" else "收到地震預警 · 第三方來源 · 第 ${incident.serial} 報", color = seismicCautionInk, fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             incident.magnitude?.let {
                 Text("M ${"%.1f".format(Locale.US, it)}", color = SeismicReportStyle.magnitude(it, palette.background.red < .5f),

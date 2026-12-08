@@ -28,13 +28,13 @@ object WidgetGlassRenderer {
  }
 
  fun background(width:Int,height:Int,index:Int,edge:Float,opacity:Float,alert:Boolean=false,cornerRadiusPx:Float=minOf(width,height)*.16f,
-  tone:WidgetGlassTone.Tone=WidgetGlassTone.FALLBACK):Bitmap{
+  tone:WidgetGlassTone.Tone=WidgetGlassTone.FALLBACK,frost:Float=0f):Bitmap{
   val scale=minOf(1f,640f/width.coerceAtLeast(1),640f/height.coerceAtLeast(1))
   val w=(width*scale).toInt().coerceIn(1,640);val h=(height*scale).toInt().coerceIn(1,640)
   val palette=palette(index,alert,tone.dark)
   val radius=(cornerRadiusPx.takeIf{it.isFinite()}?:28f).coerceAtLeast(0f)*scale
   // A recent-earthquake card stays a solid warning; every other card is translucent glass.
   return WidgetLiquidGlass.render(w,h,radius,palette.top,palette.bottom,palette.accent,alert||tone.dark,
-   alert||tone.knownBackdrop,if(alert)1f else opacity,edge)
+   alert||tone.knownBackdrop,if(alert)1f else opacity,edge,if(alert)0f else frost)
  }
 }

@@ -57,6 +57,7 @@ fun WeatherBriefingSettingsPage(onClose:()->Unit) {
         Column(Modifier.fillMaxWidth().heightIn(max=750.dp).appleBouncingScroll().verticalScroll(rememberScrollState())
             .padding(horizontal=22.dp).padding(bottom=36.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
             io.atmos.weather.ui.IOSSettingsHeader("天氣提醒與通知",onClose)
+            io.atmos.weather.ui.SettingsArt(io.atmos.weather.ui.SettingsArtKind.BRIEFINGS)
             io.atmos.weather.comfort.ComfortSections(onOpenCenter={centerOpen=true})
             Text("自訂定時通知",color=muted,fontSize=14.sp,fontWeight=FontWeight.SemiBold,modifier=Modifier.padding(start=6.dp,top=10.dp))
             slots.sortedWith(compareBy({it.hour},{it.minute},{it.id})).forEach { slot ->

@@ -121,15 +121,18 @@ fun FestivalOverlay(host: Boolean) {
             val festival = FestivalCalendar.at(now)
             val show = FestivalCalendar.show(now)
             with(scene) {
-                if (show != null) {
-                    val s = (now - show.start) / 1000f
-                    val veil = minOf(1f, s / 1.5f, (show.seconds - s) / 2.5f).coerceIn(0f, 1f) * .55f
-                    drawRect(Color(0xFF060814), alpha = veil)
-                    fireworks(showShells(show), s)
-                    if (show.firecrackers) firecrackerSparks(t)
-                } else if (festival != null && FestivalCalendar.isNight(now) && festival in NIGHT_FIREWORKS) {
-                    val slot = Math.floorDiv(now, 20_000L)
-                    for (sl in listOf(slot - 1, slot)) fireworks(listOf(Fireworks.ambient(sl)), (now - sl * 20_000L) / 1000f)
+                // Fireworks are drawn by [FestivalBackdrop], behind the weather cards; only a preview
+                // started from the settings plays them here, over the page it was started from.
+                if (FestivalDirector.preview != null) {
+                    if (show != null) {
+                        val s = (now - show.start) / 1000f
+                        drawRect(Color(0xFF060814), alpha = minOf(1f, s / 1.5f, (show.seconds - s) / 2.5f).coerceIn(0f, 1f) * .55f)
+                        fireworks(showShells(show), s)
+                        if (show.firecrackers) firecrackerSparks(t)
+                    } else if (festival != null && FestivalCalendar.isNight(now) && festival in NIGHT_FIREWORKS) {
+                        val slot = Math.floorDiv(now, 20_000L)
+                        for (sl in listOf(slot - 1, slot)) fireworks(listOf(Fireworks.ambient(sl)), (now - sl * 20_000L) / 1000f)
+                    }
                 }
                 when (festival) {
                     Festival.CHRISTMAS -> {
@@ -166,6 +169,54 @@ fun FestivalOverlay(host: Boolean) {
             }
         }
         FestivalWords(clock)
+    }
+}
+
+/**
+ * The fireworks of 跨年 and 過年 (and the national day): drawn in the sky behind the weather cards
+ * rather than over the app, so they never get in the way. Sounds and greetings stay with
+ * [FestivalOverlay]; this only paints.
+ */
+@Composable
+fun FestivalBackdrop() {
+    if (FestivalDirector.disabled) return
+    val enabled = rememberBooleanSetting(FestivalDirector.SETTING, true)
+    val reduce = rememberAppleReduceMotion()
+    if (!enabled || reduce || FestivalDirector.preview != null) return
+    var coarse by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) { while (true) { coarse = System.currentTimeMillis(); delay(if (FestivalDirector.preview != null) 1_000 else 15_000) } }
+    val probe = FestivalDirector.now(coarse)
+    val festival = FestivalCalendar.at(probe)
+    val active = FestivalCalendar.show(probe) != null || FestivalCalendar.show(probe + 20_000) != null ||
+        (festival != null && FestivalCalendar.isNight(probe) && festival in NIGHT_FIREWORKS)
+    if (!active) return
+    val light = GlassQuality.current() == GlassQuality.Level.LIGHT
+    val density = LocalDensity.current.density
+    val scene = remember(density, light) { FestivalScene(density, light) }
+    val shows = remember { HashMap<Long, List<Fireworks.Shell>>() }
+    val clock = remember { mutableLongStateOf(FestivalDirector.now(System.currentTimeMillis())) }
+    LaunchedEffect(light) {
+        var frameAt = 0L
+        while (true) { frameAt = io.atmos.weather.ui.awaitDecorFrame(frameAt, io.atmos.weather.ui.DecorFrames.PARTICLES); clock.longValue = FestivalDirector.now(System.currentTimeMillis()) }
+    }
+    Canvas(Modifier.fillMaxSize().clearAndSetSemantics { }) {
+        val now = clock.longValue
+        val t = (now % 86_400_000L) / 1000.0
+        val show = FestivalCalendar.show(now)
+        val today = FestivalCalendar.at(now)
+        with(scene) {
+            if (show != null) {
+                val s = (now - show.start) / 1000f
+                // A light dusk over the sky only; the cards above stay as they are.
+                val veil = minOf(1f, s / 1.5f, (show.seconds - s) / 2.5f).coerceIn(0f, 1f) * .4f
+                drawRect(Color(0xFF060814), alpha = veil)
+                fireworks(shows.getOrPut(show.seed) { Fireworks.show(show.seed, show.seconds, if (light) .55f else 1f) }, s)
+                if (show.firecrackers) firecrackerSparks(t)
+            } else if (today != null && FestivalCalendar.isNight(now) && today in NIGHT_FIREWORKS) {
+                val slot = Math.floorDiv(now, 20_000L)
+                for (sl in listOf(slot - 1, slot)) fireworks(listOf(Fireworks.ambient(sl)), (now - sl * 20_000L) / 1000f)
+            }
+        }
     }
 }
 

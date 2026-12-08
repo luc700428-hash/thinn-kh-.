@@ -53,7 +53,7 @@ class SeismicReportPagesRenderingTest {
         for((name,content) in listOf<Pair<String,@androidx.compose.runtime.Composable ()->Unit>>(
             "report-list" to {Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)){SeismicReportsPanel(reports(),false,null,"中央氣象署官方震後報告",{},{})}},
             "section-picker" to {Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
-                SeismicSectionPicker("監測",{});SeismicSectionPicker("報告",{})}},
+                io.atmos.weather.ui.MapPills(listOf("即時監測","地震報告","回放演練"),0,{})}},
             "report-detail" to {SeismicReportDetailPage(reports().first(),SeismicPlace("嘉義市",23.48,120.45,"test"),{},{})})) {
             val c=Robolectric.buildActivity(ComponentActivity::class.java).setup();val a=c.get();val view=ComposeView(a)
             try {
@@ -62,6 +62,23 @@ class SeismicReportPagesRenderingTest {
                 repeat(4){shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(200))
                     parent.measure(View.MeasureSpec.makeMeasureSpec(400,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(1400,View.MeasureSpec.EXACTLY));parent.layout(0,0,400,1400)}
                 val b=Bitmap.createBitmap(400,1400,Bitmap.Config.ARGB_8888);parent.draw(Canvas(b))
+                File("build/seismic-renders").apply{mkdirs()}.let{File(it,"$name.png").outputStream().use{o->b.compress(Bitmap.CompressFormat.PNG,100,o)}}
+            } finally {view.disposeComposition();c.pause().stop().destroy()}
+        }
+    }
+
+    /** The monitor page itself, on a phone and on a landscape tablet. */
+    @Test fun monitorRenders() {
+        val ctx=RuntimeEnvironment.getApplication()
+        for ((name, w, h) in listOf(Triple("monitor-phone", 411, 891), Triple("monitor-tablet", 1280, 800), Triple("monitor-phone-light", 411, 891))) {
+            IOS27AppearanceMode.update(ctx, if (name.endsWith("light")) "light" else "dark")
+            val c=Robolectric.buildActivity(ComponentActivity::class.java).setup();val a=c.get();val view=ComposeView(a)
+            try {
+                view.setContent{ThinnAppTheme{io.atmos.weather.ui.AdaptiveWindowProvider{SeismicLiveMapPage({}, {}, reports(), onRefreshReports = {})}}}
+                val parent=FrameLayout(a).apply{addView(view,ViewGroup.LayoutParams(w,h))};a.setContentView(parent)
+                repeat(6){shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(200))
+                    parent.measure(View.MeasureSpec.makeMeasureSpec(w,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(h,View.MeasureSpec.EXACTLY));parent.layout(0,0,w,h)}
+                val b=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);parent.draw(Canvas(b))
                 File("build/seismic-renders").apply{mkdirs()}.let{File(it,"$name.png").outputStream().use{o->b.compress(Bitmap.CompressFormat.PNG,100,o)}}
             } finally {view.disposeComposition();c.pause().stop().destroy()}
         }

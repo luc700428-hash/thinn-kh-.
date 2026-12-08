@@ -86,7 +86,7 @@ internal object TabletDockGeometry {
     Column(Modifier.fillMaxSize().background(p.background).statusBarsPadding().navigationBarsPadding()) {
         IOSSettingsHeader("平板 Dock 位置",onBack)
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),verticalArrangement=Arrangement.spacedBy(18.dp)) {
-            AppText("把 Dock 放在順手的位置",fontSize=26.sp,lineHeight=38.sp,fontWeight=FontWeight.Bold,color=p.onSurface)
+            SettingsArt(SettingsArtKind.DOCK,dock=current.id)
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(p.surface).selectableGroup()) {
                 TabletDockPosition.entries.forEachIndexed {index,position->
                     val selected=current==position

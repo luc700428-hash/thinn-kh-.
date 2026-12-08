@@ -84,8 +84,9 @@ private val surfaceIds=AtomicInteger(1)
     LaunchedEffect(lightningEvent,style.thunder,reduce,active){
         if(active&&lightningEvent>0&&style.thunder&&!reduce)particles.strike(world.surfaces.values,world.width,world.height,lightningEvent)
     }
-    LaunchedEffect(style,windKmh,strongWind,started,reduce,active) {
-        if(!active||!started || reduce) {world.clearAir();particles.clearAir();frame.longValue++;return@LaunchedEffect}
+    val film=AppIntro.playing.value
+    LaunchedEffect(style,windKmh,strongWind,started,reduce,active,film) {
+        if(!active||!started || reduce || film) {world.clearAir();particles.clearAir();frame.longValue++;return@LaunchedEffect}
         var last=withFrameNanos {it}
         while(style.active||strongWind||world.hasMotion||particles.hasMotion)awaitDecorFrame(last,DecorFrames.PARTICLES).let {now ->
             val dt=((now-last)/1_000_000_000.0).toFloat();last=now

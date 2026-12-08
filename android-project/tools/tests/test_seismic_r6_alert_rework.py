@@ -70,5 +70,5 @@ class SeismicR6Tests(unittest.TestCase):
         self.assertIn('過去事件回放 · 非即時警報',warning)
         self.assertIn('if(!replay && !simulation)',warning)
     def test_native_eew_title(self):
-        self.assertIn('收到地震預警 · 第三方來源',src('earthquake/SeismicLiveMapPage.kt'))
+        self.assertIn('收到地震預警 · 第三方來源',src('earthquake/SeismicLiveEewDetails.kt'))
 if __name__=='__main__':unittest.main()

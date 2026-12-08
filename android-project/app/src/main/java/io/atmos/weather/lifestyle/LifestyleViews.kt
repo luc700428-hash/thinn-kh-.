@@ -90,6 +90,7 @@ fun LifestyleSettingsPage(onClose: () -> Unit) {
         .statusBarsPadding().navigationBarsPadding().appleBouncingScroll().verticalScroll(rememberScrollState()).padding(start=16.dp, end=16.dp, bottom=120.dp)) {
         io.atmos.weather.ui.IOSSettingsHeader("智慧生活",onClose)
         Spacer(Modifier.height(7.dp))
+        io.atmos.weather.ui.SettingsArt(io.atmos.weather.ui.SettingsArtKind.LIFESTYLE)
         Spacer(Modifier.height(17.dp))
         Text("穿搭個人偏好 · 完全在手機運作", color=textColor, fontSize=18.sp, fontWeight=FontWeight.Bold)
         Spacer(Modifier.height(7.dp))

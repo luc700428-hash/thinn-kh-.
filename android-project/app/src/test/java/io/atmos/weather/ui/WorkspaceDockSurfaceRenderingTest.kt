@@ -107,9 +107,12 @@ class DockPreferenceDeviceRenderingTest:TabletDockFixture() {
                 posture=DevicePosture(kind);resize(view,480,800)
                 assertTrue(nodes(view).any{text(it,"平板 Dock 位置")})
                 tapVisible(view,"平板 Dock 位置")
-                assertTrue(nodes(view).any{text(it,"把 Dock 放在順手的位置")})
+                // The page opens with its Dock picture.
+                assertTrue(nodes(view).any{it.config.contains(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription)&&
+                    "示範動畫，輕觸重播" in it.config[androidx.compose.ui.semantics.SemanticsProperties.ContentDescription]})
                 posture=DevicePosture(DeviceKind.PHONE);pump(view).recycle()
-                assertFalse(nodes(view).any{text(it,"平板 Dock 位置")||text(it,"把 Dock 放在順手的位置")})
+                assertFalse(nodes(view).any{text(it,"平板 Dock 位置")||(it.config.contains(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription)&&
+                    "示範動畫，輕觸重播" in it.config[androidx.compose.ui.semantics.SemanticsProperties.ContentDescription])})
             }
             save(view,"dock-preference-hidden-phone")
         }

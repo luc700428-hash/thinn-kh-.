@@ -1,31 +1,20 @@
 package io.atmos.weather.earthquake
 
-import io.atmos.weather.ui.glassTouchTracker
-import io.atmos.weather.ui.liquidGlassSurface
-import io.atmos.weather.ui.iosAppear
-import io.atmos.weather.ui.iosJellyPress
-import io.atmos.weather.ui.thinnBackdrop
-import androidx.compose.ui.draw.shadow
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.ui.unit.IntOffset
-import kotlin.math.roundToInt
-import androidx.compose.ui.graphics.graphicsLayer
-
-import io.atmos.weather.ui.brandColor
-
-import io.atmos.weather.ui.GlassDivider as HorizontalDivider
-import io.atmos.weather.ui.GlassIconButton as FilledTonalIconButton
-import io.atmos.weather.ui.GlassAlertDialog as AlertDialog
-import io.atmos.weather.ui.GlassButton as Button
-import io.atmos.weather.ui.GlassTextButton as TextButton
-import io.atmos.weather.ui.GlassIconButton as IconButton
-import io.atmos.weather.ui.GlassSlider
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.*
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -33,48 +22,53 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
-import androidx.compose.material3.*
-import io.atmos.weather.ui.AppText as Text
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.layout.onSizeChanged
-import io.atmos.weather.maps.rememberTaiwanVectorAtlas
-import io.atmos.weather.maps.drawTaiwanAtlasCredit
-import io.atmos.weather.ui.thinnSpecularEdge
-import io.atmos.weather.maps.NlscTerrain
-import io.atmos.weather.maps.rememberNlscMap
-import androidx.compose.ui.geometry.Size
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.atmos.weather.ui.ThinnDialog as Dialog
-import androidx.compose.ui.window.DialogProperties
+import io.atmos.weather.maps.rememberTaiwanVectorAtlas
+import io.atmos.weather.ui.AppText as Text
+import io.atmos.weather.ui.MapChrome
+import io.atmos.weather.ui.MapPills
+import io.atmos.weather.ui.MapRoundButton
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.math.hypot
 
-/** A distinct map-first page. The NLSC offline atlas is shared; station and epicenter markers
- * are rendered ONLY if provider supplied valid geodetic coordinates.
+/** What the map is showing: the live network, a past quake as it happened, or a drill. */
+private enum class MonitorMode { LIVE, REPLAY, DRILL }
+
+/**
+ * 地震: one full-screen map, like the radar and satellite pages. The live network fills it, a
+ * readout and the intensity scale float over it, and a sheet below holds 即時監測, 地震報告 and
+ * 回放演練. A replay or a drill plays on the same map, with a timeline in the sheet.
  */
 @Composable
 fun SeismicLiveMapPage(
@@ -82,585 +76,555 @@ fun SeismicLiveMapPage(
     onSettings: () -> Unit,
     reports: List<EarthquakeReport>,
     reportSource: String = "ExpTech 第三方彙整報告",
-    reportsLoading:Boolean=false,
-    reportError:String?=null,
+    reportsLoading: Boolean = false,
+    reportError: String? = null,
     onRefreshReports: () -> Unit,
     olderReports: SeismicOlderReports? = null
 ) {
-    val ctx = LocalContext.current
-    val palette=MaterialTheme.colorScheme
-    val dark=palette.background.red<.5f
-    val light=palette.onSurface
-    val muted=palette.onSurfaceVariant
-    val iceBlue=palette.primary
-    val atlas=rememberTaiwanVectorAtlas()
-    var diagnosticsExpanded by remember {mutableStateOf(false)}
-    val reduceMotion = remember(ctx) {
-        ctx.getSharedPreferences("thinn_settings", android.content.Context.MODE_PRIVATE)
-            .getBoolean("reduce_motion", false)
+    // The controls share the map pages' dark design; the map itself keeps the app's own look.
+    val appDark = MaterialTheme.colorScheme.background.red < .5f
+    MaterialTheme(colorScheme = io.atmos.weather.ui.BrandPalette.dark) {
+        MonitorScreen(appDark, onSettings, reports, reportSource, reportsLoading, reportError, onRefreshReports, olderReports)
     }
-    val live by ExpTechSeismicService.live.collectAsState()
-    var layer by remember { mutableStateOf("綜合") }
-    var simulation by remember { mutableStateOf<EewIncident?>(null) }
-    var zoom by remember { mutableFloatStateOf(1f) }
-    var panX by remember { mutableFloatStateOf(0f) }
-    var panY by remember { mutableFloatStateOf(0f) }
-    var selected by remember { mutableStateOf<SeismicStation?>(null) }
-    var details by remember { mutableStateOf<EarthquakeReport?>(null) }
-    // DPIP-style sections: live monitor, report list, replay and drills.
-    var section by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("監測") }
-    var timestamp by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    var replayStatus by remember { mutableStateOf("") }
-    var replayReport by remember { mutableStateOf<EarthquakeReport?>(null) }
-    var replayIncident by remember { mutableStateOf<EewIncident?>(null) }
-    var replayClock by remember { mutableLongStateOf(0L) }
-    val replayScope = rememberCoroutineScope()
-    var replayFrames by remember { mutableStateOf<List<EewIncident>>(emptyList()) }
-    var replayPosition by remember { mutableFloatStateOf(0f) }
-    var replayDuration by remember { mutableFloatStateOf(120f) }
-    var replayPlaying by remember { mutableStateOf(false) }
-    var replaySpeed by remember { mutableFloatStateOf(1f) }
-    var replaySpoken by remember { mutableStateOf(false) }
-    var lastReplayShown by remember { mutableStateOf("") }
-    var baseMapSize by remember { mutableStateOf(IntSize.Zero) }
-    var previousMapSize by remember {mutableStateOf(IntSize.Zero)}
-    LaunchedEffect(baseMapSize){
-        val old=previousMapSize;val current=baseMapSize
-        if(old.width>0&&old.height>0&&current.width>0&&current.height>0&&old!=current){
-            panX=(panX*current.width/old.width).coerceIn(-current.width*zoom,current.width*zoom)
-            panY=(panY*current.height/old.height).coerceIn(-current.height*zoom,current.height*zoom)
-        }
-        previousMapSize=current
-    }
-    val inReplay = replayStatus == "回放中"
+}
 
-    // No fake history frames. Only replay archive EEW records actually matching a past report.
-    fun beginReplay(target: EarthquakeReport? = null) {
-        replayScope.launch {
-            replayStatus = "讀取中"
-            replayPlaying = false
-            replayFrames = emptyList()
-            replayReport = null
-            replayIncident = null
-            val eligible = if (target != null) listOf(target)
-                else reports.take(25).filter { SeismicGeo.visible(it.latitude, it.longitude) }.shuffled().take(5)
-            var found: Pair<EarthquakeReport, List<EewIncident>>? = null
-            for (report in eligible) {
-                val frames = try { SeismicHistoricalReplay.findFor(report) }
-                    catch (cancel: kotlinx.coroutines.CancellationException) { throw cancel }
-                    catch (_: Exception) { emptyList() }
-                if (frames.isNotEmpty()) { found = report to frames; break }
+@Composable
+private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: List<EarthquakeReport>, reportSource: String, reportsLoading: Boolean,
+    reportError: String?, onRefreshReports: () -> Unit, olderReports: SeismicOlderReports?) {
+    val ctx = LocalContext.current
+    val density = LocalDensity.current
+    val scope = rememberCoroutineScope()
+    val reduceMotion = io.atmos.weather.ui.rememberAppleReduceMotion()
+    val live by ExpTechSeismicService.live.collectAsState()
+
+    var section by rememberSaveable { mutableIntStateOf(0) }
+    var layer by rememberSaveable { mutableStateOf("綜合") }
+    var zoom by remember { mutableFloatStateOf(1f) }
+    var pan by remember { mutableStateOf(Offset.Zero) }
+    var selected by remember { mutableStateOf<String?>(null) }
+    var details by remember { mutableStateOf<EarthquakeReport?>(null) }
+    var drillAlert by remember { mutableStateOf<EewIncident?>(null) }
+
+    // A second ticker for the clock and freshness; the waves use the display clock instead.
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) { while (true) { delay(1000); now = System.currentTimeMillis() } }
+
+    // ---------- Playback (replay and drill share the timeline) ----------
+    var mode by remember { mutableStateOf(MonitorMode.LIVE) }
+    var busy by remember { mutableStateOf(false) }
+    var note by remember { mutableStateOf("") }
+    var report by remember { mutableStateOf<EarthquakeReport?>(null) }
+    var bulletins by remember { mutableStateOf<List<EewIncident>>(emptyList()) }
+    var drill by remember { mutableStateOf<EewIncident?>(null) }
+    var originMs by remember { mutableLongStateOf(0L) }
+    var duration by remember { mutableFloatStateOf(90f) }
+    val position = remember { mutableFloatStateOf(-3f) }
+    var playing by remember { mutableStateOf(false) }
+    var speed by remember { mutableFloatStateOf(1f) }
+    var feed by remember { mutableStateOf<RtsReplayFeed?>(null) }
+    var network by remember { mutableStateOf<Map<String, SeismicStation>>(emptyMap()) }
+    var playStations by remember { mutableStateOf<List<SeismicStation>>(emptyList()) }
+    var shown by remember { mutableStateOf<EewIncident?>(null) }
+    var spoken by remember { mutableStateOf("") }
+
+    fun stopPlayback() {
+        playing = false; mode = MonitorMode.LIVE; report = null; drill = null; bulletins = emptyList(); feed = null
+        playStations = emptyList(); shown = null; note = ""; SeismicSound.stop()
+    }
+    fun beginReplay(target: EarthquakeReport?) {
+        scope.launch {
+            busy = true; note = ""; playing = false
+            val pool = if (target != null) listOf(target)
+                else reports.take(30).filter { SeismicGeo.visible(it.latitude, it.longitude) }.shuffled().take(6)
+            val index = SeismicStationIndex.get()
+            var picked: Pair<EarthquakeReport, List<EewIncident>>? = null
+            for (r in pool) {
+                val frames = try { SeismicHistoricalReplay.findFor(r) } catch (c: kotlinx.coroutines.CancellationException) { throw c } catch (_: Exception) { emptyList() }
+                // The station archive alone is enough for a replay; the bulletins are a bonus.
+                val probe = RtsReplayFeed(index); probe.fetch(r.origin.epochSecond + 5)
+                if (frames.isNotEmpty() || probe.loadedCount() > 0) { picked = r to frames; break }
             }
-            if (found == null) {
-                replayStatus = "這筆地震沒有速報紀錄"
-                return@launch
-            }
-            val (report, frames) = found
-            replayReport = report
-            replaySpoken = false
-            lastReplayShown = ""
-            replayFrames = frames
-            replayIncident = null // never show a past EEW bulletin before its actual issue time
-            replayDuration = ((frames.last().issuedAtMs - report.origin.toEpochMilli()) / 1000f).coerceIn(15f, 180f)
-            replayPosition = 0f
-            replayClock = report.origin.toEpochMilli()
-            replayStatus = "回放中"
-            replayPlaying = true
+            busy = false
+            val (r, frames) = picked ?: run { note = "找不到這筆地震的紀錄"; return@launch }
+            network = index; feed = RtsReplayFeed(index)
+            report = r; bulletins = frames; drill = null
+            originMs = r.origin.toEpochMilli()
+            val lastIssue = frames.lastOrNull()?.let { (it.issuedAtMs - originMs) / 1000f } ?: 0f
+            duration = maxOf(60f, lastIssue + 30f, 40f + (r.magnitude.toFloat() - 4f).coerceAtLeast(0f) * 15f).coerceAtMost(180f)
+            position.floatValue = -3f; speed = 1f; spoken = ""; shown = null; playStations = emptyList()
+            mode = MonitorMode.REPLAY; section = 2; playing = true
+            selected = null
             SeismicSound.play(ctx, SeismicSound.Kind.DRILL_START)
         }
     }
-    LaunchedEffect(inReplay, replayPlaying, replaySpeed) {
-        while (inReplay && replayPlaying) {
-            delay(100)
-            replayPosition = (replayPosition + .1f * replaySpeed).coerceAtMost(replayDuration)
-            if (replayPosition >= replayDuration) {
-                replayPlaying = false
-                replayStatus = "回放完成（非真實預警）"
-            }
+    fun beginDrill(incident: EewIncident) {
+        scope.launch {
+            playing = false
+            network = SeismicStationIndex.get().ifEmpty { live.stations.associateBy { it.id } }
+            report = null; feed = null; bulletins = listOf(incident); drill = incident
+            originMs = incident.originAtMs ?: incident.issuedAtMs
+            duration = 75f + ((incident.magnitude ?: 6.0) - 5.0).coerceAtLeast(0.0).toFloat() * 10f
+            position.floatValue = 0f; speed = 1f; shown = null; spoken = ""
+            mode = MonitorMode.DRILL; section = 2; playing = true; drillAlert = incident
         }
     }
-    LaunchedEffect(replayPosition, replayFrames, inReplay) {
-        if (inReplay && replayFrames.isNotEmpty()) {
-            val at = (replayReport?.origin?.toEpochMilli() ?: 0L) + (replayPosition * 1000).toLong()
-            replayClock = at
-            replayIncident = replayFrames.lastOrNull { it.issuedAtMs <= at }
+    // The playhead moves with the display, so waves and the timeline glide instead of ticking.
+    LaunchedEffect(mode, playing, speed) {
+        if (mode == MonitorMode.LIVE || !playing) return@LaunchedEffect
+        var last = withFrameNanos { it }
+        while (playing) {
+            val t = withFrameNanos { it }
+            val next = position.floatValue + (t - last) / 1e9f * speed
+            last = t
+            if (next >= duration) { position.floatValue = duration; playing = false } else position.floatValue = next
         }
     }
-    val devicePlace = remember(timestamp) { SeismicUserLocation.current(ctx) }
-    // Re-checked every few seconds so the reminder disappears right after the user grants access.
-    val missingSetup = remember(timestamp/5000) { SeismicReadiness.missing(ctx) }
-    var overlay by remember { mutableStateOf<EewIncident?>(null) }
-    var overlayReplay by remember { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) {
-        while (true) {
-            kotlinx.coroutines.delay(1_000)
-            timestamp = System.currentTimeMillis()
-        }
-    }
-    val eewHealth = SeismicFeedHealth.eew(live.enabled, live.eewStatus)
-    val rtsHealth = SeismicFeedHealth.rts(live.enabled, live.rtsStatus, live.lastRtsAt, timestamp)
-    val fresh = rtsHealth == SeismicFeedState.LIVE
-    // Keep the latest provider-reported stations visible when the live feed becomes stale.
-    // Stale measurements are labelled and must never be treated as current alerts.
-    val stations = live.stations.filter { SeismicGeo.visible(it.latitude,it.longitude) }
-    val quake = live.incident?.takeIf { SeismicGeo.visible(it.latitude,it.longitude) }
-    val incidentRecent = quake != null && timestamp - quake.issuedAtMs in 0..120_000 && !quake.test && !quake.cancelled
-    val interruptingAlert by SeismicAlertDelivery.active.collectAsState()
-    LaunchedEffect(interruptingAlert?.key,interruptingAlert?.incident?.serial){
-        if(interruptingAlert!=null){simulation=null;overlay=null;replayPlaying=false}
-    }
-    // App-wide SeismicForegroundAlertHost owns validated live alerts, including on other pages.
-    LaunchedEffect(replayIncident?.id, replayIncident?.serial, replayPlaying) {
-        val incident=replayIncident
-        if (inReplay && replayPlaying && incident!=null) {
-            val key="${incident.id}:${incident.serial}"
-            if (lastReplayShown!=key) {
-                lastReplayShown=key;overlayReplay=true;overlay=incident
-                if(!replaySpoken && SeismicSpeech.enabled(ctx,"replay_voice_enabled")) {
-                    replayReport?.let { report ->
-                        SeismicSpeech.speak(ctx,SeismicSpeech.replay(report,incident))
-                    }
-                    replaySpoken=true
+    // Stations and bulletins follow the whole second (replay) or half second (drill).
+    LaunchedEffect(mode, feed, drill) {
+        if (mode == MonitorMode.LIVE) return@LaunchedEffect
+        snapshotFlow { (position.floatValue * 2).toInt() }.distinctUntilChanged().collectLatest { half ->
+            val sec = originMs / 1000 + half / 2
+            val atMs = originMs + half * 500L
+            shown = bulletins.lastOrNull { it.issuedAtMs <= atMs }
+            when (mode) {
+                MonitorMode.REPLAY -> feed?.let { f ->
+                    f.at(sec)?.let { playStations = it }
+                    launch { f.fetchRange(sec, sec + 8) }
+                    f.fetch(sec); f.at(sec)?.let { playStations = it }
                 }
+                MonitorMode.DRILL -> drill?.let { d ->
+                    playStations = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                        SeismicDrillField.stations(d, network.values, atMs)
+                    }
+                }
+                else -> {}
             }
         }
     }
-    val waveNow=io.atmos.weather.ui.rememberDisplayWallClock(incidentRecent && !inReplay && !reduceMotion)
-    val replayBase=replayReport?.origin?.toEpochMilli() ?: 0L
-    val replayWaveTime=animateFloatAsState(((replayClock-replayBase)/1000.0).toFloat(),
-        tween(if(reduceMotion)0 else 120,easing=LinearEasing),label="回放波圈顯示時間")
-    val latestReport = reports.firstOrNull { SeismicGeo.visible(it.latitude,it.longitude) }
-    val displayQuake = if(inReplay) replayIncident else quake.takeIf { incidentRecent }
-    val displayReport = if(inReplay) replayReport else latestReport
-    val waveLat = if(inReplay) replayReport?.latitude else displayQuake?.latitude
-    val waveLon = if(inReplay) replayReport?.longitude else displayQuake?.longitude
-    val originMillis = if(inReplay) replayReport?.origin?.toEpochMilli() else displayQuake?.originAtMs
-
-
-    // Observations still update immediately. Only their confirmation ring is paced and softened.
-    val stationFlash = remember { androidx.compose.animation.core.Animatable(0f) }
-    val latestStationFrame by rememberUpdatedState(live.lastRtsAt)
-    val canAnimateStations by rememberUpdatedState(live.lastRtsAt > 0L && stations.isNotEmpty() && fresh)
-    LaunchedEffect(reduceMotion) {
-        stationFlash.snapTo(0f)
-        if(!reduceMotion)StationUpdateMotion.play(snapshotFlow{latestStationFrame},{canAnimateStations}) {
-            stationFlash.snapTo(0f)
-            stationFlash.animateTo(1f,animationSpec=tween(StationUpdateMotion.DURATION_MS,easing=LinearEasing))
+    // A replay reads its first bulletin aloud, once.
+    LaunchedEffect(shown?.id, shown?.serial, mode) {
+        val inc = shown ?: return@LaunchedEffect; val r = report ?: return@LaunchedEffect
+        val replaySpoken = spoken.isNotEmpty()
+        if (mode == MonitorMode.REPLAY && playing && !replaySpoken && SeismicSpeech.enabled(ctx, "replay_voice_enabled")) {
+            spoken = "${inc.id}:${inc.serial}"; SeismicSpeech.speak(ctx, SeismicSpeech.replay(r, inc))
         }
     }
-    // Stop replay sounds when the user exits the page or the replay ends.
     DisposableEffect(Unit) { onDispose { SeismicSound.stop() } }
-    LaunchedEffect(replayPlaying) { if (!replayPlaying) SeismicSound.stop() }
+    // A real warning always wins: it stops whatever is playing here.
+    val interrupting by SeismicAlertDelivery.active.collectAsState()
+    LaunchedEffect(interrupting?.key) { if (interrupting != null) { drillAlert = null; playing = false } }
 
-    // Show last provider-observed values steadily, but explicitly mark them stale
-    // after freshness expires. Never relabel archived readings as live values.
-    val currentStations = stations.filter {
-        StationFreshness.state(it,timestamp,live.lastRtsAt)==StationViewState.LIVE
+    // ---------- What the map shows ----------
+    val devicePlace = remember(now / 30_000) { SeismicUserLocation.current(ctx) }
+    val missingSetup = remember(now / 5000) { SeismicReadiness.missing(ctx) }
+    val rtsHealth = SeismicFeedHealth.rts(live.enabled, live.rtsStatus, live.lastRtsAt, now)
+    val fresh = rtsHealth == SeismicFeedState.LIVE
+    val liveQuake = live.incident?.takeIf { SeismicGeo.visible(it.latitude, it.longitude) && !it.test && !it.cancelled && now - it.issuedAtMs in 0..120_000 }
+    val playback = mode != MonitorMode.LIVE
+    val stations = if (playback) playStations else live.stations.filter { SeismicGeo.visible(it.latitude, it.longitude) }
+        .map { s -> when (StationFreshness.state(s, now, live.lastRtsAt)) {
+            StationViewState.LIVE, StationViewState.OFFLINE -> s
+            else -> s.copy(intensity = null, accelerationGal = null) } }
+    val counted = if (playback) stations else stations.filter { StationFreshness.state(it, now, live.lastRtsAt) == StationViewState.LIVE }
+    val staleNote = !playback && !fresh && live.lastRtsAt > 0L
+    // Each fresh frame from the network gives the quiet stations a brief glow, so a working feed is visible.
+    val stationFlash = remember { Animatable(0f) }
+    LaunchedEffect(live.lastRtsAt) {
+        if (stations.isNotEmpty() && fresh && !reduceMotion && !playback) { stationFlash.snapTo(1f); stationFlash.animateTo(0f, tween(700, easing = LinearOutSlowInEasing)) }
     }
-    val expiredStationCount=stations.count{StationFreshness.state(it,timestamp,live.lastRtsAt)==StationViewState.EXPIRED}
-    val hasObservedFrame = live.lastRtsAt > 0L
-    val maxI = currentStations.mapNotNull { it.intensity }.maxOrNull()
-    val maxPga = currentStations.mapNotNull { it.accelerationGal }.maxOrNull()
-    val readingLabel = when {
-        !hasObservedFrame -> "等待觀測"
-        fresh -> "最新觀測"
-        else -> "上次觀測，非即時"
+    val incident = if (playback) shown else liveQuake
+    val epicenter: Pair<Double, Double>? = when (mode) {
+        MonitorMode.REPLAY -> report?.let { r -> r.latitude?.let { la -> r.longitude?.let { lo -> la to lo } } }
+        MonitorMode.DRILL -> drill?.let { d -> d.latitude!! to d.longitude!! }
+        MonitorMode.LIVE -> liveQuake?.let { q -> q.latitude!! to q.longitude!! }
+            ?: reports.firstOrNull { SeismicGeo.visible(it.latitude, it.longitude) }?.let { r -> r.latitude!! to r.longitude!! }
     }
-    // Kept as State and read only inside the map's drawing: reading it here recomposed the whole
-    // page (lists, summaries, controls) thirty times a second.
-    val pulseState:State<Float> =if(reduceMotion) rememberUpdatedState(.55f)
-        else io.atmos.weather.ui.rememberDecorPhase(1900,from=0.18f,to=1f)
+    val depth = when (mode) { MonitorMode.REPLAY -> report?.depthKm; MonitorMode.DRILL -> drill?.depthKm; else -> liveQuake?.depthKm } ?: 10.0
+    val waveOrigin = when (mode) { MonitorMode.LIVE -> liveQuake?.originAtMs; else -> originMs }
+    val countyValues = remember(incident?.id, incident?.serial) { incident?.let { SeismicCountyEstimate.view(it).values }.orEmpty() }
+    val liveClock = io.atmos.weather.ui.rememberDisplayWallClock(liveQuake != null && !playback && !reduceMotion)
+    // The clock the map, the warning card and the countdown read.
+    val clock: State<Long> = if (playback) remember(originMs) { derivedStateOf { originMs + (position.floatValue * 1000).toLong() } } else liveClock
+    val maxI = counted.mapNotNull { it.intensity }.maxOrNull()
+    val maxPga = counted.mapNotNull { it.accelerationGal }.maxOrNull()
+    val pulse: State<Float> = if (reduceMotion) rememberUpdatedState(.55f) else io.atmos.weather.ui.rememberDecorPhase(1900, from = .18f, to = 1f)
 
-    Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().background(palette.background).statusBarsPadding()) {
-            Row(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically) {
-                Text("地震",fontSize=34.sp,fontWeight=FontWeight.Bold,color=light,letterSpacing=(-1).sp)
-                Spacer(Modifier.width(12.dp))
-                // One capsule says the state; no sentences.
-                SeismicStateCapsule(when { inReplay -> "回放中"; !live.enabled -> "未開啟"; fresh -> "即時"; else -> "連線中" },
-                    when { inReplay -> seismicCautionInk; fresh -> seismicHealthyInk; else -> muted }, pulse = fresh && !inReplay && !reduceMotion)
+    BoxWithConstraints(Modifier.fillMaxSize().background(MapChrome.Back)) {
+        val wide = maxWidth >= 840.dp
+        val panelWidth = 400.dp
+        var headerH by remember { mutableIntStateOf(0) }
+        var sheetH by remember { mutableIntStateOf(0) }
+        val bottomClear = io.atmos.weather.ui.workspaceBottomPadding(if (io.atmos.weather.ui.LocalWorkspaceLayout.current.tablet) 16.dp else 104.dp)
+        // The map frames Taiwan in the space the header and sheet leave free, and glides when that space changes.
+        val iosSpring = spring<Float>(dampingRatio = 1f, stiffness = 300f)
+        val insetTop by animateFloatAsState(headerH.toFloat(), iosSpring, label = "inset-top")
+        val insetBottom by animateFloatAsState(if (wide) with(density) { bottomClear.toPx() } else sheetH.toFloat() + with(density) { bottomClear.toPx() }, iosSpring, label = "inset-bottom")
+        val insetLeft by animateFloatAsState(if (wide) with(density) { (panelWidth + 16.dp).toPx() } else 0f, iosSpring, label = "inset-left")
+
+        MonitorMap(appDark, now, live.lastRtsAt, fresh, playback, reduceMotion, stations, layer, epicenter, depth, waveOrigin, clock, incident != null, countyValues, devicePlace, pulse, stationFlash.asState(),
+            zoom, pan, { z, p -> zoom = z; pan = p }, insetLeft, insetTop, insetBottom,
+            onPick = { selected = it }, stationsForTap = stations)
+        Box(Modifier.fillMaxWidth().height(220.dp).background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(if (appDark) Color.Black.copy(alpha = .5f) else Color.White.copy(alpha = .55f), Color.Transparent))))
+
+        // ---------- Header ----------
+        Column(Modifier.widthIn(max = 560.dp).fillMaxWidth().statusBarsPadding().onSizeChanged { headerH = it.height + with(density) { 40.dp.roundToPx() } }
+            .padding(horizontal = 14.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("地震", color = if (appDark) Color.White else io.atmos.weather.ui.brandColor(0xFF163F34), fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.width(10.dp))
+                SeismicStateCapsule(when { mode == MonitorMode.REPLAY -> "回放"; mode == MonitorMode.DRILL -> "演練"; !live.enabled -> "未開啟"; fresh -> "即時"; else -> "連線中" },
+                    when { playback -> seismicCautionInk; fresh -> seismicHealthyInk; appDark -> Color(0xFF9AA8B4); else -> Color(0xFF4E5D66) }, pulse = fresh && !playback && !reduceMotion)
                 Spacer(Modifier.weight(1f))
-                IconButton(onClick=onSettings) {Icon(Icons.Rounded.Tune,"地震設定",tint=light)}
+                MapRoundButton(Icons.Rounded.Tune, "地震設定", onSettings)
             }
-            SeismicSectionPicker(section,{section=it},Modifier.padding(horizontal=16.dp).padding(bottom=10.dp))
-            // Like iOS paged tabs: a horizontal swipe on the page moves to the next / previous section.
-            // The map handles its own pan first, so dragging the map never flips the page.
-            val sections=listOf("監測","報告","工具")
-            val swipeThreshold=with(androidx.compose.ui.platform.LocalDensity.current){72.dp.toPx()}
-            SeismicAdaptivePanels(Modifier.weight(1f).navigationBarsPadding()
-                .pointerInput(section){
-                    var total=0f
-                    detectHorizontalDragGestures(
-                        onDragStart={total=0f},
-                        onHorizontalDrag={change,amount->total+=amount;if(kotlin.math.abs(total)>12f)change.consume()},
-                        onDragEnd={
-                            val i=sections.indexOf(section)
-                            if(total<-swipeThreshold&&i<sections.lastIndex)section=sections[i+1]
-                            else if(total>swipeThreshold&&i>0)section=sections[i-1]
-                        })
-                },showLeading=section=="監測"||inReplay,
-                overview={Column{if(section=="監測"&&missingSetup.isNotEmpty())Box(Modifier.padding(bottom=10.dp)){SeismicSetupReminder(missingSetup,onSettings)}
-                    if(section=="監測")SeismicObservationSummary(if(hasObservedFrame)currentStations.size.toString() else "—",
-                    maxI?.let {"%.1f".format(Locale.US,it)}?:"—",maxPga?.let {"%.1f".format(Locale.US,it)}?:"—",readingLabel)}},
-                leading={mapHeight->
-                MapGlass(Modifier.testTag("seismic-monitor-map-card")) {
-                    Box(Modifier.fillMaxWidth(),contentAlignment=Alignment.Center) {
-                    SeismicLayerSelector(layer,{layer=it;selected=null})
-                    }
-                    Spacer(Modifier.height(12.dp))
-                    Box(Modifier.fillMaxWidth().height(mapHeight).clip(RoundedCornerShape(19.dp))
-                        .background(Brush.verticalGradient(if(dark)listOf(brandColor(0xFF0B201A),brandColor(0xFF102E26)) else listOf(brandColor(0xFFD8F1EA),brandColor(0xFFC5EADF))))) {
-                        val pins=if(layer=="震央") emptyList() else stations.take(900)
-                        val latestPins by rememberUpdatedState(pins)
-                        // The coastline and county outlines live in their own offscreen layer. They
-                        // only change while panning or zooming, so the pulsing markers above no longer
-                        // re-rasterise thousands of coastline points on every frame.
-                        if(atlas!=null) Canvas(Modifier.fillMaxSize().graphicsLayer {
-                            compositingStrategy=androidx.compose.ui.graphics.CompositingStrategy.Offscreen }) {
-                            withTransform({ translate(panX,panY)
-                                scale(zoom,zoom,pivot=Offset(size.width/2f,size.height/2f)) }) {
-                                atlas.draw(this,dark=dark) {lon,lat ->
-                                    Offset(SeismicGeo.screenX(lon,size.width,size.height),SeismicGeo.screenY(lat,size.width,size.height))
-                                }
-                            }
-                        }
-                        Canvas(Modifier.fillMaxSize().onSizeChanged { baseMapSize=it }
-                            .testTag("seismic-monitor-map").semantics{contentDescription="臺灣測站與震央地圖，可雙指縮放與點選測站";stateDescription="縮放 %.1f×".format(Locale.US,zoom)}
-                            .pointerInput(Unit) {
-                            detectTapGestures { clicked ->
-                                val unscaledX = (clicked.x - panX - size.width*0.5f) / zoom + size.width*0.5f
-                                val unscaledY = (clicked.y - panY - size.height*0.5f) / zoom + size.height*0.5f
-                                selected = latestPins.minByOrNull { point ->
-                                    val dx = SeismicGeo.screenX(point.longitude!!,size.width.toFloat(),size.height.toFloat()) - unscaledX
-                                    val dy = SeismicGeo.screenY(point.latitude!!,size.width.toFloat(),size.height.toFloat()) - unscaledY
-                                    hypot(dx,dy)
-                                }?.takeIf { point ->
-                                    hypot(SeismicGeo.screenX(point.longitude!!,size.width.toFloat(),size.height.toFloat())-unscaledX,
-                                        SeismicGeo.screenY(point.latitude!!,size.width.toFloat(),size.height.toFloat())-unscaledY) < 32.dp.toPx()/zoom
-                                }
-                            }
-                        }.pointerInput(Unit) {
-                            detectTransformGestures {centroid,pan,zoomChange,_ ->
-                                if(!zoomChange.isFinite()||zoomChange<=0||!centroid.x.isFinite()||!centroid.y.isFinite()||!pan.x.isFinite()||!pan.y.isFinite())return@detectTransformGestures
-                                val next=(zoom*zoomChange).coerceIn(1f,32f)
-                                val anchor=centroid-Offset(size.width/2f,size.height/2f)
-                                val ratio=next/zoom
-                                panX=(anchor.x+(panX-anchor.x)*ratio+pan.x).coerceIn(-size.width*next,size.width*next)
-                                panY=(anchor.y+(panY-anchor.y)*ratio+pan.y).coerceIn(-size.height*next,size.height*next)
-                                zoom=next
-                            }
-                        }) {
-                            val pulse=pulseState.value
-                            withTransform({ translate(panX,panY)
-                                scale(zoom,zoom,pivot=Offset(size.width/2f,size.height/2f)) }) {
-                                val wavefront = if(SeismicGeo.visible(waveLat,waveLon) && originMillis!=null)
-                                    SeismicWavePhysics.wavefront(originMillis,if(inReplay)replayBase+(replayWaveTime.value*1000).toLong() else waveNow.value,
-                                        if(inReplay) (replayReport?.depthKm ?: 0.0) else (displayQuake?.depthKm ?: 0.0)) else null
-                                // Distinct P (cyan) and S (amber) travel wavefronts. Educational speeds only.
-                                if(layer!="測站" && wavefront!=null && waveLat!=null && waveLon!=null) {
-                                    val epicenter=Offset(SeismicGeo.screenX(waveLon,size.width,size.height),SeismicGeo.screenY(waveLat,size.width,size.height))
-                                    listOf(wavefront.pSurfaceRadiusKm to Color(0xFF68E4FF),
-                                        wavefront.sSurfaceRadiusKm to Color(0xFFFFB35B)).forEach { (radius,color) ->
-                                        if(radius>0.0) {
-                                            val rx=(radius/SeismicGeo.kmPerPixel(size.width,size.height)).toFloat()
-                                            val ry=rx
-                                            if(rx.isFinite() && ry.isFinite()) {
-                                                drawOval(color.copy(alpha=.75f),
-                                                    topLeft=Offset(epicenter.x-rx,epicenter.y-ry),
-                                                    size=Size(rx*2f,ry*2f),style=Stroke(2.dp.toPx()))
-                                            }
-                                        }
-                                    }
-                                }
-                                val userPlace=devicePlace
-                                if(userPlace!=null && SeismicGeo.visible(userPlace.lat,userPlace.lon)) {
-                                    val here=Offset(SeismicGeo.screenX(userPlace.lon,size.width,size.height),
-                                        SeismicGeo.screenY(userPlace.lat,size.width,size.height))
-                                    drawCircle(if(dark)Color(0xAAFFFFFF) else brandColor(0xFF297661),9.dp.toPx(),here,style=Stroke(2.dp.toPx()))
-                                    drawCircle(if(dark)brandColor(0xFFBBE7DB) else brandColor(0xFF256956),4.dp.toPx(),here)
-                                }
-                                pins.forEach { station ->
-                                    val p=Offset(SeismicGeo.screenX(station.longitude!!,size.width,size.height),SeismicGeo.screenY(station.latitude!!,size.width,size.height))
-                                    val offline = station.availability == StationAvailability.OFFLINE ||
-                                        station.availability == StationAvailability.MAINTENANCE
-                                    val stationState=StationFreshness.state(station,timestamp,live.lastRtsAt)
-                                    val hue=when {
-                                        offline -> Color(0xFFFF7682)
-                                        stationState!=StationViewState.LIVE -> Color(0xFF9BACBD)
-                                        station.intensity==null -> iceBlue
-                                        station.intensity>=5 -> Color(0xFFFF776F)
-                                        station.intensity>=3 -> Color(0xFFFFB551)
-                                        station.intensity>=1 -> Color(0xFF60CFFF)
-                                        else -> Color(0xFF59E8AD)
-                                    }
-                                    drawCircle(hue.copy(alpha=.20f),6.dp.toPx(),p)
-                                    drawCircle(hue,3.1.dp.toPx(),p)
-                                    if (offline) {
-                                        // Only provider-explicitly offline/maintenance stations glow red.
-                                        drawCircle(Color(0xFFFF7682).copy(alpha=if(!fresh || reduceMotion) .55f else .25f+.6f*pulse),
-                                            (5f+3f*pulse).dp.toPx(),p,style=Stroke(1.8.dp.toPx()))
-                                    } else if(fresh && stationFlash.value>.001f && stationState==StationViewState.LIVE) {
-                                        drawCircle(brandColor(0xFF85D4BE).copy(alpha=StationUpdateMotion.opacity(stationFlash.value)),
-                                            StationUpdateMotion.radiusDp(stationFlash.value).dp.toPx(),p,
-                                            style=Stroke(1.4.dp.toPx()))
-                                    }
-                                }
-                                if(layer!="測站") {
-                                    val lat=if(inReplay) replayReport?.latitude else if(incidentRecent) quake?.latitude else latestReport?.latitude
-                                    val lon=if(inReplay) replayReport?.longitude else if(incidentRecent) quake?.longitude else latestReport?.longitude
-                                    if(SeismicGeo.visible(lat,lon)) {
-                                        val p=Offset(SeismicGeo.screenX(lon!!,size.width,size.height),SeismicGeo.screenY(lat!!,size.width,size.height))
-                                        val mark=if(incidentRecent)Color(0xFFFFAB62) else Color(0xFFD3B1FD)
-                                        if(incidentRecent && !inReplay) drawCircle(mark.copy(alpha=.55f*(1f-pulse)),(11f+35f*pulse).dp.toPx(),p,style=Stroke(2.dp.toPx()))
-                                        drawLine(mark,Offset(p.x-9.dp.toPx(),p.y),Offset(p.x+9.dp.toPx(),p.y),2.dp.toPx())
-                                        drawLine(mark,Offset(p.x,p.y-9.dp.toPx()),Offset(p.x,p.y+9.dp.toPx()),2.dp.toPx())
-                                        drawCircle(mark,4.dp.toPx(),p)
-                                    }
-                                }
-                            }
-                        }
-                        androidx.compose.foundation.text.BasicText(io.atmos.weather.ui.tr("底圖 © 國土測繪中心"),Modifier.align(Alignment.BottomEnd).padding(8.dp),
-                            style=androidx.compose.ui.text.TextStyle(color=if(dark)brandColor(0xFFB0D0C7) else brandColor(0xFF2B5045),fontSize=14.sp))
-                        if(stations.isNotEmpty())Text("${currentStations.size} / ${stations.size} 站",
-                            color=if(dark)Color.White else brandColor(0xFF163F34),fontSize=14.sp,fontWeight=FontWeight.SemiBold,maxLines=1,
-                            modifier=Modifier.align(Alignment.TopStart).padding(12.dp).clip(RoundedCornerShape(99.dp))
-                                .background(if(dark)Color.Black.copy(alpha=.32f) else Color.White.copy(alpha=.6f)).padding(horizontal=10.dp,vertical=5.dp))
-                        Column(Modifier.align(Alignment.TopEnd).padding(10.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                            FilledTonalIconButton(onClick={zoom=(zoom*1.5f).coerceAtMost(32f)},modifier=Modifier.size(44.dp)) {
-                                Icon(Icons.Rounded.Add,"放大")
-                            }
-                            FilledTonalIconButton(onClick={zoom=(zoom/1.5f).coerceAtLeast(1f)},modifier=Modifier.size(44.dp)) {
-                                Icon(Icons.Rounded.Remove,"縮小")
-                            }
-                            FilledTonalIconButton(onClick={zoom=1f;panX=0f;panY=0f;selected=null},modifier=Modifier.size(44.dp)) {
-                                Icon(Icons.Rounded.CenterFocusStrong,"重置地圖")
-                            }
-                        }
-                        if (!fresh || expiredStationCount>0 || (stations.isEmpty() && layer!="震央")) {
-                            Text(when {
-                                !live.enabled -> "即時監測未開啟"
-                                live.lastRtsAt>timestamp+2_000L -> "等待時間校正"
-                                rtsHealth==SeismicFeedState.STALE -> "測站暫停更新"
-                                live.lastRtsAt<=0L -> "連線中…"
-                                expiredStationCount>0 -> "$expiredStationCount 站暫停更新"
-                                else -> "等待測站"
-                            },
-                                color=Color.White,modifier=Modifier.align(Alignment.BottomCenter).padding(start=12.dp,end=12.dp,bottom=34.dp)
-                                    .clip(RoundedCornerShape(12.dp)).background(brandColor(0xC80D251E)).padding(10.dp),fontSize=14.sp)
-                        }
-                    }
+            MapPills(listOf("即時監測", "地震報告", "回放演練"), section, { section = it })
+        }
 
-                    Spacer(Modifier.height(10.dp))
-                    SeismicStationLegend()
-                    (stations.firstOrNull{it.id==selected?.id}?:selected)?.let {station ->
-                        Spacer(Modifier.height(12.dp))
-                        HorizontalDivider(color=palette.outlineVariant)
-                        Row(Modifier.padding(top=12.dp),verticalAlignment=Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(station.label,color=light,fontSize=17.sp,fontWeight=FontWeight.SemiBold)
-                                Text("測站 ${station.id} · ${StationFreshness.label(StationFreshness.state(station,timestamp,live.lastRtsAt))}",color=muted,fontSize=14.sp)
+        // ---------- Readout, scale and zoom, over the map ----------
+        val mapTop = with(density) { insetTop.toDp() }
+        Column(Modifier.padding(start = with(density) { insetLeft.toDp() } + 12.dp, top = mapTop + 4.dp).width(with(density) { (156 * fontScale.coerceIn(1f, 1.6f)).dp })
+            .testTag("seismic-observation-summary"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            MonitorReadout(maxI, maxPga, counted.size, stations.size, if (playback) clock.value else live.lastRtsAt.takeIf { it > 0 } ?: now, playback)
+            if (staleNote) Text("上次觀測，非即時", color = Color(0xFFFFC069), fontSize = 14.sp, maxLines = 1,
+                modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(MapChrome.Card).padding(horizontal = 10.dp, vertical = 4.dp))
+        }
+        Column(Modifier.align(Alignment.TopEnd).padding(end = 12.dp, top = mapTop + 4.dp), horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Phones pinch to zoom; the buttons only earn their space on big screens.
+            if (wide) {
+                MapRoundButton(Icons.Rounded.Add, "放大", { zoom = (zoom * 1.5f).coerceAtMost(32f) })
+                MapRoundButton(Icons.Rounded.Remove, "縮小", { zoom = (zoom / 1.5f).coerceAtLeast(1f); if (zoom == 1f) pan = Offset.Zero })
+            }
+            MapRoundButton(Icons.Rounded.CenterFocusStrong, "重置地圖", { zoom = 1f; pan = Offset.Zero; selected = null })
+            IntensityScale()
+        }
+
+        // ---------- The warning card (live, replay or drill) ----------
+        AnimatedVisibility(incident != null, Modifier.align(Alignment.TopCenter).padding(top = mapTop + 4.dp)
+            .padding(start = with(density) { insetLeft.toDp() } + 152.dp, end = 70.dp).widthIn(max = 420.dp),
+            enter = fadeIn(tween(220)) + slideInVertically(spring(.85f, 380f)) { -it / 3 }, exit = fadeOut(tween(160)) + slideOutVertically(spring(1f, 500f)) { -it / 4 }) {
+            val inc = incident
+            if (inc != null) Column(Modifier.clip(RoundedCornerShape(22.dp)).background(MapChrome.Card)
+                .border(1.dp, seismicCautionInk.copy(alpha = .45f), RoundedCornerShape(22.dp)).padding(12.dp)) {
+                SeismicLiveEewDetails(inc, devicePlace, clock, playback)
+            }
+        }
+
+        // ---------- A tapped station ----------
+        val picked = stations.firstOrNull { it.id == selected }
+        AnimatedVisibility(picked != null, Modifier.align(Alignment.BottomCenter)
+            .padding(bottom = with(density) { insetBottom.toDp() } + 10.dp, start = with(density) { insetLeft.toDp() } + 16.dp, end = 16.dp).widthIn(max = 420.dp),
+            enter = fadeIn(tween(200)) + slideInVertically(spring(1f, 380f)) { it / 2 } + androidx.compose.animation.scaleIn(spring(.86f, 380f), .94f),
+            exit = fadeOut(tween(160)) + slideOutVertically(spring(1f, 500f)) { it / 3 }) {
+            picked?.let { StationCard(it) { selected = null } }
+        }
+
+        // ---------- The sheet ----------
+        val sheetModifier = if (wide) Modifier.padding(start = 16.dp, top = mapTop, bottom = bottomClear).width(panelWidth).fillMaxHeight()
+            else Modifier.align(Alignment.BottomCenter).padding(bottom = bottomClear).fillMaxWidth().onSizeChanged { sheetH = it.height }
+        val maxSheet = if (wide) maxHeight else (maxHeight - with(density) { headerH.toDp() } - bottomClear - 150.dp).coerceAtLeast(220.dp)
+        MonitorSheet(sheetModifier, wide, maxSheet, section) {
+            AnimatedContent(section to playback, transitionSpec = {
+                (fadeIn(tween(220)) + slideInVertically(spring(.9f, 400f)) { it / 8 }) togetherWith fadeOut(tween(140))
+            }, label = "monitor-section") { (s, inPlayback) ->
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    when {
+                        s == 0 -> {
+                            if (missingSetup.isNotEmpty()) SetupRow(missingSetup, onSettings)
+                            MapPills(listOf("綜合", "測站", "震央"), listOf("綜合", "測站", "震央").indexOf(layer), { layer = listOf("綜合", "測站", "震央")[it]; selected = null })
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("即時監測", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                                    Text(when (rtsHealth) { SeismicFeedState.LIVE -> "測站更新中"; SeismicFeedState.STALE -> "測站暫停更新"; SeismicFeedState.STOPPED -> "已關閉"; else -> "連線中" },
+                                        color = if (fresh) seismicHealthyInk else Color(0xFF9AA8B4), fontSize = 14.sp)
+                                }
+                                io.atmos.weather.ui.GlassSwitch(checked = live.enabled, onCheckedChange = { on ->
+                                    if (on) ExpTechSeismicService.start(ctx) else ExpTechSeismicService.stop(ctx) })
                             }
-                            Text(if(StationFreshness.state(station,timestamp,live.lastRtsAt)==StationViewState.LIVE)station.intensity?.toString()?:"—" else "—",color=iceBlue,fontSize=30.sp,fontWeight=FontWeight.SemiBold)
+                            SeismicCountyMaxPanel(counted)
+                            SeismicLatestReportCard(reports.firstOrNull(), reportsLoading, { details = it }, { section = 1 })
                         }
-                        Text("PGA ${station.accelerationGal?.let {"%.2f".format(Locale.US,it)} ?: "—"} gal · ${StationFreshness.label(StationFreshness.state(station,timestamp,live.lastRtsAt))}",color=muted,fontSize=14.sp)
-                    }
-                }
-            },trailing={_->
-                if(section=="監測") {
-                MapGlass {
-                    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                        Text("即時監測",fontSize=19.sp,color=light,fontWeight=FontWeight.SemiBold,modifier=Modifier.weight(1f))
-                        io.atmos.weather.ui.GlassSwitch(checked=live.enabled,onCheckedChange={enabled ->
-                            if(enabled)ExpTechSeismicService.start(ctx) else ExpTechSeismicService.stop(ctx)
-                        })
-                    }
-                    Spacer(Modifier.height(12.dp))
-                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                        SeismicStatusMiniCard("速報線路",when(eewHealth) {
-                            SeismicFeedState.LIVE->"已連線";SeismicFeedState.STOPPED->"未啟動";else->"重新連線中"
-                        },eewHealth==SeismicFeedState.LIVE,Modifier.weight(1f))
-                        SeismicStatusMiniCard("測站觀測",when(rtsHealth) {
-                            SeismicFeedState.LIVE->"更新中";SeismicFeedState.STALE->"資料已過期";SeismicFeedState.STOPPED->"未啟動";else->"等待有效資料"
-                        },fresh,Modifier.weight(1f))
-                    }
-                    if(hasObservedFrame){Spacer(Modifier.height(10.dp))
-                    Text("${devicePlace?.name?.let{"$it · "}?:""}${formatted(live.lastRtsAt)}",fontSize=14.sp,color=muted)}
-                }
-                if(incidentRecent || inReplay) MapGlass {
-                    val shown=displayQuake
-                    if(shown!=null) SeismicLiveEewDetails(shown,devicePlace,waveNow,inReplay)
-                    else {
-                        Text(if(inReplay)"歷史回放" else "收到地震預警 · 第三方來源",color=seismicCautionInk,fontSize=16.sp,fontWeight=FontWeight.SemiBold)
-                        Text(SeismicDisplayFormat.location(quake?.epicenter ?: replayReport?.location ?: "震央確認中"),fontSize=21.sp,color=light,fontWeight=FontWeight.SemiBold)
-                        if(!inReplay)Text("趴下、掩護、穩住",fontSize=15.sp,color=light)
-                    }
-                }
-                SeismicCountyMaxPanel(currentStations)
-                SeismicLatestReportCard(reports.firstOrNull(),reportsLoading,{details=it},{section="報告"})
-                }
-                if(section=="報告") Box(Modifier.iosAppear()){SeismicReportsPanel(reports,reportsLoading,reportError,reportSource,onRefreshReports,onOpen={details=it},older=olderReports)}
-                if(section=="工具") {
-                MapGlass(Modifier.iosAppear(0)) {
-                    if(inReplay||replayStatus=="回放完成（非真實預警）"&&replayReport!=null) SeismicReplayPlayer(
-                        report=replayReport,serial=replayIncident?.serial,position=replayPosition,duration=replayDuration,
-                        playing=replayPlaying,finished=!replayPlaying&&replayPosition>=replayDuration,speed=replaySpeed,
-                        marks=replayFrames.map{((it.issuedAtMs-replayBase)/1000f).coerceIn(0f,replayDuration)}.distinct(),
-                        incident=replayIncident,
-                        onSeek={replayPosition=it;lastReplayShown=""},
-                        onToggle={
-                            if(replayPosition>=replayDuration){replayPosition=0f;lastReplayShown="";replayStatus="回放中";replayPlaying=true}
-                            else {replayStatus="回放中";replayPlaying=!replayPlaying}
-                        },
-                        onSpeed={replaySpeed=it},
-                        onVoice=if(replayIncident!=null&&replayReport!=null) ({
-                            val report=replayReport
-                            val incident=replayIncident
-                            if(report!=null && incident!=null) {
-                                SeismicSpeech.speak(ctx,SeismicSpeech.replay(report,incident)) // 重播語音
-                            }
-                        }) else null,
-                        onStop={replayPlaying=false;replayStatus="";replayFrames=emptyList();replayReport=null;replayIncident=null})
-                    else SeismicReplayPicker(reports,replayStatus.takeUnless{it=="讀取中"||it=="回放中"}?:"",replayStatus=="讀取中",
-                        onPick={beginReplay(it)},onRandom={beginReplay()})
-                }
-                MapGlass(Modifier.iosAppear(1)) {
-                    SeismicDrillPanel(
-                        onGeneral={simulation=SeismicSimulation.scenario(System.currentTimeMillis())},
-                        onChiChi={simulation=SeismicSimulation.scenario(System.currentTimeMillis(),strong=true)},
-                        onCustom={place,magnitude->simulation=SeismicSimulation.custom(System.currentTimeMillis(),place,magnitude)})
-                }
-                MapGlass {
-                    Row(Modifier.fillMaxWidth().clickable {diagnosticsExpanded=!diagnosticsExpanded},verticalAlignment=Alignment.CenterVertically) {
-                        Text("接收紀錄",color=light,fontSize=16.sp,modifier=Modifier.weight(1f))
-                        Icon(if(diagnosticsExpanded)Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,null,tint=muted)
-                    }
-                    androidx.compose.animation.AnimatedVisibility(diagnosticsExpanded) {
-                        Column(Modifier.padding(top=12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                            if(live.recentIncidents.isEmpty())Text("尚無紀錄",fontSize=14.sp,color=muted)
-                            live.recentIncidents.take(6).forEach {event ->
-                                Text("${formatted(event.issuedAtMs)} · ${event.epicenter} · 第 ${event.serial} 報 · ${when{event.test->"演練／測試";event.cancelled->"已取消";else->"速報"}}",fontSize=14.sp,color=muted)
-                            }
+                        s == 1 -> SeismicReportsPanel(reports, reportsLoading, reportError, reportSource, onRefreshReports, onOpen = { details = it }, older = olderReports)
+                        inPlayback -> SeismicReplayPlayer(
+                            report = report, serial = shown?.serial, position = position.floatValue.coerceAtLeast(0f), duration = duration,
+                            playing = playing, finished = !playing && position.floatValue >= duration, speed = speed,
+                            onSeek = { position.floatValue = it.coerceIn(-3f, duration); spoken = "-" },
+                            onToggle = { if (position.floatValue >= duration) position.floatValue = if (mode == MonitorMode.REPLAY) -3f else 0f; playing = !playing },
+                            onSpeed = { speed = it },
+                            onVoice = if (mode == MonitorMode.REPLAY && shown != null && report != null) ({ SeismicSpeech.speak(ctx, SeismicSpeech.replay(report!!, shown!!)) }) else null,
+                            onStop = { stopPlayback() },
+                            marks = bulletins.map { ((it.issuedAtMs - originMs) / 1000f).coerceIn(0f, duration) }.distinct(),
+                            incident = shown, drill = drill)
+                        else -> {
+                            SeismicReplayPicker(reports, note, busy, onPick = { beginReplay(it) }, onRandom = { beginReplay(null) })
+                            SeismicDrillPanel(
+                                onGeneral = { beginDrill(SeismicSimulation.scenario(System.currentTimeMillis())) },
+                                onChiChi = { beginDrill(SeismicSimulation.scenario(System.currentTimeMillis(), strong = true)) },
+                                onCustom = { place, m -> beginDrill(SeismicSimulation.custom(System.currentTimeMillis(), place, m)) })
                         }
                     }
                 }
+            }
+        }
+
+        drillAlert?.let { event -> SeismicWarningOverlay(event, replay = true, userCounty = devicePlace?.name, onClose = { drillAlert = null }, simulation = true) }
+        details?.let { r -> SeismicReportDetailPage(r, devicePlace, onClose = { details = null }, onReplay = { target -> details = null; section = 2; beginReplay(target) }) }
+    }
+}
+
+/** The map: coastline, counties tinted by the estimate, P and S waves, stations and the epicentre. */
+@Composable
+private fun MonitorMap(dark: Boolean, now: Long, lastRtsAt: Long, fresh: Boolean, playback: Boolean, reduceMotion: Boolean, stations: List<SeismicStation>, layer: String, epicenter: Pair<Double, Double>?, depthKm: Double, waveOrigin: Long?,
+    clock: State<Long>, warning: Boolean, counties: Map<String, String>, place: SeismicPlace?, pulse: State<Float>, flash: State<Float>,
+    zoom: Float, pan: Offset, onView: (Float, Offset) -> Unit, insetLeft: Float, insetTop: Float, insetBottom: Float,
+    onPick: (String?) -> Unit, stationsForTap: List<SeismicStation>) {
+    val ctx = LocalContext.current
+    val atlas = rememberTaiwanVectorAtlas()
+    val countyAtlas by produceState<io.atmos.weather.alerts.WarningCountyAtlas?>(null) { value = runCatching { io.atmos.weather.alerts.WarningCountyAtlas.load(ctx) }.getOrNull() }
+    val latestZoom by rememberUpdatedState(zoom); val latestPan by rememberUpdatedState(pan)
+    val tapTargets by rememberUpdatedState(stationsForTap)
+    fun proj(w: Float, h: Float) = MonitorProjection(w, h, insetLeft, insetTop, insetBottom)
+    val fill = remember { android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { style = android.graphics.Paint.Style.FILL } }
+    // Black in dark mode, the brand's mint in light mode, with the earlier monitor's station colours.
+    Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(
+        if (dark) listOf(Color.Black, Color.Black)
+        else listOf(io.atmos.weather.ui.brandColor(0xFFD8F1EA), io.atmos.weather.ui.brandColor(0xFFC5EADF))))) {
+        // Coastline and counties: their own layer, redrawn only when the view moves or the estimate changes.
+        Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }) {
+            val p = proj(size.width, size.height)
+            withTransform({ translate(pan.x, pan.y); scale(zoom, zoom, pivot = p.center) }) {
+                val ca = countyAtlas
+                if (ca != null && counties.isNotEmpty()) {
+                    val canvas = drawContext.canvas.nativeCanvas
+                    ca.counties.forEach { shape ->
+                        val grade = counties[shape.name] ?: counties[shape.name.replace('臺', '台')] ?: return@forEach
+                        if (CwaEarthquakeParser.intensityRank(grade) <= 0) return@forEach
+                        val c = SeismicIntensityColors.color(grade)
+                        fill.color = android.graphics.Color.argb(120, (c.red * 255).toInt(), (c.green * 255).toInt(), (c.blue * 255).toInt())
+                        shape.rings.forEach { ring ->
+                            val path = android.graphics.Path()
+                            var k = 0
+                            while (k < ring.size) {
+                                val x = p.x(ring[k].toDouble()); val y = p.y(ring[k + 1].toDouble())
+                                if (k == 0) path.moveTo(x, y) else path.lineTo(x, y); k += 2
+                            }
+                            path.close(); canvas.drawPath(path, fill)
+                        }
+                    }
                 }
-            })
+                // Dark mode: black land with white county lines; light mode keeps the mint map.
+                atlas?.draw(this, dark = dark, landArgb = if (dark) 0xFF0E0E10.toInt() else null, edgeArgb = if (dark) 0xD9FFFFFF.toInt() else null) { lon, lat -> Offset(p.x(lon), p.y(lat)) }
+            }
         }
-        overlay?.let { event ->
-            SeismicWarningOverlay(event,overlayReplay,devicePlace?.name,onClose={overlay=null})
-        }
-        simulation?.let { event ->
-            SeismicWarningOverlay(event,replay=true,userCounty=devicePlace?.name,
-                onClose={simulation=null},simulation=true)
-        }
-        details?.let { report ->
-            SeismicReportDetailPage(report,devicePlace,onClose={details=null},
-                onReplay={target->details=null;section="工具";beginReplay(target)})
+        Canvas(Modifier.fillMaxSize().testTag("seismic-monitor-map")
+            .semantics { contentDescription = "臺灣測站與震央地圖"; stateDescription = "縮放 %.1f×".format(Locale.US, zoom) }
+            .pointerInput(Unit) {
+                detectTapGestures { at ->
+                    val p = proj(size.width.toFloat(), size.height.toFloat())
+                    val x = (at.x - latestPan.x - p.center.x) / latestZoom + p.center.x
+                    val y = (at.y - latestPan.y - p.center.y) / latestZoom + p.center.y
+                    val hit = tapTargets.minByOrNull { hypot(p.x(it.longitude!!) - x, p.y(it.latitude!!) - y) }
+                    onPick(hit?.takeIf { hypot(p.x(it.longitude!!) - x, p.y(it.latitude!!) - y) < 28.dp.toPx() / latestZoom }?.id)
+                }
+            }
+            .pointerInput(Unit) {
+                detectTransformGestures { centroid, move, factor, _ ->
+                    if (!factor.isFinite() || factor <= 0 || !move.x.isFinite() || !move.y.isFinite()) return@detectTransformGestures
+                    val p = proj(size.width.toFloat(), size.height.toFloat())
+                    val next = (latestZoom * factor).coerceIn(1f, 32f)
+                    val anchor = centroid - p.center
+                    val ratio = next / latestZoom
+                    val np = Offset(anchor.x + (latestPan.x - anchor.x) * ratio + move.x, anchor.y + (latestPan.y - anchor.y) * ratio + move.y)
+                    onView(next, Offset(np.x.coerceIn(-size.width * next, size.width * next), np.y.coerceIn(-size.height * next, size.height * next)))
+                }
+            }) {
+            val p = proj(size.width, size.height)
+            withTransform({ translate(pan.x, pan.y); scale(zoom, zoom, pivot = p.center) }) {
+                val dotScale = 1f / zoom.coerceAtLeast(1f).let { kotlin.math.sqrt(it) }
+                // P (light blue) and S (amber) waves.
+                if (epicenter != null && waveOrigin != null && layer != "測站") {
+                    val wave = SeismicWavePhysics.wavefront(waveOrigin, clock.value, depthKm)
+                    val at = Offset(p.x(epicenter.second), p.y(epicenter.first))
+                    if (wave != null) {
+                        val km = p.kmPerPx
+                        if (wave.pSurfaceRadiusKm > 0) drawCircle(Color(0xFF68E4FF).copy(alpha = .75f), (wave.pSurfaceRadiusKm / km).toFloat(), at, style = Stroke(2.dp.toPx() * dotScale))
+                        if (wave.sSurfaceRadiusKm > 0) drawCircle(Color(0xFFFFB35B).copy(alpha = .75f), (wave.sSurfaceRadiusKm / km).toFloat(), at, style = Stroke(2.dp.toPx() * dotScale))
+                    }
+                }
+                place?.takeIf { SeismicGeo.visible(it.lat, it.lon) }?.let { here ->
+                    val at = Offset(p.x(here.lon), p.y(here.lat))
+                    drawCircle(if (dark) Color(0xAAFFFFFF) else io.atmos.weather.ui.brandColor(0xFF297661), 9.dp.toPx() * dotScale, at, style = Stroke(2.dp.toPx() * dotScale))
+                    drawCircle(if (dark) io.atmos.weather.ui.brandColor(0xFFBBE7DB) else io.atmos.weather.ui.brandColor(0xFF256956), 4.dp.toPx() * dotScale, at)
+                }
+                if (layer != "震央") {
+                    // Quiet stations first, shaking ones on top.
+                    val glow = flash.value
+                    stations.forEach { station ->
+                        val at = Offset(p.x(station.longitude ?: return@forEach), p.y(station.latitude ?: return@forEach))
+                        // A station the network reports offline (or in maintenance) is a red ring, never a reading.
+                        val offline = station.availability == StationAvailability.OFFLINE || station.availability == StationAvailability.MAINTENANCE
+                        val i = station.intensity
+                        val hue = when {
+                            offline -> Color(0xFFFF7682)
+                            !playback && StationFreshness.state(station, now, lastRtsAt) != StationViewState.LIVE -> Color(0xFF9BACBD)
+                            i == null -> if (dark) Color(0xFF7FD3C0) else io.atmos.weather.ui.brandColor(0xFF2E826A)
+                            i >= 5 -> Color(0xFFFF776F)
+                            i >= 3 -> Color(0xFFFFB551)
+                            i >= 1 -> Color(0xFF60CFFF)
+                            else -> Color(0xFF59E8AD)
+                        }
+                        drawCircle(hue.copy(alpha = .20f), 6.dp.toPx() * dotScale, at)
+                        drawCircle(hue, 3.1.dp.toPx() * dotScale, at)
+                        if (offline) drawCircle(Color(0xFFFF7682).copy(alpha = if (!fresh || reduceMotion) .55f else .25f + .6f * pulse.value),
+                            (5f + 3f * pulse.value).dp.toPx() * dotScale, at, style = Stroke(1.8.dp.toPx() * dotScale))
+                        else if (glow > .001f) drawCircle(io.atmos.weather.ui.brandColor(0xFF85D4BE).copy(alpha = .6f * glow),
+                            (4f + 6f * (1f - glow)).dp.toPx() * dotScale, at, style = Stroke(1.4.dp.toPx() * dotScale))
+                    }
+                }
+                if (epicenter != null && layer != "測站") {
+                    val at = Offset(p.x(epicenter.second), p.y(epicenter.first))
+                    val mark = if (warning) Color(0xFFFFAB62) else Color(0xFFD3B1FD)
+                    val d = 9.dp.toPx() * dotScale
+                    if (warning && !reduceMotion) drawCircle(mark.copy(alpha = .55f * (1f - pulse.value)), (11f + 35f * pulse.value).dp.toPx() * dotScale, at, style = Stroke(2.dp.toPx() * dotScale))
+                    drawLine(mark, Offset(at.x - d, at.y), Offset(at.x + d, at.y), 2.dp.toPx() * dotScale)
+                    drawLine(mark, Offset(at.x, at.y - d), Offset(at.x, at.y + d), 2.dp.toPx() * dotScale)
+                    drawCircle(mark, 4.dp.toPx() * dotScale, at)
+                }
+            }
         }
     }
 }
 
-@Composable
-private fun SeismicStatusMiniCard(title:String,value:String,active:Boolean,modifier:Modifier=Modifier) {
-    Column(modifier.heightIn(min=72.dp).clip(RoundedCornerShape(22.dp))
-        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha=.55f))
-        .border(1.dp,if(active) Color(0xFF8BEFBE).copy(alpha=.36f) else Color.White.copy(alpha=.14f),RoundedCornerShape(22.dp))
-        .padding(13.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-        Text(title,color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=14.sp,maxLines=1)
-        Text(value,color=if(active) seismicHealthyInk else seismicCautionInk,
-            fontSize=14.sp,lineHeight=19.sp,fontWeight=FontWeight.SemiBold,
-            maxLines=3,overflow=TextOverflow.Ellipsis)
-    }
+/** Taiwan fitted into the part of the screen the header and sheet leave free. */
+private class MonitorProjection(w: Float, h: Float, val left: Float, val top: Float, bottom: Float) {
+    private val aw = (w - left).coerceAtLeast(1f)
+    private val ah = (h - top - bottom).coerceAtLeast(120f)
+    val center = Offset(left + aw / 2, top + ah / 2)
+    val kmPerPx = SeismicGeo.kmPerPixel(aw, ah).toDouble()
+    fun x(lon: Double) = left + SeismicGeo.screenX(lon, aw, ah)
+    fun y(lat: Double) = top + SeismicGeo.screenY(lat, aw, ah)
 }
 
-/** iOS 27 card: themed glass with the sun- or moon-lit specular rim shared by every glass control. */
+/** 最大震度, stations and PGA, read at a glance like a strong-motion monitor. */
 @Composable
-private fun MapGlass(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    val palette=MaterialTheme.colorScheme
-    val opaque=io.atmos.weather.ui.rememberAppleReduceTransparency()
-    val light=io.atmos.weather.ui.GlassLight.current(follow=!opaque)
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(palette.surface)
-        .liquidGlassSurface(26.dp,{0f},null,palette.background.red<.5f,light).padding(16.dp),content=content)
-}
-
-/** Shown on the monitor until every permission a warning needs to pop up has been granted. */
-@Composable
-private fun SeismicSetupReminder(missing:List<String>,onOpen:()->Unit) {
-    val palette=MaterialTheme.colorScheme
-    MapGlass(Modifier.testTag("seismic-setup-reminder").iosAppear().iosJellyPress().clickable(onClick=onOpen)) {
-        Row(verticalAlignment=Alignment.CenterVertically) {
-            Icon(Icons.Rounded.Warning,null,tint=seismicCautionInk)
-            Spacer(Modifier.width(10.dp))
+private fun MonitorReadout(maxI: Double?, maxPga: Double?, counted: Int, total: Int, at: Long, playback: Boolean) {
+    val grade = maxI?.let { SeismicLiveIntensity.grade(it) }
+    Column(Modifier.clip(RoundedCornerShape(20.dp)).background(MapChrome.Card).padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(SimpleDateFormat(if (playback) "HH:mm:ss" else "HH:mm:ss", Locale.TAIWAN).format(Date(at)), color = Color.White, fontSize = 16.sp,
+            fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            AnimatedContent(grade, transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(120)) }, label = "max-grade") { g ->
+                SeismicIntensityTile(g ?: "0", 44.dp)
+            }
+            Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
-                Text("還差 ${missing.size} 項設定",color=palette.onSurface,fontSize=17.sp,fontWeight=FontWeight.SemiBold)
-                Text(missing.joinToString("、"),color=palette.onSurfaceVariant,fontSize=14.sp,lineHeight=20.sp,maxLines=2,overflow=TextOverflow.Ellipsis)
+                Text("最大震度", color = Color.White.copy(alpha = .7f), fontSize = 14.sp, lineHeight = 21.sp, modifier = Modifier.fillMaxWidth())
+                Text(maxI?.let { "%.1f".format(Locale.US, it) } ?: "—", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
             }
-            Text("設定",color=palette.primary,fontSize=15.sp,fontWeight=FontWeight.SemiBold)
         }
+        Row { Text("最大 PGA", color = Color.White.copy(alpha = .7f), fontSize = 14.sp, lineHeight = 21.sp, modifier = Modifier.weight(1f))
+            Text(maxPga?.let { if (it >= 100) "%.0f".format(Locale.US, it) else "%.1f".format(Locale.US, it) } ?: "—", color = Color.White, fontSize = 14.sp, maxLines = 1) }
+        Row { Text("有效測站", color = Color.White.copy(alpha = .7f), fontSize = 14.sp, lineHeight = 21.sp, modifier = Modifier.weight(1f))
+            Text(if (total == 0) "—" else "$counted", color = Color.White, fontSize = 14.sp, maxLines = 1) }
     }
 }
 
-/** 即時 / 連線中 / 未開啟 / 回放中 with a breathing dot while live. */
+/** What the station colours mean, down the right edge. */
 @Composable
-private fun SeismicStateCapsule(label:String,color:Color,pulse:Boolean) {
-    val beat=if(pulse)io.atmos.weather.ui.rememberDecorPhase(1600,from=.35f,to=1f) else rememberUpdatedState(1f)
-    Row(Modifier.clip(RoundedCornerShape(99.dp)).background(color.copy(alpha=.14f)).padding(horizontal=10.dp,vertical=5.dp)
-        .semantics{contentDescription="狀態 $label"},verticalAlignment=Alignment.CenterVertically) {
-        Box(Modifier.size(8.dp).graphicsLayer{alpha=beat.value}.clip(CircleShape).background(color))
-        Spacer(Modifier.width(6.dp))
-        Text(label,color=color,fontSize=14.sp,fontWeight=FontWeight.SemiBold,maxLines=1)
+private fun IntensityScale() {
+    Column(Modifier.clip(RoundedCornerShape(14.dp)).background(MapChrome.Glass).padding(horizontal = 8.dp, vertical = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        listOf("5+" to Color(0xFFFF776F), "3–4" to Color(0xFFFFB551), "1–2" to Color(0xFF60CFFF), "0" to Color(0xFF59E8AD)).forEach { (label, c) ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(8.dp).clip(CircleShape).background(c))
+                Spacer(Modifier.width(6.dp))
+                Text(label, color = Color.White, fontSize = 14.sp, maxLines = 1, softWrap = false)
+            }
+        }
+        Text("✚ 震央", color = Color(0xFFD3B1FD), fontSize = 14.sp, maxLines = 1, softWrap = false)
     }
 }
 
-private fun formatted(ms:Long):String = SimpleDateFormat("HH:mm:ss",Locale.TAIWAN).format(Date(ms))
-
-/** The map control samples its own themed surface, never a weather page behind the map. */
-@Composable internal fun SeismicLayerSelector(selected:String,onSelect:(String)->Unit,modifier:Modifier=Modifier) {
-    val p=MaterialTheme.colorScheme
-    val scene=io.atmos.weather.ui.rememberThinnBackdrop()
-    Box(modifier.widthIn(max=io.atmos.weather.ui.TabletDockGeometry.contentLength(3,androidx.compose.ui.platform.LocalDensity.current.fontScale).dp)
-        .fillMaxWidth().clip(RoundedCornerShape(999.dp)).testTag("seismic-layer-selector")) {
-        io.atmos.weather.ui.ThinnBackdropCapture(scene,Modifier.matchParentSize()) {
-            Box(Modifier.fillMaxSize().background(p.surface))
+@Composable
+private fun StationCard(s: SeismicStation, onClose: () -> Unit) {
+    val grade = s.intensity?.let { SeismicLiveIntensity.grade(it) }
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MapChrome.Card).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        SeismicIntensityTile(grade ?: "0", 44.dp)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(s.label, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("震度 ${s.intensity?.let { "%.1f".format(Locale.US, it) } ?: "—"} · PGA ${s.accelerationGal?.let { "%.2f".format(Locale.US, it) } ?: "—"} gal",
+                color = Color.White.copy(alpha = .72f), fontSize = 14.sp, maxLines = 1)
         }
-        CompositionLocalProvider(io.atmos.weather.ui.LocalThinnBackdrop provides scene) {
-            io.atmos.weather.next.NextReorderableToolDock(
-                actions=listOf(
-                    io.atmos.weather.next.NextToolAction("綜合","綜合",Icons.Rounded.Layers),
-                    io.atmos.weather.next.NextToolAction("測站","測站",Icons.Rounded.Sensors),
-                    io.atmos.weather.next.NextToolAction("震央","震央",Icons.Rounded.MyLocation)),
-                selectedId=selected,onSelected=onSelect,onOrderChanged={},modifier=Modifier.fillMaxWidth(),maxVisible=3,
-                darkBackdrop=p.background.red<.5f,
-                reduceMotion=io.atmos.weather.ui.rememberAppleReduceMotion(),
-                reduceTransparency=io.atmos.weather.ui.rememberAppleReduceTransparency())
-        }
+        MapRoundButton(Icons.Rounded.Close, "關閉", onClose)
     }
 }
-
 
 /**
- * 即時監測／地震報告／回放與演練 use the Dock itself: the same liquid-glass lens that follows the
- * finger, scrubs across tabs with a tick per tab, swells under the touch and settles with the
- * Dock's spring. One component, so the two can never drift apart.
+ * The sheet: a grab handle, then the section. Drag or tap the handle to give the content more room
+ * or the map more room; on wide screens it is a side panel instead.
  */
-@Composable internal fun SeismicSectionPicker(selected:String,onSelect:(String)->Unit,modifier:Modifier=Modifier) {
-    val p=MaterialTheme.colorScheme
-    val scene=io.atmos.weather.ui.rememberThinnBackdrop()
-    Box(modifier.fillMaxWidth().clip(RoundedCornerShape(999.dp)).testTag("seismic-section-picker")) {
-        io.atmos.weather.ui.ThinnBackdropCapture(scene,Modifier.matchParentSize()) {
-            Box(Modifier.fillMaxSize().background(p.surface))
+@Composable
+private fun MonitorSheet(modifier: Modifier, wide: Boolean, maxHeight: androidx.compose.ui.unit.Dp, section: Int, content: @Composable () -> Unit) {
+    var tall by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(section) { if (section != 0) tall = true }
+    val limit by animateDpAsState(if (wide) maxHeight else if (tall) maxHeight else (maxHeight * .34f).coerceAtLeast(190.dp), spring(.9f, 380f), label = "sheet")
+    Column(modifier.clip(if (wide) RoundedCornerShape(26.dp) else RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp, bottomStart = 26.dp, bottomEnd = 26.dp))
+        .background(MapChrome.Card).border(.6.dp, Color.White.copy(alpha = .1f), RoundedCornerShape(26.dp)).testTag("seismic-sheet")
+        .then(if (wide) Modifier else Modifier.padding(horizontal = 8.dp))) {
+        if (!wide) Box(Modifier.fillMaxWidth().height(26.dp)
+            .pointerInput(Unit) { detectVerticalDragGestures { _, d -> if (d < -6) tall = true else if (d > 6) tall = false } }
+            .clickable(onClickLabel = if (tall) "縮小面板" else "展開面板") { tall = !tall }, contentAlignment = Alignment.Center) {
+            Box(Modifier.size(width = 40.dp, height = 5.dp).clip(CircleShape).background(Color.White.copy(alpha = .3f)))
         }
+        Column(Modifier.heightIn(max = limit).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp).padding(bottom = 14.dp, top = if (wide) 14.dp else 0.dp)) {
+            content()
+        }
+    }
+}
+
+@Composable
+private fun SetupRow(missing: List<String>, onOpen: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(seismicCautionInk.copy(alpha = .14f)).clickable(onClick = onOpen)
+        .testTag("seismic-setup-reminder").padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Rounded.Warning, null, tint = seismicCautionInk)
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text("還差 ${missing.size} 項設定", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        }
+        Icon(Icons.Rounded.ChevronRight, null, tint = Color.White.copy(alpha = .6f))
+    }
+}
+
+/** 即時 / 連線中 / 未開啟 / 回放 / 演練 with a breathing dot while live. */
+@Composable
+internal fun SeismicStateCapsule(label: String, color: Color, pulse: Boolean) {
+    val beat = if (pulse) io.atmos.weather.ui.rememberDecorPhase(1600, from = .35f, to = 1f) else rememberUpdatedState(1f)
+    Row(Modifier.clip(RoundedCornerShape(99.dp)).background(color.copy(alpha = .16f)).padding(horizontal = 10.dp, vertical = 5.dp)
+        .semantics { contentDescription = "狀態 $label" }, verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(8.dp).graphicsLayer { alpha = beat.value }.clip(CircleShape).background(color))
+        Spacer(Modifier.width(6.dp))
+        Text(label, color = color, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+    }
+}
+
+/** The map control samples its own themed surface, never a weather page behind the map. */
+@Composable internal fun SeismicLayerSelector(selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
+    val p = MaterialTheme.colorScheme
+    val scene = io.atmos.weather.ui.rememberThinnBackdrop()
+    Box(modifier.widthIn(max = io.atmos.weather.ui.TabletDockGeometry.contentLength(3, LocalDensity.current.fontScale).dp)
+        .fillMaxWidth().clip(RoundedCornerShape(999.dp)).testTag("seismic-layer-selector")) {
+        io.atmos.weather.ui.ThinnBackdropCapture(scene, Modifier.matchParentSize()) { Box(Modifier.fillMaxSize().background(p.surface)) }
         CompositionLocalProvider(io.atmos.weather.ui.LocalThinnBackdrop provides scene) {
             io.atmos.weather.next.NextReorderableToolDock(
-                actions=listOf(
-                    io.atmos.weather.next.NextToolAction("監測","即時監測",Icons.Rounded.Sensors),
-                    io.atmos.weather.next.NextToolAction("報告","地震報告",Icons.Rounded.Article),
-                    io.atmos.weather.next.NextToolAction("工具","回放與演練",Icons.Rounded.PlayCircle)),
-                selectedId=selected,onSelected=onSelect,onOrderChanged={},modifier=Modifier.fillMaxWidth(),maxVisible=3,
-                darkBackdrop=p.background.red<.5f,
-                reduceMotion=io.atmos.weather.ui.rememberAppleReduceMotion(),
-                reduceTransparency=io.atmos.weather.ui.rememberAppleReduceTransparency())
+                actions = listOf(
+                    io.atmos.weather.next.NextToolAction("綜合", "綜合", Icons.Rounded.Layers),
+                    io.atmos.weather.next.NextToolAction("測站", "測站", Icons.Rounded.Sensors),
+                    io.atmos.weather.next.NextToolAction("震央", "震央", Icons.Rounded.MyLocation)),
+                selectedId = selected, onSelected = onSelect, onOrderChanged = {}, modifier = Modifier.fillMaxWidth(), maxVisible = 3,
+                darkBackdrop = p.background.red < .5f,
+                reduceMotion = io.atmos.weather.ui.rememberAppleReduceMotion(),
+                reduceTransparency = io.atmos.weather.ui.rememberAppleReduceTransparency())
         }
     }
 }

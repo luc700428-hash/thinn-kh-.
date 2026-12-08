@@ -21,17 +21,24 @@ object WidgetStyle {
     val COLORS = listOf(0xFF1C1C1E.toInt(), 0xFFFFFFFF.toInt(), 0xFF0E2A47.toInt(), 0xFF1F4D3A.toInt(), 0xFF5B2A45.toInt(),
         0xFFF4E9D8.toInt(), 0xFFDCEBF7.toInt(), 0xFFF6DCE4.toInt(), 0xFFE5F0D8.toInt(), 0xFF3A2E5C.toInt(), 0xFF6B3E26.toInt(), 0xFF2E3440.toInt())
 
-    data class Settings(val mode: Mode = Mode.AUTO, val color: Int = COLORS[0], val alpha: Float = .86f, val ink: Ink = Ink.AUTO, val buddy: Boolean = true)
+    /**
+     * [glassOpacity]: how much of the wallpaper the glass lets through (0 = clearest, 1 = densest).
+     * [frost]: how milky and grainy the glass is, like frosted glass.
+     */
+    data class Settings(val mode: Mode = Mode.AUTO, val color: Int = COLORS[0], val alpha: Float = .86f, val ink: Ink = Ink.AUTO, val buddy: Boolean = true,
+        val glassOpacity: Float = .66f, val frost: Float = .3f)
 
     fun read(ctx: Context): Settings = ctx.getSharedPreferences("thinn_settings", 0).let { p ->
         Settings(Mode.entries.getOrElse(p.getInt("widget_bg_mode", 0)) { Mode.AUTO }, p.getInt("widget_bg_color", COLORS[0]),
             p.getFloat("widget_bg_alpha", .86f).coerceIn(.15f, 1f), Ink.entries.getOrElse(p.getInt("widget_ink", 0)) { Ink.AUTO },
-            p.getBoolean("widget_buddy_visible", true))
+            p.getBoolean("widget_buddy_visible", true),
+            p.getFloat("widget_glass_opacity", p.getFloat("v4_opacity", .66f)).coerceIn(0f, 1f), p.getFloat("widget_glass_frost", .3f).coerceIn(0f, 1f))
     }
 
     fun save(ctx: Context, s: Settings) {
         ctx.getSharedPreferences("thinn_settings", 0).edit().putInt("widget_bg_mode", s.mode.ordinal).putInt("widget_bg_color", s.color)
-            .putFloat("widget_bg_alpha", s.alpha).putInt("widget_ink", s.ink.ordinal).putBoolean("widget_buddy_visible", s.buddy).apply()
+            .putFloat("widget_bg_alpha", s.alpha).putInt("widget_ink", s.ink.ordinal).putBoolean("widget_buddy_visible", s.buddy)
+            .putFloat("widget_glass_opacity", s.glassOpacity.coerceIn(0f, 1f)).putFloat("widget_glass_frost", s.frost.coerceIn(0f, 1f)).apply()
         WidgetSync.refreshCached(ctx)
     }
 

@@ -725,6 +725,8 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                         hazy, appearance.liquidMotion, motionState, 0f,
                         lightningBolt, snapshot?.windKmh ?: 0.0, snapshot?.weatherCode, snapshot?.visibilityM)
                     }
+                    // New Year fireworks burst in the sky behind the cards, so they never cover what you are using.
+                    io.atmos.weather.festival.FestivalBackdrop()
                     // Keep location, temperature, cards, loading and errors above
                     // the background, independently of whether weather data loads.
                     io.atmos.weather.ui.WeatherRefreshContainer(state.loading,{
@@ -1130,6 +1132,10 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                     when(advancedCategory){"外觀"->"字體與閱讀";"資料"->"資料更新頻率";"通知"->"通知音效與背景提醒";else->"聲音與觸覺"},
                     onBack={settingsOpen=false})
                 Column(Modifier.weight(1f).appleBouncingScroll().verticalScroll(rememberScrollState()).padding(horizontal=20.dp).padding(top=16.dp,bottom=100.dp)) {
+                    // Each page opens with a small picture acting out what it changes.
+                    io.atmos.weather.ui.SettingsArt(when(advancedCategory){"外觀"->io.atmos.weather.ui.SettingsArtKind.READING;"資料"->io.atmos.weather.ui.SettingsArtKind.REFRESH
+                        "通知"->io.atmos.weather.ui.SettingsArtKind.TONES;else->io.atmos.weather.ui.SettingsArtKind.SOUND},Modifier.padding(bottom=16.dp),
+                        fontScale=appearance.fontScale,fontWeight=appearance.fontWeight,refreshMinutes=refreshMinutes)
                     when(advancedCategory) {
                         "資料" -> {
                 Text("天氣資訊更新頻率",fontSize=19.sp,color=White,fontWeight=FontWeight.SemiBold)

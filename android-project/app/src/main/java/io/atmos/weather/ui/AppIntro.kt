@@ -7,7 +7,6 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
-import android.graphics.SurfaceTexture
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.MediaPlayer
@@ -15,7 +14,9 @@ import android.os.Bundle
 import android.provider.Settings
 import android.view.Gravity
 import android.view.Surface
-import android.view.TextureView
+import android.view.SurfaceHolder
+import android.view.SurfaceView
+import android.view.PixelCopy
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import io.atmos.weather.R
@@ -72,8 +73,18 @@ object AppIntro {
         }
     }
 
-    private class Film(context:Context):FrameLayout(context),TextureView.SurfaceTextureListener {
-        private val texture=TextureView(context)
+    /**
+     * True while the film is on screen. Decorative motion underneath (sky, glows, rain) waits for
+     * it, so the phone spends the first seconds on the film and on loading the weather only.
+     */
+    val playing=androidx.compose.runtime.mutableStateOf(false)
+
+    /**
+     * The film plays on a SurfaceView above the window: its frames go straight to the display and
+     * never wait for the app's own drawing, so the app loading underneath cannot make it stutter.
+     */
+    private class Film(context:Context):FrameLayout(context),SurfaceHolder.Callback {
+        private val video=SurfaceView(context)
         private val edges=Bitmap.createBitmap(32,32,Bitmap.Config.ARGB_8888)
         private val paint=Paint(Paint.FILTER_BITMAP_FLAG)
         private val from=Rect();private val to=Rect()
@@ -82,20 +93,35 @@ object AppIntro {
         private var landscapeLoaded:Boolean?=null
         private var shown=false
         private var leaving=false
-        private var frames=0
+        private var sampled=false
         private val giveUp=Runnable{if(!shown)leave(false)}
         private val limit=Runnable{leave(false)}
+        // Twice a second: the colours for any space around the film, and whether a warning arrived.
+        private val watch=object:Runnable{
+            override fun run() {
+                if(leaving)return
+                if(SeismicAlertDelivery.active.value!=null){leave(true);return}
+                if(shown&&hasUnfilledSpace())runCatching{
+                    PixelCopy.request(video,edges,{r->if(r==PixelCopy.SUCCESS){sampled=true;invalidate()}},handler)
+                }
+                postDelayed(this,500L)
+            }
+        }
 
         init {
             // The first seconds of the film are this colour, so nothing flashes before the first frame.
             setBackgroundColor(0xFF0D312E.toInt())
+            setWillNotDraw(false)
             isClickable=true
             contentDescription="開場動畫，輕觸即可略過"
             setOnClickListener{leave(true)}
-            texture.surfaceTextureListener=this
-            addView(texture,LayoutParams(1,1,Gravity.CENTER))
+            video.setZOrderOnTop(true)
+            video.holder.setFormat(android.graphics.PixelFormat.TRANSLUCENT)
+            video.holder.addCallback(this)
+            addView(video,LayoutParams(1,1,Gravity.CENTER))
             postDelayed(giveUp,FIRST_FRAME_DEADLINE_MS)
             postDelayed(limit,HARD_LIMIT_MS)
+            playing.value=true
         }
 
         override fun onSizeChanged(w:Int,h:Int,oldw:Int,oldh:Int) {
@@ -105,25 +131,20 @@ object AppIntro {
             post {
                 if(leaving)return@post
                 val landscape=useLandscape(w,h);val size=frame(w,h,landscape)
-                texture.layoutParams=LayoutParams(size.width,size.height,Gravity.CENTER)
+                video.layoutParams=LayoutParams(size.width,size.height,Gravity.CENTER)
                 if(surface!=null&&landscapeLoaded!=null&&landscapeLoaded!=landscape)open(landscape,runCatching{player?.currentPosition}.getOrNull()?:0)
             }
         }
 
-        override fun onSurfaceTextureAvailable(texture:SurfaceTexture,width:Int,height:Int) {
-            surface=Surface(texture)
-            open(useLandscape(this.width,this.height),0)
+        override fun surfaceCreated(holder:SurfaceHolder) {
+            surface=holder.surface
+            open(useLandscape(width,height),0)
+            post(watch)
         }
-        override fun onSurfaceTextureSizeChanged(texture:SurfaceTexture,width:Int,height:Int)=Unit
-        override fun onSurfaceTextureDestroyed(texture:SurfaceTexture):Boolean {release();return true}
-        override fun onSurfaceTextureUpdated(texture:SurfaceTexture) {
-            shown=true
-            if(SeismicAlertDelivery.active.value!=null){leave(true);return}
-            // Edge colours change slowly; every other frame is plenty.
-            if(frames++%2==0&&hasUnfilledSpace()){runCatching{this.texture.getBitmap(edges)};invalidate()}
-        }
+        override fun surfaceChanged(holder:SurfaceHolder,format:Int,width:Int,height:Int)=Unit
+        override fun surfaceDestroyed(holder:SurfaceHolder) {release()}
 
-        private fun hasUnfilledSpace()=texture.left>0||texture.top>0||texture.right<width||texture.bottom<height
+        private fun hasUnfilledSpace()=video.left>0||video.top>0||video.right<width||video.bottom<height
 
         private fun open(landscape:Boolean,positionMs:Int) {
             runCatching {
@@ -138,6 +159,7 @@ object AppIntro {
                 next.setSurface(target)
                 next.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MOVIE).build())
                 if(!soundWelcome())next.setVolume(0f,0f)
+                next.setOnInfoListener{_,what,_->if(what==MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START)shown=true;false}
                 next.setOnPreparedListener{ready->
                     runCatching {
                         if(positionMs>0)ready.seekTo(positionMs.toLong(),MediaPlayer.SEEK_CLOSEST)
@@ -157,8 +179,8 @@ object AppIntro {
         }.getOrDefault(false)
 
         override fun dispatchDraw(canvas:Canvas) {
-            if(shown&&hasUnfilledSpace()) {
-                val l=texture.left;val t=texture.top;val r=texture.right;val b=texture.bottom
+            if(sampled&&hasUnfilledSpace()) {
+                val l=video.left;val t=video.top;val r=video.right;val b=video.bottom
                 val bw=edges.width;val bh=edges.height
                 if(t>0){from.set(0,0,bw,1);to.set(l,0,r,t);canvas.drawBitmap(edges,from,to,paint)}
                 if(b<height){from.set(0,bh-1,bw,bh);to.set(l,b,r,height);canvas.drawBitmap(edges,from,to,paint)}
@@ -175,30 +197,33 @@ object AppIntro {
         }
 
         override fun onDetachedFromWindow() {
-            removeCallbacks(giveUp);removeCallbacks(limit)
+            removeCallbacks(giveUp);removeCallbacks(limit);removeCallbacks(watch)
             release()
+            playing.value=false
             super.onDetachedFromWindow()
         }
 
         private fun release() {
             player?.let{p->runCatching{p.setOnCompletionListener(null);p.release()}}
             player=null
-            surface?.let{s->runCatching{s.release()}}
             surface=null
         }
 
         private fun leave(quick:Boolean) {
             if(leaving)return
             leaving=true
-            removeCallbacks(giveUp);removeCallbacks(limit)
+            removeCallbacks(giveUp);removeCallbacks(limit);removeCallbacks(watch)
             isClickable=false
+            playing.value=false
             val remove=Runnable {
                 release()
                 runCatching{(parent as? ViewGroup)?.removeView(this)}
             }
             if(!shown){remove.run();return}
             runCatching{player?.setVolume(0f,0f)}
-            animate().alpha(0f).setDuration(if(quick)220L else 420L).withEndAction(remove).start()
+            val ms=if(quick)220L else 420L
+            video.animate().alpha(0f).setDuration(ms).start()
+            animate().alpha(0f).setDuration(ms).withEndAction(remove).start()
         }
     }
 }

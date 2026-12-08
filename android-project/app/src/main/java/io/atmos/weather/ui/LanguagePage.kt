@@ -32,6 +32,7 @@ fun LanguagePage(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().background(p.background).statusBarsPadding().navigationBarsPadding()) {
         IOSSettingsHeader("語言 · Language", onBack)
         Column(Modifier.fillMaxSize().appleBouncingScroll().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            SettingsArt(SettingsArtKind.LANGUAGE)
             IOSV25SettingsGroup {
                 I18n.Lang.entries.forEachIndexed { i, lang ->
                     if (i > 0) GlassDivider()
