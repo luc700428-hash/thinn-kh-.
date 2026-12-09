@@ -63,6 +63,8 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { io.atmos.weather.transit.SpeedCameras.refresh(applicationContext) } }
         CwaAlertWorker.schedule(this)
         UpdateCheckWorker.schedule(this)
+        // Installed from GitHub: say once that updates now come from Google Play.
+        runCatching { io.atmos.weather.update.PlayMove.notifyOnce(this) }
         EarthquakeReportWorker.schedule(this)
         WeatherBriefingScheduler.reschedule(this)
         io.atmos.weather.alarm.WeatherAlarmScheduler.reconcile(this)

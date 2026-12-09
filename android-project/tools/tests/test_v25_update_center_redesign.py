@@ -43,6 +43,6 @@ class V25UpdateCenter(unittest.TestCase):
         self.assertEqual(len(g['requirements']),22)
         self.assertFalse(g['verified_full_release'])
         w=(root.parent/'.github/workflows/build-apk.yml').read_text()
-        self.assertIn('Publish official OTA GitHub Release',w)
-        self.assertIn('Official APK signature differs',w)
+        self.assertIn('Publish the Google Play App Bundle as a GitHub Release',w)
+        self.assertIn('jarsigner -verify thinn-khi-play.aab',w)
 if __name__=='__main__':unittest.main()

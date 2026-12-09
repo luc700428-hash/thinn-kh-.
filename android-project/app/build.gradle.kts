@@ -47,6 +47,8 @@ android {
         val cwaKey = providers.gradleProperty("THINN_CWA_API_KEY").orNull.orEmpty()
             .filter { it.isLetterOrDigit() || it == '-' }
         buildConfigField("String", "THINN_CWA_API_KEY", "\"$cwaKey\"")
+        // Debug builds keep the GitHub updater for development; release builds are Google Play only.
+        buildConfigField("boolean", "THINN_PLAY_STORE", "false")
     }
     buildFeatures { compose = true; buildConfig = true }
     buildTypes {
@@ -55,6 +57,10 @@ android {
         // are kept whole and nothing is renamed, so reflection and stack traces behave as before.
         getByName("release") {
             isMinifyEnabled = true
+            // Released through Google Play only: Play delivers updates, so the in-app APK updater,
+            // its install permission and its download service exist only in debug builds
+            // (src/debug/AndroidManifest.xml).
+            buildConfigField("boolean", "THINN_PLAY_STORE", "true")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
@@ -120,6 +126,8 @@ dependencies {
     implementation("com.google.firebase:firebase-messaging")
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-functions")
+    // Google Play Billing: sponsorship (one-time tips and a monthly plan) through the Play Store.
+    implementation("com.android.billingclient:billing-ktx:8.3.0")
     implementation("com.squareup.retrofit2:retrofit:3.0.0")
     implementation("com.squareup.retrofit2:converter-gson:3.0.0")
     debugImplementation("androidx.compose.ui:ui-tooling")

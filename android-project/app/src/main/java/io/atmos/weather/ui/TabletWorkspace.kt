@@ -192,6 +192,7 @@ internal val LocalWorkspaceBottomClearance=staticCompositionLocalOf{0.dp}
         val split=workspace.tablet&&maxWidth.value>=720*LocalDensity.current.fontScale.coerceIn(1f,1.5f)&&maxHeight>=480.dp
         val master=if(LocalDensity.current.fontScale>1.25f)350.dp else 300.dp
         Box(if(split&&nested)Modifier.width(master).fillMaxHeight() else Modifier.fillMaxSize()) {root()}
-        MainDetailLayer(nested,onBack,if(split)master+16.dp else 0.dp){detail()}
+        // Inside the settings tab: it must not stop the tabs (itself included) from drawing.
+        MainDetailLayer(nested,onBack,if(split)master+16.dp else 0.dp,coversTabs=false){detail()}
     }
 }

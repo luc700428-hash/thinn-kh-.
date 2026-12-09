@@ -22,7 +22,7 @@ class RealSourceOtaTests(unittest.TestCase):
         self.assertIn('cmp expected-build-source-proof.json embedded-build-source-proof.json', workflow)
         self.assertIn('gh release create "v$version"', workflow)
         self.assertIn('Refusing duplicate or overwrite.', workflow)
-        self.assertIn('release_title="thinn-khì $version — 正式 OTA 更新"', workflow)
+        self.assertIn('release_title="thinn-khì $version — Google Play 版本"', workflow)
 
     def test_update_page_displays_real_build_identity(self):
         gradle = (PROJECT / 'app/build.gradle.kts').read_text(encoding='utf-8')
@@ -32,7 +32,7 @@ class RealSourceOtaTests(unittest.TestCase):
 
     def test_release_asset_has_public_manifest_and_proof(self):
         workflow = WORKFLOW.read_text(encoding='utf-8')
-        self.assertIn('thinn-khi.apk thinn-khi.apk.sha256 ota.json embedded-build-source-proof.json', workflow)
+        self.assertIn('thinn-khi-play.aab thinn-khi-play.aab.sha256 upload-key-fingerprints.txt embedded-build-source-proof.json', workflow)
         source = (PROJECT / 'app/src/main/java/io/atmos/weather/update/AppUpdater.kt').read_text(encoding='utf-8')
         self.assertIn('releases/latest/download/ota.json', source)
 

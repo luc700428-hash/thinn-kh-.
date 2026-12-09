@@ -1,0 +1,79 @@
+name: Export app signing key for Google Play
+
+# Lets Google Play sign thinn-khì with the same key the GitHub releases have always used, so phones
+# that installed from GitHub can be updated by Google Play in place. Google's PEPK tool encrypts the
+# private key with Google Play's public encryption key (shown in Play Console); only Google can open
+# the result. The private key itself never leaves the runner and is never printed.
+on:
+  workflow_dispatch:
+    inputs:
+      encryption_public_key:
+        description: "Play Console 的 encryption_public_key.pem 全部內容（直接貼上，換行變成空白也可以）"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Encrypt the app signing key for Google Play
+        env:
+          APK_KEYSTORE_BASE64: ${{ secrets.APK_KEYSTORE_BASE64 }}
+          APK_KEYSTORE_PASSWORD: ${{ secrets.APK_KEYSTORE_PASSWORD }}
+          APK_KEY_PASSWORD: ${{ secrets.APK_KEY_PASSWORD }}
+          APK_KEY_ALIAS: ${{ secrets.APK_KEY_ALIAS }}
+          PLAY_KEY: ${{ inputs.encryption_public_key }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in APK_KEYSTORE_BASE64 APK_KEYSTORE_PASSWORD APK_KEY_PASSWORD APK_KEY_ALIAS; do
+            [[ -n "${!name:-}" ]] || { echo "::error::Missing repository secret $name"; exit 1; }
+          done
+          # Rebuild the PEM whatever happened to its line breaks when it was pasted.
+          body="$(printf '%s' "$PLAY_KEY" | sed -e 's/-----BEGIN PUBLIC KEY-----//' -e 's/-----END PUBLIC KEY-----//' | tr -cd 'A-Za-z0-9+/=')"
+          [[ ${#body} -gt 300 ]] || { echo '::error::That does not look like Play Console encryption_public_key.pem'; exit 1; }
+          { echo '-----BEGIN PUBLIC KEY-----'; printf '%s\n' "$body" | fold -w 64; echo '-----END PUBLIC KEY-----'; } > "$RUNNER_TEMP/encryption_public_key.pem"
+          openssl pkey -pubin -in "$RUNNER_TEMP/encryption_public_key.pem" -noout
+          printf '%s' "$APK_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/thinn-release.jks"
+          chmod 600 "$RUNNER_TEMP/thinn-release.jks"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/pepk.jar" https://www.gstatic.com/play-apps-publisher-rapid/signing-tool/prod/pepk.jar
+          # PEPK asks for the two passwords at a terminal prompt; answer them from the secrets
+          # through a pseudo-terminal so they never appear on a command line or in the log.
+          python3 -m pip install --quiet pexpect
+          python3 - <<'PEPK'
+          import os, sys, pexpect
+          t = os.environ['RUNNER_TEMP']
+          child = pexpect.spawn('java', ['-jar', f'{t}/pepk.jar', f'--keystore={t}/thinn-release.jks',
+              f"--alias={os.environ['APK_KEY_ALIAS']}", '--output=thinn-khi-play-signing-key.zip', '--include-cert',
+              '--rsa-aes-encryption', f'--encryption-key-path={t}/encryption_public_key.pem'], encoding='utf-8', timeout=120)
+          answered = 0
+          while True:
+              i = child.expect([r'(?i)password for store', r'(?i)password for key', pexpect.EOF])
+              if i == 0: child.sendline(os.environ['APK_KEYSTORE_PASSWORD']); answered += 1
+              elif i == 1: child.sendline(os.environ['APK_KEY_PASSWORD']); answered += 1
+              else: break
+          child.close()
+          tail = (child.before or '').strip().splitlines()[-5:]
+          print('\n'.join(l for l in tail if 'password' not in l.lower()))
+          sys.exit(child.exitstatus or 0)
+          PEPK
+          rm -f "$RUNNER_TEMP/thinn-release.jks"
+          test -s thinn-khi-play-signing-key.zip
+          # Prove what is inside: the certificate (public) and an encrypted key, nothing readable.
+          unzip -l thinn-khi-play-signing-key.zip
+          unzip -p thinn-khi-play-signing-key.zip certificate.pem | openssl x509 -noout -fingerprint -sha256 | tee app-signing-certificate-sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: thinn-khi-PLAY-SIGNING-KEY-encrypted
+          path: |
+            thinn-khi-play-signing-key.zip
+            app-signing-certificate-sha256.txt
+          retention-days: 3

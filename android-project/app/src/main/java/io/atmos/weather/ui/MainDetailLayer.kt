@@ -33,9 +33,13 @@ object DetailCover {
 fun androidx.compose.ui.Modifier.hiddenUnderDetail(): androidx.compose.ui.Modifier =
     this.then(androidx.compose.ui.Modifier.drawWithContent { if (!DetailCover.covered) drawContent() })
 
-/** Keeps an outgoing detail alive through its transition. Back gestures seek the same layer. */
+/**
+ * Keeps an outgoing detail alive through its transition. Back gestures seek the same layer.
+ * [coversTabs]: false for a layer that lives inside a tab (the settings tab's own pages): hiding the
+ * tabs under it would hide the layer itself and leave a blank page.
+ */
 @Composable
-fun MainDetailLayer(visible:Boolean,onBack:()->Unit,inset:Dp=LocalWorkspaceDetailInset.current,content:@Composable ()->Unit) {
+fun MainDetailLayer(visible:Boolean,onBack:()->Unit,inset:Dp=LocalWorkspaceDetailInset.current,coversTabs:Boolean=true,content:@Composable ()->Unit) {
     val reduce=rememberAppleReduceMotion()
     val gesture=remember {Animatable(0f)}
     val scope=rememberCoroutineScope()
@@ -55,7 +59,7 @@ fun MainDetailLayer(visible:Boolean,onBack:()->Unit,inset:Dp=LocalWorkspaceDetai
         exit=if(reduce)fadeOut(tween(150)) else slideOutHorizontally(AppleMotion.push()){it}) {
         // Fully open (not sliding, not being swiped back) over the whole width: the tabs below can rest.
         val settled by remember { derivedStateOf { transition.currentState == EnterExitState.Visible && transition.targetState == EnterExitState.Visible && gesture.value == 0f } }
-        val covering = settled && inset == 0.dp
+        val covering = coversTabs && settled && inset == 0.dp
         DisposableEffect(covering) { if (covering) DetailCover.add(); onDispose { if (covering) DetailCover.remove() } }
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val width=constraints.maxWidth.toFloat()

@@ -80,7 +80,7 @@ class ApplyTests(unittest.TestCase):
 class NativeDownloadContracts(unittest.TestCase):
     def read(self,p):return (BASE/p).read_text()
     def test_service_has_permission_type_cancel_and_timeout(self):
-        s=self.read('update/OtaDownloadService.kt');m=(BASE.parents[3]/'AndroidManifest.xml').read_text()
+        s=self.read('update/OtaDownloadService.kt');m=(BASE.parents[4]/'debug/AndroidManifest.xml').read_text()
         for token in ['FOREGROUND_SERVICE_DATA_SYNC','android:foregroundServiceType="dataSync"','.update.OtaDownloadService']:self.assertIn(token,m)
         for token in ['ServiceCompat.startForeground','START_REDELIVER_INTENT','onTimeout','installWhenReady=false','scope.cancel()']:self.assertIn(token,s)
         self.assertNotIn('startActivity(',s)

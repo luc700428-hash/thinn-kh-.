@@ -275,6 +275,7 @@
 0e429e0e	 · laporan ke-{0}
 0e4929df	Qingshui
 0e4cba43	Buka peta pemantauan gempa langsung Taiwan
+0e4f0d29	Terima kasih atas dukungan Anda! Google Play akan mengirim tanda terima lewat email.
 0e553b17	Landmark kota & waktu
 0e5dcbaf	Double Tenth · kembang api Hari Nasional
 0e653510	Bawa: {0}
@@ -291,6 +292,7 @@
 0ed6ee13	1 jam
 0efda91d	Kembali ke lokasi saya
 0f02bbb4	 · magnitudo {0}
+0f1e60bf	Kelola di Pembayaran & langganan Google Play
 0f2b813d	Kabar
 0f300433	Peringatan dini gempa · {0}
 0f4f524e	Stasiun valid
@@ -462,6 +464,7 @@
 17b718c3	Periksa kategori peringatan darurat
 17d2321c	Laut tenang
 17ddcc41	Waktu yang sama tidak boleh berulang di hari yang sama. Silakan sesuaikan.
+17e3f1eb	thinn-khì kini ada di Google Play
 17ea6587	Edit pengingat cuaca
 17ec6f46	Hujan dapat berubah; perhatikan kondisi jalan
 17f0217c	Menampilkan rentang kontur resmi; nilai kosong tidak dianggap 0%.
@@ -623,6 +626,7 @@
 2030d1bd	Mengunduh… sekitar 
 203a01a8	Aplikasi belum mendapat izin notifikasi fokus Xiaomi; memakai notifikasi Android biasa
 205e6dd6	Unduhan gagal; coba lagi
+20644b57	Versi ini diperbarui melalui Google Play
 2079d304	Syarat (beri tahu hanya jika semua terpenuhi)
 20c02fe7	Peringatan hujan lebat: hujan deras sore
 20cc7574	Kapasitas {0} orang
@@ -632,6 +636,7 @@
 20ed9079	Menengah
 210bbe08	Wilayah peringatan darat
 211499e7	Uranus
+2115712a	Lihat di Google Play
 211875c2	Dinonaktifkan di ponsel ini; pembatalan langganan cloud akan dicoba lagi: {0}
 211de8d4	Pengumuman ini telah dicabut / dibatalkan
 2129aa73	Cerah
@@ -774,6 +779,7 @@
 28e1371f	Mesin terpilih belum terpasang
 28e3089a	Menampilkan data laut lama; perbarui sebelum merencanakan perjalanan.
 28e84226	+ Notifikasi terjadwal baru ({0}/5)
+28e857f6	Pembayaran sedang diproses. Google Play akan memberi tahu jika selesai.
 28f42e4c	Waktu berangkat
 28fca41e	Kota Taichung
 29030c1e	Tinggi / Rendah
@@ -873,10 +879,12 @@
 2dda356b	Buka thinn-khì
 2dde7cfd	Preferensi pakaian
 2de7ec53	Kabupaten Kinmen
+2de9cb37	Camilan
 2def579d	Lokasi stasiun: {0}
 2e21879d	Suasana hati saat ini: {0}
 2e2954da	Angin kencang di darat
 2e32e3f4	Langit malam cerah
+2e4a7909	Pembaruan kini dari Google Play. Ketuk untuk membuka halaman Play Store
 2e66d2aa	Menyebut jarak, jenis dan batas, mengingatkan lagi di sekitar 300 m, dan memperingatkan saat terlalu cepat.
 2e6bec24	Putar contoh nada latihan
 2e7efcc1	Perekaman gagal
@@ -960,6 +968,7 @@
 332fa6d7	Nada dering sistem
 33343f3b	Suhu turun {1}° besok di {0}
 33359a8c	Pulihkan bawaan
+3338dd45	Anda sudah menjadi sponsor bulanan. Terima kasih!
 333fc029	Pindahkan {0} ke kanan
 3344b3ed	Heping
 33461889	Himawari-9 Band 13 inframerah · sekitar 2 km · suhu puncak awan siang dan malam
@@ -1906,6 +1915,7 @@
 6521b691	Dukung dengan {0}
 65270f81	Data & sistem
 6535a809	Di bawah 10°C, berpakaian hangat lengkap
+653aa2da	Pengembangan berkelanjutan
 653b32f2	Jam tenang
 655509f1	Lebih awal: {0}
 6558a95f	Hari Valentine
@@ -2093,6 +2103,7 @@
 6f6d86b2	Peluang hujan tertinggi dalam enam jam ke depan sekitar {0} persen. Membawa payung lipat akan lebih tenang.
 6f80c8a3	Pemutaran ulang historis · bukan peringatan langsung
 6f8632bf	Ponsel ini tidak mendukung setelan video ini; beralih ke perekaman standar
+6f8677c3	thinn-khì kini dirilis di Google Play. Buka halaman Play Store; selanjutnya Google Play memperbaruinya otomatis tanpa instal ulang.
 6f98fb63	Swafoto seperti yang Anda lihat
 6f9b6e64	Data
 6fa5629f	Cuaca saat ini sudah dilaporkan; ketuk untuk mengubah
@@ -2205,6 +2216,7 @@
 76668d14	{0} ditandai
 76788c8f	Informasi cuaca diperbarui
 7687fe9f	Mesin bawaan sistem
+76a0663b	Satu makanan enak
 76b34bb8	Buka aplikasi untuk menyinkronkan prakiraan per jam
 76b37c1a	Halus
 76c26e25	Kereta Hutan Alishan
@@ -2274,6 +2286,7 @@
 7a9d375c	CWA · {0}
 7aa57d46	Hari Ibu
 7ab90808	{0}° lebih sejuk dari hari ini; bawa lapisan tambahan
+7ac8fd84	Menggunakan metode pembayaran akun Google Anda
 7afd5888	Laporan resmi CWA
 7affd689	Volume suasana 0%; seret ke kanan untuk mengaktifkan
 7b47e811	Memeriksa pembaruan
@@ -2375,6 +2388,7 @@
 80835fd2	CWA · Peringatan topan darat
 80a0b9fd	Vinyet
 80bdec22	7 hari ke depan
+80d3ad23	Google Play tidak dapat menyelesaikan pembayaran saat ini. Coba lagi nanti.
 80f83c33	Gempa terdahulu
 8116316b	Lepas pantai Keelung
 811a325e	Perkiraan {0}
@@ -2383,6 +2397,7 @@
 8172088b	Cuaca terpenting saat ini
 8174fb21	Memeriksa versi resmi terbaru…
 8190baff	Aturan sepertiga
+81a1e91c	Versi ini diperbarui otomatis oleh Google Play
 81a5df16	Angin membuat lebih terasa dingin; pilih lapisan luar tahan angin dan waspadai angin samping saat berkendara.
 81b02bb8	Gerimis tebal
 81b0ee66	Kemeja lengan pendek atau atasan berkerah tipis
@@ -2403,6 +2418,7 @@
 823a07fb	Ulangi
 8243043f	Beri tahu lebih awal
 829639f9	Tahun Baru Imlek
+829dbaf2	Dukungan besar untuk server dan pengembangan
 82a87640	Acara akan muncul di sini
 82baedb3	Beberapa kategori peringatan nonaktif
 82f4a409	Bawa payung lipat atau jas hujan ringan; hujan mungkin dalam 6 jam ke depan
@@ -2496,6 +2512,7 @@
 88588682	Ada hujan petir: hindari tempat tinggi yang terbuka dan aktivitas luar ruangan, ikuti peringatan resmi.
 8858fdfe	Memerlukan persetujuan Anda; hanya mencakup pulau utama Taiwan dan pulau terluar, dan tidak pernah menyamar sebagai siaran sel darurat resmi.
 885c8510	Hanya jenis dan batas; menyebut “Terlalu cepat” saat ngebut; tanpa hitungan jarak.
+886a2309	{0}/bulan
 88790ce1	Nama waduk
 887971e1	mis. Bawa payung, ambil paket
 8898fdf7	{0} tidak memiliki suara offline Mandarin Tradisional; aplikasi tidak beralih ke Google
@@ -3064,6 +3081,7 @@ a582a0cd	Kemungkinan hujan mulai {0}
 a5871e70	Sedikit berubah
 a58cacd6	Pengembangan rutin bulanan
 a58d44ab	{0}° lebih panas dari suhu udara
+a5a8a8cd	Diproses oleh Google Play
 a5b3cfc8	, batas kecepatan {0}
 a5b6a19f	Ambang pengingat payung harus antara 20% dan 90%
 a5babf32	Mendukung semua merek Android: Xiaomi Super Island, Samsung Now Bar, chip Pixel, OPPO/OnePlus Fluid Cloud, vivo Atomic Island, dan HONOR Magic Capsule memakai Pembaruan Langsung standar Android 16; sistem khusus mitra (seperti Huawei Live Window) mendapat notifikasi tetap yang sama-sama diperbarui langsung.
@@ -3555,6 +3573,7 @@ be248773	Pilih stasiun tempat Anda turun; Anda akan diingatkan saat mendekat.
 be31ae6b	Wals seruling bambu · 88 BPM
 be355cef	Stasiun 8 gal ke atas
 be3d16cf	Hujan ringan
+be571553	Pembayaran Google Play sementara tidak tersedia
 be709cad	Setelah pembaruan ini, sistem menonaktifkan "notifikasi layar penuh" thinn-khì. Tanpa izin ini, peringatan gempa dan alarm tidak akan menyala saat layar terkunci.
 be71ec49	Tahun {0}
 be74674f	Suhu tertinggi, terendah, dan hujan beberapa hari ke depan
@@ -3573,8 +3592,10 @@ beffbd92	{0} peringatan air
 bf155c6b	Wilayah pilihan pengguna (titik pusat landmark)
 bf28cb5f	1. Matikan gas dan listrik, jangan menyalakan api\n2. Pakai sepatu, hati-hati pecahan kaca\n3. Buka pintu untuk jalur keluar, periksa keluarga dan hewan peliharaan\n4. Jauhi jendela, papan reklame, dan tembok tinggi; waspadai gempa susulan\n5. Periksa laporan gempa dan informasi resmi
 bf2cff1c	Pembaruan peringatan
+bf303cf6	Paket bulanan dapat dibatalkan kapan saja
 bf391f6b	(paling mungkin hujan sekitar {0})
 bf41ecd0	Cara penilaian
+bf554faf	Berita aplikasi
 bf5f7d3f	Datar
 bf67327d	{0} bulan lalu
 bf7277ff	Bima Sakti
@@ -3611,6 +3632,7 @@ c1106dd0	Hujan petir hebat
 c1133b25	Layar utama
 c122cdb8	Matahari hangat
 c13f99fb	Memperbarui data cuaca
+c142c848	Tagihan hanya setelah Anda mengonfirmasi jumlah di Google Play
 c14b2ea3	Kembali
 c1652e3d	Bulan · {0}
 c1674b60	Peringatan gempa: perkiraan intensitas {0} di lokasi Anda
@@ -3942,6 +3964,7 @@ d2723259	Taipei 101
 d278af6c	Perhatikan cuaca di tempat keluarga Anda
 d28ee03b	EEEE, d MMM
 d2963f8f	Mantel tebal
+d2a2e146	Menghubungkan ke Google Play
 d2b184ff	Besar
 d2b80405	Hijau aman, oranye perlu perhatian, merah sebaiknya dihindari; risiko masuk angin dan perlindungan matahari menunjukkan apa yang perlu disiapkan hari ini.
 d2b9cec8	Gempa seluruh dunia USGS · dalam radius 2.000 km dari Anda
@@ -4567,6 +4590,7 @@ f6087e41	Peringatan {0}
 f621432e	Belum ada data peluang hujan
 f661c852	12 jam ke depan
 f6754c6a	{1} mungkin sekitar {0} ({2} {3}%)
+f67a2e27	Anda sponsor bulanan
 f67d8e03	Terasa hingga {0}°; waspadai sengatan panas
 f684a4be	Transparansi gema {0}%
 f69121d0	juga kamera lampu merah
@@ -4718,6 +4742,7 @@ fe8df592	Ramping
 fe8f6575	Ponsel ini tidak mendukung perekaman 8K
 fe90a47e	Kota, kecamatan, atau lintang,bujur
 feba0ad8	Halaman resmi lengkap
+febfa35c	Versi saat ini {0}
 fedd910a	Data imbauan ini tidak mencantumkan pengumuman; peringatan lain dapat dilihat di grafik resmi di bawah.
 feeb1876	Vibrance
 fef0237f	Transisi laci alat

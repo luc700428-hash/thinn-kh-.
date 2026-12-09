@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only: the GitHub APK updater used while developing. Release builds go out through
+     Google Play, which installs the updates, so none of this is in them. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <application>
+        <service android:name=".update.OtaDownloadService" android:exported="false"
+            android:foregroundServiceType="dataSync" />
+    </application>
+</manifest>

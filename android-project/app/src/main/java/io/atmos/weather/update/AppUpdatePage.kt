@@ -60,6 +60,7 @@ private val UpdateCardBorder = Color.White.copy(alpha = .28f)
 
 @Composable
 fun AppUpdatePage(onClose: () -> Unit) {
+    if (io.atmos.weather.BuildConfig.THINN_PLAY_STORE) { PlayStoreUpdatePage(onClose); return }
     val context = LocalContext.current.applicationContext
     val haptic = LocalHapticEngine.current
     val appearance = LocalAppearance.current
@@ -269,6 +270,30 @@ fun AppUpdatePage(onClose: () -> Unit) {
                 }
             }
             }
+        }
+    }
+}
+
+
+/** The Google Play build's update page: Play installs updates, so it opens the app's Play listing. */
+@Composable
+private fun PlayStoreUpdatePage(onClose: () -> Unit) {
+    val context = LocalContext.current
+    val palette = MaterialTheme.colorScheme
+    val version = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty() }
+    Column(Modifier.fillMaxSize().background(palette.background).statusBarsPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onClose) { Icon(Icons.Rounded.ArrowBackIosNew, "返回") }
+            Text("軟體更新", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = palette.onBackground)
+        }
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(palette.surfaceVariant.copy(alpha = .6f)).padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("目前版本 $version", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+            val outside = remember { PlayMove.installedOutsidePlay(context) }
+            // From GitHub: Play signs with the same key, so its page offers this copy's next update in place.
+            Text(if (outside) "thinn-khì 已改由 Google Play 發布。打開 Play 商店頁面，之後的更新都會由 Google Play 自動完成，不用重新安裝。"
+                else "此版本由 Google Play 自動更新", fontSize = 15.sp, lineHeight = 21.sp, color = palette.onSurfaceVariant)
+            Button(onClick = { PlayMove.open(context) }, modifier = Modifier.fillMaxWidth()) { Text("在 Google Play 查看") }
         }
     }
 }

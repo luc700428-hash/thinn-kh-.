@@ -40,7 +40,7 @@ class UnifiedWiringTests(unittest.TestCase):
         self.assertIn('MapChip("重新讀取",false,Modifier.weight(1f)){attempt++;tileRetry++}',(SRC/'radar/NativeRadarViewer.kt').read_text())
     def test_manual_official_ota_retain_signed_upgrade_checks(self):
         workflow=(SRC.parents[7]/'.github/workflows/build-apk.yml').read_text()
-        self.assertIn('Publish official OTA GitHub Release',workflow)
-        self.assertIn('Official APK signature differs',workflow)
+        self.assertIn('Publish the Google Play App Bundle as a GitHub Release',workflow)
+        self.assertIn('jarsigner -verify thinn-khi-play.aab',workflow)
         self.assertNotIn('publish_maintenance:',workflow)
 if __name__=='__main__':unittest.main()

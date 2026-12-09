@@ -35,6 +35,8 @@ class OtaDownloadService:Service() {
         getSystemService(NotificationManager::class.java).createNotificationChannel(
             NotificationChannel(CHANNEL,io.atmos.weather.ui.I18n.t("App 更新下載"),NotificationManager.IMPORTANCE_LOW))
     }
+    // Declared (with its dataSync type) only in the debug manifest: release builds never start it.
+    @android.annotation.SuppressLint("ForegroundServiceType")
     override fun onStartCommand(intent:Intent?,flags:Int,startId:Int):Int {
         if(intent?.action==CANCEL) {
             OtaRetainedSession.downloadJob.value?.cancel()
@@ -130,6 +132,7 @@ class OtaDownloadService:Service() {
         private const val ID=250025
         private const val CANCEL="thinn.ota.PAUSE"
         fun start(context:Context,release:ReleaseInfo) {
+            check(!io.atmos.weather.BuildConfig.THINN_PLAY_STORE) {"此版本由 Google Play 更新"}
             AppUpdater.validateRelease(release)
             require(AppUpdater.isNewerThanInstalled(context,release)) {"此版本已安裝，請重新檢查更新"}
             ContextCompat.startForegroundService(context,Intent(context,OtaDownloadService::class.java)

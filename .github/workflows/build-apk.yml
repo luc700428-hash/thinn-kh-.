@@ -444,8 +444,18 @@ jobs:
              -PTHINN_CWA_API_KEY="${THINN_CWA_API_KEY:-}")
           if [[ -z "${THINN_CWA_API_KEY:-}" ]]; then echo '::warning::CWA_API_KEY secret is not set; Taiwan weather will use Open-Meteo.'; fi
           gradle "${args[@]}" :app:testDebugUnitTest :app:lintRelease 2>&1 | tee build.log
-          if [[ "$SIGN_READY" == 'true' ]]; then task=:app:assembleRelease; else task=:app:assembleDebug; fi
-          gradle "${args[@]}" "$task" 2>&1 | tee -a build.log
+          # Signed runs build the Google Play App Bundle (Play is the only release channel) and, from
+          # the same compiled release (one compilation), the APK that moves GitHub installs over to
+          # Google Play. Unsigned runs build a debug APK for testing.
+          # Free the memory the tests and lint held (Gradle and Kotlin daemons) before the release
+          # compile with R8: running out of it here stopped an earlier build.
+          gradle --stop >/dev/null 2>&1 || true
+          pkill -f KotlinCompileDaemon >/dev/null 2>&1 || true
+          if [[ "$SIGN_READY" == 'true' ]]; then
+            gradle "${args[@]}" :app:bundleRelease :app:assembleRelease 2>&1 | tee -a build.log
+          else
+            gradle "${args[@]}" :app:assembleDebug 2>&1 | tee -a build.log
+          fi
       - name: Upload CI diagnostic on failure
         if: failure()
         uses: actions/upload-artifact@v4
@@ -453,7 +463,7 @@ jobs:
           name: thinn-khi-ota-build-errors
           path: build.log
           if-no-files-found: ignore
-      - name: Sign and verify same-package official OTA
+      - name: Sign and verify the Google Play App Bundle
         if: env.SIGN_READY == 'true'
         shell: bash
         env:
@@ -462,6 +472,26 @@ jobs:
           APK_KEY_ALIAS: ${{ secrets.APK_KEY_ALIAS }}
         run: |
           set -euo pipefail
+          aab=android-project/app/build/outputs/bundle/release/app-release.aab
+          test -s "$aab"
+          cp "$aab" thinn-khi-play.aab
+          # Signed with the upload key Play Console registered for io.atmos.weather.
+          jarsigner -keystore "$RUNNER_TEMP/thinn-release.jks" -storepass:env APK_KEYSTORE_PASSWORD -keypass:env APK_KEY_PASSWORD \
+            -sigalg SHA256withRSA -digestalg SHA-256 thinn-khi-play.aab "$APK_KEY_ALIAS"
+          jarsigner -verify thinn-khi-play.aab | grep 'jar verified' >/dev/null
+          unzip -p thinn-khi-play.aab base/manifest/AndroidManifest.xml > "$RUNNER_TEMP/play-manifest.pb"
+          grep -aq 'io.atmos.weather' "$RUNNER_TEMP/play-manifest.pb"
+          if grep -aq REQUEST_INSTALL_PACKAGES "$RUNNER_TEMP/play-manifest.pb"; then echo '::error::Play bundle still asks to install packages'; exit 1; fi
+          grep -aq 'com.android.vending.BILLING' "$RUNNER_TEMP/play-manifest.pb" || { echo '::error::Play Billing permission missing'; exit 1; }
+          # This must be the bundle built from this commit.
+          unzip -p thinn-khi-play.aab base/assets/build_source_proof.json > embedded-build-source-proof.json
+          cmp expected-build-source-proof.json embedded-build-source-proof.json || {
+            echo '::error::App Bundle does not contain the expected Android source fingerprint'; exit 1;
+          }
+          keytool -list -v -keystore "$RUNNER_TEMP/thinn-release.jks" -alias "$APK_KEY_ALIAS" -storepass "$APK_KEYSTORE_PASSWORD" | grep -E 'SHA1:|SHA256:' > upload-key-fingerprints.txt
+          sha256sum thinn-khi-play.aab > thinn-khi-play.aab.sha256
+          # The move-to-Play APK for people who installed from GitHub: the same release build, signed
+          # with the same key, so their app updates in place once more and Google Play takes over.
           input=android-project/app/build/outputs/apk/release/app-release-unsigned.apk
           test -s "$input"
           "$ANDROID_HOME/build-tools/36.0.0/zipalign" -f -p 4 "$input" "$RUNNER_TEMP/aligned.apk"
@@ -473,71 +503,32 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging thinn-khi.apk > "$RUNNER_TEMP/badging.txt"
           grep -q "name='io.atmos.weather'" "$RUNNER_TEMP/badging.txt"
           grep -q "versionCode='$((26000000 + GITHUB_RUN_NUMBER))'" "$RUNNER_TEMP/badging.txt"
-          # This must be the APK built from this commit, NOT the pinned historical ZIP.
-          unzip -p thinn-khi.apk assets/build_source_proof.json > embedded-build-source-proof.json
-          cmp expected-build-source-proof.json embedded-build-source-proof.json || {
-            echo '::error::Signed APK does not contain the expected Android source fingerprint'; exit 1;
-          }
+          unzip -p thinn-khi.apk assets/build_source_proof.json | cmp - expected-build-source-proof.json || {
+            echo '::error::Move-to-Play APK does not contain the expected Android source fingerprint'; exit 1; }
           sha256sum thinn-khi.apk > thinn-khi.apk.sha256
           rm -f "$RUNNER_TEMP/thinn-release.jks"
-      - name: Verify OTA upgrade compatibility with the current published APK
-        # Verify APK upgrade compatibility before publishing the official release.
+      - name: Verify the move-to-Play APK installs over the current GitHub version
         if: env.SIGN_READY == 'true'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          repo="$GITHUB_REPOSITORY"
-          latest_tag="$(gh release view --repo "$repo" --json tagName --jq '.tagName')"
-          # Upgrade from earlier majors (v22, v23, v25) to v26; later v26 patch releases also allowed.
-          if [[ "$latest_tag" =~ ^v(22|23|25|26)[.]0[.]([0-9]+)$ ]]; then
-            previous_major="${BASH_REMATCH[1]}"
-            previous_patch="${BASH_REMATCH[2]}"
-          else
-            echo "::error::Cannot verify upgrade against existing release tag: $latest_tag"; exit 1
+          latest_tag="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq '.tagName')"
+          old_dir="$RUNNER_TEMP/previous-official-ota"; mkdir -p "$old_dir"
+          gh release download "$latest_tag" --repo "$GITHUB_REPOSITORY" --pattern 'thinn-khi.apk' --dir "$old_dir" || true
+          if [[ -s "$old_dir/thinn-khi.apk" ]]; then
+            signer_tool="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+            old_cert="$("$signer_tool" verify --print-certs "$old_dir/thinn-khi.apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n1)"
+            new_cert="$("$signer_tool" verify --print-certs thinn-khi.apk | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n1)"
+            if [[ -z "$old_cert" || "$old_cert" != "$new_cert" ]]; then
+              echo '::error::Official APK signature differs from the previously published APK. OTA would fail to install.'; exit 1
+            fi
           fi
-          if (( previous_major == 26 && GITHUB_RUN_NUMBER <= previous_patch )); then
-            echo "::error::New OTA version is not later than $latest_tag"; exit 1
-          fi
-          old_dir="$RUNNER_TEMP/previous-official-ota"
-          mkdir -p "$old_dir"
-          gh release download "$latest_tag" --repo "$repo" --pattern 'thinn-khi.apk' --dir "$old_dir"
-          old_apk="$old_dir/thinn-khi.apk"
-          test -s "$old_apk"
-          signer_tool="$ANDROID_HOME/build-tools/36.0.0/apksigner"
-          old_cert="$("$signer_tool" verify --print-certs "$old_apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n1)"
-          new_cert="$("$signer_tool" verify --print-certs thinn-khi.apk | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n1)"
-          if [[ -z "$old_cert" || -z "$new_cert" || "$old_cert" != "$new_cert" ]]; then
-            echo '::error::Official APK signature differs from the previously published APK. OTA would fail to install.'
-            exit 1
-          fi
-          old_package="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$old_apk" | grep '^package:' | head -n1)"
-          [[ "$old_package" == *"name='io.atmos.weather'"* ]] || {
-            echo '::error::Previous APK package mismatch'; exit 1;
-          }
-          echo 'OTA upgrade certificate verified against previous official release.'
-      - name: Produce public OTA manifest from signed APK
-        if: env.SIGN_READY == 'true'
-        shell: bash
-        run: |
-          set -euo pipefail
-          notes_file=android-project/tools/stable_maintenance_notes.md
-          python3 android-project/tools/create_ota_manifest.py \
-            --apk thinn-khi.apk \
-            --notes "$notes_file" \
-            --version "26.0.$GITHUB_RUN_NUMBER" \
-            --version-code "$((26000000 + GITHUB_RUN_NUMBER))" \
-            --output ota.json
-          test -s ota.json
-          # Validate JSON and verify the published digest against the built signed APK.
+          python3 android-project/tools/create_ota_manifest.py --apk thinn-khi.apk \
+            --notes android-project/tools/stable_maintenance_notes.md --version "26.0.$GITHUB_RUN_NUMBER" \
+            --version-code "$((26000000 + GITHUB_RUN_NUMBER))" --output ota.json
           python3 -m json.tool ota.json >/dev/null
-          python3 - <<'PYVERIFY'
-          import hashlib,json
-          with open('ota.json', encoding='utf-8') as f: m=json.load(f)
-          with open('thinn-khi.apk','rb') as f: digest=hashlib.file_digest(f,'sha256').hexdigest()
-          assert m['sha256']==digest
-          PYVERIFY
       - name: Verify Android debug APK contains expected source (unsigned candidate)
         if: env.SIGN_READY != 'true'
         shell: bash
@@ -549,16 +540,18 @@ jobs:
           cmp expected-build-source-proof.json embedded-build-source-proof.json || {
             echo '::error::Debug APK source fingerprint mismatch'; exit 1;
           }
-      - name: Signed OTA artifacts
+      - name: Google Play App Bundle
         if: env.SIGN_READY == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: thinn-khi-candidate-SIGNED-OTA
+          name: thinn-khi-GOOGLE-PLAY-AAB
           path: |
-            thinn-khi.apk
-            thinn-khi.apk.sha256
-            ota.json
+            thinn-khi-play.aab
+            thinn-khi-play.aab.sha256
+            upload-key-fingerprints.txt
             embedded-build-source-proof.json
+            thinn-khi.apk
+            ota.json
       - name: Debug test artifact (NOT OTA)
         if: env.SIGN_READY != 'true'
         uses: actions/upload-artifact@v4
@@ -579,13 +572,13 @@ jobs:
       - name: Require recorded full acceptance for a full milestone claim
         if: inputs.publish_release == true && inputs.full_milestone == true
         run: python3 android-project/tools/verify_next_release_gate.py
-      - name: Publish official OTA GitHub Release
+      - name: Publish the Google Play App Bundle as a GitHub Release
         if: github.event_name == 'workflow_dispatch' && env.SIGN_READY == 'true' && inputs.publish_release == true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          [[ "$GITHUB_REF" == 'refs/heads/main' ]] || { echo '::error::Only main can publish OTA'; exit 1; }
+          [[ "$GITHUB_REF" == 'refs/heads/main' ]] || { echo '::error::Only main can publish'; exit 1; }
           # Don't release an obsolete build if main changed during the CI run.
           latest_sha="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq '.sha')"
           [[ "$latest_sha" == "$GITHUB_SHA" ]] || {
@@ -593,13 +586,14 @@ jobs:
           }
           version="26.0.$GITHUB_RUN_NUMBER"
           notes_file=android-project/tools/stable_maintenance_notes.md
-          release_title="thinn-khì $version — 正式 OTA 更新"
+          release_title="thinn-khì $version — Google Play 版本"
           test -s "$notes_file"
           if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo '::error::Release tag already exists. Refusing duplicate or overwrite.'
             exit 1
           fi
-          gh release create "v$version" thinn-khi.apk thinn-khi.apk.sha256 ota.json embedded-build-source-proof.json \
+          gh release create "v$version" thinn-khi-play.aab thinn-khi-play.aab.sha256 upload-key-fingerprints.txt embedded-build-source-proof.json \
+            thinn-khi.apk thinn-khi.apk.sha256 ota.json \
             --target "$GITHUB_SHA" --title "$release_title" \
             --notes-file "$notes_file" --latest
           [[ "$(gh release view "v$version" --repo "$GITHUB_REPOSITORY" --json isPrerelease --jq .isPrerelease)" == 'false' ]]

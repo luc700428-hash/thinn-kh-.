@@ -275,6 +275,7 @@
 0e429e0e	 · Meldung {0}
 0e4929df	Qingshui
 0e4cba43	Live-Erdbebenüberwachungskarte für Taiwan öffnen
+0e4f0d29	Danke für deine Unterstützung! Google Play schickt dir den Beleg per E-Mail.
 0e553b17	Wahrzeichen & Uhrzeit
 0e5dcbaf	Doppelzehnter · Feuerwerk zum Nationalfeiertag
 0e653510	Mitnehmen: {0}
@@ -291,6 +292,7 @@
 0ed6ee13	1 Std.
 0efda91d	Zurück zu meinem Standort
 0f02bbb4	 · Magnitude {0}
+0f1e60bf	Verwaltung in Google Play unter Zahlungen & Abos
 0f2b813d	Meldungen
 0f300433	Erdbebenwarnung · {0}
 0f4f524e	Gültige Stationen
@@ -462,6 +464,7 @@
 17b718c3	Kategorie der Notfallwarnungen prüfen
 17d2321c	Ruhige See
 17ddcc41	Dieselbe Uhrzeit darf sich am selben Tag nicht wiederholen. Bitte anpassen.
+17e3f1eb	thinn-khì ist jetzt bei Google Play
 17ea6587	Wetter-Erinnerung bearbeiten
 17ec6f46	Regen kann sich ändern; auf den Straßenzustand achten
 17f0217c	Amtliche Wertebereiche werden angezeigt; fehlende Werte gelten nicht als 0 %.
@@ -623,6 +626,7 @@
 2030d1bd	Wird heruntergeladen … noch etwa 
 203a01a8	Die App hat noch keine Berechtigung für Xiaomi-Fokusbenachrichtigungen; normale Android-Benachrichtigungen werden verwendet
 205e6dd6	Download fehlgeschlagen; bitte erneut versuchen
+20644b57	Diese Version wird über Google Play aktualisiert
 2079d304	Bedingungen (Benachrichtigung nur, wenn alle erfüllt sind)
 20c02fe7	Starkregen: am Nachmittag Wolkenbrüche
 20cc7574	Platz für {0} Personen
@@ -632,6 +636,7 @@
 20ed9079	Mitteltief
 210bbe08	Landwarngebiete
 211499e7	Uranus
+2115712a	In Google Play ansehen
 211875c2	Auf diesem Telefon deaktiviert; Abbestellen in der Cloud wird erneut versucht: {0}
 211de8d4	Diese Meldung wurde aufgehoben / zurückgenommen
 2129aa73	Klar
@@ -774,6 +779,7 @@
 28e1371f	Ausgewählte Sprachausgabe nicht installiert
 28e3089a	Es werden ältere Seewetterdaten angezeigt; vor der Planung bitte aktualisieren.
 28e84226	+ Neue geplante Benachrichtigung ({0}/5)
+28e857f6	Zahlung wird bearbeitet. Google Play benachrichtigt dich, wenn sie abgeschlossen ist.
 28f42e4c	Abfahrtszeit
 28fca41e	Stadt Taichung
 29030c1e	Hoch/Tief
@@ -873,10 +879,12 @@
 2dda356b	thinn-khì öffnen
 2dde7cfd	Kleidungsvorlieben
 2de7ec53	Landkreis Kinmen
+2de9cb37	Ein Snack
 2def579d	Stationsort: {0}
 2e21879d	Aktuelle Stimmung: {0}
 2e2954da	Starkwind an Land
 2e32e3f4	Klarer Nachthimmel
+2e4a7909	Updates kommen jetzt über Google Play. Tippen, um den Play Store zu öffnen
 2e66d2aa	Sagt Entfernung, Art und Limit, erinnert bei etwa 300 m erneut und warnt bei zu hohem Tempo.
 2e6bec24	Übungston anhören
 2e7efcc1	Aufnahme fehlgeschlagen
@@ -960,6 +968,7 @@
 332fa6d7	System-Klingelton
 33343f3b	In {0} morgen Temperatursturz um {1}°
 33359a8c	Standard wiederherstellen
+3338dd45	Du unterstützt uns bereits monatlich. Danke!
 333fc029	{0} nach rechts verschieben
 3344b3ed	Heping
 33461889	Himawari-9 Band 13 Infrarot · ca. 2 km · Wolkenobergrenzentemperatur bei Tag und Nacht
@@ -1906,6 +1915,7 @@
 6521b691	Mit {0} unterstützen
 65270f81	Daten & System
 6535a809	Unter 10 °C: komplett warm anziehen
+653aa2da	Weiterentwicklung
 653b32f2	Ruhezeiten
 655509f1	Vorlauf: {0}
 6558a95f	Valentinstag
@@ -2093,6 +2103,7 @@
 6f6d86b2	Die höchste Regenwahrscheinlichkeit in den nächsten sechs Stunden liegt bei etwa {0} Prozent. Ein Taschenschirm wäre gut.
 6f80c8a3	Historische Wiedergabe · keine Live-Warnung
 6f8632bf	Dieses Telefon unterstützt diese Videoeinstellungen nicht; auf Standardaufnahme umgestellt
+6f8677c3	thinn-khì erscheint jetzt bei Google Play. Öffne die Play-Store-Seite – ab jetzt aktualisiert Google Play die App automatisch, ohne Neuinstallation.
 6f98fb63	Selfies so, wie du sie siehst
 6f9b6e64	Daten
 6fa5629f	Aktuelles Wetter gemeldet; zum Ändern tippen
@@ -2205,6 +2216,7 @@
 76668d14	{0} markiert
 76788c8f	Wetter aktualisiert
 7687fe9f	System-Sprachausgabe
+76a0663b	Ein gutes Essen
 76b34bb8	App öffnen, um die stündliche Vorhersage zu synchronisieren
 76b37c1a	Fein
 76c26e25	Alishan-Waldbahn
@@ -2274,6 +2286,7 @@
 7a9d375c	CWA · {0}
 7aa57d46	Muttertag
 7ab90808	{0}° kühler als heute; eine Schicht mehr mitnehmen
+7ac8fd84	Nutzt die Zahlungsmethode deines Google-Kontos
 7afd5888	Amtlicher CWA-Bericht
 7affd689	Lautstärke der Klangkulisse ist 0 %; zum Aktivieren nach rechts ziehen
 7b47e811	Suche nach Updates
@@ -2375,6 +2388,7 @@
 80835fd2	CWA · Taifunwarnung für Land
 80a0b9fd	Vignette
 80bdec22	Nächste 7 Tage
+80d3ad23	Google Play kann die Zahlung gerade nicht abschließen. Bitte später erneut versuchen.
 80f83c33	Frühere Erdbeben
 8116316b	Vor Keelung
 811a325e	Geschätzt {0}
@@ -2383,6 +2397,7 @@
 8172088b	Das wichtigste Wetter gerade
 8174fb21	Suche nach der neuesten stabilen Version …
 8190baff	Drittelregel
+81a1e91c	Diese Version wird automatisch über Google Play aktualisiert
 81a5df16	Wind verstärkt das Kältegefühl – winddichte Außenschicht wählen; beim Fahren auf Seitenwind achten.
 81b02bb8	Dichter Nieselregen
 81b0ee66	Atmungsaktives Kurzarmhemd oder leichtes Oberteil mit Kragen
@@ -2403,6 +2418,7 @@
 823a07fb	Wiederholen
 8243043f	Vorab benachrichtigen
 829639f9	Mondneujahr
+829dbaf2	Große Unterstützung für Server und Entwicklung
 82a87640	Termine erscheinen hier
 82baedb3	Einige Warnkategorien sind aus
 82f4a409	Taschenschirm oder leichten Regenmantel mitnehmen; in den nächsten 6 Stunden ist Regen möglich
@@ -2496,6 +2512,7 @@
 88588682	Gewitter: freies, hoch gelegenes Gelände und Aktivitäten im Freien meiden, amtlichen Warnungen folgen.
 8858fdfe	Erfordert deine Zustimmung; umfasst nur Taiwans Hauptinsel und die vorgelagerten Inseln und gibt sich nie als amtlicher Cell Broadcast aus.
 885c8510	Nur Art und Limit; sagt „Zu schnell“ bei Überschreitung; keine Restdistanz.
+886a2309	{0}/Monat
 88790ce1	Name der Talsperre
 887971e1	Z. B.: Schirm mitnehmen, Paket abholen
 8898fdf7	{0} hat keine Offline-Stimme für traditionelles Chinesisch; die App hat nicht zu Google gewechselt
@@ -3064,6 +3081,7 @@ a582a0cd	Regen ab {0} wahrscheinlich
 a5871e70	Leichte Änderung
 a58cacd6	Fortlaufende monatliche Entwicklung
 a58d44ab	{0}° wärmer als die Lufttemperatur
+a5a8a8cd	Abwicklung über Google Play
 a5b3cfc8	, Tempolimit {0}
 a5b6a19f	Die Regenschutz-Schwelle muss zwischen 20 % und 90 % liegen
 a5babf32	Für alle Android-Marken: Xiaomi Super Island, Samsung Now Bar, Pixel-Chips, OPPO/OnePlus Fluid Cloud, vivo Atomic Island und HONOR Magic Capsule nutzen die Standard-Live-Updates von Android 16; Partner-only-Systeme (z. B. Huawei Live Window) bekommen eine dauerhafte, live aktualisierte Benachrichtigung.
@@ -3555,6 +3573,7 @@ be248773	Wähle den Bahnhof, an dem du aussteigst; kurz vorher wirst du erinnert
 be31ae6b	Bambusflöten-Walzer · 88 BPM
 be355cef	Station ab 8 gal
 be3d16cf	Leichter Regen
+be571553	Google-Play-Zahlungen sind gerade nicht verfügbar
 be709cad	Nach diesem Update hat das System die „Vollbildbenachrichtigungen“ von thinn-khì deaktiviert. Ohne sie erscheinen Erdbebenwarnungen und Wecker bei gesperrtem Bildschirm nicht direkt.
 be71ec49	{0}
 be74674f	Höchst-, Tiefstwerte und Regen der nächsten Tage
@@ -3573,8 +3592,10 @@ beffbd92	{0} Wasserstandswarnungen
 bf155c6b	Vom Nutzer gewähltes Gebiet (Mitte des Wahrzeichens angezeigt)
 bf28cb5f	1. Gas und Strom abschalten, kein offenes Feuer\n2. Schuhe anziehen, Vorsicht vor Glasscherben\n3. Türen öffnen, Fluchtweg sichern, nach Familie und Haustieren sehen\n4. Fenster, Schilder und hohe Mauern meiden; auf Nachbeben achten\n5. Erdbebenberichte und amtliche Informationen prüfen
 bf2cff1c	Warnungsaktualisierungen
+bf303cf6	Monatsplan jederzeit kündbar
 bf391f6b	(Regen am wahrscheinlichsten gegen {0})
 bf41ecd0	So wird es bewertet
+bf554faf	App-Neuigkeiten
 bf5f7d3f	Flach
 bf67327d	Vor {0} Monaten
 bf7277ff	Milchstraße
@@ -3611,6 +3632,7 @@ c1106dd0	Schweres Gewitter
 c1133b25	Startbildschirm
 c122cdb8	Warme Sonne
 c13f99fb	Wetterdaten werden aktualisiert
+c142c848	Abbuchung erst nach Bestätigung des Betrags in Google Play
 c14b2ea3	Zurück
 c1652e3d	Mond · {0}
 c1674b60	Erdbebenwarnung: erwartete Intensität {0} an deinem Standort
@@ -3942,6 +3964,7 @@ d2723259	Taipei 101
 d278af6c	Wetter bei deiner Familie im Blick
 d28ee03b	EEEE, dd. MMM
 d2963f8f	Warme Jacke
+d2a2e146	Verbindung mit Google Play
 d2b184ff	Groß
 d2b80405	Grün ist unbedenklich, Orange erfordert Vorsicht, Rot meidest du besser; Erkältungsrisiko und Sonnenschutz zeigen, was du heute vorbereiten solltest.
 d2b9cec8	USGS weltweite Erdbeben · im Umkreis von 2.000 km
@@ -4567,6 +4590,7 @@ f6087e41	Warnung: {0}
 f621432e	Noch keine Daten zur Regenwahrscheinlichkeit
 f661c852	Nächste 12 Std.
 f6754c6a	{1} gegen {0} möglich ({2} {3}%)
+f67a2e27	Du unterstützt monatlich
 f67d8e03	Gefühlt bis {0}°; Vorsicht vor Hitzschlag
 f684a4be	Echo-Deckkraft {0} %
 f69121d0	auch Rotlicht
@@ -4718,6 +4742,7 @@ fe8df592	Schmal
 fe8f6575	Dieses Telefon unterstützt keine 8K-Aufnahme
 fe90a47e	Stadt, Gemeinde oder Breite,Länge
 feba0ad8	Vollständige offizielle Seite
+febfa35c	Aktuelle Version {0}
 fedd910a	Diese Hinweisdaten enthalten keine Meldung; andere Warnungen siehst du in den amtlichen Karten unten.
 feeb1876	Dynamik
 fef0237f	Übergang der Werkzeugschublade

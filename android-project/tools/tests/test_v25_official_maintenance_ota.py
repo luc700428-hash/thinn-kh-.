@@ -16,13 +16,13 @@ class OfficialMaintenanceOtaTests(unittest.TestCase):
         self.assertIn('verify_next_release_gate.py',w)
         self.assertIn("env.SIGN_READY == 'true' && inputs.publish_release == true",w)
         self.assertNotIn('Publish V25 test OTA (pre-release only)',w)
-        self.assertIn('Publish official OTA GitHub Release',w)
+        self.assertIn('Publish the Google Play App Bundle as a GitHub Release',w)
         self.assertIn('-PTHINN_OTA_CHANNEL="official"',w)
     def test_official_release_retains_apk_safety(self):
         w=WF.read_text(encoding='utf-8')
-        for token in ('verify --verbose --print-certs thinn-khi.apk', 'old_cert', 'new_cert',
-            'thinn-khi.apk.sha256', 'sha256sum thinn-khi.apk',
-            'verified against previous official release', '--latest',
+        for token in ('jarsigner -verify thinn-khi-play.aab', 'upload-key-fingerprints.txt',
+            'thinn-khi-play.aab.sha256', 'sha256sum thinn-khi-play.aab',
+            'com.android.vending.BILLING', '--latest',
             "-PTHINN_OTA_CHANNEL=", 'Refusing duplicate or overwrite'):
             self.assertIn(token,w)
         a=APP.read_text(encoding='utf-8')
@@ -31,7 +31,7 @@ class OfficialMaintenanceOtaTests(unittest.TestCase):
     def test_release_notes_do_not_claim_22_items_verified(self):
         w=WF.read_text(encoding='utf-8')
         self.assertIn('stable_maintenance_notes.md',w)
-        self.assertIn('正式 OTA 更新',w)
+        self.assertIn('Google Play 版本',w)
         note=(ROOT/'android-project/tools/stable_maintenance_notes.md').read_text(encoding='utf-8')
         self.assertNotIn('未宣稱 22 項功能已全部完成',note)
         tool=(ROOT/'android-project/tools/create_ota_manifest.py').read_text()

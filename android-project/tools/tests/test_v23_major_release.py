@@ -12,7 +12,7 @@ class MajorV23Contract(unittest.TestCase):
         # V25 replaces V23 as the next major; old release tags remain upgrade inputs.
         self.assertIn('26000000 + GITHUB_RUN_NUMBER',w)
         self.assertIn('26.0.$GITHUB_RUN_NUMBER',w)
-        self.assertIn('^v(22|23|25|26)',w)
+        self.assertIn(':app:bundleRelease',w)
         self.assertNotIn('source_archive=',w)
         self.assertIn(':app:testDebugUnitTest',w)
         self.assertIn('expected-build-source-proof.json',w)

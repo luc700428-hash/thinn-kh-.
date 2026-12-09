@@ -48,6 +48,8 @@ class UpdateCheckWorker(context:Context, params:WorkerParameters): CoroutineWork
     companion object {
         fun schedule(context:Context) {
             val manager=WorkManager.getInstance(context)
+            // Google Play delivers updates for the Play build: no GitHub check in the background.
+            if (io.atmos.weather.BuildConfig.THINN_PLAY_STORE) { manager.cancelUniqueWork("thinn_update_auto_check"); return }
             if (!context.getSharedPreferences("thinn_settings",Context.MODE_PRIVATE)
                     .getBoolean("check_updates_automatically",true)) {
                 manager.cancelUniqueWork("thinn_update_auto_check")

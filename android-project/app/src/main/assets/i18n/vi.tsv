@@ -275,6 +275,7 @@
 0e429e0e	 · bản tin {0}
 0e4929df	Qingshui
 0e4cba43	Mở bản đồ giám sát động đất trực tiếp Đài Loan
+0e4f0d29	Cảm ơn bạn đã ủng hộ! Google Play sẽ gửi biên lai qua email.
 0e553b17	Địa danh & giờ
 0e5dcbaf	Song Thập · pháo hoa Quốc khánh
 0e653510	Mang theo: {0}
@@ -291,6 +292,7 @@
 0ed6ee13	1 giờ
 0efda91d	Về vị trí của tôi
 0f02bbb4	 · độ lớn {0}
+0f1e60bf	Quản lý trong mục Thanh toán và gói thuê bao của Google Play
 0f2b813d	Tin tức
 0f300433	Cảnh báo động đất · {0}
 0f4f524e	Trạm hợp lệ
@@ -462,6 +464,7 @@
 17b718c3	Hãy kiểm tra danh mục cảnh báo khẩn cấp
 17d2321c	Biển êm
 17ddcc41	Không thể lặp cùng giờ trong cùng một ngày. Vui lòng điều chỉnh.
+17e3f1eb	thinn-khì đã có trên Google Play
 17ea6587	Sửa nhắc nhở thời tiết
 17ec6f46	Mưa có thể thay đổi, chú ý tình trạng đường
 17f0217c	Đang hiện các khoảng đẳng trị chính thức; thiếu dữ liệu không được coi là 0%.
@@ -623,6 +626,7 @@
 2030d1bd	Đang tải xuống… còn khoảng 
 203a01a8	Ứng dụng chưa có quyền thông báo tiêu điểm của Xiaomi; dùng thông báo Android thông thường
 205e6dd6	Tải xuống thất bại, vui lòng thử lại
+20644b57	Phiên bản này cập nhật qua Google Play
 2079d304	Điều kiện (chỉ thông báo khi thỏa mãn tất cả)
 20c02fe7	Cảnh báo mưa lớn: mưa to buổi chiều
 20cc7574	Sức chứa {0} người
@@ -632,6 +636,7 @@
 20ed9079	Trung bình
 210bbe08	Khu vực cảnh báo trên đất liền
 211499e7	Sao Thiên Vương
+2115712a	Xem trên Google Play
 211875c2	Đã tắt trên máy; hủy đăng ký trên đám mây sẽ thử lại: {0}
 211de8d4	Thông báo này đã được dỡ bỏ / hủy
 2129aa73	Trời quang
@@ -774,6 +779,7 @@
 28e1371f	Bộ máy đã chọn chưa được cài
 28e3089a	Đang hiện dữ liệu biển cũ, hãy cập nhật trước khi lên kế hoạch.
 28e84226	+ Thông báo hẹn giờ mới ({0}/5)
+28e857f6	Đang xử lý thanh toán. Google Play sẽ báo khi hoàn tất.
 28f42e4c	Giờ khởi hành
 28fca41e	Thành phố Đài Trung
 29030c1e	Cao / Thấp
@@ -873,10 +879,12 @@
 2dda356b	Mở thinn-khì
 2dde7cfd	Sở thích trang phục
 2de7ec53	Huyện Kim Môn
+2de9cb37	Một phần bánh
 2def579d	Vị trí trạm: {0}
 2e21879d	Tâm trạng hiện tại: {0}
 2e2954da	Gió mạnh trên đất liền
 2e32e3f4	Bầu trời đêm quang đãng
+2e4a7909	Từ nay cập nhật qua Google Play. Chạm để mở trang Play Store
 2e66d2aa	Đọc khoảng cách, loại và giới hạn, nhắc lại ở khoảng 300 m, nói “Bạn đã vượt tốc” khi quá nhanh.
 2e6bec24	Nghe thử âm diễn tập
 2e7efcc1	Quay thất bại
@@ -960,6 +968,7 @@
 332fa6d7	Nhạc chuông hệ thống
 33343f3b	{0} ngày mai giảm mạnh {1}°
 33359a8c	Khôi phục mặc định
+3338dd45	Bạn đã là nhà tài trợ hàng tháng. Cảm ơn bạn!
 333fc029	Dời {0} sang phải
 3344b3ed	Heping
 33461889	Himawari-9 kênh 13 hồng ngoại · khoảng 2 km · xem nhiệt độ đỉnh mây cả ngày lẫn đêm
@@ -1906,6 +1915,7 @@
 6521b691	Ủng hộ {0}
 65270f81	Dữ liệu & hệ thống
 6535a809	Dưới 10°C, giữ ấm đầy đủ
+653aa2da	Phát triển liên tục
 653b32f2	Giờ yên lặng
 655509f1	Báo trước: {0}
 6558a95f	Lễ tình nhân
@@ -2093,6 +2103,7 @@
 6f6d86b2	Xác suất mưa cao nhất trong sáu giờ tới khoảng {0} phần trăm. Mang theo ô gấp sẽ yên tâm hơn.
 6f80c8a3	Đang phát lại lịch sử · không phải cảnh báo trực tiếp
 6f8632bf	Điện thoại này không hỗ trợ thiết lập quay này, đã chuyển sang quay thường
+6f8677c3	thinn-khì giờ được phát hành trên Google Play. Mở trang Play Store; từ nay Google Play tự động cập nhật, không cần cài lại.
 6f98fb63	Ảnh selfie giống như bạn thấy
 6f9b6e64	Dữ liệu
 6fa5629f	Đã báo cáo thời tiết hiện tại, nhấn để sửa
@@ -2205,6 +2216,7 @@
 76668d14	Đã đánh dấu {0}
 76788c8f	Đã cập nhật thông tin thời tiết
 7687fe9f	Bộ máy mặc định của hệ thống
+76a0663b	Một bữa ngon
 76b34bb8	Mở ứng dụng để đồng bộ dự báo theo giờ
 76b37c1a	Tinh tế
 76c26e25	Đường sắt rừng A Lý Sơn
@@ -2274,6 +2286,7 @@
 7a9d375c	CWA · {0}
 7aa57d46	Ngày của Mẹ
 7ab90808	Mát hơn hôm nay {0}°; mang thêm một lớp áo
+7ac8fd84	Dùng phương thức thanh toán trong tài khoản Google của bạn
 7afd5888	Báo cáo chính thức của CWA
 7affd689	Âm lượng âm nền là 0%, kéo sang phải để bật
 7b47e811	Đang kiểm tra cập nhật
@@ -2375,6 +2388,7 @@
 80835fd2	CWA · Cảnh báo bão trên đất liền
 80a0b9fd	Làm tối viền
 80bdec22	7 ngày tới
+80d3ad23	Google Play hiện không thể hoàn tất thanh toán. Vui lòng thử lại sau.
 80f83c33	Động đất đã qua
 8116316b	Ngoài khơi Cơ Long
 811a325e	Ước tính {0}
@@ -2383,6 +2397,7 @@
 8172088b	Thời tiết quan trọng nhất lúc này
 8174fb21	Đang kiểm tra bản chính thức mới nhất…
 8190baff	Một phần ba
+81a1e91c	Phiên bản này được Google Play tự động cập nhật
 81a5df16	Gió làm cảm giác lạnh hơn, chọn lớp ngoài chắn gió; đi xe chú ý gió ngang.
 81b02bb8	Mưa phùn dày
 81b0ee66	Áo sơ mi ngắn tay thoáng khí hoặc áo có cổ mỏng
@@ -2403,6 +2418,7 @@
 823a07fb	Lặp lại
 8243043f	Thông báo sớm
 829639f9	Tết Nguyên đán
+829dbaf2	Ủng hộ mạnh cho máy chủ và phát triển
 82a87640	Sự kiện sẽ hiện ở đây
 82baedb3	Một số danh mục cảnh báo đang tắt
 82f4a409	Nên mang ô gấp / áo mưa mỏng, sáu giờ tới có thể mưa
@@ -2496,6 +2512,7 @@
 88588682	Có dông, tránh nơi cao trống trải và hoạt động ngoài trời, hành động theo cảnh báo chính thức.
 8858fdfe	Cần bạn đồng ý; chỉ bao phủ đảo chính Đài Loan và đảo xa, không giả làm phát quảng bá khẩn cấp chính thức.
 885c8510	Chỉ loại và giới hạn; nói “Quá tốc” khi vượt; không báo khoảng cách còn lại.
+886a2309	{0}/tháng
 88790ce1	Tên hồ chứa
 887971e1	Ví dụ: mang ô, nhận bưu kiện
 8898fdf7	{0} không có giọng ngoại tuyến tiếng Trung phồn thể; ứng dụng không chuyển sang Google
@@ -3064,6 +3081,7 @@ a582a0cd	Có thể mưa từ {0}
 a5871e70	Hơi thay đổi
 a58cacd6	Phát triển liên tục mỗi tháng
 a58d44ab	Nóng hơn nhiệt độ không khí {0}°
+a5a8a8cd	Do Google Play xử lý
 a5b3cfc8	, giới hạn {0}
 a5b6a19f	Ngưỡng nhắc mang áo mưa phải từ 20% đến 90%
 a5babf32	Hỗ trợ mọi hãng Android: Xiaomi Super Island, Samsung Now Bar, chip Pixel, OPPO/OnePlus Fluid Cloud, vivo Atomic Island, HONOR Magic Capsule đều dùng Live Updates chuẩn Android 16; hệ thống chỉ cho đối tác (như Huawei Live Window) sẽ dùng thông báo ghim cập nhật trực tiếp.
@@ -3555,6 +3573,7 @@ be248773	Chọn ga bạn sẽ xuống, gần đến sẽ nhắc bạn.
 be31ae6b	Valse sáo trúc · 88 BPM
 be355cef	Trạm từ 8 gal
 be3d16cf	Mưa nhỏ
+be571553	Thanh toán Google Play tạm thời không khả dụng
 be709cad	Sau bản cập nhật này, hệ thống đã tắt "thông báo toàn màn hình" của thinn-khì. Không có quyền này, cảnh báo động đất và báo thức sẽ không sáng lên khi màn hình khóa.
 be71ec49	Năm {0}
 be74674f	Nhiệt độ cao, thấp và mưa những ngày tới
@@ -3573,8 +3592,10 @@ beffbd92	{0} cảnh báo nguồn nước
 bf155c6b	Khu vực bạn chọn (hiển thị tâm điểm mốc)
 bf28cb5f	1. Khóa gas và ngắt điện, không bật lửa\n2. Mang giày, cẩn thận mảnh kính\n3. Mở cửa để có lối thoát, kiểm tra người nhà và thú cưng\n4. Tránh xa cửa sổ, biển hiệu và tường cao; chú ý dư chấn\n5. Xem báo cáo động đất và thông tin chính thức
 bf2cff1c	Cập nhật cảnh báo
+bf303cf6	Có thể hủy gói hàng tháng bất cứ lúc nào
 bf391f6b	(dễ mưa nhất khoảng {0})
 bf41ecd0	Cách đánh giá
+bf554faf	Tin tức ứng dụng
 bf5f7d3f	Phẳng
 bf67327d	{0} tháng trước
 bf7277ff	Ngân Hà
@@ -3611,6 +3632,7 @@ c1106dd0	Dông mạnh
 c1133b25	Màn hình chính
 c122cdb8	Nắng ấm
 c13f99fb	Đang cập nhật dữ liệu thời tiết
+c142c848	Chỉ bị trừ tiền sau khi xác nhận số tiền trong Google Play
 c14b2ea3	Quay lại
 c1652e3d	Mặt Trăng · {0}
 c1674b60	Cảnh báo động đất: cường độ dự kiến tại vị trí {0}
@@ -3942,6 +3964,7 @@ d2723259	Đài Bắc 101
 d278af6c	Quan tâm thời tiết nơi người thân ở
 d28ee03b	EEEE, d MMM
 d2963f8f	Áo khoác dày
+d2a2e146	Đang kết nối Google Play
 d2b184ff	Lớn
 d2b80405	Xanh là yên tâm, cam cần lưu ý, đỏ nên tránh; nguy cơ cảm lạnh và chống nắng cho biết hôm nay cần chuẩn bị gì.
 d2b9cec8	Động đất toàn cầu USGS · trong vòng 2.000 km quanh bạn
@@ -4567,6 +4590,7 @@ f6087e41	Cảnh báo {0}
 f621432e	Chưa có dữ liệu xác suất mưa
 f661c852	12 giờ tới
 f6754c6a	Có thể {1} khoảng {0} ({2} {3}%)
+f67a2e27	Bạn là nhà tài trợ hàng tháng
 f67d8e03	Cảm giác lên tới {0}°; cẩn thận say nắng
 f684a4be	Độ trong suốt tiếng vọng {0}%
 f69121d0	kèm camera vượt đèn đỏ
@@ -4718,6 +4742,7 @@ fe8df592	Hẹp
 fe8f6575	Điện thoại này không hỗ trợ quay 8K
 fe90a47e	Thành phố, thị trấn hoặc vĩ độ,kinh độ
 feba0ad8	Trang chính thức đầy đủ
+febfa35c	Phiên bản hiện tại {0}
 fedd910a	Dữ liệu tin cảnh báo này không liệt kê thông báo; các cảnh báo khác xem trong biểu đồ chính thức bên dưới.
 feeb1876	Độ rực tự nhiên
 fef0237f	Chuyển cảnh ngăn công cụ

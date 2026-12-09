@@ -275,6 +275,7 @@
 0e429e0e	 · report {0}
 0e4929df	Qingshui
 0e4cba43	Open the Taiwan live earthquake monitoring map
+0e4f0d29	Thank you for your support! Google Play will email you the receipt.
 0e553b17	City landmark & time
 0e5dcbaf	Double Tenth · National Day fireworks
 0e653510	Bring: {0}
@@ -291,6 +292,7 @@
 0ed6ee13	1 hr
 0efda91d	Back to my location
 0f02bbb4	 · magnitude {0}
+0f1e60bf	Manage it in Google Play under Payments & subscriptions
 0f2b813d	News
 0f300433	Earthquake early warning · {0}
 0f4f524e	Valid stations
@@ -462,6 +464,7 @@
 17b718c3	Check the emergency alert category
 17d2321c	The seas are calm
 17ddcc41	The same time can't repeat on the same day. Please adjust.
+17e3f1eb	thinn-khì is now on Google Play
 17ea6587	Edit weather reminder
 17ec6f46	Rain may change; watch road conditions
 17f0217c	Showing official contour ranges; missing values aren't assumed to be 0%.
@@ -623,6 +626,7 @@
 2030d1bd	Downloading… about 
 203a01a8	The app doesn't have Xiaomi focus notification permission yet; using regular Android notifications
 205e6dd6	Download failed; please retry
+20644b57	This version is updated through Google Play
 2079d304	Conditions (notify only if all are met)
 20c02fe7	Heavy rain warning: downpours this afternoon
 20cc7574	Capacity {0}
@@ -632,6 +636,7 @@
 20ed9079	Intermediate
 210bbe08	Land warning areas
 211499e7	Uranus
+2115712a	View on Google Play
 211875c2	Disabled on this phone; cloud unsubscribe will retry: {0}
 211de8d4	This announcement has been lifted / cancelled
 2129aa73	Clear
@@ -774,6 +779,7 @@
 28e1371f	Selected engine is not installed
 28e3089a	Showing older marine data; update before planning your trip.
 28e84226	+ New scheduled notification ({0}/5)
+28e857f6	Payment is processing. Google Play will let you know when it's done.
 28f42e4c	Departure time
 28fca41e	Taichung City
 29030c1e	High / Low
@@ -873,10 +879,12 @@
 2dda356b	Open thinn-khì
 2dde7cfd	Clothing preferences
 2de7ec53	Kinmen County
+2de9cb37	A snack
 2def579d	Station location: {0}
 2e21879d	Current mood: {0}
 2e2954da	Strong wind on land
 2e32e3f4	Clear night sky
+2e4a7909	Updates now come from Google Play. Tap to open the Play Store page
 2e66d2aa	Reads distance, type and limit, reminds again at about 300 m, and says “You are speeding” when too fast.
 2e6bec24	Preview drill tone
 2e7efcc1	Recording failed
@@ -960,6 +968,7 @@
 332fa6d7	System ringtone
 33343f3b	Temperature drops {1}° tomorrow for {0}
 33359a8c	Restore defaults
+3338dd45	You're already a monthly sponsor. Thank you!
 333fc029	Move {0} right
 3344b3ed	Heping
 33461889	Himawari-9 Band 13 infrared · about 2 km · cloud-top temperature day and night
@@ -1906,6 +1915,7 @@
 6521b691	Support with {0}
 65270f81	Data & system
 6535a809	Below 10°C, dress fully for the cold
+653aa2da	Keep it growing
 653b32f2	Quiet hours
 655509f1	Ahead: {0}
 6558a95f	Valentine's Day
@@ -2093,6 +2103,7 @@
 6f6d86b2	The highest chance of rain in the next six hours is about {0} percent. A compact umbrella would be a good idea.
 6f80c8a3	Historical replay · not a live warning
 6f8632bf	This phone doesn't support these video settings; switched to standard recording
+6f8677c3	thinn-khì is now published on Google Play. Open its Play Store page; from now on Google Play updates it automatically, with no reinstall.
 6f98fb63	Selfies as you see them
 6f9b6e64	Data
 6fa5629f	Current weather reported; tap to change
@@ -2205,6 +2216,7 @@
 76668d14	Marked {0}
 76788c8f	Weather updated
 7687fe9f	System default engine
+76a0663b	A good meal
 76b34bb8	Open the app to sync the hourly forecast
 76b37c1a	Refined
 76c26e25	Alishan Forest Railway
@@ -2274,6 +2286,7 @@
 7a9d375c	CWA · {0}
 7aa57d46	Mother's Day
 7ab90808	{0}° cooler than today; bring an extra layer
+7ac8fd84	Uses the payment method on your Google account
 7afd5888	CWA official report
 7affd689	Ambience volume is 0%; drag right to turn it on
 7b47e811	Checking for updates
@@ -2375,6 +2388,7 @@
 80835fd2	CWA · Land typhoon warning
 80a0b9fd	Vignette
 80bdec22	Next 7 days
+80d3ad23	Google Play can't complete the payment right now. Please try again later.
 80f83c33	Past earthquakes
 8116316b	Off Keelung
 811a325e	Estimated {0}
@@ -2383,6 +2397,7 @@
 8172088b	The weather that matters most right now
 8174fb21	Checking for the latest stable version…
 8190baff	Rule of thirds
+81a1e91c	Google Play updates this version automatically
 81a5df16	Wind makes it feel colder; choose a windproof outer layer and watch for crosswinds when riding.
 81b02bb8	Dense drizzle
 81b0ee66	Breathable short-sleeve shirt or light collared top
@@ -2403,6 +2418,7 @@
 823a07fb	Repeat
 8243043f	Notify in advance
 829639f9	Lunar New Year
+829dbaf2	A big boost for servers and development
 82a87640	Events will appear here
 82baedb3	Some alert categories are off
 82f4a409	Take a folding umbrella or light raincoat; rain is possible in the next six hours
@@ -2496,6 +2512,7 @@
 88588682	Thunderstorms: avoid open, high ground and outdoor activities, and follow official warnings.
 8858fdfe	Requires your consent; covers only Taiwan's main island and outlying islands, and never poses as official emergency cell broadcasts.
 885c8510	Only the type and limit; says “Too fast” when speeding; no countdown of distance.
+886a2309	{0}/month
 88790ce1	Reservoir name
 887971e1	e.g. Take an umbrella, pick up a parcel
 8898fdf7	{0} has no offline Traditional Chinese voice; the app did not switch to Google
@@ -3064,6 +3081,7 @@ a582a0cd	Rain likely from {0}
 a5871e70	Slight change
 a58cacd6	Ongoing monthly development
 a58d44ab	{0}° warmer than the air temperature
+a5a8a8cd	Handled by Google Play
 a5b3cfc8	, speed limit {0}
 a5b6a19f	The rain gear threshold must be between 20% and 90%
 a5babf32	Works on every Android brand: Xiaomi Super Island, Samsung Now Bar, Pixel chips, OPPO / OnePlus Fluid Cloud, vivo Atomic Island and HONOR Magic Capsule all use Android 16’s standard Live Updates; partner-only systems (such as Huawei Live Window) get a pinned notification that updates just as live.
@@ -3555,6 +3573,7 @@ be248773	Choose the station where you'll get off; you'll be reminded as you appr
 be31ae6b	Bamboo flute waltz · 88 BPM
 be355cef	Station 8 gal or more
 be3d16cf	Light rain
+be571553	Google Play payments are unavailable right now
 be709cad	After this update, the system turned off thinn-khì's "full-screen notifications". Without it, earthquake alerts and alarms won't light up a locked screen.
 be71ec49	{0}
 be74674f	Highs, lows and rain for the days ahead
@@ -3573,8 +3592,10 @@ beffbd92	{0} water warnings
 bf155c6b	Area you chose (landmark centre shown)
 bf28cb5f	1. Turn off gas and power; don't light any flames\n2. Put on shoes; watch for broken glass\n3. Open doors to secure an exit; check on family and pets\n4. Stay away from windows, signs and high walls; watch for aftershocks\n5. Check earthquake reports and official information
 bf2cff1c	Warning updates
+bf303cf6	Cancel the monthly plan any time
 bf391f6b	(rain most likely around {0})
 bf41ecd0	How it's judged
+bf554faf	App news
 bf5f7d3f	Flat
 bf67327d	{0} months ago
 bf7277ff	Milky Way
@@ -3611,6 +3632,7 @@ c1106dd0	Severe thunderstorm
 c1133b25	Home screen
 c122cdb8	Warm sun
 c13f99fb	Updating weather data
+c142c848	You're charged only after confirming the amount in Google Play
 c14b2ea3	Back
 c1652e3d	Moon · {0}
 c1674b60	Earthquake alert: estimated intensity {0} at your location
@@ -3942,6 +3964,7 @@ d2723259	Taipei 101
 d278af6c	Check the weather where your family is
 d28ee03b	EEEE, MMM dd
 d2963f8f	Warm coat
+d2a2e146	Connecting to Google Play
 d2b184ff	Large
 d2b80405	Green is fine, orange needs care, red is best avoided; chill risk and sun protection tell you what to prepare today.
 d2b9cec8	USGS worldwide earthquakes · within 2,000 km of you
@@ -4567,6 +4590,7 @@ f6087e41	{0} warning
 f621432e	No rain probability data yet
 f661c852	Next 12 hours
 f6754c6a	{1} likely around {0} ({2} {3}%)
+f67a2e27	You're a monthly sponsor
 f67d8e03	Feels as hot as {0}°; watch for heatstroke
 f684a4be	Echo opacity {0}%
 f69121d0	also red-light camera
@@ -4718,6 +4742,7 @@ fe8df592	Condensed
 fe8f6575	This phone doesn't support 8K recording
 fe90a47e	City, town or latitude,longitude
 feba0ad8	Full official page
+febfa35c	Current version {0}
 fedd910a	This advisory's data lists no announcement; other warnings can be seen in the official charts below.
 feeb1876	Vibrance
 fef0237f	Tool drawer transition

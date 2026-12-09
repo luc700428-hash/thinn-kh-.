@@ -31,7 +31,7 @@ class PhysicsUpdateTests(unittest.TestCase):
         w=(ROOT.parent/'.github/workflows/build-apk.yml').read_text()
         self.assertIn('inputs.publish_release == true && inputs.full_milestone == true',w)
         self.assertIn('verify_next_release_gate.py',w)
-        self.assertIn('Official APK signature differs',w)
+        self.assertIn('jarsigner -verify thinn-khi-play.aab',w)
         self.assertIn('embedded-build-source-proof.json',w)
         gate=json.loads((ROOT/'tools/next_release_gate.json').read_text())
         self.assertFalse(gate['verified_full_release'])

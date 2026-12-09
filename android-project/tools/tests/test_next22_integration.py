@@ -44,17 +44,17 @@ class NextIntegratedSafety(unittest.TestCase):
         self.assertNotIn('NEXT complete feature acceptance gate',workflow)
         self.assertIn('verify_next_release_gate.py',workflow)
         self.assertIn('if: inputs.publish_release == true',workflow)
-        self.assertIn('Publish official OTA GitHub Release',workflow)
+        self.assertIn('Publish the Google Play App Bundle as a GitHub Release',workflow)
         self.assertIn("github.event_name == 'workflow_dispatch'",workflow)
         self.assertIn("if: env.SIGN_READY == 'true'",workflow.split(
-            'Verify OTA upgrade compatibility with the current published APK',1)[1].split(
-            'Produce public OTA manifest from signed APK',1)[0])
+            'Sign and verify the Google Play App Bundle',1)[1].split('run:',1)[0])
 
     def test_signed_ota_checks_still_mandatory(self):
         workflow=(ROOT.parent/'.github/workflows/build-apk.yml').read_text(encoding='utf-8')
-        for t in ('Verify OTA upgrade compatibility with the current published APK',
-                  'Official APK signature differs', 'Verify tracked Android source',
-                  'Publish official OTA GitHub Release','embedded-build-source-proof.json'):
+        # Google Play is the only release channel: the signed bundle is checked before it is published.
+        for t in ('Sign and verify the Google Play App Bundle', 'jarsigner -verify thinn-khi-play.aab',
+                  'Verify tracked Android source', 'Play bundle still asks to install packages',
+                  'Publish the Google Play App Bundle as a GitHub Release','embedded-build-source-proof.json'):
             self.assertIn(t,workflow)
 
 if __name__=='__main__':unittest.main()

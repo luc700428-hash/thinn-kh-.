@@ -92,6 +92,7 @@ object AppUpdater {
         installWhenReady: Boolean = true,
         onProgress: suspend (downloaded:Long,total:Long?)->Unit = { _, _ -> }
     ) = withContext(Dispatchers.IO) {
+        check(!io.atmos.weather.BuildConfig.THINN_PLAY_STORE) {"此版本由 Google Play 更新"}
         validateRelease(release)
         require(isNewerThanInstalled(context,release)) {"此版本已安裝，請重新檢查軟體更新"}
         val target=downloadFile(context,release)

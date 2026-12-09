@@ -275,6 +275,7 @@
 0e429e0e	 · bulletin {0}
 0e4929df	Qingshui
 0e4cba43	Ouvrir la carte de surveillance sismique en direct de Taïwan
+0e4f0d29	Merci pour votre soutien ! Google Play vous enverra le reçu par e-mail.
 0e553b17	Monument et heure
 0e5dcbaf	Double Dix · feux d’artifice de la fête nationale
 0e653510	À emporter : {0}
@@ -291,6 +292,7 @@
 0ed6ee13	1 h
 0efda91d	Revenir à ma position
 0f02bbb4	 · magnitude {0}
+0f1e60bf	Gérez-le dans Paiements et abonnements de Google Play
 0f2b813d	Actualités
 0f300433	Alerte sismique · {0}
 0f4f524e	Stations valides
@@ -462,6 +464,7 @@
 17b718c3	Vérifiez la catégorie d’alerte d’urgence
 17d2321c	La mer est calme
 17ddcc41	La même heure ne peut pas se répéter le même jour. Veuillez ajuster.
+17e3f1eb	thinn-khì est disponible sur Google Play
 17ea6587	Modifier le rappel météo
 17ec6f46	La pluie peut varier ; surveillez l’état des routes
 17f0217c	Plages officielles affichées ; les valeurs manquantes ne sont pas considérées comme 0 %.
@@ -623,6 +626,7 @@
 2030d1bd	Téléchargement… environ 
 203a01a8	L’app n’a pas encore l’autorisation des notifications ciblées Xiaomi ; notifications Android classiques utilisées
 205e6dd6	Échec du téléchargement ; réessayez
+20644b57	Cette version se met à jour via Google Play
 2079d304	Conditions (notification seulement si toutes sont remplies)
 20c02fe7	Alerte fortes pluies : averses cet après-midi
 20cc7574	Capacité {0} personnes
@@ -632,6 +636,7 @@
 20ed9079	Intermédiaire
 210bbe08	Zones terrestres en alerte
 211499e7	Uranus
+2115712a	Voir sur Google Play
 211875c2	Désactivé sur ce téléphone ; le désabonnement cloud sera retenté : {0}
 211de8d4	Cette annonce a été levée / annulée
 2129aa73	Ciel dégagé
@@ -774,6 +779,7 @@
 28e1371f	Le moteur choisi n’est pas installé
 28e3089a	Données marines anciennes affichées ; actualisez avant de planifier votre sortie.
 28e84226	+ Nouvelle notification programmée ({0}/5)
+28e857f6	Paiement en cours. Google Play vous préviendra une fois terminé.
 28f42e4c	Heure de départ
 28fca41e	Ville de Taichung
 29030c1e	Max. / Min.
@@ -873,10 +879,12 @@
 2dda356b	Ouvrir thinn-khì
 2dde7cfd	Préférences de tenue
 2de7ec53	Comté de Kinmen
+2de9cb37	Un en-cas
 2def579d	Emplacement de la station : {0}
 2e21879d	Humeur actuelle : {0}
 2e2954da	Vent fort à terre
 2e32e3f4	Ciel nocturne dégagé
+2e4a7909	Les mises à jour passent désormais par Google Play. Touchez pour ouvrir le Play Store
 2e66d2aa	Annonce distance, type et limite, rappelle vers 300 m et prévient en cas d’excès.
 2e6bec24	Écouter la tonalité d’exercice
 2e7efcc1	Échec de l’enregistrement
@@ -960,6 +968,7 @@
 332fa6d7	Sonnerie système
 33343f3b	Chute de {1}° demain pour {0}
 33359a8c	Restaurer par défaut
+3338dd45	Vous êtes déjà donateur mensuel. Merci !
 333fc029	Déplacer {0} vers la droite
 3344b3ed	Heping
 33461889	Himawari-9 bande 13 infrarouge · environ 2 km · température du sommet des nuages de jour comme de nuit
@@ -1906,6 +1915,7 @@
 6521b691	Soutenir avec {0}
 65270f81	Données et système
 6535a809	Sous 10 °C, couvrez-vous entièrement
+653aa2da	Développement continu
 653b32f2	Heures calmes
 655509f1	À l’avance : {0}
 6558a95f	Saint-Valentin
@@ -2093,6 +2103,7 @@
 6f6d86b2	La probabilité de pluie la plus élevée sur les six prochaines heures est d’environ {0} pour cent. Un parapluie pliant serait prudent.
 6f80c8a3	Relecture historique · pas une alerte en direct
 6f8632bf	Ce téléphone ne prend pas en charge ces réglages vidéo ; passage à l’enregistrement standard
+6f8677c3	thinn-khì est désormais publié sur Google Play. Ouvrez sa page Play Store : Google Play le mettra à jour automatiquement, sans réinstallation.
 6f98fb63	Selfies tels que vous les voyez
 6f9b6e64	Données
 6fa5629f	Météo actuelle signalée ; touchez pour modifier
@@ -2205,6 +2216,7 @@
 76668d14	{0} marqué
 76788c8f	Météo mise à jour
 7687fe9f	Moteur système par défaut
+76a0663b	Un bon repas
 76b34bb8	Ouvrez l’app pour synchroniser les prévisions horaires
 76b37c1a	Raffiné
 76c26e25	Chemin de fer forestier d’Alishan
@@ -2274,6 +2286,7 @@
 7a9d375c	CWA · {0}
 7aa57d46	Fête des mères
 7ab90808	{0}° de moins qu’aujourd’hui ; prévoyez une couche en plus
+7ac8fd84	Utilise le moyen de paiement de votre compte Google
 7afd5888	Rapport officiel de la CWA
 7affd689	Volume d’ambiance à 0 % ; faites glisser vers la droite pour l’activer
 7b47e811	Recherche de mises à jour
@@ -2375,6 +2388,7 @@
 80835fd2	CWA · Alerte typhon à terre
 80a0b9fd	Vignettage
 80bdec22	7 prochains jours
+80d3ad23	Google Play ne peut pas finaliser le paiement pour le moment. Réessayez plus tard.
 80f83c33	Séismes passés
 8116316b	Au large de Keelung
 811a325e	Estimé {0}
@@ -2383,6 +2397,7 @@
 8172088b	La météo la plus importante maintenant
 8174fb21	Recherche de la dernière version stable…
 8190baff	Règle des tiers
+81a1e91c	Cette version est mise à jour automatiquement par Google Play
 81a5df16	Le vent accentue le froid ; choisissez une couche extérieure coupe-vent et attention au vent latéral à deux-roues.
 81b02bb8	Bruine dense
 81b0ee66	Chemise à manches courtes respirante ou haut léger à col
@@ -2403,6 +2418,7 @@
 823a07fb	Répéter
 8243043f	Prévenir à l’avance
 829639f9	Nouvel An lunaire
+829dbaf2	Un gros coup de pouce aux serveurs et au développement
 82a87640	Les événements s’afficheront ici
 82baedb3	Certaines catégories d’alerte sont désactivées
 82f4a409	Prenez un parapluie pliant ou un imperméable léger ; pluie possible dans les 6 h
@@ -2496,6 +2512,7 @@
 88588682	Orages : évitez les hauteurs dégagées et les activités extérieures, suivez les alertes officielles.
 8858fdfe	Nécessite votre accord ; couvre uniquement l’île principale de Taïwan et les îles éloignées, sans jamais se faire passer pour la diffusion cellulaire d’urgence officielle.
 885c8510	Seulement le type et la limite ; dit « Trop vite » en excès ; pas de décompte.
+886a2309	{0}/mois
 88790ce1	Nom du barrage
 887971e1	ex. Prendre un parapluie, retirer un colis
 8898fdf7	{0} n’a aucune voix hors ligne en chinois traditionnel ; l’app n’est pas passée à Google
@@ -3064,6 +3081,7 @@ a582a0cd	Pluie probable à partir de {0}
 a5871e70	Légère variation
 a58cacd6	Développement continu chaque mois
 a58d44ab	{0}° plus chaud que l’air
+a5a8a8cd	Géré par Google Play
 a5b3cfc8	, limite {0}
 a5b6a19f	Le seuil de rappel parapluie doit être compris entre 20 % et 90 %
 a5babf32	Compatible avec toutes les marques Android : Super Island Xiaomi, Now Bar Samsung, puces Pixel, Fluid Cloud OPPO / OnePlus, Atomic Island vivo et Magic Capsule HONOR utilisent les Live Updates standard d’Android 16 ; les systèmes réservés aux partenaires (comme Live Window de Huawei) reçoivent une notification permanente mise à jour en direct.
@@ -3555,6 +3573,7 @@ be248773	Choisissez la gare où vous descendez ; vous serez prévenu à l’appr
 be31ae6b	Valse à la flûte de bambou · 88 BPM
 be355cef	Station ≥ 8 gal
 be3d16cf	Pluie faible
+be571553	Les paiements Google Play sont indisponibles pour le moment
 be709cad	Après cette mise à jour, le système a désactivé les « notifications plein écran » de thinn-khì. Sans elles, les alertes séisme et les alarmes ne s’afficheront pas sur l’écran verrouillé.
 be71ec49	{0}
 be74674f	Maximales, minimales et pluie des prochains jours
@@ -3573,8 +3592,10 @@ beffbd92	{0} alertes hydrologiques
 bf155c6b	Zone choisie (centre du repère affiché)
 bf28cb5f	1. Coupez le gaz et l’électricité, n’allumez aucune flamme\n2. Mettez des chaussures, attention aux éclats de verre\n3. Ouvrez les portes pour garder une sortie ; vérifiez famille et animaux\n4. Éloignez-vous des fenêtres, enseignes et murs hauts ; attention aux répliques\n5. Consultez les rapports sismiques et les informations officielles
 bf2cff1c	Mises à jour d’alerte
+bf303cf6	Formule mensuelle résiliable à tout moment
 bf391f6b	(pluie la plus probable vers {0})
 bf41ecd0	Méthode d’évaluation
+bf554faf	Actualités de l'app
 bf5f7d3f	À plat
 bf67327d	Il y a {0} mois
 bf7277ff	Voie lactée
@@ -3611,6 +3632,7 @@ c1106dd0	Violent orage
 c1133b25	Écran d’accueil
 c122cdb8	Soleil doux
 c13f99fb	Mise à jour des données météo
+c142c848	Débit seulement après confirmation du montant dans Google Play
 c14b2ea3	Retour
 c1652e3d	Lune · {0}
 c1674b60	Alerte séisme : intensité estimée {0} à votre position
@@ -3942,6 +3964,7 @@ d2723259	Taipei 101
 d278af6c	Gardez un œil sur la météo de vos proches
 d28ee03b	EEEE d MMM
 d2963f8f	Manteau chaud
+d2a2e146	Connexion à Google Play
 d2b184ff	Grand
 d2b80405	Vert : sans souci, orange : prudence, rouge : mieux vaut éviter ; le risque de refroidissement et la protection solaire indiquent quoi prévoir aujourd’hui.
 d2b9cec8	Séismes mondiaux USGS · dans un rayon de 2 000 km
@@ -4567,6 +4590,7 @@ f6087e41	Vigilance {0}
 f621432e	Pas encore de données de probabilité de pluie
 f661c852	12 prochaines heures
 f6754c6a	{1} probable vers {0} ({2} {3} %)
+f67a2e27	Vous êtes donateur mensuel
 f67d8e03	Ressenti jusqu’à {0}° ; attention au coup de chaleur
 f684a4be	Opacité des échos {0} %
 f69121d0	aussi feu rouge
@@ -4718,6 +4742,7 @@ fe8df592	Étroite
 fe8f6575	Ce téléphone ne prend pas en charge la vidéo 8K
 fe90a47e	Ville, bourg ou latitude,longitude
 feba0ad8	Page officielle complète
+febfa35c	Version actuelle {0}
 fedd910a	Ces données d’avis ne contiennent aucune annonce ; les autres alertes sont visibles dans les cartes officielles ci-dessous.
 feeb1876	Vibrance
 fef0237f	Transition du tiroir d’outils

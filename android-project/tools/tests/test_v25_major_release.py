@@ -9,8 +9,8 @@ class V25Release(unittest.TestCase):
     def test_version_25_and_safety(self):
         y=(R.parent/'.github/workflows/build-apk.yml').read_text()
         for text in ('26.0.$GITHUB_RUN_NUMBER','26000000 + GITHUB_RUN_NUMBER',
-                     'Publish official OTA GitHub Release',
-                     'Official APK signature differs','sha256sum thinn-khi.apk'):
+                     'Publish the Google Play App Bundle as a GitHub Release',
+                     'jarsigner -verify thinn-khi-play.aab','sha256sum thinn-khi-play.aab'):
             self.assertIn(text,y)
         self.assertIn('?: "26.0.0"',(R/'app/build.gradle.kts').read_text())
     def test_not_verified_without_device_proof(self):
