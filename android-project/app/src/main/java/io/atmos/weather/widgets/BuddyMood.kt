@@ -72,6 +72,33 @@ object BuddyMood {
         }
     }
 
+    /** Things to do together in 我的 Q 版夥伴, beyond a pat. */
+    enum class Care { FEED, PLAY, SLEEP, WAKE, HUG, TICKLE }
+
+    /** Feed, play, tuck in, wake, hug or tickle. Each moves the needs a little; returns the reply. */
+    fun care(ctx: Context, what: Care, now: Long = System.currentTimeMillis()): String {
+        val s = advance(read(ctx), now)
+        val tired = s.energy < 30
+        val next = when (what) {
+            Care.FEED -> s.copy(happy = s.happy + 6f, energy = s.energy + 12f, affection = s.affection + 1f)
+            Care.PLAY -> s.copy(happy = s.happy + (if (tired) 2f else 12f), energy = s.energy - 8f, affection = s.affection + 1.5f)
+            Care.SLEEP -> s.copy(energy = s.energy + 25f, happy = s.happy + 2f)
+            Care.WAKE -> s.copy(energy = s.energy + 5f)
+            Care.HUG -> s.copy(happy = s.happy + 8f, affection = s.affection + 3f)
+            Care.TICKLE -> s.copy(happy = s.happy + 5f, energy = s.energy + 2f)
+        }.let { it.copy(happy = it.happy.coerceIn(0f, 100f), energy = it.energy.coerceIn(0f, 100f), affection = it.affection.coerceIn(0f, 100f),
+            lastPet = now) }
+        write(ctx, next)
+        return when (what) {
+            Care.FEED -> listOf("好好吃！", "嚼嚼嚼～", "還有嗎？", "謝謝招待！").random()
+            Care.PLAY -> if (tired) "好累…想休息了" else listOf("接到了！", "再一次！", "好好玩～").random()
+            Care.SLEEP -> "晚安…Zzz"
+            Care.WAKE -> listOf("早安！", "嗯…我醒了", "睡飽了！").random()
+            Care.HUG -> listOf("抱抱～好溫暖", "最喜歡你了", "不要放開我").random()
+            Care.TICKLE -> listOf("好癢～哈哈哈！", "不要啦～", "哈哈停不下來").random()
+        }
+    }
+
     /** How long the hop, hearts and reply last after a pat. */
     const val REACTION_MS = 3200L
 

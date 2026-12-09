@@ -236,7 +236,7 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
             io.atmos.weather.ui.MapRoundButton(Icons.Rounded.Remove,"縮小",{camera=camera.copy(zoom=(camera.zoom-.5).coerceAtLeast(2.0))})
             io.atmos.weather.ui.MapRoundButton(Icons.Rounded.MyLocation,"回到選擇地點",{camera=if(cwa&&!CwaHighDefinitionRadar.covers(latitude,longitude))RadarCamera() else RadarCamera(latitude,longitude,6.5).normalized()})
         }
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(horizontal=12.dp,vertical=10.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(bottom=io.atmos.weather.ui.workspaceBottomPadding(0.dp)).padding(horizontal=12.dp,vertical=10.dp),horizontalAlignment=Alignment.CenterHorizontally) {
             io.atmos.weather.ui.MapTimelineCard(playing,(animationReady||playing)&&frames.size>1&&!reduce,{if(!playing&&position>=frames.lastIndex)position=0f;playing=!playing},
                 timeline={m->io.atmos.weather.ui.MapTimeline(position,frames.size,frames.size,{playing=false;position=selectLoaded(if(reduce)it.roundToInt().toFloat() else it)},m,snap=false,enabled=canScrub&&frames.size>1)}) {
                 io.atmos.weather.ui.MapChip("前一張",false,Modifier.weight(1f),enabled=canScrub){playing=false;position=RadarPlayback.step(position,-1,frames.indices.filter{frames[it].path in buffered})}

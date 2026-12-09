@@ -32,13 +32,16 @@ object LifestylePreferenceStore {
             it.name == prefs.getString("style", ClothingStyle.CASUAL.name)
         } ?: ClothingStyle.CASUAL
         val threshold = prefs.getInt("umbrella_pct", 31).coerceIn(20, 90)
-        return LifestylePreferences(comfort, style, threshold, io.atmos.weather.life.LifeStore.comfortBias(context).coerceIn(-2.0, 2.0))
+        return LifestylePreferences(comfort, style, threshold, io.atmos.weather.life.LifeStore.comfortBias(context).coerceIn(-2.0, 2.0),
+            prefs.getBoolean("sweaty", false), prefs.getBoolean("sun_sensitive", false), prefs.getBoolean("wind_sensitive", false))
     }
     fun save(context: Context, preferences: LifestylePreferences) {
         context.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit()
             .putString("comfort", preferences.comfort.name)
             .putString("style", preferences.style.name)
             .putInt("umbrella_pct", preferences.umbrellaThresholdPct)
+            .putBoolean("sweaty", preferences.sweaty).putBoolean("sun_sensitive", preferences.sunSensitive)
+            .putBoolean("wind_sensitive", preferences.windSensitive)
             .apply()
         revision.value++
     }

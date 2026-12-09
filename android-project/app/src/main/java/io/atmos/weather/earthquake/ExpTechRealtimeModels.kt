@@ -20,7 +20,10 @@ data class EewIncident(
     val localIntensityByCounty: Map<String,String> = emptyMap(),
     val arrivalAtMsByCounty: Map<String,Long> = emptyMap(),
     val maximumIntensity:String?=null,
-    val expiresAtMs:Long?=null
+    val expiresAtMs:Long?=null,
+    /** Abroad (JMA / CENC): the expected intensity and arrival where the phone is, worked out on the phone. */
+    val localGrade:String?=null,
+    val localArrivalAtMs:Long?=null
 )
 
 data class RealtimeDisplay(

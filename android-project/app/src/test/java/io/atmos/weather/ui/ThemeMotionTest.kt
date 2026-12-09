@@ -4,7 +4,7 @@ import org.junit.Assert.*
 import org.junit.Test
 class ThemeMotionTest {
  @Test fun allPastelsHaveReadableSurfaceAndWidgetRoles() {
-  assertEquals(22,AppThemeColor.entries.size)
+  assertEquals(30,AppThemeColor.entries.size)
   for(theme in AppThemeColor.entries){
    val p=BrandPalette.scheme(theme,false);assertTrue(p.background.red>.85f&&p.background.green>.85f&&p.background.blue>.85f)
    for(dark in listOf(false,true)){val c=WeatherCardPalettes.fromScheme(BrandPalette.scheme(theme,dark))

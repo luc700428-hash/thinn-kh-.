@@ -77,6 +77,17 @@ fun EarthquakeCenterPage(onClose: () -> Unit) {
         if (loading) return
         loading=true;error=null
         scope.launch {
+            // In Japan, the reports come from 日本氣象廳 first.
+            val abroad=AbroadEew.place(context)?.let{AbroadEew.region(it.lat,it.lon)}
+            val inJapan=abroad==AbroadEew.Region.JAPAN||abroad==AbroadEew.Region.MALAYSIA
+            if(inJapan) {
+                val jma=if(abroad==AbroadEew.Region.MALAYSIA)MalaysiaQuakes.reports() else JmaEarthquakeReports.latest()
+                if(jma.isNotEmpty()) {
+                    reports=jma
+                    lastChecked=java.time.ZonedDateTime.now(ZoneId.of(if(abroad==AbroadEew.Region.MALAYSIA)"Asia/Kuala_Lumpur" else "Asia/Tokyo")).format(DateTimeFormatter.ofPattern("HH:mm:ss"))
+                    loading=false;return@launch
+                }
+            }
             val official=runCatching { CwaEarthquakeRepository.latest(context) }.getOrNull()
             if(!official.isNullOrEmpty()) {
                 reports=official

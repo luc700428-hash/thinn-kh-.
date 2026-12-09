@@ -19,10 +19,10 @@ class ThemePreviewCancellationRenderingTest:TabletDockFixture(){
   var showing by mutableStateOf(true)
   render(true,1f,"theme-preview-cancel",{if(showing)ThemeColorPage{showing=false}}){view,_->
    val saved=AppThemeColors.saved
-   val target=nodes(view).single{it.config.contains(SemanticsProperties.ContentDescription)&&"主題顏色：玫瑰粉" in it.config[SemanticsProperties.ContentDescription]}
+   val target=nodes(view).single{it.config.contains(SemanticsProperties.ContentDescription)&&"主題顏色：晚霞" in it.config[SemanticsProperties.ContentDescription]}
    assertTrue(target.config[SemanticsActions.OnClick].action!!.invoke());pump(view).recycle()
    AppThemeColors.initialize(c)
-   assertEquals(AppThemeColor.ROSE,AppThemeColors.value);assertEquals(saved,AppThemeColors.saved)
+   assertEquals(AppThemeColor.SUNSET,AppThemeColors.value);assertEquals(saved,AppThemeColors.saved)
    assertEquals(ThemeColorTint.argb(0xFF2F6858.toInt(),saved),brandArgb(0xFF2F6858))
    val back=nodes(view).single{it.config.contains(SemanticsProperties.ContentDescription)&&"返回" in it.config[SemanticsProperties.ContentDescription]&&it.config.contains(SemanticsActions.OnClick)}
    assertTrue(back.config[SemanticsActions.OnClick].action!!.invoke());pump(view).recycle()

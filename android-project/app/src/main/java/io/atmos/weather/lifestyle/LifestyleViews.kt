@@ -12,6 +12,9 @@ import io.atmos.weather.ui.GlassTextButton as TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -85,35 +88,76 @@ fun LifestyleSettingsPage(onClose: () -> Unit) {
     var comfort by remember { mutableStateOf(originalPreferences.comfort) }
     var style by remember { mutableStateOf(originalPreferences.style) }
     var umbrellaThreshold by remember { mutableFloatStateOf(originalPreferences.umbrellaThresholdPct.toFloat()) }
+    var sweaty by remember { mutableStateOf(originalPreferences.sweaty) }
+    var sun by remember { mutableStateOf(originalPreferences.sunSensitive) }
+    var wind by remember { mutableStateOf(originalPreferences.windSensitive) }
+    val p = MaterialTheme.colorScheme
     Column(Modifier.fillMaxSize()
-        .background(MaterialTheme.colorScheme.background)
-        .statusBarsPadding().navigationBarsPadding().appleBouncingScroll().verticalScroll(rememberScrollState()).padding(start=16.dp, end=16.dp, bottom=120.dp)) {
+        .background(p.background)
+        .statusBarsPadding().navigationBarsPadding().appleBouncingScroll().verticalScroll(rememberScrollState())
+        .padding(start=16.dp, end=16.dp, bottom=io.atmos.weather.ui.workspaceBottomPadding(120.dp)), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         io.atmos.weather.ui.IOSSettingsHeader("智慧生活",onClose)
-        Spacer(Modifier.height(7.dp))
         io.atmos.weather.ui.SettingsArt(io.atmos.weather.ui.SettingsArtKind.LIFESTYLE)
-        Spacer(Modifier.height(17.dp))
-        Text("穿搭個人偏好 · 完全在手機運作", color=textColor, fontSize=18.sp, fontWeight=FontWeight.Bold)
-        Spacer(Modifier.height(7.dp))
-        Text("溫感敏感度", color=detailColor, fontSize=15.sp)
-        io.atmos.weather.ui.GlassChoiceGroup(TemperatureComfort.entries.map{it.label},
-            TemperatureComfort.entries.indexOf(comfort),{comfort=TemperatureComfort.entries[it]})
-        Spacer(Modifier.height(9.dp))
-        Text("穿搭風格", color=detailColor, fontSize=15.sp)
+        // r62: one tile per kind of person, so 怕冷也怕熱 is a real choice; then the small sensitivities.
+        Text("你的體感", color=textColor, fontSize=18.sp, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=6.dp))
+        val tiles = listOf(
+            Triple(TemperatureComfort.FEELS_COLD, androidx.compose.material.icons.Icons.Rounded.AcUnit, Color(0xFF0A84FF)),
+            Triple(TemperatureComfort.BALANCED, androidx.compose.material.icons.Icons.Rounded.Spa, Color(0xFF34C759)),
+            Triple(TemperatureComfort.FEELS_HOT, androidx.compose.material.icons.Icons.Rounded.WbSunny, Color(0xFFFF9F0A)),
+            Triple(TemperatureComfort.BOTH, androidx.compose.material.icons.Icons.Rounded.Thermostat, Color(0xFFAF52DE)))
+        tiles.chunked(2).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                row.forEach { (value, icon, tint) ->
+                    val on = comfort == value
+                    Row(Modifier.weight(1f).clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
+                        .background(if (on) tint.copy(alpha = .16f) else p.surface)
+                        .border(if (on) 2.dp else .75.dp, if (on) tint else p.outlineVariant.copy(alpha = .6f), androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
+                        .selectable(on, role = androidx.compose.ui.semantics.Role.RadioButton) { comfort = value }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(36.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).background(tint), contentAlignment = Alignment.Center) {
+                            Icon(icon, null, tint = Color.White, modifier = Modifier.size(22.dp))
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Text(value.label, color = textColor, fontSize = 16.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, maxLines = 2)
+                    }
+                }
+            }
+        }
+        Text("還有這些情況", color=textColor, fontSize=18.sp, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=6.dp))
+        Column(Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(22.dp)).background(p.surface).padding(vertical = 4.dp)) {
+            SensitivityRow(androidx.compose.material.icons.Icons.Rounded.WaterDrop, Color(0xFF5AC8FA), "容易流汗", "熱天建議排汗快乾材質，多帶一件替換", sweaty) { sweaty = it }
+            SensitivityRow(androidx.compose.material.icons.Icons.Rounded.LightMode, Color(0xFFFF9F0A), "怕曬", "紫外線中等就提醒防曬、帽子或陽傘", sun) { sun = it }
+            SensitivityRow(androidx.compose.material.icons.Icons.Rounded.Air, Color(0xFF64D2FF), "怕風", "風一大就建議防風薄外套", wind) { wind = it }
+        }
+        Text("穿搭風格", color=textColor, fontSize=18.sp, fontWeight=FontWeight.Bold, modifier=Modifier.padding(top=6.dp))
         io.atmos.weather.ui.GlassChoiceGroup(ClothingStyle.entries.map{it.label},
             ClothingStyle.entries.indexOf(style),{style=ClothingStyle.entries[it]})
-        Text("目前選擇：${comfort.label} · ${style.label}",color=textColor,fontSize=14.sp,
-            modifier=Modifier.padding(top=8.dp))
-        Spacer(Modifier.height(9.dp))
-        Text("未來六小時降雨機率達 ${umbrellaThreshold.toInt()}% 提醒帶傘", color=textColor, fontSize=15.sp)
-        Slider(value=umbrellaThreshold, onValueChange={umbrellaThreshold=it}, valueRange=20f..90f,
-            steps=6, modifier=Modifier.fillMaxWidth())
-        Spacer(Modifier.height(18.dp))
-        Spacer(Modifier.height(16.dp))
+        Column(Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(22.dp)).background(p.surface).padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(androidx.compose.material.icons.Icons.Rounded.Umbrella, null, tint = Color(0xFF0A84FF))
+                Spacer(Modifier.width(8.dp))
+                Text("降雨機率達 ${umbrellaThreshold.toInt()}% 提醒帶傘", color=textColor, fontSize=16.sp, fontWeight = FontWeight.SemiBold)
+            }
+            Slider(value=umbrellaThreshold, onValueChange={umbrellaThreshold=it}, valueRange=20f..90f,
+                steps=6, modifier=Modifier.fillMaxWidth())
+        }
         Button(onClick={
-            LifestylePreferenceStore.save(context,LifestylePreferences(comfort,style,umbrellaThreshold.toInt()))
+            LifestylePreferenceStore.save(context,LifestylePreferences(comfort,style,umbrellaThreshold.toInt(),originalPreferences.calibrationC,sweaty,sun,wind))
             onClose()
-        },modifier=Modifier.fillMaxWidth()) { Text("儲存穿搭偏好") }
-        Spacer(Modifier.height(12.dp))
+        },modifier=Modifier.fillMaxWidth().padding(top = 6.dp)) { Text("儲存穿搭偏好") }
         OutlinedButton(onClick=onClose,modifier=Modifier.fillMaxWidth()) { Text("返回",color=textColor) }
+    }
+}
+
+@Composable private fun SensitivityRow(icon: androidx.compose.ui.graphics.vector.ImageVector, tint: Color, title: String, note: String, value: Boolean, change: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable { change(!value) }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(34.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp)).background(tint), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = Color.White, modifier = Modifier.size(20.dp))
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = textColor, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(note, color = detailColor, fontSize = 14.sp, lineHeight = 19.sp)
+        }
+        io.atmos.weather.ui.GlassSwitch(checked = value, onCheckedChange = change)
     }
 }

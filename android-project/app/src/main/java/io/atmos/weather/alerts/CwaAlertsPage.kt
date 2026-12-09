@@ -10,6 +10,10 @@ import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -99,21 +103,22 @@ import java.time.format.DateTimeFormatter
                 GlassTextButton(onRetry,enabled=!loading){Text("重新取得公告")}
             }
             if(selected==null) {
+                // r62: a colour summary first, the map, then one card per warning with its own colour and symbol.
+                val all=result?.bulletins.orEmpty()
+                val activeCount=all.count{!it.cancelled&&it.active(now)}
+                val upcomingCount=all.count{!it.cancelled&&it.upcoming(now)}
+                WarningsHero(activeCount,upcomingCount,loading&&result==null,result?.checkedAt?.let{"最後查詢 ${date.format(it)}"})
                 CwaWarningMapCard(mapState,null)
-                result?.checkedAt?.let{Text("最後查詢 ${date.format(it)} · 臺灣時間",color=p.onSurfaceVariant,fontSize=14.sp)}
-                result?.bulletins.orEmpty().forEach {b->
-                    GlassSurface(Modifier.iosAppearNext()) {
-                        Text(when{b.cancelled->"已解除／取消";b.upcoming(now)->"已發布 · 預告時段";b.active(now)->"目前生效";else->"公告資訊 · 請核對有效時間"},color=p.primary,fontSize=14.sp)
-                        GlassAction(b.title,b.areas.joinToString("、")){onSelect(b.title)}
-                        Text("${date.format(b.issuedAt)} 發布",color=p.onSurfaceVariant,fontSize=14.sp)
-                    }
+                all.forEach {b->
+                    val state=when{b.cancelled->WarningState.ENDED;b.upcoming(now)->WarningState.UPCOMING;b.active(now)->WarningState.ACTIVE;else->WarningState.UNKNOWN}
+                    WarningCard(b.title,b.areas.joinToString("、"),"${date.format(b.issuedAt)} 發布",state){onSelect(b.title)}
                 }
                 val missing=hazards.filter{h->result?.bulletins.orEmpty().none{it.title.contains(h.phenomenon)}}
-                missing.distinctBy{it.title}.forEach{h->GlassSurface(Modifier.iosAppearNext()) {GlassAction(h.title,h.county){onSelect(h.title)}}}
+                missing.distinctBy{it.title}.forEach{h->WarningCard(h.title,h.county,null,WarningState.ACTIVE){onSelect(h.title)}}
                 if(weatherNotices.isNotEmpty()) {
                     Text("近期官方公告",color=p.onSurface,fontSize=20.sp,fontWeight=FontWeight.SemiBold)
-                    Text("近期公告可能包含更新或解除訊息，請核對原文。",color=p.onSurfaceVariant,fontSize=14.sp)
-                    weatherNotices.forEach{n->GlassSurface(Modifier.iosAppearNext()) {GlassAction(n.title,date.format(n.issuedAt)){onSelect(n.title)}}}
+                    Text("可能包含更新或解除訊息，請核對原文。",color=p.onSurfaceVariant,fontSize=14.sp)
+                    weatherNotices.forEach{n->WarningCard(n.title,"",date.format(n.issuedAt),WarningState.NOTICE){onSelect(n.title)}}
                 }
                 GlassOutlinedButton({onOfficial("")},modifier=Modifier.fillMaxWidth()){Text("在 App 內查看官方警報總覽")}
             } else {
@@ -238,5 +243,66 @@ import java.time.format.DateTimeFormatter
             }
         })
         }
+    }
+}
+
+
+internal enum class WarningState(val label:String,val color:Color) {
+    ACTIVE("目前生效",Color(0xFFFF453A)),UPCOMING("預告時段",Color(0xFFFF9F0A)),ENDED("已解除／取消",Color(0xFF8E8E93)),
+    UNKNOWN("請核對有效時間",Color(0xFF5E5CE6)),NOTICE("官方公告",Color(0xFF0A84FF))
+}
+
+/** The symbol for a warning, from the words in its title. */
+private fun warningIcon(title:String)=when {
+    "颱風" in title->androidx.compose.material.icons.Icons.Rounded.Cyclone
+    "雷" in title->androidx.compose.material.icons.Icons.Rounded.Thunderstorm
+    "雨" in title->androidx.compose.material.icons.Icons.Rounded.Umbrella
+    "風" in title->androidx.compose.material.icons.Icons.Rounded.Air
+    "高溫" in title||"熱" in title->androidx.compose.material.icons.Icons.Rounded.Thermostat
+    "低溫" in title||"寒" in title||"冷" in title||"雪" in title->androidx.compose.material.icons.Icons.Rounded.AcUnit
+    "霧" in title->androidx.compose.material.icons.Icons.Rounded.Cloud
+    "浪" in title||"潮" in title->androidx.compose.material.icons.Icons.Rounded.Waves
+    else->androidx.compose.material.icons.Icons.Rounded.Warning
+}
+
+@Composable private fun WarningsHero(active:Int,upcoming:Int,loading:Boolean,checked:String?) {
+    val calm=active==0&&upcoming==0
+    val colors=when{loading->listOf(Color(0xFF3A4654),Color(0xFF66788C));active>0->listOf(Color(0xFF8E1420),Color(0xFFE0453A));
+        upcoming>0->listOf(Color(0xFF8A4B00),Color(0xFFE6961E));else->listOf(Color(0xFF1C6B52),Color(0xFF3FAE84))}
+    Column(Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(30.dp))
+        .background(androidx.compose.ui.graphics.Brush.linearGradient(colors)).padding(20.dp)) {
+        Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
+            Box(Modifier.size(56.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(18.dp)).background(Color.White.copy(alpha=.16f)),
+                contentAlignment=androidx.compose.ui.Alignment.Center) {
+                androidx.compose.material3.Icon(if(calm&&!loading)androidx.compose.material.icons.Icons.Rounded.CheckCircle else androidx.compose.material.icons.Icons.Rounded.Warning,
+                    null,tint=Color.White,modifier=Modifier.size(32.dp))
+            }
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(when{loading->"正在更新";calm->"目前沒有生效的警特報";else->"$active 則生效中"},color=Color.White,fontSize=22.sp,fontWeight=FontWeight.Bold)
+                Text(when{loading->"中央氣象署公告";upcoming>0->"另有 $upcoming 則預告";else->checked?:""},color=Color.White.copy(alpha=.85f),fontSize=14.sp)
+            }
+        }
+    }
+}
+
+@Composable private fun WarningCard(title:String,areas:String,time:String?,state:WarningState,onOpen:()->Unit) {
+    val p=MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth().iosJellyPress().clip(androidx.compose.foundation.shape.RoundedCornerShape(22.dp)).background(p.surface)
+        .border(1.dp,state.color.copy(alpha=if(state==WarningState.ACTIVE).6f else .3f),androidx.compose.foundation.shape.RoundedCornerShape(22.dp))
+        .clickable(onClickLabel="查看 $title",onClick=onOpen).padding(14.dp),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
+        Box(Modifier.size(46.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(15.dp))
+            .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(state.color,state.color.copy(alpha=.7f)))),
+            contentAlignment=androidx.compose.ui.Alignment.Center) {
+            androidx.compose.material3.Icon(warningIcon(title),null,tint=Color.White,modifier=Modifier.size(26.dp))
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(state.label,color=state.color,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
+            Text(title,color=p.onSurface,fontSize=17.sp,lineHeight=23.sp,fontWeight=FontWeight.SemiBold)
+            if(areas.isNotBlank())Text(areas,color=p.onSurfaceVariant,fontSize=14.sp,maxLines=2,lineHeight=19.sp)
+            time?.let{Text(it,color=p.onSurfaceVariant,fontSize=14.sp)}
+        }
+        androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.ChevronRight,null,tint=p.onSurfaceVariant)
     }
 }

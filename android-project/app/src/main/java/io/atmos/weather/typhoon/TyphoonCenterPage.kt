@@ -87,10 +87,11 @@ import androidx.compose.ui.graphics.graphicsLayer
             TyphoonPageHeader(loading||probabilityLoading,onClose,{refresh()})
             Column(Modifier.weight(1f).appleBouncingScroll().verticalScroll(rememberScrollState())
                 .padding(horizontal=16.dp).padding(top=12.dp,bottom=128.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
-                Text(status,color=palette.onSurfaceVariant,fontSize=14.sp)
-                if(loading)IOSLinearProgressIndicator(modifier=Modifier.fillMaxWidth())
                 val ids=fixes.map{it.stormId}.filter{it.isNotBlank()}.distinct()
                 val focused=focusStorm.takeIf{it in ids}?:ids.firstOrNull()
+                // r62: one hero card says at a glance whether a storm is out there and how strong it is.
+                StormHero(timelines.firstOrNull{focused==null||it.stormId==focused},fixes.isNotEmpty(),loading,status,
+                    warnings.any{it.title.contains("颱風")||it.summary.contains("颱風警報")}) {timelines.firstOrNull{focused==null||it.stormId==focused}?.let{selectedTimeline=it}}
                 if(ids.size>1) io.atmos.weather.next.NextReorderableToolDock(
                     actions=ids.map {id->io.atmos.weather.next.NextToolAction(id,timelines.firstOrNull{it.stormId==id}?.name?:id,Icons.Rounded.Cyclone)},
                     selectedId=focused,onSelected={focusStorm=it},onOrderChanged={},maxVisible=4,
@@ -98,12 +99,19 @@ import androidx.compose.ui.graphics.graphicsLayer
                 val points=fixes.filter{focused==null||it.stormId==focused}
                 OfficialTrackPlot(points)
                 timelines.filter{focused==null||it.stormId==focused}.forEach {storm->
-                    GlassSurface(Modifier.iosAppearNext()) {GlassAction("${storm.name} · 預報時間軸","拖曳時間檢視中心位置、風速與暴風圈"){selectedTimeline=storm}}
+                    StormTimelineCard(storm){selectedTimeline=storm}
                 }
-                GlassSurface(Modifier.iosAppearNext()) {
-                    Text("七級風暴風圈侵襲機率",color=palette.onSurface,fontSize=20.sp,fontWeight=androidx.compose.ui.text.font.FontWeight.SemiBold)
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(palette.surface)
+                    .border(.75.dp,palette.outlineVariant.copy(alpha=.6f),RoundedCornerShape(26.dp)).padding(18.dp)) {
+                    Row(verticalAlignment=Alignment.CenterVertically) {
+                        Box(Modifier.size(34.dp).clip(RoundedCornerShape(11.dp)).background(Color(0xFF0A84FF)),contentAlignment=Alignment.Center) {
+                            Icon(Icons.Rounded.Air,null,tint=Color.White,modifier=Modifier.size(20.dp))
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Text("七級風暴風圈侵襲機率",color=palette.onSurface,fontSize=20.sp,fontWeight=androidx.compose.ui.text.font.FontWeight.SemiBold)
+                    }
                     Spacer(Modifier.height(6.dp))
-                    Text("未來 120 小時 · 氣象署主要城市／離島參考點",color=palette.onSurfaceVariant,fontSize=14.sp)
+                    Text("未來 120 小時",color=palette.onSurfaceVariant,fontSize=14.sp)
                     val currentReference=officialProbability?.cityTable?.reference(currentLon,currentLat,currentName)
                     val risks=listOf(Triple(currentReference?.name?:currentName,currentLon,currentLat),
                         Triple("南投縣",120.69,23.91),Triple("澎湖縣",119.57,23.57),
@@ -112,11 +120,8 @@ import androidx.compose.ui.graphics.graphicsLayer
                         Spacer(Modifier.height(10.dp))
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                             group.forEach {(name,lon,lat)->
-                                Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(palette.surfaceVariant).padding(12.dp)) {
-                                    Text(io.atmos.weather.location.LocationLabels.clean(name),color=palette.onSurfaceVariant,fontSize=14.sp,maxLines=2)
-                                    Text(officialProbability?.at(lon,lat,if(lon==currentLon&&lat==currentLat)currentName else name)?:"未提供",
-                                        color=palette.onSurface,fontSize=26.sp,fontWeight=androidx.compose.ui.text.font.FontWeight.SemiBold)
-                                }
+                                val value=officialProbability?.at(lon,lat,if(lon==currentLon&&lat==currentLat)currentName else name)
+                                ProbabilityTile(io.atmos.weather.location.LocationLabels.clean(name),value,Modifier.weight(1f))
                             }
                             if(group.size==1)Spacer(Modifier.weight(1f))
                         }
@@ -137,7 +142,7 @@ import androidx.compose.ui.graphics.graphicsLayer
                     }
                 }
                 warnings.filter{it.title.contains("颱風")||it.summary.contains("颱風警報")}.forEach {warning->
-                    GlassSurface(Modifier.iosAppearNext()) {GlassAction(warning.title,warning.summary.take(120)){selectedWarning=warning}}
+                    StormWarningCard(warning.title,warning.summary.take(120)){selectedWarning=warning}
                 }
             }
         }
@@ -197,8 +202,9 @@ import androidx.compose.ui.graphics.graphicsLayer
         typeface=android.graphics.Typeface.create("sans-serif-medium",android.graphics.Typeface.NORMAL)
         setShadowLayer(2*labelDensity,0f,labelDensity,if(dark)animatedBrandArgb(0xFF081612) else 0xfff7fcff.toInt())
     }}
+    val touching=rememberTouching()
     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
-        Box(Modifier.fillMaxWidth().height(io.atmos.weather.ui.adaptiveMapHeight(440.dp)).clip(RoundedCornerShape(25.dp))
+        Box(Modifier.fillMaxWidth().height(io.atmos.weather.ui.adaptiveMapHeight(440.dp)).trackTouch(touching).clip(RoundedCornerShape(25.dp))
             .background(if(dark)brandColor(0xFF0B201A) else brandColor(0xFFDDF3ED)).border(1.dp,palette.outlineVariant,RoundedCornerShape(25.dp))
             .pointerInput(Unit){detectTransformGestures {centroid,move,factor,_->
                 if(factor.isFinite()&&factor>0&&move.x.isFinite()&&move.y.isFinite()) {
@@ -207,7 +213,8 @@ import androidx.compose.ui.graphics.graphicsLayer
                     mapZoom=next;mapPan=Offset(pan.x.coerceIn(-size.width*next,size.width*next),pan.y.coerceIn(-size.height*next,size.height*next))
                 }
             }}) {
-            Canvas(Modifier.matchParentSize().graphicsLayer().onSizeChanged{canvasSize=it}) {
+            // Drawn once into a bitmap while the page scrolls (graphicsLayer() alone still replayed every path).
+            Spacer(Modifier.matchParentSize().graphicsLayer().onSizeChanged{canvasSize=it}.rasterCached(touching.value) {
                 atlasRevision
                 regional?.draw(this,view,dark,preparedOnly=true)
                 taiwan?.draw(this){lon,lat->val p=view.project(lon,lat);Offset(p.first,p.second)}
@@ -230,7 +237,7 @@ import androidx.compose.ui.graphics.graphicsLayer
                         }
                     }
                 }
-            }
+            })
             Column(Modifier.align(Alignment.TopEnd).padding(10.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
                 GlassTextButton({fitTrack=!fitTrack;mapZoom=1f;mapPan=Offset.Zero}){Text(if(fitTrack)"回到臺灣" else "完整路徑")}
                 GlassIconButton({mapZoom=(mapZoom*1.5f).coerceAtMost(32f)}){Icon(Icons.Rounded.Add,"放大颱風地圖")}
@@ -241,6 +248,97 @@ import androidx.compose.ui.graphics.graphicsLayer
         }
         Row(horizontalArrangement=Arrangement.spacedBy(16.dp)) {
             Text("● 實測位置",color=observed,fontSize=14.sp);Text("┄ 官方預報 →",color=predicted,fontSize=14.sp)
+        }
+    }
+}
+
+
+/** The page's lead: the storm now (name, wind, pressure, gale radius) or a calm "no storm" card. */
+@Composable private fun StormHero(storm:StormTimeline?,hasTrack:Boolean,loading:Boolean,status:String,warned:Boolean,onOpen:()->Unit) {
+    val reduce=rememberAppleReduceMotion()
+    val turn=rememberDecorPhase(6000,enabled=!reduce&&storm!=null)
+    val active=storm!=null||hasTrack
+    val colors=when { warned->listOf(Color(0xFF7A1020),Color(0xFFD1323F)); active->listOf(Color(0xFF0B3A5B),Color(0xFF1E7FB8)); else->listOf(Color(0xFF1F6F5C),Color(0xFF4FB59A)) }
+    val now=Instant.now()
+    val fix=storm?.fixes?.lastOrNull{!it.time.isAfter(now)}?:storm?.fixes?.firstOrNull()
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(androidx.compose.ui.graphics.Brush.linearGradient(colors))
+        .then(if(storm!=null)Modifier.clickable(onClickLabel="查看預報時間軸",onClick=onOpen) else Modifier).padding(20.dp)) {
+        Row(verticalAlignment=Alignment.CenterVertically) {
+            Box(Modifier.size(58.dp).clip(RoundedCornerShape(18.dp)).background(Color.White.copy(alpha=.16f)),contentAlignment=Alignment.Center) {
+                Icon(if(active)Icons.Rounded.Cyclone else Icons.Rounded.WbSunny,null,tint=Color.White,
+                    modifier=Modifier.size(36.dp).graphicsLayer{rotationZ=-360f*turn.value})
+            }
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(when{warned->"颱風警報";active->"熱帶氣旋動態";else->"目前沒有颱風"},color=Color.White.copy(alpha=.8f),fontSize=14.sp)
+                Text(storm?.let{(if(it.typhoonNumber.isNotBlank())"第 ${it.typhoonNumber} 號 " else "")+it.name}?:if(loading)"正在取得官方路徑…" else if(active)"官方路徑" else "海上很平靜",
+                    color=Color.White,fontSize=24.sp,fontWeight=androidx.compose.ui.text.font.FontWeight.Bold,maxLines=2)
+            }
+        }
+        if(fix!=null) {
+            Spacer(Modifier.height(16.dp))
+            Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                HeroFact("最大風速",fix.windMs?.let{"${it.toInt()} m/s"}?:"—",Modifier.weight(1f))
+                HeroFact("中心氣壓",fix.pressureHpa?.let{"${it.toInt()} hPa"}?:"—",Modifier.weight(1f))
+                HeroFact("暴風半徑",fix.radius7Km?.let{"${it.toInt()} km"}?:"—",Modifier.weight(1f))
+            }
+            fix.officialDirection?.takeIf{it.isNotBlank()}?.let{Spacer(Modifier.height(10.dp));Text("移動方向：$it",color=Color.White.copy(alpha=.9f),fontSize=15.sp)}
+        } else if(!loading&&status.isNotBlank()) {
+            Spacer(Modifier.height(10.dp));Text(status,color=Color.White.copy(alpha=.85f),fontSize=14.sp)
+        }
+        if(loading){Spacer(Modifier.height(12.dp));IOSLinearProgressIndicator(modifier=Modifier.fillMaxWidth())}
+    }
+}
+
+@Composable private fun HeroFact(label:String,value:String,modifier:Modifier) {
+    Column(modifier.clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha=.14f)).padding(horizontal=10.dp,vertical=9.dp)) {
+        Text(value,color=Color.White,fontSize=17.sp,fontWeight=androidx.compose.ui.text.font.FontWeight.Bold,maxLines=1)
+        Text(label,color=Color.White.copy(alpha=.78f),fontSize=14.sp,maxLines=1)
+    }
+}
+
+@Composable private fun StormTimelineCard(storm:StormTimeline,onOpen:()->Unit) {
+    val p=MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth().iosJellyPress().clip(RoundedCornerShape(22.dp)).background(p.surface)
+        .border(.75.dp,p.outlineVariant.copy(alpha=.6f),RoundedCornerShape(22.dp)).clickable(onClick=onOpen).padding(16.dp),verticalAlignment=Alignment.CenterVertically) {
+        Box(Modifier.size(40.dp).clip(RoundedCornerShape(13.dp)).background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(0xFF0A84FF),Color(0xFF64D2FF)))),
+            contentAlignment=Alignment.Center){Icon(Icons.Rounded.Timeline,null,tint=Color.White,modifier=Modifier.size(22.dp))}
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text("${storm.name} · 預報時間軸",color=p.onSurface,fontSize=17.sp,fontWeight=androidx.compose.ui.text.font.FontWeight.SemiBold)
+            Text("拖曳時間看中心位置、風速與暴風圈",color=p.onSurfaceVariant,fontSize=14.sp)
+        }
+        Icon(Icons.Rounded.ChevronRight,null,tint=p.onSurfaceVariant)
+    }
+}
+
+@Composable private fun StormWarningCard(title:String,summary:String,onOpen:()->Unit) {
+    val p=MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth().iosJellyPress().clip(RoundedCornerShape(22.dp)).background(p.surface)
+        .border(1.dp,Color(0xFFFF453A).copy(alpha=.55f),RoundedCornerShape(22.dp)).clickable(onClick=onOpen).padding(16.dp),verticalAlignment=Alignment.CenterVertically) {
+        Box(Modifier.size(40.dp).clip(RoundedCornerShape(13.dp)).background(Color(0xFFFF453A)),contentAlignment=Alignment.Center) {
+            Icon(Icons.Rounded.Warning,null,tint=Color.White,modifier=Modifier.size(22.dp))
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title,color=p.onSurface,fontSize=17.sp,fontWeight=androidx.compose.ui.text.font.FontWeight.SemiBold)
+            if(summary.isNotBlank())Text(summary,color=p.onSurfaceVariant,fontSize=14.sp,maxLines=2)
+        }
+        Icon(Icons.Rounded.ChevronRight,null,tint=p.onSurfaceVariant)
+    }
+}
+
+/** A probability place: its value on a colour from calm green to red. */
+@Composable private fun ProbabilityTile(name:String,value:String?,modifier:Modifier) {
+    val p=MaterialTheme.colorScheme
+    val number=value?.filter{it.isDigit()}?.toIntOrNull()
+    val tint=when{number==null->p.onSurfaceVariant;number>=70->Color(0xFFFF453A);number>=40->Color(0xFFFF9F0A);number>=10->Color(0xFFFFCC00);else->Color(0xFF34C759)}
+    Column(modifier.clip(RoundedCornerShape(18.dp)).background(tint.copy(alpha=.12f)).padding(12.dp)) {
+        Text(name,color=p.onSurfaceVariant,fontSize=14.sp,maxLines=2)
+        Text(value?:"未提供",color=if(number==null)p.onSurface else tint,fontSize=26.sp,fontWeight=androidx.compose.ui.text.font.FontWeight.SemiBold)
+        Spacer(Modifier.height(6.dp))
+        Box(Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(99.dp)).background(p.onSurface.copy(alpha=.08f))) {
+            Box(Modifier.fillMaxWidth(((number?:0)/100f).coerceIn(0f,1f)).fillMaxHeight().clip(RoundedCornerShape(99.dp)).background(tint))
         }
     }
 }

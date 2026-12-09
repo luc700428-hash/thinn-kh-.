@@ -59,7 +59,8 @@ internal object HomeOutlook {
             pops.isEmpty() -> "暫時沒有逐時降雨預報"
             raining -> pops.drop(1).firstOrNull { it.second < 30 }?.let { "正在下雨，預計 ${hm.format(it.first.at.atZone(zone))} 前後趨緩" }
                 ?: "正在下雨，接下來 12 小時都可能有雨"
-            else -> pops.firstOrNull { it.second >= 50 }?.let { "預計 ${hm.format(it.first.at.atZone(zone))} 前後可能下雨（降雨機率 ${it.second}%）" }
+            else -> pops.firstOrNull { it.second >= 50 }?.let { val k = io.atmos.weather.domain.model.PrecipitationKind.of(it.first)
+                "預計 ${hm.format(it.first.at.atZone(zone))} 前後可能下${k.noun}（${k.probabilityLabel} ${it.second}%）" }
                 ?: if (pops.maxOf { it.second } >= 30) "接下來 12 小時偶有降雨機會，最高 ${pops.maxOf { it.second }}%" else "接下來 12 小時不太會下雨"
         }
         val today = now.atZone(zone).toLocalDate()

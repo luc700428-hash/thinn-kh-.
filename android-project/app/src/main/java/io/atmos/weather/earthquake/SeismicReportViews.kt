@@ -300,15 +300,15 @@ data class SeismicOlderReports(val loading:Boolean,val failed:Boolean,val allLoa
 }
 
 /** Highest live station intensity per county in the last frame, DPIP's monitor summary. */
-@Composable internal fun SeismicCountyMaxPanel(stations:List<SeismicStation>) {
+@Composable internal fun SeismicCountyMaxPanel(stations:List<SeismicStation>,regions:List<String> = SeismicWarningCounties.counties,title:String="各縣市即時最大震度") {
     val palette=MaterialTheme.colorScheme
     val byCounty=stations.filter{(it.intensity?:0.0)>=0.5}
-        .groupBy{st->SeismicWarningCounties.counties.firstOrNull{st.label.replace('台','臺').contains(it)}?:""}
+        .groupBy{st->regions.firstOrNull{st.label.replace('台','臺').contains(it)||st.label==it}?:""}
         .filterKeys{it.isNotBlank()}.mapValues{(_,v)->v.maxOf{it.intensity?:0.0}}
         .entries.sortedByDescending{it.value}
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(ThinnOpticalMaterial.surface).padding(14.dp),
         verticalArrangement=Arrangement.spacedBy(8.dp)) {
-        Text("各縣市即時最大震度",color=palette.onSurface,fontSize=17.sp,fontWeight=FontWeight.Bold)
+        Text(title,color=palette.onSurface,fontSize=17.sp,fontWeight=FontWeight.Bold)
         if(byCounty.isEmpty())Text("目前各地無明顯搖晃",color=palette.onSurfaceVariant,fontSize=14.sp)
         else Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             byCounty.take(12).forEach{(county,value)->

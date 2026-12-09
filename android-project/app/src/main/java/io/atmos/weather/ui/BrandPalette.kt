@@ -22,13 +22,20 @@ object BrandPalette {
     val primary get()=selection
     private fun build(theme:AppThemeColor,dark:Boolean):ColorScheme {
         val accent=Color(theme.primaryArgb);val pastel=Color(theme.swatchArgb)
-        fun pale(amount:Float)=lerp(Color.White,pastel,amount)
-        fun shade(amount:Float)=lerp(Color(0xFF171B1D),pastel,amount)
+        // Two-tone themes: the second colour takes the secondary and tertiary roles and tints the page.
+        val accent2=if(theme.dual)Color(theme.secondArgb) else accent
+        val pastel2=if(theme.dual)Color(theme.secondSwatchArgb) else pastel
+        val wash=if(theme.dual)lerp(pastel,pastel2,.45f) else pastel
+        fun pale(amount:Float)=lerp(Color.White,wash,amount)
+        fun pale1(amount:Float)=lerp(Color.White,pastel,amount)
+        fun pale2(amount:Float)=lerp(Color.White,pastel2,amount)
+        fun shade(amount:Float)=lerp(Color(0xFF171B1D),wash,amount)
+        fun shade2(amount:Float)=lerp(Color(0xFF171B1D),pastel2,amount)
         val ink=Color(0xFF23312F);val soft=Color(0xFF50635D)
         return if(!dark)lightColorScheme(
-            primary=accent,onPrimary=Color.White,primaryContainer=pale(.64f),onPrimaryContainer=ink,inversePrimary=pastel,
-            secondary=accent,onSecondary=Color.White,secondaryContainer=pale(.40f),onSecondaryContainer=ink,
-            tertiary=accent,onTertiary=Color.White,tertiaryContainer=pale(.50f),onTertiaryContainer=ink,
+            primary=accent,onPrimary=Color.White,primaryContainer=pale1(.64f),onPrimaryContainer=ink,inversePrimary=pastel,
+            secondary=accent2,onSecondary=Color.White,secondaryContainer=pale2(.40f),onSecondaryContainer=ink,
+            tertiary=accent2,onTertiary=Color.White,tertiaryContainer=pale2(.50f),onTertiaryContainer=ink,
             background=pale(.12f),onBackground=ink,surface=Color.White,onSurface=ink,
             surfaceVariant=pale(.30f),onSurfaceVariant=soft,surfaceTint=accent,
             inverseSurface=shade(.08f),inverseOnSurface=darkInk,outline=Color(0xFF788A82),outlineVariant=pale(.75f),
@@ -37,8 +44,8 @@ object BrandPalette {
             error=Color(0xFFB42318),onError=Color.White,errorContainer=Color(0xFFFFDAD6),onErrorContainer=Color(0xFF410002),scrim=Color.Black
         ) else darkColorScheme(
             primary=pastel,onPrimary=ink,primaryContainer=shade(.20f),onPrimaryContainer=darkInk,inversePrimary=accent,
-            secondary=lerp(pastel,Color.White,.18f),onSecondary=ink,secondaryContainer=shade(.16f),onSecondaryContainer=darkInk,
-            tertiary=lerp(pastel,Color.White,.25f),onTertiary=ink,tertiaryContainer=shade(.22f),onTertiaryContainer=darkInk,
+            secondary=lerp(pastel2,Color.White,.18f),onSecondary=ink,secondaryContainer=shade2(.16f),onSecondaryContainer=darkInk,
+            tertiary=lerp(pastel2,Color.White,.25f),onTertiary=ink,tertiaryContainer=shade2(.22f),onTertiaryContainer=darkInk,
             background=shade(.015f),onBackground=darkInk,surface=shade(.065f),onSurface=darkInk,
             surfaceVariant=shade(.14f),onSurfaceVariant=Color(0xFFCAD6D0),surfaceTint=pastel,
             inverseSurface=pale(.22f),inverseOnSurface=ink,outline=Color(0xFF9EAEA5),outlineVariant=shade(.28f),

@@ -1,5 +1,6 @@
 package io.atmos.weather.life
 
+import io.atmos.weather.ui.rasterCached
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -165,8 +166,8 @@ internal fun CountyStatusMap(fill: (String) -> Color?, modifier: Modifier, marke
     val atlas by produceState<WarningCountyAtlas?>(null, ctx) { value = WarningCountyAtlas.load(ctx) }
     val dark = isDark
     val paint = remember { android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG) }
-    Canvas(modifier.semantics { contentDescription = description }) {
-        val loaded = atlas ?: return@Canvas
+    androidx.compose.foundation.layout.Spacer(modifier.semantics { contentDescription = description }.rasterCached {
+        val loaded = atlas ?: return@rasterCached
         val view = WarningMapViewport(Rect(Offset.Zero, size), 119.95, 21.85, 122.10, 25.35)
         val canvas = drawContext.canvas.nativeCanvas
         val island = loaded.counties.filter { it.name !in setOf("金門縣", "連江縣") }
@@ -188,5 +189,5 @@ internal fun CountyStatusMap(fill: (String) -> Color?, modifier: Modifier, marke
             val p = view.project(lonLat.x.toDouble(), lonLat.y.toDouble())
             drawCircle(Color.White, 6.dp.toPx(), p); drawCircle(color, 4.dp.toPx(), p)
         }
-    }
+    })
 }

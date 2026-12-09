@@ -104,7 +104,7 @@ internal fun forecastDays(w: WeatherSnapshot, today: LocalDate): List<DailyWeath
                         enter = androidx.compose.animation.expandVertically(androidx.compose.animation.core.spring(.78f, 380f)) + androidx.compose.animation.fadeIn(),
                         exit = androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.spring(.9f, 500f)) + androidx.compose.animation.fadeOut()) {
                         Text(listOfNotNull(hourlyWeatherName(d.weatherCode, 12),
-                            d.precipitationProbabilityPct?.let { "降雨機率 $it%" },
+                            d.precipitationProbabilityPct?.let { "${io.atmos.weather.domain.model.PrecipitationKind.of(d.weatherCode, d.lowC).probabilityLabel} $it%" },
                             "溫差 ${(hi - lo).roundToInt()}°",
                             io.atmos.weather.comfort.ComfortMessages.umbrella(d.precipitationProbabilityPct)).joinToString(" · "),
                             color = HomeInk.secondary, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp, start = 52.dp))

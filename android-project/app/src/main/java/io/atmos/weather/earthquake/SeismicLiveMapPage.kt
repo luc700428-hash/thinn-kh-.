@@ -122,6 +122,20 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
     var playing by remember { mutableStateOf(false) }
     var speed by remember { mutableFloatStateOf(1f) }
     var feed by remember { mutableStateOf<RtsReplayFeed?>(null) }
+    // ---------- In Japan: NIED strong-motion stations, JMA warnings and reports, Japanese map ----------
+    val abroadAt = remember(now / 60_000) { AbroadEew.place(ctx)?.let { p -> AbroadEew.region(p.lat, p.lon)?.takeIf { it != AbroadEew.Region.CHINA }?.let { it to p } } }
+    val japanPlace = abroadAt?.second
+    val japan = abroadAt?.first == AbroadEew.Region.JAPAN
+    // Malaysia: no public station network; the map shows each state's estimate during an event.
+    val malaysia = abroadAt?.first == AbroadEew.Region.MALAYSIA
+    val abroadRegion = abroadAt?.first ?: AbroadEew.Region.JAPAN
+    var japanFrame by remember { mutableStateOf<JapanStrongMotion.Frame?>(null) }
+    var japanFrameAt by remember { mutableLongStateOf(0L) }
+    var japanReplay by remember { mutableStateOf(false) }
+    val japanFrames = remember { HashMap<Long, List<SeismicStation>>() }
+    LaunchedEffect(japan, live.enabled) {
+        if (japan && live.enabled) JapanStrongMotion.live(ctx).collect { japanFrame = it; japanFrameAt = System.currentTimeMillis() }
+    }
     var network by remember { mutableStateOf<Map<String, SeismicStation>>(emptyMap()) }
     var playStations by remember { mutableStateOf<List<SeismicStation>>(emptyList()) }
     var shown by remember { mutableStateOf<EewIncident?>(null) }
@@ -129,11 +143,54 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
 
     fun stopPlayback() {
         playing = false; mode = MonitorMode.LIVE; report = null; drill = null; bulletins = emptyList(); feed = null
-        playStations = emptyList(); shown = null; note = ""; SeismicSound.stop()
+        playStations = emptyList(); shown = null; note = ""; japanReplay = false; japanFrames.clear(); SeismicSound.stop()
+    }
+    fun beginDrill(incident: EewIncident) {
+        scope.launch {
+            playing = false
+            network = if (incident.id == "TRAINING_MALAYSIA") MalaysiaDrills.statePoints(ctx, null).associateBy { it.id }
+                else if (japan && incident.id == "TRAINING_JAPAN") JapanStrongMotion.points(ctx).associate { p ->
+                    p.code to SeismicStation(p.code, p.pref, p.lat, p.lon, null, null, StationAvailability.ONLINE) }
+                else SeismicStationIndex.get().ifEmpty { live.stations.associateBy { it.id } }
+            japanReplay = incident.id == "TRAINING_JAPAN" || incident.id == "TRAINING_MALAYSIA"
+            report = null; feed = null; bulletins = listOf(incident); drill = incident
+            originMs = incident.originAtMs ?: incident.issuedAtMs
+            duration = 75f + ((incident.magnitude ?: 6.0) - 5.0).coerceAtLeast(0.0).toFloat() * 10f
+            position.floatValue = 0f; speed = 1f; shown = null; spoken = ""
+            mode = MonitorMode.DRILL; section = 2; playing = true; if (!japanReplay) drillAlert = incident
+        }
     }
     fun beginReplay(target: EarthquakeReport?) {
+        // A JMA report replays from NIED's archived strong-motion images.
+        if (target?.category == "MetMalaysia" || (target == null && malaysia)) {
+            val r = target ?: reports.firstOrNull { it.category == "MetMalaysia" && it.latitude != null }
+            val inc = r?.let { MalaysiaDrills.fromReport(ctx, it, System.currentTimeMillis()) }
+            if (inc == null) { note = "找不到這筆地震的紀錄"; return }
+            beginDrill(inc); return
+        }
+        val jmaPool = if (target != null) listOf(target).filter { it.category == "日本氣象廳" }
+            else if (japan) reports.take(30).filter { it.category == "日本氣象廳" }.shuffled().take(6) else emptyList()
+        if (jmaPool.isNotEmpty()) {
+            scope.launch {
+                busy = true; note = ""; playing = false
+                var picked: EarthquakeReport? = null
+                for (r in jmaPool) {
+                    val probe = JapanStrongMotion.frame(ctx, r.origin.toEpochMilli() + 10_000L)
+                    if (probe != null) { japanFrames.clear(); japanFrames[(r.origin.toEpochMilli() + 10_000L) / 1000] = probe.stations; picked = r; break }
+                }
+                busy = false
+                val r = picked ?: run { note = "找不到這筆地震的紀錄"; return@launch }
+                japanReplay = true; feed = null; report = r; bulletins = emptyList(); drill = null
+                originMs = r.origin.toEpochMilli()
+                duration = (40f + (r.magnitude.toFloat() - 4f).coerceAtLeast(0f) * 20f).coerceIn(60f, 180f)
+                position.floatValue = -3f; speed = 1f; spoken = ""; shown = null; playStations = emptyList()
+                mode = MonitorMode.REPLAY; section = 2; playing = true; selected = null
+                SeismicSound.play(ctx, SeismicSound.Kind.DRILL_START)
+            }
+            return
+        }
         scope.launch {
-            busy = true; note = ""; playing = false
+            busy = true; note = ""; playing = false; japanReplay = false
             val pool = if (target != null) listOf(target)
                 else reports.take(30).filter { SeismicGeo.visible(it.latitude, it.longitude) }.shuffled().take(6)
             val index = SeismicStationIndex.get()
@@ -157,17 +214,6 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
             SeismicSound.play(ctx, SeismicSound.Kind.DRILL_START)
         }
     }
-    fun beginDrill(incident: EewIncident) {
-        scope.launch {
-            playing = false
-            network = SeismicStationIndex.get().ifEmpty { live.stations.associateBy { it.id } }
-            report = null; feed = null; bulletins = listOf(incident); drill = incident
-            originMs = incident.originAtMs ?: incident.issuedAtMs
-            duration = 75f + ((incident.magnitude ?: 6.0) - 5.0).coerceAtLeast(0.0).toFloat() * 10f
-            position.floatValue = 0f; speed = 1f; shown = null; spoken = ""
-            mode = MonitorMode.DRILL; section = 2; playing = true; drillAlert = incident
-        }
-    }
     // The playhead moves with the display, so waves and the timeline glide instead of ticking.
     LaunchedEffect(mode, playing, speed) {
         if (mode == MonitorMode.LIVE || !playing) return@LaunchedEffect
@@ -187,7 +233,11 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
             val atMs = originMs + half * 500L
             shown = bulletins.lastOrNull { it.issuedAtMs <= atMs }
             when (mode) {
-                MonitorMode.REPLAY -> feed?.let { f ->
+                MonitorMode.REPLAY -> if (japanReplay) {
+                    val key = originMs / 1000 + half / 2
+                    japanFrames[key]?.let { playStations = it } ?: JapanStrongMotion.frame(ctx, key * 1000)?.let { f ->
+                        japanFrames[key] = f.stations; if (japanFrames.size > 240) japanFrames.remove(japanFrames.keys.min()); playStations = f.stations }
+                } else feed?.let { f ->
                     f.at(sec)?.let { playStations = it }
                     launch { f.fetchRange(sec, sec + 8) }
                     f.fetch(sec); f.at(sec)?.let { playStations = it }
@@ -217,15 +267,22 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
     // ---------- What the map shows ----------
     val devicePlace = remember(now / 30_000) { SeismicUserLocation.current(ctx) }
     val missingSetup = remember(now / 5000) { SeismicReadiness.missing(ctx) }
-    val rtsHealth = SeismicFeedHealth.rts(live.enabled, live.rtsStatus, live.lastRtsAt, now)
+    val rtsHealth = if (malaysia) (if (!live.enabled) SeismicFeedState.STOPPED else if (live.abroadStatus.contains("即時連線")) SeismicFeedState.LIVE else SeismicFeedState.CONNECTING)
+        else if (japan) (if (!live.enabled) SeismicFeedState.STOPPED else if (now - japanFrameAt < 8000) SeismicFeedState.LIVE
+            else if (japanFrameAt > 0) SeismicFeedState.STALE else SeismicFeedState.CONNECTING)
+        else SeismicFeedHealth.rts(live.enabled, live.rtsStatus, live.lastRtsAt, now)
     val fresh = rtsHealth == SeismicFeedState.LIVE
-    val liveQuake = live.incident?.takeIf { SeismicGeo.visible(it.latitude, it.longitude) && !it.test && !it.cancelled && now - it.issuedAtMs in 0..120_000 }
+    val liveQuake = live.incident?.takeIf { (SeismicGeo.visible(it.latitude, it.longitude) || ((japan && it.id.startsWith("jma-") || malaysia && (it.id.startsWith("emsc-") || it.id.startsWith("metmy-"))) && it.latitude != null && it.longitude != null)) && !it.test && !it.cancelled && now - it.issuedAtMs in 0..120_000 }
     val playback = mode != MonitorMode.LIVE
-    val stations = if (playback) playStations else live.stations.filter { SeismicGeo.visible(it.latitude, it.longitude) }
+    var malaysiaStates by remember { mutableStateOf<List<SeismicStation>>(emptyList()) }
+    LaunchedEffect(malaysia, live.incident?.id, live.incident?.serial) {
+        if (malaysia) malaysiaStates = MalaysiaDrills.statePoints(ctx, live.incident?.takeIf { now - it.issuedAtMs in 0..600_000 })
+    }
+    val stations = if (playback) playStations else if (malaysia) malaysiaStates else if (japan) japanFrame?.stations.orEmpty() else live.stations.filter { SeismicGeo.visible(it.latitude, it.longitude) }
         .map { s -> when (StationFreshness.state(s, now, live.lastRtsAt)) {
             StationViewState.LIVE, StationViewState.OFFLINE -> s
             else -> s.copy(intensity = null, accelerationGal = null) } }
-    val counted = if (playback) stations else stations.filter { StationFreshness.state(it, now, live.lastRtsAt) == StationViewState.LIVE }
+    val counted = if (playback || japan || malaysia) stations.filter { it.intensity != null } else stations.filter { StationFreshness.state(it, now, live.lastRtsAt) == StationViewState.LIVE }
     val staleNote = !playback && !fresh && live.lastRtsAt > 0L
     // Each fresh frame from the network gives the quiet stations a brief glow, so a working feed is visible.
     val stationFlash = remember { Animatable(0f) }
@@ -246,7 +303,8 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
         MonitorMode.REPLAY -> report?.let { r -> r.latitude?.let { la -> r.longitude?.let { lo -> la to lo } } }
         MonitorMode.DRILL -> drill?.let { d -> d.latitude!! to d.longitude!! }
         MonitorMode.LIVE -> liveQuake?.let { q -> q.latitude!! to q.longitude!! }
-            ?: reports.firstOrNull { SeismicGeo.visible(it.latitude, it.longitude) }?.let { r -> r.latitude!! to r.longitude!! }
+            ?: reports.firstOrNull { (SeismicGeo.visible(it.latitude, it.longitude) || (japan && it.category == "日本氣象廳") || (malaysia && it.category == "MetMalaysia")) && it.latitude != null && it.longitude != null }
+                ?.let { r -> r.latitude!! to r.longitude!! }
     }
     val depth = when (mode) { MonitorMode.REPLAY -> report?.depthKm; MonitorMode.DRILL -> drill?.depthKm; else -> liveQuake?.depthKm } ?: 10.0
     val waveOrigin = when (mode) { MonitorMode.LIVE -> liveQuake?.originAtMs; else -> originMs }
@@ -267,10 +325,13 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
         // The map frames Taiwan in the space the header and sheet leave free, and glides when that space changes.
         val iosSpring = spring<Float>(dampingRatio = 1f, stiffness = 300f)
         val insetTop by animateFloatAsState(headerH.toFloat(), iosSpring, label = "inset-top")
-        val insetBottom by animateFloatAsState(if (wide) with(density) { bottomClear.toPx() } else sheetH.toFloat() + with(density) { bottomClear.toPx() }, iosSpring, label = "inset-bottom")
+        val insetBottom by animateFloatAsState(if (wide) with(density) { bottomClear.toPx() } else sheetH.toFloat(), iosSpring, label = "inset-bottom")
         val insetLeft by animateFloatAsState(if (wide) with(density) { (panelWidth + 16.dp).toPx() } else 0f, iosSpring, label = "inset-left")
 
-        MonitorMap(appDark, now, live.lastRtsAt, fresh, playback, reduceMotion, stations, layer, epicenter, depth, waveOrigin, clock, incident != null, countyValues, devicePlace, pulse, stationFlash.asState(),
+        if ((japan || malaysia) && (!playback || japanReplay) || japanReplay) JapanMonitorMap(appDark, stations, incident, epicenter, depth, waveOrigin, clock, japanPlace, pulse,
+            zoom, pan, { z, p -> zoom = z; pan = p }, insetLeft, insetTop, insetBottom,
+            if (incident?.id == "TRAINING_MALAYSIA" || (malaysia && incident?.id != "TRAINING_JAPAN")) AbroadEew.Region.MALAYSIA else AbroadEew.Region.JAPAN)
+        else MonitorMap(appDark, now, live.lastRtsAt, fresh, playback, reduceMotion, stations, layer, epicenter, depth, waveOrigin, clock, incident != null, countyValues, devicePlace, pulse, stationFlash.asState(),
             zoom, pan, { z, p -> zoom = z; pan = p }, insetLeft, insetTop, insetBottom,
             onPick = { selected = it }, stationsForTap = stations)
         Box(Modifier.fillMaxWidth().height(220.dp).background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(if (appDark) Color.Black.copy(alpha = .5f) else Color.White.copy(alpha = .55f), Color.Transparent))))
@@ -336,11 +397,15 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
 
         // ---------- The sheet ----------
         val sheetModifier = if (wide) Modifier.padding(start = 16.dp, top = mapTop, bottom = bottomClear).width(panelWidth).fillMaxHeight()
-            else Modifier.align(Alignment.BottomCenter).padding(bottom = bottomClear).fillMaxWidth().onSizeChanged { sheetH = it.height }
+            else Modifier.align(Alignment.BottomCenter).fillMaxWidth().onSizeChanged { sheetH = it.height }
         // Reports and the replay list leave only a strip of map; the monitor keeps more of it.
         val mapReserve by animateDpAsState(if (incident != null && !wide) bannerShift + 70.dp else if (section == 0 || playback) 150.dp else 96.dp, spring(.9f, 380f), label = "map-reserve")
         val maxSheet = if (wide) maxHeight else (maxHeight - with(density) { headerH.toDp() } - bottomClear - mapReserve).coerceAtLeast(220.dp)
-        MonitorSheet(sheetModifier, wide, maxSheet, section) {
+        // r62: on a phone the sheet runs to the bottom of the screen; the space behind the floating
+        // buttons is used, and the content scrolls clear of them.
+        MonitorSheet(sheetModifier, wide, maxSheet, section, bottomClear = if (wide) 0.dp else bottomClear, header = if (section == 0 && !playback) ({
+            MapPills(listOf("綜合", "測站", "震央"), listOf("綜合", "測站", "震央").indexOf(layer), { layer = listOf("綜合", "測站", "震央")[it]; selected = null })
+        }) else null) {
             AnimatedContent(section to playback, transitionSpec = {
                 (fadeIn(tween(220)) + slideInVertically(spring(.9f, 400f)) { it / 8 }) togetherWith fadeOut(tween(140))
             }, label = "monitor-section") { (s, inPlayback) ->
@@ -348,7 +413,6 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
                     when {
                         s == 0 -> {
                             if (missingSetup.isNotEmpty()) SetupRow(missingSetup, onSettings)
-                            MapPills(listOf("綜合", "測站", "震央"), listOf("綜合", "測站", "震央").indexOf(layer), { layer = listOf("綜合", "測站", "震央")[it]; selected = null })
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
                                     Text("即時監測", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
@@ -358,7 +422,10 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
                                 io.atmos.weather.ui.GlassSwitch(checked = live.enabled, onCheckedChange = { on ->
                                     if (on) ExpTechSeismicService.start(ctx) else ExpTechSeismicService.stop(ctx) })
                             }
-                            SeismicCountyMaxPanel(counted)
+                            if (japan) Text("測站：防災科研 強震モニタ · 地圖：地球地圖日本（國土地理院）", color = Color.White.copy(alpha = .6f), fontSize = 14.sp)
+                            if (malaysia) Text("馬來西亞沒有公開即時測站；地震資訊：EMSC 與 MetMalaysia，各州震度為本機推算", color = Color.White.copy(alpha = .6f), fontSize = 14.sp)
+                            SeismicCountyMaxPanel(counted, if (japan) remember { JapanStrongMotion.prefectures(ctx) } else if (malaysia) malaysiaStates.map { it.label } else SeismicWarningCounties.counties,
+                                if (japan) "各都道府縣即時最大震度" else if (malaysia) "各州預估最大震度" else "各縣市即時最大震度")
                             SeismicLatestReportCard(reports.firstOrNull(), reportsLoading, { details = it }, { section = 1 })
                         }
                         s == 1 -> SeismicReportsPanel(reports, reportsLoading, reportError, reportSource, onRefreshReports, onOpen = { details = it }, older = olderReports)
@@ -375,8 +442,9 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
                         else -> {
                             SeismicReplayPicker(reports, note, busy, onPick = { beginReplay(it) }, onRandom = { beginReplay(null) })
                             SeismicDrillPanel(
-                                onGeneral = { beginDrill(SeismicSimulation.scenario(System.currentTimeMillis())) },
-                                onChiChi = { beginDrill(SeismicSimulation.scenario(System.currentTimeMillis(), strong = true)) },
+                                onGeneral = { beginDrill(if (malaysia) MalaysiaDrills.scenario(ctx, System.currentTimeMillis(), sumatra = false) else if (japan) JapanDrills.scenario(ctx, System.currentTimeMillis(), nankai = false) else SeismicSimulation.scenario(System.currentTimeMillis())) },
+                                onChiChi = { beginDrill(if (malaysia) MalaysiaDrills.scenario(ctx, System.currentTimeMillis(), sumatra = true) else if (japan) JapanDrills.scenario(ctx, System.currentTimeMillis(), nankai = true) else SeismicSimulation.scenario(System.currentTimeMillis(), strong = true)) },
+                                japan = japan, malaysia = malaysia,
                                 onCustom = { place, m -> beginDrill(SeismicSimulation.custom(System.currentTimeMillis(), place, m)) })
                         }
                     }
@@ -581,19 +649,22 @@ private fun StationCard(s: SeismicStation, onClose: () -> Unit) {
  * or the map more room; on wide screens it is a side panel instead.
  */
 @Composable
-private fun MonitorSheet(modifier: Modifier, wide: Boolean, maxHeight: androidx.compose.ui.unit.Dp, section: Int, content: @Composable () -> Unit) {
+private fun MonitorSheet(modifier: Modifier, wide: Boolean, maxHeight: androidx.compose.ui.unit.Dp, section: Int,
+                         bottomClear: androidx.compose.ui.unit.Dp = 0.dp, header: (@Composable () -> Unit)? = null, content: @Composable () -> Unit) {
     var tall by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(section) { if (section != 0) tall = true }
     val limit by animateDpAsState(if (wide) maxHeight else if (tall) maxHeight else (maxHeight * .34f).coerceAtLeast(190.dp), spring(.9f, 380f), label = "sheet")
-    Column(modifier.clip(if (wide) RoundedCornerShape(26.dp) else RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp, bottomStart = 26.dp, bottomEnd = 26.dp))
-        .background(MapChrome.Card).border(.6.dp, Color.White.copy(alpha = .1f), RoundedCornerShape(26.dp)).testTag("seismic-sheet")
-        .then(if (wide) Modifier else Modifier.padding(horizontal = 8.dp))) {
-        if (!wide) Box(Modifier.fillMaxWidth().height(26.dp)
+    val shape = if (wide) RoundedCornerShape(26.dp) else RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+    Column(modifier.clip(shape).background(MapChrome.Card).border(.6.dp, Color.White.copy(alpha = .1f), shape).testTag("seismic-sheet")) {
+        if (!wide) Box(Modifier.fillMaxWidth().height(28.dp)
             .pointerInput(Unit) { detectVerticalDragGestures { _, d -> if (d < -6) tall = true else if (d > 6) tall = false } }
             .clickable(onClickLabel = if (tall) "縮小面板" else "展開面板") { tall = !tall }, contentAlignment = Alignment.Center) {
             Box(Modifier.size(width = 40.dp, height = 5.dp).clip(CircleShape).background(Color.White.copy(alpha = .3f)))
         }
-        Column(Modifier.heightIn(max = limit).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp).padding(bottom = 14.dp, top = if (wide) 14.dp else 0.dp)) {
+        // The switch stays put while the content under it scrolls.
+        header?.let { Box(Modifier.padding(horizontal = 16.dp).padding(top = if (wide) 14.dp else 0.dp, bottom = 10.dp)) { it() } }
+        Column(Modifier.heightIn(max = limit + bottomClear).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)
+            .padding(bottom = 14.dp + bottomClear, top = if (wide && header == null) 14.dp else 0.dp)) {
             content()
         }
     }

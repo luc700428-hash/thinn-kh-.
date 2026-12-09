@@ -241,7 +241,7 @@ fun StarMapPage(city: WeatherCity, fixedTime: Instant? = null, startView: Pair<F
             color = Color.White, fontSize = 15.sp, modifier = Modifier.align(Alignment.Center).clip(RoundedCornerShape(99.dp)).background(glass).padding(horizontal = 16.dp, vertical = 10.dp))
 
         // ---- bottom: the compass tape, then one small dock (or the picked object's card)
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(bottom = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(bottom = io.atmos.weather.ui.workspaceBottomPadding(0.dp)).padding(bottom = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             when (panel) {
                 "layers" -> LayersPanel(showLines, showNames, showMilky, showGrid, red) { k ->
                     when (k) { 0 -> showLines = !showLines; 1 -> showNames = !showNames; 2 -> showMilky = !showMilky; 3 -> showGrid = !showGrid; 4 -> red = !red }; frame++ }

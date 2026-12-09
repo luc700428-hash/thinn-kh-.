@@ -60,8 +60,10 @@ internal fun CalendarPageV2() {
         rows = events.map { CalendarWeather.Row(it, null, null) }
         // Fill in place by place, so the list appears at once and the weather arrives as it is found.
         val out = events.map { CalendarWeather.Row(it, null, null) }.toMutableList()
+        val here = io.atmos.weather.comfort.ComfortStore.current(ctx)?.let {
+            CalendarWeather.Place(io.atmos.weather.location.LocationLabels.clean(it.name), it.coordinate.latitude, it.coordinate.longitude) }
         events.forEachIndexed { i, e ->
-            val place = CalendarWeather.locate(ctx, e.location)
+            val place = if (e.location.isBlank()) here else CalendarWeather.locate(ctx, e.location) ?: here
             val w = place?.let { LifeSources.weather(ctx, it.name, it.lat, it.lon) }
             out[i] = CalendarWeather.Row(e, place, w?.let { CalendarWeather.forecast(it, e) })
             rows = out.toList()
@@ -80,9 +82,9 @@ internal fun CalendarPageV2() {
             }
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
-                Text(when { !allowed -> "行程旁直接看天氣"; list == null -> "正在讀取行事曆"; list.isEmpty() -> "未來 7 天沒有外出行程"
+                Text(when { !allowed -> "行程旁直接看天氣"; list == null -> "正在讀取行事曆"; list.isEmpty() -> "未來 7 天沒有行程"
                     else -> "未來 7 天 ${list.size} 個行程" }, color = MaterialTheme.colorScheme.onSurface, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                Text(when { !allowed -> "只讀取、不修改你的行事曆"; list.isNullOrEmpty() -> "行程要填地點才會出現"
+                Text(when { !allowed -> "只讀取、不修改你的行事曆"; list.isNullOrEmpty() -> "新增行程後會出現在這裡"
                     wet == 0 -> "都不太會下雨"; else -> "$wet 個行程可能遇到雨，記得帶傘" },
                     color = if (wet > 0) rainColor(60) else dim, fontSize = 15.sp, fontWeight = FontWeight.Medium)
             }
@@ -97,25 +99,35 @@ internal fun CalendarPageV2() {
             }.padding(vertical = 10.dp))
         }
     }
-    if (!allowed) { Note("只讀取未來 7 天「有填地點」的行程，資料只留在手機上。"); return }
+    if (!allowed) { Note("只讀取未來 7 天的行程，資料只留在手機上。"); return }
+    // How early the alarm rings before an event.
+    var lead by remember { mutableIntStateOf(LifeStore.calendarAlarmLead(ctx)) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("鬧鐘提前", color = MaterialTheme.colorScheme.onSurface, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(end = 10.dp))
+        io.atmos.weather.ui.GlassChoiceGroup(listOf("15 分", "30 分", "1 小時", "2 小時"), listOf(15, 30, 60, 120).indexOf(lead),
+            { lead = listOf(15, 30, 60, 120)[it]; LifeStore.setCalendarAlarmLead(ctx, lead) })
+    }
     val zone = ZoneId.systemDefault()
     list.orEmpty().groupBy { it.event.begin.atZone(zone).toLocalDate() }.forEach { (day, items) ->
         val today = LocalDate.now()
         SectionTitle(when (day) { today -> "今天"; today.plusDays(1) -> "明天"; else -> DateTimeFormatter.ofPattern("M/d（E）", Locale.TAIWAN).format(day) },
             Icons.Rounded.Event, IOSColors.red, "${items.size} 個")
-        items.forEach { r -> EventCard(r, done) }
+        items.forEach { r -> EventCard(r, done, lead) }
     }
     if (list != null && list.isEmpty()) GlassSurface(Modifier.fillMaxWidth()) {
-        Body("行程加上地點就會出現在這裡")
+        Body("在行事曆新增行程，就會在這裡看到當時的天氣")
     }
 }
 
 @Composable
-private fun EventCard(r: CalendarWeather.Row, done: Boolean) {
+private fun EventCard(r: CalendarWeather.Row, done: Boolean, lead: Int) {
     val zone = ZoneId.systemDefault()
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
     val f = r.forecast
-    Row(Modifier.fillMaxWidth().frosted(20.dp).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+    val ctx = LocalContext.current
+    var open by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().frosted(20.dp).clickable(onClickLabel = "更多動作") { open = !open }.padding(14.dp)) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.width(56.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(if (r.event.allDay) "全天" else DateTimeFormatter.ofPattern("HH:mm").format(r.event.begin.atZone(zone)),
                 color = MaterialTheme.colorScheme.onSurface, fontSize = 16.sp, fontWeight = FontWeight.Bold)
@@ -125,8 +137,8 @@ private fun EventCard(r: CalendarWeather.Row, done: Boolean) {
         Column(Modifier.weight(1f)) {
             Text(r.event.title, color = MaterialTheme.colorScheme.onSurface, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.Place, null, Modifier.size(14.dp), tint = dim)
-                Text(r.event.location, color = dim, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Icon(if (r.event.location.isBlank()) Icons.Rounded.MyLocation else Icons.Rounded.Place, null, Modifier.size(14.dp), tint = dim)
+                Text(r.event.location.ifBlank { r.place?.let { "目前位置 · ${it.name}" } ?: "目前位置" }, color = dim, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Text(when { f != null -> CalendarWeather.advice(f); r.place == null && done -> "找不到這個地點"; r.place == null -> "正在查詢地點…"; else -> "預報尚未涵蓋這個時間" },
                 color = if (f != null && (f.rain ?: 0) >= 30) rainColor(f.rain) else dim, fontSize = 14.sp, fontWeight = FontWeight.Medium)
@@ -136,6 +148,35 @@ private fun EventCard(r: CalendarWeather.Row, done: Boolean) {
             Text(f.temperature?.let { "$it°" } ?: "—", color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             f.rain?.let { Text("$it%", color = rainColor(it), fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
         }
+    }
+    // Things to do for this event: an alarm before it, directions, a weather reminder.
+    androidx.compose.animation.AnimatedVisibility(open, enter = androidx.compose.animation.expandVertically(androidx.compose.animation.core.spring(.8f, 380f)) + androidx.compose.animation.fadeIn(),
+        exit = androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.spring(1f, 500f)) + androidx.compose.animation.fadeOut()) {
+        Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val ring = r.event.begin.minusSeconds(lead * 60L).atZone(zone)
+            EventAction(Icons.Rounded.Alarm, "設鬧鐘", Modifier.weight(1f)) {
+                runCatching { ctx.startActivity(Intent(android.provider.AlarmClock.ACTION_SET_ALARM)
+                    .putExtra(android.provider.AlarmClock.EXTRA_HOUR, ring.hour).putExtra(android.provider.AlarmClock.EXTRA_MINUTES, ring.minute)
+                    .putExtra(android.provider.AlarmClock.EXTRA_MESSAGE, r.event.title + (f?.let { " · " + CalendarWeather.advice(it) } ?: ""))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            }
+            if (r.event.location.isNotBlank()) EventAction(Icons.Rounded.Directions, "導航", Modifier.weight(1f)) {
+                runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(CalendarWeather.cleanPlace(r.event.location)))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            }
+            EventAction(Icons.Rounded.NotificationsActive, "出門前提醒", Modifier.weight(1f)) {
+                LifeStore.addEventReminder(ctx, r.event.id, r.event.title, r.event.begin.toEpochMilli() - lead * 60_000L, f?.let { CalendarWeather.advice(it) })
+                android.widget.Toast.makeText(ctx, "會在 ${DateTimeFormatter.ofPattern("M/d HH:mm").format(ring)} 提醒你", android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+    }
+}
+
+@Composable private fun EventAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, modifier: Modifier, onClick: () -> Unit) {
+    Column(modifier.clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.primary.copy(alpha = .12f)).clickable(onClick = onClick)
+        .padding(vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+        Text(label, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp, maxLines = 1)
     }
 }
 

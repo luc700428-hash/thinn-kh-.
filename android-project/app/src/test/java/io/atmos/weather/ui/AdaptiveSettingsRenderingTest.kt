@@ -18,6 +18,7 @@ import org.junit.Test
 import androidx.compose.foundation.background
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
@@ -83,6 +84,39 @@ class AdaptiveSettingsRenderingTest {
             }
         }
         assertTrue(tools, tools.contains("第 2 報") && tools.contains("上一報") && tools.contains("各地預估震度") && tools.contains("花蓮縣") && tools.contains("自訂演練"))
+    }
+
+    @Test fun japanMonitorMapDrawsPrefecturesStationsAndWaves() {
+        val ctx = org.robolectric.RuntimeEnvironment.getApplication()
+        kotlinx.coroutines.runBlocking { io.atmos.weather.earthquake.JapanPrefectureAtlas.load(ctx) }
+        val inc = io.atmos.weather.earthquake.JapanDrills.scenario(ctx, 1_000_000L, nankai = true)
+        val net = io.atmos.weather.earthquake.JapanStrongMotion.points(ctx).map { io.atmos.weather.earthquake.SeismicStation(it.code, it.pref, it.lat, it.lon, null, null) }
+        val at = 1_000_000L + 38_000L
+        val st = io.atmos.weather.earthquake.SeismicDrillField.stations(inc, net, at)
+        render("japan-monitor", 822, 1500) {
+            androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.size(411.dp, 750.dp)) {
+                io.atmos.weather.earthquake.JapanMonitorMap(true, st, inc, inc.latitude!! to inc.longitude!!, 20.0, inc.originAtMs,
+                    androidx.compose.runtime.remember { androidx.compose.runtime.mutableLongStateOf(at) }, io.atmos.weather.earthquake.AbroadEew.Place(35.68, 139.76),
+                    androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(1f) }, 1f, androidx.compose.ui.geometry.Offset.Zero, { _, _ -> }, 0f, 0f, 0f)
+            }
+        }
+    }
+
+    @Test fun malaysiaMonitorMapDrawsStatesAndNeighbours() {
+        val ctx = org.robolectric.RuntimeEnvironment.getApplication()
+        kotlinx.coroutines.runBlocking { io.atmos.weather.earthquake.JapanPrefectureAtlas.load(ctx, io.atmos.weather.earthquake.JapanPrefectureAtlas.MALAYSIA)
+            io.atmos.weather.earthquake.JapanPrefectureAtlas.load(ctx, io.atmos.weather.earthquake.JapanPrefectureAtlas.SEA_COAST) }
+        val inc = io.atmos.weather.earthquake.MalaysiaDrills.scenario(ctx, 1_000_000L, sumatra = true)
+        val pts = kotlinx.coroutines.runBlocking { io.atmos.weather.earthquake.MalaysiaDrills.statePoints(ctx, inc) }
+        val at = 1_000_000L + 60_000L
+        render("malaysia-monitor", 822, 1500) {
+            androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.size(411.dp, 750.dp)) {
+                io.atmos.weather.earthquake.JapanMonitorMap(true, pts, inc, null, 20.0, inc.originAtMs,
+                    androidx.compose.runtime.remember { androidx.compose.runtime.mutableLongStateOf(at) }, io.atmos.weather.earthquake.AbroadEew.Place(3.14, 101.69),
+                    androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(1f) }, 1f, androidx.compose.ui.geometry.Offset.Zero, { _, _ -> }, 0f, 0f, 0f,
+                    io.atmos.weather.earthquake.AbroadEew.Region.MALAYSIA)
+            }
+        }
     }
 
     @Test fun eewBannerReadsAtAGlance() {

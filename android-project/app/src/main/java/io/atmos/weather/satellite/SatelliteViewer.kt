@@ -546,7 +546,7 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
             MapRoundButton(Icons.Rounded.MyLocation, "回到所在地", { centerLon = longitude.coerceIn(80.0, 170.0); centerLat = latitude.coerceIn(-10.0, 55.0); if (size.width > 0) pxPerKm = size.width / (28.0 * 111.2 * COS) })
         }
 
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(bottom = io.atmos.weather.ui.workspaceBottomPadding(0.dp)).padding(horizontal = 12.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             androidx.compose.animation.AnimatedVisibility(layers and SatelliteLayer.RAIN.bit != 0 && forecastNow,
                 enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) { RainLegend(Modifier.padding(bottom = 8.dp)) }
             if (fieldStatus.isNotEmpty()) MapNote(fieldStatus, Modifier.padding(bottom = 6.dp))

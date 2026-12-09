@@ -15,6 +15,7 @@ import io.atmos.weather.ui.I18n
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.suspendCancellableCoroutine
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -42,7 +43,9 @@ import kotlin.math.pow
 object AbroadEew {
     enum class Region(val label: String, val feed: String, val zone: String) {
         JAPAN("日本 · 氣象廳緊急地震速報", "jma_eew", "Asia/Tokyo"),
-        CHINA("中國 · 中國地震預警網", "cenc_eew", "Asia/Shanghai")
+        CHINA("中國 · 中國地震預警網", "cenc_eew", "Asia/Shanghai"),
+        /** No public early warning exists; the fastest public sources are EMSC and MetMalaysia. */
+        MALAYSIA("馬來西亞 · MetMalaysia 與 EMSC 即時地震", "", "Asia/Kuala_Lumpur")
     }
 
     data class Place(val lat: Double, val lon: Double)
@@ -54,6 +57,11 @@ object AbroadEew {
         if (lat in 21.7..26.5 && lon in 118.0..122.4) return null
         val japan = (lat in 30.0..45.8 && lon in 129.4..146.0) || (lat in 24.0..30.0 && lon in 122.9..131.5) || (lat in 33.0..34.8 && lon in 128.9..129.6)
         if (japan) return Region.JAPAN
+        // Peninsular Malaysia (Singapore left out), Sarawak, Sabah and Labuan.
+        val singapore = lat in 1.15..1.48 && lon in 103.6..104.1
+        val peninsula = lat in 1.2..6.8 && lon in 99.5..104.6
+        val borneo = lat in .8..7.5 && lon in 109.5..119.4 && !(lat in 4.0..5.1 && lon in 114.0..115.4) // not Brunei
+        if (!singapore && (peninsula || borneo)) return Region.MALAYSIA
         val korea = lat in 33.0..38.7 && lon in 124.5..129.6
         val mongolia = lat >= 43.5 && lon in 88.0..116.0
         val southeast = (lat < 21.5 && lon < 108.0) || (lat < 20.0 && lon > 112.0)
@@ -84,6 +92,9 @@ object AbroadEew {
         return when { i < .5 -> "0"; i < 1.5 -> "1"; i < 2.5 -> "2"; i < 3.5 -> "3"; i < 4.5 -> "4"; i < 5.0 -> "5-"; i < 5.5 -> "5+"; i < 6.0 -> "6-"; i < 6.5 -> "6+"; else -> "7" }
     }
 
+    /** JMA's 5-/5+/6-/6+ written the way the rest of the app writes them (5弱/5強/6弱/6強). */
+    fun cwaGrade(jma: String): String = when (jma) { "5-" -> "5弱"; "5+" -> "5強"; "6-" -> "6弱"; "6+" -> "6強"; else -> jma }
+
     private fun epochMs(text: String?, zone: String): Long? = runCatching {
         LocalDateTime.parse(text!!.replace('-', '/'), DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss")).atZone(ZoneId.of(zone)).toInstant().toEpochMilli()
     }.getOrNull()
@@ -109,6 +120,7 @@ object AbroadEew {
                     o.optDouble("Latitude").takeIf { it.isFinite() }, o.optDouble("Longitude").takeIf { it.isFinite() }, false, false,
                     originAtMs = epochMs(o.optString("OriginTime"), region.zone), maximumIntensity = o.optString("MaxIntensity").takeIf { it.isNotBlank() })
             }
+            Region.MALAYSIA -> null
         }
     }.getOrNull()
 
@@ -125,6 +137,7 @@ object AbroadEew {
             val at = place(ctx)
             val region = at?.let { region(it.lat, it.lon) }
             if (at == null || region == null) { delay(10 * 60_000L); continue }
+            if (region == Region.MALAYSIA) { MalaysiaQuakes.listen(ctx, scope, client, status) { handle(ctx, it, region) }; delay(5_000L); continue }
             status("${region.label} · 連線中")
             val closed = suspendCancellableCoroutine<Unit> { c ->
                 val ws = client.newWebSocket(Request.Builder().url("wss://ws-api.wolfx.jp/${region.feed}").build(), object : WebSocketListener() {
@@ -152,9 +165,13 @@ object AbroadEew {
         val at = place(ctx) ?: return
         val lat = e.latitude ?: return; val lon = e.longitude ?: return
         val km = SeismicWavePhysics.epicentralKm(at.lat, at.lon, lat, lon)
-        if (km > 800) return
+        if (km > (if (region == Region.MALAYSIA) 1600 else 800)) return
         val grade = estimate(e.magnitude, e.depthKm, km) ?: return
         if (grade == "0") return
+        // The app's own monitor shows the same warning (card, countdown and intensity), not only the notification.
+        val travelShown = SeismicLocalPrediction.travelSeconds((e.depthKm ?: 10.0).coerceIn(0.0, 700.0), km.coerceAtMost(1200.0))
+        val shown = e.copy(localGrade = cwaGrade(grade), localArrivalAtMs = travelShown?.let { (e.originAtMs ?: e.issuedAtMs) + (it * 1000).toLong() })
+        ExpTechSeismicService.live.update { st -> st.copy(incident = shown, recentIncidents = (listOf(shown) + st.recentIncidents.filterNot { it.id == shown.id }).take(20)) }
         val minimum = ctx.getSharedPreferences("thinn_seismic_v15", Context.MODE_PRIVATE).getString("abroad_eew_minimum", "2") ?: "2"
         val order = listOf("0", "1", "2", "3", "4", "5-", "5+", "6-", "6+", "7")
         if (order.indexOf(grade) < order.indexOf(minimum)) return
@@ -172,7 +189,7 @@ object AbroadEew {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         if (nm?.getNotificationChannel(channel)?.importance == NotificationManager.IMPORTANCE_NONE) return
         val seconds = arrival?.let { ((it - System.currentTimeMillis()) / 1000).coerceAtLeast(0) }
-        val title = if (e.urgent) "緊急地震速報（警報）· 強い揺れに警戒" else "地震速報 · ${region.label}"
+        val title = if (e.urgent) "緊急地震速報（警報）· 強い揺れに警戒" else if (region == Region.MALAYSIA) "有感地震 · ${e.source}" else "地震速報 · ${region.label}"
         val detail = "${e.epicenter} · ${SeismicDisplayFormat.magnitude(e.magnitude)} · 距離 ${km.toInt()} 公里 · 所在地推算震度 $grade" +
             (seconds?.let { if (it > 0) " · 約 $it 秒後到達" else " · 搖晃可能已到達" } ?: "")
         val open = PendingIntent.getActivity(ctx, 29210, Intent(ctx, io.atmos.weather.MainActivity::class.java).putExtra("open_earthquake_center", true)
@@ -182,6 +199,8 @@ object AbroadEew {
             .setStyle(NotificationCompat.BigTextStyle().bigText(I18n.t("$detail\n趴下、掩護、穩住 · ${e.source} 第 ${e.serial} 報\n所在地震度與到達時間為本機推算，請以當地政府警報為準")))
             .setPriority(NotificationCompat.PRIORITY_MAX).setCategory(NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setContentIntent(open).setTimeoutAfter(120_000L)
+        // 緊急地震速報（警報）: like a CWA warning, it opens over the lock screen.
+        if (e.urgent) b.setFullScreenIntent(open, true)
         if (arrival != null && arrival > System.currentTimeMillis()) LiveUpdates.promote(b, null, arrival, SurfacePreferences.Group.EEW, ctx)
         else LiveUpdates.promote(b, "地震速報", null, SurfacePreferences.Group.EEW, ctx)
         runCatching { WeatherNotificationDispatcher.post(ctx, 29210, b.build(), title, detail, XiaomiFocusBridge.Kind.SEISMIC_EEW) }

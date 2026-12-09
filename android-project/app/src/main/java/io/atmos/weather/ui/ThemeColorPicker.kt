@@ -11,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -59,26 +60,51 @@ import androidx.compose.ui.unit.sp
   items(AppThemeColor.entries,key={it.id}) {theme->
    val chosen=selected==theme
    val colors=BrandPalette.scheme(theme,dark)
-   Column(Modifier.fillMaxWidth().heightIn(min=184.dp).iosJellyPress().clip(RoundedCornerShape(22.dp))
-    .background(Brush.linearGradient(listOf(colors.surface,colors.surfaceVariant)))
-    .border(if(chosen)2.dp else 1.dp,if(chosen)colors.primary else colors.outlineVariant,RoundedCornerShape(22.dp))
+   val c1=Color(theme.primaryArgb);val s1=Color(theme.swatchArgb)
+   val c2=if(theme.dual)Color(theme.secondArgb) else c1;val s2=if(theme.dual)Color(theme.secondSwatchArgb) else s1
+   val ring by androidx.compose.animation.core.animateFloatAsState(if(chosen)1f else 0f,androidx.compose.animation.core.spring(.7f,380f),label="theme-ring")
+   Column(Modifier.fillMaxWidth().iosJellyPress().clip(RoundedCornerShape(26.dp))
+    .background(colors.surface)
+    .border((1f+1.5f*ring).dp,androidx.compose.ui.graphics.lerp(colors.outlineVariant,c1,ring),RoundedCornerShape(26.dp))
     .semantics{contentDescription="主題顏色：${theme.title}";stateDescription=if(chosen)"已選取" else "未選取"}
     .selectable(chosen,role=Role.RadioButton,onClick={
      if(onChoose!=null)onChoose(theme) else {
       AppThemeColors.update(context,theme);io.atmos.weather.widgets.WidgetSync.refreshCached(context)
      }
-    }).padding(14.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-    Box(Modifier.fillMaxWidth().height(92.dp)) {
-     Box(Modifier.align(Alignment.CenterEnd).size(72.dp).testTag("theme-swatch-${theme.id}")
-      .clip(RoundedCornerShape(6.dp)).background(Color(theme.swatchArgb))
-      .border(1.dp,colors.outline.copy(alpha=.30f),RoundedCornerShape(6.dp)))
-     AppText(if(chosen)"✓ 已選擇" else "預覽",fontSize=14.sp,
-      color=if(chosen)colors.onPrimary else colors.onSurface,
-      modifier=Modifier.align(Alignment.TopStart).clip(RoundedCornerShape(12.dp))
-       .background(if(chosen)colors.primary else colors.surfaceVariant).padding(horizontal=9.dp,vertical=5.dp))
+    }).padding(10.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+    // A small screen painted in the theme: a gradient header, a switch, a button and a chart line.
+    Box(Modifier.fillMaxWidth().height(118.dp).clip(RoundedCornerShape(18.dp))
+     .background(Brush.linearGradient(listOf(s1,s2)))
+     .drawWithCache {
+      val line=androidx.compose.ui.graphics.Path().apply {
+       moveTo(size.width*.1f,size.height*.78f);cubicTo(size.width*.3f,size.height*.55f,size.width*.45f,size.height*.9f,size.width*.62f,size.height*.62f)
+       cubicTo(size.width*.75f,size.height*.42f,size.width*.82f,size.height*.55f,size.width*.92f,size.height*.4f)}
+      onDrawBehind {
+       drawRect(Brush.verticalGradient(listOf(Color.White.copy(alpha=.35f),Color.Transparent),0f,size.height*.5f))
+       drawPath(line,Brush.horizontalGradient(listOf(c1,c2)),style=androidx.compose.ui.graphics.drawscope.Stroke(3.dp.toPx(),cap=androidx.compose.ui.graphics.StrokeCap.Round))
+      }
+     }.testTag("theme-swatch-${theme.id}")) {
+     // Switch.
+     Box(Modifier.align(Alignment.TopStart).padding(10.dp).size(38.dp,22.dp).clip(RoundedCornerShape(11.dp)).background(c1)) {
+      Box(Modifier.align(Alignment.CenterEnd).padding(2.dp).size(18.dp).clip(RoundedCornerShape(9.dp)).background(Color.White))
+     }
+     // Button.
+     Box(Modifier.align(Alignment.TopEnd).padding(10.dp).height(22.dp).width(46.dp).clip(RoundedCornerShape(11.dp))
+      .background(Brush.horizontalGradient(listOf(c1,c2))))
+     if(chosen)Box(Modifier.align(Alignment.BottomEnd).padding(8.dp).size(26.dp).clip(RoundedCornerShape(13.dp)).background(Color.White),
+      contentAlignment=Alignment.Center){AppText("✓",color=c1,fontSize=15.sp,fontWeight=FontWeight.Bold)}
     }
-    AppText(theme.title,color=colors.onSurface,fontSize=18.sp,fontWeight=FontWeight.Bold)
-    AppText(if(chosen)"目前預覽" else "淺色與深色皆適用",color=colors.onSurfaceVariant,fontSize=14.sp,lineHeight=20.sp)
+    Row(Modifier.padding(horizontal=4.dp),verticalAlignment=Alignment.CenterVertically) {
+     Column(Modifier.weight(1f)) {
+      AppText(theme.title,color=colors.onSurface,fontSize=17.sp,fontWeight=FontWeight.Bold,maxLines=1)
+      AppText(if(chosen)"目前預覽" else if(theme.dual)"雙色" else "單色",color=colors.onSurfaceVariant,fontSize=14.sp,lineHeight=20.sp)
+     }
+     // The theme's colours as overlapping dots.
+     Box(Modifier.size(if(theme.dual)34.dp else 20.dp,20.dp)) {
+      Box(Modifier.size(20.dp).clip(RoundedCornerShape(10.dp)).background(c1).border(2.dp,colors.surface,RoundedCornerShape(10.dp)))
+      if(theme.dual)Box(Modifier.align(Alignment.CenterEnd).size(20.dp).clip(RoundedCornerShape(10.dp)).background(c2).border(2.dp,colors.surface,RoundedCornerShape(10.dp)))
+     }
+    }
    }
   }
  }

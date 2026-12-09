@@ -58,8 +58,8 @@ import kotlin.math.ceil
     val counties = remember(incident.id, incident.serial) { SeismicCountyEstimate.view(incident) }
     val t = now.value
     val local = SeismicLocalPrediction.resolve(incident, place, t)
-    val grade = (local.intensity ?: SeismicCountyEstimate.forPlace(counties, place?.name))?.replace("級以上", "")?.removeSuffix("級")
-    val at = local.arrivalAtMs ?: run {
+    val grade = incident.localGrade ?: (local.intensity ?: SeismicCountyEstimate.forPlace(counties, place?.name))?.replace("級以上", "")?.removeSuffix("級")
+    val at = incident.localArrivalAtMs ?: local.arrivalAtMs ?: run {
         val lat = incident.latitude; val lon = incident.longitude; val origin = incident.originAtMs
         if (place == null || lat == null || lon == null || origin == null) null
         else SeismicLocalPrediction.travelSeconds(incident.depthKm ?: 10.0, SeismicWavePhysics.epicentralKm(lat, lon, place.lat, place.lon))
@@ -70,7 +70,8 @@ import kotlin.math.ceil
     val total = at?.let { ((it - start) / 1000f).coerceAtLeast(1f) }
     val fraction = if (left != null && total != null) (left / total).coerceIn(0f, 1f) else 0f
 
-    val caption = when (mode) { "replay" -> "歷史回放"; "drill" -> "演練"; else -> "收到地震預警" }
+    val caption = when (mode) { "replay" -> "歷史回放"; "drill" -> "演練"
+        else -> if (incident.id.startsWith("emsc-") || incident.id.startsWith("metmy-")) "有感地震資訊" else "收到地震預警" }
     val edge = if (live) .45f + .55f * pulse.value else .6f
     Column(modifier.clip(RoundedCornerShape(26.dp)).background(io.atmos.weather.ui.MapChrome.Card)
         .drawBehind {

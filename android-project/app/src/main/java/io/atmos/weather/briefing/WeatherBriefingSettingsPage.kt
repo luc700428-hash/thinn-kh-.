@@ -54,8 +54,9 @@ fun WeatherBriefingSettingsPage(onClose:()->Unit) {
     fun change(next:List<WeatherBriefingSlot>) { WeatherBriefingStore.save(context,next);slots=next }
     var centerOpen by remember { mutableStateOf(false) }
     io.atmos.weather.ui.WorkspacePageSheet(onDismissRequest=onClose,containerColor=MaterialTheme.colorScheme.background,contentColor=ink) {
-        Column(Modifier.fillMaxWidth().heightIn(max=750.dp).appleBouncingScroll().verticalScroll(rememberScrollState())
-            .padding(horizontal=22.dp).padding(bottom=36.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+        // The page fills the screen to the bottom (it used to stop at 750 dp and leave a blank strip).
+        Column(Modifier.fillMaxWidth().weight(1f).appleBouncingScroll().verticalScroll(rememberScrollState())
+            .padding(horizontal=22.dp).padding(bottom=io.atmos.weather.ui.workspaceBottomPadding(36.dp)),verticalArrangement=Arrangement.spacedBy(12.dp)) {
             io.atmos.weather.ui.IOSSettingsHeader("天氣提醒與通知",onClose)
             io.atmos.weather.ui.SettingsArt(io.atmos.weather.ui.SettingsArtKind.BRIEFINGS)
             io.atmos.weather.comfort.ComfortSections(onOpenCenter={centerOpen=true})

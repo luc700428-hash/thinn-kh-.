@@ -39,7 +39,8 @@ object LifestyleAdvisor {
                   now: Instant = Instant.now(), preferences: LifestylePreferences = LifestylePreferences()): OutfitPlan {
         val observedFeels = weather.feelsLikeC?.takeIf{it.isFinite()&&it in -90.0..70.0} ?: weather.temperatureC
         val coldNow=minOf(weather.temperatureC,observedFeels)
-        val current=(if(coldNow<21) coldNow else observedFeels)+preferences.comfort.adjustmentC+preferences.calibrationC
+        val base=if(coldNow<21) coldNow else observedFeels
+        val current=base+preferences.comfort.adjust(base)+preferences.calibrationC
         val future=weather.hourly.filter {it.at>=now&&it.at<=now.plusSeconds(6*3600)}.sortedBy{it.at}
         val laterMinimum=future.mapNotNull{it.temperatureC?.takeIf(Double::isFinite)}.minOrNull()
         val coldestActual=minOf(weather.temperatureC,laterMinimum?:weather.temperatureC)
@@ -81,6 +82,7 @@ object LifestyleAdvisor {
         }
         val adjustedBottoms = if (mode == OutingMode.MOTORBIKE) "包覆腿部的透氣長褲，避免短褲騎車" else styledBottoms
         val adjustedTop = when {
+            preferences.sweaty && current >= 26 -> "吸濕排汗、快乾材質的上衣，可多帶一件替換"
             mode == OutingMode.WALK && current >= 20 -> "吸濕排汗運動上衣，適合跑步與運動"
             mode == OutingMode.OUTDOORS && current >= 25 -> "透氣排汗上衣，長時間日曬可加薄防曬長袖"
             else -> styledTop
@@ -98,7 +100,9 @@ object LifestyleAdvisor {
             if(laterMinimum!=null&&weather.temperatureC-laterMinimum>=6)add("未來六小時可能降溫約 ${(weather.temperatureC-laterMinimum).roundToInt()}°C，外套別留在家。")
             if(coatRequired&&(weather.windKmh?:0.0)>=18)add("風勢會加重冷感，外層選防風材質；騎車時留意側風。")
             if(coatRequired&&currentRain)add("濕冷時衣物保持乾燥，雨衣內仍要留保暖層。")
-            if((weather.currentUv?:0.0)>=6)add("紫外線偏強，準備防曬、帽子與飲水。")
+            if((weather.currentUv?:0.0)>=(if(preferences.sunSensitive)3.0 else 6.0))add("紫外線偏強，準備防曬、帽子與飲水。")
+            if(preferences.comfort.heatSensitive&&current>=28)add("你比較怕熱：選淺色寬鬆衣物，多補水、找陰涼處休息。")
+            if(preferences.comfort==TemperatureComfort.BOTH&&laterMinimum!=null&&weather.temperatureC-laterMinimum>=4)add("你怕冷也怕熱：穿可穿脫的薄層，熱了脫、涼了加。")
         }
         val umbrella = when {
             highWind && (rainExpected || moderateRain) -> "風勢強，不建議撐傘；改準備防水外套並注意安全"
@@ -146,7 +150,9 @@ object LifestyleAdvisor {
             coldest<10 -> "要，保暖外套搭配中層，頭頸與腳踝也要遮好"
             coatRequired -> if(coldNow<21)"要，現在偏涼，穿件可脫的外套" else "要帶，現在不冷但六小時內會轉涼"
             mode==OutingMode.MOTORBIKE&&current<25 -> "帶防風薄外套，騎車迎風會更涼"
-            preferences.comfort==TemperatureComfort.FEELS_COLD -> "帶一件薄外套，冷氣房和傍晚可加上"
+            preferences.windSensitive&&(weather.windKmh?:0.0)>=20&&current<27 -> "帶件防風薄外套，風一吹就涼"
+            preferences.comfort.coldSensitive -> "帶一件薄外套，冷氣房和傍晚可加上"
+            preferences.sunSensitive&&current>=26 -> "帶防曬外套、帽子或陽傘"
             current>=28 -> "一般不需保暖外套；日曬可選透氣防曬薄外搭"
             else -> "一般不需厚外套；久待冷氣房可帶薄罩衫"
         }

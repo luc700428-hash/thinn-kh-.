@@ -66,7 +66,7 @@ import io.atmos.weather.ui.iosJellyPress
 @Composable internal fun SeismicReplayPicker(reports:List<EarthquakeReport>,status:String,busy:Boolean,
     onPick:(EarthquakeReport)->Unit,onRandom:()->Unit) {
     val palette=MaterialTheme.colorScheme
-    val candidates=reports.filter{SeismicGeo.visible(it.latitude,it.longitude)}.sortedByDescending{it.origin}.take(8)
+    val candidates=reports.filter{SeismicGeo.visible(it.latitude,it.longitude)||it.category=="日本氣象廳"||it.category=="MetMalaysia"}.sortedByDescending{it.origin}.take(8)
     Column(Modifier.fillMaxWidth().testTag("seismic-replay-picker"),verticalArrangement=Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically) {
             Icon(Icons.Rounded.History,null,tint=palette.primary)
@@ -227,15 +227,23 @@ import io.atmos.weather.ui.iosJellyPress
 
 /** Drills as large tiles; the custom one opens a place row and a magnitude slider. */
 @Composable internal fun SeismicDrillPanel(onGeneral:()->Unit,onChiChi:()->Unit,
-    onCustom:(SeismicSimulation.Place,Double)->Unit={_,_->}) {
+    onCustom:(SeismicSimulation.Place,Double)->Unit={_,_->},japan:Boolean=false,malaysia:Boolean=false) {
     val palette=MaterialTheme.colorScheme
     var customOpen by rememberSaveable{mutableStateOf(false)}
     var place by rememberSaveable{mutableStateOf(SeismicSimulation.Place.HUALIEN)}
     var magnitude by rememberSaveable{mutableFloatStateOf(6.5f)}
     Column(Modifier.fillMaxWidth().testTag("seismic-drill-panel"),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         Text("防災演練",fontSize=20.sp,color=palette.onSurface,fontWeight=FontWeight.Bold)
+        if(malaysia) {
+            DrillTile("沙巴 Ranau 地震演練","M 6.0 · 2015 年情境",Color(0xFF3FA7F5),onGeneral,0)
+            DrillTile("蘇門答臘大地震演練","M 8.6 · 西岸外海（模擬）",Color(0xFFE5484D),onChiChi,1)
+        } else if(japan) {
+            DrillTile("首都直下地震演練","M 7.3 · 東京灣北部（模擬）",Color(0xFF3FA7F5),onGeneral,0)
+            DrillTile("南海海槽巨大地震演練","M 8.6 · 紀伊半島沖（模擬）",Color(0xFFE5484D),onChiChi,1)
+        } else {
         DrillTile("一般演練","約 1 分鐘",Color(0xFF3FA7F5),onGeneral,0)
         DrillTile("臺灣 921 大地震演練","M 7.3 · 1999",Color(0xFFE5484D),onChiChi,1)
+        }
         DrillTile("自訂演練","${place.label} · M ${"%.1f".format(java.util.Locale.US,magnitude)}",Color(0xFFF5A524),{customOpen=!customOpen},2,
             icon=Icons.Rounded.Tune)
         AnimatedVisibility(customOpen) {

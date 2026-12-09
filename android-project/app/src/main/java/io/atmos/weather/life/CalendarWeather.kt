@@ -38,8 +38,8 @@ object CalendarWeather {
             ctx.contentResolver.query(uri, cols, null, null, "${CalendarContract.Instances.BEGIN} ASC")?.use { c ->
                 val out = mutableListOf<Event>()
                 while (c.moveToNext() && out.size < 60) {
+                    // Every event counts now; one without a place uses where you are.
                     val loc = c.getString(2)?.trim().orEmpty()
-                    if (loc.isEmpty()) continue
                     out += Event(c.getLong(0), c.getString(1)?.trim().orEmpty().ifBlank { "（未命名行程）" }, loc,
                         Instant.ofEpochMilli(c.getLong(3)), Instant.ofEpochMilli(c.getLong(4)), c.getInt(5) == 1)
                 }

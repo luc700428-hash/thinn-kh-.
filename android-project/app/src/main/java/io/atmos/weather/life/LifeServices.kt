@@ -48,6 +48,19 @@ object LifeStore {
     fun sensitivities(ctx: Context): Set<String> = p(ctx).getStringSet("pressure_kinds", setOf("偏頭痛")) ?: setOf("偏頭痛")
     fun setSensitivities(ctx: Context, s: Set<String>) { p(ctx).edit().putStringSet("pressure_kinds", s).apply(); bump() }
 
+    // 行事曆天氣: how early an event's alarm rings, and one-off reminders before events.
+    fun calendarAlarmLead(ctx: Context) = p(ctx).getInt("calendar_lead", 30)
+    fun setCalendarAlarmLead(ctx: Context, minutes: Int) { p(ctx).edit().putInt("calendar_lead", minutes).apply() }
+    fun addEventReminder(ctx: Context, eventId: Long, title: String, atMs: Long, advice: String?) {
+        val app = ctx.applicationContext
+        runCatching {
+            WorkManager.getInstance(app).enqueueUniqueWork("thinn_life_event_$eventId", ExistingWorkPolicy.REPLACE, OneTimeWorkRequestBuilder<LifeWorker>()
+                .setInitialDelay((atMs - System.currentTimeMillis()).coerceAtLeast(1000L), TimeUnit.MILLISECONDS)
+                .setInputData(Data.Builder().putString("kind", "event").putLong("event", eventId).putString("title", title)
+                    .putString("advice", advice.orEmpty()).putLong("planned", atMs).build()).build())
+        }
+    }
+
     // 體感校準
     fun comfortBias(ctx: Context) = p(ctx).getFloat("comfort_bias", 0f).toDouble()
     fun feel(ctx: Context, f: ComfortCalibration.Feeling) {
@@ -277,6 +290,15 @@ class LifeWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
         try {
             when (kind) {
                 "rule" -> rule(ctx, inputData.getString("rule"), inputData.getLong("planned", 0L), now, zone)
+                "event" -> {
+                    val title = inputData.getString("title").orEmpty()
+                    val city = ComfortStore.current(ctx)
+                    val w = city?.let { LifeSources.weather(ctx, it.name, it.coordinate.latitude, it.coordinate.longitude) }
+                    val line = w?.let { "${it.temperatureC.toInt()}° · ${io.atmos.weather.domain.model.WeatherDescriptions.label(it.condition, it.weatherCode, it.visibilityM, it.isDay)}" }
+                    post(ctx, (39500 + (inputData.getLong("event", 0L) % 400)).toInt(), ThinnNotificationChannels.Type.SMART,
+                        "快出門了：$title", inputData.getString("advice")?.ifBlank { null } ?: line ?: "記得看一下天氣",
+                        listOfNotNull(line, inputData.getString("advice")?.ifBlank { null }).joinToString("\n"))
+                }
                 "hourly" -> {
                     val (from, to) = ComfortStore.quiet(ctx)
                     val quiet = io.atmos.weather.comfort.ComfortMessages.quiet(now.atZone(zone).toLocalTime(), from, to)

@@ -36,13 +36,14 @@ class PhoneAppearanceRenderingTest:IPadFixture() {
    nodes(view).filter{it.config.contains(SemanticsProperties.Text)&&it.boundsInRoot.height>0&&it.boundsInRoot.width>100}.forEach{assertTrue("Text under the dock: ${it.config[SemanticsProperties.Text]} ${it.boundsInRoot} dock=$dock",it.boundsInRoot.bottom<=dock.top-4)}
    save(view,"phone-weather-pastel-$dark")
    tapVisible(view,"設定");tapVisible(view,"主題顏色")
-   val square=unmergedTag(view,"theme-swatch-forest").boundsInRoot
-   assertEquals(square.width,square.height,.1f)
-   assertEquals(22,AppThemeColor.entries.size)
+   // r62: each theme shows a small painted screen (wider than tall) instead of a square swatch.
+   val preview=unmergedTag(view,"theme-swatch-${AppThemeColor.entries.first().id}").boundsInRoot
+   assertTrue(preview.width>preview.height&&preview.height>0f)
+   assertEquals(30,AppThemeColor.entries.size)
    val firstOptions=nodes(view).filter{it.config.contains(SemanticsProperties.ContentDescription)&&it.config[SemanticsProperties.ContentDescription].any{s->s.startsWith("主題顏色：")}}
    assertTrue(firstOptions.isNotEmpty())
    save(view,"phone-theme-gallery-$dark")
-   assertTrue(tagged(view,"theme-color-gallery").config[SemanticsActions.ScrollToIndex].action!!.invoke(11))
+   assertTrue(tagged(view,"theme-color-gallery").config[SemanticsActions.ScrollToIndex].action!!.invoke(AppThemeColor.STONE.ordinal))
    pump(view).recycle()
    assertTrue(nodes(view).any{it.config.contains(SemanticsProperties.ContentDescription)&&"主題顏色：霧灰" in it.config[SemanticsProperties.ContentDescription]})
    val back=nodes(view).single{it.config.contains(SemanticsProperties.ContentDescription)&&"返回" in it.config[SemanticsProperties.ContentDescription]&&it.config.contains(SemanticsActions.OnClick)}

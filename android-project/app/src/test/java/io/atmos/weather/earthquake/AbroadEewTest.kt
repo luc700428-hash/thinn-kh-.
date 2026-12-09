@@ -18,7 +18,7 @@ class AbroadEewTest {
         assertEquals(AbroadEew.Region.JAPAN, AbroadEew.region(26.21, 127.68))   // Naha
         assertEquals(AbroadEew.Region.CHINA, AbroadEew.region(31.23, 121.47))   // Shanghai
         assertNull(AbroadEew.region(25.03, 121.56))                            // Taipei stays with CWA / ExpTech
-        assertNull(AbroadEew.region(3.14, 101.69))                             // Kuala Lumpur: no public EEW
+        assertEquals(AbroadEew.Region.MALAYSIA, AbroadEew.region(3.14, 101.69)) // Kuala Lumpur: EMSC + MetMalaysia
         assertNull(AbroadEew.region(37.57, 126.98))                            // Seoul
     }
 

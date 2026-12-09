@@ -136,9 +136,11 @@ internal class WarningMapPainter {
         val loaded=atlas
         if(loaded!=null) {
             val activeNames=state.titles.keys.joinToString("、")
-            Canvas(Modifier.fillMaxWidth().then(if(io.atmos.weather.ui.currentAppWindowLayout().width>=600f)Modifier.height(io.atmos.weather.ui.adaptiveMapHeight(460.dp)) else Modifier.aspectRatio(.94f)).clip(androidx.compose.foundation.shape.RoundedCornerShape(18.dp))
+            val touching=io.atmos.weather.ui.rememberTouching()
+            androidx.compose.foundation.layout.Spacer(Modifier.fillMaxWidth().then(if(io.atmos.weather.ui.currentAppWindowLayout().width>=600f)Modifier.height(io.atmos.weather.ui.adaptiveMapHeight(460.dp)) else Modifier.aspectRatio(.94f)).clip(androidx.compose.foundation.shape.RoundedCornerShape(18.dp))
                 .background(Color(colours.background)).onSizeChanged{size=it}
                 .semantics{contentDescription="臺灣警戒範圍地圖；"+if(activeNames.isBlank())"請查看查詢狀態" else "涉及 $activeNames"}
+                .trackTouch(touching)
                 .pointerInput(loaded,size,density.density,zoom,pan) {
                     detectTapGestures {point->selectedCounty=WarningMapLayout.hit(loaded,WarningMapLayout.viewports(size.width.toFloat(),size.height.toFloat(),density.density,zoom,pan),point)}
                 }
@@ -152,9 +154,9 @@ internal class WarningMapPainter {
                             zoom=next;pan=Offset(nextPan.x.coerceIn(-main.width*(zoom-1)/2,main.width*(zoom-1)/2),nextPan.y.coerceIn(-main.height*(zoom-1)/2,main.height*(zoom-1)/2))
                         }
                     }
-                }) {
-                painter.draw(drawContext.canvas.nativeCanvas,this.size.width,this.size.height,this.density,density.fontScale,loaded,state,selectedCounty,colours,zoom,pan)
-            }
+                }.rasterCached(touching.value) {
+                    painter.draw(drawContext.canvas.nativeCanvas,this.size.width,this.size.height,this.density,density.fontScale,loaded,state,selectedCounty,colours,zoom,pan)
+                })
             Text("紅色：已生效 · 琥珀色：預告時段 · 灰色：本次未列示",color=palette.onSurface,fontSize=14.sp)
             Text("© 國土測繪中心",color=palette.onSurfaceVariant,fontSize=14.sp)
             GlassTextButton({zoom=1f;pan=Offset.Zero;selectedCounty=null}){Text("重設地圖視角")}

@@ -1030,14 +1030,33 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                     // Indicator tiles and air quality are one "details" section now.
                     "details" -> {
                     WeatherIndicatorGrid(snapshot)
-                    if(snapshot.temperatureC <= 6.0 && snapshot.condition in
-                        setOf(WeatherCondition.SNOW, WeatherCondition.SLEET, WeatherCondition.FREEZING_RAIN)) {
+                    // r62: snow, sleet, graupel (霰), hail and freezing rain each get their own name and
+                    // amount; snow is counted in centimetres of snow, never mixed into the rain figure.
+                    val frozenHours=snapshot.nextHours.map{io.atmos.weather.domain.model.PrecipitationKind.of(it) to it}
+                        .filter{(k,h)->k.icy&&(h.temperatureC?:99.0)<=6.0&&((h.precipitationProbabilityPct?:0)>=20||(h.snowfallCm?:0.0)>0.0||(h.snowfallProbabilityPct?:0)>=30)}
+                    val nowKind=io.atmos.weather.domain.model.PrecipitationKind.of(snapshot.condition,snapshot.temperatureC,snapshot.snowfallCm)
+                    // Warm weather never shows this card: only cold hours count.
+                    if(snapshot.temperatureC <= 6.0 && snapshot.condition in setOf(WeatherCondition.SNOW, WeatherCondition.SLEET, WeatherCondition.FREEZING_RAIN, WeatherCondition.HAIL)||frozenHours.isNotEmpty()) {
                         Spacer(Modifier.height(8.dp))
                         GlassCard {
-                            Text("❄ 降雪與冰凍預報",color=White,fontSize=16.sp,fontWeight=FontWeight.SemiBold)
-                            val chance=snapshot.nextHours.mapNotNull { it.snowfallProbabilityPct }.firstOrNull()
-                            Text(if(chance!=null) "下一預報時段降雪機率 ${chance}%" else "目前模型未提供可靠的獨立降雪機率",color=TextSoft,fontSize=15.sp)
-                            Text("預估降雪 ${snapshot.snowfallCm?.let { String.format(java.util.Locale.US,"%.1f",it) } ?: "—"} cm；留意結冰與海拔差異。",color=TextSoft,fontSize=14.sp)
+                            val kinds=(listOfNotNull(nowKind.takeIf{it.icy&&snapshot.temperatureC<=6.0})+frozenHours.map{it.first}).distinct()
+                                .ifEmpty{listOf(io.atmos.weather.domain.model.PrecipitationKind.SNOW)}
+                            Text("❄ "+kinds.joinToString("、"){it.noun}+"預報",color=White,fontSize=16.sp,fontWeight=FontWeight.SemiBold)
+                            val first=frozenHours.firstOrNull()
+                            first?.let{(k,h)->
+                                val pct=if(k==io.atmos.weather.domain.model.PrecipitationKind.SNOW)h.snowfallProbabilityPct?:h.precipitationProbabilityPct else h.precipitationProbabilityPct
+                                Text("${java.time.format.DateTimeFormatter.ofPattern("HH:mm").format(h.at.atZone(java.time.ZoneId.of(snapshot.timeZoneId?:"Asia/Taipei")))} 起可能有${k.noun}"+
+                                    (pct?.let{"（${k.probabilityLabel} $it%）"}?:""),color=TextSoft,fontSize=15.sp)
+                            }
+                            val snowTotal=snapshot.nextHours.mapNotNull{it.snowfallCm}.sum()
+                            if(snowTotal>0.0)Text("未來 24 小時降雪量約 ${String.format(java.util.Locale.US,"%.1f",snowTotal)} 公分（雪的厚度，不是雨量）",color=TextSoft,fontSize=15.sp)
+                            snapshot.snowDepthM?.takeIf{it>0.0}?.let{Text("目前積雪約 ${(it*100).toInt()} 公分",color=TextSoft,fontSize=15.sp)}
+                            Text(when {
+                                kinds.contains(io.atmos.weather.domain.model.PrecipitationKind.HAIL)->"冰雹可能打傷人車，避免在空曠處停留。"
+                                kinds.contains(io.atmos.weather.domain.model.PrecipitationKind.FREEZING_RAIN)->"凍雨會讓路面結冰，開車騎車特別小心。"
+                                kinds.contains(io.atmos.weather.domain.model.PrecipitationKind.GRAUPEL)->"霰是白色小冰粒，落地易滑，山區路段留意。"
+                                else->"留意路面結冰與海拔差異，上山請加裝雪鏈並查詢封路資訊。"
+                            },color=TextSoft,fontSize=14.sp)
                         }
                     }
                     Spacer(Modifier.height(12.dp))

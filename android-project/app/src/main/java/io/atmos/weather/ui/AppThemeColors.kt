@@ -12,29 +12,40 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-enum class AppThemeColor(val id:String,val title:String,val primaryArgb:Long,val swatchArgb:Long) {
-    FOREST("forest","薄荷綠",0xFF28674F,0xFFB8DFCA),
-    OCEAN("ocean","海藍",0xFF286589,0xFFB9DDF2),
-    LAVENDER("lavender","薰衣紫",0xFF6C5092,0xFFD8C9EF),
-    ROSE("rose","玫瑰粉",0xFF914965,0xFFF0C5D4),
-    AMBER("amber","奶油杏",0xFF795817,0xFFF4D8A6),
-    JADE("jade","青玉",0xFF21695F,0xFFB4E2D8),
-    SKY("sky","晴空",0xFF276680,0xFFC2E6F3),
-    LILAC("lilac","丁香",0xFF7A4D84,0xFFE4CCEA),
-    PEACH("peach","蜜桃",0xFF8B5033,0xFFF3D0BA),
-    LEMON("lemon","檸檬",0xFF69601C,0xFFEEE7AE),
-    CORAL("coral","珊瑚",0xFF944C42,0xFFF2C3B8),
-    STONE("stone","霧灰",0xFF4F6465,0xFFD4DFDF),
-    MIDNIGHT("midnight","午夜藍",0xFF2B4D85,0xFFC4D4F1),
-    INDIGO("indigo","靛青",0xFF41509B,0xFFCDD3F3),
-    VIOLET("violet","星空紫",0xFF5A4A9E,0xFFD3CCF2),
-    OLIVE("olive","橄欖",0xFF5A6424,0xFFDDE3B4),
-    MATCHA("matcha","抹茶",0xFF46692C,0xFFD0E5BE),
-    WINE("wine","酒紅",0xFF8C3345,0xFFF1C3CC),
-    CRIMSON("crimson","朱紅",0xFF9A3A2C,0xFFF4C6BD),
-    CINNAMON("cinnamon","肉桂",0xFF83512C,0xFFEECFB6),
-    SAND("sand","沙丘",0xFF76643F,0xFFEADFC6),
-    GRAPHITE("graphite","石墨",0xFF485466,0xFFD3D9E2);
+enum class AppThemeColor(val id:String,val title:String,val primaryArgb:Long,val swatchArgb:Long,
+    /** A second colour for two-tone themes (0 = one colour): secondary roles, the second swatch and the blended background. */
+    val secondArgb:Long=0L,val secondSwatchArgb:Long=0L) {
+    AURORA("aurora","極光",0xFF1F6E78,0xFFA8E6E0,0xFF6A4FB3,0xFFD4C8FA),
+    SUNSET("sunset","晚霞",0xFFB0413E,0xFFFFC2A8,0xFF7A3E9D,0xFFE5C7F5),
+    SAKURA("sakura","櫻花抹茶",0xFFA23E62,0xFFF7C6D6,0xFF4C7A2E,0xFFCFE6B8),
+    ISLAND("island","海島",0xFF1F5F99,0xFFB6D8F7,0xFF1E7A5F,0xFFB4EAD5),
+    BERRY("berry","莓果",0xFF8E2F6B,0xFFF2C2E0,0xFF3F4FA8,0xFFC9D1F7),
+    CITRUS("citrus","柑橘",0xFFA14A12,0xFFFFD3A8,0xFF7A6A00,0xFFF3E89A),
+    DUSK("dusk","暮光",0xFF3D4C8C,0xFFC7D0F2,0xFFA14C6E,0xFFF4C9D9),
+    MORNING("morning","森林晨光",0xFF2E6B45,0xFFBEE3C9,0xFF8A5A00,0xFFF5DDA0),
+    FOREST("forest","薄荷綠",0xFF226D50,0xFFADE5C7),
+    OCEAN("ocean","海藍",0xFF1F6792,0xFFAADEFC),
+    LAVENDER("lavender","薰衣紫",0xFF6B4A98,0xFFD4BEF5),
+    ROSE("rose","玫瑰粉",0xFF974364,0xFFF7B9CF),
+    AMBER("amber","奶油杏",0xFF825B0E,0xFFFFD996),
+    JADE("jade","青玉",0xFF1B6F64,0xFFA8E9DB),
+    SKY("sky","晴空",0xFF1F6988,0xFFB5E9FB),
+    LILAC("lilac","丁香",0xFF7D4889,0xFFE5C3EE),
+    PEACH("peach","蜜桃",0xFF934D2B,0xFFFDCBAB),
+    LEMON("lemon","檸檬",0xFF706515,0xFFF9EF9E),
+    CORAL("coral","珊瑚",0xFF9B463B,0xFFFCB9A9),
+    STONE("stone","霧灰",0xFF4D6667,0xFFCFDFDF),
+    MIDNIGHT("midnight","午夜藍",0xFF234B8D,0xFFB7CFF8),
+    INDIGO("indigo","靛青",0xFF394BA3,0xFFC2CAF9),
+    VIOLET("violet","星空紫",0xFF5542A6,0xFFCBC1F8),
+    OLIVE("olive","橄欖",0xFF5E6A1E,0xFFE2EAA8),
+    MATCHA("matcha","抹茶",0xFF456E27,0xFFCDEBB3),
+    WINE("wine","酒紅",0xFF942B40,0xFFF9B6C3),
+    CRIMSON("crimson","朱紅",0xFFA43322,0xFFFEBBAE),
+    CINNAMON("cinnamon","肉桂",0xFF8B5024,0xFFF7CBA8),
+    SAND("sand","沙丘",0xFF7B663A,0xFFEFE0BC),
+    GRAPHITE("graphite","石墨",0xFF455369,0xFFCDD6E3);
+    val dual get()=secondArgb!=0L
     companion object {fun fromId(value:String?)=entries.firstOrNull{it.id==value}?:FOREST}
 }
 
