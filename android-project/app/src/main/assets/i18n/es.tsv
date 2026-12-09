@@ -1308,6 +1308,7 @@
 4449943e	Ershui
 444a5c8f	Solo avisa si se cumplen las condiciones, como un IFTTT del tiempo
 4451d430	Sin actualizar durante más de 20 segundos · observación no disponible temporalmente
+4454c4b7	A {0} km
 446209a5	Entrega gratuita por temas de FCM; puede retrasarse por el ahorro de batería, la falta de conexión o la red
 447f60fb	Informes sísmicos (no son alertas)
 4492ada3	Datos posteriores al sismo, no es una alerta temprana
@@ -2638,6 +2639,7 @@
 8ec8237c	Dos colores
 8ed02220	Resumen oficial
 8ed6d025	Detalles del tiempo actual
+8edbec9b	Mapa del epicentro: {0}
 8eead0e1	En {0} min
 8eef723c	Segundo plano
 8f1c6bb2	Subir

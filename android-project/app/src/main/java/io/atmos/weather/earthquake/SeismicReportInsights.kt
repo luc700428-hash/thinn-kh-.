@@ -44,9 +44,11 @@ internal object SeismicReportFacts {
     fun local(report: EarthquakeReport, place: SeismicPlace?): Local? {
         place ?: return null
         val county = place.name.replace('台', '臺').removeSuffix("附近").trim()
-        val grade = report.countyIntensity.entries.firstOrNull { county == it.key || county.contains(it.key) }?.value
         val lat = report.latitude; val lon = report.longitude
         val distance = if (lat != null && lon != null) SeismicWavePhysics.epicentralKm(lat, lon, place.lat, place.lon) else null
+        // Abroad the report lists no Taiwan counties: the intensity here is worked out from the size and distance.
+        val grade = if (report.foreign()) distance?.let { AbroadEew.estimate(report.magnitude, report.depthKm, it) }?.let { AbroadEew.cwaGrade(it) }?.takeIf { it != "0" }
+            else report.countyIntensity.entries.firstOrNull { county == it.key || county.contains(it.key) }?.value
         val depth = report.depthKm?.takeIf { it.isFinite() && it in 0.0..700.0 } ?: 10.0
         val arrival = distance?.let { SeismicLocalPrediction.travelSeconds(depth, it) }
         return Local(county, grade, distance, arrival)
@@ -116,11 +118,11 @@ internal object SeismicReportFacts {
                 if (g != null) Spacer(Modifier.width(6.dp))
                 Text(if (g != null) "級" else "未達 1 級", color = palette.onSurface, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             }
-            local?.distanceKm?.let { Text("距震央 ${it.roundToInt()} km", color = palette.onSurfaceVariant, fontSize = 14.sp, maxLines = 1) }
+            local?.distanceKm?.let { Text("距 ${it.roundToInt()} km", color = palette.onSurfaceVariant, fontSize = 14.sp, maxLines = 1) }
         }
         Column(tile.weight(1f).fillMaxHeight()) {
             Text("主震波抵達", color = palette.onSurfaceVariant, fontSize = 14.sp, maxLines = 1)
-            Text(local?.arrivalSeconds?.let { "震後 ${it.roundToInt()} 秒" } ?: "—", color = palette.onSurface, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text(local?.arrivalSeconds?.takeIf { (local.distanceKm ?: 0.0) < 1500.0 }?.let { "震後 ${it.roundToInt()} 秒" } ?: "—", color = palette.onSurface, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
             Text("走時表推算", color = palette.onSurfaceVariant, fontSize = 14.sp, maxLines = 1)
         }
         Column(tile.weight(1f).fillMaxHeight()) {

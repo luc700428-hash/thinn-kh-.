@@ -88,22 +88,21 @@ internal fun MonitorHero(region: SeismicRegion.Kind, health: SeismicFeedState, m
     val shape = RoundedCornerShape(24.dp)
     Column(Modifier.fillMaxWidth().clip(shape)
         .background(Brush.verticalGradient(listOf(accent.copy(alpha = .16f), Color.White.copy(alpha = .03f))))
-        .border(.6.dp, accent.copy(alpha = .28f), shape).testTag("seismic-monitor-hero").padding(14.dp)) {
+        .border(.6.dp, accent.copy(alpha = .28f), shape).testTag("seismic-monitor-hero").padding(horizontal = 12.dp, vertical = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(42.dp).clip(CircleShape).background(accent.copy(alpha = .18f)), contentAlignment = Alignment.Center) {
-                Box(Modifier.size(12.dp).clip(CircleShape).background(accent))
+            Box(Modifier.size(30.dp).clip(CircleShape).background(accent.copy(alpha = .18f)), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(10.dp).clip(CircleShape).background(accent))
             }
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text("即時監測", color = Color.White.copy(alpha = .6f), fontSize = 14.sp)
-                Text(title, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, lineHeight = 24.sp)
-                Text(subtitle, color = accent, fontSize = 14.sp)
+                Text(title, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, lineHeight = 21.sp)
+                Text(subtitle, color = accent, fontSize = 14.sp, lineHeight = 17.sp)
             }
             io.atmos.weather.ui.GlassSwitch(checked = enabled, onCheckedChange = onToggle)
         }
         if (graph && enabled) {
-            Spacer(Modifier.height(10.dp))
-            Seismograph(trace, accent, Modifier.fillMaxWidth().height(54.dp))
+            Spacer(Modifier.height(6.dp))
+            Seismograph(trace, accent, Modifier.fillMaxWidth().height(34.dp))
         }
     }
 }

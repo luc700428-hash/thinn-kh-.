@@ -1308,6 +1308,7 @@
 4449943e	Ershui
 444a5c8f	Notifies only when conditions are met, like a weather IFTTT
 4451d430	Not updated for over 20 seconds · observation temporarily unavailable
+4454c4b7	{0} km away
 446209a5	Free FCM topic delivery; may be delayed by battery saving, being offline or the network
 447f60fb	Earthquake reports (not warnings)
 4492ada3	Post-earthquake data, not an early earthquake warning
@@ -2638,6 +2639,7 @@
 8ec8237c	Two colours
 8ed02220	Official summary
 8ed6d025	Current weather details
+8edbec9b	Epicentre map: {0}
 8eead0e1	In {0} min
 8eef723c	Background
 8f1c6bb2	Move up

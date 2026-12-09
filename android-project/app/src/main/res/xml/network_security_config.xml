@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Everything stays HTTPS-only. The one exception is NIED's Kyoshin Monitor (強震モニタ), which
+     publishes its public real-time images over plain HTTP only; nothing is sent to it. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">www.kmoni.bosai.go.jp</domain>
+    </domain-config>
+</network-security-config>

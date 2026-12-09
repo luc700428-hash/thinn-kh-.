@@ -31,7 +31,9 @@ object JapanStrongMotion {
     data class Point(val code: String, val pref: String, val lat: Double, val lon: Double, val x: Int, val y: Int)
     data class Frame(val atMs: Long, val stations: List<SeismicStation>)
 
-    private val hosts = listOf("https://www.kmoni.bosai.go.jp", "https://smi.lmoniexp.bosai.go.jp")
+    // kmoni is served over plain HTTP only (allowed for this one host in network_security_config);
+    // LMoni (smi.lmoniexp) is its HTTPS mirror.
+    private val hosts = listOf("http://www.kmoni.bosai.go.jp", "https://smi.lmoniexp.bosai.go.jp")
     private val jst = ZoneId.of("Asia/Tokyo")
     private val dayFormat = DateTimeFormatter.ofPattern("yyyyMMdd")
     private val stampFormat = DateTimeFormatter.ofPattern("yyyyMMddHHmmss")
@@ -120,7 +122,8 @@ object JapanStrongMotion {
             val start = System.currentTimeMillis()
             if (offsetMs == null || start - offsetCheckedAt > 60_000L) runCatching { refreshOffset() }
             val at = start + (offsetMs ?: -3000L) - 1000L
-            try { frame(ctx, at)?.let { emit(it) } } catch (e: CancellationException) { throw e } catch (_: Exception) {}
+            // The newest second is sometimes not published yet: fall back one second.
+            try { (frame(ctx, at) ?: frame(ctx, at - 1000L))?.let { emit(it) } } catch (e: CancellationException) { throw e } catch (_: Exception) {}
             delay((1000L - (System.currentTimeMillis() - start)).coerceAtLeast(200L))
         }
     }.flowOn(Dispatchers.IO)

@@ -283,7 +283,11 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
     // ---------- What the map shows ----------
     val devicePlace = remember(now / 30_000) { SeismicUserLocation.current(ctx) }
     val missingSetup = remember(now / 5000) { SeismicReadiness.missing(ctx) }
-    val rtsHealth = if (malaysia) (if (!live.enabled) SeismicFeedState.STOPPED else if (live.abroadStatus.contains("即時連線")) SeismicFeedState.LIVE else SeismicFeedState.CONNECTING)
+    // Malaysia has no station stream: the feed is live while MetMalaysia's bulletins arrive (or the
+    // in-country EMSC link is up), not "connecting" forever.
+    val rtsHealth = if (malaysia) (if (!live.enabled) SeismicFeedState.STOPPED
+            else if (live.abroadStatus.contains("即時連線") || (reports.isNotEmpty() && reportError == null)) SeismicFeedState.LIVE
+            else if (reportError != null) SeismicFeedState.STALE else SeismicFeedState.CONNECTING)
         else if (japan) (if (!live.enabled) SeismicFeedState.STOPPED else if (now - japanFrameAt < 8000) SeismicFeedState.LIVE
             else if (japanFrameAt > 0) SeismicFeedState.STALE else SeismicFeedState.CONNECTING)
         else SeismicFeedHealth.rts(live.enabled, live.rtsStatus, live.lastRtsAt, now)
@@ -688,7 +692,7 @@ private fun MonitorSheet(modifier: Modifier, wide: Boolean, maxHeight: androidx.
                          bottomClear: androidx.compose.ui.unit.Dp = 0.dp, header: (@Composable () -> Unit)? = null, content: @Composable () -> Unit) {
     var tall by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(section) { if (section != 0) tall = true }
-    val limit by animateDpAsState(if (wide) maxHeight else if (tall) maxHeight else (maxHeight * .34f).coerceAtLeast(190.dp), spring(.9f, 380f), label = "sheet")
+    val limit by animateDpAsState(if (wide) maxHeight else if (tall) maxHeight else (maxHeight * .22f).coerceAtLeast(132.dp), spring(.9f, 380f), label = "sheet")
     val shape = if (wide) RoundedCornerShape(26.dp) else RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     Column(modifier.clip(shape).background(MapChrome.Card).border(.6.dp, Color.White.copy(alpha = .1f), shape).testTag("seismic-sheet")) {
         if (!wide) Box(Modifier.fillMaxWidth().height(28.dp)

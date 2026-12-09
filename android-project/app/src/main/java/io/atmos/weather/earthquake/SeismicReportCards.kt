@@ -126,6 +126,8 @@ internal object SeismicReportStyle {
  * phone knows where the person is, a blue "你" dot.
  */
 @Composable internal fun SeismicReportMiniMap(report: EarthquakeReport, modifier: Modifier = Modifier, place: SeismicPlace? = null) {
+    // Abroad (Japan, Malaysia …): the region round the epicentre, not Taiwan's counties.
+    if (report.foreign()) { ForeignReportMiniMap(report, modifier, place); return }
     val ctx = LocalContext.current.applicationContext
     val atlas by produceState<WarningCountyAtlas?>(null, ctx) { value = WarningCountyAtlas.load(ctx) }
     val dark = MaterialTheme.colorScheme.background.red < .5f

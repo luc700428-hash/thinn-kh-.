@@ -1308,6 +1308,7 @@
 4449943e	Ershui
 444a5c8f	Ne prévient que si les conditions sont remplies, comme un IFTTT météo
 4451d430	Aucune mise à jour depuis plus de 20 secondes · observations temporairement indisponibles
+4454c4b7	À {0} km
 446209a5	Diffusion gratuite par sujet FCM ; peut être retardée par l’économie d’énergie, l’absence de réseau ou le réseau
 447f60fb	Rapports de séisme (pas des alertes)
 4492ada3	Données post-séisme, pas une alerte sismique précoce
@@ -2638,6 +2639,7 @@
 8ec8237c	Deux couleurs
 8ed02220	Résumé officiel
 8ed6d025	Détails de la météo actuelle
+8edbec9b	Carte de l'épicentre : {0}
 8eead0e1	Dans {0} min
 8eef723c	Arrière-plan
 8f1c6bb2	Monter

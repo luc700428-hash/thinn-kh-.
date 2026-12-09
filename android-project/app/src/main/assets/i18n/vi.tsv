@@ -1308,6 +1308,7 @@
 4449943e	Ershui
 444a5c8f	Chỉ thông báo khi thỏa điều kiện, như IFTTT phiên bản thời tiết
 4451d430	Hơn 20 giây không cập nhật · quan trắc tạm thời không hiệu lực
+4454c4b7	Cách {0} km
 446209a5	Truyền chủ đề FCM miễn phí; có thể trễ do tiết kiệm pin, ngoại tuyến hoặc mạng
 447f60fb	Báo cáo động đất (không phải cảnh báo sớm)
 4492ada3	Dữ liệu sau động đất, không phải cảnh báo sớm động đất
@@ -2638,6 +2639,7 @@
 8ec8237c	Hai màu
 8ed02220	Tóm tắt chính thức
 8ed6d025	Chi tiết thời tiết hiện tại
+8edbec9b	Bản đồ tâm chấn: {0}
 8eead0e1	Sau {0} phút
 8eef723c	Chạy nền
 8f1c6bb2	Lên trên

@@ -1308,6 +1308,7 @@
 4449943e	Ershui
 444a5c8f	Hanya memberi tahu saat syarat terpenuhi, seperti IFTTT versi cuaca
 4451d430	Lebih dari 20 detik tidak diperbarui · pengamatan sementara tidak berlaku
+4454c4b7	Berjarak {0} km
 446209a5	Pengiriman topik FCM gratis; dapat tertunda karena penghemat baterai, offline, atau jaringan
 447f60fb	Laporan gempa (bukan peringatan dini)
 4492ada3	Data setelah gempa, bukan peringatan dini gempa
@@ -2638,6 +2639,7 @@
 8ec8237c	Dua warna
 8ed02220	Ringkasan resmi
 8ed6d025	Detail cuaca saat ini
+8edbec9b	Peta episentrum: {0}
 8eead0e1	{0} menit lagi
 8eef723c	Latar belakang
 8f1c6bb2	Naikkan

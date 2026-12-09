@@ -84,6 +84,13 @@ class AdaptiveSettingsRenderingTest {
         val jp = render("seismic-monitor-japan", 822, 1782) { io.atmos.weather.earthquake.SeismicLiveMapPage({}, {}, emptyList(), onRefreshReports = {},
             region = io.atmos.weather.earthquake.SeismicRegion.Kind.JAPAN, onRegion = {}) }
         assertTrue(jp, jp.contains("日本"))
+        val jmaReport = io.atmos.weather.earthquake.EarthquakeReport("jma-1", java.time.Instant.now().minusSeconds(3600), "岩手県沖", 4.0, 40.0, 39.6, 142.3,
+            "1", "岩手県沖 M4.0", "https://www.jma.go.jp/", "日本氣象廳")
+        render("seismic-report-japan", 822, 900) { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.background(androidx.compose.ui.graphics.Color(0xFF1B222C))) {
+            io.atmos.weather.earthquake.SeismicReportMiniMap(jmaReport, androidx.compose.ui.Modifier.size(320.dp, 320.dp),
+                io.atmos.weather.earthquake.SeismicPlace("嘉義市", 23.48, 120.45, "test")) } }
+        render("seismic-monitor-malaysia", 822, 1782) { io.atmos.weather.earthquake.SeismicLiveMapPage({}, {}, listOf(jmaReport.copy(id = "metmy-1", latitude = 5.9, longitude = 116.5, category = "MetMalaysia")),
+            onRefreshReports = {}, region = io.atmos.weather.earthquake.SeismicRegion.Kind.MALAYSIA, onRegion = {}) }
         io.atmos.weather.earthquake.ExpTechSeismicService.live.value = io.atmos.weather.earthquake.RealtimeDisplay()
         render("seismic-world", 822, 1782) { io.atmos.weather.earthquake.WorldQuakePage(40.7, -74.0) }
         val tools = render("seismic-tools", 822, 1782) {

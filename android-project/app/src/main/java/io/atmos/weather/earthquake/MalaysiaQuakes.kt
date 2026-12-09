@@ -40,8 +40,8 @@ import kotlin.coroutines.resume
  * intensity and arrival worked out on the phone. MetMalaysia tsunami warnings are passed on as well.
  */
 object MalaysiaQuakes {
-    private const val LIST = "https://api.data.gov.my/weather/warning/earthquake?sort=-utcdatetime&limit=40"
-    private const val WARNINGS = "https://api.data.gov.my/weather/warning?limit=30"
+    private const val LIST = "https://api.data.gov.my/weather/warning/earthquake/?sort=-utcdatetime&limit=40"
+    private const val WARNINGS = "https://api.data.gov.my/weather/warning/?limit=30"
     private const val EMSC = "wss://www.seismicportal.eu/standing_order/websocket"
     const val OFFICIAL = "https://www.met.gov.my/gempa-bumi/"
 
