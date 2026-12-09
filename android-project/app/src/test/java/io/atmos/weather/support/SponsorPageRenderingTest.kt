@@ -45,11 +45,14 @@ class SponsorPageRenderingTest {
 
     @Test fun pageRendersWithoutPlay() {
         val c = Robolectric.buildActivity(ComponentActivity::class.java).setup(); val a = c.get()
+        // Still frames: the breathing buddy and card entrances otherwise keep the looper busy, and on
+        // the CI runner that ran the test JVM out of memory.
+        a.getSharedPreferences("thinn_settings", 0).edit().putBoolean("reduce_motion", true).commit()
         val view = ComposeView(a)
         view.setContent { ThinnAppTheme { SponsorPage {} } }
-        val w = 822; val h = 3200
+        val w = 822; val h = 2600
         val parent = FrameLayout(a).apply { addView(view, ViewGroup.LayoutParams(w, h)) }; a.setContentView(parent)
-        repeat(8) {
+        repeat(4) {
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(150))
             parent.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY)); parent.layout(0, 0, w, h)
         }
@@ -57,6 +60,8 @@ class SponsorPageRenderingTest {
         File("build/life-pages").apply { mkdirs() }.let { File(it, "sponsor.png").outputStream().use { s -> bmp.compress(Bitmap.CompressFormat.PNG, 100, s) } }
         val text = nodes(parent).flatMap { n -> (if (n.config.contains(SemanticsProperties.Text)) n.config[SemanticsProperties.Text].map { it.text } else emptyList()) +
             (if (n.config.contains(SemanticsProperties.ContentDescription)) n.config[SemanticsProperties.ContentDescription] else emptyList()) }.joinToString("|")
+        bmp.recycle(); view.disposeComposition()
+        a.getSharedPreferences("thinn_settings", 0).edit().remove("reduce_motion").commit()
         c.pause().stop().destroy()
         assertTrue(text, text.contains("支持 thinn-khì") && text.contains("Google Play") && text.contains("定期餵食計畫") && !text.contains("綠界"))
     }
