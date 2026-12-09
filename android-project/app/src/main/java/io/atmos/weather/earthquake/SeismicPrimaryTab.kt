@@ -8,14 +8,20 @@ import androidx.compose.ui.unit.dp
 
 /** 第二個主分頁：直接打開地震監測地圖，不需要從天氣頁頂部按鈕進入。 */
 @Composable
-fun SeismicPrimaryTab(onExit:()->Unit) {
+fun SeismicPrimaryTab(onExit:()->Unit, region:SeismicRegion.Kind=SeismicRegion.Kind.TAIWAN) {
+    // A different monitor is a different page: its reports, paging and source start fresh.
+    key(region) { SeismicRegionTab(onExit, region) }
+}
+
+@Composable
+private fun SeismicRegionTab(onExit:()->Unit, region:SeismicRegion.Kind) {
     val ctx=LocalContext.current
     val scope=rememberCoroutineScope()
     var reports by remember { mutableStateOf<List<EarthquakeReport>>(emptyList()) }
     var settingsOpen by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
-    var reportSource by remember { mutableStateOf("中央氣象署官方報告") }
+    var reportSource by remember { mutableStateOf(when(region){SeismicRegion.Kind.JAPAN->"日本氣象廳 地震情報";SeismicRegion.Kind.MALAYSIA->"MetMalaysia 地震資訊";else->"中央氣象署官方報告"}) }
     // Paging: older reports load as the list is scrolled to its end (see SeismicReportPaging).
     var stage by remember { mutableStateOf(SeismicReportPaging.Stage.OFFICIAL) }
     var expTechLimit by remember { mutableIntStateOf(30) }
@@ -26,6 +32,16 @@ fun SeismicPrimaryTab(onExit:()->Unit) {
         if(loading)return
         loading=true
         scope.launch {
+            if(region!=SeismicRegion.Kind.TAIWAN) {
+                try {
+                    val list=if(region==SeismicRegion.Kind.JAPAN)JmaEarthquakeReports.latest(40) else MalaysiaQuakes.reports()
+                    if(list.isNotEmpty()){reports=list;error=null} else if(reports.isEmpty()) error="地震報告暫時無法更新，請稍後重試"
+                    stage=SeismicReportPaging.Stage.DONE
+                } catch(cancel:CancellationException){throw cancel}
+                catch(_:Exception){error="地震報告暫時無法更新，請稍後重試"}
+                finally {loading=false}
+                return@launch
+            }
             try {
                 val official=try { CwaEarthquakeRepository.latest(ctx) }
                     catch(cancel:CancellationException){throw cancel}
@@ -67,6 +83,7 @@ fun SeismicPrimaryTab(onExit:()->Unit) {
             finally {olderLoading=false}
         }
     }
+    LaunchedEffect(region) { if(region!=SeismicRegion.Kind.TAIWAN) while(true){ kotlinx.coroutines.delay(90_000L); refresh() } }
     LaunchedEffect(Unit) {
         refresh()
         val pref=ctx.getSharedPreferences("thinn_seismic_v15",android.content.Context.MODE_PRIVATE)
@@ -80,7 +97,8 @@ fun SeismicPrimaryTab(onExit:()->Unit) {
         onClose=onExit,
         onSettings={settingsOpen=true},
         reports=reports, reportSource=reportSource,reportsLoading=loading,reportError=error,
-        onRefreshReports={refresh()},
+        onRefreshReports={refresh()}, region=region,
+        onRegion={SeismicRegion.set(ctx,it)},
         olderReports=SeismicOlderReports(olderLoading,olderError,stage==SeismicReportPaging.Stage.DONE,{loadOlder()}))
     if(settingsOpen) EarthquakeSettingsPage(onClose={settingsOpen=false})
     }

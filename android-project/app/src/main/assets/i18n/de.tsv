@@ -54,6 +54,7 @@
 0246e233	Rückgängig
 0252767e	Benachrichtigungen aus
 025463cf	Persönliche Aufgaben-Erinnerungen
+02727a1d	{0} km entfernt · {1}
 027e8f48	Sehr schlecht; vorsichtig fahren
 0290fa18	Willkommen bei thinn-khì
 02a0a977	Zeitweise leichter Schneefall
@@ -61,6 +62,7 @@
 02b2d9ec	 · Regen max. {0} %
 02b766a0	Zeit
 02e5bbf8	Porträt-Beauty
+02e9bc2a	Ganz Taiwan ruhig
 02ed06a0	Golden Gate Bridge, San Francisco
 02fd7515	Das Luftqualitätsmodell zeigt möglicherweise schlechte Luft; empfindliche Gruppen sollten Aktivitäten im Freien verkürzen.
 03046793	Streichle es und sieh, wie es heute gelaunt ist
@@ -121,6 +123,7 @@
 05bcb746	Kameraberechtigung erforderlich
 05d93b05	Einstellungen öffnen
 05e7a7ae	Einschalten, um Warnungen und Stationsdaten zu empfangen
+0605164f	Japanischer Wetterdienst · Erdbebeninfo
 060b8c9f	Nächstes
 060cb59b	Wird abgerufen …
 060f7852	Bashi-Kanal
@@ -316,7 +319,9 @@
 10581470	Updatedatei
 105f3344	Diesen Wecker löschen
 10615931	{0} {1} Uhr
+10864cdb	Maximale Bodenbeschleunigung der letzten zwei Minuten
 10ab6ba7	Ausgeschaltete Ereignisse werden weiterhin normal gemeldet.
+10b116da	Verbinden
 10b134e7	Alles erledigt – los geht’s
 10b72f2e	UV-Index in den nächsten Stunden etwa {0} ({1}). Creme dich ein, trag einen Hut und bleib möglichst im Schatten.
 10d46478	Nicht auf freiem Gelände oder unter Bäumen aufhalten
@@ -448,6 +453,7 @@
 17440768	Wöchentlich
 17480fee	Bis zum Ende
 1755d3c2	Eckig
+178eb7cb	Erschütterung erkannt · Intensität {0}
 17937943	Kleidung:
 1797c2e6	Wasserstandswarnungen aktiv
 1799b067	❄ Schneeregen
@@ -885,6 +891,7 @@
 2eedf09a	Radarblitzer voraus
 2f027801	Dämmerung
 2f414b18	Windig
+2f606706	Live-Karten
 2f6b1351	Bekanntmachung und betroffene Gebiete ansehen
 2f74dd4f	Vorheriges
 2f82b8a0	Intensität 3+
@@ -1096,6 +1103,7 @@
 3a4f73ab	Live-Überwachung aus
 3a5ee56f	Heute Nacht aktualisieren
 3a644d7a	Dämmerung
+3a7427da	Automatisch (nach Stadt)
 3a9430a8	Schneewahrscheinlichkeit
 3a9644a6	Zufällig wählen
 3a9f1b47	Regen in {0} Min.
@@ -1283,6 +1291,7 @@
 43c52955	Tag
 43d55542	Ja, ich sitze im Zug
 43dc026e	Lebensmittel
+43dd3c20	{0} km tief
 43df2667	Nur zur Prüfung der Kompatibilität mit HyperOS-Fokusbenachrichtigungen / Super Island. Dies ist keine amtliche Wetterwarnung.
 43e12fce	Hoch {0}°
 43e90843	Basaltküste
@@ -1429,6 +1438,7 @@
 4c3c8314	Source Han Sans JP
 4c55839b	Farben: von der Quelle erwartete Intensität · Wellenkreise schematisch, keine Ankunftsprognose
 4c696afc	Isobaren alle 4 hPa (1000 hPa fett), Isothermen alle 3 °C, Windfahnen in Knoten; H ist Hochdruck, L Tiefdruck. Nach „jetzt“ folgt die Modellvorhersage – je weiter, desto unsicherer.
+4c8d0be1	USGS · im Umkreis von 2.000 km und große Beben weltweit
 4c8d100e	Ausgegeben {0}
 4c9d3195	Hoch {0}°
 4cae25fa	„Passiert“ und Abschnittsmittel ansagen
@@ -2977,6 +2987,7 @@ a113a700	Neumond
 a11d9e10	Ein einminütiger Demo-Countdown wurde gesendet; Benachrichtigungen herunterziehen oder die Statusleiste prüfen.
 a1248832	Mäßiger Schneefall
 a1405e88	Live-Updates
+a161d2e1	{0} Stationen live
 a165bed3	Deaktiviert
 a166e46d	Regen kann gegen {0} einsetzen, Wahrscheinlichkeit {1} %. Nimm beim Rausgehen einen Schirm mit und hol draußen hängende Wäsche herein.
 a172952c	So
@@ -3943,6 +3954,7 @@ d33174bc	Menü einblenden
 d3451511	, erfasst {0}
 d358f0c3	Maximale Auflösung, JPEG-Qualität 100
 d35e8da4	Strömungsgeschwindigkeit
+d364102c	ab 5−
 d368508f	Super Island
 d39b8a69	Gewitter oder Eis und Schnee möglich
 d3acd36b	Historisches Maximum
@@ -3986,6 +3998,7 @@ d55aa53c	Planeten
 d56057ba	Hitze: viel trinken
 d574cba2	Benachrichtigungston von thinn-khì: {0}. Du kannst ihn in den Benachrichtigungseinstellungen des Telefons anpassen oder stummschalten.
 d580b3b0	Himmelsfoto teilen
+d5a2baa7	Live-Überwachung aus
 d5bc7c4c	Regen möglich; Schirm nicht vergessen
 d5c72ad3	Stations- und Epizentrumskarte Taiwans; zum Zoomen zusammenziehen, Stationen antippen
 d5d15a8b	Mäßig
@@ -4068,6 +4081,7 @@ db6485e2	Meine Aufgaben
 db65868f	Isoseistenkarte
 db6acf69	Satellitenbilder
 db7aacfa	Neue Version verfügbar
+dbb5e357	Verbindung zu Stationen
 dbc22c65	Ort nicht gefunden
 dbc4e217	Schwache Böen
 dbca97cc	Eiffelturm · Miniaturstadt
@@ -4092,6 +4106,7 @@ dcbdb5ca	Warme Jacke, die sich drinnen und draußen anpassen lässt
 dcdba250	Ältere Erdbebenberichte werden geladen …
 dce6031d	Kristall
 dd007f6c	Auto: nach Leistung des Telefons gewählt, wird bei Rucklern automatisch reduziert
+dd1b105f	JMA-Erdbebeninfo · USGS
 dd1c37b3	Akzentfarbe (Temperaturkurve)
 dd2c4efd	Erdbebenwarnungen und -berichte
 dd305e82	erfasst: {0}
@@ -4130,6 +4145,7 @@ de58c88c	Demo des Bewegungssensors
 de59477e	{0}\nQuelle: {1}
 de74eb0b	Farben: gemessene Höchstintensität je Kreis (Erdbebenbericht)
 de97b400	Auswählen
+deaffb49	Einschalten, um Erschütterungen live zu sehen
 deb46bd5	Malaysia · Beben von MetMalaysia und EMSC
 dec5a98c	Dunkel
 dee77ff9	{1} % Regenwahrscheinlichkeit gegen {0}
@@ -4526,6 +4542,7 @@ f4d4c20a	Sakura-Matcha
 f4ef7538	Fenglin
 f4fd5562	Dorf Qinbi, Matsu
 f5012795	Bei Vorhersage sichtbar
+f5020b12	Ganz Japan ruhig
 f5101c0c	Sanyi
 f51919f8	M {0} · max. Intensität {1}
 f5229dd2	Warm · Filzklavier und Harmonien · 80 BPM
@@ -4535,6 +4552,7 @@ f52a6ccc	Magnitude noch unbestätigt
 f52e22ca	Vorratskontrolle und Ablauf-Erinnerungen
 f5348121	Zurücksetzen
 f546d5ef	Leuchtturm Eluanbi
+f54e8775	Beobachtet Beben in der Nähe
 f573f28c	Speichern fehlgeschlagen; bitte Speicherplatz prüfen
 f57da6e6	Höchste vorhergesagte Wahrscheinlichkeit im Zeitraum
 f591b57a	Sonnig

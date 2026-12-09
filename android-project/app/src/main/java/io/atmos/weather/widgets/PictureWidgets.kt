@@ -181,11 +181,14 @@ internal object PictureWidgets {
         paint.color = if (d.day) 0x33000000 else 0x55000000
         cv.drawRect(0f, ground, w, h, paint)
         val kind = WeatherBuddyArt.kind(d.condition, d.day)
-        val buddySide = (min(w, h) * .3f).roundToInt()
+        // With the hourly ticker along the bottom, the buddy stands on top of it, never over its labels.
+        val tickerH = if (w / u >= 240f && h / u >= 150f && d.hours.isNotEmpty()) (h * .17f).coerceIn(28f * u, 46f * u) else 0f
+        val stand = if (tickerH > 0f) h - tickerH - 3f * u else ground
+        val buddySide = (min(w, h) * .3f).coerceAtMost((stand - h * .3f).coerceAtLeast(0f)).roundToInt()
         buddyAt = null
         if (kind != WeatherBuddyArt.Kind.UNKNOWN && buddySide >= 24) {
             val x = w * .34f - buddySide / 2f
-            val at = RectF(x, ground - buddySide * .92f, x + buddySide, ground + buddySide * .08f)
+            val at = RectF(x, stand - buddySide * (if (tickerH > 0f) 1f else .92f), x + buddySide, stand + (if (tickerH > 0f) 0f else buddySide * .08f))
             // The animated buddy (an overlay of launcher views) stands here instead of a painted one.
             if (liveBuddy) buddyAt = at else cv.drawBitmap(WeatherBuddyArt.still(kind, d.day, buddySide), null, at, null)
         }
@@ -353,7 +356,10 @@ internal object PictureWidgets {
         val barsTop = h - pad * 2.2f - barsH - headFont * .95f
         if (!compact && hours.size >= 3 && barsTop > y + headFont * .3f && textW > 90f * u) {
             val cap = text((headFont * .4f).coerceAtLeast(10f * u), soft)
-            cv.drawText(tr("接下來幾小時的降雨機率"), pad, barsTop - headFont * .2f, cap)
+            val capText = tr("接下來幾小時的降雨機率")
+            // The caption stays beside the map: it shrinks to fit the text column, never runs over the island.
+            while (cap.textSize > 9f * u && cap.measureText(capText) > textW) cap.textSize *= .92f
+            cv.line(capText, pad, barsTop - headFont * .2f, textW, cap)
             val gap = 4f * u; val bw = ((textW - gap * (hours.size - 1)) / hours.size).coerceAtMost(30f * u)
             hours.forEachIndexed { i, (_, p) ->
                 val x = pad + i * (bw + gap)

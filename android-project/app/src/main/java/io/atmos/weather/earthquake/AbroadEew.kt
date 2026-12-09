@@ -15,6 +15,8 @@ import io.atmos.weather.ui.I18n
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.suspendCancellableCoroutine
 import okhttp3.OkHttpClient
@@ -125,6 +127,35 @@ object AbroadEew {
     }.getOrNull()
 
     private val seen = HashMap<String, Int>()
+
+    /**
+     * The region's warnings for display only, for someone watching that region's monitor from
+     * elsewhere: no notification, no distance limit, reconnecting while collected.
+     */
+    fun watch(region: Region): kotlinx.coroutines.flow.Flow<EewIncident> = kotlinx.coroutines.flow.callbackFlow {
+        if (region.feed.isEmpty()) { close(); return@callbackFlow }
+        val client = OkHttpClient.Builder().pingInterval(25, TimeUnit.SECONDS).readTimeout(0, TimeUnit.MILLISECONDS).build()
+        var socket: WebSocket? = null
+        val job = launch {
+            var attempt = 0
+            while (isActive) {
+                suspendCancellableCoroutine<Unit> { c ->
+                    socket = client.newWebSocket(Request.Builder().url("wss://ws-api.wolfx.jp/${region.feed}").build(), object : WebSocketListener() {
+                        override fun onOpen(webSocket: WebSocket, response: Response) { attempt = 0 }
+                        override fun onMessage(webSocket: WebSocket, text: String) {
+                            parse(text, region)?.takeIf { !it.cancelled && !it.test && System.currentTimeMillis() - it.issuedAtMs in -15_000L..120_000L }?.let { trySend(it) }
+                        }
+                        override fun onClosed(webSocket: WebSocket, code: Int, reason: String) { if (c.isActive) c.resume(Unit) }
+                        override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) { if (c.isActive) c.resume(Unit) }
+                    })
+                    c.invokeOnCancellation { socket?.cancel() }
+                }
+                attempt++
+                delay(minOf(60_000L, 2_000L * (1L shl minOf(attempt, 5))))
+            }
+        }
+        awaitClose { job.cancel(); socket?.cancel(); client.dispatcher.executorService.shutdown() }
+    }
 
     /**
      * Listens while [scope] is active: re-checks where the phone is every few minutes, connects to

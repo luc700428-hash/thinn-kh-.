@@ -54,6 +54,7 @@
 0246e233	Urungkan
 0252767e	Notifikasi mati
 025463cf	Pengingat tugas pribadi
+02727a1d	Berjarak {0} km · {1}
 027e8f48	Sangat buruk, mengemudilah dengan hati-hati
 0290fa18	Selamat datang di thinn-khì
 02a0a977	Salju ringan sesaat
@@ -61,6 +62,7 @@
 02b2d9ec	 · hujan maks {0}%
 02b766a0	Waktu
 02e5bbf8	Kecantikan potret
+02e9bc2a	Seluruh Taiwan tenang
 02ed06a0	Jembatan Golden Gate, San Francisco
 02fd7515	Model kualitas udara menunjukkan mungkin buruk; kelompok sensitif dapat mempersingkat aktivitas luar ruangan.
 03046793	Elus dia dan lihat suasana hatinya hari ini
@@ -121,6 +123,7 @@
 05bcb746	Perlu izin kamera
 05d93b05	Buka Setelan
 05e7a7ae	Aktifkan untuk menerima peringatan dan data stasiun
+0605164f	Badan Meteorologi Jepang · info gempa
 060b8c9f	Berikutnya
 060cb59b	Mengambil…
 060f7852	Selat Bashi
@@ -316,7 +319,9 @@
 10581470	File pembaruan
 105f3344	Hapus alarm ini
 10615931	{0} pukul {1}.00
+10864cdb	Percepatan tanah maksimum dua menit terakhir
 10ab6ba7	Peristiwa yang dimatikan tetap diberi notifikasi seperti biasa.
+10b116da	Menghubungkan
 10b134e7	Semua selesai, mulai gunakan
 10b72f2e	Indeks UV beberapa jam ke depan sekitar {0} ({1}). Pakai tabir surya dan topi, dan usahakan berjalan di tempat teduh.
 10d46478	Jangan berdiam di tempat terbuka atau di bawah pohon
@@ -448,6 +453,7 @@
 17440768	Mingguan
 17480fee	Ke akhir
 1755d3c2	Siku
+178eb7cb	Guncangan terdeteksi · intensitas {0}
 17937943	Pakaian:
 1797c2e6	Peringatan air berlaku
 1799b067	❄ Hujan bercampur salju
@@ -885,6 +891,7 @@
 2eedf09a	Ada kamera radar kecepatan di depan
 2f027801	Senja
 2f414b18	Berangin
+2f606706	Peta pemantauan langsung
 2f6b1351	Lihat isi pengumuman dan wilayah terdampak
 2f74dd4f	Sebelumnya
 2f82b8a0	Intensitas 3+
@@ -1096,6 +1103,7 @@
 3a4f73ab	Pemantauan langsung nonaktif
 3a5ee56f	Perbarui malam ini
 3a644d7a	Senja
+3a7427da	Otomatis (sesuai kota)
 3a9430a8	Peluang salju
 3a9644a6	Pilih acak
 3a9f1b47	Hujan {0} mnt lagi
@@ -1283,6 +1291,7 @@
 43c52955	Siang
 43d55542	Ya, saya naik kereta
 43dc026e	Makanan & minuman
+43dd3c20	Kedalaman {0} km
 43df2667	Hanya untuk memeriksa kompatibilitas notifikasi fokus / Super Island HyperOS; ini bukan peringatan cuaca resmi.
 43e12fce	Tertinggi {0}°
 43e90843	Pantai basal
@@ -1429,6 +1438,7 @@
 4c3c8314	Source Han Sans JP
 4c55839b	Warna: perkiraan intensitas sumber · lingkaran gelombang hanya ilustrasi, bukan prakiraan waktu tiba
 4c696afc	Isobar setiap 4 hPa (1000 hPa ditebalkan), isoterm setiap 3°C, bendera angin dalam knot; H adalah tekanan tinggi, L tekanan rendah. Setelah "sekarang" adalah prakiraan model numerik; makin jauh makin tidak pasti.
+4c8d0be1	USGS · dalam 2.000 km dan gempa besar dunia
 4c8d100e	Diterbitkan {0}
 4c9d3195	Tinggi {0}°
 4cae25fa	Ucapkan “telah melewati” dan rata-rata zona
@@ -2977,6 +2987,7 @@ a113a700	Bulan baru
 a11d9e10	Hitung mundur demo satu menit terkirim; tarik notifikasi ke bawah atau lihat bilah status.
 a1248832	Salju sedang
 a1405e88	Live Updates
+a161d2e1	{0} stasiun diperbarui langsung
 a165bed3	Dinonaktifkan
 a166e46d	Hujan mungkin mulai sekitar {0}, dengan peluang {1}%. Bawa payung jika keluar, dan angkat jemuran di luar.
 a172952c	Min
@@ -3943,6 +3954,7 @@ d33174bc	Menu muncul perlahan
 d3451511	, menindak {0}
 d358f0c3	Resolusi maksimum, kualitas JPEG 100
 d35e8da4	Kecepatan aliran
+d364102c	5− ke atas
 d368508f	Super Island
 d39b8a69	Mungkin hujan petir atau es dan salju
 d3acd36b	Maks historis
@@ -3986,6 +3998,7 @@ d55aa53c	Planet
 d56057ba	Panas, minum air
 d574cba2	Suara notifikasi thinn-khì: {0}. Anda dapat menyesuaikan atau membisukannya di setelan notifikasi ponsel.
 d580b3b0	Bagikan foto langit
+d5a2baa7	Pemantauan langsung nonaktif
 d5bc7c4c	Hujan mungkin turun; jangan lupa payung
 d5c72ad3	Peta stasiun dan pusat gempa Taiwan; cubit untuk zoom dan ketuk stasiun
 d5d15a8b	Sedang
@@ -4068,6 +4081,7 @@ db6485e2	Tugas saya
 db65868f	Peta isoseismal
 db6acf69	Citra satelit
 db7aacfa	Ada versi baru yang dapat diinstal
+dbb5e357	Menghubungkan ke stasiun
 dbc22c65	Tempat ini tidak ditemukan
 dbc4e217	Embusan angin lemah
 dbca97cc	Menara Eiffel · kota miniatur
@@ -4092,6 +4106,7 @@ dcbdb5ca	Jaket hangat yang mudah disesuaikan dengan suhu dalam dan luar ruangan
 dcdba250	Memuat laporan gempa lebih lama…
 dce6031d	Kristal
 dd007f6c	Otomatis: dipilih sesuai performa ponsel, diturunkan otomatis jika tersendat
+dd1b105f	Info gempa JMA · USGS
 dd1c37b3	Warna aksen (kurva suhu)
 dd2c4efd	Peringatan dan laporan gempa
 dd305e82	menindak {0}
@@ -4130,6 +4145,7 @@ de58c88c	Demo sensor gerak ponsel
 de59477e	{0}\nSumber: {1}
 de74eb0b	Warna: intensitas maks terukur per kabupaten/kota (laporan gempa)
 de97b400	Pilih
+deaffb49	Aktifkan untuk melihat guncangan stasiun langsung
 deb46bd5	Malaysia · Gempa langsung MetMalaysia dan EMSC
 dec5a98c	Sudah gelap
 dee77ff9	Peluang hujan {1}% sekitar {0}
@@ -4526,6 +4542,7 @@ f4d4c20a	Sakura matcha
 f4ef7538	Fenglin
 f4fd5562	Desa Qinbi, Matsu
 f5012795	Ditampilkan saat prakiraan
+f5020b12	Seluruh Jepang tenang
 f5101c0c	Sanyi
 f51919f8	M {0} · intensitas maks {1}
 f5229dd2	Hangat · piano felt dan harmoni · 80 BPM
@@ -4535,6 +4552,7 @@ f52a6ccc	Magnitudo belum dipastikan
 f52e22ca	Pemeriksaan persediaan dan pengingat kedaluwarsa
 f5348121	Atur ulang
 f546d5ef	Mercusuar Eluanbi
+f54e8775	Memantau gempa terdekat
 f573f28c	Gagal menyimpan; periksa penyimpanan Anda
 f57da6e6	Peluang prakiraan tertinggi dalam periode
 f591b57a	Cerah

@@ -37,7 +37,9 @@ object GlassQuality {
         lowRam || sdk < 33 -> Level.LIGHT
         // Memory not reported (some builds and test runtimes): assume a typical modern phone.
         totalMemBytes <= 0L -> Level.BALANCED
-        performanceClass >= 33 || totalMemBytes >= 11_000_000_000L -> Level.FULL
+        // Full glass (every card bending light) only when the person picks it: automatic stays at
+        // BALANCED even on flagships, where it was the largest cost of scrolling and page changes.
+        performanceClass >= 33 || totalMemBytes >= 11_000_000_000L -> Level.BALANCED
         totalMemBytes >= 7_500_000_000L -> Level.BALANCED
         totalMemBytes >= 5_500_000_000L -> Level.BALANCED
         else -> Level.LIGHT

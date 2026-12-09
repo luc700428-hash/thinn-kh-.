@@ -86,6 +86,7 @@ object WorldQuakes {
 @Composable
 fun WorldQuakePage(lat: Double, lon: Double) {
     val p = MaterialTheme.colorScheme
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     val uri = LocalUriHandler.current
     val japan = Region.current == Region.Area.JAPAN
     var quakes by remember { mutableStateOf<List<WorldQuakes.Quake>?>(null) }
@@ -103,40 +104,53 @@ fun WorldQuakePage(lat: Double, lon: Double) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("地震資訊", color = p.onSurface, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                    Text(if (japan) "気象庁地震情報 · USGS 全球地震" else "USGS 全球地震 · 你附近 2,000 公里內", color = p.onSurfaceVariant, fontSize = 14.sp)
+                    Text("地震資訊", color = p.onSurface, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                    Text(if (japan) "気象庁地震情報 · USGS" else "USGS · 附近 2,000 公里與全球大地震", color = p.onSurfaceVariant, fontSize = 14.sp)
                 }
                 Text("更新", color = p.primary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.clip(RoundedCornerShape(99.dp)).clickable { quakes = null; refresh++ }.padding(horizontal = 12.dp, vertical = 6.dp))
+                    modifier = Modifier.clip(RoundedCornerShape(99.dp)).background(p.primary.copy(alpha = .1f)).clickable { quakes = null; refresh++ }
+                        .padding(horizontal = 14.dp, vertical = 7.dp))
             }
         }
+        // The live monitors (stations, warnings, replays) are one tap away from anywhere.
         item {
-            Text(if (japan) "顯示震後的地震資訊"
-                else "此地區沒有公開速報，顯示震後報告",
-                color = p.onSurfaceVariant, fontSize = 14.sp, lineHeight = 20.sp,
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(ThinnOpticalMaterial.surface).padding(14.dp))
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(ThinnOpticalMaterial.surface).padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("即時監測地圖", color = p.onSurface, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SeismicRegion.Kind.entries.forEach { k ->
+                        Text(k.label, color = p.primary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                            modifier = Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(p.primary.copy(alpha = .1f))
+                                .clickable { SeismicRegion.set(ctx, k) }.padding(vertical = 10.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    }
+                }
+            }
         }
         val list = quakes
         if (list == null) item { Text("正在取得地震資料…", color = p.onSurfaceVariant, fontSize = 15.sp) }
         else if (list.isEmpty()) item { Text("目前沒有資料，請稍後再試。", color = p.onSurfaceVariant, fontSize = 15.sp) }
         else items(list) { q ->
             val dist = WorldQuakes.km(lat, lon, q.lat, q.lon).roundToInt()
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(ThinnOpticalMaterial.surface)
-                .clickable(enabled = q.url != null) { q.url?.let { runCatching { uri.openUri(it) } } }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                val tile = q.shindo ?: q.magnitude?.let { "%.1f".format(java.util.Locale.US, it) } ?: "—"
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(ThinnOpticalMaterial.surface)
+                .clickable(enabled = q.url != null) { q.url?.let { runCatching { uri.openUri(it) } } }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 val strength = q.shindo?.let { it.take(1).toIntOrNull() ?: 0 } ?: (q.magnitude?.let { (it - 2).roundToInt() } ?: 0)
-                Box(Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)).background(when { strength >= 5 -> Color(0xFFE5484D); strength >= 4 -> Color(0xFFFF9F0A); strength >= 3 -> Color(0xFFFFD60A); else -> Color(0xFF34C759) }),
-                    contentAlignment = Alignment.Center) { Text(tile, color = if (strength in 3..3) Color(0xFF2A2200) else Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+                val tileColor = when { strength >= 5 -> Color(0xFFE5484D); strength >= 4 -> Color(0xFFFF9F0A); strength >= 3 -> Color(0xFFFFD60A); else -> Color(0xFF34C759) }
+                val ink = if (strength == 3) Color(0xFF2A2200) else Color.White
+                Column(Modifier.size(56.dp).clip(RoundedCornerShape(16.dp)).background(tileColor), verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(if (q.shindo != null) "震度" else "規模", color = ink.copy(alpha = .85f), fontSize = 14.sp, lineHeight = 15.sp, maxLines = 1)
+                    Text(q.shindo?.replace("-", "弱")?.replace("+", "強") ?: q.magnitude?.let { "%.1f".format(java.util.Locale.US, it) } ?: "—",
+                        color = ink, fontSize = 19.sp, lineHeight = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                }
                 Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(q.place, color = p.onSurface, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
-                    Text(listOfNotNull(clock.format(q.at), q.magnitude?.let { "M%.1f".format(java.util.Locale.US, it) }, q.depthKm?.let { "深度 ${it.roundToInt()} 公里" },
-                        "距你 $dist 公里").joinToString(" · "), color = p.onSurfaceVariant, fontSize = 14.sp)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(q.place, color = p.onSurface, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
+                    Text(listOfNotNull(clock.format(q.at), q.magnitude?.takeIf { q.shindo != null }?.let { "M%.1f".format(java.util.Locale.US, it) },
+                        q.depthKm?.let { "深 ${it.roundToInt()} 公里" }).joinToString(" · "), color = p.onSurfaceVariant, fontSize = 14.sp, maxLines = 1)
+                    Text("距離 $dist 公里 · ${q.source}", color = p.onSurfaceVariant, fontSize = 14.sp, maxLines = 1)
                     if (q.tsunami) Text("可能有海嘯，請注意當地官方資訊", color = Color(0xFFE5484D), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 }
-                Text(if (q.shindo != null) "震度" else q.source, color = p.onSurfaceVariant, fontSize = 14.sp)
             }
         }
-        item { Text("USGS" + if (japan) "、気象庁（P2P地震情報 API）" else "", color = p.onSurfaceVariant, fontSize = 14.sp) }
     }
 }

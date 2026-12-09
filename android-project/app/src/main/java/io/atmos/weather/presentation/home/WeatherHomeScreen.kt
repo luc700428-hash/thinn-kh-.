@@ -101,6 +101,7 @@ import io.atmos.weather.briefing.WeatherBriefingSettingsPage
 import io.atmos.weather.update.AppUpdatePage
 import io.atmos.weather.earthquake.EarthquakeCenterPage
 import io.atmos.weather.earthquake.SeismicPrimaryTab
+import io.atmos.weather.ui.hiddenUnderDetail
 import io.atmos.weather.ui.AppGlassNavigation
 import io.atmos.weather.ui.AppGlassSettingsPage
 import io.atmos.weather.ui.AppGlassToolsPage
@@ -673,6 +674,8 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
             HorizontalPager(
                 state = mainPager,
                 modifier = (if(detailInset>0.dp)Modifier.width(detailInset-16.dp).fillMaxHeight() else Modifier.fillMaxSize())
+                    // A detail page fully covering the tabs: they stop painting until it slides away.
+                    .hiddenUnderDetail()
                     .pointerInput(dockMinimizer){awaitEachGesture{
                         awaitFirstDown(requireUnconsumed=false,pass=androidx.compose.ui.input.pointer.PointerEventPass.Initial)
                         dockMinimizer.fingerDown=true
@@ -1099,8 +1102,11 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
             } // page 0
         // 四頁由單一 Foundation HorizontalPager 承接，頁面與底部分頁保持同步。
             // 地震: Taiwan's warnings and reports at home; 気象庁 / USGS information elsewhere.
-            1 -> if (io.atmos.weather.location.Region.taiwan) SeismicPrimaryTab(onExit = { showMainTab(0) })
-                else io.atmos.weather.earthquake.WorldQuakePage(state.city.coordinate.latitude, state.city.coordinate.longitude)
+            // 台灣、日本、馬來西亞 open their live monitor (following the viewed city, or the region the
+            // person picked on the map); elsewhere the worldwide list.
+            1 -> io.atmos.weather.earthquake.SeismicRegion.resolve(state.city.coordinate.latitude, state.city.coordinate.longitude)
+                ?.let { kind -> SeismicPrimaryTab(onExit = { showMainTab(0) }, region = kind) }
+                ?: io.atmos.weather.earthquake.WorldQuakePage(state.city.coordinate.latitude, state.city.coordinate.longitude)
             2 -> AppGlassToolsPage(
                 onBriefings = { openWorkspaceDetail("briefing") },
                 onUpdates = { openWorkspaceDetail("update") },

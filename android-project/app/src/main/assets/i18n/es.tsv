@@ -54,6 +54,7 @@
 0246e233	Deshacer
 0252767e	Notificaciones desactivadas
 025463cf	Recordatorios de tareas personales
+02727a1d	A {0} km · {1}
 027e8f48	Muy mala; conduce con cuidado
 0290fa18	Te damos la bienvenida a thinn-khì
 02a0a977	Nevada débil breve
@@ -61,6 +62,7 @@
 02b2d9ec	 · lluvia máx. {0}%
 02b766a0	Hora
 02e5bbf8	Belleza en retrato
+02e9bc2a	Calma en todo Taiwán
 02ed06a0	Puente Golden Gate, San Francisco
 02fd7515	El modelo de calidad del aire indica que puede ser mala; las personas sensibles pueden acortar las actividades al aire libre.
 03046793	Acarícialo y mira cómo está hoy
@@ -121,6 +123,7 @@
 05bcb746	Se necesita permiso de cámara
 05d93b05	Abrir Ajustes
 05e7a7ae	Actívalo para recibir alertas y datos de estaciones
+0605164f	Agencia Meteorológica de Japón · sismos
 060b8c9f	Siguiente
 060cb59b	Cargando…
 060f7852	Canal de Bashi
@@ -316,7 +319,9 @@
 10581470	Archivo de actualización
 105f3344	Eliminar esta alarma
 10615931	{0} {1}:00
+10864cdb	Aceleración máxima del suelo en los últimos dos minutos
 10ab6ba7	Los eventos desactivados se siguen notificando como siempre.
+10b116da	Conectando
 10b134e7	Todo listo: empecemos
 10b72f2e	Índice UV de unos {0} ({1}) en las próximas horas. Usa protector solar y sombrero, y busca la sombra cuando puedas.
 10d46478	No te quedes en zonas abiertas ni bajo árboles
@@ -448,6 +453,7 @@
 17440768	Semanal
 17480fee	Hasta el final
 1755d3c2	Cuadradas
+178eb7cb	Sacudida detectada · intensidad {0}
 17937943	Qué ponerse:
 1797c2e6	Alertas hidrológicas vigentes
 1799b067	❄ Aguanieve
@@ -885,6 +891,7 @@
 2eedf09a	Radar de velocidad más adelante
 2f027801	Atardecer
 2f414b18	Ventoso
+2f606706	Mapas en vivo
 2f6b1351	Ver el comunicado y las zonas afectadas
 2f74dd4f	Anterior
 2f82b8a0	Intensidad 3+
@@ -1096,6 +1103,7 @@
 3a4f73ab	Monitoreo en vivo desactivado
 3a5ee56f	Actualizar esta noche
 3a644d7a	Crepúsculo
+3a7427da	Automático (según la ciudad)
 3a9430a8	Probabilidad de nieve
 3a9644a6	Elegir al azar
 3a9f1b47	Lluvia en {0} min
@@ -1283,6 +1291,7 @@
 43c52955	Día
 43d55542	Sí, voy en tren
 43dc026e	Alimentos
+43dd3c20	{0} km de profundidad
 43df2667	Solo para comprobar la compatibilidad con las notificaciones destacadas / Super Island de HyperOS. No es un aviso meteorológico oficial.
 43e12fce	Máx. {0}°
 43e90843	Costa de basalto
@@ -1429,6 +1438,7 @@
 4c3c8314	Source Han Sans JP
 4c55839b	Colores: intensidad estimada por la fuente · los anillos de onda son ilustrativos, no predicciones de llegada
 4c696afc	Isobaras cada 4 hPa (1000 hPa en negrita), isotermas cada 3°C, barbas de viento en nudos; H es alta presión y L baja presión. Más allá de «ahora» es el pronóstico del modelo: cuanto más lejos, más incierto.
+4c8d0be1	USGS · a menos de 2.000 km y grandes sismos mundiales
 4c8d100e	Emitido {0}
 4c9d3195	Máx. {0}°
 4cae25fa	Decir “pasado” y la media del tramo
@@ -2977,6 +2987,7 @@ a113a700	Luna nueva
 a11d9e10	Se envió una cuenta atrás de demostración de un minuto; desliza las notificaciones o mira la barra de estado.
 a1248832	Nieve moderada
 a1405e88	Actualizaciones en vivo
+a161d2e1	{0} estaciones en vivo
 a165bed3	Desactivado
 a166e46d	Puede empezar a llover hacia las {0}, con un {1}% de probabilidad. Lleva paraguas si sales y recoge la ropa tendida fuera.
 a172952c	Dom
@@ -3943,6 +3954,7 @@ d33174bc	Aparición del menú
 d3451511	, sanciona {0}
 d358f0c3	Resolución máxima, calidad JPEG 100
 d35e8da4	Velocidad de flujo
+d364102c	5− o más
 d368508f	Super Island
 d39b8a69	Posibles tormentas, hielo o nieve
 d3acd36b	Máx. histórico
@@ -3986,6 +3998,7 @@ d55aa53c	Planetas
 d56057ba	Calor: hidrátate
 d574cba2	Sonido de notificación de thinn-khì: {0}. Puedes ajustarlo o silenciarlo en los ajustes de notificaciones del teléfono.
 d580b3b0	Compartir foto del cielo
+d5a2baa7	Monitoreo en vivo desactivado
 d5bc7c4c	Puede llover; no olvides el paraguas
 d5c72ad3	Mapa de estaciones y epicentros de Taiwán; pellizca para hacer zoom y toca las estaciones
 d5d15a8b	Moderado
@@ -4068,6 +4081,7 @@ db6485e2	Mis tareas
 db65868f	Mapa de isosistas
 db6acf69	Imágenes de satélite
 db7aacfa	Nueva versión disponible
+dbb5e357	Conectando con las estaciones
 dbc22c65	No se encontró el lugar
 dbc4e217	Rachas débiles
 dbca97cc	Torre Eiffel · ciudad en miniatura
@@ -4092,6 +4106,7 @@ dcbdb5ca	Chaqueta de abrigo que puedas ajustar entre interior y exterior
 dcdba250	Cargando informes sísmicos anteriores…
 dce6031d	Cristal
 dd007f6c	Automático: según el rendimiento del teléfono; se reduce solo si algo va a tirones
+dd1b105f	Sismos JMA · USGS
 dd1c37b3	Color de acento (curva)
 dd2c4efd	Alertas e informes de sismos
 dd305e82	sanciona: {0}
@@ -4130,6 +4145,7 @@ de58c88c	Demostración del sensor de movimiento
 de59477e	{0}\nFuente: {1}
 de74eb0b	Colores: intensidad máxima medida por condado (informe sísmico)
 de97b400	Seleccionar
+deaffb49	Actívalo para ver las sacudidas en vivo
 deb46bd5	Malasia · sismos de MetMalaysia y EMSC
 dec5a98c	Oscuro
 dee77ff9	{1}% de probabilidad de lluvia hacia las {0}
@@ -4526,6 +4542,7 @@ f4d4c20a	Sakura matcha
 f4ef7538	Fenglin
 f4fd5562	Aldea de Qinbi, Matsu
 f5012795	Visible en el pronóstico
+f5020b12	Calma en todo Japón
 f5101c0c	Sanyi
 f51919f8	M {0} · intensidad máx. {1}
 f5229dd2	Cálido · piano de fieltro y armonías · 80 BPM
@@ -4535,6 +4552,7 @@ f52a6ccc	Magnitud por confirmar
 f52e22ca	Revisión de suministros y avisos de vencimiento
 f5348121	Restablecer
 f546d5ef	Faro de Eluanbi
+f54e8775	Vigilando sismos cercanos
 f573f28c	No se pudo guardar; comprueba el espacio
 f57da6e6	Probabilidad máxima prevista en el periodo
 f591b57a	Soleado

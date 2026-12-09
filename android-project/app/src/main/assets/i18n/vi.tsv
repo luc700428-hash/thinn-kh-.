@@ -54,6 +54,7 @@
 0246e233	Hoàn tác
 0252767e	Thông báo tắt
 025463cf	Nhắc việc cá nhân
+02727a1d	Cách {0} km · {1}
 027e8f48	Rất kém, lái xe cẩn thận
 0290fa18	Chào mừng đến với thinn-khì
 02a0a977	Tuyết nhỏ thoáng qua
@@ -61,6 +62,7 @@
 02b2d9ec	 · mưa tối đa {0}%
 02b766a0	Thời gian
 02e5bbf8	Làm đẹp chân dung
+02e9bc2a	Toàn Đài Loan yên tĩnh
 02ed06a0	Cầu Cổng Vàng, San Francisco
 02fd7515	Mô hình chất lượng không khí cho thấy có thể kém, nhóm nhạy cảm có thể rút ngắn hoạt động ngoài trời.
 03046793	Vuốt ve và xem hôm nay nó vui hay buồn
@@ -121,6 +123,7 @@
 05bcb746	Cần quyền camera
 05d93b05	Mở Cài đặt
 05e7a7ae	Bật để nhận cảnh báo và dữ liệu trạm
+0605164f	Cơ quan Khí tượng Nhật Bản · thông tin động đất
 060b8c9f	Ảnh sau
 060cb59b	Đang lấy…
 060f7852	Eo biển Bashi
@@ -316,7 +319,9 @@
 10581470	Tệp cập nhật
 105f3344	Xóa báo thức này
 10615931	{0} {1} giờ
+10864cdb	Gia tốc nền cực đại trong hai phút qua
 10ab6ba7	Sự kiện đã tắt vẫn thông báo như bình thường.
+10b116da	Đang kết nối
 10b134e7	Hoàn tất, bắt đầu dùng
 10b72f2e	Chỉ số UV vài giờ tới khoảng {0} ({1}). Hãy bôi kem chống nắng, đội mũ và đi chỗ râm khi có thể.
 10d46478	Đừng đứng ở nơi trống trải hoặc dưới cây
@@ -448,6 +453,7 @@
 17440768	Hằng tuần
 17480fee	Đến cuối
 1755d3c2	Vuông
+178eb7cb	Phát hiện rung lắc · cường độ {0}
 17937943	Trang phục:
 1797c2e6	Đang có cảnh báo nguồn nước
 1799b067	❄ Mưa tuyết
@@ -885,6 +891,7 @@
 2eedf09a	Phía trước có camera radar bắn tốc độ
 2f027801	Hoàng hôn
 2f414b18	Gió lớn
+2f606706	Bản đồ theo dõi trực tiếp
 2f6b1351	Xem nội dung thông báo và khu vực bị ảnh hưởng
 2f74dd4f	Ảnh trước
 2f82b8a0	Cường độ 3 trở lên
@@ -1096,6 +1103,7 @@
 3a4f73ab	Giám sát trực tiếp đang tắt
 3a5ee56f	Cập nhật tối nay
 3a644d7a	Chạng vạng
+3a7427da	Tự động (theo thành phố)
 3a9430a8	Khả năng có tuyết
 3a9644a6	Chọn ngẫu nhiên
 3a9f1b47	Mưa sau {0} phút
@@ -1283,6 +1291,7 @@
 43c52955	Ban ngày
 43d55542	Đúng, tôi đang đi tàu
 43dc026e	Ăn uống
+43dd3c20	Sâu {0} km
 43df2667	Chỉ dùng để kiểm tra tương thích thông báo tiêu điểm / Super Island của HyperOS, không phải cảnh báo thời tiết chính thức.
 43e12fce	Cao nhất {0}°
 43e90843	Bờ biển đá bazan
@@ -1429,6 +1438,7 @@
 4c3c8314	Source Han Sans JP
 4c55839b	Màu: cường độ dự kiến của nguồn · vòng sóng chỉ minh họa, không phải dự báo thời gian đến
 4c696afc	Đường đẳng áp mỗi 4 hPa (1000 hPa in đậm), đường đẳng nhiệt mỗi 3°C, ký hiệu gió tính bằng hải lý; H là áp cao, L là áp thấp. Kéo quá "hiện tại" là dự báo mô hình số, càng xa càng kém chắc chắn.
+4c8d0be1	USGS · trong 2.000 km và động đất lớn toàn cầu
 4c8d100e	Ban hành {0}
 4c9d3195	Cao {0}°
 4cae25fa	Báo “đã qua” và tốc độ trung bình đoạn
@@ -2977,6 +2987,7 @@ a113a700	Trăng non
 a11d9e10	Đã gửi đếm ngược minh họa một phút, hãy kéo thanh thông báo xuống hoặc xem thanh trạng thái.
 a1248832	Tuyết vừa
 a1405e88	Cập nhật trực tiếp (Live Updates)
+a161d2e1	{0} trạm đang cập nhật trực tiếp
 a165bed3	Đã tắt
 a166e46d	Mưa có thể bắt đầu khoảng {0}, xác suất {1}%. Ra ngoài hãy mang ô và cất quần áo đang phơi ngoài trời.
 a172952c	CN
@@ -3943,6 +3954,7 @@ d33174bc	Menu hiện dần
 d3451511	, phạt {0}
 d358f0c3	Độ phân giải tối đa, chất lượng JPEG 100
 d35e8da4	Tốc độ dòng chảy
+d364102c	5− trở lên
 d368508f	Super Island
 d39b8a69	Có thể có dông hoặc băng tuyết
 d3acd36b	Lớn nhất lịch sử
@@ -3986,6 +3998,7 @@ d55aa53c	Hành tinh
 d56057ba	Nắng nóng, uống nước
 d574cba2	Âm thông báo riêng của thinn-khì: {0}. Có thể điều chỉnh hoặc tắt tiếng trong cài đặt thông báo của điện thoại.
 d580b3b0	Chia sẻ ảnh bầu trời
+d5a2baa7	Đã tắt theo dõi trực tiếp
 d5bc7c4c	Có thể mưa; nhớ mang ô
 d5c72ad3	Bản đồ trạm và tâm chấn Đài Loan; chụm hai ngón để thu phóng và nhấn vào trạm
 d5d15a8b	Trung bình
@@ -4068,6 +4081,7 @@ db6485e2	Việc của tôi
 db65868f	Bản đồ đẳng chấn
 db6acf69	Ảnh mây vệ tinh
 db7aacfa	Có phiên bản mới có thể cài
+dbb5e357	Đang kết nối các trạm
 dbc22c65	Không tìm thấy địa điểm này
 dbc4e217	Gió giật nhẹ
 dbca97cc	Tháp Eiffel · thành phố thu nhỏ
@@ -4092,6 +4106,7 @@ dcbdb5ca	Áo khoác ấm, dễ thêm bớt theo nhiệt độ trong và ngoài n
 dcdba250	Đang tải báo cáo động đất cũ hơn…
 dce6031d	Pha lê
 dd007f6c	Tự động: chọn theo hiệu năng điện thoại, tự giảm khi màn hình không mượt
+dd1b105f	Thông tin động đất JMA · USGS
 dd1c37b3	Màu nhấn (đường nhiệt độ)
 dd2c4efd	Cảnh báo và báo cáo động đất
 dd305e82	phạt {0}
@@ -4130,6 +4145,7 @@ de58c88c	Minh họa cảm biến chuyển động điện thoại
 de59477e	{0}\nNguồn: {1}
 de74eb0b	Màu: cường độ lớn nhất thực đo theo huyện/thành phố (báo cáo động đất)
 de97b400	Chọn
+deaffb49	Bật để xem rung lắc tại các trạm trực tiếp
 deb46bd5	Malaysia · Động đất MetMalaysia và EMSC
 dec5a98c	Trời đã tối
 dee77ff9	Xác suất mưa khoảng {0}: {1}%
@@ -4526,6 +4542,7 @@ f4d4c20a	Anh đào matcha
 f4ef7538	Fenglin
 f4fd5562	Làng Cần Bích, Mã Tổ
 f5012795	Hiện khi xem dự báo
+f5020b12	Khắp Nhật Bản yên tĩnh
 f5101c0c	Sanyi
 f51919f8	M {0} · cường độ lớn nhất {1}
 f5229dd2	Ấm áp · piano nỉ và hòa âm · 80 BPM
@@ -4535,6 +4552,7 @@ f52a6ccc	Độ lớn chờ xác nhận
 f52e22ca	Kiểm tra vật tư và nhắc hết hạn
 f5348121	Đặt lại
 f546d5ef	Hải đăng Nga Loan Tị
+f54e8775	Đang theo dõi động đất lân cận
 f573f28c	Không lưu được; hãy kiểm tra bộ nhớ
 f57da6e6	Xác suất dự báo cao nhất trong kỳ
 f591b57a	Trời nắng

@@ -74,8 +74,18 @@ class AdaptiveSettingsRenderingTest {
     }
 
     @Test fun seismicMonitorAndToolsAreQuiet() {
-        val text = render("seismic-monitor", 822, 1782) { io.atmos.weather.earthquake.SeismicLiveMapPage({}, {}, emptyList(), onRefreshReports = {}) }
-        assertTrue(text, text.contains("地震") && text.contains("即時監測") && !text.contains("臺灣與離島"))
+        val now = System.currentTimeMillis()
+        val r = java.util.Random(7)
+        val fake = (0 until 120).map { i -> io.atmos.weather.earthquake.SeismicStation("s$i", "測站$i", 22.2 + r.nextDouble() * 2.9, 120.2 + r.nextDouble() * 1.6,
+            if (i % 9 == 0) 1.4 else .1 + r.nextDouble() * .4, .2 + r.nextDouble() * 2, io.atmos.weather.earthquake.StationAvailability.ONLINE, now) }
+        io.atmos.weather.earthquake.ExpTechSeismicService.live.value = io.atmos.weather.earthquake.RealtimeDisplay(enabled = true, rtsStatus = "即時", lastRtsAt = now, stations = fake)
+        val text = render("seismic-monitor", 822, 1782) { io.atmos.weather.earthquake.SeismicLiveMapPage({}, {}, emptyList(), onRefreshReports = {}, onRegion = {}) }
+        assertTrue(text, text.contains("地震") && text.contains("即時監測") && text.contains("台灣") && !text.contains("臺灣與離島"))
+        val jp = render("seismic-monitor-japan", 822, 1782) { io.atmos.weather.earthquake.SeismicLiveMapPage({}, {}, emptyList(), onRefreshReports = {},
+            region = io.atmos.weather.earthquake.SeismicRegion.Kind.JAPAN, onRegion = {}) }
+        assertTrue(jp, jp.contains("日本"))
+        io.atmos.weather.earthquake.ExpTechSeismicService.live.value = io.atmos.weather.earthquake.RealtimeDisplay()
+        render("seismic-world", 822, 1782) { io.atmos.weather.earthquake.WorldQuakePage(40.7, -74.0) }
         val tools = render("seismic-tools", 822, 1782) {
             androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.background(androidx.compose.material3.MaterialTheme.colorScheme.background).padding(16.dp)) {
                 io.atmos.weather.earthquake.SeismicReplayPlayer(null, 2, 18f, 60f, true, false, 1f, {}, {}, {}, {}, {}, listOf(6f, 14f, 30f),

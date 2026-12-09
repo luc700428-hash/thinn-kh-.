@@ -54,6 +54,7 @@
 0246e233	Undo
 0252767e	Notifications off
 025463cf	Personal task reminders
+02727a1d	{0} km away · {1}
 027e8f48	Very poor; drive carefully
 0290fa18	Welcome to thinn-khì
 02a0a977	Brief light snow
@@ -61,6 +62,7 @@
 02b2d9ec	 · max rain {0}%
 02b766a0	Time
 02e5bbf8	Portrait beauty
+02e9bc2a	All quiet across Taiwan
 02ed06a0	Golden Gate Bridge, San Francisco
 02fd7515	The air quality model shows it may be poor; sensitive groups may want to shorten outdoor activities.
 03046793	Pet it and see how it feels today
@@ -121,6 +123,7 @@
 05bcb746	Camera permission needed
 05d93b05	Open Settings
 05e7a7ae	Turn on to receive alerts and station data
+0605164f	Japan Meteorological Agency · earthquake information
 060b8c9f	Next
 060cb59b	Loading…
 060f7852	Bashi Channel
@@ -316,7 +319,9 @@
 10581470	Update file
 105f3344	Delete this alarm
 10615931	{0} {1}:00
+10864cdb	Peak ground acceleration over the last two minutes
 10ab6ba7	Events turned off still notify as usual.
+10b116da	Connecting
 10b134e7	All done — let's start
 10b72f2e	UV index about {0} ({1}) for the next few hours. Wear sunscreen and a hat, and stay in the shade where you can.
 10d46478	Don't stay in open areas or under trees
@@ -448,6 +453,7 @@
 17440768	Weekly
 17480fee	To the end
 1755d3c2	Square
+178eb7cb	Shaking detected · intensity {0}
 17937943	What to wear:
 1797c2e6	Water warnings in effect
 1799b067	❄ Sleet
@@ -885,6 +891,7 @@
 2eedf09a	Radar speed camera ahead
 2f027801	Dusk
 2f414b18	Windy
+2f606706	Live monitoring maps
 2f6b1351	View the announcement and affected areas
 2f74dd4f	Previous
 2f82b8a0	Intensity 3+
@@ -1096,6 +1103,7 @@
 3a4f73ab	Live monitoring is off
 3a5ee56f	Updates tonight
 3a644d7a	Dusk
+3a7427da	Automatic (by city)
 3a9430a8	Chance of snow
 3a9644a6	Pick at random
 3a9f1b47	Rain in {0} min
@@ -1283,6 +1291,7 @@
 43c52955	Day
 43d55542	Yes, I'm on a train
 43dc026e	Food & drink
+43dd3c20	{0} km deep
 43df2667	Only for checking HyperOS focus notification / Super Island compatibility. This is not an official weather warning.
 43e12fce	High {0}°
 43e90843	Basalt coast
@@ -1429,6 +1438,7 @@
 4c3c8314	Source Han Sans JP
 4c55839b	Colours: source estimated intensity · wave rings are illustrative, not arrival predictions
 4c696afc	Isobars every 4 hPa (1000 hPa in bold), isotherms every 3°C, wind barbs in knots; H is high pressure, L is low. Beyond "now" is the model forecast; the further out, the less certain.
+4c8d0be1	USGS · within 2,000 km and large quakes worldwide
 4c8d100e	Issued {0}
 4c9d3195	High {0}°
 4cae25fa	Say “passed” and the zone average afterwards
@@ -2977,6 +2987,7 @@ a113a700	New moon
 a11d9e10	A one-minute demo countdown was sent; pull down notifications or check the status bar.
 a1248832	Moderate snow
 a1405e88	Live Updates
+a161d2e1	{0} stations reporting live
 a165bed3	Disabled
 a166e46d	Rain may start around {0}, with a {1}% chance. Take an umbrella if you go out, and bring in any laundry hanging outside.
 a172952c	Sun
@@ -3943,6 +3954,7 @@ d33174bc	Menu fade-in
 d3451511	, catches {0}
 d358f0c3	Maximum resolution, JPEG quality 100
 d35e8da4	Flow speed
+d364102c	5− and up
 d368508f	Super Island
 d39b8a69	Thunderstorms, ice or snow possible
 d3acd36b	Historical max
@@ -3986,6 +3998,7 @@ d55aa53c	Planets
 d56057ba	Heat: stay hydrated
 d574cba2	thinn-khì notification sound: {0}. You can adjust or mute it in your phone's notification settings.
 d580b3b0	Share a sky photo
+d5a2baa7	Live monitoring is off
 d5bc7c4c	Rain is possible; remember your umbrella
 d5c72ad3	Taiwan stations and epicentre map; pinch to zoom and tap stations
 d5d15a8b	Moderate
@@ -4068,6 +4081,7 @@ db6485e2	My tasks
 db65868f	Isoseismal map
 db6acf69	Satellite imagery
 db7aacfa	New version available
+dbb5e357	Connecting to stations
 dbc22c65	Can't find this place
 dbc4e217	Light gusts
 dbca97cc	Eiffel Tower · miniature city
@@ -4092,6 +4106,7 @@ dcbdb5ca	Warm jacket you can adjust for indoor and outdoor temperatures
 dcdba250	Loading earlier earthquake reports…
 dce6031d	Crystal
 dd007f6c	Auto: chosen by your phone's performance, lowered automatically if things stutter
+dd1b105f	JMA earthquake information · USGS
 dd1c37b3	Accent colour (temperature curve)
 dd2c4efd	Earthquake alerts and reports
 dd305e82	catches {0}
@@ -4130,6 +4145,7 @@ de58c88c	Phone motion sensor demo
 de59477e	{0}\nSource: {1}
 de74eb0b	Colours: measured max intensity by county (earthquake report)
 de97b400	Select
+deaffb49	Turn on to see stations shaking live
 deb46bd5	Malaysia · MetMalaysia and EMSC live quakes
 dec5a98c	Dark
 dee77ff9	{1}% chance of rain around {0}
@@ -4526,6 +4542,7 @@ f4d4c20a	Sakura matcha
 f4ef7538	Fenglin
 f4fd5562	Qinbi Village, Matsu
 f5012795	Shown in forecast
+f5020b12	All quiet across Japan
 f5101c0c	Sanyi
 f51919f8	M {0} · max intensity {1}
 f5229dd2	Warm · felt piano and harmonies · 80 BPM
@@ -4535,6 +4552,7 @@ f52a6ccc	Magnitude to be confirmed
 f52e22ca	Supply checks and expiry reminders
 f5348121	Reset
 f546d5ef	Eluanbi Lighthouse
+f54e8775	Watching nearby earthquakes
 f573f28c	Couldn't save; check your storage
 f57da6e6	Highest forecast probability in period
 f591b57a	Sunny

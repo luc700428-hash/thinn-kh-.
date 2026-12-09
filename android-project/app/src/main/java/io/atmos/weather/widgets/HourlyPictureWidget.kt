@@ -161,7 +161,9 @@ internal object HourlyPicture {
         val labelText = if (cs.showCondition) tr(d.description()) else ""
         val labelW = if (labelText.isEmpty()) 0f else min(label.measureText(labelText), w * .26f)
         val gx = w - pad - labelW - 6 * u - glyphSize
-        feels?.takeIf { cs.showFeels }?.let { val x = pad + heroW + 8 * u; cv.fit(tr("體感") + " $it°", x, heroBase, gx - x - 6 * u, sub) }
+        // 體感 sits beside the temperature only when it fits whole; a clipped "體…" is never drawn.
+        feels?.takeIf { cs.showFeels }?.let { val x = pad + heroW + 8 * u; val t = tr("體感") + " $it°"
+            if (sub.measureText(t) <= gx - x - 6 * u) cv.fit(t, x, heroBase, gx - x - 6 * u, sub) }
         if (cs.note.isNotBlank()) cv.fit(cs.note, pad, heroBase + sub.textSize * 1.3f, gx - pad - 6 * u, sub)
         val spot = RectF(gx, heroTop + (heroH - glyphSize) / 2, gx + glyphSize, heroTop + (heroH + glyphSize) / 2)
         if (buddy) PictureWidgets.buddyAt = spot

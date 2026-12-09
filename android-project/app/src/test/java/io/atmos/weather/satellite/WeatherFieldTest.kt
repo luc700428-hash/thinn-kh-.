@@ -131,8 +131,8 @@ class WeatherFieldTest {
     @Test fun glassQualityFollowsTheHardwareAndStepsDownOnJank() {
         assertEquals(GlassQuality.Level.LIGHT,GlassQuality.fromHardware(32,12_000_000_000L,false,0))
         assertEquals(GlassQuality.Level.LIGHT,GlassQuality.fromHardware(35,12_000_000_000L,true,0))
-        assertEquals(GlassQuality.Level.FULL,GlassQuality.fromHardware(35,12_000_000_000L,false,0))
-        assertEquals(GlassQuality.Level.FULL,GlassQuality.fromHardware(35,8_000_000_000L,false,34))
+        assertEquals(GlassQuality.Level.BALANCED,GlassQuality.fromHardware(35,12_000_000_000L,false,0))
+        assertEquals(GlassQuality.Level.BALANCED,GlassQuality.fromHardware(35,8_000_000_000L,false,34))
         assertEquals(GlassQuality.Level.BALANCED,GlassQuality.fromHardware(35,8_000_000_000L,false,0))
         assertEquals(GlassQuality.Level.LIGHT,GlassQuality.fromHardware(35,4_000_000_000L,false,0))
         assertEquals(GlassQuality.Level.BALANCED,GlassQuality.fromHardware(35,0L,false,0))

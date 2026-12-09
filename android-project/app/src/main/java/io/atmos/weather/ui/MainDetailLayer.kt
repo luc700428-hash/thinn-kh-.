@@ -13,8 +13,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawWithContent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+
+/**
+ * How many full-screen detail pages are fully open right now. While one is, the tabs underneath are
+ * completely hidden, so they skip drawing: without this every frame of a detail page (scrolling,
+ * animating) also repainted the whole weather page or tab behind it, doubling the work.
+ */
+object DetailCover {
+    var count by mutableIntStateOf(0); private set
+    val covered: Boolean get() = count > 0
+    internal fun add() { count++ }
+    internal fun remove() { count = (count - 1).coerceAtLeast(0) }
+}
+
+/** Skips drawing while a detail page covers it (state read only while drawing). */
+fun androidx.compose.ui.Modifier.hiddenUnderDetail(): androidx.compose.ui.Modifier =
+    this.then(androidx.compose.ui.Modifier.drawWithContent { if (!DetailCover.covered) drawContent() })
 
 /** Keeps an outgoing detail alive through its transition. Back gestures seek the same layer. */
 @Composable
@@ -36,6 +53,10 @@ fun MainDetailLayer(visible:Boolean,onBack:()->Unit,inset:Dp=LocalWorkspaceDetai
         // iOS navigation: the page slides in from the right edge on a critically damped spring, no fade.
         enter=if(reduce)fadeIn(tween(150)) else slideInHorizontally(AppleMotion.push()){it},
         exit=if(reduce)fadeOut(tween(150)) else slideOutHorizontally(AppleMotion.push()){it}) {
+        // Fully open (not sliding, not being swiped back) over the whole width: the tabs below can rest.
+        val settled by remember { derivedStateOf { transition.currentState == EnterExitState.Visible && transition.targetState == EnterExitState.Visible && gesture.value == 0f } }
+        val covering = settled && inset == 0.dp
+        DisposableEffect(covering) { if (covering) DetailCover.add(); onDispose { if (covering) DetailCover.remove() } }
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val width=constraints.maxWidth.toFloat()
             Box(Modifier.fillMaxSize().graphicsLayer {

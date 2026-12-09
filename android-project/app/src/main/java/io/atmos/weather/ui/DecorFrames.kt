@@ -40,7 +40,9 @@ object DecorFrames {
         PARTICLES = when {
             power?.isPowerSaveMode == true -> 30
             low -> minOf(60, kotlin.math.round(hz).toInt())
-            else -> kotlin.math.round(hz).toInt().coerceIn(60, 165)
+            // Capped at 60: at 120 Hz the falling rain repainted the whole weather page (and the
+            // glass Dock sampling it) twice as often for motion the eye cannot tell apart.
+            else -> kotlin.math.round(hz).toInt().coerceIn(30, 60)
         }
     }
     /** Slow glows, breathing light, drifting sky. */

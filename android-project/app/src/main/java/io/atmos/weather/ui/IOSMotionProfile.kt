@@ -51,10 +51,12 @@ fun Modifier.iosAppear(index:Int=0):Modifier=if(LiquidGlassKit.softwareRenderedD
         if(reduce)progress.snapTo(1f)
         else progress.animateTo(1f,androidx.compose.animation.core.tween(420,delayMillis=(index.coerceIn(0,8))*40,easing=AppleMotion.fluid))
     }
+    // The fade multiplies each drawing's alpha (no offscreen buffer per card), and once settled the
+    // card has no layer work at all: page entrances stay smooth even with ten cards rising together.
     graphicsLayer{
         val p=progress.value
         alpha=p;translationY=(1f-p)*14.dp.toPx()
-        val s=.985f+.015f*p;scaleX=s;scaleY=s
+        compositingStrategy=androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
     }
 }
 
