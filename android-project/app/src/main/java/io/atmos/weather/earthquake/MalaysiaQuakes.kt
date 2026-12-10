@@ -183,7 +183,7 @@ object MalaysiaDrills {
         val grade = km?.let { AbroadEew.estimate(m, depth, it) }?.let { AbroadEew.cwaGrade(it) }
         val arrival = km?.let { SeismicLocalPrediction.travelSeconds(depth, it.coerceAtMost(1200.0)) }?.let { origin + (it * 1000).toLong() }
         return EewIncident("TRAINING_MALAYSIA", 1, "thinn-khì 本機防災演練", nowMs, name, m, depth, lat, lon, cancelled = false, test = true,
-            originAtMs = origin, localGrade = grade, localArrivalAtMs = arrival)
+            originAtMs = origin, maximumIntensity = AbroadEew.estimate(m, depth, 0.0)?.let { AbroadEew.cwaGrade(it) }, localGrade = grade, localArrivalAtMs = arrival)
     }
 
     /** Estimated shaking per state, as station-like points at each state's middle (for the map and the state list). */

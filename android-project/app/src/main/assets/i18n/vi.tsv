@@ -116,6 +116,7 @@
 055d3d71	Báo thức phụ thuộc quyền báo thức và thông báo của Android; trên Android 14+, hiển thị toàn màn hình cần cấp quyền riêng.
 05606884	Độ ẩm khoảng {0} phần trăm, có thể thấy oi bức hoặc ẩm.
 05736878	Tối nay sẽ mát hơn rõ rệt
+058808d9	Không có gì
 058acd85	Bản tin thời tiết
 058dd65e	Chỉ số khó chịu do khí áp, đang lấy dự báo khí áp
 05943780	Ước tính
@@ -146,6 +147,7 @@
 06f505db	Quay lại cài đặt
 06faa562	Quần dài thoải mái
 06fb9d60	Màn hình khóa và quyền riêng tư
+0717c312	Diễn tập và phát lại cho Nhật Bản, Malaysia có âm báo và giọng nói theo ngôn ngữ thiết bị
 071def85	Thời tiết là thông tin dự báo, hãy theo cảnh báo chính thức tại địa phương.
 071e38fa	Tượng Nữ thần Tự do, New York
 0730e6d3	Vị trí hiện tại · {0}, {1}
@@ -295,6 +297,7 @@
 0f1e60bf	Quản lý trong mục Thanh toán và gói thuê bao của Google Play
 0f2b813d	Tin tức
 0f300433	Cảnh báo động đất · {0}
+0f3fa7f9	Siêu người ủng hộ
 0f4f524e	Trạm hợp lệ
 0f533ace	Quan trắc / ước tính hiện tại
 0f56db16	Phơi đồ
@@ -654,6 +657,7 @@
 2196a19c	Vị trí bạn đồng hành
 21a44298	Chất lượng không khí: {0}
 21a52132	Mang theo
+21acabcb	Chào mừng bạn đến với gói nuôi hằng tháng!
 21bdc589	Đêm Giao thừa · đếm ngược đón năm mới
 21cda48b	Xem đường đi của bão
 21d973e2	Cao Hùng
@@ -673,6 +677,7 @@
 22ce15ae	Bạn đồng hành
 22cfb878	0–6 giờ
 22d58502	1,5 km
+22de2b4f	Tính năng mới trong thinn-khì {0}
 22dffd35	Chỉ số UV dự báo cao trong vài giờ tới. Nhớ chống nắng.
 22e40dd4	Cường độ và cấu trúc tâm bão
 22f57ff2	Thử ngay
@@ -1002,6 +1007,7 @@
 347f54ed	Tết Thanh minh
 34b898ee	Chưa xong · {0}
 34c4cdea	Huyền ảo
+34ed7e1b	Sửa lỗi và cải tiến
 34f2e62b	Chế độ thiên văn {0} / {1} · còn khoảng {2}:{3} · đừng chạm vào điện thoại
 34f9f390	Chú ý giữ ấm và tình trạng mặt đường
 35075bdc	Hẹn giờ
@@ -1041,6 +1047,7 @@
 371ded2d	Có thể có bụi
 37283538	◌ Bụi bay
 372aca29	Đặt lại
+3736fd0a	Wow! Bạn là siêu anh hùng
 37448b4c	Kiểu bản đồ
 3746e50e	Chữ Latinh & khác
 3748e6bf	Có thể bật giám sát trực tiếp trong bảng giám sát
@@ -1610,6 +1617,7 @@
 5576f332	Tần số quét cao nhất
 5585f367	Từng xảy ra động đất độ lớn {1} tại {0}.
 5587c53f	Mặc định hệ thống (điện thoại không phải Samsung)
+55abc1e8	Sau khi ủng hộ thành công sẽ có hoạt ảnh cảm ơn đặc biệt
 55c4d396	Trăng lưỡi liềm cuối tháng
 55d53d25	Bản tin trước
 56072393	Xóa điều kiện này
@@ -1809,6 +1817,7 @@
 5f1cb099	Vẫn nhắc khi chưa rõ cường độ
 5f38aa3d	Nguồn {0} · bản tin {1} · ID {2}
 5f3a4d86	Điểm chính hôm nay
+5f4471d8	Cảm ơn {0} của bạn.
 5f52e6bc	Đang chuẩn bị hoạt ảnh…
 5f5930aa	7 ngày qua
 5f728491	Phương vị mặt trăng
@@ -1862,8 +1871,10 @@
 61cfb480	Kiểm tra thất bại
 61ed23b4	Chưa có báo cáo động đất; hãy kiểm tra kết nối mạng
 61eec5cf	 · nhớ mang ô
+61f0cf4d	thinn-khì sẽ tiếp tục đồng hành cùng bạn qua mọi thời tiết.
 61f2a227	Đang lấy dự báo khí áp…
 61f7b4df	Bo tròn
+61fba7fe	Đã nhận bữa ngon, no bụng code tiếp!
 62187a27	Vị trí người dùng
 621e77e5	Không cần
 62268ba5	Thu nhỏ bản đồ bão
@@ -2025,6 +2036,7 @@
 6aadb28e	Sự kiện đang diễn ra hiện ở viên trạng thái và màn hình khóa.
 6ab4795c	Định dạng phiên bản APK không hợp lệ
 6ac157ce	Đảo Ishigaki
+6ac57808	Đã nhận đồ ăn vặt, nạp năng lượng xong!
 6adaa451	Nhịp ánh mưa
 6afc6d10	Thấp, thời tiết có thể bất ổn
 6b028dea	Phía trước {0} mét
@@ -2058,6 +2070,7 @@
 6ca839db	Đài Bắc
 6cb1cc0f	Gió nhẹ (cổ điển)
 6cb9bb04	Tháng
+6cbbbaa2	Đã nhận cà phê, tỉnh táo hẳn!
 6cbe1420	Paris
 6cbf188d	Ngoài trời có bụi bay, chú ý không khí
 6ccfb143	Cho phép vị trí
@@ -2465,6 +2478,7 @@
 850a8f9d	Tải bản cập nhật ứng dụng
 8514209d	Chống nắng / mũ
 85181f81	Ra ngoài nên che nắng, chống nắng và tránh phơi nắng lâu.
+851fd330	Nhiên liệu cho tính năng mới đã đầy!
 85273e70	Mưa phùn
 8545c6b7	Ngoài khơi huyện Hoa Liên (mô phỏng)
 855e70a2	Ban ngày 6–21
@@ -2755,6 +2769,7 @@
 942608da	Ghi âm
 94265040	Đang kiểm tra bản beta…
 9441ccd2	Dịch vụ này không thể bảo đảm thông báo trước khi động đất đến; thông tin phòng chống thiên tai khẩn cấp hãy theo CWA và cảnh báo khẩn cấp chính thức trên điện thoại.
+945669ae	Người ủng hộ hằng tháng
 94644ae7	Synth bay bổng · 84 BPM
 9468091b	Sở thích chỉ thay đổi gợi ý trang phục và đồ đi mưa, không thay đổi dữ liệu khí tượng thực tế hay cảnh báo của chính phủ.
 94861248	Tải lại radar
@@ -2770,6 +2785,7 @@
 9502d12b	● Vị trí quan trắc
 950f0cda	Live Window
 951c40f9	Hiện không có đường đi xoáy thuận nhiệt đới chính thức để hiển thị
+9528e621	Thông báo trực tiếp trên Samsung hiển thị lại thinn-khì; sửa chồng chữ tiện ích, mượt hơn, và bắt được vài con bọ
 9535dd54	Sau khi tìm, nhấn vào tên địa điểm để chọn; chọn xong mới nhấn được "Xong".
 9558e25e	Mang ô gấp cho yên tâm
 955a2411	Giọt nước
@@ -2927,6 +2943,7 @@
 9d2b45d4	Nhóm thinn-khì
 9d39ceb4	Hiển thị bằng thông báo thường trực
 9d486748	Theo dõi thông tin chất lượng không khí mới nhất
+9d4e3538	Màu: cường độ ước tính theo độ lớn, độ sâu và khoảng cách (không phải đo thực)
 9d53b43a	Đang chờ bản tin đầu
 9d64b06d	Cao nhất
 9d651617	Động đất có cảm cục bộ
@@ -3067,6 +3084,7 @@ a4b0d0dd	Thiết lập lần đầu
 a4b3b10b	Cảm giác viết tay thanh tú
 a4c7b50a	Thông báo ghim
 a4dd04cb	Groove ngày nắng
+a4e1e6d7	Thông báo trực tiếp trên Samsung hiển thị lại thinn-khì; sửa chồng chữ tiện ích, mượt hơn, và bắt được vài con bọ
 a4e7a8e1	Hướng đông
 a500d244	T5
 a510a8c9	M 8.6 · Ngoài khơi Kii (mô phỏng)
@@ -3104,6 +3122,7 @@ a66f0d24	Kiểu Hồng Kông
 a6795ec2	Tiếp tục
 a68156b6	Mục hiển thị
 a68d671b	Trên
+a6941e5b	Google Play sẽ gửi biên nhận qua email
 a6967c9c	Cổ điển
 a6aea56d	Kiểm tra {2} lúc {0} {1}
 a6b3982a	0% là giá trị công bố chính thức; giá trị điểm tham chiếu không đại diện địa chỉ chính xác, cũng không phải xác suất đổ bộ.
@@ -3207,6 +3226,7 @@ ab001aba	120 giờ tới · điểm tham chiếu thành phố chính / đảo xa
 ab0d8476	{0} cường độ lớn nhất {1} · cảm nhận ở {2} huyện/thành phố
 ab0dbd08	Cường độ dự kiến của các huyện/thành phố khác do nguồn cung cấp:
 ab131f98	8 ảnh
+ab15844a	Trời nắng giờ là gió nhẹ và thỉnh thoảng tiếng chim, không còn ồn ào
 ab16f7cf	Trung Quốc
 ab1ce788	Bao gồm cả cảnh báo lũ bùn đá, ngập lụt, mực nước sông cao và hồ chứa xả lũ.
 ab1ec534	Thông báo dùng âm bạn chọn trong Cài đặt › Thông báo (20 lựa chọn) và thử thông báo tiêu điểm trên thiết bị hỗ trợ; không đảm bảo hiện trên Super Island.
@@ -3267,6 +3287,7 @@ ade46483	Đã chuẩn bị {0} / {1} mục
 ade6aa00	Tongluo
 adf259e7	Không khởi động được bộ máy; không chuyển sang Google
 ae09729e	Dự báo chưa bao phủ hết đến lần nhắc tiếp theo; khoảng thời gian không có dữ liệu sẽ không được suy đoán.
+ae13c97e	Bản cập nhật này có nhiều cải tiến và sửa lỗi:
 ae2607b2	Thành phố Đài Trung
 ae2fc2f5	Diễn tập động đất lớn Sumatra
 ae3c9d5e	Thiết bị này hiện không có mô-tơ rung dùng được.
@@ -3540,6 +3561,7 @@ bc364449	Phía trước thường có cảnh sát kiểm tra
 bc37d9e2	Lưu thất bại, hãy kiểm tra thiết bị còn đủ dung lượng
 bc4d3ccf	Sửa quy tắc
 bc5f320a	Hiện đường cân bằng khi chụp, chuyển vàng khi cân
+bc60bf0a	Điện thoại đang im lặng hoặc Không làm phiền nên diễn tập không phát âm thanh
 bc6a9292	Hộp thoại xuất hiện
 bc6c99f1	Bản đồ nền © NLSC
 bc7f27a8	Báo cáo chính thức của CWA · báo cáo cũ hơn do ExpTech tổng hợp
@@ -3928,6 +3950,7 @@ d08bf32f	Đang chờ dữ liệu
 d08d9ce1	Không gửi nhắc nhở thông minh trong khoảng này (bản tin và cảnh báo động đất không bị ảnh hưởng)
 d08e4ea7	Tần suất cập nhật
 d0926aae	Bắt đầu
+d0947d4a	Wow! Bạn là siêu anh hùng của thinn-khì
 d0a053f3	Sáng 5–11
 d0ad0d76	Đang lấy dòng thời gian radar…
 d0afd86e	Khi dùng ứng dụng, cảnh báo hiện ngay; cho phép "Bật cửa sổ cảnh báo" để cảnh báo cũng hiện khi dùng ứng dụng khác.
@@ -4062,6 +4085,7 @@ d7a6d6d1	d MMM HH:mm
 d7bc139e	Gần bằng nhiệt độ không khí
 d828af6a	Sao Hỏa
 d82ef7f0	Thông báo chính thức không có danh sách khu vực cảnh báo có thể đối chiếu; hãy mở bản đồ cảnh báo chính thức.
+d830d64f	Báo cáo động đất ở Nhật Bản, Malaysia và Indonesia nay dùng bản đồ địa phương thay vì Đài Loan
 d85c58b6	Người ủng hộ
 d8615d52	Tải từ Google Play thất bại. Vui lòng thử lại sau.
 d862ec31	Ô liu

@@ -64,6 +64,8 @@ object Sponsor {
     /** Localized prices from Play by tier id (e.g. "NT$100.00"). */
     var prices by mutableStateOf<Map<String, String>>(emptyMap()); private set
     var outcome by mutableStateOf<Outcome?>(null)
+    /** What was just given, for the thank-you celebration. */
+    var thankedTier by mutableStateOf<Tier?>(null)
     /** Whether the monthly plan is active on this Google account. */
     var subscribed by mutableStateOf(false); private set
 
@@ -164,7 +166,10 @@ object Sponsor {
                     // Consumed, so the same tip can be given again.
                     c.consumePurchase(ConsumeParams.newBuilder().setPurchaseToken(p.purchaseToken).build())
                 }
-                if (announce) outcome = Outcome.Thanked
+                if (announce) {
+                    thankedTier = tiers.firstOrNull { t -> p.products.any { it == t.productId } } ?: defaultTier
+                    outcome = Outcome.Thanked
+                }
             }
             else -> Unit
         }

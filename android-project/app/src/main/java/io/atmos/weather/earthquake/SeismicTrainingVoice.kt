@@ -26,10 +26,19 @@ class SeismicTrainingVoice(context: Context, incident: EewIncident, place:Seismi
                     tts.setAudioAttributes(AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
                         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
-                    val narration=if(ChiChi921.isScenario(incident))ChiChi921.trainingNarration(incident,place)
-                        else "收到地震速報！慎防強烈搖晃！這是本機虛構模擬演練，並非真實地震。"+
-                            SeismicSpeech.warning(incident,place).substringAfter("趴下、掩護、穩住！")
-                    io.atmos.weather.voice.V25TaiwanVoice.say(tts,narration,TextToSpeech.QUEUE_FLUSH,"thinn_practice_only")
+                    val lang=io.atmos.weather.ui.I18n.current
+                    if(!EewVoiceText.mandarin(lang)) {
+                        // The phone's language, like a real warning.
+                        val ok=runCatching{tts.setLanguage(EewVoiceText.locale(lang))>=TextToSpeech.LANG_AVAILABLE}.getOrDefault(false)
+                        if(!ok)runCatching{tts.setLanguage(Locale.ENGLISH)}
+                        tts.speak(EewVoiceText.practice(lang,SeismicLocalPrediction.resolve(incident,place).intensity),
+                            TextToSpeech.QUEUE_FLUSH,null,"thinn_practice_only")
+                    } else {
+                        val narration=if(ChiChi921.isScenario(incident))ChiChi921.trainingNarration(incident,place)
+                            else "收到地震速報！慎防強烈搖晃！這是本機虛構模擬演練，並非真實地震。"+
+                                SeismicSpeech.warning(incident,place).substringAfter("趴下、掩護、穩住！")
+                        io.atmos.weather.voice.V25TaiwanVoice.say(tts,narration,TextToSpeech.QUEUE_FLUSH,"thinn_practice_only")
+                    }
                 }
             }
         }

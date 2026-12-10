@@ -84,6 +84,29 @@ object EewVoiceText {
         ).joinToString(if (lang == I18n.Lang.TH) " " else sep)
     }
 
+    /** A drill or replay: says plainly that it is practice, then the expected intensity and what to do. */
+    fun practice(lang: I18n.Lang, localGrade: String?): String {
+        val g = localGrade?.takeIf { it.isNotBlank() && it != "—" && it != "0" }
+        if (mandarin(lang)) return "收到地震速報！這是本機模擬演練，並非真實地震。" +
+            (g?.let { "這裡預估${it.replace("−", "弱").replace("+", "強")}級。" } ?: "") + "趴下、掩護、穩住！"
+        val w = words(lang)
+        val note = when (lang) {
+            I18n.Lang.JA -> "これは訓練です。実際の地震ではありません。"
+            I18n.Lang.KO -> "이것은 훈련입니다. 실제 지진이 아닙니다."
+            I18n.Lang.VI -> "Đây là diễn tập, không phải động đất thật."
+            I18n.Lang.MS -> "Ini latihan, bukan gempa bumi sebenar."
+            I18n.Lang.ID -> "Ini latihan, bukan gempa sungguhan."
+            I18n.Lang.TH -> "นี่คือการซ้อม ไม่ใช่แผ่นดินไหวจริง"
+            I18n.Lang.FR -> "Ceci est un exercice, pas un vrai séisme."
+            I18n.Lang.DE -> "Dies ist eine Übung, kein echtes Erdbeben."
+            I18n.Lang.ES -> "Esto es un simulacro, no un sismo real."
+            I18n.Lang.PT -> "Isto é um simulado, não um sismo real."
+            else -> "This is a drill, not a real earthquake."
+        }
+        val sep = if (lang == I18n.Lang.JA || lang == I18n.Lang.TH) "" else " "
+        return listOfNotNull(w.title, note, g?.let { w.here.format(grade(lang, it)) }, w.act).joinToString(if (lang == I18n.Lang.TH) " " else sep)
+    }
+
     /** Said when the countdown reaches zero. */
     fun arrivedNow(lang: I18n.Lang): String = if (mandarin(lang)) "搖晃抵達，穩住！" else words(lang).now
 }

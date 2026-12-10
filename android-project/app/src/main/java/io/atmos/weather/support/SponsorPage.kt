@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -274,7 +275,10 @@ fun SponsorPage(onBack: () -> Unit) {
     val thanked = outcome == Sponsor.Outcome.Thanked
     LaunchedEffect(outcome) { if (outcome == Sponsor.Outcome.Thanked) hop++ }
     DisposableEffect(Unit) { onDispose { Sponsor.outcome = null } }
-    androidx.activity.compose.BackHandler(onBack = onBack)
+    var celebrating by remember { mutableStateOf<Sponsor.Tier?>(null) }
+    LaunchedEffect(outcome) { if (outcome == Sponsor.Outcome.Thanked) celebrating = Sponsor.thankedTier ?: tier }
+    androidx.activity.compose.BackHandler(onBack = { if (celebrating != null) celebrating = null else onBack() })
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().background(palette.background).statusBarsPadding().navigationBarsPadding().testTag("sponsor-page")) {
         IOSSettingsHeader("贊助", onBack)
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
@@ -350,6 +354,11 @@ fun SponsorPage(onBack: () -> Unit) {
                 modifier = Modifier.padding(top = 12.dp, bottom = 120.dp))
         }
     }
+    androidx.compose.animation.AnimatedVisibility(celebrating != null, enter = fadeIn(tween(220)), exit = fadeOut(tween(260))) {
+        val shownTier = remember { celebrating } ?: celebrating
+        shownTier?.let { SponsorCelebration(it) { celebrating = null } }
+    }
+    }
 }
 
 
@@ -357,4 +366,205 @@ private tailrec fun android.content.Context.findActivity(): android.app.Activity
     is android.app.Activity -> this
     is android.content.ContextWrapper -> baseContext.findActivity()
     else -> null
+}
+
+/**
+ * The thank-you surprise after a successful payment: a confetti burst in the tier's colours, rings of
+ * light and the buddy jumping for joy, with a short thank-you. Bigger gifts and the monthly plan get
+ * fireworks and a golden finish. Tap anywhere to close. With reduced motion it is a calm card.
+ */
+@Composable
+internal fun SponsorCelebration(tier: Sponsor.Tier, frozenAt: Float? = null, onClose: () -> Unit) {
+    // [frozenAt] holds the animation at one moment (previews and tests).
+    val reduce = io.atmos.weather.ui.rememberAppleReduceMotion()
+    val grand = tier.monthly || tier.amount >= 1000
+    val colors = when {
+        tier.monthly -> listOf(Color(0xFFFFD36B), Color(0xFFFF5E7E), Color(0xFF8E7CFF), Color(0xFF5AC8FA), Color.White)
+        tier.amount >= 2000 -> listOf(Color(0xFFFFD36B), Color(0xFFFFB13B), Color(0xFFFFF1C1), Color(0xFFFF5E7E), Color.White)
+        tier.amount >= 1000 -> listOf(Color(0xFFFFD36B), Color(0xFF34C759), Color(0xFF5AC8FA), Color(0xFFFF9A6B), Color.White)
+        tier.amount >= 500 -> listOf(Color(0xFFFF9A6B), Color(0xFFFF5E7E), Color(0xFFFFD36B), Color(0xFF5AC8FA))
+        else -> listOf(Color(0xFFFF5E7E), Color(0xFFFF9A6B), Color(0xFFFFD36B), Color(0xFFC7A27C))
+    }
+    val headline = when {
+        tier.monthly -> "歡迎加入定期餵食計畫！"
+        tier.amount >= 2000 -> "哇！你是超級英雄"
+        tier.amount >= 1000 -> "新功能的燃料已裝滿！"
+        tier.amount >= 500 -> "好料收到，吃飽繼續寫！"
+        tier.amount >= 200 -> "點心收到，充電完成！"
+        else -> "咖啡收到，精神百倍！"
+    }
+    val feedback = io.atmos.weather.haptics.LocalHapticEngine.current
+    // One clock for every particle: started when the celebration opens, stopped when it ends.
+    var t by remember { mutableFloatStateOf(frozenAt ?: if (reduce) 9f else 0f) }
+    LaunchedEffect(Unit) {
+        if (frozenAt != null) return@LaunchedEffect
+        feedback?.play(io.atmos.weather.haptics.HapticEngine.Event.RELEASE)
+        if (reduce) return@LaunchedEffect
+        val start = withFrameNanos { it }
+        var pulses = 0
+        while (t < 6.5f) {
+            withFrameNanos { now -> t = (now - start) / 1e9f }
+            // A little thump with each firework.
+            val due = if (grand) listOf(.05f, 1.1f, 1.9f, 2.6f) else listOf(.05f)
+            if (pulses < due.size && t >= due[pulses]) { pulses++; feedback?.play(io.atmos.weather.haptics.HapticEngine.Event.TAP) }
+        }
+    }
+    val confetti = remember { Confetti.burst(if (grand) 170 else 110, colors.size, seed = tier.amount) }
+    val fireworks = remember { if (grand) Confetti.fireworks(colors.size, seed = tier.amount + 7) else emptyList() }
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { shown = true }
+    val appear by animateFloatAsState(if (shown || reduce || frozenAt != null) 1f else 0f, spring(.62f, 260f), label = "thanks-card")
+    Box(Modifier.fillMaxSize().clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+        indication = null, onClick = onClose).testTag("sponsor-celebration")) {
+        Canvas(Modifier.fillMaxSize()) {
+            // Night-glass backdrop with a warm glow behind the buddy.
+            val fade = (appear * 1.2f).coerceAtMost(1f)
+            drawRect(Color(0xFF07070D).copy(alpha = .95f * fade))
+            val c = Offset(size.width / 2f, size.height * .4f)
+            drawCircle(Brush.radialGradient(listOf(colors[0].copy(alpha = .45f * fade), Color.Transparent), c, size.minDimension * .75f),
+                size.minDimension * .75f, c)
+            // Rings of light from the buddy.
+            for (k in 0 until (if (grand) 3 else 2)) {
+                val p = ((t - k * .35f) / 1.6f).coerceIn(0f, 1f)
+                if (p in .001f..0.999f) drawCircle(colors[k % colors.size].copy(alpha = (1f - p) * .7f), size.minDimension * (.12f + p * .36f), c,
+                    style = androidx.compose.ui.graphics.drawscope.Stroke((1f - p) * 10.dp.toPx()))
+            }
+            // Fireworks for the big gifts: a shell rises, bursts into a sphere of sparks that fall and fade.
+            fireworks.forEach { f -> with(Confetti) { drawFirework(f, t, colors) } }
+            // Confetti: shot up from the buddy, slowed by air, falling and fluttering.
+            confetti.forEach { p -> with(Confetti) { drawPiece(p, t, c, colors) } }
+        }
+        Column(Modifier.align(Alignment.Center).padding(horizontal = 28.dp).graphicsLayer {
+            scaleX = .8f + .2f * appear; scaleY = .8f + .2f * appear; alpha = appear.coerceIn(0f, 1f)
+        }, horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.size(200.dp), contentAlignment = Alignment.Center) {
+                SponsorBuddy(180.dp, hearts = true, hop = (t * 1.6f).toInt().coerceAtMost(if (reduce) 0 else 5), still = reduce)
+            }
+            Spacer(Modifier.height(8.dp))
+            // The words sit on a soft dark glass, so falling confetti never makes them hard to read.
+            Column(Modifier.clip(RoundedCornerShape(28.dp)).background(Color(0xFF0B0B12).copy(alpha = .62f))
+                .padding(horizontal = 20.dp, vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(headline, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                lineHeight = 32.sp)
+            if (grand) Box(Modifier.padding(top = 10.dp).clip(RoundedCornerShape(50))
+                .background(Brush.horizontalGradient(listOf(Color(0xFFFFD36B), Color(0xFFFFB13B), Color(0xFFFFF1C1), Color(0xFFFFD36B)),
+                    startX = (t % 2.4f) / 2.4f * 900f - 450f, endX = (t % 2.4f) / 2.4f * 900f + 150f))
+                .padding(horizontal = 14.dp, vertical = 6.dp)) {
+                Text(if (tier.monthly) "每月贊助者" else "超級贊助者", color = Color(0xFF3A2600), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            }
+            Text("謝謝你的${tier.title}。", color = Color.White.copy(alpha = .86f), fontSize = 16.sp,
+                lineHeight = 23.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 12.dp))
+            Text("thinn-khì 會繼續陪你看每一場天氣。", color = Color.White.copy(alpha = .86f), fontSize = 16.sp,
+                lineHeight = 23.sp, textAlign = TextAlign.Center)
+            Text("收據會由 Google Play 寄到你的信箱", color = Color.White.copy(alpha = .6f), fontSize = 14.sp, modifier = Modifier.padding(top = 18.dp))
+            }
+            Box(Modifier.padding(top = 22.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = .16f))
+                .clickable(onClick = onClose).padding(horizontal = 34.dp, vertical = 12.dp).testTag("sponsor-celebration-close")) {
+                Text("不客氣", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
+    }
+}
+
+/** The celebration's particles: plain numbers, drawn from one clock, nothing allocated per frame. */
+internal object Confetti {
+    class Piece(val angle: Float, val speed: Float, val spin: Float, val flutter: Float, val size: Float, val color: Int, val shape: Int, val delay: Float)
+    class Shell(val x: Float, val peak: Float, val at: Float, val color: Int, val sparks: Int)
+
+    fun burst(n: Int, palette: Int, seed: Int): List<Piece> {
+        val r = java.util.Random(seed.toLong() * 31 + 5)
+        return List(n) {
+            // Mostly upward, fanned out.
+            val a = (-Math.PI / 2 + (r.nextGaussian() * .62)).toFloat()
+            Piece(a, 900f + r.nextFloat() * 1100f, (r.nextFloat() - .5f) * 14f, 1.5f + r.nextFloat() * 3f, 5f + r.nextFloat() * 7f,
+                r.nextInt(palette), r.nextInt(4), r.nextFloat() * .25f)
+        }
+    }
+
+    fun fireworks(palette: Int, seed: Int): List<Shell> {
+        val r = java.util.Random(seed.toLong())
+        return listOf(.25f to .2f, .78f to .18f, .5f to .1f, .15f to .3f, .85f to .32f).mapIndexed { i, (x, y) ->
+            Shell(x, y + r.nextFloat() * .06f, .9f + i * .45f, r.nextInt(palette), 36 + r.nextInt(14))
+        }
+    }
+
+    fun androidx.compose.ui.graphics.drawscope.DrawScope.drawPiece(p: Piece, time: Float, from: Offset, colors: List<Color>) {
+        val s = time - p.delay
+        if (s <= 0f) return
+        val d = density
+        // Speed falls off with air drag; gravity takes over.
+        val drag = 2.2f
+        val travel = p.speed * d / 2.75f * (1f - kotlin.math.exp(-drag * s)) / drag
+        val x = from.x + kotlin.math.cos(p.angle) * travel + kotlin.math.sin(s * p.flutter * 2f) * 14f * d
+        val y = from.y + kotlin.math.sin(p.angle) * travel + 160f * d * s * s * .5f
+        val alpha = (1f - ((s - 3.6f) / 1.4f)).coerceIn(0f, 1f)
+        if (alpha <= 0f || y > size.height + 40f) return
+        val color = colors[p.color % colors.size].copy(alpha = alpha)
+        val w = p.size * d
+        val turn = s * p.spin * 57.3f
+        // Paper turning in the air: its width shrinks and grows.
+        val face = kotlin.math.abs(kotlin.math.cos(s * p.flutter * 2.4f)).coerceAtLeast(.15f)
+        rotate(turn, Offset(x, y)) {
+            when (p.shape) {
+                0 -> drawRect(color, Offset(x - w * face / 2f, y - w * .3f), androidx.compose.ui.geometry.Size(w * face, w * .6f))
+                1 -> drawCircle(color, w * .38f, Offset(x, y))
+                2 -> drawHeart(Offset(x, y), w * .9f, color)
+                else -> drawStar(Offset(x, y), w * .7f, color)
+            }
+        }
+    }
+
+    fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFirework(f: Shell, time: Float, colors: List<Color>) {
+        val d = density
+        val base = Offset(size.width * f.x, size.height * 1.02f)
+        val top = Offset(size.width * f.x, size.height * f.peak)
+        val rise = .55f
+        val s = time - f.at
+        val color = colors[f.color % colors.size]
+        if (s < 0f) return
+        if (s < rise) {
+            val k = s / rise
+            val e = 1f - (1f - k) * (1f - k)
+            val y = base.y + (top.y - base.y) * e
+            drawCircle(color, 2.6f * d, Offset(top.x, y))
+            drawLine(color.copy(alpha = .35f), Offset(top.x, y), Offset(top.x, y + 26f * d), 1.6f * d)
+            return
+        }
+        val b = s - rise
+        if (b > 2.2f) return
+        val alpha = (1f - b / 2.2f).coerceIn(0f, 1f)
+        if (b < .18f) drawCircle(Color.White.copy(alpha = 1f - b / .18f), 26f * d * (b / .18f), top)
+        drawCircle(Brush.radialGradient(listOf(color.copy(alpha = .14f * alpha), Color.Transparent), top, 80f * d), 80f * d, top)
+        for (i in 0 until f.sparks) {
+            val a = (i.toFloat() / f.sparks) * 6.2832f + f.x * 3f
+            val radius = 120f * d * (1f - kotlin.math.exp(-2.6f * b))
+            val p = Offset(top.x + kotlin.math.cos(a) * radius, top.y + kotlin.math.sin(a) * radius + 38f * d * b * b)
+            val tail = Offset(top.x + kotlin.math.cos(a) * radius * .62f, top.y + kotlin.math.sin(a) * radius * .62f + 38f * d * b * b * .7f)
+            val twinkle = if ((i + (b * 18f).toInt()) % 5 == 0) 1f else .75f
+            drawLine(Brush.linearGradient(listOf(Color.Transparent, color.copy(alpha = alpha * .7f)), tail, p), tail, p, 1.6f * d)
+            drawCircle(color.copy(alpha = alpha * twinkle * .35f), 5f * d, p)
+            drawCircle(Color.White.copy(alpha = alpha * twinkle), 1.6f * d, p)
+        }
+    }
+
+    private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawHeart(c: Offset, w: Float, color: Color) {
+        val path = androidx.compose.ui.graphics.Path().apply {
+            moveTo(c.x, c.y + w * .35f)
+            cubicTo(c.x - w * .65f, c.y - w * .1f, c.x - w * .3f, c.y - w * .6f, c.x, c.y - w * .22f)
+            cubicTo(c.x + w * .3f, c.y - w * .6f, c.x + w * .65f, c.y - w * .1f, c.x, c.y + w * .35f)
+            close()
+        }
+        drawPath(path, color)
+    }
+
+    private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawStar(c: Offset, r: Float, color: Color) {
+        val path = androidx.compose.ui.graphics.Path()
+        for (i in 0 until 10) {
+            val rr = if (i % 2 == 0) r else r * .45f
+            val a = -1.5708f + i * .6283f
+            val x = c.x + kotlin.math.cos(a) * rr; val y = c.y + kotlin.math.sin(a) * rr
+            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
+        path.close(); drawPath(path, color)
+    }
 }

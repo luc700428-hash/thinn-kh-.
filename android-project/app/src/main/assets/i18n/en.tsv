@@ -116,6 +116,7 @@
 055d3d71	Alarms depend on Android's alarm and notification permissions; on Android 14+, full-screen display needs separate permission.
 05606884	Humidity is about {0} percent, so it may feel muggy or damp.
 05736878	It will turn noticeably cooler tonight
+058808d9	You're welcome
 058acd85	Weather briefing
 058dd65e	Pressure discomfort index; getting the pressure forecast
 05943780	Estimated
@@ -146,6 +147,7 @@
 06f505db	Back to settings
 06faa562	Comfortable trousers
 06fb9d60	Lock screen and privacy
+0717c312	Drills and replays for Japan and Malaysia now have an alert tone and spoken warning in your device's language
 071def85	Weather is a forecast; follow your local official warnings.
 071e38fa	Statue of Liberty, New York
 0730e6d3	Current location · {0}, {1}
@@ -295,6 +297,7 @@
 0f1e60bf	Manage it in Google Play under Payments & subscriptions
 0f2b813d	News
 0f300433	Earthquake early warning · {0}
+0f3fa7f9	Super supporter
 0f4f524e	Valid stations
 0f533ace	Current observed / estimated
 0f56db16	Laundry
@@ -654,6 +657,7 @@
 2196a19c	Buddy position
 21a44298	Air quality: {0}
 21a52132	Bring
+21acabcb	Welcome to the monthly feeding plan!
 21bdc589	Lunar New Year's Eve · countdown to the new year
 21cda48b	View typhoon track
 21d973e2	Kaohsiung
@@ -673,6 +677,7 @@
 22ce15ae	Buddy
 22cfb878	0–6 h
 22d58502	1.5 km
+22de2b4f	What's new in thinn-khì {0}
 22dffd35	UV levels are forecast to be high in the next few hours. Remember sun protection.
 22e40dd4	Central intensity and structure
 22f57ff2	Test now
@@ -1002,6 +1007,7 @@
 347f54ed	Tomb Sweeping Day
 34b898ee	To do · {0}
 34c4cdea	Ethereal
+34ed7e1b	Bug fixes and improvements
 34f2e62b	Astro mode {0} / {1} · about {2}:{3} left · don't touch the phone
 34f9f390	Keep warm and watch road conditions
 35075bdc	Timer
@@ -1041,6 +1047,7 @@
 371ded2d	Possible dust
 37283538	◌ Blowing dust
 372aca29	Reset
+3736fd0a	Wow! You're a superhero
 37448b4c	Map style
 3746e50e	Latin & others
 3748e6bf	Turn on live monitoring in the monitoring panel
@@ -1610,6 +1617,7 @@
 5576f332	Highest refresh rate
 5585f367	A magnitude {1} earthquake once struck {0}.
 5587c53f	System default (non-Samsung phones)
+55abc1e8	A special thank-you animation plays after you sponsor
 55c4d396	Waning crescent
 55d53d25	Previous bulletin
 56072393	Remove this condition
@@ -1809,6 +1817,7 @@
 5f1cb099	Alert even when intensity is unknown
 5f38aa3d	Source {0} · report {1} · ID {2}
 5f3a4d86	Today's highlights
+5f4471d8	Thank you for the {0}.
 5f52e6bc	Preparing animation…
 5f5930aa	Past 7 days
 5f728491	Moon direction
@@ -1862,8 +1871,10 @@
 61cfb480	Check failed
 61ed23b4	No earthquake reports yet; check your network connection
 61eec5cf	 · take an umbrella
+61f0cf4d	thinn-khì will keep you company through every kind of weather.
 61f2a227	Getting the pressure forecast…
 61f7b4df	Rounded
+61fba7fe	Feast received, back to coding with a full belly!
 62187a27	Your location
 621e77e5	Not needed
 62268ba5	Zoom out typhoon map
@@ -2025,6 +2036,7 @@
 6aadb28e	Ongoing events appear in the status-bar chip and on the lock screen.
 6ab4795c	Invalid APK version format
 6ac157ce	Ishigaki Island
+6ac57808	Snack received, fully recharged!
 6adaa451	Rainlight beat
 6afc6d10	Low; weather may be unsettled
 6b028dea	{0} metres ahead
@@ -2058,6 +2070,7 @@
 6ca839db	Taipei
 6cb1cc0f	Breeze (classic)
 6cb9bb04	Month
+6cbbbaa2	Coffee received, wide awake!
 6cbe1420	Paris
 6cbf188d	There's blowing dust outside; watch the air quality
 6ccfb143	Allow location
@@ -2465,6 +2478,7 @@
 850a8f9d	App update download
 8514209d	Sun protection / hat
 85181f81	Use shade and sun protection outdoors, and watch for long sun exposure.
+851fd330	New features: fully fuelled!
 85273e70	Drizzle
 8545c6b7	Off the coast of Hualien County (simulated)
 855e70a2	Daytime 6–21
@@ -2755,6 +2769,7 @@
 942608da	Recording
 94265040	Checking for beta updates…
 9441ccd2	This service can't guarantee notification before an earthquake arrives; for emergency information rely on the CWA and your phone's official emergency alerts.
+945669ae	Monthly supporter
 94644ae7	Airy synth · 84 BPM
 9468091b	Preferences only change clothing and rain gear suggestions; they never change actual weather data or government warnings.
 94861248	Reload radar
@@ -2770,6 +2785,7 @@
 9502d12b	● Observed position
 950f0cda	Live Window
 951c40f9	No official tropical cyclone tracks to show right now
+9528e621	Live updates on Samsung phones show thinn-khì again; more widget text-overlap fixes, smoother performance, and we squashed a few bugs
 9535dd54	Search, then tap a place name to choose it; you can tap Done once it's chosen.
 9558e25e	A folding umbrella for peace of mind
 955a2411	Water drop
@@ -2927,6 +2943,7 @@
 9d2b45d4	thinn-khì team
 9d39ceb4	Show as a persistent notification
 9d486748	Follow the latest air quality information
+9d4e3538	Colours: intensity estimated from magnitude, depth and distance (not measured)
 9d53b43a	Waiting for the first bulletin
 9d64b06d	High
 9d651617	Locally felt earthquake
@@ -3067,6 +3084,7 @@ a4b0d0dd	First-time setup
 a4b3b10b	Neat handwritten feel
 a4c7b50a	Pinned ongoing notification
 a4dd04cb	Sunny groove
+a4e1e6d7	Live updates on Samsung phones show thinn-khì again; more widget text-overlap fixes, smoother performance, and we squashed a few bugs
 a4e7a8e1	Eastbound
 a500d244	Thu
 a510a8c9	M 8.6 · Off the Kii Peninsula (simulated)
@@ -3104,6 +3122,7 @@ a66f0d24	Hong Kong
 a6795ec2	Continue
 a68156b6	Show
 a68d671b	Top
+a6941e5b	Google Play will email you the receipt
 a6967c9c	Classic
 a6aea56d	Check {2} at {0} {1}
 a6b3982a	0% is the official value; reference point values don't mean an exact address and aren't landfall probabilities.
@@ -3207,6 +3226,7 @@ ab001aba	Next 120 hours · CWA reference points for major cities / outlying isla
 ab0d8476	{0} max intensity {1} · felt in {2} counties
 ab0dbd08	Estimated intensities the source gives for other counties:
 ab131f98	8 frames
+ab15844a	Sunny weather now sounds like a gentle breeze with the occasional bird, no longer busy
 ab16f7cf	China
 ab1ce788	Also includes debris flow, flooding, high river and reservoir release warnings.
 ab1ec534	Notifications use the sound you chose in Settings › Notifications (20 options) and try focus notifications on supported devices; showing on the Super Island isn't guaranteed.
@@ -3267,6 +3287,7 @@ ade46483	{0} / {1} items ready
 ade6aa00	Tongluo
 adf259e7	Engine could not start; did not switch to Google
 ae09729e	The forecast doesn't fully cover the time until the next scheduled reminder; periods without data are not guessed.
+ae13c97e	This update includes improvements and bug fixes:
 ae2607b2	Taichung City
 ae2fc2f5	Great Sumatra quake drill
 ae3c9d5e	This device has no usable vibration motor.
@@ -3540,6 +3561,7 @@ bc364449	Police checks often ahead
 bc37d9e2	Couldn't save; check that the device has enough space
 bc4d3ccf	Edit rule
 bc5f320a	Shows a level line while shooting; turns yellow when level
+bc60bf0a	Your phone is on silent or Do Not Disturb, so the drill makes no sound
 bc6a9292	Dialog entrance
 bc6c99f1	Base map © NLSC
 bc7f27a8	CWA official reports · earlier ones compiled by ExpTech
@@ -3928,6 +3950,7 @@ d08bf32f	Waiting for data
 d08d9ce1	No smart alerts during this time (briefings and earthquake alerts are unaffected)
 d08e4ea7	Update frequency
 d0926aae	Start
+d0947d4a	Wow! You're thinn-khì's superhero
 d0a053f3	Morning 5–11
 d0ad0d76	Getting the radar timeline…
 d0afd86e	Alerts show directly while you use the app; allow "Alert pop-up" for them to pop up over other apps too.
@@ -4062,6 +4085,7 @@ d7a6d6d1	MMM d HH:mm
 d7bc139e	About the same as the air temperature
 d828af6a	Mars
 d82ef7f0	The official announcement gives no verifiable list of warning areas; please open the official warning map.
+d830d64f	Earthquake reports for Japan, Malaysia and Indonesia now show a local map instead of Taiwan's
 d85c58b6	Supporters
 d8615d52	The Google Play download failed. Please try again later.
 d862ec31	Olive

@@ -116,6 +116,7 @@
 055d3d71	Las alarmas dependen de los permisos de alarmas y notificaciones de Android; en Android 14+, la pantalla completa requiere un permiso aparte.
 05606884	La humedad es de alrededor del {0} por ciento, así que puede sentirse bochornoso o húmedo.
 05736878	Esta noche refrescará bastante
+058808d9	De nada
 058acd85	Resumen del tiempo
 058dd65e	Índice de molestias por presión; obteniendo el pronóstico de presión
 05943780	Estimado
@@ -146,6 +147,7 @@
 06f505db	Volver a Ajustes
 06faa562	Pantalón cómodo
 06fb9d60	Pantalla de bloqueo y privacidad
+0717c312	Simulacros y repeticiones de Japón y Malasia con tono de alerta y voz en el idioma del dispositivo
 071def85	El tiempo es un pronóstico; sigue los avisos oficiales locales.
 071e38fa	Estatua de la Libertad, Nueva York
 0730e6d3	Ubicación actual · {0}, {1}
@@ -295,6 +297,7 @@
 0f1e60bf	Gestiónalo en Pagos y suscripciones de Google Play
 0f2b813d	Noticias
 0f300433	Alerta sísmica · {0}
+0f3fa7f9	Súper patrocinador
 0f4f524e	Estaciones válidas
 0f533ace	Actual observado / estimado
 0f56db16	Tender ropa
@@ -654,6 +657,7 @@
 2196a19c	Posición del compañero
 21a44298	Calidad del aire: {0}
 21a52132	Lleva
+21acabcb	¡Bienvenido al plan de comida mensual!
 21bdc589	Víspera del Año Nuevo Lunar · cuenta atrás
 21cda48b	Ver trayectoria del tifón
 21d973e2	Kaohsiung
@@ -673,6 +677,7 @@
 22ce15ae	Compañero
 22cfb878	0–6 h
 22d58502	1,5 km
+22de2b4f	Novedades de thinn-khì {0}
 22dffd35	Se prevé un índice UV alto en las próximas horas. No olvides protegerte del sol.
 22e40dd4	Intensidad y estructura del centro
 22f57ff2	Probar ahora
@@ -1002,6 +1007,7 @@
 347f54ed	Festival Qingming
 34b898ee	Pendiente · {0}
 34c4cdea	Etéreo
+34ed7e1b	Correcciones y mejoras
 34f2e62b	Modo astro {0} / {1} · quedan unos {2}:{3} · no toques el teléfono
 34f9f390	Abrígate y atento al estado de la calzada
 35075bdc	Temporizador
@@ -1041,6 +1047,7 @@
 371ded2d	Posible polvo
 37283538	◌ Polvo en suspensión
 372aca29	Restablecer
+3736fd0a	¡Guau! Eres un superhéroe
 37448b4c	Estilo del mapa
 3746e50e	Latín y otros
 3748e6bf	Activa el monitoreo en vivo en el panel de monitoreo
@@ -1610,6 +1617,7 @@
 5576f332	Frecuencia máxima
 5585f367	Un sismo de magnitud {1} sacudió una vez {0}.
 5587c53f	Predeterminado del sistema (teléfonos que no son Samsung)
+55abc1e8	Tras patrocinar aparece una animación de agradecimiento especial
 55c4d396	Luna menguante
 55d53d25	Boletín anterior
 56072393	Quitar esta condición
@@ -1809,6 +1817,7 @@
 5f1cb099	Avisar incluso si la intensidad es desconocida
 5f38aa3d	Fuente {0} · informe {1} · ID {2}
 5f3a4d86	Lo más importante de hoy
+5f4471d8	Gracias por {0}.
 5f52e6bc	Preparando la animación…
 5f5930aa	Últimos 7 días
 5f728491	Dirección de la luna
@@ -1862,8 +1871,10 @@
 61cfb480	Falló la comprobación
 61ed23b4	Aún no hay informes sísmicos; revisa la conexión de red
 61eec5cf	 · lleva paraguas
+61f0cf4d	thinn-khì seguirá acompañándote en cada clima.
 61f2a227	Obteniendo el pronóstico de presión…
 61f7b4df	Redondeada
+61fba7fe	¡Banquete recibido, a programar con la panza llena!
 62187a27	Tu ubicación
 621e77e5	No hace falta
 62268ba5	Alejar mapa del tifón
@@ -2025,6 +2036,7 @@
 6aadb28e	Los eventos en curso aparecen en la cápsula de la barra de estado y en la pantalla de bloqueo.
 6ab4795c	Formato de versión del APK no válido
 6ac157ce	Isla Ishigaki
+6ac57808	¡Merienda recibida, energía recargada!
 6adaa451	Ritmo de luz y lluvia
 6afc6d10	Baja; el tiempo puede ser inestable
 6b028dea	A {0} metros
@@ -2058,6 +2070,7 @@
 6ca839db	Taipéi
 6cb1cc0f	Brisa (clásico)
 6cb9bb04	Mes
+6cbbbaa2	¡Café recibido, con energía total!
 6cbe1420	París
 6cbf188d	Hay polvo en suspensión; atento a la calidad del aire
 6ccfb143	Permitir ubicación
@@ -2465,6 +2478,7 @@
 850a8f9d	Descarga de actualización de la app
 8514209d	Protección solar / sombrero
 85181f81	Busca sombra y protégete del sol al aire libre, y evita la exposición prolongada.
+851fd330	¡Combustible para nuevas funciones al máximo!
 85273e70	Llovizna
 8545c6b7	Frente a la costa del condado de Hualien (simulado)
 855e70a2	Día 6–21
@@ -2755,6 +2769,7 @@
 942608da	Grabación
 94265040	Buscando actualizaciones beta…
 9441ccd2	Este servicio no puede garantizar avisos antes de que llegue un sismo; en emergencias, confía en la CWA y en las alertas oficiales de emergencia de tu teléfono.
+945669ae	Patrocinador mensual
 94644ae7	Sintetizador etéreo · 84 BPM
 9468091b	Las preferencias solo cambian las sugerencias de ropa y protección para la lluvia; nunca los datos meteorológicos reales ni los avisos oficiales.
 94861248	Recargar radar
@@ -2770,6 +2785,7 @@
 9502d12b	● Posición observada
 950f0cda	Live Window
 951c40f9	No hay trayectorias oficiales de ciclones tropicales para mostrar ahora
+9528e621	Las actualizaciones en vivo de Samsung vuelven a mostrar thinn-khì; texto de widgets sin superposición, más fluidez y atrapamos algunos bichos
 9535dd54	Tras buscar, toca un nombre para elegirlo; solo entonces podrás tocar «Listo».
 9558e25e	Un paraguas plegable, por si acaso
 955a2411	Gota de agua
@@ -2927,6 +2943,7 @@
 9d2b45d4	El equipo de thinn-khì
 9d39ceb4	Mostrar como notificación persistente
 9d486748	Sigue la información más reciente sobre la calidad del aire
+9d4e3538	Colores: intensidad estimada por magnitud, profundidad y distancia (no medida)
 9d53b43a	Esperando el primer boletín
 9d64b06d	Máx.
 9d651617	Sismo sentido localmente
@@ -3067,6 +3084,7 @@ a4b0d0dd	Configuración inicial
 a4b3b10b	Escritura a mano pulcra
 a4c7b50a	Notificación fija
 a4dd04cb	Groove soleado
+a4e1e6d7	Las actualizaciones en vivo de Samsung vuelven a mostrar thinn-khì; texto de widgets sin superposición, más fluidez y atrapamos algunos bichos
 a4e7a8e1	Dirección este
 a500d244	Jue
 a510a8c9	M 8.6 · Frente a Kii (simulado)
@@ -3104,6 +3122,7 @@ a66f0d24	Hong Kong
 a6795ec2	Continuar
 a68156b6	Mostrar
 a68d671b	Arriba
+a6941e5b	Google Play te enviará el recibo por correo
 a6967c9c	Clásico
 a6aea56d	{0} {1} comprueba {2}
 a6b3982a	El 0% es el valor oficial; los valores en los puntos de referencia no indican una dirección exacta ni son probabilidades de que toque tierra.
@@ -3207,6 +3226,7 @@ ab001aba	Próximas 120 horas · puntos de referencia de la CWA para grandes ciud
 ab0d8476	{0} intensidad máx. {1} · sentido en {2} condados
 ab0dbd08	Intensidades estimadas que la fuente da para otros condados:
 ab131f98	8 fotos
+ab15844a	Los días soleados suenan a brisa suave y algún pájaro ocasional, sin tanto ruido
 ab16f7cf	China
 ab1ce788	También incluye alertas de flujos de detritos, inundaciones, nivel alto de ríos y desembalses.
 ab1ec534	Las notificaciones usan el sonido que elegiste en Ajustes › Notificaciones (20 opciones) e intentan usar notificaciones destacadas en dispositivos compatibles; no se garantiza que aparezcan en la Super Island.
@@ -3267,6 +3287,7 @@ ade46483	{0} / {1} preparados
 ade6aa00	Tongluo
 adf259e7	No se pudo iniciar el motor; no se cambió a Google
 ae09729e	El pronóstico no cubre por completo el tiempo hasta el siguiente recordatorio programado; los periodos sin datos no se suponen.
+ae13c97e	Esta actualización incluye mejoras y correcciones:
 ae2607b2	Ciudad de Taichung
 ae2fc2f5	Simulacro gran sismo de Sumatra
 ae3c9d5e	Este dispositivo no tiene un motor de vibración utilizable.
@@ -3540,6 +3561,7 @@ bc364449	Controles policiales frecuentes más adelante
 bc37d9e2	No se pudo guardar; comprueba que el dispositivo tenga espacio suficiente
 bc4d3ccf	Editar regla
 bc5f320a	Muestra una línea de nivel al disparar; se vuelve amarilla cuando está recta
+bc60bf0a	El teléfono está en silencio o No molestar, el simulacro no sonará
 bc6a9292	Entrada del diálogo
 bc6c99f1	Mapa base © NLSC
 bc7f27a8	Informes oficiales de la CWA · los anteriores, recopilados por ExpTech
@@ -3928,6 +3950,7 @@ d08bf32f	Esperando datos
 d08d9ce1	Sin alertas inteligentes en este horario (los resúmenes y las alertas sísmicas no se ven afectados)
 d08e4ea7	Frecuencia de actualización
 d0926aae	Iniciar
+d0947d4a	¡Guau! Eres el superhéroe de thinn-khì
 d0a053f3	Mañana 5–11
 d0ad0d76	Obteniendo la línea de tiempo del radar…
 d0afd86e	Las alertas se muestran directamente mientras usas la app; permite «Ventana emergente de alerta» para que también aparezcan sobre otras apps.
@@ -4062,6 +4085,7 @@ d7a6d6d1	d 'de' MMM HH:mm
 d7bc139e	Similar a la temperatura del aire
 d828af6a	Marte
 d82ef7f0	El comunicado oficial no incluye una lista verificable de zonas en aviso; abre el mapa oficial de avisos.
+d830d64f	Los informes de sismos de Japón, Malasia e Indonesia muestran un mapa local en vez de Taiwán
 d85c58b6	Patrocinadores
 d8615d52	La descarga de Google Play falló. Inténtalo más tarde.
 d862ec31	Oliva

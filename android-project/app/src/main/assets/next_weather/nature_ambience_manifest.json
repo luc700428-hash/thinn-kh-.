@@ -112,17 +112,18 @@
       "path": "next_weather/ambience/sunny.wav",
       "scene": "sunny",
       "category": "ambience",
-      "authorship": "CC0 field recordings (see tools/audio_sources/SOURCES.json); trimmed, filtered and looped",
+      "authorship": "CC0 field recordings (see tools/audio_sources/SOURCES.json); soft breeze with occasional distant birds",
       "sources": [
-        "birds_forest"
+        "birds_forest",
+        "wind_leaves"
       ],
-      "sha256": "e4b58f6efc9da51e354b5ee0d2acf6acff71cafcf96ccf9db3422744411b8d90",
+      "sha256": "69d7cddd4e1c8289040bf58f12fb138aab2141a7816de94a7b78e05037f8c82f",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
-      "rms_dbfs": -29.001,
-      "peak_dbfs": -12.014,
+      "rms_dbfs": -31.502,
+      "peak_dbfs": -12.108,
       "loop_jump_pcm": 0
     },
     {

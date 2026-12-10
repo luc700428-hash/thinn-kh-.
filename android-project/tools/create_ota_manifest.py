@@ -20,10 +20,16 @@ def validate_concise_notes(text: str) -> None:
         raise ValueError("Concise release notes require one current changes block")
     body=text.split(start,1)[1].split(end,1)[0]
     lines=[line.strip() for line in body.splitlines() if line.strip()]
-    if not 1<=len(lines)<=6 or any(not line.startswith("- ") or len(line)>90 for line in lines):
+    # iOS-style notes: an optional one-line lead ending in "：", "### " section titles, and 1–6 bullets.
+    if lines and not lines[0].startswith(("- ","### ")) and lines[0].endswith("：") and len(lines[0])<=40:
+        lines=lines[1:]
+    bullets=[line for line in lines if line.startswith("- ")]
+    headings=[line for line in lines if line.startswith("### ")]
+    if not 1<=len(bullets)<=6 or len(headings)>5 or any(len(line)>90 for line in bullets) \
+            or any(len(line)>24 for line in headings) or len(bullets)+len(headings)!=len(lines):
         raise ValueError("Release notes must have 1–6 short user-facing bullets, at most 88 characters each")
     outside=text.split(start,1)[0]+text.split(end,1)[1]
-    if any(line.strip() and not line.startswith("# ") for line in outside.splitlines()) or len(text)>750:
+    if any(line.strip() and not line.startswith("# ") for line in outside.splitlines()) or len(text)>900:
         raise ValueError("Keep release notes to a title and the current short changes")
 
 

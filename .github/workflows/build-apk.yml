@@ -561,13 +561,19 @@ jobs:
           if [[ -z "${PLAY_SERVICE_ACCOUNT_JSON}" ]]; then echo "PLAY_AUTO=false" >> "$GITHUB_ENV"; exit 0; fi
           echo "PLAY_AUTO=true" >> "$GITHUB_ENV"
           mkdir -p play-whatsnew
-          # The app's own release notes (bullets only), within Play's 500-character limit.
+          # The app's own release notes, laid out like iOS ("此更新包含…：", section titles, • bullets),
+          # within Play's 500-character limit.
           python3 - <<'PY'
-          import re
-          lines=[l.strip() for l in open('android-project/app/src/main/assets/current_release_notes.md',encoding='utf-8')]
-          bullets=['• '+l[2:].strip() for l in lines if l.startswith('- ')]
-          text='\n'.join(bullets)
-          while len(text)>500 and bullets: bullets.pop(); text='\n'.join(bullets)
+          notes=open('android-project/app/src/main/assets/current_release_notes.md',encoding='utf-8').read()
+          body=notes.split('<!-- THINN_INCREMENTAL_CHANGES -->',1)[1].split('<!-- END_THINN_INCREMENTAL_CHANGES -->',1)[0]
+          out=[]
+          for line in (l.strip() for l in body.splitlines()):
+              if not line: continue
+              if line.startswith('### '): out+=['',line[4:].strip()]
+              elif line.startswith('- '): out.append('• '+line[2:].strip())
+              else: out.append(line)
+          text='\n'.join(out).strip()
+          while len(text)>500 and '\n' in text: text=text.rsplit('\n',1)[0].rstrip()
           open('play-whatsnew/whatsnew-zh-TW','w',encoding='utf-8').write(text)
           print(text)
           PY

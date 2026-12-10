@@ -95,6 +95,12 @@ object SeismicSpeech {
         tts.speak(text,TextToSpeech.QUEUE_FLUSH,null,"thinn_eq_count_${System.nanoTime()}")
     }
     fun speak(ctx:Context,message:String)=speakInternal(ctx,message,null){true}
+    /** False in silent / vibrate / Do Not Disturb: drills and replays then stay quiet on purpose. */
+    fun audible(ctx:Context):Boolean {
+        val audio=ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val notifications=ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        return audio.ringerMode==AudioManager.RINGER_MODE_NORMAL&&notifications.currentInterruptionFilter==NotificationManager.INTERRUPTION_FILTER_ALL
+    }
     private fun speakInternal(ctx:Context,message:String,route:SeismicAudioRoute?,permitted:()->Boolean) {
         val app=ctx.applicationContext
         val audio=app.getSystemService(Context.AUDIO_SERVICE) as AudioManager

@@ -254,7 +254,11 @@ data class SeismicOlderReports(val loading:Boolean,val failed:Boolean,val allLoa
                 SeismicIntensityTile(counties[localCounty],size=40.dp);Spacer(Modifier.width(12.dp))
                 Text("你所在的$localCounty 最大震度 ${SeismicDisplayFormat.symbol(counties[localCounty])} 級",color=palette.onSurface,fontSize=16.sp)
             }
-            SeismicWarningMap(incident,counties,place,historical=false,frameNow=frame,viewportHeight=340.dp,
+            // Abroad (JMA, MetMalaysia): that country's map round the epicentre, not Taiwan's.
+            if(report.foreign()) {
+                ForeignReportMiniMap(report,Modifier.fillMaxWidth().height(340.dp).clip(RoundedCornerShape(24.dp)),place)
+                Text("色塊：依規模、深度與距離推算的各地震度（非實測）",color=palette.onSurfaceVariant,fontSize=14.sp,lineHeight=21.sp,modifier=Modifier.fillMaxWidth())
+            } else SeismicWarningMap(incident,counties,place,historical=false,frameNow=frame,viewportHeight=340.dp,
                 subtitle="各縣市實測最大震度",observed=true)
             Text(report.location,color=palette.onSurfaceVariant,fontSize=14.sp)
             Text(report.reportText,color=palette.onSurface,fontSize=16.sp,lineHeight=23.sp)

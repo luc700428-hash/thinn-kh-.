@@ -116,6 +116,7 @@
 055d3d71	Wecker hängen von den Wecker- und Benachrichtigungsberechtigungen von Android ab; ab Android 14 braucht die Vollbildanzeige eine eigene Berechtigung.
 05606884	Die Luftfeuchtigkeit liegt bei etwa {0} Prozent; es kann sich schwül oder feucht anfühlen.
 05736878	Am Abend wird es deutlich kühler
+058808d9	Gern geschehen
 058acd85	Wetterbriefing
 058dd65e	Luftdruck-Beschwerdeindex; Luftdruckprognose wird abgerufen
 05943780	Geschätzt
@@ -146,6 +147,7 @@
 06f505db	Zurück zu den Einstellungen
 06faa562	Bequeme Hose
 06fb9d60	Sperrbildschirm und Datenschutz
+0717c312	Übungen und Wiedergaben für Japan und Malaysia mit Warnton und Sprachansage in der Gerätesprache
 071def85	Wetter ist eine Vorhersage; maßgeblich sind die amtlichen Warnungen vor Ort.
 071e38fa	Freiheitsstatue, New York
 0730e6d3	Aktueller Standort · {0}, {1}
@@ -295,6 +297,7 @@
 0f1e60bf	Verwaltung in Google Play unter Zahlungen & Abos
 0f2b813d	Meldungen
 0f300433	Erdbebenwarnung · {0}
+0f3fa7f9	Super-Unterstützer
 0f4f524e	Gültige Stationen
 0f533ace	Aktuell gemessen / geschätzt
 0f56db16	Wäsche trocknen
@@ -654,6 +657,7 @@
 2196a19c	Position des Begleiters
 21a44298	Luftqualität: {0}
 21a52132	Mitnehmen
+21acabcb	Willkommen beim monatlichen Futterplan!
 21bdc589	Vorabend des Mondneujahrs · Countdown
 21cda48b	Taifunverlauf ansehen
 21d973e2	Kaohsiung
@@ -673,6 +677,7 @@
 22ce15ae	Begleiter
 22cfb878	0–6 Uhr
 22d58502	1,5 km
+22de2b4f	Neu in thinn-khì {0}
 22dffd35	Die UV-Werte sollen in den nächsten Stunden hoch sein. Denk an Sonnenschutz.
 22e40dd4	Kernintensität und Struktur
 22f57ff2	Jetzt testen
@@ -1002,6 +1007,7 @@
 347f54ed	Qingming-Fest
 34b898ee	Offen · {0}
 34c4cdea	Ätherisch
+34ed7e1b	Fehlerbehebungen und Verbesserungen
 34f2e62b	Astromodus {0} / {1} · noch etwa {2}:{3} · Telefon nicht berühren
 34f9f390	Warm halten und auf den Straßenzustand achten
 35075bdc	Selbstauslöser
@@ -1041,6 +1047,7 @@
 371ded2d	Möglicherweise Staub
 37283538	◌ Staubaufwirbelung
 372aca29	Zurücksetzen
+3736fd0a	Wow! Du bist ein Superheld
 37448b4c	Kartenstil
 3746e50e	Lateinisch und andere
 3748e6bf	Live-Überwachung im Überwachungsfeld aktivieren
@@ -1610,6 +1617,7 @@
 5576f332	Höchste Bildrate
 5585f367	In {0} gab es einst ein Erdbeben der Magnitude {1}.
 5587c53f	Systemstandard (Nicht-Samsung-Telefone)
+55abc1e8	Nach dem Unterstützen erscheint eine besondere Dankesanimation
 55c4d396	Abnehmende Sichel
 55d53d25	Vorherige Meldung
 56072393	Diese Bedingung entfernen
@@ -1809,6 +1817,7 @@
 5f1cb099	Auch bei unbekannter Intensität warnen
 5f38aa3d	Quelle {0} · Meldung {1} · ID {2}
 5f3a4d86	Das Wichtigste heute
+5f4471d8	Danke für {0}.
 5f52e6bc	Animation wird vorbereitet …
 5f5930aa	Letzte 7 Tage
 5f728491	Mondrichtung
@@ -1862,8 +1871,10 @@
 61cfb480	Prüfung fehlgeschlagen
 61ed23b4	Noch keine Erdbebenberichte; prüfe deine Netzwerkverbindung
 61eec5cf	 · Schirm mitnehmen
+61f0cf4d	thinn-khì begleitet dich weiter bei jedem Wetter.
 61f2a227	Luftdruckprognose wird abgerufen …
 61f7b4df	Gerundet
+61fba7fe	Festessen erhalten, satt geht's weiter mit dem Code!
 62187a27	Standort des Nutzers
 621e77e5	Nicht nötig
 62268ba5	Taifunkarte verkleinern
@@ -2025,6 +2036,7 @@
 6aadb28e	Laufende Ereignisse erscheinen im Statusleisten-Chip und auf dem Sperrbildschirm.
 6ab4795c	Ungültiges APK-Versionsformat
 6ac157ce	Ishigaki-jima
+6ac57808	Snack erhalten, Akku voll!
 6adaa451	Regenlicht-Beat
 6afc6d10	Niedrig; Wetter eventuell unbeständig
 6b028dea	In {0} Metern
@@ -2058,6 +2070,7 @@
 6ca839db	Taipeh
 6cb1cc0f	Brise (klassisch)
 6cb9bb04	Monat
+6cbbbaa2	Kaffee erhalten, hellwach!
 6cbe1420	Paris
 6cbf188d	Draußen wird Staub aufgewirbelt; auf die Luftqualität achten
 6ccfb143	Standort erlauben
@@ -2465,6 +2478,7 @@
 850a8f9d	App-Update-Download
 8514209d	Sonnenschutz / Hut
 85181f81	Draußen Schatten suchen, Sonnenschutz verwenden und lange Sonne meiden.
+851fd330	Treibstoff für neue Funktionen: voll!
 85273e70	Nieselregen
 8545c6b7	Vor der Küste des Landkreises Hualien (Simulation)
 855e70a2	Tagsüber 6–21
@@ -2755,6 +2769,7 @@
 942608da	Aufnahme
 94265040	Suche nach Beta-Updates …
 9441ccd2	Dieser Dienst kann keine Benachrichtigung vor dem Eintreffen eines Erdbebens garantieren; maßgeblich in Notfällen sind die CWA und die amtlichen Notfallwarnungen deines Telefons.
+945669ae	Monatlicher Unterstützer
 94644ae7	Luftiger Synth · 84 BPM
 9468091b	Vorlieben ändern nur Kleidungs- und Regenschutzvorschläge, nie die tatsächlichen Wetterdaten oder behördliche Warnungen.
 94861248	Radar neu laden
@@ -2770,6 +2785,7 @@
 9502d12b	● Beobachtete Position
 950f0cda	Live Window
 951c40f9	Derzeit keine amtlichen Zugbahnen tropischer Wirbelstürme
+9528e621	Live-Updates auf Samsung zeigen wieder thinn-khì; Widget-Text überlappt nicht mehr, flüssiger, und ein paar Bugs gefangen
 9535dd54	Nach der Suche auf einen Ortsnamen tippen, um ihn zu wählen; erst dann lässt sich „Fertig“ antippen.
 9558e25e	Ein Taschenschirm zur Sicherheit
 955a2411	Wassertropfen
@@ -2927,6 +2943,7 @@
 9d2b45d4	Das thinn-khì-Team
 9d39ceb4	Als dauerhafte Benachrichtigung anzeigen
 9d486748	Neueste Informationen zur Luftqualität beachten
+9d4e3538	Farben: Intensität geschätzt aus Magnitude, Tiefe und Entfernung (nicht gemessen)
 9d53b43a	Warte auf erste Meldung
 9d64b06d	Hoch
 9d651617	Örtlich spürbares Erdbeben
@@ -3067,6 +3084,7 @@ a4b0d0dd	Ersteinrichtung
 a4b3b10b	Saubere Handschrift
 a4c7b50a	Dauerhafte Benachrichtigung
 a4dd04cb	Sonniger Groove
+a4e1e6d7	Live-Updates auf Samsung zeigen wieder thinn-khì; Widget-Text überlappt nicht mehr, flüssiger, und ein paar Bugs gefangen
 a4e7a8e1	Richtung Osten
 a500d244	Do
 a510a8c9	M 8.6 · Vor Kii (simuliert)
@@ -3104,6 +3122,7 @@ a66f0d24	Hongkong
 a6795ec2	Weiter
 a68156b6	Anzeigen
 a68d671b	Oben
+a6941e5b	Google Play sendet dir die Quittung per E-Mail
 a6967c9c	Klassisch
 a6aea56d	{0} {1} prüft {2}
 a6b3982a	0 % ist der amtliche Wert; Werte an Referenzpunkten stehen nicht für eine genaue Adresse und sind keine Wahrscheinlichkeiten für einen Landfall.
@@ -3207,6 +3226,7 @@ ab001aba	Nächste 120 Stunden · CWA-Referenzpunkte für Großstädte / vorgelag
 ab0d8476	{0} max. Intensität {1} · spürbar in {2} Kreisen
 ab0dbd08	Von der Quelle erwartete Intensitäten anderer Kreise:
 ab131f98	8 Bilder
+ab15844a	Bei Sonne: sanfte Brise und gelegentlich ein Vogel, nicht mehr unruhig
 ab16f7cf	China
 ab1ce788	Umfasst auch Warnungen zu Murenabgängen, Überschwemmungen, Hochwasser in Flüssen und Wasserabgaben aus Talsperren.
 ab1ec534	Benachrichtigungen nutzen den unter Einstellungen › Benachrichtigungen gewählten Ton (20 zur Auswahl) und versuchen auf unterstützten Geräten Fokus-Benachrichtigungen; die Anzeige auf der Super Island ist nicht garantiert.
@@ -3267,6 +3287,7 @@ ade46483	{0} / {1} vorbereitet
 ade6aa00	Tongluo
 adf259e7	Sprachausgabe startet nicht; kein Wechsel zu Google
 ae09729e	Die Vorhersage deckt den Zeitraum bis zur nächsten geplanten Erinnerung nicht vollständig ab; Zeiten ohne Daten werden nicht geschätzt.
+ae13c97e	Dieses Update enthält Verbesserungen und Fehlerbehebungen:
 ae2607b2	Stadt Taichung
 ae2fc2f5	Übung großes Sumatra-Beben
 ae3c9d5e	Dieses Gerät hat keinen nutzbaren Vibrationsmotor.
@@ -3540,6 +3561,7 @@ bc364449	Häufig Polizeikontrollen voraus
 bc37d9e2	Speichern fehlgeschlagen; bitte prüfen, ob genug Speicherplatz frei ist
 bc4d3ccf	Regel bearbeiten
 bc5f320a	Zeigt beim Fotografieren eine Horizontlinie, die bei gerader Ausrichtung gelb wird
+bc60bf0a	Telefon ist lautlos oder auf „Nicht stören“, die Übung bleibt stumm
 bc6a9292	Dialog-Einblendung
 bc6c99f1	Basiskarte © NLSC
 bc7f27a8	Amtliche CWA-Berichte · ältere von ExpTech zusammengestellt
@@ -3928,6 +3950,7 @@ d08bf32f	Warte auf Daten
 d08d9ce1	Keine intelligenten Hinweise in dieser Zeit (Berichte und Erdbebenwarnungen sind nicht betroffen)
 d08e4ea7	Aktualisierungshäufigkeit
 d0926aae	Start
+d0947d4a	Wow! Du bist der Superheld von thinn-khì
 d0a053f3	Morgen 5–11
 d0ad0d76	Radar-Zeitleiste wird abgerufen …
 d0afd86e	Während du die App nutzt, erscheinen Warnungen direkt; erlaube „Warnungs-Pop-up“, damit sie auch über anderen Apps erscheinen.
@@ -4062,6 +4085,7 @@ d7a6d6d1	d. MMM HH:mm
 d7bc139e	Etwa wie die Lufttemperatur
 d828af6a	Mars
 d82ef7f0	Die amtliche Bekanntmachung enthält keine überprüfbare Liste der Warnbereiche; bitte die amtliche Warnkarte öffnen.
+d830d64f	Erdbebenberichte für Japan, Malaysia und Indonesien zeigen jetzt eine lokale Karte statt Taiwan
 d85c58b6	Unterstützer
 d8615d52	Der Google-Play-Download ist fehlgeschlagen. Bitte später erneut versuchen.
 d862ec31	Oliv

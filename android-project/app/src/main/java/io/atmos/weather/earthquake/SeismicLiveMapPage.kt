@@ -175,6 +175,7 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
             duration = 75f + ((incident.magnitude ?: 6.0) - 5.0).coerceAtLeast(0.0).toFloat() * 10f
             position.floatValue = 0f; speed = 1f; shown = null; spoken = ""
             mode = MonitorMode.DRILL; section = 2; playing = true; if (!japanReplay) drillAlert = incident
+            if (!SeismicSpeech.audible(ctx)) note = "手機為靜音或勿擾模式，演練不會發出聲音"
         }
     }
     fun beginReplay(target: EarthquakeReport?) {
@@ -275,6 +276,21 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
         if (mode == MonitorMode.REPLAY && playing && !replaySpoken && SeismicSpeech.enabled(ctx, "replay_voice_enabled")) {
             spoken = "${inc.id}:${inc.serial}"; SeismicSpeech.speak(ctx, SeismicSpeech.replay(r, inc))
         }
+    }
+    // Abroad drills and JMA replays have no full-screen page, so their start tone and spoken practice
+    // warning (in the phone's language) play here. Silent mode and Do Not Disturb keep them quiet: say so.
+    LaunchedEffect(mode, drill?.id, report?.id, japanReplay) {
+        if (!japanReplay || !playing || (mode != MonitorMode.DRILL && mode != MonitorMode.REPLAY)) return@LaunchedEffect
+        if (!SeismicSpeech.audible(ctx)) { note = "手機為靜音或勿擾模式，演練不會發出聲音"; return@LaunchedEffect }
+        val grade = drill?.localGrade ?: report?.let { r ->
+            val here = AbroadEew.place(ctx); val la = r.latitude; val lo = r.longitude
+            if (here == null || la == null || lo == null) null
+            else AbroadEew.estimate(r.magnitude, r.depthKm, SeismicWavePhysics.epicentralKm(here.lat, here.lon, la, lo))?.let { AbroadEew.cwaGrade(it) }
+        }
+        if (mode == MonitorMode.DRILL) SeismicSound.play(ctx, SeismicSound.Kind.DRILL_START)
+        kotlinx.coroutines.delay(1400)
+        if (SeismicSpeech.enabled(ctx, if (mode == MonitorMode.DRILL) "eew_voice_enabled" else "replay_voice_enabled"))
+            SeismicSpeech.speak(ctx, EewVoiceText.practice(io.atmos.weather.ui.I18n.current, grade))
     }
     DisposableEffect(Unit) { onDispose { SeismicSound.stop() } }
     // A real warning always wins: it stops whatever is playing here.
@@ -405,8 +421,9 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
             }
             MapRoundButton(Icons.Rounded.CenterFocusStrong, "重置地圖", { zoom = 1f; pan = Offset.Zero; selected = null })
         }
-        // The colour key: one slim bar along the bottom of the map, clear of the sheet.
-        AnimatedVisibility(monitorOverlays && !malaysia, Modifier.align(Alignment.BottomStart)
+        // The colour key: on a big screen, one slim bar along the bottom of the map. On a phone it
+        // lives in the sheet and shows only once the sheet is pulled up (it hid the readout before).
+        AnimatedVisibility(wide && monitorOverlays && !malaysia, Modifier.align(Alignment.BottomStart)
             .padding(start = with(density) { insetLeft.toDp() } + 12.dp, bottom = with(density) { insetBottom.toDp() } + 10.dp),
             enter = fadeIn(tween(220)), exit = fadeOut(tween(160))) { IntensityScale(japan) }
 
@@ -437,7 +454,9 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
         val maxSheet = if (wide) maxHeight else (maxHeight - with(density) { headerH.toDp() } - bottomClear - mapReserve).coerceAtLeast(220.dp)
         // r62: on a phone the sheet runs to the bottom of the screen; the space behind the floating
         // buttons is used, and the content scrolls clear of them.
-        MonitorSheet(sheetModifier, wide, maxSheet, section, bottomClear = if (wide) 0.dp else bottomClear, header = if (section == 0 && !playback) ({
+        MonitorSheet(sheetModifier, wide, maxSheet, section, bottomClear = if (wide) 0.dp else bottomClear,
+            legend = if (!wide && monitorOverlays && !malaysia) ({ IntensityScale(japan) }) else null,
+            header = if (section == 0 && !playback) ({
             MapPills(listOf("綜合", "測站", "震央"), listOf("綜合", "測站", "震央").indexOf(layer), { layer = listOf("綜合", "測站", "震央")[it]; selected = null })
         }) else null) {
             AnimatedContent(section to playback, transitionSpec = {
@@ -498,6 +517,25 @@ private fun MonitorMap(dark: Boolean, now: Long, lastRtsAt: Long, fresh: Boolean
     fun proj(w: Float, h: Float) = MonitorProjection(w, h, insetLeft, insetTop, insetBottom)
     val fill = remember { android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { style = android.graphics.Paint.Style.FILL } }
     val touching = io.atmos.weather.ui.rememberTouching()
+    // Each station's colour, worked out once per frame of readings (not once per drawn frame).
+    val dotsGeo = remember(stations, now / 1000, lastRtsAt, playback, dark) {
+        stations.mapNotNull { station ->
+            val lon = station.longitude ?: return@mapNotNull null; val lat = station.latitude ?: return@mapNotNull null
+            val offline = station.availability == StationAvailability.OFFLINE || station.availability == StationAvailability.MAINTENANCE
+            val i = station.intensity
+            val hue = when {
+                offline -> Color(0xFFFF7682)
+                !playback && StationFreshness.state(station, now, lastRtsAt) != StationViewState.LIVE -> Color(0xFF9BACBD)
+                i == null -> if (dark) Color(0xFF7FD3C0) else io.atmos.weather.ui.brandColor(0xFF2E826A)
+                i >= 5 -> Color(0xFFFF776F)
+                i >= 3 -> Color(0xFFFFB551)
+                i >= 1 -> Color(0xFF60CFFF)
+                else -> Color(0xFF59E8AD)
+            }
+            Triple(lon to lat, hue, offline)
+        }
+    }
+    val offlineGeo = remember(dotsGeo) { dotsGeo.filter { it.third }.map { it.first } }
     // Black in dark mode, the brand's mint in light mode, with the earlier monitor's station colours.
     Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(
         if (dark) listOf(Color.Black, Color.Black)
@@ -552,6 +590,38 @@ private fun MonitorMap(dark: Boolean, now: Long, lastRtsAt: Long, fresh: Boolean
                     onView(next, Offset(np.x.coerceIn(-size.width * next, size.width * next), np.y.coerceIn(-size.height * next, size.height * next)))
                 }
             }) {
+            // Stations: redrawn only when a new frame of readings arrives (once a second) or the view
+            // moves. Nothing animated is read here, so the breathing and pulses below never make the
+            // phone redraw hundreds of stations every frame (that was what made this page stutter).
+            val p = proj(size.width, size.height)
+            withTransform({ translate(pan.x, pan.y); scale(zoom, zoom, pivot = p.center) }) {
+                val dotScale = 1f / zoom.coerceAtLeast(1f).let { kotlin.math.sqrt(it) }
+                place?.takeIf { SeismicGeo.visible(it.lat, it.lon) }?.let { here ->
+                    val at = Offset(p.x(here.lon), p.y(here.lat))
+                    drawCircle(if (dark) Color(0xAAFFFFFF) else io.atmos.weather.ui.brandColor(0xFF297661), 9.dp.toPx() * dotScale, at, style = Stroke(2.dp.toPx() * dotScale))
+                    drawCircle(if (dark) io.atmos.weather.ui.brandColor(0xFFBBE7DB) else io.atmos.weather.ui.brandColor(0xFF256956), 4.dp.toPx() * dotScale, at)
+                }
+                if (layer != "震央") dotsGeo.forEach { (ll, hue, _) ->
+                    val at = Offset(p.x(ll.first), p.y(ll.second))
+                    drawCircle(hue.copy(alpha = .20f), 6.dp.toPx() * dotScale, at)
+                    drawCircle(hue, 3.1.dp.toPx() * dotScale, at)
+                }
+            }
+        }
+        // The breath after each frame: drawn once, faded in and out by the layer (no redraw per frame).
+        if (layer != "震央") Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = (.22f * flash.value).coerceIn(0f, 1f) }) {
+            val p = proj(size.width, size.height)
+            withTransform({ translate(pan.x, pan.y); scale(zoom, zoom, pivot = p.center) }) {
+                val dotScale = 1f / zoom.coerceAtLeast(1f).let { kotlin.math.sqrt(it) }
+                dotsGeo.forEach { (ll, hue, offline) ->
+                    // An offline station never glows: it keeps its red ring.
+                    if (offline) return@forEach
+                    drawCircle(hue, 6.dp.toPx() * dotScale, Offset(p.x(ll.first), p.y(ll.second)))
+                }
+            }
+        }
+        // What moves: the waves, the few offline rings and the epicentre — cheap to redraw each frame.
+        Canvas(Modifier.fillMaxSize()) {
             val p = proj(size.width, size.height)
             withTransform({ translate(pan.x, pan.y); scale(zoom, zoom, pivot = p.center) }) {
                 val dotScale = 1f / zoom.coerceAtLeast(1f).let { kotlin.math.sqrt(it) }
@@ -565,33 +635,13 @@ private fun MonitorMap(dark: Boolean, now: Long, lastRtsAt: Long, fresh: Boolean
                         if (wave.sSurfaceRadiusKm > 0) drawCircle(Color(0xFFFFB35B).copy(alpha = .75f), (wave.sSurfaceRadiusKm / km).toFloat(), at, style = Stroke(2.dp.toPx() * dotScale))
                     }
                 }
-                place?.takeIf { SeismicGeo.visible(it.lat, it.lon) }?.let { here ->
-                    val at = Offset(p.x(here.lon), p.y(here.lat))
-                    drawCircle(if (dark) Color(0xAAFFFFFF) else io.atmos.weather.ui.brandColor(0xFF297661), 9.dp.toPx() * dotScale, at, style = Stroke(2.dp.toPx() * dotScale))
-                    drawCircle(if (dark) io.atmos.weather.ui.brandColor(0xFFBBE7DB) else io.atmos.weather.ui.brandColor(0xFF256956), 4.dp.toPx() * dotScale, at)
-                }
+                // A station the network reports offline (or in maintenance) is a red ring, never a reading.
                 if (layer != "震央") {
-                    // Quiet stations first, shaking ones on top.
-                    val glow = flash.value
-                    stations.forEach { station ->
-                        val at = Offset(p.x(station.longitude ?: return@forEach), p.y(station.latitude ?: return@forEach))
-                        // A station the network reports offline (or in maintenance) is a red ring, never a reading.
-                        val offline = station.availability == StationAvailability.OFFLINE || station.availability == StationAvailability.MAINTENANCE
-                        val i = station.intensity
-                        val hue = when {
-                            offline -> Color(0xFFFF7682)
-                            !playback && StationFreshness.state(station, now, lastRtsAt) != StationViewState.LIVE -> Color(0xFF9BACBD)
-                            i == null -> if (dark) Color(0xFF7FD3C0) else io.atmos.weather.ui.brandColor(0xFF2E826A)
-                            i >= 5 -> Color(0xFFFF776F)
-                            i >= 3 -> Color(0xFFFFB551)
-                            i >= 1 -> Color(0xFF60CFFF)
-                            else -> Color(0xFF59E8AD)
-                        }
-                        drawCircle(hue.copy(alpha = .20f), 6.dp.toPx() * dotScale, at)
-                        drawCircle(hue, 3.1.dp.toPx() * dotScale, at)
-                        if (offline) drawCircle(Color(0xFFFF7682).copy(alpha = if (!fresh || reduceMotion) .55f else .25f + .6f * pulse.value),
-                            (5f + 3f * pulse.value).dp.toPx() * dotScale, at, style = Stroke(1.8.dp.toPx() * dotScale))
-                        else if (glow > .001f) drawCircle(hue.copy(alpha = .22f * glow), 6.dp.toPx() * dotScale, at)
+                    val beat = if (!fresh || reduceMotion) null else pulse.value
+                    offlineGeo.forEach { ll ->
+                        val at = Offset(p.x(ll.first), p.y(ll.second))
+                        drawCircle(Color(0xFFFF7682).copy(alpha = if (beat == null) .55f else .25f + .6f * beat),
+                            (5f + 3f * (beat ?: pulse.value)).dp.toPx() * dotScale, at, style = Stroke(1.8.dp.toPx() * dotScale))
                     }
                 }
                 if (epicenter != null && layer != "測站") {
@@ -690,7 +740,8 @@ private fun StationCard(s: SeismicStation, onClose: () -> Unit) {
  */
 @Composable
 private fun MonitorSheet(modifier: Modifier, wide: Boolean, maxHeight: androidx.compose.ui.unit.Dp, section: Int,
-                         bottomClear: androidx.compose.ui.unit.Dp = 0.dp, header: (@Composable () -> Unit)? = null, content: @Composable () -> Unit) {
+                         bottomClear: androidx.compose.ui.unit.Dp = 0.dp, legend: (@Composable () -> Unit)? = null,
+                         header: (@Composable () -> Unit)? = null, content: @Composable () -> Unit) {
     var tall by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(section) { if (section != 0) tall = true }
     val limit by animateDpAsState(if (wide) maxHeight else if (tall) maxHeight else (maxHeight * .22f).coerceAtLeast(132.dp), spring(.9f, 380f), label = "sheet")
@@ -703,6 +754,11 @@ private fun MonitorSheet(modifier: Modifier, wide: Boolean, maxHeight: androidx.
         }
         // The switch stays put while the content under it scrolls.
         header?.let { Box(Modifier.padding(horizontal = 16.dp).padding(top = if (wide) 14.dp else 0.dp, bottom = 10.dp)) { it() } }
+        // The colour key: hidden while the sheet is low, revealed under the switch when it is pulled up.
+        if (legend != null) AnimatedVisibility(tall, enter = fadeIn(tween(200)) + androidx.compose.animation.expandVertically(spring(.9f, 420f)),
+            exit = fadeOut(tween(120)) + androidx.compose.animation.shrinkVertically(spring(1f, 500f))) {
+            Box(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 10.dp), contentAlignment = Alignment.Center) { legend() }
+        }
         Column(Modifier.heightIn(max = limit + bottomClear).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)
             .padding(bottom = 14.dp + bottomClear, top = if (wide && header == null) 14.dp else 0.dp)) {
             content()

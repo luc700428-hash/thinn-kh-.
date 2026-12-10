@@ -116,6 +116,7 @@
 055d3d71	Penggera bergantung pada kebenaran penggera dan pemberitahuan Android; pada Android 14+, paparan skrin penuh memerlukan kebenaran berasingan.
 05606884	Kelembapan kira-kira {0} peratus, jadi mungkin terasa panas lembap.
 05736878	Malam ini akan menjadi jauh lebih sejuk
+058808d9	Sama-sama
 058acd85	Taklimat cuaca
 058dd65e	Indeks ketidakselesaan tekanan; mendapatkan ramalan tekanan
 05943780	Anggaran
@@ -146,6 +147,7 @@
 06f505db	Kembali ke tetapan
 06faa562	Seluar yang selesa
 06fb9d60	Skrin kunci dan privasi
+0717c312	Latihan dan main semula Jepun serta Malaysia kini ada bunyi amaran dan suara dalam bahasa peranti
 071def85	Cuaca ialah ramalan; ikut amaran rasmi tempatan anda.
 071e38fa	Patung Liberty, New York
 0730e6d3	Lokasi semasa · {0}, {1}
@@ -295,6 +297,7 @@
 0f1e60bf	Urus dalam Pembayaran & langganan Google Play
 0f2b813d	Berita
 0f300433	Amaran awal gempa · {0}
+0f3fa7f9	Penyokong super
 0f4f524e	Stesen sah
 0f533ace	Cerapan / anggaran semasa
 0f56db16	Jemur pakaian
@@ -654,6 +657,7 @@
 2196a19c	Kedudukan rakan
 21a44298	Kualiti udara: {0}
 21a52132	Bawa
+21acabcb	Selamat datang ke pelan suapan bulanan!
 21bdc589	Malam Tahun Baharu Cina · kiraan detik ke tahun baharu
 21cda48b	Lihat laluan taufan
 21d973e2	Kaohsiung
@@ -673,6 +677,7 @@
 22ce15ae	Rakan
 22cfb878	0–6
 22d58502	1.5 km
+22de2b4f	Apa yang baharu dalam thinn-khì {0}
 22dffd35	Tahap UV diramal tinggi dalam beberapa jam akan datang. Jangan lupa perlindungan matahari.
 22e40dd4	Keamatan dan struktur pusat
 22f57ff2	Uji sekarang
@@ -1002,6 +1007,7 @@
 347f54ed	Perayaan Qingming
 34b898ee	Perlu dibuat · {0}
 34c4cdea	Eterik
+34ed7e1b	Pembetulan pepijat dan penambahbaikan
 34f2e62b	Mod astro {0} / {1} · kira-kira {2}:{3} lagi · jangan sentuh telefon
 34f9f390	Kekal hangat dan perhatikan keadaan jalan
 35075bdc	Pemasa
@@ -1041,6 +1047,7 @@
 371ded2d	Mungkin berdebu
 37283538	◌ Debu bertiup
 372aca29	Set semula
+3736fd0a	Wah! Anda wira super
 37448b4c	Gaya peta
 3746e50e	Latin & lain-lain
 3748e6bf	Hidupkan pemantauan langsung dalam panel pemantauan
@@ -1610,6 +1617,7 @@
 5576f332	Kadar segar semula tertinggi
 5585f367	Gempa bumi magnitud {1} pernah melanda {0}.
 5587c53f	Lalai sistem (telefon bukan Samsung)
+55abc1e8	Animasi terima kasih istimewa dimainkan selepas anda menaja
 55c4d396	Sabit tua
 55d53d25	Buletin sebelum
 56072393	Buang syarat ini
@@ -1809,6 +1817,7 @@
 5f1cb099	Beri amaran walaupun keamatan tidak diketahui
 5f38aa3d	Sumber {0} · laporan {1} · ID {2}
 5f3a4d86	Sorotan hari ini
+5f4471d8	Terima kasih atas {0} anda.
 5f52e6bc	Menyediakan animasi…
 5f5930aa	7 hari lalu
 5f728491	Arah bulan
@@ -1862,8 +1871,10 @@
 61cfb480	Semakan gagal
 61ed23b4	Belum ada laporan gempa bumi; semak sambungan rangkaian anda
 61eec5cf	 · bawa payung
+61f0cf4d	thinn-khì akan terus menemani anda dalam setiap cuaca.
 61f2a227	Mendapatkan ramalan tekanan…
 61f7b4df	Bulat
+61fba7fe	Hidangan diterima, kenyang dan terus menulis kod!
 62187a27	Lokasi anda
 621e77e5	Tidak perlu
 62268ba5	Zum keluar peta taufan
@@ -2025,6 +2036,7 @@
 6aadb28e	Peristiwa berterusan dipapar dalam cip bar status dan skrin kunci.
 6ab4795c	Format versi APK tidak sah
 6ac157ce	Pulau Ishigaki
+6ac57808	Snek diterima, tenaga penuh!
 6adaa451	Rentak cahaya hujan
 6afc6d10	Rendah; cuaca mungkin tidak menentu
 6b028dea	{0} meter di hadapan
@@ -2058,6 +2070,7 @@
 6ca839db	Taipei
 6cb1cc0f	Bayu (klasik)
 6cb9bb04	Bulan
+6cbbbaa2	Kopi diterima, segar bugar!
 6cbe1420	Paris
 6cbf188d	Ada debu bertiup di luar; perhatikan kualiti udara
 6ccfb143	Benarkan lokasi
@@ -2465,6 +2478,7 @@
 850a8f9d	Muat turun kemas kini aplikasi
 8514209d	Perlindungan matahari / topi
 85181f81	Gunakan teduhan dan perlindungan matahari di luar, dan elakkan pendedahan lama.
+851fd330	Bahan api ciri baharu sudah penuh!
 85273e70	Gerimis
 8545c6b7	Luar pantai Daerah Hualien (simulasi)
 855e70a2	Siang 6–21
@@ -2755,6 +2769,7 @@
 942608da	Rakaman
 94265040	Menyemak kemas kini beta…
 9441ccd2	Perkhidmatan ini tidak dapat menjamin pemberitahuan sebelum gempa bumi tiba; untuk maklumat kecemasan, bergantung pada CWA dan amaran kecemasan rasmi telefon anda.
+945669ae	Penyokong bulanan
 94644ae7	Sintesis lapang · 84 BPM
 9468091b	Pilihan hanya mengubah cadangan pakaian dan kelengkapan hujan; ia tidak sekali-kali mengubah data cuaca sebenar atau amaran kerajaan.
 94861248	Muat semula radar
@@ -2770,6 +2785,7 @@
 9502d12b	● Kedudukan dicerap
 950f0cda	Live Window
 951c40f9	Tiada laluan siklon tropika rasmi untuk dipaparkan sekarang
+9528e621	Kemas kini langsung pada telefon Samsung kembali memaparkan thinn-khì; teks widget tidak bertindih, lebih lancar, dan beberapa pepijat ditangkap
 9535dd54	Cari, kemudian ketik nama tempat untuk memilihnya; anda boleh mengetik Selesai selepas memilih.
 9558e25e	Payung lipat untuk ketenangan fikiran
 955a2411	Titisan air
@@ -2927,6 +2943,7 @@
 9d2b45d4	Pasukan thinn-khì
 9d39ceb4	Papar sebagai pemberitahuan berterusan
 9d486748	Ikuti maklumat kualiti udara terkini
+9d4e3538	Warna: keamatan dianggar daripada magnitud, kedalaman dan jarak (bukan ukuran sebenar)
 9d53b43a	Menunggu buletin pertama
 9d64b06d	Tinggi
 9d651617	Gempa bumi dirasai setempat
@@ -3067,6 +3084,7 @@ a4b0d0dd	Persediaan kali pertama
 a4b3b10b	Rasa tulisan tangan yang kemas
 a4c7b50a	Pemberitahuan berterusan
 a4dd04cb	Groove hari cerah
+a4e1e6d7	Kemas kini langsung pada telefon Samsung kembali memaparkan thinn-khì; teks widget tidak bertindih, lebih lancar, dan beberapa pepijat ditangkap
 a4e7a8e1	Arah timur
 a500d244	Kha
 a510a8c9	M 8.6 · Luar Kii (simulasi)
@@ -3104,6 +3122,7 @@ a66f0d24	Hong Kong
 a6795ec2	Teruskan
 a68156b6	Paparkan
 a68d671b	Atas
+a6941e5b	Google Play akan menghantar resit melalui e-mel
 a6967c9c	Klasik
 a6aea56d	Semak {2} pada {0} {1}
 a6b3982a	0% ialah nilai rasmi; nilai titik rujukan tidak bermakna alamat tepat dan bukan kebarangkalian mendarat.
@@ -3207,6 +3226,7 @@ ab001aba	120 jam akan datang · titik rujukan CWA untuk bandar utama / pulau ter
 ab0d8476	{0} keamatan maks {1} · dirasai di {2} daerah
 ab0dbd08	Anggaran keamatan yang diberikan sumber untuk daerah lain:
 ab131f98	8 bingkai
+ab15844a	Cuaca cerah kini bunyi angin sepoi-sepoi dan sesekali kicauan burung, tidak lagi bising
 ab16f7cf	China
 ab1ce788	Juga termasuk amaran aliran puing, banjir, paras sungai tinggi dan pelepasan air empangan.
 ab1ec534	Pemberitahuan menggunakan bunyi yang anda pilih dalam Tetapan › Pemberitahuan (20 pilihan) dan mencuba pemberitahuan fokus pada peranti yang disokong; paparan pada Super Island tidak dijamin.
@@ -3267,6 +3287,7 @@ ade46483	{0} / {1} item sedia
 ade6aa00	Tongluo
 adf259e7	Enjin tidak dapat dimulakan; tidak bertukar ke Google
 ae09729e	Ramalan tidak meliputi sepenuhnya masa hingga peringatan berjadual seterusnya; tempoh tanpa data tidak diteka.
+ae13c97e	Kemas kini ini merangkumi penambahbaikan dan pembetulan pepijat:
 ae2607b2	Bandar Taichung
 ae2fc2f5	Latihan gempa besar Sumatera
 ae3c9d5e	Peranti ini tiada motor getaran yang boleh digunakan.
@@ -3540,6 +3561,7 @@ bc364449	Pemeriksaan polis kerap di hadapan
 bc37d9e2	Tidak dapat menyimpan; pastikan peranti mempunyai ruang yang mencukupi
 bc4d3ccf	Edit peraturan
 bc5f320a	Menunjukkan garis aras semasa mengambil gambar; bertukar kuning apabila rata
+bc60bf0a	Telefon dalam mod senyap atau Jangan Ganggu, jadi latihan tiada bunyi
 bc6a9292	Kemasukan dialog
 bc6c99f1	Peta asas © NLSC
 bc7f27a8	Laporan rasmi CWA · yang lebih awal dihimpun oleh ExpTech
@@ -3928,6 +3950,7 @@ d08bf32f	Menunggu data
 d08d9ce1	Tiada amaran pintar dalam tempoh ini (taklimat dan amaran gempa bumi tidak terjejas)
 d08e4ea7	Kekerapan kemas kini
 d0926aae	Mula
+d0947d4a	Wah! Anda wira super thinn-khì
 d0a053f3	Pagi 5–11
 d0ad0d76	Mendapatkan garis masa radar…
 d0afd86e	Amaran dipaparkan terus semasa anda menggunakan aplikasi; benarkan "Timbul amaran" supaya ia juga timbul di atas apl lain.
@@ -4062,6 +4085,7 @@ d7a6d6d1	d MMM HH:mm
 d7bc139e	Lebih kurang sama dengan suhu udara
 d828af6a	Marikh
 d82ef7f0	Pengumuman rasmi tidak memberikan senarai kawasan amaran yang boleh disahkan; sila buka peta amaran rasmi.
+d830d64f	Laporan gempa Jepun, Malaysia dan Indonesia kini memaparkan peta tempatan, bukan Taiwan
 d85c58b6	Penyokong
 d8615d52	Muat turun Google Play gagal. Sila cuba lagi nanti.
 d862ec31	Zaitun

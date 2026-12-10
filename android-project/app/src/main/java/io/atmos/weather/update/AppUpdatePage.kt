@@ -339,7 +339,44 @@ private fun PlayStoreUpdatePage(onClose: () -> Unit) {
                 fontSize = 14.sp, lineHeight = 19.sp, color = palette.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp))
             Text("在 Google Play 查看", color = palette.primary, fontSize = 15.sp,
                 modifier = Modifier.clickable { PlayMove.open(context) }.padding(16.dp))
+            // What this installed version brought, laid out like iOS: a lead line, section titles, bullets.
+            val notes = remember { InstalledReleaseNotes.read(context) }
+            if (notes.isNotEmpty()) {
+                Text("thinn-khì ${BuildConfig.VERSION_NAME} 的新功能", fontSize = 14.sp, color = palette.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 6.dp))
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(palette.surface).padding(16.dp)) {
+                    notes.forEach { (kind, line) ->
+                        when (kind) {
+                            InstalledReleaseNotes.Kind.LEAD -> Text(line, fontSize = 15.sp, lineHeight = 21.sp, color = palette.onSurface)
+                            InstalledReleaseNotes.Kind.SECTION -> Text(line, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface,
+                                modifier = Modifier.padding(top = 14.dp, bottom = 4.dp))
+                            InstalledReleaseNotes.Kind.BULLET -> Row(Modifier.padding(vertical = 2.dp)) {
+                                Text("•", fontSize = 15.sp, color = palette.onSurface, modifier = Modifier.padding(end = 8.dp))
+                                Text(line, fontSize = 15.sp, lineHeight = 21.sp, color = palette.onSurface)
+                            }
+                        }
+                    }
+                }
+            }
             Spacer(Modifier.height(24.dp))
         }
     }
+}
+
+
+/** The release notes shipped inside this version (assets/current_release_notes.md), parsed for display. */
+internal object InstalledReleaseNotes {
+    enum class Kind { LEAD, SECTION, BULLET }
+    fun parse(text: String): List<Pair<Kind, String>> {
+        val body = text.substringAfter("<!-- THINN_INCREMENTAL_CHANGES -->", "").substringBefore("<!-- END_THINN_INCREMENTAL_CHANGES -->")
+        return body.lines().map { it.trim() }.filter { it.isNotEmpty() }.map { line ->
+            when {
+                line.startsWith("### ") -> Kind.SECTION to line.removePrefix("### ").trim()
+                line.startsWith("- ") -> Kind.BULLET to line.removePrefix("- ").trim()
+                else -> Kind.LEAD to line
+            }
+        }
+    }
+    fun read(ctx: android.content.Context): List<Pair<Kind, String>> =
+        runCatching { parse(ctx.assets.open("current_release_notes.md").bufferedReader().use { it.readText() }) }.getOrDefault(emptyList())
 }

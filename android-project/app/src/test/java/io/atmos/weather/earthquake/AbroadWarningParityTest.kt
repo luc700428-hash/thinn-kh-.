@@ -71,6 +71,15 @@ class AbroadWarningParityTest {
         }
     }
 
+    @Test fun drillsSayTheyArePracticeInThePhonesLanguage() {
+        val zh = EewVoiceText.practice(I18n.Lang.ZH_TW, "4")
+        assertTrue(zh, zh.contains("演練") && zh.contains("4級") && zh.contains("趴下"))
+        val ja = EewVoiceText.practice(I18n.Lang.JA, "5弱")
+        assertTrue(ja, ja.contains("訓練") && ja.contains("5弱"))
+        val en = EewVoiceText.practice(I18n.Lang.EN, null)
+        assertTrue(en, en.contains("drill") && !en.contains("intensity"))
+    }
+
     @Test fun japanFitsWholeOnANarrowPhone() {
         // A 1080 × 2000 px free area: Yonaguni and Hokkaido both inside.
         val pr = JapanProjection(1080f, 2000f, 0f, 0f, 0f, 1f, androidx.compose.ui.geometry.Offset.Zero)

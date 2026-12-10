@@ -141,6 +141,6 @@ object JapanDrills {
         val arrival = km?.let { SeismicLocalPrediction.travelSeconds(depth, it.coerceAtMost(1200.0)) }?.let { origin + (it * 1000).toLong() }
         return EewIncident("TRAINING_JAPAN", 1, "thinn-khì 本機防災演練", nowMs,
             if (nankai) "紀伊半島沖（模擬）" else "東京灣北部（模擬）", m, depth, lat, lon, cancelled = false, test = true, urgent = true,
-            originAtMs = origin, localGrade = grade, localArrivalAtMs = arrival)
+            originAtMs = origin, maximumIntensity = AbroadEew.estimate(m, depth, 0.0)?.let { AbroadEew.cwaGrade(it) }, localGrade = grade, localArrivalAtMs = arrival)
     }
 }
