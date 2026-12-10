@@ -609,6 +609,7 @@
 1ed6402a	{0} hari lalu
 1ee29f9a	Matsu
 1ee8b5a0	Di sini:
+1f24b033	Salinan thinn-khì ini tidak dipasang dari Google Play. Buka halaman Play Store dan kemas kini seterusnya datang dari Google Play tanpa pasang semula.
 1f56155c	Suhu enam jam akan datang
 1f5a5d2c	Pemberitahuan
 1f5fd9fb	Bip
@@ -994,6 +995,7 @@
 3444c188	Lalai sistem (mungkin menggunakan Google TTS)
 3448d0d7	Fokus
 3455c96a	Kira-kira {0} km di hadapan
+345a6d6e	Keamatan dan masa tiba setempat ialah anggaran telefon ini. Ikut amaran rasmi tempatan.
 345d2edb	Nada
 345ed071	Pemberitahuan ujian
 34734b4d	Sandaran apabila aplikasi tidak dibuka; penghantaran topik FCM percuma mungkin lewat kerana penjimatan bateri, luar talian atau rangkaian
@@ -1148,6 +1150,7 @@
 3c166802	Amaran cuaca
 3c185dfb	Perbezaan {0}° antara pagi dan malam; pakaian berlapis paling mudah
 3c213786	Tindakan keselamatan
+3c21b6a0	Google Play memuat turun dan memasang kemas kini. Anda boleh terus guna apl semasa memuat turun.
 3c4b8116	Terdapat tempoh di bawah 4°C; berhati-hati dengan sejuk. Pastikan kepala, leher dan anggota badan hangat; warga emas dan kanak-kanak kecil tidak patut lama di luar.
 3c537aea	Item peribadi seterusnya dalam jam rakan
 3c7623ac	Menunggu sumber memberikan magnitud dan pusat gempa…
@@ -2347,6 +2350,7 @@
 7df023b8	Rendah
 7dff26c9	 · dikemas kini secara rasmi {0}
 7e072db8	Hujan mungkin dalam 3 jam, bawa payung
+7e1e7e22	Salin log kaku
 7e448ca5	Pengudaraan
 7e699ac9	; panas, minum banyak air
 7e77cdba	; jangan lupa perlindungan matahari
@@ -2803,6 +2807,7 @@
 96ae41f6	Kelajuan arus {0}
 96d34a74	Berdasarkan lokasi dan kelajuan telefon; masa ketibaan ialah anggaran, jadi ikut pengumuman stesen dan dalam kereta api.
 96e0b0e1	Tainan
+96e2e9ce	Anggaran telefon ini · daripada magnitud, kedalaman dan jarak
 96fde8e5	{0} pemberitahuan terkini
 9706a5d4	Memaksa paparan pada Hz maksimum telefon; menggunakan lebih banyak bateri dan lebih panas. Apabila dimatikan, sistem melaraskan secara automatik
 972d58ef	Ikut amaran kecemasan rasmi
@@ -3157,6 +3162,7 @@ a8a8e6a6	Sensitif angin
 a8a9cfde	Kilauan
 a8cee9bc	Hukou
 a8d4f42e	Kebenaran penggera tepat belum diberi; penggera mungkin berbunyi lewat.
+a8eaea9a	Log kaku (disimpan di telefon ini sahaja, tidak dimuat naik)
 a8fc7952	Kemerahan
 a911c9f0	Kedai serbaneka
 a9351af9	U
@@ -3325,6 +3331,7 @@ b1543c31	Ujian
 b15b82d7	Nama jalan
 b168655a	⚡ Awas ribut petir
 b170c8f4	Tutup gas, periksa laluan keluar dan keluarga, awasi gegaran susulan
+b17980f8	Tidak dapat menyambung ke Google Play. Pastikan apl dipasang dari Play Store dan cuba lagi nanti.
 b179d747	Penutupan diumumkan
 b179f991	Muat semula
 b17a459f	Zhongli
@@ -3457,6 +3464,7 @@ b867bae4	Pemantauan langsung
 b87dc6be	Berhati-hati ketika berbasikal atau menggunakan payung
 b899f8f9	Tunjukkan masa data
 b8a8a155	Lembut
+b8ab14a8	Tidak dapat dipasang di sini. Sila kemas kini di Google Play.
 b8c3b3e1	Gempa bumi terkini
 b8c7462f	Hari mana
 b8c77c17	Tugasan
@@ -4055,6 +4063,7 @@ d7bc139e	Lebih kurang sama dengan suhu udara
 d828af6a	Marikh
 d82ef7f0	Pengumuman rasmi tidak memberikan senarai kawasan amaran yang boleh disahkan; sila buka peta amaran rasmi.
 d85c58b6	Penyokong
+d8615d52	Muat turun Google Play gagal. Sila cuba lagi nanti.
 d862ec31	Zaitun
 d863f622	Rangkaian
 d89a9b8a	Tamatkan main semula sejarah
@@ -4374,6 +4383,7 @@ eab5d243	Dianggarkan pada telefon ini · untuk rujukan sahaja
 ead6fbda	Pemberitahuan & suara
 ead70081	Keamatan {0}
 eaebbfc4	Tempat kerja · {0}
+eaebd963	Versi baharu ada di Google Play. Buka Kemas Kini Perisian untuk memuat turun dan memasang.
 eb19d5a1	Pengumuman, bunyi dan peta
 eb3e2381	Peluang hujan beberapa jam akan datang, kira detik apabila hampir hujan
 eb56698b	Amaran
@@ -4506,6 +4516,7 @@ f1a4c1ec	{0} · sambungan langsung
 f1b232e0	Baju hujan
 f1c53635	Cahaya butang
 f1c6313d	☁ Berawan
+f1cb6699	{0} kali skrin kaku lebih 0.7 saat. Salin dan hantar kepada pembangun untuk mencari puncanya.
 f1e9a5f9	Serif
 f2032956	Gegaran dahsyat
 f2461fe4	Salji lebat sekejap
@@ -4731,6 +4742,7 @@ fdf97622	Dilaporkan
 fdff48af	Anda sensitif panas: pakai pakaian cerah longgar, minum air.
 fe07d5a8	Jumlah
 fe15b10d	"{0}" ditambah; ia akan disemak secara automatik pada masa ditetapkan.
+fe172c2a	Apabila dihidupkan, anda dimaklumkan apabila Google Play ada versi baharu.
 fe1dbadd	Masa kemas kini, cache dan status lapuk
 fe2432cc	Menyokong perkhidmatan push dan data
 fe250382	Tiupan angin kencang: elakkan pantai, tempat tinggi dan papan tanda; tangguhkan perjalanan tidak penting ketika angin dan hujan lebat.

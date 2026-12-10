@@ -116,7 +116,12 @@ object Sponsor {
     private fun formatted(t: Tier, d: ProductDetails): String? =
         if (t.monthly) d.subscriptionOfferDetails?.firstOrNull { it.basePlanId == MONTHLY_PLAN && it.offerId == null }
             ?.pricingPhases?.pricingPhaseList?.lastOrNull()?.formattedPrice?.let { "$it／月" }
-        else d.oneTimePurchaseOfferDetails?.formattedPrice
+        else oneTime(d)?.formattedPrice ?: d.oneTimePurchaseOfferDetails?.formattedPrice
+
+    /** The plain "buy" option of a one-time product (Play Console's purchase options), without discounts. */
+    private fun oneTime(d: ProductDetails): ProductDetails.OneTimePurchaseOfferDetails? = runCatching {
+        d.oneTimePurchaseOfferDetailsList?.let { list -> list.firstOrNull { it.offerId == null } ?: list.firstOrNull() }
+    }.getOrNull()
 
     fun available(t: Tier): Boolean = details.containsKey(t.productId)
 
@@ -129,7 +134,7 @@ object Sponsor {
                 val offer = d.subscriptionOfferDetails?.firstOrNull { it.basePlanId == MONTHLY_PLAN && it.offerId == null }
                     ?: d.subscriptionOfferDetails?.firstOrNull() ?: return false
                 setOfferToken(offer.offerToken)
-            }
+            } else oneTime(d)?.offerToken?.let { setOfferToken(it) }
         }.build()
         val result = c.launchBillingFlow(activity, BillingFlowParams.newBuilder().setProductDetailsParamsList(listOf(params)).build())
         return result.responseCode == BillingClient.BillingResponseCode.OK

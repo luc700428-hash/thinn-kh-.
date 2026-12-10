@@ -43,6 +43,7 @@ object SeismicAlertDelivery {
             .put("emergency",e.urgent).put("originTime",e.originAtMs).put("expiresAtMillis",e.expiresAtMs)
             .put("countyIntensities",JSONObject(e.localIntensityByCounty)).put("countyArrivalTimes",JSONObject(e.arrivalAtMsByCounty))
             .put("maximumIntensity",e.maximumIntensity).put("alertScenario",scenario.key)
+            .put("localGrade",e.localGrade?:JSONObject.NULL).put("localArrivalAtMs",e.localArrivalAtMs?:JSONObject.NULL)
         val editor=prefs.edit().putString(id,obj.toString())
         prefs.all.entries.filter{it.key!=id}.sortedByDescending{runCatching{JSONObject(it.value.toString()).optLong("timestamp")}.getOrDefault(0)}
             .drop(7).forEach{editor.remove(it.key)}

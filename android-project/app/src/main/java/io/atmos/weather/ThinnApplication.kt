@@ -7,6 +7,7 @@ class ThinnApplication:Application() {
     override fun onCreate() {
         super.onCreate()
         CrashDiagnostics.install(this)
+        MainThreadWatch.start(this)
         io.atmos.weather.ui.AppThemeColors.initialize(this)
         io.atmos.weather.ui.I18n.init(this)
         io.atmos.weather.location.Region.init(this)
@@ -24,5 +25,9 @@ class ThinnApplication:Application() {
             override fun onActivitySaveInstanceState(activity:Activity,state:Bundle)=Unit
             override fun onActivityDestroyed(activity:Activity){io.atmos.weather.earthquake.SeismicForegroundWindow.paused(activity)}
         })
+    }
+    override fun onTrimMemory(level:Int) {
+        super.onTrimMemory(level)
+        MemoryRelief.onTrim(level)
     }
 }

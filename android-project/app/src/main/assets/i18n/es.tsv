@@ -609,6 +609,7 @@
 1ed6402a	Hace {0} días
 1ee29f9a	Matsu
 1ee8b5a0	Aquí:
+1f24b033	Esta copia de thinn-khì no se instaló desde Google Play. Abre su página en Play Store y las próximas actualizaciones llegarán desde Google Play sin reinstalar.
 1f56155c	Temperatura en las próximas seis horas
 1f5a5d2c	Notificaciones
 1f5fd9fb	Pitido
@@ -994,6 +995,7 @@
 3444c188	Predeterminado del sistema (puede usar Google TTS)
 3448d0d7	Enfoque
 3455c96a	A unos {0} km
+345a6d6e	La intensidad y la hora de llegada locales son estimaciones de este teléfono. Sigue las alertas oficiales.
 345d2edb	Tono
 345ed071	Notificación de prueba
 34734b4d	Respaldo para cuando la app no está abierta; la entrega gratuita por temas de FCM puede retrasarse por el ahorro de batería, la falta de conexión o la red
@@ -1148,6 +1150,7 @@
 3c166802	Aviso meteorológico
 3c185dfb	{0}° de diferencia entre la mañana y la noche; vestirse por capas es lo más cómodo
 3c213786	Acciones de seguridad
+3c21b6a0	Google Play descarga e instala las actualizaciones. Puedes seguir usando la app mientras se descarga.
 3c4b8116	Hay periodos por debajo de 4°C; ten especial cuidado con el frío. Mantén abrigados la cabeza, el cuello y las extremidades; las personas mayores y los niños pequeños no deberían estar mucho tiempo fuera.
 3c537aea	Tu próximo pendiente en el reloj
 3c7623ac	Esperando que la fuente indique magnitud y epicentro…
@@ -2347,6 +2350,7 @@
 7df023b8	Mín.
 7dff26c9	 · actualizado oficialmente {0}
 7e072db8	Lluvia probable en 3 h: lleva paraguas
+7e1e7e22	Copiar registro
 7e448ca5	Ventilación
 7e699ac9	; calor: bebe agua
 7e77cdba	; no olvides protegerte del sol
@@ -2803,6 +2807,7 @@
 96ae41f6	Velocidad de la corriente {0}
 96d34a74	Según la ubicación y la velocidad del teléfono; las horas de llegada son estimadas, así que sigue los anuncios de la estación y a bordo.
 96e0b0e1	Tainan
+96e2e9ce	Estimado en este teléfono · según magnitud, profundidad y distancia
 96fde8e5	{0} notificaciones recientes
 9706a5d4	Fuerza el dibujado a la frecuencia máxima del teléfono; consume más batería y calienta más. Desactivado, el sistema ajusta automáticamente
 972d58ef	Sigue las alertas oficiales de emergencia
@@ -3157,6 +3162,7 @@ a8a8e6a6	Sensible al viento
 a8a9cfde	Destello
 a8cee9bc	Hukou
 a8d4f42e	Permiso de alarmas exactas no concedido; las alarmas podrían sonar tarde.
+a8eaea9a	Registro de bloqueos (solo en este teléfono, nunca se sube)
 a8fc7952	Rubor
 a911c9f0	Tiendas de conveniencia
 a9351af9	N
@@ -3325,6 +3331,7 @@ b1543c31	Prueba
 b15b82d7	Nombres de calles
 b168655a	⚡ Atento a las tormentas
 b170c8f4	Cierra el gas, revisa las salidas y a tu familia, atento a las réplicas
+b17980f8	No se puede conectar con Google Play. Comprueba que la app se instaló desde Play Store e inténtalo más tarde.
 b179d747	Suspensión de trabajo y clases anunciada
 b179f991	Recargar
 b17a459f	Zhongli
@@ -3457,6 +3464,7 @@ b867bae4	Monitoreo en vivo
 b87dc6be	Cuidado en bici o con paraguas
 b899f8f9	Mostrar la hora de los datos
 b8a8a155	Suave
+b8ab14a8	No se puede instalar aquí. Actualiza en Google Play.
 b8c3b3e1	Sismos recientes
 b8c7462f	Qué días
 b8c77c17	Tareas
@@ -4055,6 +4063,7 @@ d7bc139e	Similar a la temperatura del aire
 d828af6a	Marte
 d82ef7f0	El comunicado oficial no incluye una lista verificable de zonas en aviso; abre el mapa oficial de avisos.
 d85c58b6	Patrocinadores
+d8615d52	La descarga de Google Play falló. Inténtalo más tarde.
 d862ec31	Oliva
 d863f622	Red
 d89a9b8a	Terminar reproducción histórica
@@ -4374,6 +4383,7 @@ eab5d243	Estimada en este teléfono · solo como referencia
 ead6fbda	Notificaciones y voz
 ead70081	Intensidad {0}
 eaebbfc4	Trabajo · {0}
+eaebd963	Hay una versión nueva en Google Play. Abre Actualización de software para instalarla.
 eb19d5a1	Avisos, sonidos y mapa
 eb3e2381	Probabilidad de lluvia de las próximas horas, con cuenta atrás
 eb56698b	Alerta
@@ -4506,6 +4516,7 @@ f1a4c1ec	{0} · en directo
 f1b232e0	Chubasquero
 f1c53635	Brillo del botón
 f1c6313d	☁ Nublado
+f1cb6699	{0} veces la pantalla se congeló más de 0,7 s. Cópialo y envíalo al desarrollador para encontrar la causa.
 f1e9a5f9	Serif
 f2032956	Movimiento violento
 f2461fe4	Nevada intensa breve
@@ -4731,6 +4742,7 @@ fdf97622	Informado
 fdff48af	Sensible al calor: ropa clara y holgada, bebe agua, busca sombra.
 fe07d5a8	Importe
 fe15b10d	Se añadió «{0}»; se comprobará automáticamente a la hora indicada.
+fe172c2a	Si está activado, te avisaremos cuando Google Play tenga una versión nueva.
 fe1dbadd	Hora de actualización, caché y datos caducados
 fe2432cc	Sostiene los servicios de push y datos
 fe250382	Rachas fuertes: evita la costa, los lugares altos y los letreros; con viento y lluvia intensos, aplaza las salidas no esenciales.

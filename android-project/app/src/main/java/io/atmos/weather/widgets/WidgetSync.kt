@@ -53,12 +53,30 @@ object WidgetSync {
         failure?.let{throw it}
     }
     fun updateVisible(context:Context) { refreshCached(context) }
+    /** Bumped by every cached-refresh request; a render in progress repeats once if it moved. */
+    internal val cachedRequests=java.util.concurrent.atomic.AtomicLong(0)
+    internal val cachedRendering=java.util.concurrent.atomic.AtomicBoolean(false)
+    internal val cachedPendingSince=java.util.concurrent.atomic.AtomicLong(0)
+    @Volatile private var cachedPendingManager:java.lang.ref.WeakReference<WorkManager>?=null
     fun refreshCached(context:Context){
         // A burst of preferences/snapshots needs only the latest cached presentation.
-        // Appending one render per change lets obsolete work keep rebuilding launcher trees.
-        WorkManager.getInstance(context).enqueueUniqueWork("thinn-widget-cached-view",ExistingWorkPolicy.REPLACE,
+        // Appending one render per change lets obsolete work keep rebuilding launcher trees, and
+        // replacing a render that is already drawing threw its work away and started over: during a
+        // slider drag or petting the buddy the widgets were redrawn non-stop and the app stuttered.
+        // So: a pending render is replaced (it reads the newest settings when it runs); a render in
+        // progress is left alone and simply runs once more afterwards.
+        cachedRequests.incrementAndGet()
+        if(cachedRendering.get())return
+        // Already waiting to run: it will read the newest settings, so a slider drag does not
+        // rewrite WorkManager's database on every frame. A stale mark (work lost) is ignored.
+        val manager=WorkManager.getInstance(context)
+        val now=android.os.SystemClock.elapsedRealtime()
+        val since=cachedPendingSince.get()
+        if(since>0&&now-since<10_000L&&cachedPendingManager?.get()===manager)return
+        cachedPendingSince.set(now);cachedPendingManager=java.lang.ref.WeakReference(manager)
+        manager.enqueueUniqueWork("thinn-widget-cached-view",ExistingWorkPolicy.REPLACE,
             OneTimeWorkRequestBuilder<WidgetCachedViewWorker>()
-                .setInitialDelay(300,TimeUnit.MILLISECONDS).build())
+                .setInitialDelay(400,TimeUnit.MILLISECONDS).build())
     }
 }
 class WeatherWidgetWorker(context:Context,params:WorkerParameters):CoroutineWorker(context,params){
@@ -82,5 +100,26 @@ class WeatherWidgetWorker(context:Context,params:WorkerParameters):CoroutineWork
 }
 
 class WidgetCachedViewWorker(context:Context,params:WorkerParameters):CoroutineWorker(context,params){
-    override suspend fun doWork():Result=try{WidgetSync.refreshAll(applicationContext);Result.success()}catch(cancel:CancellationException){throw cancel}catch(_:Exception){Result.retry()}
+    override suspend fun doWork():Result {
+        WidgetSync.cachedRendering.set(true)
+        WidgetSync.cachedPendingSince.set(0)
+        var seen=WidgetSync.cachedRequests.get()
+        return try {
+            var rounds=0
+            do {
+                seen=WidgetSync.cachedRequests.get()
+                WidgetSync.refreshAll(applicationContext)
+                // Changes made while drawing: draw once more after a short pause that gathers them.
+                val again=WidgetSync.cachedRequests.get()!=seen&&++rounds<6
+                if(again)kotlinx.coroutines.delay(500)
+            } while(again)
+            Result.success()
+        } catch(cancel:CancellationException){throw cancel}
+        catch(_:Exception){Result.retry()}
+        finally {
+            WidgetSync.cachedRendering.set(false)
+            // A request that arrived just as this render was finishing still gets its own render.
+            if(WidgetSync.cachedRequests.get()!=seen)WidgetSync.refreshCached(applicationContext)
+        }
+    }
 }

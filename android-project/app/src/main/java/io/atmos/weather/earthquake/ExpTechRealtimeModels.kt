@@ -85,7 +85,9 @@ object ExpTechRealtimeParser {
                 localIntensityByCounty=countyIntensity(item,eq),arrivalAtMsByCounty=countyArrival(item,eq,timestamp),
                 maximumIntensity=SeismicWavePhysics.intensityLabel(firstString(item,"maximumIntensity","maxIntensity"))
                     ?:nestedEq?.let{indexedMaximum(it,origin?:timestamp)},
-                expiresAtMs=parseEpoch(item.opt("expiresAtMillis")))
+                expiresAtMs=parseEpoch(item.opt("expiresAtMillis")),
+                localGrade=item.optString("localGrade").takeIf{it.isNotBlank()&&it!="null"},
+                localArrivalAtMs=parseEpoch(item.opt("localArrivalAtMs")))
         }
     }
     private fun indexedMaximum(eq:JSONObject,origin:Long):String? {

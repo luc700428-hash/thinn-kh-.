@@ -609,6 +609,7 @@
 1ed6402a	{0} hari lalu
 1ee29f9a	Matsu
 1ee8b5a0	Di sini ada:
+1f24b033	Salinan thinn-khì ini tidak dipasang dari Google Play. Buka halaman Play Store dan pembaruan berikutnya datang dari Google Play tanpa instal ulang.
 1f56155c	Suhu 6 jam ke depan
 1f5a5d2c	Notifikasi
 1f5fd9fb	Bip
@@ -994,6 +995,7 @@
 3444c188	Bawaan sistem (mungkin memakai Google TTS)
 3448d0d7	Fokus
 3455c96a	Sekitar {0} km di depan
+345a6d6e	Intensitas dan waktu tiba setempat adalah perkiraan ponsel ini. Ikuti peringatan resmi setempat.
 345d2edb	Nada
 345ed071	Notifikasi uji
 34734b4d	Cadangan saat aplikasi tidak terbuka; pengiriman topik FCM gratis dapat tertunda karena penghemat baterai, offline, atau jaringan
@@ -1148,6 +1150,7 @@
 3c166802	Peringatan cuaca
 3c185dfb	Selisih {0}° antara pagi dan malam; pakaian berlapis paling praktis
 3c213786	Panduan tindakan keselamatan
+3c21b6a0	Google Play mengunduh dan memasang pembaruan. Anda tetap bisa memakai aplikasi saat mengunduh.
 3c4b8116	Ada periode di bawah 4°C; sangat waspadai suhu dingin. Jaga kepala, leher, dan anggota tubuh tetap hangat; lansia dan anak kecil sebaiknya tidak lama di luar.
 3c537aea	Item pribadi berikutnya di jam teman
 3c7623ac	Menunggu sumber memberikan magnitudo dan pusat gempa…
@@ -2347,6 +2350,7 @@
 7df023b8	Terendah
 7dff26c9	 · diperbarui resmi {0}
 7e072db8	Kemungkinan hujan 3 jam ke depan, bawa payung
+7e1e7e22	Salin log macet
 7e448ca5	Membuka jendela untuk ventilasi
 7e699ac9	; panas, minum air yang cukup
 7e77cdba	; jangan lupa perlindungan matahari
@@ -2803,6 +2807,7 @@
 96ae41f6	Kecepatan arus {0}
 96d34a74	Berdasarkan lokasi dan kecepatan ponsel; waktu tiba adalah perkiraan, ikuti pengumuman di stasiun dan di kereta.
 96e0b0e1	Tainan
+96e2e9ce	Perkiraan di ponsel ini · dari magnitudo, kedalaman, dan jarak
 96fde8e5	{0} notifikasi terbaru
 9706a5d4	Memaksa tampilan pada Hz maksimum ponsel; lebih boros baterai dan lebih panas. Jika nonaktif, sistem menyesuaikan otomatis
 972d58ef	Ikuti peringatan bencana resmi
@@ -3157,6 +3162,7 @@ a8a8e6a6	Peka angin
 a8a9cfde	Kilau
 a8cee9bc	Hukou
 a8d4f42e	Izin alarm tepat waktu belum diberikan; alarm mungkin berbunyi terlambat.
+a8eaea9a	Log macet (hanya disimpan di ponsel ini, tidak diunggah)
 a8fc7952	Rona merah
 a911c9f0	Minimarket
 a9351af9	U
@@ -3325,6 +3331,7 @@ b1543c31	Uji coba
 b15b82d7	Nama jalan
 b168655a	⚡ Waspadai hujan petir
 b170c8f4	Matikan gas, periksa jalur keluar dan keluarga, waspadai gempa susulan
+b17980f8	Tidak dapat terhubung ke Google Play. Pastikan aplikasi dipasang dari Play Store dan coba lagi nanti.
 b179d747	Libur kerja & sekolah diumumkan
 b179f991	Muat ulang
 b17a459f	Zhongli
@@ -3457,6 +3464,7 @@ b867bae4	Pemantauan langsung
 b87dc6be	Hati-hati saat bersepeda atau memakai payung
 b899f8f9	Tampilkan waktu data
 b8a8a155	Lembut
+b8ab14a8	Tidak dapat dipasang di sini. Perbarui di Google Play.
 b8c3b3e1	Gempa terbaru
 b8c7462f	Hari apa saja
 b8c77c17	Tugas
@@ -4055,6 +4063,7 @@ d7bc139e	Hampir sama dengan suhu udara
 d828af6a	Mars
 d82ef7f0	Pengumuman resmi tidak menyertakan daftar wilayah peringatan yang dapat diverifikasi; buka peta peringatan resmi.
 d85c58b6	Pendukung
+d8615d52	Unduhan Google Play gagal. Coba lagi nanti.
 d862ec31	Zaitun
 d863f622	Jaringan
 d89a9b8a	Akhiri pemutaran ulang historis
@@ -4374,6 +4383,7 @@ eab5d243	Diperkirakan di ponsel ini · hanya sebagai acuan
 ead6fbda	Notifikasi & suara
 ead70081	Intensitas {0}
 eaebbfc4	Kantor · {0}
+eaebd963	Ada versi baru di Google Play. Buka Pembaruan Perangkat Lunak untuk mengunduh dan memasang.
 eb19d5a1	Pengumuman, suara, dan peta
 eb3e2381	Peluang hujan beberapa jam ke depan, hitung mundur saat hujan dekat
 eb56698b	Siaga
@@ -4506,6 +4516,7 @@ f1a4c1ec	{0} · terhubung langsung
 f1b232e0	Jas hujan
 f1c53635	Cahaya tombol
 f1c6313d	☁ Berawan
+f1cb6699	{0} kali layar macet lebih dari 0,7 detik. Salin dan kirim ke pengembang untuk menemukan penyebabnya.
 f1e9a5f9	Serif
 f2032956	Guncangan dahsyat
 f2461fe4	Salju lebat sesaat
@@ -4731,6 +4742,7 @@ fdf97622	Sudah dilaporkan
 fdff48af	Anda peka panas: pakai pakaian cerah longgar, minum air.
 fe07d5a8	Jumlah dukungan
 fe15b10d	"{0}" ditambahkan; akan diperiksa otomatis pada waktunya.
+fe172c2a	Jika aktif, Anda akan diberi tahu saat Google Play punya versi baru.
 fe1dbadd	Waktu pembaruan, cache, dan status kedaluwarsa
 fe2432cc	Mendukung layanan push dan data
 fe250382	Embusan angin kencang: hindari pantai, tempat tinggi, dan papan reklame; tunda perjalanan tidak penting saat hujan angin lebat.

@@ -609,6 +609,7 @@
 1ed6402a	Il y a {0} jours
 1ee29f9a	Matsu
 1ee8b5a0	Ici :
+1f24b033	Cette copie de thinn-khì n'a pas été installée depuis Google Play. Ouvrez sa page Play Store : les prochaines mises à jour viendront de Google Play, sans réinstallation.
 1f56155c	Température des 6 prochaines heures
 1f5a5d2c	Notifications
 1f5fd9fb	Bip
@@ -994,6 +995,7 @@
 3444c188	Valeur système par défaut (peut utiliser Google TTS)
 3448d0d7	Mise au point
 3455c96a	Environ {0} km devant
+345a6d6e	L'intensité et l'heure d'arrivée locales sont estimées sur ce téléphone. Suivez les alertes officielles.
 345d2edb	Tonalité
 345ed071	Notification de test
 34734b4d	Secours quand l’app n’est pas ouverte ; la diffusion gratuite par sujet FCM peut être retardée par l’économie d’énergie, l’absence de réseau ou le réseau
@@ -1148,6 +1150,7 @@
 3c166802	Alerte météo
 3c185dfb	{0}° d’écart entre matin et soir ; superposer les couches est plus pratique
 3c213786	Consignes de sécurité
+3c21b6a0	Google Play télécharge et installe les mises à jour. Vous pouvez continuer à utiliser l'app pendant le téléchargement.
 3c4b8116	Il y a des périodes sous 4 °C ; prudence face au froid. Gardez tête, cou et membres au chaud ; les personnes âgées et les jeunes enfants ne doivent pas rester longtemps dehors.
 3c537aea	Votre prochain élément dans l’horloge
 3c7623ac	En attente de la magnitude et de l’épicentre de la source…
@@ -2347,6 +2350,7 @@
 7df023b8	Min.
 7dff26c9	 · mise à jour officielle {0}
 7e072db8	Pluie probable dans 3 h : prenez un parapluie
+7e1e7e22	Copier le journal
 7e448ca5	Aérer
 7e699ac9	 ; chaud, hydratez-vous
 7e77cdba	 ; pensez à la protection solaire
@@ -2803,6 +2807,7 @@
 96ae41f6	Vitesse du courant {0}
 96d34a74	Basé sur la position et la vitesse du téléphone ; les heures d’arrivée sont estimées, suivez les annonces en gare et à bord.
 96e0b0e1	Tainan
+96e2e9ce	Estimation sur ce téléphone · selon magnitude, profondeur et distance
 96fde8e5	{0} notifications récentes
 9706a5d4	Force l’affichage à la fréquence maximale du téléphone ; consomme plus et chauffe davantage. Désactivé, le système ajuste automatiquement
 972d58ef	Suivez les alertes officielles
@@ -3157,6 +3162,7 @@ a8a8e6a6	Sensible au vent
 a8a9cfde	Éclat
 a8cee9bc	Hukou
 a8d4f42e	Autorisation d’alarme exacte non accordée ; l’alarme peut sonner en retard.
+a8eaea9a	Journal des blocages (sur ce téléphone uniquement, jamais envoyé)
 a8fc7952	Teint rosé
 a911c9f0	Supérettes
 a9351af9	N
@@ -3325,6 +3331,7 @@ b1543c31	Test
 b15b82d7	Noms des rues
 b168655a	⚡ Orages possibles
 b170c8f4	Coupez le gaz, vérifiez les sorties et vos proches, attention aux répliques
+b17980f8	Impossible de joindre Google Play. Vérifiez que l'app vient du Play Store et réessayez plus tard.
 b179d747	Fermetures annoncées
 b179f991	Recharger
 b17a459f	Zhongli
@@ -3457,6 +3464,7 @@ b867bae4	Surveillance en direct
 b87dc6be	Prudence à vélo ou avec un parapluie
 b899f8f9	Afficher l’heure des données
 b8a8a155	Doux
+b8ab14a8	Installation impossible ici. Mettez à jour dans Google Play.
 b8c3b3e1	Séismes récents
 b8c7462f	Quels jours
 b8c77c17	À faire
@@ -4055,6 +4063,7 @@ d7bc139e	Proche de la température de l’air
 d828af6a	Mars
 d82ef7f0	L’annonce officielle ne fournit pas de liste vérifiable des zones d’alerte ; ouvrez la carte officielle des alertes.
 d85c58b6	Soutiens
+d8615d52	Le téléchargement Google Play a échoué. Réessayez plus tard.
 d862ec31	Olive
 d863f622	Réseau
 d89a9b8a	Terminer la relecture historique
@@ -4374,6 +4383,7 @@ eab5d243	Estimée sur ce téléphone · à titre indicatif
 ead6fbda	Notifications et voix
 ead70081	Intensité {0}
 eaebbfc4	Travail · {0}
+eaebd963	Une nouvelle version est sur Google Play. Ouvrez Mise à jour logicielle pour l'installer.
 eb19d5a1	Annonces, sons et carte
 eb3e2381	Risque de pluie des prochaines heures, compte à rebours quand elle approche
 eb56698b	Alerte
@@ -4506,6 +4516,7 @@ f1a4c1ec	{0} · en direct
 f1b232e0	Imperméable
 f1c53635	Lueur du bouton
 f1c6313d	☁ Nuageux
+f1cb6699	{0} blocages de l'écran de plus de 0,7 s. Copiez et envoyez-les au développeur pour en trouver la cause.
 f1e9a5f9	Serif
 f2032956	Secousses violentes
 f2461fe4	Forte neige passagère
@@ -4731,6 +4742,7 @@ fdf97622	Signalé
 fdff48af	Sensible à la chaleur : vêtements clairs et amples, buvez, restez à l’ombre.
 fe07d5a8	Montant du soutien
 fe15b10d	« {0} » ajouté ; vérification automatique à l’heure prévue.
+fe172c2a	Activé, vous êtes averti quand Google Play propose une nouvelle version.
 fe1dbadd	Heure de mise à jour, cache et données périmées
 fe2432cc	Soutient les services push et de données
 fe250382	Fortes rafales : évitez la côte, les hauteurs et les enseignes ; reportez les sorties non essentielles par fort vent et pluie.

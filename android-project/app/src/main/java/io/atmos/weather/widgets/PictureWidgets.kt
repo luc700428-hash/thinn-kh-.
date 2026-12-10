@@ -112,6 +112,8 @@ internal object PictureWidgets {
         return out
     }
 
+    private fun pad0(u: Float) = 10f * u
+
     private fun rounded(c: Canvas, w: Float, h: Float, r: Float) {
         c.clipPath(Path().apply { addRoundRect(RectF(0f, 0f, w, h), r, r, Path.Direction.CW) })
     }
@@ -135,7 +137,12 @@ internal object PictureWidgets {
         get() = buddySpot.get()
         set(v) = buddySpot.set(v)
 
-    fun city(ctx: Context, c: Canvasing, d: OpticalWidgetData, lat: Double, lon: Double, clockTop: Float, liveBuddy: Boolean = false): Bitmap {
+    /**
+     * [textBottom] / [textRight]: where the launcher's clock, date and city lines end (px, measured
+     * generously), so the moon and the buddy are placed clear of them instead of under the words.
+     */
+    fun city(ctx: Context, c: Canvasing, d: OpticalWidgetData, lat: Double, lon: Double, textBottom: Float, liveBuddy: Boolean = false,
+             textRight: Float = c.width * .55f): Bitmap {
         val w = c.width.toFloat(); val h = c.height.toFloat(); val u = c.scale
         val bmp = Bitmap.createBitmap(c.width, c.height, Bitmap.Config.ARGB_8888)
         val cv = Canvas(bmp)
@@ -155,7 +162,11 @@ internal object PictureWidgets {
         }
         // Sun or moon, high on the right where the clock is not.
         val disc = min(w, h) * .085f
-        val dx = w * .8f; val dy = h * .46f
+        val dx = w * .8f
+        val groundY = h * .906f
+        // Beside the clock when there is room; below the words when the clock runs under it.
+        val dy = if (textRight < dx - disc * 1.4f) h * .46f
+            else maxOf(h * .46f, textBottom + disc * 1.5f).coerceAtMost(groundY - disc * 1.2f)
         if (d.condition !in listOf(WeatherCondition.RAIN, WeatherCondition.THUNDERSTORM, WeatherCondition.FOG)) {
             val glow = if (d.day) 0x66FFE8A8 else 0x44DCE6FF
             paint.shader = RadialGradient(dx, dy, disc * 2.6f, intArrayOf(glow, 0), null, Shader.TileMode.CLAMP)
@@ -184,10 +195,19 @@ internal object PictureWidgets {
         // With the hourly ticker along the bottom, the buddy stands on top of it, never over its labels.
         val tickerH = if (w / u >= 240f && h / u >= 150f && d.hours.isNotEmpty()) (h * .17f).coerceIn(28f * u, 46f * u) else 0f
         val stand = if (tickerH > 0f) h - tickerH - 3f * u else ground
-        val buddySide = (min(w, h) * .3f).coerceAtMost((stand - h * .3f).coerceAtLeast(0f)).roundToInt()
+        // The buddy never stands over the clock, date or city: under them when there is height,
+        // otherwise in the free space to the right of them (left of the moon).
+        val wanted = min(w, h) * .3f
+        val below = (stand - textBottom - 2f * u).coerceAtLeast(0f)
+        val besideLeft = textRight + 6f * u
+        val besideRight = dx - disc * 1.6f
+        val beside = (besideRight - besideLeft).coerceAtLeast(0f)
+        val besideSide = min(wanted, min(beside, stand - pad0(u)))
+        val useBeside = below < wanted * .8f && besideSide > below
+        val buddySide = (if (useBeside) besideSide else min(wanted, below)).roundToInt()
         buddyAt = null
         if (kind != WeatherBuddyArt.Kind.UNKNOWN && buddySide >= 24) {
-            val x = w * .34f - buddySide / 2f
+            val x = if (useBeside) besideLeft + (beside - buddySide) / 2f else (w * .34f - buddySide / 2f).coerceAtLeast(pad0(u))
             val at = RectF(x, stand - buddySide * (if (tickerH > 0f) 1f else .92f), x + buddySide, stand + (if (tickerH > 0f) 0f else buddySide * .08f))
             // The animated buddy (an overlay of launcher views) stands here instead of a painted one.
             if (liveBuddy) buddyAt = at else cv.drawBitmap(WeatherBuddyArt.still(kind, d.day, buddySide), null, at, null)
@@ -205,10 +225,8 @@ internal object PictureWidgets {
         val pad = 14f * u
         val ink = 0xFFFFFFFF.toInt(); val soft = 0xE6FFFFFF.toInt()
         val shadow = { p: Paint -> p.setShadowLayer(3f * u, 0f, 1f * u, 0x55000000); p }
-        val cityFont = (min(w, h) * .085f).coerceIn(12f * u, 22f * u)
-        val name = io.atmos.weather.location.LocationLabels.microcity(d.city).ifBlank { d.city }
-        val cityPaint = shadow(text(cityFont, ink, medium = true))
-        cv.line(tr(name), pad, clockTop + cityFont, w * .58f - pad, cityPaint)
+        // The city is a line of the launcher's own text stack (under the date), not painted here:
+        // painted at a guessed height it landed on the date when the launcher drew the text taller.
         val tempFont = (min(w, h) * .12f).coerceIn(14f * u, 40f * u)
         val tempPaint = shadow(text(tempFont, ink, bold = true)).apply { textAlign = Paint.Align.RIGHT }
         cv.drawText(d.temperature, w - pad, pad + tempFont, tempPaint)
@@ -437,22 +455,24 @@ class ThinnCityWidget : GlanceAppWidget() {
     }
 }
 
-@Composable private fun CityContent(context: Context, d: OpticalWidgetData, wDp: Float, hDp: Float, revision: Long) {
+/** The city widget's launcher views (picture plus the launcher's own clock, date and city), also used by tests. */
+internal fun cityRemote(context: Context, d: OpticalWidgetData, wDp: Float, hDp: Float): RemoteViews {
+    val cs = WidgetCustom.read(context)
     val density = context.resources.displayMetrics.density
     val c = PictureWidgets.canvasing(wDp, hDp, density)
     val place = widgetPlace(context)
     // The clock leads: about a quarter of the short side.
-    val cs = WidgetCustom.read(context)
     val clockFont = (min(wDp, hDp) * .26f * cs.clockScale).coerceIn(30f, 110f)
     val dateFont = (clockFont * .3f).coerceIn(11f, 18f)
     val padDp = 14f
-    val clockTopDp = padDp + clockFont * 1.05f + dateFont * 1.3f
-    val reacting = BuddyMood.reaction(context) != null
-    val (bitmap, buddyAt) = remember(revision, c, I18n_rev()) {
-        PictureWidgets.city(context, c, d, place.lat, place.lon, clockTopDp * c.scale, liveBuddy = WidgetStyle.read(context).buddy) to PictureWidgets.buddyAt
-    }
-    val remote = remember(bitmap, clockFont, I18n_rev(), reacting, buddyAt, cs) {
-        RemoteViews(context.packageName, R.layout.widget_city_clock).apply {
+    val cityFont = (min(wDp, hDp) * .085f).coerceIn(12f, 20f)
+    // Generous line heights (CJK fonts run about 1.45× their size), so nothing is placed under the words.
+    val textBottomDp = padDp * .8f + clockFont * 1.2f + (if (cs.showDate) dateFont * 1.5f else 0f) + cityFont * 1.5f
+    val textRightDp = padDp + maxOf(clockFont * 2.7f, dateFont * 7.5f, cityFont * 6f)
+    val bitmap = PictureWidgets.city(context, c, d, place.lat, place.lon, textBottomDp * c.scale, liveBuddy = WidgetStyle.read(context).buddy,
+        textRight = textRightDp * c.scale)
+    val buddyAt = PictureWidgets.buddyAt
+    return RemoteViews(context.packageName, R.layout.widget_city_clock).apply {
             setImageViewBitmap(R.id.city_bg, bitmap)
             setContentDescription(R.id.city_bg, io.atmos.weather.ui.tr("${d.city} · ${d.temperature} · ${d.description()}"))
             setTextViewTextSize(R.id.city_time, TypedValue.COMPLEX_UNIT_DIP, clockFont)
@@ -467,12 +487,21 @@ class ThinnCityWidget : GlanceAppWidget() {
                 WidgetCustom.Clock.SYSTEM -> {}
             }
             setViewVisibility(R.id.city_date, if (cs.showDate) android.view.View.VISIBLE else android.view.View.GONE)
+            setTextViewText(R.id.city_name, io.atmos.weather.ui.tr(io.atmos.weather.location.LocationLabels.microcity(d.city).ifBlank { d.city }))
+            setTextViewTextSize(R.id.city_name, TypedValue.COMPLEX_UNIT_DIP, cityFont)
             val unit = TypedValue.COMPLEX_UNIT_DIP
             setViewLayoutMargin(R.id.city_clock_box, RemoteViews.MARGIN_LEFT, padDp, unit)
             setViewLayoutMargin(R.id.city_clock_box, RemoteViews.MARGIN_TOP, padDp * .8f, unit)
             placeBuddy(context, d, buddyAt, c.scale)
         }
-    }
+
+}
+
+@Composable private fun CityContent(context: Context, d: OpticalWidgetData, wDp: Float, hDp: Float, revision: Long) {
+    val cs = WidgetCustom.read(context)
+    val reacting = BuddyMood.reaction(context) != null
+    val remote = remember(revision, wDp, hDp, I18n_rev(), reacting, cs) { cityRemote(context, d, wDp, hDp) }
+
     val open = WidgetCustom.tapIntent(context, cs)
     Box(GlanceModifier.fillMaxSize().cornerRadius(WidgetCustom.cornerDp(cs, wDp, hDp).dp).clickable(actionStartActivity(open))) {
         AndroidRemoteViews(remote, GlanceModifier.fillMaxSize())

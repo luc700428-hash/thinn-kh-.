@@ -609,6 +609,7 @@
 1ed6402a	{0} days ago
 1ee29f9a	Matsu
 1ee8b5a0	Here:
+1f24b033	This copy of thinn-khì wasn't installed from Google Play. Open its Play Store page and future updates will come from Google Play, without reinstalling.
 1f56155c	Temperature next six hours
 1f5a5d2c	Notifications
 1f5fd9fb	Beep
@@ -994,6 +995,7 @@
 3444c188	System default (may use Google TTS)
 3448d0d7	Focus
 3455c96a	About {0} km ahead
+345a6d6e	Local intensity and arrival time are estimated on this phone. Follow official local alerts.
 345d2edb	Tone
 345ed071	Test notification
 34734b4d	Backup for when the app isn't open; free FCM topic delivery may be delayed by battery saving, being offline or the network
@@ -1148,6 +1150,7 @@
 3c166802	Weather warning
 3c185dfb	{0}° swing between morning and evening; layers are easiest
 3c213786	Safety actions
+3c21b6a0	Google Play downloads and installs updates. You can keep using the app while it downloads.
 3c4b8116	There are periods below 4°C; take special care in the cold. Keep your head, neck and limbs warm; older people and young children shouldn't stay outdoors long.
 3c537aea	Your next personal item in the buddy clock
 3c7623ac	Waiting for the source to give magnitude and epicentre…
@@ -2347,6 +2350,7 @@
 7df023b8	Low
 7dff26c9	 · officially updated {0}
 7e072db8	Rain likely in the next 3 hours: take an umbrella
+7e1e7e22	Copy freeze log
 7e448ca5	Ventilation
 7e699ac9	; hot, drink plenty of water
 7e77cdba	; remember sun protection
@@ -2803,6 +2807,7 @@
 96ae41f6	Current speed {0}
 96d34a74	Based on phone location and speed; arrival times are estimates, so follow station and on-board announcements.
 96e0b0e1	Tainan
+96e2e9ce	Estimated on this phone · from magnitude, depth and distance
 96fde8e5	{0} recent notifications
 9706a5d4	Forces drawing at the phone's maximum Hz; uses more battery and runs warmer. When off, the system adjusts automatically
 972d58ef	Follow official emergency alerts
@@ -3157,6 +3162,7 @@ a8a8e6a6	Wind-sensitive
 a8a9cfde	Glint
 a8cee9bc	Hukou
 a8d4f42e	Exact alarm permission not granted; alarms may ring late.
+a8eaea9a	Freeze log (kept on this phone only, never uploaded)
 a8fc7952	Rosy
 a911c9f0	Convenience stores
 a9351af9	N
@@ -3325,6 +3331,7 @@ b1543c31	Test
 b15b82d7	Street names
 b168655a	⚡ Watch for thunderstorms
 b170c8f4	Turn off gas, check exits and family, watch for aftershocks
+b17980f8	Can't reach Google Play. Make sure the app was installed from the Play Store and try again later.
 b179d747	Closures announced
 b179f991	Reload
 b17a459f	Zhongli
@@ -3457,6 +3464,7 @@ b867bae4	Live monitoring
 b87dc6be	Careful when cycling or using an umbrella
 b899f8f9	Show data time
 b8a8a155	Gentle
+b8ab14a8	Can't install here. Please update in Google Play.
 b8c3b3e1	Recent earthquakes
 b8c7462f	Which days
 b8c77c17	To-do
@@ -4055,6 +4063,7 @@ d7bc139e	About the same as the air temperature
 d828af6a	Mars
 d82ef7f0	The official announcement gives no verifiable list of warning areas; please open the official warning map.
 d85c58b6	Supporters
+d8615d52	The Google Play download failed. Please try again later.
 d862ec31	Olive
 d863f622	Network
 d89a9b8a	End historical replay
@@ -4374,6 +4383,7 @@ eab5d243	Estimated on this phone · for reference only
 ead6fbda	Notifications & voice
 ead70081	Intensity {0}
 eaebbfc4	Work · {0}
+eaebd963	A new version is on Google Play. Open Software Update to download and install it.
 eb19d5a1	Announcements, sounds and map
 eb3e2381	Chance of rain for the next hours, counting down when rain is near
 eb56698b	Warning
@@ -4506,6 +4516,7 @@ f1a4c1ec	{0} · live
 f1b232e0	Raincoat
 f1c53635	Button glow
 f1c6313d	☁ Cloudy
+f1cb6699	{0} times the screen froze for over 0.7 s. Copy and send this to the developer to find what causes it.
 f1e9a5f9	Serif
 f2032956	Violent shaking
 f2461fe4	Brief heavy snow
@@ -4731,6 +4742,7 @@ fdf97622	Reported
 fdff48af	You feel the heat: wear light, loose clothes, drink water and rest in the shade.
 fe07d5a8	Amount
 fe15b10d	Added "{0}"; it will be checked automatically at the set time.
+fe172c2a	When on, you'll be notified when Google Play has a new version.
 fe1dbadd	Update time, cached and out-of-date status
 fe2432cc	Supports push and data services
 fe250382	Strong gusts: avoid the coast, high places and signboards; postpone non-essential trips in heavy wind and rain.

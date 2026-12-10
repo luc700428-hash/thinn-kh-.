@@ -431,13 +431,24 @@ private val WidgetSpring = spring<Float>(dampingRatio = .82f, stiffness = 380f)
     val glyphs by animateFloatAsState(if (c.showGlyphs) 1f else 0f, WidgetSpring, label = "glyphs")
     val rainA by animateFloatAsState(if (c.showRain) 1f else 0f, WidgetSpring, label = "rain")
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
-    Canvas(Modifier.fillMaxWidth().height(52.dp)) {
+    // Rows sized from the text, so a larger widget font never lays hours, dots and chances over each other.
+    Canvas(Modifier.fillMaxWidth().height((56f * scale.coerceIn(1f, 1.8f)).dp)) {
         val n = count.coerceIn(3f, 8f)
         val step = size.width / n
+        // Each label fits its column: "40%" never runs into its neighbour.
+        val fontPx = minOf((10f * scale).coerceAtLeast(10f).sp.toPx(), step / 2.3f)
+        val font = (fontPx / density / fontScale).sp
+        val labelStyle = TextStyle(fontSize = font, color = ink.copy(alpha = .7f))
+        val rainStyle = TextStyle(fontSize = font, color = Color(0xFF8ED0FF))
+        val lineH = measurer.measure("10", labelStyle).size.height.toFloat()
+        val bandTop = lineH + 2.dp.toPx()
+        val bandBottom = size.height - (if (rainA > .01f) lineH + 2.dp.toPx() else 0f)
+        val band = (bandBottom - bandTop).coerceAtLeast(4.dp.toPx())
+        val dotY = bandTop + band * .72f
         if (curve > .01f) {
             val path = Path()
             for (i in 0 until kotlin.math.ceil(n).toInt()) {
-                val x = step * (i + .5f); val y = size.height * (.42f - (temps[i] - 19f) / 6f * .3f)
+                val x = step * (i + .5f); val y = bandTop + band * (.5f - (temps[i] - 19f) / 6f * .45f)
                 if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
             }
             drawPath(path, Brush.horizontalGradient(accent), alpha = curve, style = Stroke(2.2.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round,
@@ -446,12 +457,12 @@ private val WidgetSpring = spring<Float>(dampingRatio = .82f, stiffness = 380f)
         for (i in 0 until kotlin.math.ceil(n).toInt()) {
             val a = (n - i).coerceIn(0f, 1f)
             val x = step * (i + .5f)
-            if (glyphs > .01f) drawCircle(if (rain[i] >= 40) Color(0xFF8ED0FF) else Color(0xFFFFD36B), 4.dp.toPx() * glyphs, Offset(x, size.height * .62f), alpha = a)
+            if (glyphs > .01f) drawCircle(if (rain[i] >= 40) Color(0xFF8ED0FF) else Color(0xFFFFD36B), minOf(4.dp.toPx(), band * .2f) * glyphs, Offset(x, dotY), alpha = a)
             if (rainA > .01f && rain[i] > 0) {
-                val r = measurer.measure("${rain[i]}%", TextStyle(fontSize = (10f * scale).coerceAtLeast(10f).sp, color = Color(0xFF8ED0FF)))
+                val r = measurer.measure("${rain[i]}%", rainStyle)
                 drawText(r, topLeft = Offset(x - r.size.width / 2f, size.height - r.size.height), alpha = a * rainA)
             }
-            val label = measurer.measure("${10 + i}", TextStyle(fontSize = (10f * scale).coerceAtLeast(10f).sp, color = ink.copy(alpha = .7f)))
+            val label = measurer.measure("${10 + i}", labelStyle)
             drawText(label, topLeft = Offset(x - label.size.width / 2f, 0f), alpha = a)
         }
     }

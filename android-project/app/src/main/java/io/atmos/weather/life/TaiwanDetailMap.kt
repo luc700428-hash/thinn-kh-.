@@ -120,9 +120,9 @@ internal object NlscTiles {
         STANDARD("標準", listOf(Layer.MAP)), HYBRID("衛星", listOf(Layer.PHOTO, Layer.LABELS)), TERRAIN("地形", listOf(Layer.TERRAIN))
     }
 
-    private val memory = object : LruCache<String, ImageBitmap>(40 * 1024 * 1024) {
+    private val memory = io.atmos.weather.MemoryRelief.track(object : LruCache<String, ImageBitmap>(io.atmos.weather.MemoryRelief.budget(40 * 1024 * 1024)) {
         override fun sizeOf(key: String, value: ImageBitmap) = value.width * value.height * 4
-    }
+    })
     private val inFlight: MutableSet<String> = ConcurrentHashMap.newKeySet()
     private val failed = ConcurrentHashMap<String, Long>()
     private val gate = Semaphore(6)

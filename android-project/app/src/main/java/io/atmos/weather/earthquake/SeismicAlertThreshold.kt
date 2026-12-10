@@ -19,7 +19,8 @@ object SeismicAlertThreshold {
         val grade=local(raw,place)?:return notifyUnknown
         return grade!="0" && grades.indexOf(grade)>=grades.indexOf(minimum)
     }
-    fun accepts(ctx:Context,e:EewIncident)=accepts(e.localIntensityByCounty,SeismicUserLocation.current(ctx)?.name,chosen(ctx),unknownAllowed(ctx))
+    /** Abroad warnings carry their own local grade and were already checked against the abroad minimum. */
+    fun accepts(ctx:Context,e:EewIncident)=e.localGrade!=null||accepts(e.localIntensityByCounty,SeismicUserLocation.current(ctx)?.name,chosen(ctx),unknownAllowed(ctx))
 }
 object SeismicDisplayFormat {
     fun location(value:String)=Regex("""(\d+(?:\.\d+)?)\s*公里""").replace(value){"${it.groupValues[1]} km"}

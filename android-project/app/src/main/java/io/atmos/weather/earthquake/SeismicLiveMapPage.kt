@@ -106,8 +106,9 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
 
     var section by rememberSaveable { mutableIntStateOf(0) }
     var layer by rememberSaveable { mutableStateOf("綜合") }
-    var zoom by remember { mutableFloatStateOf(1f) }
-    var pan by remember { mutableStateOf(Offset.Zero) }
+    // A new region opens fitted to that whole country.
+    var zoom by remember(region) { mutableFloatStateOf(1f) }
+    var pan by remember(region) { mutableStateOf(Offset.Zero) }
     var selected by remember { mutableStateOf<String?>(null) }
     var details by remember { mutableStateOf<EarthquakeReport?>(null) }
     var drillAlert by remember { mutableStateOf<EewIncident?>(null) }

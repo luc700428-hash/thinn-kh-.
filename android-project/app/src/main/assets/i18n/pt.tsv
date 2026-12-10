@@ -609,6 +609,7 @@
 1ed6402a	Há {0} dias
 1ee29f9a	Matsu
 1ee8b5a0	Aqui:
+1f24b033	Esta cópia do thinn-khì não foi instalada pelo Google Play. Abra a página na Play Store e as próximas atualizações virão do Google Play, sem reinstalar.
 1f56155c	Temperatura nas próximas seis horas
 1f5a5d2c	Notificações
 1f5fd9fb	Bipe
@@ -994,6 +995,7 @@
 3444c188	Padrão do sistema (pode usar o Google TTS)
 3448d0d7	Foco
 3455c96a	A cerca de {0} km
+345a6d6e	A intensidade e a hora de chegada locais são estimativas deste telefone. Siga os alertas oficiais.
 345d2edb	Som
 345ed071	Notificação de teste
 34734b4d	Reserva para quando o app não está aberto; a entrega gratuita por tópicos do FCM pode atrasar pela economia de bateria, por estar offline ou pela rede
@@ -1148,6 +1150,7 @@
 3c166802	Alerta meteorológico
 3c185dfb	{0}° de diferença entre manhã e noite; vestir-se em camadas é o mais prático
 3c213786	Ações de segurança
+3c21b6a0	O Google Play baixa e instala as atualizações. Você pode continuar usando o app durante o download.
 3c4b8116	Há períodos abaixo de 4°C; cuidado especial com o frio. Mantenha cabeça, pescoço e membros aquecidos; idosos e crianças pequenas não devem ficar muito tempo fora.
 3c537aea	Seu próximo item no relógio
 3c7623ac	Aguardando a fonte informar magnitude e epicentro…
@@ -2347,6 +2350,7 @@
 7df023b8	Mín.
 7dff26c9	 · atualizado oficialmente {0}
 7e072db8	Chuva provável em 3 h: leve guarda-chuva
+7e1e7e22	Copiar registro
 7e448ca5	Ventilação
 7e699ac9	; calor: beba água
 7e77cdba	; não esqueça a proteção solar
@@ -2803,6 +2807,7 @@
 96ae41f6	Velocidade da corrente {0}
 96d34a74	Com base na localização e na velocidade do celular; os horários de chegada são estimados, então siga os avisos da estação e a bordo.
 96e0b0e1	Tainan
+96e2e9ce	Estimado neste telefone · pela magnitude, profundidade e distância
 96fde8e5	{0} notificações recentes
 9706a5d4	Força o desenho na taxa máxima do celular; gasta mais bateria e esquenta mais. Desativado, o sistema ajusta automaticamente
 972d58ef	Siga os alertas oficiais de emergência
@@ -3157,6 +3162,7 @@ a8a8e6a6	Sensível ao vento
 a8a9cfde	Brilho
 a8cee9bc	Hukou
 a8d4f42e	Permissão de alarmes exatos não concedida; os alarmes podem tocar atrasados.
+a8eaea9a	Registro de travamentos (só neste telefone, nunca enviado)
 a8fc7952	Corado
 a911c9f0	Lojas de conveniência
 a9351af9	N
@@ -3325,6 +3331,7 @@ b1543c31	Teste
 b15b82d7	Nomes de ruas
 b168655a	⚡ Atenção a trovoadas
 b170c8f4	Desligue o gás, verifique as saídas e a família, atenção aos tremores secundários
+b17980f8	Não foi possível acessar o Google Play. Verifique se o app foi instalado pela Play Store e tente mais tarde.
 b179d747	Suspensão de trabalho e aulas anunciada
 b179f991	Recarregar
 b17a459f	Zhongli
@@ -3457,6 +3464,7 @@ b867bae4	Monitoramento ao vivo
 b87dc6be	Cuidado de bicicleta ou com guarda-chuva
 b899f8f9	Mostrar horário dos dados
 b8a8a155	Suave
+b8ab14a8	Não é possível instalar aqui. Atualize no Google Play.
 b8c3b3e1	Terremotos recentes
 b8c7462f	Quais dias
 b8c77c17	Tarefas
@@ -4055,6 +4063,7 @@ d7bc139e	Parecida com a temperatura do ar
 d828af6a	Marte
 d82ef7f0	O comunicado oficial não traz uma lista verificável de áreas em alerta; abra o mapa oficial de alertas.
 d85c58b6	Apoiadores
+d8615d52	O download do Google Play falhou. Tente mais tarde.
 d862ec31	Oliva
 d863f622	Rede
 d89a9b8a	Encerrar reprodução histórica
@@ -4374,6 +4383,7 @@ eab5d243	Estimada neste celular · só para referência
 ead6fbda	Notificações e voz
 ead70081	Intensidade {0}
 eaebbfc4	Trabalho · {0}
+eaebd963	Há uma nova versão no Google Play. Abra Atualização de software para instalar.
 eb19d5a1	Avisos, sons e mapa
 eb3e2381	Chance de chuva das próximas horas, com contagem regressiva
 eb56698b	Alerta
@@ -4506,6 +4516,7 @@ f1a4c1ec	{0} · ao vivo
 f1b232e0	Capa de chuva
 f1c53635	Brilho do botão
 f1c6313d	☁ Nublado
+f1cb6699	{0} vezes a tela travou por mais de 0,7 s. Copie e envie ao desenvolvedor para achar a causa.
 f1e9a5f9	Serifada
 f2032956	Tremor violento
 f2461fe4	Neve forte passageira
@@ -4731,6 +4742,7 @@ fdf97622	Informado
 fdff48af	Sensível ao calor: roupas claras e soltas, beba água, fique na sombra.
 fe07d5a8	Valor
 fe15b10d	"{0}" adicionado; será verificado automaticamente no horário definido.
+fe172c2a	Quando ativado, você será avisado quando o Google Play tiver uma nova versão.
 fe1dbadd	Hora da atualização, cache e dados vencidos
 fe2432cc	Sustenta os serviços de push e de dados
 fe250382	Rajadas fortes: evite o litoral, lugares altos e placas; com vento e chuva fortes, adie saídas não essenciais.

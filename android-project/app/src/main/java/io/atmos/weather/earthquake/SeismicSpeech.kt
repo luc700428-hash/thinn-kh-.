@@ -57,7 +57,10 @@ object SeismicSpeech {
         val arrival=SeismicLocalPrediction.resolve(incident,place).arrivalAtMs
         val left=arrival?.let{it-System.currentTimeMillis()}
         val local=SeismicLocalPrediction.resolve(incident,place).intensity
-        val text=if(left!=null&&left in 1..20_000)"地震！"+(local?.let{"${place?.name?:"這裡"}預估${SeismicDisplayFormat.symbol(it).replace("−","弱").replace("+","強")}級，"}?:"")+"趴下、掩護、穩住！"
+        val lang=io.atmos.weather.ui.I18n.current
+        val text=if(!EewVoiceText.mandarin(lang))EewVoiceText.warning(lang,incident.magnitude,local,left?.let{kotlin.math.ceil(it/1000.0).toInt()})
+            else if(left!=null&&left in 1..20_000)"地震！"+(local?.let{"${if(incident.localGrade!=null)"這裡" else place?.name?:"這裡"}預估${SeismicDisplayFormat.symbol(it).replace("−","弱").replace("+","強")}級，"}?:"")+"趴下、掩護、穩住！"
+            else if(incident.localGrade!=null)"地震速報。"+SeismicDisplayFormat.magnitude(incident.magnitude)+"。"+(local?.let{"所在地推算${SeismicDisplayFormat.symbol(it).replace("−","弱").replace("+","強")}級。"}?:"")+"趴下、掩護、穩住。"
             else warning(incident,place)
         speakInternal(ctx,text,route,permitted)
         if(arrival!=null)countdown(ctx,arrival,route,permitted)
@@ -74,7 +77,7 @@ object SeismicSpeech {
                 if(left<=-1||!permitted()){countdownTask=null;return}
                 if(left in 0..10&&left<last){
                     last=left
-                    speakNow(app,if(left==0)"搖晃抵達，穩住！" else "$left",route)
+                    speakNow(app,if(left==0)EewVoiceText.arrivedNow(io.atmos.weather.ui.I18n.current) else "$left",route)
                 }
                 main.postDelayed(this,200)
             }
@@ -88,6 +91,7 @@ object SeismicSpeech {
         val tts=engine?:return
         tts.setAudioAttributes(AudioAttributes.Builder().setUsage(route?.usage?:AudioAttributes.USAGE_NOTIFICATION_EVENT)
             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+        useLanguage(tts)
         tts.speak(text,TextToSpeech.QUEUE_FLUSH,null,"thinn_eq_count_${System.nanoTime()}")
     }
     fun speak(ctx:Context,message:String)=speakInternal(ctx,message,null){true}
@@ -129,6 +133,27 @@ object SeismicSpeech {
         lastSpoken=message
         lastAt=System.currentTimeMillis()
         tts.setAudioAttributes(AudioAttributes.Builder().setUsage(request.usage).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
-        io.atmos.weather.voice.V25TaiwanVoice.say(tts,message,TextToSpeech.QUEUE_FLUSH,"thinn_eq_${System.nanoTime()}")
+        if(useLanguage(tts))io.atmos.weather.voice.V25TaiwanVoice.say(tts,message,TextToSpeech.QUEUE_FLUSH,"thinn_eq_${System.nanoTime()}")
+        else tts.speak(if(io.atmos.weather.ui.I18n.current==io.atmos.weather.ui.I18n.Lang.JA)message else io.atmos.weather.ui.I18n.t(message),
+            TextToSpeech.QUEUE_FLUSH,null,"thinn_eq_${System.nanoTime()}")
+    }
+    private var voiceLang:io.atmos.weather.ui.I18n.Lang?=null
+    /**
+     * Points the engine at the phone's language. True for the Mandarin voice (the natural-speech
+     * path), false for another language. A language the engine cannot speak falls back to English,
+     * then to Mandarin, so a warning is never silent.
+     */
+    private fun useLanguage(tts:TextToSpeech):Boolean {
+        val lang=io.atmos.weather.ui.I18n.current
+        if(EewVoiceText.mandarin(lang)) {
+            if(voiceLang!=null&&!EewVoiceText.mandarin(voiceLang!!))io.atmos.weather.voice.V25TaiwanVoice.configure(tts,urgent=true)
+            voiceLang=lang;return true
+        }
+        if(voiceLang==lang)return false
+        val ok=runCatching{tts.setLanguage(EewVoiceText.locale(lang))>=TextToSpeech.LANG_AVAILABLE}.getOrDefault(false)||
+            runCatching{tts.setLanguage(Locale.ENGLISH)>=TextToSpeech.LANG_AVAILABLE}.getOrDefault(false)
+        if(!ok){io.atmos.weather.voice.V25TaiwanVoice.configure(tts,urgent=true);voiceLang=io.atmos.weather.ui.I18n.Lang.ZH_TW;return true}
+        voiceLang=lang
+        return false
     }
 }

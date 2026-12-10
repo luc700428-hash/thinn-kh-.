@@ -22,10 +22,11 @@ class UpdateCheckWorker(context:Context, params:WorkerParameters): CoroutineWork
         val ctx=applicationContext
         if (!ctx.getSharedPreferences("thinn_settings",Context.MODE_PRIVATE).getBoolean("check_updates_automatically",true))
             return Result.success()
-        val release=try { AppUpdater.findUpdate(ctx) } catch (_:Exception) { return Result.retry() }
-            ?: return Result.success()
+        // The Play build asks Google Play; the GitHub build reads the release feed.
+        val version=if (io.atmos.weather.BuildConfig.THINN_PLAY_STORE) (PlayUpdates.availableVersion(ctx) ?: return Result.success())
+            else (try { AppUpdater.findUpdate(ctx) } catch (_:Exception) { return Result.retry() } ?: return Result.success()).version
         val store=ctx.getSharedPreferences("thinn_settings",Context.MODE_PRIVATE)
-        if (store.getString("last_update_notified",null) == release.version) return Result.success()
+        if (store.getString("last_update_notified",null) == version) return Result.success()
         if (!PermissionGuide.canNotify(ctx)) return Result.success()
         ThinnNotificationChannels.ensure(ctx)
         val go=PendingIntent.getActivity(
@@ -33,23 +34,21 @@ class UpdateCheckWorker(context:Context, params:WorkerParameters): CoroutineWork
             Intent(ctx,MainActivity::class.java).putExtra("open_update_center",true),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val title="thinn-khì ${release.version} 已發布"
-        val detail="發現新版本，開啟更新中心查看特色並安全安裝"
+        val title="thinn-khì $version 已發布"
+        val detail=if (io.atmos.weather.BuildConfig.THINN_PLAY_STORE) "Google Play 有新版本，開啟軟體更新即可下載安裝" else "發現新版本，開啟更新中心查看特色並安全安裝"
         val message=NotificationCompat.Builder(ctx,ThinnNotificationChannels.channelId(ctx, ThinnNotificationChannels.Type.UPDATES))
             .setSmallIcon(android.R.drawable.stat_sys_download_done)
             .setContentTitle(io.atmos.weather.ui.I18n.t(title)).setContentText(io.atmos.weather.ui.I18n.t(detail)).setStyle(NotificationCompat.BigTextStyle().bigText(io.atmos.weather.ui.I18n.t(detail)))
             .setAutoCancel(true).setContentIntent(go).setCategory(NotificationCompat.CATEGORY_STATUS)
             .build()
         if (WeatherNotificationDispatcher.post(ctx,752,message,title,detail,XiaomiFocusBridge.Kind.APP_UPDATE)) {
-            store.edit().putString("last_update_notified",release.version).apply()
+            store.edit().putString("last_update_notified",version).apply()
         }
         return Result.success()
     }
     companion object {
         fun schedule(context:Context) {
             val manager=WorkManager.getInstance(context)
-            // Google Play delivers updates for the Play build: no GitHub check in the background.
-            if (io.atmos.weather.BuildConfig.THINN_PLAY_STORE) { manager.cancelUniqueWork("thinn_update_auto_check"); return }
             if (!context.getSharedPreferences("thinn_settings",Context.MODE_PRIVATE)
                     .getBoolean("check_updates_automatically",true)) {
                 manager.cancelUniqueWork("thinn_update_auto_check")

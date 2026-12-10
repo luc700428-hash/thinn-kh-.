@@ -110,7 +110,7 @@ object AbroadEew {
             Region.JAPAN -> {
                 val issued = epochMs(o.optString("AnnouncedTime"), region.zone) ?: return null
                 EewIncident("jma-" + o.getString("EventID"), o.optInt("Serial", 1), "日本氣象廳 JMA", issued,
-                    o.optString("Hypocenter"), o.optDouble("Magnitude").takeIf { it.isFinite() } ?: o.optDouble("Magunitude").takeIf { it.isFinite() },
+                    o.optString("Hypocenter").ifBlank { "震央待確認" }, o.optDouble("Magnitude").takeIf { it.isFinite() } ?: o.optDouble("Magunitude").takeIf { it.isFinite() },
                     o.optDouble("Depth").takeIf { it.isFinite() }, o.optDouble("Latitude").takeIf { it.isFinite() }, o.optDouble("Longitude").takeIf { it.isFinite() },
                     o.optBoolean("isCancel"), o.optBoolean("isTraining") || o.optBoolean("isAssumption"), urgent = o.optBoolean("isWarn"),
                     originAtMs = epochMs(o.optString("OriginTime"), region.zone), maximumIntensity = o.optString("MaxIntensity").takeIf { it.isNotBlank() })
@@ -118,7 +118,7 @@ object AbroadEew {
             Region.CHINA -> {
                 val issued = epochMs(o.optString("ReportTime"), region.zone) ?: epochMs(o.optString("OriginTime"), region.zone) ?: return null
                 EewIncident("cenc-" + o.optString("EventID", o.optString("ID")), o.optInt("ReportNum", 1), "中國地震預警網 CENC", issued,
-                    o.optString("HypoCenter"), o.optDouble("Magnitude").takeIf { it.isFinite() }, o.optDouble("Depth").takeIf { it.isFinite() },
+                    o.optString("HypoCenter").ifBlank { "震央待確認" }, o.optDouble("Magnitude").takeIf { it.isFinite() }, o.optDouble("Depth").takeIf { it.isFinite() },
                     o.optDouble("Latitude").takeIf { it.isFinite() }, o.optDouble("Longitude").takeIf { it.isFinite() }, false, false,
                     originAtMs = epochMs(o.optString("OriginTime"), region.zone), maximumIntensity = o.optString("MaxIntensity").takeIf { it.isNotBlank() })
             }
@@ -206,9 +206,12 @@ object AbroadEew {
         val minimum = ctx.getSharedPreferences("thinn_seismic_v15", Context.MODE_PRIVATE).getString("abroad_eew_minimum", "2") ?: "2"
         val order = listOf("0", "1", "2", "3", "4", "5-", "5+", "6-", "6+", "7")
         if (order.indexOf(grade) < order.indexOf(minimum)) return
-        val travel = SeismicLocalPrediction.travelSeconds((e.depthKm ?: 10.0).coerceIn(0.0, 700.0), km.coerceAtMost(1200.0))
-        val arrival = travel?.let { (e.originAtMs ?: e.issuedAtMs) + (it * 1000).toLong() }
-        notify(ctx, e, region, grade, km, arrival)
+        // The same warning as in Taiwan: full-screen page, alert tone, torch, vibration and the spoken
+        // warning in the phone's language. Falls back to a plain notification if that path declines.
+        val scenario = if (shown.urgent) SeismicAlertPolicy.Scenario.EEW_URGENT
+            else if (SeismicAlertDelivery.hasDelivered(ctx, shown)) SeismicAlertPolicy.Scenario.EEW_UPDATE else SeismicAlertPolicy.Scenario.EEW_FIRST
+        val delivered = runCatching { SeismicAlertNotifier.deliver(ctx, shown, scenario) }.getOrDefault(false)
+        if (!delivered) notify(ctx, e, region, grade, km, shown.localArrivalAtMs)
     }
 
     private fun notify(ctx: Context, e: EewIncident, region: Region, grade: String, km: Double, arrival: Long?) {

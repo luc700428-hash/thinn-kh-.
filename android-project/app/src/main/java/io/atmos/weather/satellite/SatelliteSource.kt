@@ -107,9 +107,9 @@ internal object SatelliteSource {
     private val frameLock = Mutex()
     private val frames = HashMap<Channel, Pair<Long, List<Instant>>>()
     private val gate = Semaphore(4)
-    private val images = object : LruCache<String, Bitmap>(40 * 1024 * 1024) {
+    private val images = io.atmos.weather.MemoryRelief.track(object : LruCache<String, Bitmap>(io.atmos.weather.MemoryRelief.budget(40 * 1024 * 1024)) {
         override fun sizeOf(key: String, value: Bitmap) = value.allocationByteCount
-    }
+    })
 
     suspend fun frames(channel: Channel, force: Boolean = false): List<Instant> = frameLock.withLock {
         val now = System.currentTimeMillis()

@@ -16,6 +16,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -72,14 +75,29 @@ internal class JapanPrefectureAtlas private constructor(val prefectures: List<Pr
     }
 }
 
+/** The area a map opens on: its centre and its size in kilometres. */
+internal data class RegionBox(val lat: Double, val lon: Double, val widthKm: Double, val heightKm: Double) {
+    companion object {
+        private fun of(south: Double, north: Double, west: Double, east: Double): RegionBox {
+            val lat = (south + north) / 2
+            return RegionBox(lat, (west + east) / 2, (east - west) * 111.2 * cos(Math.toRadians(lat)), (north - south) * 111.2)
+        }
+        /** Yonaguni (122.9° E, 24° N) to Shiretoko and Wakkanai (146° E, 45.6° N). */
+        val JAPAN = of(24.0, 45.6, 122.9, 146.0)
+        /** Peninsular Malaysia, Sarawak and Sabah, with northern Sumatra beside them. */
+        val MALAYSIA = of(.6, 7.6, 98.0, 119.4)
+    }
+}
+
 /** A flat map of Japan, fitted between the header and the sheet, that the user can pinch and pan. */
 internal class JapanProjection(w: Float, h: Float, left: Float, top: Float, bottom: Float, val zoom: Float, val pan: Offset,
-                               focusLon: Double = 137.4, focusLat: Double = 37.6, spanKm: Double = 1900.0) {
+                               focusLon: Double = RegionBox.JAPAN.lon, focusLat: Double = RegionBox.JAPAN.lat,
+                               widthKm: Double = RegionBox.JAPAN.widthKm, heightKm: Double = RegionBox.JAPAN.heightKm) {
     private val cosLat = cos(Math.toRadians(focusLat))
     private val aw = (w - left).coerceAtLeast(1f); private val ah = (h - top - bottom).coerceAtLeast(120f)
     val center = Offset(left + aw / 2, top + ah / 2)
-    /** Pixels per kilometre at this zoom. */
-    val pxPerKm = (minOf(aw, ah) / spanKm * zoom).toFloat()
+    /** Pixels per kilometre at this zoom: the whole box fits, with a small margin. */
+    val pxPerKm = (minOf(aw / widthKm, ah / heightKm) * .94 * zoom).toFloat()
     private val lon0 = focusLon; private val lat0 = focusLat
     fun x(lon: Double) = center.x + pan.x + ((lon - lon0) * 111.2 * cosLat * pxPerKm).toFloat()
     fun y(lat: Double) = center.y + pan.y - ((lat - lat0) * 111.2 * pxPerKm).toFloat()
@@ -110,9 +128,12 @@ internal class JapanProjection(w: Float, h: Float, left: Float, top: Float, bott
     val focus = epicenter ?: here?.let { it.lat to it.lon }
     // The whole country by default; around the quake (about 900 km across) while one is shown.
     // Japan: the whole country; Malaysia: the peninsula and Borneo with Sumatra beside them.
-    val span = if (epicenter != null) (if (malaysia) 1600.0 else 900.0) else if (malaysia) 2400.0 else 1900.0
-    val focusLat = if (epicenter != null) epicenter.first else if (malaysia) 3.6 else 37.6
-    val focusLon = if (epicenter != null) epicenter.second else if (malaysia) 108.0 else 137.4
+    // The country's bounds (Japan: Yonaguni to Hokkaido; Malaysia: the peninsula to Sabah) fitted
+    // inside the free area, both ways, so nothing is cut off on a narrow phone.
+    val box = if (epicenter != null) (if (malaysia) RegionBox(epicenter.first, epicenter.second, 1600.0, 1600.0) else RegionBox(epicenter.first, epicenter.second, 900.0, 900.0))
+        else if (malaysia) RegionBox.MALAYSIA else RegionBox.JAPAN
+    val focusLat = box.lat
+    val focusLon = box.lon
     val estimate = remember(incident?.id, incident?.serial, atlas) {
         val a = atlas; val i = incident
         if (a == null || i?.latitude == null || i.longitude == null) emptyMap()
@@ -138,7 +159,7 @@ internal class JapanProjection(w: Float, h: Float, left: Float, top: Float, bott
         val edge = if (dark) Color.White.copy(alpha = .75f) else Color(0xFF3C5A52)
         Spacer(Modifier.fillMaxSize().rasterCached {
             val a = atlas ?: return@rasterCached
-            val pr = JapanProjection(size.width, size.height, insetLeft, insetTop, insetBottom, zoom, pan, focusLon, focusLat, span)
+            val pr = JapanProjection(size.width, size.height, insetLeft, insetTop, insetBottom, zoom, pan, focusLon, focusLat, box.widthKm, box.heightKm)
             val canvas = drawContext.canvas.nativeCanvas
             canvas.save(); canvas.concat(pr.matrix())
             val px = pr.pxPerKm * 111.2f
@@ -161,7 +182,7 @@ internal class JapanProjection(w: Float, h: Float, left: Float, top: Float, bott
             canvas.restore()
         })
         Canvas(Modifier.fillMaxSize()) {
-            val pr = JapanProjection(size.width, size.height, insetLeft, insetTop, insetBottom, zoom, pan, focusLon, focusLat, span)
+            val pr = JapanProjection(size.width, size.height, insetLeft, insetTop, insetBottom, zoom, pan, focusLon, focusLat, box.widthKm, box.heightKm)
             // Stations: quiet ones small, shaking ones larger and in the intensity colour.
             stations.forEach { s ->
                 val lat = s.latitude ?: return@forEach; val lon = s.longitude ?: return@forEach
@@ -211,4 +232,19 @@ private fun Color.compositeOver(under: Color): Color {
     if (a <= 0f) return Color.Transparent
     return Color((red * alpha + under.red * under.alpha * (1 - alpha)) / a, (green * alpha + under.green * under.alpha * (1 - alpha)) / a,
         (blue * alpha + under.blue * under.alpha * (1 - alpha)) / a, a)
+}
+
+/** The warning page's map abroad: the region around the epicentre, with the waves and where you are. */
+@Composable internal fun AbroadWarningMap(incident: EewIncident, region: AbroadEew.Region, clock: State<Long>, modifier: Modifier) {
+    val ctx = LocalContext.current
+    val dark = androidx.compose.material3.MaterialTheme.colorScheme.background.red < .5f
+    var zoom by remember(incident.id) { androidx.compose.runtime.mutableFloatStateOf(1f) }
+    var pan by remember(incident.id) { mutableStateOf(Offset.Zero) }
+    val here = remember(incident.id) { AbroadEew.place(ctx) }
+    val pulse = remember { mutableStateOf(0f) }
+    val epicenter = incident.latitude?.let { la -> incident.longitude?.let { lo -> la to lo } }
+    Box(modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(24.dp))) {
+        JapanMonitorMap(dark, emptyList(), incident, epicenter, incident.depthKm ?: 10.0, incident.originAtMs ?: incident.issuedAtMs, clock, here, pulse,
+            zoom, pan, { z, p -> zoom = z; pan = p }, 0f, 0f, 0f, region)
+    }
 }

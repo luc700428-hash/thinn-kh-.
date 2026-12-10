@@ -552,6 +552,35 @@ jobs:
             embedded-build-source-proof.json
             thinn-khi.apk
             ota.json
+      - name: Prepare the Google Play release notes
+        if: env.SIGN_READY == 'true'
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          # Only when the Play service account is set up; otherwise the AAB is uploaded by hand.
+          if [[ -z "${PLAY_SERVICE_ACCOUNT_JSON}" ]]; then echo "PLAY_AUTO=false" >> "$GITHUB_ENV"; exit 0; fi
+          echo "PLAY_AUTO=true" >> "$GITHUB_ENV"
+          mkdir -p play-whatsnew
+          # The app's own release notes (bullets only), within Play's 500-character limit.
+          python3 - <<'PY'
+          import re
+          lines=[l.strip() for l in open('android-project/app/src/main/assets/current_release_notes.md',encoding='utf-8')]
+          bullets=['• '+l[2:].strip() for l in lines if l.startswith('- ')]
+          text='\n'.join(bullets)
+          while len(text)>500 and bullets: bullets.pop(); text='\n'.join(bullets)
+          open('play-whatsnew/whatsnew-zh-TW','w',encoding='utf-8').write(text)
+          print(text)
+          PY
+      - name: Send the App Bundle to Google Play (closed test "alpha")
+        if: env.SIGN_READY == 'true' && env.PLAY_AUTO == 'true'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: io.atmos.weather
+          releaseFiles: thinn-khi-play.aab
+          track: alpha
+          status: completed
+          whatsNewDirectory: play-whatsnew
       - name: Debug test artifact (NOT OTA)
         if: env.SIGN_READY != 'true'
         uses: actions/upload-artifact@v4

@@ -128,6 +128,8 @@ dependencies {
     implementation("com.google.firebase:firebase-functions")
     // Google Play Billing: sponsorship (one-time tips and a monthly plan) through the Play Store.
     implementation("com.android.billingclient:billing-ktx:8.3.0")
+    // Google Play in-app updates: the update page downloads and installs new versions from Play.
+    implementation("com.google.android.play:app-update:2.1.0")
     implementation("com.squareup.retrofit2:retrofit:3.0.0")
     implementation("com.squareup.retrofit2:converter-gson:3.0.0")
     debugImplementation("androidx.compose.ui:ui-tooling")

@@ -609,6 +609,7 @@
 1ed6402a	Vor {0} Tagen
 1ee29f9a	Matsu
 1ee8b5a0	Hier:
+1f24b033	Diese Kopie von thinn-khì wurde nicht über Google Play installiert. Öffne die Play-Store-Seite, dann kommen künftige Updates ohne Neuinstallation über Google Play.
 1f56155c	Temperatur in den nächsten 6 Stunden
 1f5a5d2c	Benachrichtigungen
 1f5fd9fb	Piep
@@ -994,6 +995,7 @@
 3444c188	Systemstandard (evtl. Google TTS)
 3448d0d7	Fokus
 3455c96a	In etwa {0} km
+345a6d6e	Intensität und Ankunftszeit vor Ort sind Schätzungen dieses Telefons. Folgen Sie offiziellen Warnungen.
 345d2edb	Signalton
 345ed071	Testbenachrichtigung
 34734b4d	Reserve, wenn die App nicht geöffnet ist; kostenlose FCM-Themenzustellung, kann durch Energiesparen, Offline-Sein oder das Netz verzögert werden
@@ -1148,6 +1150,7 @@
 3c166802	Wetterwarnung
 3c185dfb	{0}° Unterschied zwischen Morgen und Abend; Zwiebellook ist am praktischsten
 3c213786	Verhaltenshinweise
+3c21b6a0	Google Play lädt Updates herunter und installiert sie. Du kannst die App währenddessen weiter nutzen.
 3c4b8116	Zeitweise unter 4 °C – besonders auf Kälte achten. Kopf, Hals und Gliedmaßen warm halten; ältere Menschen und Kleinkinder sollten nicht lange draußen bleiben.
 3c537aea	Nächster persönlicher Eintrag in der Freund-Uhr
 3c7623ac	Warte auf Magnitude und Epizentrum von der Quelle …
@@ -2347,6 +2350,7 @@
 7df023b8	Tief
 7dff26c9	 · amtlich aktualisiert {0}
 7e072db8	Regen in den nächsten 3 Std. wahrscheinlich: Schirm mitnehmen
+7e1e7e22	Protokoll kopieren
 7e448ca5	Lüften
 7e699ac9	; heiß – ausreichend trinken
 7e77cdba	; Sonnenschutz nicht vergessen
@@ -2803,6 +2807,7 @@
 96ae41f6	Strömungsgeschwindigkeit {0}
 96d34a74	Anhand von Standort und Geschwindigkeit des Telefons; Ankunftszeiten sind geschätzt, maßgeblich sind die Durchsagen am Bahnhof und im Zug.
 96e0b0e1	Tainan
+96e2e9ce	Auf diesem Telefon geschätzt · aus Magnitude, Tiefe und Entfernung
 96fde8e5	{0} neueste Benachrichtigungen
 9706a5d4	Erzwingt die Darstellung mit der höchsten Bildwiederholrate des Telefons; braucht mehr Akku und wird wärmer. Aus: Das System passt automatisch an
 972d58ef	Maßgeblich sind die amtlichen Notfallwarnungen
@@ -3157,6 +3162,7 @@ a8a8e6a6	Windempfindlich
 a8a9cfde	Glanzpunkt
 a8cee9bc	Hukou
 a8d4f42e	Keine Berechtigung für exakte Wecker; der Wecker klingelt evtl. verspätet.
+a8eaea9a	Hänger-Protokoll (nur auf diesem Telefon, wird nie hochgeladen)
 a8fc7952	Rosiger Teint
 a911c9f0	Supermärkte
 a9351af9	N
@@ -3325,6 +3331,7 @@ b1543c31	Test
 b15b82d7	Straßennamen
 b168655a	⚡ Vorsicht Gewitter
 b170c8f4	Gas abdrehen, Ausgänge und Familie prüfen, auf Nachbeben achten
+b17980f8	Google Play ist nicht erreichbar. Prüfe, ob die App aus dem Play Store installiert wurde, und versuche es später erneut.
 b179d747	Arbeits- und Schulausfall angekündigt
 b179f991	Neu laden
 b17a459f	Zhongli
@@ -3457,6 +3464,7 @@ b867bae4	Live-Überwachung
 b87dc6be	Vorsicht beim Radfahren oder mit Schirm
 b899f8f9	Datenzeitpunkt anzeigen
 b8a8a155	Sanft
+b8ab14a8	Installation hier nicht möglich. Bitte in Google Play aktualisieren.
 b8c3b3e1	Jüngste Erdbeben
 b8c7462f	Welche Tage
 b8c77c17	Aufgaben
@@ -4055,6 +4063,7 @@ d7bc139e	Etwa wie die Lufttemperatur
 d828af6a	Mars
 d82ef7f0	Die amtliche Bekanntmachung enthält keine überprüfbare Liste der Warnbereiche; bitte die amtliche Warnkarte öffnen.
 d85c58b6	Unterstützer
+d8615d52	Der Google-Play-Download ist fehlgeschlagen. Bitte später erneut versuchen.
 d862ec31	Oliv
 d863f622	Netz
 d89a9b8a	Historische Wiedergabe beenden
@@ -4374,6 +4383,7 @@ eab5d243	Auf diesem Telefon geschätzt · nur zur Orientierung
 ead6fbda	Benachrichtigungen und Stimme
 ead70081	Intensität {0}
 eaebbfc4	Arbeit · {0}
+eaebd963	Neue Version bei Google Play. Öffne Softwareupdate, um sie zu installieren.
 eb19d5a1	Ansagen, Töne und Karte
 eb3e2381	Regenwahrscheinlichkeit der nächsten Stunden, Countdown wenn Regen naht
 eb56698b	Warnung
@@ -4506,6 +4516,7 @@ f1a4c1ec	{0} · live verbunden
 f1b232e0	Regenjacke
 f1c53635	Tastenglanz
 f1c6313d	☁ Bewölkt
+f1cb6699	{0}-mal hing der Bildschirm länger als 0,7 s. Kopieren und an den Entwickler senden, um die Ursache zu finden.
 f1e9a5f9	Serif
 f2032956	Heftige Erschütterungen
 f2461fe4	Zeitweise starker Schneefall
@@ -4731,6 +4742,7 @@ fdf97622	Gemeldet
 fdff48af	Hitzeempfindlich: helle, lockere Kleidung, trinken, Schatten.
 fe07d5a8	Betrag
 fe15b10d	„{0}“ hinzugefügt; zur festgelegten Zeit wird automatisch geprüft.
+fe172c2a	Wenn aktiviert, wirst du benachrichtigt, sobald Google Play eine neue Version hat.
 fe1dbadd	Aktualisierungszeit, Cache und veraltete Daten
 fe2432cc	Unterstützt Push- und Datendienste
 fe250382	Starke Böen: Küste, hohe Orte und Werbeschilder meiden; bei starkem Wind und Regen nicht notwendige Wege verschieben.

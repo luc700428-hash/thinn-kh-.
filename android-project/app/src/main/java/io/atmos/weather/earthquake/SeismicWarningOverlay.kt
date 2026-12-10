@@ -55,7 +55,8 @@ fun SeismicWarningOverlay(incident:EewIncident,replay:Boolean,userCounty:String?
     LaunchedEffect(Unit) {entered=true}
     val reveal by androidx.compose.animation.core.animateFloatAsState(if(entered)1f else .96f,
         androidx.compose.animation.core.tween(if(reduce)0 else 180,easing=io.atmos.weather.ui.AppleMotion.snap),label="速報光學入場")
-    val county=(place?.name?:userCounty).orEmpty().replace('台','臺')
+    val abroad=incident.localGrade!=null
+    val county=if(abroad)"目前位置" else (place?.name?:userCounty).orEmpty().replace('台','臺')
     // Source county values, or (when the source sent none) the labelled local estimate.
     val countyView=remember(incident) { SeismicCountyEstimate.view(incident) }
     val allCounties=remember(incident) { SeismicWarningCounties.allFromProvider(countyView.values) }
@@ -203,8 +204,12 @@ fun SeismicWarningOverlay(incident:EewIncident,replay:Boolean,userCounty:String?
                             if(!shortLandscape)Text(issued+if(historical)" · 舊制" else " · 第 ${incident.serial} 報",fontSize=14.sp,lineHeight=18.sp,color=palette.onSurfaceVariant,modifier=Modifier.fillMaxWidth())
                         }
                     }
+                    val abroadRegion=if(!abroad||incident.latitude==null||incident.longitude==null)null
+                        else if(incident.id.startsWith("jma-"))AbroadEew.Region.JAPAN
+                        else if(incident.id.startsWith("emsc-")||incident.id.startsWith("metmy-"))AbroadEew.Region.MALAYSIA else null
                     val map:@Composable (Modifier)->Unit={modifier->
-                        SeismicWarningMap(incident,if(historical)ChiChi921.historicalCountyMaxima else countyView.values,
+                        if(abroadRegion!=null)AbroadWarningMap(incident,abroadRegion,frameNow,modifier.stage(3).testTag("seismic-inspector-pane"))
+                        else if(!abroad)SeismicWarningMap(incident,if(historical)ChiChi921.historicalCountyMaxima else countyView.values,
                             place,historical,frameNow,modifier.stage(3).testTag("seismic-inspector-pane"),compact=true,simulation=simulation,estimated=!historical&&countyView.estimated&&countyView.values.isNotEmpty(),
                             subtitle=if(shortLandscape)issued else null)
                     }

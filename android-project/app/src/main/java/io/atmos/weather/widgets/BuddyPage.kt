@@ -117,7 +117,11 @@ fun BuddyPage(snapshot: WeatherSnapshot?) {
     val field = remember { ParticleField() }
     val props = remember { Props() }
 
-    fun react(line: String, f: BuddyMood.Face?) { reaction = line; faceOverride = f; reactionKey++; state = BuddyMood.now(ctx); WidgetSync.refreshCached(ctx) }
+    // The widgets show the buddy's mood too, but redrawing every widget on each pat (once a second
+    // while stroking) kept the phone busy and made this page stutter: they catch up on leaving.
+    var touched by remember { mutableStateOf(false) }
+    DisposableEffect(Unit) { onDispose { if (touched) WidgetSync.refreshCached(ctx) } }
+    fun react(line: String, f: BuddyMood.Face?) { reaction = line; faceOverride = f; reactionKey++; state = BuddyMood.now(ctx); touched = true }
     fun hopOnce(height: Float = 1f) = scope.launch {
         if (reduce) return@launch
         squash.animateTo(.86f, spring(.7f, 900f))

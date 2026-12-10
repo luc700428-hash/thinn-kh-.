@@ -275,25 +275,71 @@ fun AppUpdatePage(onClose: () -> Unit) {
 }
 
 
-/** The Google Play build's update page: Play installs updates, so it opens the app's Play listing. */
+/**
+ * The Google Play build's update page: the same check → download → install flow and status card as
+ * before, with Google Play downloading and installing. A copy installed outside Play is pointed at
+ * its Play listing instead, since Play can only update copies it installed or now owns.
+ */
 @Composable
 private fun PlayStoreUpdatePage(onClose: () -> Unit) {
     val context = LocalContext.current
+    val haptic = LocalHapticEngine.current
     val palette = MaterialTheme.colorScheme
-    val version = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty() }
-    Column(Modifier.fillMaxSize().background(palette.background).statusBarsPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onClose) { Icon(Icons.Rounded.ArrowBackIosNew, "返回") }
-            Text("軟體更新", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = palette.onBackground)
+    val scope = rememberCoroutineScope()
+    val prefs = remember(context) { context.getSharedPreferences("thinn_settings", android.content.Context.MODE_PRIVATE) }
+    var automatic by remember { mutableStateOf(prefs.getBoolean("check_updates_automatically", true)) }
+    val state = PlayUpdates.state
+    val launcher = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartIntentSenderForResult()) { result ->
+        if (result.resultCode != android.app.Activity.RESULT_OK) PlayUpdates.declined()
+    }
+    fun check() { haptic?.play(HapticEngine.Event.TAP); scope.launch { PlayUpdates.check(context) } }
+    LaunchedEffect(Unit) { if (state !is NextOtaState.Downloading && state != NextOtaState.ReadyToInstall) PlayUpdates.check(context) }
+    // Back from Play (or from the background): pick up a download that finished meanwhile.
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME && PlayUpdates.state !is NextOtaState.Checking) scope.launch { PlayUpdates.check(context) }
         }
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(palette.surfaceVariant.copy(alpha = .6f)).padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("目前版本 $version", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
-            val outside = remember { PlayMove.installedOutsidePlay(context) }
-            // From GitHub: Play signs with the same key, so its page offers this copy's next update in place.
-            Text(if (outside) "thinn-khì 已改由 Google Play 發布。打開 Play 商店頁面，之後的更新都會由 Google Play 自動完成，不用重新安裝。"
-                else "此版本由 Google Play 自動更新", fontSize = 15.sp, lineHeight = 21.sp, color = palette.onSurfaceVariant)
-            Button(onClick = { PlayMove.open(context) }, modifier = Modifier.fillMaxWidth()) { Text("在 Google Play 查看") }
+        lifecycle.addObserver(observer); onDispose { lifecycle.removeObserver(observer) }
+    }
+    val outside = remember { PlayMove.installedOutsidePlay(context) }
+    Column(Modifier.fillMaxSize().background(palette.background).statusBarsPadding().navigationBarsPadding()) {
+        Box(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+            io.atmos.weather.ui.IOS27RoundControl("‹", onClick = onClose,
+                modifier = Modifier.align(Alignment.CenterStart), fill = palette.surface, foreground = palette.onSurface)
+            Text("軟體更新", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+        }
+        Column(Modifier.fillMaxSize().appleBouncingScroll().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+            Spacer(Modifier.height(14.dp))
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(palette.surface)) {
+                ApplePullDownMenu(label = "自動更新", choices = listOf("開啟", "關閉"),
+                    selected = if (automatic) "開啟" else "關閉", onChoose = { choice ->
+                        automatic = choice == "開啟"
+                        prefs.edit().putBoolean("check_updates_automatically", automatic).apply()
+                        UpdateCheckWorker.schedule(context)
+                    }, modifier = Modifier.padding(horizontal = 16.dp))
+            }
+            Text("開啟後，Google Play 有新版本時會通知你。", fontSize = 14.sp, lineHeight = 19.sp,
+                color = palette.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp, vertical = 7.dp))
+            Spacer(Modifier.height(12.dp))
+            NextOtaStatusCard(state = state,
+                onCheck = { check() },
+                onDownload = {
+                    haptic?.play(HapticEngine.Event.TAP)
+                    if (!PlayUpdates.download(context, launcher)) PlayMove.open(context)
+                },
+                onInstall = { haptic?.play(HapticEngine.Event.RELEASE); PlayUpdates.install(context) },
+                version = PlayUpdates.offered ?: BuildConfig.VERSION_NAME,
+                sizeBytes = PlayUpdates.totalBytes.takeIf { it > 0 },
+                hasPending = PlayUpdates.offered != null,
+                reduceTransparency = prefs.getBoolean("reduce_transparency", false))
+            Spacer(Modifier.height(12.dp))
+            Text(if (outside && !PlayUpdates.reachable) "這份 thinn-khì 不是從 Google Play 安裝的。打開 Play 商店頁面，之後的更新就會由 Google Play 完成，不用重新安裝。"
+                else "更新由 Google Play 下載與安裝，下載時可以繼續使用 App。",
+                fontSize = 14.sp, lineHeight = 19.sp, color = palette.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp))
+            Text("在 Google Play 查看", color = palette.primary, fontSize = 15.sp,
+                modifier = Modifier.clickable { PlayMove.open(context) }.padding(16.dp))
+            Spacer(Modifier.height(24.dp))
         }
     }
 }

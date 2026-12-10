@@ -8,7 +8,9 @@ class V25UpdateCenter(unittest.TestCase):
         card=(BASE/'next/NextOtaPresentation.kt').read_text(encoding='utf-8')
         self.assertIn('version=pending?.version ?: BuildConfig.VERSION_NAME',src)
         self.assertIn('sizeBytes=pending?.sizeBytes ?: latestChecked?.sizeBytes,releaseNotes=if(pending!=null)pendingDelta else ""',src)
-        self.assertEqual(src.count('NextOtaStatusCard('),1)
+        # One status card on the GitHub page and one on the Google Play page (same check → download → install flow).
+        self.assertEqual(src.count('NextOtaStatusCard('),2)
+        self.assertIn('PlayUpdates.download(context, launcher)',src)
         for expected in ('此版本已安裝在你的手機','這次更新帶來什麼',
                          'UpdateVersionArtwork(version)','立即更新','今晚更新'):
             self.assertIn(expected,card)

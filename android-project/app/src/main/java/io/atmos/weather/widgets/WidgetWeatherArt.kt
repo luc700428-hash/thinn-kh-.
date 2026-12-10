@@ -7,9 +7,9 @@ import kotlin.math.*
 
 /** Original layered weather artwork; two bounded frames, shared by all widget sizes. */
 object WidgetWeatherArt {
-    private val cache=object:LruCache<String,Bitmap>(2*1024*1024) {
+    private val cache=io.atmos.weather.MemoryRelief.track(object:LruCache<String,Bitmap>(2*1024*1024) {
         override fun sizeOf(key:String,value:Bitmap)=value.allocationByteCount
-    }
+    })
     fun condition(code:Int?):WeatherCondition=when(code) {
         0,1->WeatherCondition.CLEAR;2->WeatherCondition.PARTLY_CLOUDY;3->WeatherCondition.CLOUDY
         45,48->WeatherCondition.FOG;51,53,55,56,57,61,63,65,66,67,80,81,82->WeatherCondition.RAIN

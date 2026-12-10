@@ -1,8 +1,10 @@
 # thinn-khì release rules.
-# Every class of the app stays as written (JSON models, services, widgets, receivers): R8 only
-# optimises and trims the libraries, which is where Compose gains its speed.
+# Every class of the app stays as written (JSON models, services, widgets, receivers, WorkManager
+# workers saved by class name, enums saved by name): R8 optimises, trims and renames the libraries
+# only. Renaming libraries is what Google Play's DEX code optimization requirement asks for (at least
+# 25% obfuscation); each library ships its own keep rules for what it loads by name. Crash and freeze
+# logs stay readable because the app's own class and method names are unchanged.
 -keep class io.atmos.weather.** { *; }
--dontobfuscate
 -keepattributes Signature,InnerClasses,EnclosingMethod,*Annotation*,SourceFile,LineNumberTable
 
 # Filament calls back into its Java classes from native code.

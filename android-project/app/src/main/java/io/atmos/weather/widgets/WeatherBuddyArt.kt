@@ -32,7 +32,7 @@ object WeatherBuddyArt {
         WeatherCondition.FOG,WeatherCondition.HAZE,WeatherCondition.DUST,WeatherCondition.DUST_STORM->Kind.MIST
         else->Kind.UNKNOWN
     }
-    private val cache=object:LruCache<String,Bitmap>(8*1024*1024){override fun sizeOf(key:String,value:Bitmap)=value.allocationByteCount}
+    private val cache=io.atmos.weather.MemoryRelief.track(object:LruCache<String,Bitmap>(8*1024*1024){override fun sizeOf(key:String,value:Bitmap)=value.allocationByteCount})
     private fun image(key:String,size:Int,draw:(Canvas,Paint)->Unit):Bitmap = synchronized(cache) {
         cache.get(key)?:Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888).also {b->
             val canvas=Canvas(b);canvas.scale(size/100f,size/100f)

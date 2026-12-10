@@ -49,7 +49,7 @@ internal fun EarthquakeReport.foreign(): Boolean {
     val edge = remember { android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { style = android.graphics.Paint.Style.STROKE; strokeJoin = android.graphics.Paint.Join.ROUND } }
     Canvas(modifier.graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
         .semantics { contentDescription = "震央地圖：${report.location}" }) {
-        val proj = JapanProjection(size.width, size.height, 0f, 0f, 0f, 1f, Offset.Zero, lon, lat, if (japan) 1100.0 else 1500.0)
+        val proj = (if (japan) 1100.0 else 1500.0).let { span -> JapanProjection(size.width, size.height, 0f, 0f, 0f, 1f, Offset.Zero, lon, lat, span, span) }
         val canvas = drawContext.canvas.nativeCanvas
         canvas.save(); canvas.clipRect(0f, 0f, size.width, size.height); canvas.concat(proj.matrix())
         val scale = (111.2 * proj.pxPerKm).toFloat()

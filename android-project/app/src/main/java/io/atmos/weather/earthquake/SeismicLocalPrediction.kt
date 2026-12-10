@@ -35,6 +35,12 @@ internal data class LocalEewPrediction(
 internal object SeismicLocalPrediction {
     fun resolve(incident:EewIncident,place:SeismicPlace?,nowMs:Long=System.currentTimeMillis()):LocalEewPrediction {
         if(incident.cancelled)return LocalEewPrediction(intensityReason="速報已取消",arrivalReason="速報已取消")
+        // Abroad (JMA / CENC / Malaysia): the phone already worked out the grade and arrival where it is.
+        incident.localGrade?.takeIf{it.isNotBlank()}?.let{grade->
+            val arrival=incident.localArrivalAtMs
+            return LocalEewPrediction(grade,PredictionOrigin.LOCAL_MODEL,arrival,arrival?.let{PredictionOrigin.LOCAL_MODEL},
+                "本機推算 · 依規模、深度與距離",if(arrival!=null)"本機 IASP91 模型估算" else "來源缺少可靠發震時間")
+        }
         if(place==null || !validPlace(place))return LocalEewPrediction(
             intensityReason="尚未取得所在地 · 請在地震設定選擇地區",
             arrivalReason="尚未取得所在地 · 無法計算抵達時間")

@@ -609,6 +609,7 @@
 1ed6402a	{0} ngày trước
 1ee29f9a	Mã Tổ
 1ee8b5a0	Ở đây có:
+1f24b033	Bản thinn-khì này không được cài từ Google Play. Mở trang Play Store, các bản cập nhật sau sẽ đến từ Google Play mà không cần cài lại.
 1f56155c	Nhiệt độ sáu giờ tới
 1f5a5d2c	Thông báo
 1f5fd9fb	Bíp bíp
@@ -994,6 +995,7 @@
 3444c188	Mặc định hệ thống (có thể dùng Google TTS)
 3448d0d7	Lấy nét
 3455c96a	Khoảng {0} km phía trước
+345a6d6e	Cường độ và thời gian đến tại chỗ là ước tính trên máy. Hãy theo cảnh báo chính thức tại địa phương.
 345d2edb	Âm báo
 345ed071	Thông báo thử
 34734b4d	Dự phòng khi ứng dụng không mở; truyền chủ đề FCM miễn phí có thể trễ do tiết kiệm pin, ngoại tuyến hoặc mạng
@@ -1148,6 +1150,7 @@
 3c166802	Cảnh báo thời tiết
 3c185dfb	Sáng tối chênh {0}°; mặc nhiều lớp là tiện nhất
 3c213786	Hướng dẫn hành động phòng chống thiên tai
+3c21b6a0	Google Play tải về và cài đặt bản cập nhật. Bạn vẫn dùng ứng dụng được trong khi tải.
 3c4b8116	Có lúc nhiệt độ hoặc cảm nhận dưới 4°C, đặc biệt chú ý rét; giữ ấm đầu, cổ và tay chân, người già và trẻ nhỏ tránh ở ngoài trời lâu.
 3c537aea	Việc cá nhân kế tiếp trong đồng hồ bạn Q
 3c7623ac	Đang chờ nguồn cung cấp độ lớn và tâm chấn…
@@ -2347,6 +2350,7 @@
 7df023b8	Thấp nhất
 7dff26c9	 · cập nhật chính thức {0}
 7e072db8	Có thể mưa trong 3 giờ tới, mang ô
+7e1e7e22	Sao chép nhật ký giật đơ
 7e448ca5	Mở cửa thông gió
 7e699ac9	; trời nóng, nhớ uống nước
 7e77cdba	; nhớ chống nắng
@@ -2803,6 +2807,7 @@
 96ae41f6	Tốc độ dòng chảy {0}
 96d34a74	Dựa vào vị trí và tốc độ của điện thoại; giờ đến ga là ước tính, hãy theo thông báo tại ga và trên tàu.
 96e0b0e1	Đài Nam
+96e2e9ce	Ước tính trên máy · theo độ lớn, độ sâu và khoảng cách
 96fde8e5	{0} thông báo gần đây
 9706a5d4	Ép hiển thị ở Hz cao nhất của điện thoại; tốn pin và nóng hơn. Khi tắt, hệ thống tự điều chỉnh
 972d58ef	Hãy theo cảnh báo thiên tai chính thức
@@ -3157,6 +3162,7 @@ a8a8e6a6	Sợ gió
 a8a9cfde	Đốm sáng
 a8cee9bc	Hukou
 a8d4f42e	Chưa có quyền báo thức chính xác; báo thức có thể reo trễ.
+a8eaea9a	Nhật ký giật đơ (chỉ lưu trên máy, không tự tải lên)
 a8fc7952	Hồng hào
 a911c9f0	Cửa hàng tiện lợi
 a9351af9	Bắc
@@ -3325,6 +3331,7 @@ b1543c31	Thử nghiệm
 b15b82d7	Tên đường
 b168655a	⚡ Chú ý dông
 b170c8f4	Khóa gas, kiểm tra lối thoát và người nhà, chú ý dư chấn
+b17980f8	Không kết nối được Google Play. Hãy chắc rằng ứng dụng được cài từ Play Store và thử lại sau.
 b179d747	Đã công bố nghỉ làm nghỉ học
 b179f991	Tải lại
 b17a459f	Zhongli
@@ -3457,6 +3464,7 @@ b867bae4	Giám sát trực tiếp
 b87dc6be	Cẩn thận khi đi xe đạp hoặc che ô
 b899f8f9	Hiện thời gian dữ liệu
 b8a8a155	Nhẹ nhàng
+b8ab14a8	Không thể cài đặt tại đây. Hãy cập nhật trong Google Play.
 b8c3b3e1	Động đất gần đây
 b8c7462f	Những ngày nào
 b8c77c17	Việc cần làm
@@ -4055,6 +4063,7 @@ d7bc139e	Gần bằng nhiệt độ không khí
 d828af6a	Sao Hỏa
 d82ef7f0	Thông báo chính thức không có danh sách khu vực cảnh báo có thể đối chiếu; hãy mở bản đồ cảnh báo chính thức.
 d85c58b6	Người ủng hộ
+d8615d52	Tải từ Google Play thất bại. Vui lòng thử lại sau.
 d862ec31	Ô liu
 d863f622	Mạng
 d89a9b8a	Kết thúc phát lại lịch sử
@@ -4374,6 +4383,7 @@ eab5d243	Ước tính trên máy · chỉ để tham khảo
 ead6fbda	Thông báo & giọng nói
 ead70081	Cường độ {0}
 eaebbfc4	Nơi làm việc · {0}
+eaebd963	Google Play có phiên bản mới. Mở Cập nhật phần mềm để tải và cài đặt.
 eb19d5a1	Thông báo, âm báo và bản đồ
 eb3e2381	Khả năng mưa vài giờ tới, đếm ngược khi sắp mưa
 eb56698b	Cảnh giác
@@ -4506,6 +4516,7 @@ f1a4c1ec	{0} · đang kết nối trực tiếp
 f1b232e0	Áo mưa
 f1c53635	Ánh sáng nút
 f1c6313d	☁ Nhiều mây
+f1cb6699	Đã ghi {0} lần màn hình đứng hơn 0,7 giây. Sao chép và gửi cho nhà phát triển để tìm nguyên nhân.
 f1e9a5f9	Có chân
 f2032956	Rung lắc dữ dội
 f2461fe4	Tuyết lớn thoáng qua
@@ -4731,6 +4742,7 @@ fdf97622	Đã báo cáo
 fdff48af	Bạn sợ nóng: mặc đồ sáng màu rộng rãi, uống nước, nghỉ chỗ mát.
 fe07d5a8	Số tiền ủng hộ
 fe15b10d	Đã thêm "{0}", sẽ tự kiểm tra khi đến giờ.
+fe172c2a	Khi bật, bạn sẽ được báo khi Google Play có phiên bản mới.
 fe1dbadd	Thời gian cập nhật, bộ nhớ đệm và trạng thái cũ
 fe2432cc	Hỗ trợ dịch vụ thông báo đẩy và dữ liệu
 fe250382	Gió giật khá mạnh, tránh bờ biển, nơi cao và biển hiệu; khi mưa gió lớn hãy hoãn việc ra ngoài không cần thiết.
