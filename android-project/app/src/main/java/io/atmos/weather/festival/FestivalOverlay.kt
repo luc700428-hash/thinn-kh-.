@@ -2,7 +2,6 @@ package io.atmos.weather.festival
 
 import io.atmos.weather.ui.AppText as Text
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -10,7 +9,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -126,7 +125,6 @@ fun FestivalOverlay(host: Boolean) {
                 if (FestivalDirector.preview != null) {
                     if (show != null) {
                         val s = (now - show.start) / 1000f
-                        drawRect(Color(0xFF060814), alpha = minOf(1f, s / 1.5f, (show.seconds - s) / 2.5f).coerceIn(0f, 1f) * .55f)
                         fireworks(showShells(show), s)
                         if (show.firecrackers) firecrackerSparks(t)
                     } else if (festival != null && FestivalCalendar.isNight(now) && festival in NIGHT_FIREWORKS) {
@@ -223,9 +221,12 @@ fun FestivalBackdrop() {
 private val NIGHT_FIREWORKS = setOf(Festival.NATIONAL_DAY, Festival.LUNAR_NEW_YEAR, Festival.NEW_YEAR, Festival.NEW_YEARS_EVE)
 private val NATIONAL_COLOURS = listOf(Color(0xFFFE0000), Color(0xFF000095), Color.White, Color(0xFFFF5A6E), Color(0xFF3D5AFE))
 
-private val shadowed = TextStyle(shadow = Shadow(Color(0x99000000), Offset(0f, 2f), 14f))
+private val SPARKLE = listOf(Color(0xFFFFE6A0), Color(0xFFFF7AD9), Color(0xFF7CDBFF), Color.White)
 
-/** The greeting, the countdown and the midnight line: always white on a dark glass pill, readable on any theme. */
+// A deep soft shadow instead of a card: the words read on a bright sky and the page stays usable.
+private val shadowed = TextStyle(shadow = Shadow(Color(0xF2000000), Offset(0f, 1.5f), 18f))
+
+/** The greeting, the countdown and the midnight line: white words with a soft shadow, no card, so the page stays usable. */
 @Composable
 internal fun FestivalWords(clock: androidx.compose.runtime.MutableLongState) {
     val greeting by remember { derivedStateOf {
@@ -240,7 +241,6 @@ internal fun FestivalWords(clock: androidx.compose.runtime.MutableLongState) {
         val now = clock.longValue
         FestivalCalendar.show(now)?.takeIf { now - it.start < 8_000 }?.title
     } }
-    val glass = Color(0xE6121620)
     Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
         // The greeting: a small card a third of the way down, centred, gone after six seconds.
         if (countdown == null && headline == null) greeting?.let { f ->
@@ -251,23 +251,55 @@ internal fun FestivalWords(clock: androidx.compose.runtime.MutableLongState) {
                     alpha = minOf(inP, (6f - p) / .6f).coerceIn(0f, 1f)
                     val sc = .88f + .12f * (1f - (1f - inP) * (1f - inP)); scaleX = sc; scaleY = sc
                 }
-                .background(glass, RoundedCornerShape(26.dp)).padding(horizontal = 24.dp, vertical = 18.dp),
+                // No card behind the words: the page stays visible and usable through the celebration;
+                // a soft shadow keeps the words readable on any sky.
+                .padding(horizontal = 24.dp, vertical = 18.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(emojiFor(f), fontSize = 40.sp, lineHeight = 48.sp)
-                Text(f.label, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(top = 4.dp))
-                Text(f.greeting, color = Color.White.copy(alpha = .86f), fontSize = 15.sp, lineHeight = 21.sp,
-                    textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
+                // The emoji pops in with a burst of little stars around it.
+                Box(contentAlignment = Alignment.Center) {
+                    Canvas(Modifier.size(120.dp)) {
+                        val p = FestivalDirector.progress(FestivalDirector.Pass.BANNER, clock.longValue) ?: 6f
+                        val k = (p / 1.3f).coerceIn(0f, 1f)
+                        if (k in .001f..0.999f) {
+                            val ease = 1f - (1f - k) * (1f - k) * (1f - k)
+                            for (i in 0 until 14) {
+                                val a = i / 14f * 6.2832f + .3f
+                                val r = size.minDimension * (.14f + .38f * ease) * (if (i % 2 == 0) 1f else .78f)
+                                val at = center + Offset(kotlin.math.cos(a) * r, kotlin.math.sin(a) * r)
+                                val c = SPARKLE[i % SPARKLE.size].copy(alpha = (1f - k).coerceIn(0f, 1f))
+                                val len = (1f - k) * 5.dp.toPx() + 1.5f.dp.toPx()
+                                drawLine(c, at - Offset(len, 0f), at + Offset(len, 0f), 1.6f.dp.toPx())
+                                drawLine(c, at - Offset(0f, len), at + Offset(0f, len), 1.6f.dp.toPx())
+                            }
+                        }
+                    }
+                    Text(emojiFor(f), fontSize = 44.sp, lineHeight = 52.sp, modifier = Modifier.graphicsLayer {
+                        val p = FestivalDirector.progress(FestivalDirector.Pass.BANNER, clock.longValue) ?: 6f
+                        // Overshoot, settle, then a gentle bob.
+                        val k = (p / .55f).coerceIn(0f, 1f)
+                        val pop = if (k < 1f) 1f - (1f - k) * (1f - k) * (1f - k) * .6f + .22f * kotlin.math.sin(k * 3.1416f) else 1f + .04f * kotlin.math.sin(p * 4f)
+                        scaleX = pop; scaleY = pop
+                        rotationZ = if (k < 1f) (1f - k) * -18f else kotlin.math.sin(p * 3f) * 3f
+                    })
+                }
+                // The festival's name in a gold sheen that sweeps across once.
+                Text(f.label, fontSize = 24.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 2.dp), style = shadowed.copy(brush = androidx.compose.ui.graphics.Brush.linearGradient(
+                        listOf(Color.White, Color(0xFFFFE6A0), Color.White),
+                        start = Offset(-300f + 900f * (((FestivalDirector.progress(FestivalDirector.Pass.BANNER, clock.longValue) ?: 6f) / 2.2f).coerceIn(0f, 1f)), 0f),
+                        end = Offset(-60f + 900f * (((FestivalDirector.progress(FestivalDirector.Pass.BANNER, clock.longValue) ?: 6f) / 2.2f).coerceIn(0f, 1f)), 40f))))
+                Text(f.greeting, color = Color.White.copy(alpha = .92f), fontSize = 15.sp, lineHeight = 21.sp,
+                    textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp), style = shadowed)
             }
         }
         // The countdown: a compact capsule above the bottom bar, out of the way of every page's header.
         countdown?.let { (title, left) ->
             Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 108.dp)
-                .background(glass, RoundedCornerShape(22.dp)).padding(horizontal = 22.dp, vertical = 10.dp),
+                .padding(horizontal = 22.dp, vertical = 10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(title, color = Color.White.copy(alpha = .8f), fontSize = 14.sp, maxLines = 1)
+                Text(title, color = Color.White.copy(alpha = .9f), fontSize = 14.sp, maxLines = 1, style = shadowed)
                 Text("%02d:%02d".format(left / 60, left % 60), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold,
-                    style = TextStyle(fontFeatureSettings = "tnum"))
+                    style = shadowed.copy(fontFeatureSettings = "tnum"))
             }
             if (left in 1..10) {
                 Text("$left", Modifier.align(Alignment.Center).graphicsLayer {

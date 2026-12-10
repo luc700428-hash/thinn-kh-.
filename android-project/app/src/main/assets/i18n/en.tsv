@@ -1223,6 +1223,7 @@
 3eff85b0	Penghu County
 3f1b9c76	Reads the system's actual permissions and background work status. ENQUEUED only means scheduled; on-time notifications aren't guaranteed.
 3f1d03be	Latitude, longitude or forecast time missing
+3f21caa3	Festival greetings no longer cover the screen; fireworks are bigger and brighter, and greetings arrive with a burst of stars
 3f22d545	Reduce transparency
 3f347777	Typhoon track
 3f44f964	Alerts, emergency alerts, updates and earthquake reports all switch to this style; tap to preview.

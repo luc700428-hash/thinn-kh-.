@@ -59,9 +59,10 @@ object Fireworks {
         else Type.entries[r.nextInt(Type.entries.size)]
         val colour = if (type == Type.WILLOW) GOLD else PALETTE[r.nextInt(PALETTE.size)]
         val second = PALETTE[r.nextInt(PALETTE.size)]
-        val count = when (type) { Type.PALM -> 9; Type.RING -> 48; Type.HEART -> 56; Type.WILLOW -> 70; Type.DOUBLE -> 110; else -> 110 }
+        val count = when (type) { Type.PALM -> 9; Type.RING -> 56; Type.HEART -> 64; Type.WILLOW -> 80; Type.DOUBLE -> 130; else -> 130 }
+        // Wide bursts: a big shell fills a good part of the sky, as from a rooftop on New Year's Eve.
         return Shell(at, 1.05f + r.nextFloat() * .55f, .12f + r.nextFloat() * .76f, .14f + r.nextFloat() * .26f,
-            type, colour, second, count, .26f + r.nextFloat() * .14f, r.nextInt(), r.nextFloat())
+            type, colour, second, count, .38f + r.nextFloat() * .2f, r.nextInt(), r.nextFloat())
     }
 
     /** One shell in each 20-second slot (its time counted from the slot's start): the odd firework on a festive night. */

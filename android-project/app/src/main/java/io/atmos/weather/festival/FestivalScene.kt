@@ -30,11 +30,15 @@ import kotlin.math.sin
  * Everything the festivals draw, in plain vector shapes (no images, no characters from anyone
  * else's work). Each function is a pure picture of time [t] (seconds) so it can run in any window.
  */
+private val TRAIL_SHORT = floatArrayOf(.05f, .1f)
+private val TRAIL_LONG = floatArrayOf(.06f, .12f, .2f, .28f)
+
 internal class FestivalScene(private val density: Float, private val light: Boolean) {
     private val u = density
-    private val points = FloatArray(2 * 200)
-    private val trail = FloatArray(2 * 200)
+    private val points = FloatArray(2 * 240)
+    private val trail = FloatArray(2 * 240)
     private val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND; style = Paint.Style.STROKE }
+    private val glow = Paint(Paint.ANTI_ALIAS_FLAG)
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
     private var flag: ImageBitmap? = null
 
@@ -558,29 +562,51 @@ internal class FestivalScene(private val density: Float, private val light: Bool
                 }
                 val a = Fireworks.alpha(sh, s)
                 val tau = s - sh.burst
-                if (tau < .25f && !light) {
-                    val flash = (1f - tau / .25f) * .22f
-                    nc.drawCircle(sh.x * w, sh.apex * h, minOf(w, h) * .45f, Paint().apply {
-                        shader = android.graphics.RadialGradient(sh.x * w, sh.apex * h, minOf(w, h) * .45f,
-                            (sh.colour and 0x00FFFFFF) or ((flash * 255).toInt() shl 24), sh.colour and 0x00FFFFFF, android.graphics.Shader.TileMode.CLAMP)
-                    })
+                val cx = sh.x * w; val cy = sh.apex * h
+                if (tau < .3f && !light) {
+                    // The burst: a coloured bloom lighting the sky, and a white-hot core for a blink.
+                    val flash = (1f - tau / .3f)
+                    glow.shader = android.graphics.RadialGradient(cx, cy, minOf(w, h) * .5f,
+                        (sh.colour and 0x00FFFFFF) or ((flash * .26f * 255).toInt() shl 24), sh.colour and 0x00FFFFFF, android.graphics.Shader.TileMode.CLAMP)
+                    nc.drawCircle(cx, cy, minOf(w, h) * .5f, glow)
+                    if (tau < .09f) {
+                        dot.color = 0xFFFFFFFF.toInt(); dot.alpha = ((1f - tau / .09f) * 255).toInt(); dot.strokeWidth = 18f * u * (1f - tau / .09f * .5f)
+                        nc.drawPoint(cx, cy, dot)
+                    }
                 }
                 val layers = if (sh.type == Fireworks.Type.DOUBLE) 2 else 1
                 for (layer in 0 until layers) {
                     val colour = if (layer == 0) sh.colour else sh.second
                     val count = Fireworks.stars(sh, s, w, h, points, 0f, layer)
-                    if (!light && (sh.type == Fireworks.Type.WILLOW || sh.type == Fireworks.Type.CHRYSANTHEMUM || sh.type == Fireworks.Type.PALM)) {
-                        for (lag in listOf(.06f, .12f, .2f)) {
+                    // Every shell leaves streaks; willows, chrysanthemums and palms leave long ones.
+                    if (!light) {
+                        val long = sh.type == Fireworks.Type.WILLOW || sh.type == Fireworks.Type.CHRYSANTHEMUM || sh.type == Fireworks.Type.PALM
+                        for (lag in if (long) TRAIL_LONG else TRAIL_SHORT) {
                             val tc = Fireworks.stars(sh, s, w, h, trail, lag, layer)
-                            dot.color = colour; dot.alpha = (a * (110 - lag * 400)).toInt().coerceIn(0, 255); dot.strokeWidth = (2.2f - lag * 5) * u
+                            dot.color = if (long) blend(colour, Fireworks.GOLD, .35f) else colour
+                            dot.alpha = (a * (120 - lag * 420)).toInt().coerceIn(0, 255); dot.strokeWidth = (2.4f - lag * 5.5f).coerceAtLeast(.6f) * u
                             nc.drawPoints(trail, 0, tc * 2, dot)
                         }
                     }
-                    // Stars cool from white to their colour.
                     val hot = (1f - tau / .35f).coerceIn(0f, 1f)
+                    val core = (if (sh.type == Fireworks.Type.PALM) 3.6f else 2.3f) * u * (1f - tau / sh.life * .4f)
+                    // A soft halo round each star, so the burst glows instead of looking like dots.
+                    if (!light) {
+                        dot.color = colour; dot.alpha = (a * 55).toInt().coerceIn(0, 255); dot.strokeWidth = core * 3.6f
+                        nc.drawPoints(points, 0, count * 2, dot)
+                    }
+                    // Stars cool from white to their colour.
                     dot.color = blend(colour, 0xFFFFFFFF.toInt(), hot); dot.alpha = (a * 255).toInt().coerceIn(0, 255)
-                    dot.strokeWidth = (if (sh.type == Fireworks.Type.PALM) 4.4f else 3.1f) * u * (1f - tau / sh.life * .4f)
+                    dot.strokeWidth = core
                     nc.drawPoints(points, 0, count * 2, dot)
+                    // The end of a burst crackles: a few stars flick to white and back.
+                    val p = tau / sh.life
+                    if (p > .55f && !light) {
+                        dot.color = 0xFFFFFFFF.toInt(); dot.alpha = (a * 230).toInt().coerceIn(0, 255); dot.strokeWidth = core * .8f
+                        val tick = (tau * 14f).toInt()
+                        var k = (tick + sh.seed and 7) * 2
+                        while (k < count * 2) { nc.drawPoint(points[k], points[k + 1], dot); k += 16 }
+                    }
                 }
             }
         }

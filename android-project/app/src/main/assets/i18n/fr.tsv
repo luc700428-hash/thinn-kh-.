@@ -1223,6 +1223,7 @@
 3eff85b0	Comté de Penghu
 3f1b9c76	Lit les autorisations réelles du système et l’état des tâches en arrière-plan. ENQUEUED signifie seulement programmé ; une notification à l’heure n’est pas garantie.
 3f1d03be	Latitude, longitude ou heure de prévision manquante
+3f21caa3	Les vœux de fête ne masquent plus l'écran ; feux d'artifice plus grands et plus brillants, vœux accompagnés d'étoiles
 3f22d545	Réduire la transparence
 3f347777	Trajectoire du typhon
 3f44f964	Alertes, alertes d’urgence, mises à jour et rapports de séisme adoptent tous ce style ; touchez pour écouter.

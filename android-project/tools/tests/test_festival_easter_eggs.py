@@ -29,6 +29,13 @@ class FestivalEasterEggTests(unittest.TestCase):
         self.assertIn('FestivalDirector.disabled', overlay)
         self.assertIn('rememberAppleReduceMotion', overlay)
 
+    def test_words_never_sit_on_a_card(self):
+        # A card behind the greeting or countdown hid the weather and the page under it.
+        overlay = (SRC / 'FestivalOverlay.kt').read_text()
+        words = overlay.split('internal fun FestivalWords', 1)[1].split('private fun emojiFor', 1)[0]
+        self.assertNotIn('.background(', words)
+        self.assertNotIn('drawRect(Color(0xFF060814), alpha = minOf(1f, s / 1.5f, (show.seconds - s) / 2.5f).coerceIn(0f, 1f) * .55f)', overlay)
+
     def test_sounds_respect_silent_mode_and_setting(self):
         sound = (SRC / 'FestivalSound.kt').read_text()
         self.assertIn('RINGER_MODE_NORMAL', sound)
