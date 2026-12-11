@@ -1373,6 +1373,7 @@
 46df2841	Weihnachtsschnee und Weihnachtsmann, Silvester-Feuerwerk mit Countdown, Laternen zum Mondneujahr und mehr
 46f29539	Es regnet; lässt voraussichtlich gegen {0} nach
 46ffe46f	Amtliche Daten werden aktualisiert, neuere Meldungen sind enthalten; prüfe die Gebiete im Originaltext.
+470eabbf	Direkt nach dem Start flüssiger, kein Ruckeln mehr
 470f7116	Hier sind Daten früherer Warnungen. Übe hinlegen, schützen und festhalten.
 4720e269	Dünungshöhe
 4724f67d	Mondphasen, Sonnen- und Mondrichtung, Sonnenauf- und -untergang, Mondauf- und -untergang
@@ -2862,6 +2863,7 @@
 98dcf482	Können Warnungen eingeblendet werden?
 98dd5394	Historische 921-Daten der CWA · lokale Szenarioübung
 98fa7028	Fahrmodus
+98fcaac7	Live-Updates erscheinen auf Samsung-Telefonen wieder in der Now Bar
 990ec594	 · Ankunft in etwa {0} s
 99397a4a	Stabil
 99926dc4	Vor dem Rausgehen den Regentrend prüfen
@@ -3178,6 +3180,7 @@ a883c63a	Miniaturlandschaften der Kreise
 a8882f73	Ist die Wetterseite geöffnet, erkennt die App anhand von Standort und Geschwindigkeit, ob du Zug oder Auto fährst; die Karte erscheint dann von selbst unter der Temperatur.
 a88f1bee	TREM-Net-Stationen
 a896a37f	CWA-Erdbebeninformationen
+a8a17e48	Dieses Update enthält Fehlerbehebungen und Verbesserungen:
 a8a8e6a6	Windempfindlich
 a8a9cfde	Glanzpunkt
 a8cee9bc	Hukou
@@ -3469,6 +3472,7 @@ b7aeac11	{0} {1} Std. {2} Min.
 b7b68015	Regenwahrscheinlichkeit steigt in den nächsten {0} Stunden
 b7b8d8d7	Diese Version ist bereits auf deinem Telefon installiert.
 b7c36a32	Stärkste Böe
+b7c78494	Weitere Widget-Textüberlappungen behoben, flüssiger, und ein paar Bugs gefangen
 b7da9b31	Eine erfüllt
 b7dfbd52	ExpTech SSE liefert Erdbebenfrühwarnungen und Echtzeit-Stationsdaten eines Drittanbieters ohne amtlich garantierte Vorwarnzeit. Die Überwachung muss eingeschaltet sein und kann offline, im Energiesparmodus oder bei Netzproblemen Warnungen verpassen.
 b8045a3c	Sehr heiß

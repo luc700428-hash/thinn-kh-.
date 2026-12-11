@@ -74,9 +74,13 @@ object WidgetSync {
         val since=cachedPendingSince.get()
         if(since>0&&now-since<10_000L&&cachedPendingManager?.get()===manager)return
         cachedPendingSince.set(now);cachedPendingManager=java.lang.ref.WeakReference(manager)
+        // Right after the app starts, the widgets wait a few seconds: redrawing every widget bitmap
+        // while the first screens are being drawn made launch stutter.
+        val sinceStart=android.os.SystemClock.uptimeMillis()-android.os.Process.getStartUptimeMillis()
+        val delay=if(sinceStart in 0 until 8_000L)(8_000L-sinceStart).coerceAtLeast(400L) else 400L
         manager.enqueueUniqueWork("thinn-widget-cached-view",ExistingWorkPolicy.REPLACE,
             OneTimeWorkRequestBuilder<WidgetCachedViewWorker>()
-                .setInitialDelay(400,TimeUnit.MILLISECONDS).build())
+                .setInitialDelay(delay,TimeUnit.MILLISECONDS).build())
     }
 }
 class WeatherWidgetWorker(context:Context,params:WorkerParameters):CoroutineWorker(context,params){

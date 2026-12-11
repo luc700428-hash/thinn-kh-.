@@ -58,20 +58,26 @@ class MainActivity : ComponentActivity() {
             PermissionGuide.canNotify(this)) {
             runCatching { io.atmos.weather.earthquake.ExpTechSeismicService.start(this) }
         }
-        WidgetSync.schedule(this)
-        // Speed-camera and enforcement lists: refreshed quietly in the background on launch (≤ every 12 h).
-        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { io.atmos.weather.transit.SpeedCameras.refresh(applicationContext) } }
-        CwaAlertWorker.schedule(this)
-        UpdateCheckWorker.schedule(this)
-        // Installed from GitHub: say once that updates now come from Google Play.
-        runCatching { io.atmos.weather.update.PlayMove.notifyOnce(this) }
-        EarthquakeReportWorker.schedule(this)
-        WeatherBriefingScheduler.reschedule(this)
-        io.atmos.weather.alarm.WeatherAlarmScheduler.reconcile(this)
-        // Recalculate future personal reminders after app restart / time-zone changes.
-        runCatching { io.atmos.weather.task.TaskReminderScheduler.sync(
-            this,io.atmos.weather.task.TaskStore.load(this)) }
-        CwaAlertWorker.checkNow(this)
+        // Housekeeping off the main thread: scheduling, alarms, reminders and the install-source
+        // check read files and talk to system services. Done here on launch, they held up the
+        // first frames, which is when the app felt stuck. None of it is needed to draw the page.
+        val app = applicationContext
+        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            fun step(block: () -> Unit) { runCatching(block) }
+            step { WidgetSync.schedule(app) }
+            step { CwaAlertWorker.schedule(app) }
+            step { UpdateCheckWorker.schedule(app) }
+            // Installed from GitHub: say once that updates now come from Google Play.
+            step { io.atmos.weather.update.PlayMove.notifyOnce(app) }
+            step { EarthquakeReportWorker.schedule(app) }
+            step { WeatherBriefingScheduler.reschedule(app) }
+            step { io.atmos.weather.alarm.WeatherAlarmScheduler.reconcile(app) }
+            // Recalculate future personal reminders after app restart / time-zone changes.
+            step { io.atmos.weather.task.TaskReminderScheduler.sync(app, io.atmos.weather.task.TaskStore.load(app)) }
+            step { CwaAlertWorker.checkNow(app) }
+            // Speed-camera and enforcement lists: refreshed quietly on launch (≤ every 12 h).
+            runCatching { io.atmos.weather.transit.SpeedCameras.refresh(app) }
+        }
         setContent {
             io.atmos.weather.ui.GlassQuality.Watch()
             val vm: WeatherViewModel = viewModel(factory=WeatherViewModel.Factory(AppContainer.repository(applicationContext), applicationContext))

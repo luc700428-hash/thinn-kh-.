@@ -66,8 +66,8 @@ object LiveUpdates {
     const val SAMSUNG_AUTOMATION="android.ongoingActivityNoti.automation"
     const val SAMSUNG_AUTOMATION_PACKAGE="android.ongoingActivityNoti.automationPackage"
     fun isSamsung()=Build.MANUFACTURER.equals("samsung",true)||Build.BRAND.equals("samsung",true)
-    /** Samsung before One UI 9 (Android 17): the automation key is its only way into the Now Bar. */
-    fun samsungAutomationPath()=isSamsung()&&Build.VERSION.SDK_INT<37
+    /** Every Samsung: the automation key is its only way into the Now Bar. */
+    fun samsungAutomationPath()=isSamsung()
 
     /**
      * A one-minute sample Live Update, so the user can see what the chip and lock-screen card look
@@ -114,9 +114,9 @@ object LiveUpdates {
         // Samsung One UI 8.5+ only lets allow-listed apps into the Now Bar and status-bar chip,
         // unless the notification is marked as an automation Live Update (its own SystemUI key).
         // The private "style" key is deliberately not set: it would send it to Samsung's card path.
-        // One UI 9 (Android 17) hands "automation" Live Updates to its AI agent, which shows them
-        // as "Gemini Intelligence" with Samsung's own icon. There the standard Live Update is used,
-        // so the card keeps thinn-khì's name and icon.
+        // On One UI 9 (Android 17) the automation key is still the only way into the Now Bar; the
+        // price is that Samsung labels the card "Gemini Intelligence" with its own icon. Being in the
+        // Now Bar matters more (decided after trying the standard path in r71, which left it out).
         if(allowed&&samsungAutomationPath())builder.addExtras(android.os.Bundle(2).apply {
             putBoolean(SAMSUNG_AUTOMATION,true)
             if(ctx!=null)putString(SAMSUNG_AUTOMATION_PACKAGE,ctx.packageName)

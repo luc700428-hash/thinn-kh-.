@@ -1373,6 +1373,7 @@
 46df2841	Christmas snow and Santa, New Year fireworks countdown, Lunar New Year lanterns and more
 46f29539	It's raining; expected to ease around {0}
 46ffe46f	Official data is updating and newer announcements are included; check the original text for areas.
+470eabbf	Smoother right after the app starts, no more stutter
 470f7116	Here is past alert data. Practise drop, cover and hold on.
 4720e269	Swell height
 4724f67d	Moon phases, sun and moon directions, sunrise, sunset, moonrise and moonset
@@ -2862,6 +2863,7 @@
 98dcf482	Can alerts pop up?
 98dd5394	CWA 921 historical data · local scenario drill
 98fa7028	Driving mode
+98fcaac7	Live updates on Samsung phones appear in the Now Bar again
 990ec594	 · arrives in about {0} s
 99397a4a	Stable
 99926dc4	Check the rain trend before you go out
@@ -3178,6 +3180,7 @@ a883c63a	County miniature scenes
 a8882f73	While the weather page is open, the app uses location and speed to tell whether you're on a train or driving, and the card appears below the temperature by itself.
 a88f1bee	TREM-Net stations
 a896a37f	CWA earthquake information
+a8a17e48	This update includes bug fixes and improvements:
 a8a8e6a6	Wind-sensitive
 a8a9cfde	Glint
 a8cee9bc	Hukou
@@ -3469,6 +3472,7 @@ b7aeac11	{0} {1} h {2} min
 b7b68015	Chance of rain rising over the next {0} hours
 b7b8d8d7	This version is already installed on your phone.
 b7c36a32	Maximum gust
+b7c78494	More widget text-overlap fixes, smoother performance, and we squashed a few bugs
 b7da9b31	Any holds
 b7dfbd52	ExpTech SSE is third-party earthquake early warning and live station data, with no official guarantee of warning time. Monitoring must be turned on and may miss alerts when offline, in battery saving or with network problems.
 b8045a3c	Very hot
