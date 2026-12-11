@@ -27,6 +27,7 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
+import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.appwidget.provideContent
 import androidx.glance.currentState
 import androidx.glance.layout.Box
@@ -43,6 +44,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -297,12 +299,27 @@ internal object PictureWidgets {
         if (atlas != null && mapRect.width() > 20f && mapRect.height() > 20f) {
             val view = WarningMapViewport(androidx.compose.ui.geometry.Rect(mapRect.left, mapRect.top, mapRect.right, mapRect.bottom), 119.95, 21.85, 122.1, 25.35)
             val m = view.matrix()
+            // One pixel of the map, in degrees (east–west degrees are the shorter on screen).
+            val onePixel = (.8 / view.scale).toFloat()
             val own = county?.replace('台', '臺')
             val wholeIsland = e?.title?.contains("颱風") == true || e?.kind == WidgetEvent.Kind.EEW
             // Your county last, so a neighbour that surrounds it (新北市 around 臺北市) never covers it.
             atlas.counties.filter { it.name !in setOf("金門縣", "連江縣") }.sortedBy { it.name.replace('台', '臺') == own }.forEach { shape ->
+                // The county outlines are survey-grade; a widget map is a few hundred pixels wide, so
+                // points closer than about a pixel are skipped and islets smaller than one are left out.
                 val path = Path()
-                shape.rings.forEach { r -> path.moveTo(r[0], r[1]); var i = 2; while (i < r.size) { path.lineTo(r[i], r[i + 1]); i += 2 }; path.close() }
+                shape.rings.forEach { r ->
+                    var minX = r[0]; var maxX = r[0]; var minY = r[1]; var maxY = r[1]
+                    var j = 2; while (j < r.size) { minX = min(minX, r[j]); maxX = max(maxX, r[j]); minY = min(minY, r[j + 1]); maxY = max(maxY, r[j + 1]); j += 2 }
+                    if (maxX - minX < onePixel && maxY - minY < onePixel) return@forEach
+                    path.moveTo(r[0], r[1]); var lx = r[0]; var ly = r[1]
+                    var i = 2
+                    while (i < r.size) {
+                        if (abs(r[i] - lx) + abs(r[i + 1] - ly) >= onePixel || i == r.size - 2) { path.lineTo(r[i], r[i + 1]); lx = r[i]; ly = r[i + 1] }
+                        i += 2
+                    }
+                    path.close()
+                }
                 path.transform(m)
                 val name = shape.name.replace('台', '臺')
                 val lit = name == own || (wholeIsland && e != null)
@@ -446,21 +463,36 @@ class ThinnCityWidget : GlanceAppWidget() {
     override val sizeMode: SizeMode = SizeMode.Exact
     override val stateDefinition = PreferencesGlanceStateDefinition
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val revision0 = runCatching { getAppWidgetState<Preferences>(context, PreferencesGlanceStateDefinition, id)[WidgetSync.VIEW_REVISION] }.getOrNull() ?: 0L
+        val data0 = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { OpticalWidgetData.read(context) }
+        WidgetPictures.prepare(context, id) { size -> cityJob(context, data0, size.width.value, size.height.value, revision0) }
         provideContent {
             val revision = currentState<Preferences>()[WidgetSync.VIEW_REVISION] ?: 0L
             val size = LocalSize.current
-            val data = remember(revision, size) { OpticalWidgetData.read(context) }
+            val data = remember(revision, size) { if (revision == revision0) data0 else OpticalWidgetData.read(context) }
             CityContent(context, data, size.width.value, size.height.value, revision)
         }
     }
 }
 
 /** The city widget's launcher views (picture plus the launcher's own clock, date and city), also used by tests. */
-internal fun cityRemote(context: Context, d: OpticalWidgetData, wDp: Float, hDp: Float): RemoteViews {
+internal fun cityRemote(context: Context, d: OpticalWidgetData, wDp: Float, hDp: Float): RemoteViews =
+    cityRemote(context, d, wDp, hDp, cityPicture(context, d, wDp, hDp))
+
+/** The city picture alone (the slow part), so it can be drawn off the main thread. */
+internal fun cityPicture(context: Context, d: OpticalWidgetData, wDp: Float, hDp: Float): Pair<Bitmap, RectF?> {
     val cs = WidgetCustom.read(context)
-    val density = context.resources.displayMetrics.density
-    val c = PictureWidgets.canvasing(wDp, hDp, density)
+    val c = PictureWidgets.canvasing(wDp, hDp, context.resources.displayMetrics.density)
     val place = widgetPlace(context)
+    val f = cityFonts(wDp, hDp, cs)
+    val bitmap = PictureWidgets.city(context, c, d, place.lat, place.lon, f.textBottomDp * c.scale, liveBuddy = WidgetStyle.read(context).buddy,
+        textRight = f.textRightDp * c.scale)
+    return bitmap to PictureWidgets.buddyAt
+}
+
+private class CityFonts(val clock: Float, val date: Float, val city: Float, val pad: Float, val textBottomDp: Float, val textRightDp: Float)
+
+private fun cityFonts(wDp: Float, hDp: Float, cs: WidgetCustom.Settings): CityFonts {
     // The clock leads: about a quarter of the short side.
     val clockFont = (min(wDp, hDp) * .26f * cs.clockScale).coerceIn(30f, 110f)
     val dateFont = (clockFont * .3f).coerceIn(11f, 18f)
@@ -469,9 +501,15 @@ internal fun cityRemote(context: Context, d: OpticalWidgetData, wDp: Float, hDp:
     // Generous line heights (CJK fonts run about 1.45× their size), so nothing is placed under the words.
     val textBottomDp = padDp * .8f + clockFont * 1.2f + (if (cs.showDate) dateFont * 1.5f else 0f) + cityFont * 1.5f
     val textRightDp = padDp + maxOf(clockFont * 2.7f, dateFont * 7.5f, cityFont * 6f)
-    val bitmap = PictureWidgets.city(context, c, d, place.lat, place.lon, textBottomDp * c.scale, liveBuddy = WidgetStyle.read(context).buddy,
-        textRight = textRightDp * c.scale)
-    val buddyAt = PictureWidgets.buddyAt
+    return CityFonts(clockFont, dateFont, cityFont, padDp, textBottomDp, textRightDp)
+}
+
+internal fun cityRemote(context: Context, d: OpticalWidgetData, wDp: Float, hDp: Float, picture: Pair<Bitmap, RectF?>): RemoteViews {
+    val cs = WidgetCustom.read(context)
+    val c = PictureWidgets.canvasing(wDp, hDp, context.resources.displayMetrics.density)
+    val f = cityFonts(wDp, hDp, cs)
+    val clockFont = f.clock; val dateFont = f.date; val cityFont = f.city; val padDp = f.pad
+    val (bitmap, buddyAt) = picture
     return RemoteViews(context.packageName, R.layout.widget_city_clock).apply {
             setImageViewBitmap(R.id.city_bg, bitmap)
             setContentDescription(R.id.city_bg, io.atmos.weather.ui.tr("${d.city} · ${d.temperature} · ${d.description()}"))
@@ -500,7 +538,8 @@ internal fun cityRemote(context: Context, d: OpticalWidgetData, wDp: Float, hDp:
 @Composable private fun CityContent(context: Context, d: OpticalWidgetData, wDp: Float, hDp: Float, revision: Long) {
     val cs = WidgetCustom.read(context)
     val reacting = BuddyMood.reaction(context) != null
-    val remote = remember(revision, wDp, hDp, I18n_rev(), reacting, cs) { cityRemote(context, d, wDp, hDp) }
+    val picture = rememberWidgetPicture(cityJob(context, d, wDp, hDp, revision))
+    val remote = remember(picture, revision, wDp, hDp, I18n_rev(), reacting, cs) { cityRemote(context, d, wDp, hDp, picture) }
 
     val open = WidgetCustom.tapIntent(context, cs)
     Box(GlanceModifier.fillMaxSize().cornerRadius(WidgetCustom.cornerDp(cs, wDp, hDp).dp).clickable(actionStartActivity(open))) {
@@ -514,16 +553,16 @@ class ThinnAlertWidget : GlanceAppWidget() {
     override val stateDefinition = PreferencesGlanceStateDefinition
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val atlas = runCatching { WarningCountyAtlas.load(context) }.getOrNull()
+        val revision0 = runCatching { getAppWidgetState<Preferences>(context, PreferencesGlanceStateDefinition, id)[WidgetSync.VIEW_REVISION] }.getOrNull() ?: 0L
+        val data0 = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { OpticalWidgetData.read(context) }
+        WidgetPictures.prepare(context, id) { size -> alertJob(context, atlas, data0, revision0, size) }
         provideContent {
             val revision = currentState<Preferences>()[WidgetSync.VIEW_REVISION] ?: 0L
             val size = LocalSize.current
-            val data = remember(revision, size) { OpticalWidgetData.read(context) }
+            val data = remember(revision, size) { if (revision == revision0) data0 else OpticalWidgetData.read(context) }
             val density = context.resources.displayMetrics.density
             val c = PictureWidgets.canvasing(size.width.value, size.height.value, density)
-            val place = widgetPlace(context)
-            val (bitmap, buddyAt) = remember(revision, c, I18n_rev()) {
-                PictureWidgets.alert(context, c, data, atlas, place.county, place.lat, place.lon, place.name, liveBuddy = WidgetStyle.read(context).buddy) to PictureWidgets.buddyAt
-            }
+            val (bitmap, buddyAt) = rememberWidgetPicture(alertJob(context, atlas, data, revision, size))
             val reacting = BuddyMood.reaction(context) != null
             val remote = remember(bitmap, reacting, buddyAt) {
                 RemoteViews(context.packageName, R.layout.widget_picture).apply {
@@ -540,6 +579,23 @@ class ThinnAlertWidget : GlanceAppWidget() {
                 AndroidRemoteViews(remote, GlanceModifier.fillMaxSize())
             }
         }
+    }
+}
+
+/** The city picture: drawn off the main thread (see [WidgetPictures]); the key lists everything it shows. */
+private fun cityJob(context: Context, d: OpticalWidgetData, wDp: Float, hDp: Float, revision: Long): WidgetPictures.Job<Pair<Bitmap, RectF?>> {
+    val key = listOf("city", revision, wDp, hDp, I18n_rev(), WidgetCustom.read(context), widgetPlace(context), WidgetStyle.read(context).buddy,
+        context.resources.displayMetrics.density)
+    return WidgetPictures.Job(key) { cityPicture(context, d, wDp, hDp) }
+}
+
+/** The warnings picture: drawn off the main thread (see [WidgetPictures]); the key lists everything it shows. */
+private fun alertJob(context: Context, atlas: WarningCountyAtlas?, data: OpticalWidgetData, revision: Long, size: androidx.compose.ui.unit.DpSize): WidgetPictures.Job<Pair<Bitmap, RectF?>> {
+    val c = PictureWidgets.canvasing(size.width.value, size.height.value, context.resources.displayMetrics.density)
+    val place = widgetPlace(context)
+    val buddy = WidgetStyle.read(context).buddy
+    return WidgetPictures.Job(listOf("alert", revision, c, I18n_rev(), place, buddy, atlas != null)) {
+        PictureWidgets.alert(context, c, data, atlas, place.county, place.lat, place.lon, place.name, liveBuddy = buddy) to PictureWidgets.buddyAt
     }
 }
 

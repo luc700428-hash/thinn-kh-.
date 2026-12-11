@@ -251,24 +251,25 @@ class ThinnHourlyWidget : GlanceAppWidget() {
     override val sizeMode: SizeMode = SizeMode.Exact
     override val stateDefinition = PreferencesGlanceStateDefinition
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val revision0 = runCatching { androidx.glance.appwidget.state.getAppWidgetState<Preferences>(context, PreferencesGlanceStateDefinition, id)[WidgetSync.VIEW_REVISION] }.getOrNull() ?: 0L
+        val data0 = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { OpticalWidgetData.read(context) }
+        val locked0 = runCatching {
+            val wid = androidx.glance.appwidget.GlanceAppWidgetManager(context).getAppWidgetId(id)
+            android.appwidget.AppWidgetManager.getInstance(context).getAppWidgetOptions(wid)
+                .getInt(android.appwidget.AppWidgetManager.OPTION_APPWIDGET_HOST_CATEGORY, 1) == android.appwidget.AppWidgetProviderInfo.WIDGET_CATEGORY_KEYGUARD
+        }.getOrDefault(false)
+        WidgetPictures.prepare(context, id) { size -> hourlyJob(context, data0, revision0, size, locked0) }
         provideContent {
             val revision = currentState<Preferences>()[WidgetSync.VIEW_REVISION] ?: 0L
             val size = LocalSize.current
-            val data = remember(revision, size) { OpticalWidgetData.read(context) }
+            val data = remember(revision, size) { if (revision == revision0) data0 else OpticalWidgetData.read(context) }
             val density = context.resources.displayMetrics.density
             val c = PictureWidgets.canvasing(size.width.value, size.height.value, density)
-            val lang = io.atmos.weather.ui.I18n.current.code
             val reacting = BuddyMood.reaction(context) != null
             val cs = WidgetCustom.read(context)
             val locked = androidx.glance.appwidget.LocalAppWidgetOptions.current.getInt(android.appwidget.AppWidgetManager.OPTION_APPWIDGET_HOST_CATEGORY, 1) ==
                 android.appwidget.AppWidgetProviderInfo.WIDGET_CATEGORY_KEYGUARD
-            val shown = WidgetCustom.private(data, cs, locked)
-            val (bitmap, buddyAt) = remember(revision, c, lang, cs, locked) {
-                val p = context.getSharedPreferences("weather_cache", Context.MODE_PRIVATE)
-                val feels = p.getInt("widget_feels", Int.MIN_VALUE).takeIf { it != Int.MIN_VALUE && data.temperature != "—" }
-                val zone = runCatching { ZoneId.of(p.getString("widget_zone", null)) }.getOrDefault(ZoneId.systemDefault())
-                HourlyPicture.render(c, shown, feels, HourlyPicture.clock(data.stamp, zone), liveBuddy = WidgetStyle.read(context).buddy, cs = cs) to PictureWidgets.buddyAt
-            }
+            val (bitmap, buddyAt) = rememberWidgetPicture(hourlyJob(context, data, revision, size, locked))
             val remote = remember(bitmap, reacting, buddyAt) {
                 RemoteViews(context.packageName, R.layout.widget_picture).apply {
                     setImageViewBitmap(R.id.picture_bg, bitmap)
@@ -281,6 +282,21 @@ class ThinnHourlyWidget : GlanceAppWidget() {
                 AndroidRemoteViews(remote, GlanceModifier.fillMaxSize())
             }
         }
+    }
+}
+
+/** The hourly picture: drawn off the main thread (see [WidgetPictures]); the key lists everything it shows. */
+private fun hourlyJob(context: Context, data: OpticalWidgetData, revision: Long, size: androidx.compose.ui.unit.DpSize, locked: Boolean): WidgetPictures.Job<Pair<Bitmap, android.graphics.RectF?>> {
+    val c = PictureWidgets.canvasing(size.width.value, size.height.value, context.resources.displayMetrics.density)
+    val lang = io.atmos.weather.ui.I18n.current.code
+    val cs = WidgetCustom.read(context)
+    val buddy = WidgetStyle.read(context).buddy
+    return WidgetPictures.Job(listOf("hourly", revision, c, lang, cs, locked, buddy)) {
+        val shown = WidgetCustom.private(data, cs, locked)
+        val p = context.getSharedPreferences("weather_cache", Context.MODE_PRIVATE)
+        val feels = p.getInt("widget_feels", Int.MIN_VALUE).takeIf { it != Int.MIN_VALUE && data.temperature != "—" }
+        val zone = runCatching { ZoneId.of(p.getString("widget_zone", null)) }.getOrDefault(ZoneId.systemDefault())
+        HourlyPicture.render(c, shown, feels, HourlyPicture.clock(data.stamp, zone), liveBuddy = buddy, cs = cs) to PictureWidgets.buddyAt
     }
 }
 
