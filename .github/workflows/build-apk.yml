@@ -236,7 +236,7 @@ jobs:
     permissions:
       contents: write
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - name: Java 17
@@ -430,7 +430,7 @@ jobs:
             done
           done
           ls -la ~/.m2/repository/org/robolectric/android-all-instrumented/*/
-      - name: Compile Android and run unit tests
+      - name: Compile the release App
         shell: bash
         env:
           THINN_FIREBASE_APP_ID: ${{ vars.THINN_FIREBASE_APP_ID }}
@@ -456,7 +456,9 @@ jobs:
              -PTHINN_AZURE_PROXY_URL="${THINN_AZURE_PROXY_URL:-}"
              -PTHINN_CWA_API_KEY="${THINN_CWA_API_KEY:-}")
           if [[ -z "${THINN_CWA_API_KEY:-}" ]]; then echo '::warning::CWA_API_KEY secret is not set; Taiwan weather will use Open-Meteo.'; fi
-          gradle "${args[@]}" :app:testDebugUnitTest :app:lintRelease 2>&1 | tee build.log
+          # Unit tests and lint already passed on this commit in tablet-seismic-regression (this job
+          # needs it), so they are not run a second time here: repeating them ran past the time limit.
+          : > build.log
           # Signed runs build the Google Play App Bundle (Play is the only release channel) and, from
           # the same compiled release (one compilation), the APK that moves GitHub installs over to
           # Google Play. Unsigned runs build a debug APK for testing.
