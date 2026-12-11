@@ -115,8 +115,9 @@ jobs:
             android-project/app/build/weather-info-renders/
             android-project/app/build/reports/lint-results-release.*
           if-no-files-found: ignore
+  # Runs alongside the JVM tests (they share nothing), so a release waits about half as long.
+  # The build below still needs both to pass.
   rendering-regression:
-    needs: tablet-seismic-regression
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -231,7 +232,7 @@ jobs:
           if-no-files-found: ignore
   build:
     if: github.event_name == 'workflow_dispatch'
-    needs: rendering-regression
+    needs: [tablet-seismic-regression, rendering-regression]
     permissions:
       contents: write
     runs-on: ubuntu-24.04
