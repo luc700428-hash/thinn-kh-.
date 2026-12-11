@@ -149,7 +149,7 @@ fun InteractiveForecast(
                             Icon(if (isSunrise) Icons.Rounded.WbTwilight
                                 else if (isSunset) Icons.Rounded.NightsStay
                                 else weatherVector(reading.weatherCode,t.hour),
-                                contentDescription=hourlyWeatherName(reading.weatherCode,t.hour),
+                                contentDescription=io.atmos.weather.ui.trd(hourlyWeatherName(reading.weatherCode,t.hour)),
                                 tint=if(t.hour < 6 || t.hour >=18) Color(0xFFFFE1B8) else Color(0xFFFFCF75),
                                 modifier=Modifier.size(25.dp))
                             Spacer(Modifier.height(8.dp))

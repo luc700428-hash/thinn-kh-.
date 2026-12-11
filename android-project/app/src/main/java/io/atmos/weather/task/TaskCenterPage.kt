@@ -51,7 +51,7 @@ fun TaskCenterPage(onClose:()->Unit) {
             Box(Modifier.fillMaxWidth()) {
                 io.atmos.weather.ui.IOSSettingsHeader("我的事項",onClose)
                 GlassIconButton(onClick={editing=null;editingOpen=true},modifier=Modifier.align(Alignment.CenterEnd).padding(end=16.dp)) {
-                    Icon(Icons.Rounded.Add,"新增事項",tint=ThinnDesignTokens.accent)
+                    Icon(Icons.Rounded.Add,io.atmos.weather.ui.trd("新增事項"),tint=ThinnDesignTokens.accent)
                 }
             }
         Column(Modifier.weight(1f)
@@ -89,7 +89,7 @@ fun TaskCenterPage(onClose:()->Unit) {
                                 if(task.note.isNotBlank())Text(task.note,color=MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontSize=14.sp,maxLines=2)
                             }
-                            Icon(Icons.Rounded.Edit,"編輯 ${task.title}",tint=ThinnDesignTokens.accent,
+                            Icon(Icons.Rounded.Edit,io.atmos.weather.ui.trd("編輯 ${task.title}"),tint=ThinnDesignTokens.accent,
                                 modifier=Modifier.size(20.dp))
                         }
                         if(i<tasks.lastIndex) GlassDivider(color=MaterialTheme.colorScheme.onSurface.copy(alpha=.13f))

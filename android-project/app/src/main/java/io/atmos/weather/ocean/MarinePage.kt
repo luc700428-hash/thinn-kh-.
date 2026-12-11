@@ -77,7 +77,7 @@ import kotlin.math.*
         Box(Modifier.fillMaxWidth()) {
             IOSSettingsHeader("海象與浪況",onClose)
             GlassIconButton({refresh++},enabled=!loading,modifier=Modifier.align(Alignment.CenterEnd).padding(end=16.dp)){
-                Icon(Icons.Rounded.Refresh,"更新海象預報",tint=palette.primary)
+                Icon(Icons.Rounded.Refresh,io.atmos.weather.ui.trd("更新海象預報"),tint=palette.primary)
             }
         }
         Column(Modifier.weight(1f).appleBouncingScroll().verticalScroll(rememberScrollState()).padding(horizontal=16.dp).padding(top=12.dp,bottom=128.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
@@ -143,7 +143,7 @@ import kotlin.math.*
                     .iosJellyPress().selectable(selected=candidate.id==place.id,role=Role.RadioButton,onClick={place=candidate;picker=false})
                     .defaultMinSize(minHeight=56.dp).padding(16.dp),verticalAlignment=Alignment.CenterVertically) {
                     Text(candidate.name,color=if(candidate.id==place.id)palette.onPrimaryContainer else palette.onSurface,modifier=Modifier.weight(1f),fontSize=17.sp)
-                    if(candidate.id==place.id)Icon(Icons.Rounded.Check,"目前選擇",tint=palette.onPrimaryContainer)
+                    if(candidate.id==place.id)Icon(Icons.Rounded.Check,io.atmos.weather.ui.trd("目前選擇"),tint=palette.onPrimaryContainer)
                 }
             }
         }

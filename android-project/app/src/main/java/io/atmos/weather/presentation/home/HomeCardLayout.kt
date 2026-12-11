@@ -102,7 +102,7 @@ object HomeCardLayout {
                         fontSize = 17.sp, modifier = Modifier.weight(1f))
                     GlassSwitch(id !in hidden, { on -> hidden = if (on) hidden - id else hidden + id })
                     Spacer(Modifier.width(10.dp))
-                    Icon(Icons.Rounded.DragHandle, "拖曳排序", tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    Icon(Icons.Rounded.DragHandle, io.atmos.weather.ui.trd("拖曳排序"), tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(28.dp).pointerInput(id) {
                             detectDragGesturesAfterLongPress(
                                 onDragStart = { dragging = id; dragY = 0f; haptics.performHapticFeedback(HapticFeedbackType.LongPress) },

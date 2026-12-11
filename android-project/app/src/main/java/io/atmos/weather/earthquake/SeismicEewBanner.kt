@@ -79,7 +79,7 @@ import kotlin.math.ceil
             drawRect(Brush.horizontalGradient(listOf(accent.copy(alpha = .22f), Color.Transparent), 0f, size.width * .7f))
             drawRoundRect(accent.copy(alpha = edge), cornerRadius = CornerRadius(26.dp.toPx()), style = Stroke(1.5.dp.toPx()))
         }.padding(12.dp).semantics(mergeDescendants = false) {
-            contentDescription = "$caption，${SeismicDisplayFormat.location(incident.epicenter)}，${SeismicDisplayFormat.magnitude(incident.magnitude)}"
+            contentDescription = io.atmos.weather.ui.trd("$caption，${SeismicDisplayFormat.location(incident.epicenter)}，${SeismicDisplayFormat.magnitude(incident.magnitude)}")
         }, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             IntensityTile(grade)
@@ -130,7 +130,7 @@ import kotlin.math.ceil
     val fill by animateColorAsState(SeismicIntensityColors.color(grade), spring(1f, 300f), label = "eew-tile")
     Box(Modifier.size(64.dp).clip(RoundedCornerShape(18.dp)).background(fill)
         .drawBehind { drawRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = .28f), Color.Transparent), 0f, size.height * .55f)) }
-        .semantics { contentDescription = "所在地預估震度 ${SeismicDisplayFormat.symbol(grade)}" }, contentAlignment = Alignment.Center) {
+        .semantics { contentDescription = io.atmos.weather.ui.trd("所在地預估震度 ${SeismicDisplayFormat.symbol(grade)}") }, contentAlignment = Alignment.Center) {
         AnimatedContent(grade, transitionSpec = {
             (slideInVertically(spring(.7f, 380f)) { it / 2 } + fadeIn(tween(140)) + scaleIn(spring(.6f, 420f), .7f)) togetherWith
                 (slideOutVertically(tween(140)) { -it / 2 } + fadeOut(tween(100)))

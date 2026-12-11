@@ -89,24 +89,24 @@ object WeatherShareCard {
         val soft = 0xD9FFFFFF.toInt()
         val faint = 0xA6FFFFFF.toInt()
         val pad = 84f
-        c.drawText(place.take(16), pad, 170f, text(54f, white, true))
-        val date = DateTimeFormatter.ofPattern("M月d日 EEEE", Locale.TAIWAN).format(now.atZone(zone))
-        c.drawText(date, pad, 232f, text(38f, faint))
+        c.drawText(io.atmos.weather.ui.tr(place.take(16)), pad, 170f, text(54f, white, true))
+        val date = io.atmos.weather.ui.localDates("M月d日 EEEE","EEEE, MMMM d").format(now.atZone(zone))
+        c.drawText(io.atmos.weather.ui.tr(date), pad, 232f, text(38f, faint))
         // The buddy, large, on the right.
         ContextCompat.getDrawable(ctx, buddy(w.condition, day))?.let { d ->
             val size = 420
             d.setBounds(W - size - 40, 210, W - 40, 210 + size); d.draw(c)
         }
-        c.drawText("${w.temperatureC.roundToInt()}°", pad - 10f, 560f, text(260f, white, true))
-        c.drawText(WeatherDescriptions.current(w), pad, 650f, text(56f, white, true))
+        c.drawText(io.atmos.weather.ui.tr("${w.temperatureC.roundToInt()}°"), pad - 10f, 560f, text(260f, white, true))
+        c.drawText(io.atmos.weather.ui.tr(WeatherDescriptions.current(w)), pad, 650f, text(56f, white, true))
         val range = listOfNotNull(w.maxTempC?.let { "最高 ${it.roundToInt()}°" }, w.minTempC?.let { "最低 ${it.roundToInt()}°" }).joinToString("  ·  ")
-        if (range.isNotEmpty()) c.drawText(range, pad, 722f, text(40f, soft))
+        if (range.isNotEmpty()) c.drawText(io.atmos.weather.ui.tr(range), pad, 722f, text(40f, soft))
         // One sentence about the next twelve hours, wrapped to two lines.
         val outlook = HomeOutlook.build(w, now)
         val line = text(44f, white)
         var y = 830f
-        wrap(outlook.rain, line, W - pad * 2).take(2).forEach { c.drawText(it, pad, y, line); y += 60f }
-        outlook.tomorrow?.let { c.drawText(it.take(24), pad, y + 6f, text(36f, faint)) }
+        wrap(outlook.rain, line, W - pad * 2).take(2).forEach { c.drawText(io.atmos.weather.ui.tr(it), pad, y, line); y += 60f }
+        outlook.tomorrow?.let { c.drawText(io.atmos.weather.ui.tr(it.take(24)), pad, y + 6f, text(36f, faint)) }
         // Three glass tiles.
         val ts = tiles(w, now, zone)
         if (ts.isNotEmpty()) {
@@ -117,12 +117,12 @@ object WeatherShareCard {
                 val x = pad + i * (tw + gap)
                 val r = RectF(x, tt, x + tw, tt + th)
                 c.drawRoundRect(r, 40f, 40f, fill); c.drawRoundRect(r, 40f, 40f, rim)
-                c.drawText(t.label, x + 30f, tt + 58f, text(32f, faint))
-                c.drawText(t.value, x + 30f, tt + 132f, text(64f, white, true))
-                c.drawText(t.caption.take(8), x + 30f, tt + 182f, text(30f, faint))
+                c.drawText(io.atmos.weather.ui.tr(t.label), x + 30f, tt + 58f, text(32f, faint))
+                c.drawText(io.atmos.weather.ui.tr(t.value), x + 30f, tt + 132f, text(64f, white, true))
+                c.drawText(io.atmos.weather.ui.tr(t.caption.take(8)), x + 30f, tt + 182f, text(30f, faint))
             }
         }
-        c.drawText("thinn-khì 安心天氣", pad, H - 70f, text(34f, faint, true))
+        c.drawText(io.atmos.weather.ui.tr("thinn-khì 安心天氣"), pad, H - 70f, text(34f, faint, true))
         return bmp
     }
 

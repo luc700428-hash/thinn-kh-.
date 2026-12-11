@@ -224,7 +224,7 @@ private fun ProgressRing(done: Int, total: Int) {
     val palette = MaterialTheme.colorScheme
     val p by animateFloatAsState(if (total == 0) 1f else done / total.toFloat(), spring(.7f, 120f), label = "進度")
     val track = palette.onSurface.copy(alpha = .12f)
-    Box(Modifier.size(64.dp).semantics { contentDescription = "已完成 $done 項，共 $total 項" }, contentAlignment = Alignment.Center) {
+    Box(Modifier.size(64.dp).semantics { contentDescription = io.atmos.weather.ui.trd("已完成 $done 項，共 $total 項") }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.matchParentSize()) {
             val w = 6.dp.toPx(); val inset = w / 2
             val arc = Size(size.width - w, size.height - w)
@@ -246,7 +246,7 @@ private fun PermissionRow(item: Item, granted: Boolean, last: Boolean, index: In
     val on by animateFloatAsState(if (granted) 1f else 0f, spring(.48f, 420f), label = "已允許")
     Column(Modifier.iosAppear(index)) {
         Row(Modifier.fillMaxWidth().testTag("first-run-${item.name.lowercase()}")
-            .semantics(mergeDescendants = true) { contentDescription = "${item.title}，${if (granted) "已允許" else "尚未允許"}，${item.reason}" }
+            .semantics(mergeDescendants = true) { contentDescription = io.atmos.weather.ui.trd("${item.title}，${if (granted) "已允許" else "尚未允許"}，${item.reason}") }
             .clickable(enabled = !granted, role = Role.Button, onClick = onAsk)
             .padding(horizontal = 15.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(34.dp).clip(RoundedCornerShape(9.dp)).background(tint(item)), contentAlignment = Alignment.Center) {

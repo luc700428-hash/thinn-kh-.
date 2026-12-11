@@ -72,7 +72,7 @@ internal fun seismicInkOn(fill:Color):Color {
     val fill=SeismicIntensityColors.color(grade)
     val ink=seismicInkOn(fill)
     Box(modifier.size(size).clip(RoundedCornerShape(size*.28f)).background(fill)
-        .semantics{contentDescription=grade?.let{"震度 $it 級"}?:"震度未提供"},contentAlignment=Alignment.Center) {
+        .semantics{contentDescription=io.atmos.weather.ui.trd(grade?.let{"震度 $it 級"}?:"震度未提供")},contentAlignment=Alignment.Center) {
         Text(SeismicDisplayFormat.symbol(grade),color=ink,fontWeight=FontWeight.Bold,
             fontSize=(size.value*.46f).sp,lineHeight=(size.value*.5f).sp,textAlign=TextAlign.Center)
     }

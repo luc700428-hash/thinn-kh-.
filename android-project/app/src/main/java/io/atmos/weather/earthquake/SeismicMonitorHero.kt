@@ -110,7 +110,7 @@ internal fun MonitorHero(region: SeismicRegion.Kind, health: SeismicFeedState, m
 /** A thin trace on a faint grid, quiet near the baseline; a log scale so a jolt stands out. */
 @Composable
 private fun Seismograph(trace: SeismicTrace, ink: Color, modifier: Modifier) {
-    Canvas(modifier.semantics { contentDescription = "最近兩分鐘的最大地動加速度" }) {
+    Canvas(modifier.semantics { contentDescription = io.atmos.weather.ui.trd("最近兩分鐘的最大地動加速度") }) {
         trace.revision
         val w = size.width; val h = size.height
         val grid = Color.White.copy(alpha = .07f)

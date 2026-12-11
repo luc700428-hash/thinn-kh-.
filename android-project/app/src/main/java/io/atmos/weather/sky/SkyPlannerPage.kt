@@ -77,9 +77,9 @@ import kotlin.math.*
             Text(LocationLabels.microcity(city.name),fontSize=17.sp,color=p.onSurface)
             SkySurface {
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                    GlassIconButton({chosenDate=date.minusDays(1);chosenMinute=minute;live=false}){Icon(Icons.Rounded.ChevronLeft,"前一天")}
-                    Text(date.format(DateTimeFormatter.ofPattern("MM月dd日 EEEE",java.util.Locale.TAIWAN)),fontSize=17.sp,color=p.onSurface,modifier=Modifier.weight(1f),textAlign=androidx.compose.ui.text.style.TextAlign.Center)
-                    GlassIconButton({chosenDate=date.plusDays(1);chosenMinute=minute;live=false}){Icon(Icons.Rounded.ChevronRight,"後一天")}
+                    GlassIconButton({chosenDate=date.minusDays(1);chosenMinute=minute;live=false}){Icon(Icons.Rounded.ChevronLeft,io.atmos.weather.ui.trd("前一天"))}
+                    Text(date.format(io.atmos.weather.ui.localDates("MM月dd日 EEEE","EEEE, MMM d")),fontSize=17.sp,color=p.onSurface,modifier=Modifier.weight(1f),textAlign=androidx.compose.ui.text.style.TextAlign.Center)
+                    GlassIconButton({chosenDate=date.plusDays(1);chosenMinute=minute;live=false}){Icon(Icons.Rounded.ChevronRight,io.atmos.weather.ui.trd("後一天"))}
                 }
                 Text("${at.format(DateTimeFormatter.ofPattern("HH:mm"))} · ${if(live)"目前時間" else "所選時間"}",fontSize=15.sp,color=p.onSurfaceVariant)
                 GlassSlider(minute.toFloat(),{chosenDate=date;chosenMinute=it.roundToInt().coerceIn(0,1439);live=false},Modifier.fillMaxWidth(),valueRange=0f..1439f)

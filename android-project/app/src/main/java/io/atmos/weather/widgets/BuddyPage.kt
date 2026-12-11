@@ -203,7 +203,7 @@ fun BuddyPage(snapshot: WeatherSnapshot?) {
                     drawOval(Color.Black.copy(alpha = .14f), Offset(size.width / 2f - 70.dp.toPx(), size.height * .83f), Size(140.dp.toPx(), 18.dp.toPx()))
                 }
             }
-            .semantics { contentDescription = "Q 版夥伴，${face.label}。點一下跳跳，摸摸會冒愛心，點兩下翻跟斗，長按抱抱" }
+            .semantics { contentDescription = io.atmos.weather.ui.trd("Q 版夥伴，${face.label}。點一下跳跳，摸摸會冒愛心，點兩下翻跟斗，長按抱抱") }
             .pointerInput(asleep) {
                 detectTapGestures(
                     onPress = { pos ->

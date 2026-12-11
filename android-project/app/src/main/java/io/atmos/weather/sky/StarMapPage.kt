@@ -755,7 +755,7 @@ private fun TargetCard(t: SkyTarget, sky: SkyMoment, c: StarSky.Catalog?, follow
                 Text(sub, color = Color.White.copy(alpha = .65f), fontSize = 14.sp)
             }
             Box(Modifier.size(32.dp).clip(CircleShape).background(Color.White.copy(alpha = .12f)).clickable(onClickLabel = "關閉", onClick = onClose),
-                contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Close, "關閉", Modifier.size(17.dp), tint = Color.White) }
+                contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Close, io.atmos.weather.ui.trd("關閉"), Modifier.size(17.dp), tint = Color.White) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val stats = buildList {

@@ -30,7 +30,7 @@ class IOSUIContractTests(unittest.TestCase):
         clock=self.source('ui/GlassClockDial.kt')
         self.assertIn('IOSClockDrums(',clock)
         shared=self.source('ui/IOSDrumPicker.kt')
-        self.assertIn('contentDescription=label',shared)
+        self.assertRegex(shared,r'contentDescription=(?:io\.atmos\.weather\.ui\.trd\()?label')
         self.assertIn('customActions=',shared)
         self.assertIn('detectVerticalDragGestures',shared)
         self.assertNotIn('Canvas(',clock)
@@ -75,6 +75,6 @@ class IOSUIContractTests(unittest.TestCase):
         self.assertIn('detectHorizontalDragGestures(',controls)
         self.assertIn('progressBarRangeInfo=',controls)
         self.assertIn('ThinnDesignTokens.radiusControl',controls)
-        self.assertIn('contentDescription=label',self.source('ui/GlassNavigation.kt'))
+        self.assertRegex(self.source('ui/GlassNavigation.kt'),r'contentDescription=(?:io\.atmos\.weather\.ui\.trd\()?label')
 
 if __name__ == '__main__':unittest.main()

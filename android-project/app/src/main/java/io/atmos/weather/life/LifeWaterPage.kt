@@ -89,7 +89,7 @@ internal fun WaterTank(percent: Double, modifier: Modifier, corner: Dp = 18.dp, 
     val level by animateFloatAsState((pct / 100).toFloat(), tween(900), label = "level")
     val phase = if (reduce) remember { mutableFloatStateOf(0f) }
         else rememberInfiniteTransition(label = "wave").animateFloat(0f, 1f, infiniteRepeatable(tween(3200, easing = LinearEasing), RepeatMode.Restart), label = "phase")
-    Box(modifier.semantics { contentDescription = "蓄水 ${pct.roundToInt()}%，${Reservoirs.word(pct)}" }, contentAlignment = Alignment.Center) {
+    Box(modifier.semantics { contentDescription = io.atmos.weather.ui.trd("蓄水 ${pct.roundToInt()}%，${Reservoirs.word(pct)}") }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.matchParentSize()) {
             val r = corner.toPx()
             drawRoundRect(ink.copy(alpha = .07f), cornerRadius = CornerRadius(r))

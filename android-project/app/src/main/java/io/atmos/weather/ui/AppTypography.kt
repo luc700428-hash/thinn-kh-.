@@ -40,7 +40,7 @@ internal fun adjustedTextWeight(base:Int,user:Int)=(base+user-400).coerceIn(100,
     return FontWeight(adjustedTextWeight(base.weight,LocalAppearance.current.fontWeight.roundToInt()))
 }
 /** Languages written in Han characters or kana, which the app's layouts were drawn for. */
-internal fun I18n.Lang.hanScript():Boolean = this==I18n.Lang.ZH_TW||this==I18n.Lang.ZH_CN||this==I18n.Lang.JA
+internal fun I18n.Lang.hanScript():Boolean = this==I18n.Lang.ZH_TW||this==I18n.Lang.ZH_HK||this==I18n.Lang.ZH_CN||this==I18n.Lang.JA
 
 /**
  * The font for the current language. A Chinese or Japanese typeface draws Latin, Thai or Hangul

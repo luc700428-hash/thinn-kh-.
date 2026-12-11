@@ -14,4 +14,10 @@
     <string name="widget_alert_description">Alertas, terremotos e chuva da sua região num relance</string>
     <string name="widget_hourly_name">Tempo por hora</string>
     <string name="widget_hourly_description">Temperatura atual e sensação, com curva de temperatura e chance de chuva nas próximas horas</string>
+    <string name="widget_weather_icon">Ícone do tempo</string>
+    <string name="widget_analog_clock">Relógio analógico</string>
+    <string name="widget_waiting_sync">Aguardando o tempo</string>
+    <string name="widget_preview_sample">24°  Céu limpo</string>
+    <string name="widget_date_short">d MMM</string>
+    <string name="widget_date_long">EEEE, d MMM</string>
 </resources>

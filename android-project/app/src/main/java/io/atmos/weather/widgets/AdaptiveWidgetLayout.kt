@@ -242,7 +242,7 @@ internal fun adaptiveWidgetRemote(context:Context,family:Int,d:OpticalWidgetData
                 id=if(family==8)if(date)R.id.buddy_clock_date else R.id.buddy_clock_time else if(date)R.id.widget_clock_date else R.id.widget_clock
                 val layout=if(family==8)if(date)R.layout.widget_adaptive_buddy_date else R.layout.widget_adaptive_buddy_time else if(date)R.layout.widget_adaptive_date else R.layout.widget_adaptive_time
                 RemoteViews(context.packageName,layout).apply{
-                    val dateFormat=r.text.ifBlank{"M月d日"}.let{f->if(io.atmos.weather.ui.I18n.current==io.atmos.weather.ui.I18n.Lang.ZH_TW||!f.contains('月'))f
+                    val dateFormat=r.text.ifBlank{"M月d日"}.let{f->if(io.atmos.weather.ui.I18n.current==io.atmos.weather.ui.I18n.Lang.ZH_TW||io.atmos.weather.ui.I18n.current==io.atmos.weather.ui.I18n.Lang.ZH_HK||!f.contains('月'))f
                         else android.text.format.DateFormat.getBestDateTimePattern(io.atmos.weather.ui.I18n.locale,if(f.contains("E"))"MMMdEEE" else "MMMd")}
                     setCharSequence(id,"setFormat12Hour",if(date)dateFormat else "h:mm a");setCharSequence(id,"setFormat24Hour",if(date)dateFormat else "HH:mm")
                     setTextViewTextSize(id,dip,r.font);setTextColor(id,if(date)colors.secondary else colors.ink)

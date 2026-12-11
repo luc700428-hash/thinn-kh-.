@@ -173,7 +173,7 @@ fun RailModeCard(trip: RailMode.Trip?, ink: Color, onCar: (() -> Unit)? = null) 
         val title = if (t.line == RailMode.Line.HSR) "高鐵模式" else "火車模式"
         Column(Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(24.dp))
             .thinnGlass(rememberAppleReduceTransparency(), 24.dp, MaterialTheme.colorScheme.surface)
-            .padding(16.dp).semantics { contentDescription = "$title，${t.towardLabel}，下一站${t.next.name}約${t.nextMinutes}分鐘" }) {
+            .padding(16.dp).semantics { contentDescription = io.atmos.weather.ui.trd("$title，${t.towardLabel}，下一站${t.next.name}約${t.nextMinutes}分鐘") }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(if (t.line == RailMode.Line.HSR) Icons.Rounded.Train else Icons.Rounded.DirectionsRailway, null, Modifier.size(22.dp), tint = ink)
                 Spacer(Modifier.width(8.dp))

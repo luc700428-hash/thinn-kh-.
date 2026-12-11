@@ -186,7 +186,7 @@ internal fun DriveMiniMap(lat: Double, lon: Double, heading: Double, speed: Int,
     val ox = origin.second; val oy = origin.third
     Box(modifier.clip(RoundedCornerShape(20.dp)).background(Color(0xFF15191F))
         .border(.75.dp, Color.White.copy(alpha = .14f), RoundedCornerShape(20.dp))
-        .semantics { contentDescription = "小地圖" + (road?.let { "，$it" } ?: "") }) {
+        .semantics { contentDescription = io.atmos.weather.ui.trd("小地圖" + (road?.let { "，$it" } ?: "")) }) {
         // 3D: the map plane leans back around your marker, like a navigation app's driving view.
         val anchorY = if (road.isNullOrBlank()) (if (tilt) .74f else .66f) else (if (tilt) .68f else .58f)
         val plane = if (tilt) Modifier.graphicsLayer {
@@ -271,7 +271,7 @@ internal fun DriveMiniMap(lat: Double, lon: Double, heading: Double, speed: Int,
         Box(Modifier.align(Alignment.TopEnd).padding(7.dp)) { corner() }
         if (!road.isNullOrBlank()) {
             // Real street names: not run through the translation table.
-            androidx.compose.material3.Text(road, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
+            androidx.compose.material3.Text(io.atmos.weather.ui.tr(road), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(start = 8.dp, end = 8.dp, bottom = 8.dp)
                     .clip(RoundedCornerShape(99.dp)).background(Color(0xE61C1F24)).border(.5.dp, Color.White.copy(alpha = .18f), RoundedCornerShape(99.dp))

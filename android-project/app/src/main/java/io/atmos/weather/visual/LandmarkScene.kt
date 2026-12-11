@@ -99,7 +99,7 @@ fun LandmarkScene(cityName: String, latitude: Double, longitude: Double, skyMidd
     // A still picture: its own cached layer, so the rain and sky animating around it never make
     // the skyline re-draw its paths frame after frame.
     Canvas(modifier.graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
-        .semantics { contentDescription = "${place.name}地標：" + picks.joinToString("、") { it.name } }) {
+        .semantics { contentDescription = io.atmos.weather.ui.trd("${place.name}地標：" + picks.joinToString("、") { it.name }) }) {
         drawLandmarks(picks, skyMiddle, skyBottom, night, haze)
     }
 }

@@ -75,7 +75,7 @@ fun TodayDigestBlock(weather: WeatherSnapshot, gathered: LifeDigest.Context2?, c
             drawRoundRect(seam, Offset(0f, 12.dp.toPx()), Size(4.dp.toPx(), size.height - 24.dp.toPx()), CornerRadius(2.dp.toPx()))
         }
         .padding(start = 16.dp, end = 14.dp, top = 12.dp, bottom = 13.dp)
-        .semantics(mergeDescendants = true) { contentDescription = "今日重點：$digest" }) {
+        .semantics(mergeDescendants = true) { contentDescription = io.atmos.weather.ui.trd("今日重點：$digest") }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.TipsAndUpdates, null, Modifier.size(17.dp), tint = seam)
             Spacer(Modifier.width(6.dp))
@@ -210,7 +210,7 @@ fun TodayHeroStrip(weather: WeatherSnapshot, ink: Color, soft: Color, tile: Colo
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("${low.roundToInt()}°", color = soft, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             Canvas(Modifier.weight(1f).height(26.dp).padding(horizontal = 10.dp).semantics {
-                contentDescription = "今天最低 ${low.roundToInt()} 度，最高 ${high.roundToInt()} 度，現在 ${weather.temperatureC.roundToInt()} 度"
+                contentDescription = io.atmos.weather.ui.trd("今天最低 ${low.roundToInt()} 度，最高 ${high.roundToInt()} 度，現在 ${weather.temperatureC.roundToInt()} 度")
             }) {
                 val y = size.height / 2; val h = 7.dp.toPx()
                 drawLine(ink.copy(alpha = .12f), Offset(0f, y), Offset(size.width, y), h, StrokeCap.Round)

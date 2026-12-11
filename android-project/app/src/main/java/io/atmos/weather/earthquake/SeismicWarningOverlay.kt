@@ -176,7 +176,7 @@ fun SeismicWarningOverlay(incident:EewIncident,replay:Boolean,userCounty:String?
                         Text(notice,fontSize=14.sp,lineHeight=18.sp,color=if(simulation||replay)palette.tertiary else palette.onSurfaceVariant,modifier=Modifier.fillMaxWidth())
                     }
                     if(shortLandscape)facts(Modifier.weight(1f))
-                    GlassIconButton(onClick=onClose){Icon(Icons.Rounded.Close,"關閉速報",tint=palette.onSurface)}
+                    GlassIconButton(onClick=onClose){Icon(Icons.Rounded.Close,io.atmos.weather.ui.trd("關閉速報"),tint=palette.onSurface)}
                 }
                 BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(horizontal=14.dp)){
                     val summary:@Composable (Modifier)->Unit={modifier->
@@ -188,11 +188,11 @@ fun SeismicWarningOverlay(incident:EewIncident,replay:Boolean,userCounty:String?
                             BoxWithConstraints(Modifier.fillMaxWidth()){
                                 val cellWidth=(maxWidth.value-8f)/2f
                                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                                    WarningHero(intensityLabel,intensity,if(tight)"" else shaking,accent,Modifier.weight(1f).fillMaxHeight().stage(1).semantics{contentDescription="$intensityLabel $intensity；$intensityReason"},tight,cellWidth,
+                                    WarningHero(intensityLabel,intensity,if(tight)"" else shaking,accent,Modifier.weight(1f).fillMaxHeight().stage(1).semantics{contentDescription=io.atmos.weather.ui.trd("$intensityLabel $intensity；$intensityReason")},tight,cellWidth,
                                         fill=localGrade?.let{SeismicIntensityColors.color(it)})
                                     WarningHero(arrivalLabel,arrivalText,if(tight)"" else arrivalAdvice,if(arrived)palette.error else if(replay||simulation)palette.primary
                                         else if(palette.background.luminance()<.5f)Color(0xFFFFA94D) else Color(0xFFC2410C),Modifier.weight(1f).fillMaxHeight().stage(1)
-                                        .iosHeartbeat(arrivalText,strong=arrival!=null&&arrival-now<=10_000).semantics{contentDescription="$arrivalLabel $arrivalText；$arrivalReason"},tight,cellWidth,ring=ringLeft)
+                                        .iosHeartbeat(arrivalText,strong=arrival!=null&&arrival-now<=10_000).semantics{contentDescription=io.atmos.weather.ui.trd("$arrivalLabel $arrivalText；$arrivalReason")},tight,cellWidth,ring=ringLeft)
                                 }
                             }
                             if(!shortLandscape)facts(Modifier.fillMaxWidth().stage(2))
@@ -227,7 +227,7 @@ fun SeismicWarningOverlay(incident:EewIncident,replay:Boolean,userCounty:String?
                     verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
                     Text("趴下 · 掩護 · 穩住",fontSize=16.sp,lineHeight=22.sp,fontWeight=FontWeight.Bold,color=palette.onSurface,modifier=Modifier.weight(1f))
                     Button(onClick=onClose,modifier=Modifier.width(((if(simulation||replay)4 else 3)*14f*LocalDensity.current.fontScale+44f).dp).heightIn(min=48.dp).testTag("seismic-warning-dismiss")
-                        .semantics{contentDescription=if(simulation)"結束模擬演練" else if(replay)"結束歷史回放" else "我已採取避難措施"},
+                        .semantics{contentDescription=io.atmos.weather.ui.trd(if(simulation)"結束模擬演練" else if(replay)"結束歷史回放" else "我已採取避難措施")},
                         colors=ButtonDefaults.buttonColors(containerColor=if(simulation||replay)palette.primary else palette.error,contentColor=if(simulation||replay)palette.onPrimary else palette.onError)){
                         Text(if(simulation||replay)"結束演練" else "已避難",fontSize=14.sp,lineHeight=22.sp,fontWeight=FontWeight.SemiBold,
                             textAlign=TextAlign.Center,maxLines=1,softWrap=false,modifier=Modifier.fillMaxWidth())

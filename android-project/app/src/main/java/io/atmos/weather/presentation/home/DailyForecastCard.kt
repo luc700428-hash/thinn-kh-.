@@ -75,7 +75,7 @@ internal fun forecastDays(w: WeatherSnapshot, today: LocalDate): List<DailyWeath
                 val lo = d.lowC!!; val hi = d.highC!!
                 Column(Modifier.fillMaxWidth().iosAppear(i).iosJellyPress().clip(RoundedCornerShape(12.dp))
                     .clickable { open = if (open == d.date) null else d.date }
-                    .semantics { contentDescription = "$label ${hourlyWeatherName(d.weatherCode, 12)} 最低 ${lo.roundToInt()} 度 最高 ${hi.roundToInt()} 度" + (pop?.let { " 降雨機率 $it%" } ?: "") }
+                    .semantics { contentDescription = io.atmos.weather.ui.trd("$label ${hourlyWeatherName(d.weatherCode, 12)} 最低 ${lo.roundToInt()} 度 最高 ${hi.roundToInt()} 度" + (pop?.let { " 降雨機率 $it%" } ?: "")) }
                     .padding(vertical = 10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(label, color = HomeInk.primary, fontSize = 17.sp, fontWeight = FontWeight.Medium, modifier = Modifier.width(52.dp))

@@ -90,7 +90,7 @@ class LanguageLayoutAuditTest {
             "alarms" to {io.atmos.weather.alarm.WeatherAlarmPage{}},
         )
         val problems=mutableListOf<String>()
-        for(lang in I18n.Lang.entries.filter{it!=I18n.Lang.SYSTEM&&it!=I18n.Lang.ZH_TW&&it!=I18n.Lang.ZH_CN&&it!=I18n.Lang.JA}) {
+        for(lang in I18n.Lang.entries.filter{it!=I18n.Lang.SYSTEM&&it!=I18n.Lang.ZH_TW&&it!=I18n.Lang.ZH_HK&&it!=I18n.Lang.ZH_CN&&it!=I18n.Lang.JA}) {
             I18n.set(ctx,lang)
             for((name,screen) in screens)for(width in listOf(320,600))
                 problems+=runCatching{audit("$name-${lang.code}-$width",width,screen)}.getOrElse{listOf("$name-${lang.code}: ${it.javaClass.simpleName} ${it.message?.take(120)}")}

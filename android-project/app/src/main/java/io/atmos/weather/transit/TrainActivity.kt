@@ -146,7 +146,7 @@ fun TrainScreen(pip: Boolean, onExit: () -> Unit, onFloat: () -> Unit) {
         Box(Modifier.fillMaxWidth()) {
             io.atmos.weather.ui.IOSSettingsHeader(if (trip?.line == RailMode.Line.HSR) "高鐵模式" else "火車模式", onExit)
             Box(Modifier.align(Alignment.CenterEnd).padding(end = 16.dp).size(42.dp).clip(CircleShape).background(p.surface).clickable(onClickLabel = "浮動視窗", onClick = onFloat),
-                contentAlignment = Alignment.Center) { Icon(Icons.Rounded.PictureInPictureAlt, "浮動視窗", tint = p.onSurface) }
+                contentAlignment = Alignment.Center) { Icon(Icons.Rounded.PictureInPictureAlt, io.atmos.weather.ui.trd("浮動視窗"), tint = p.onSurface) }
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             // Hero: the next stop, like the quake report's headline.

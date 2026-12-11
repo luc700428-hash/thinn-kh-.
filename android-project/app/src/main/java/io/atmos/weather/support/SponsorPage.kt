@@ -120,7 +120,7 @@ fun SponsorSettingsCard(onClick: () -> Unit) {
     val feedback = io.atmos.weather.haptics.LocalHapticEngine.current
     IOSV25SettingsGroup {
         Row(Modifier.fillMaxWidth().iosJellyPress().testTag("sponsor-card")
-            .semantics(mergeDescendants = true) { contentDescription = "贊助 thinn-khì，讓天氣與地震提醒持續免費" }
+            .semantics(mergeDescendants = true) { contentDescription = io.atmos.weather.ui.trd("贊助 thinn-khì，讓天氣與地震提醒持續免費") }
             .clickable(role = Role.Button) { feedback?.play(io.atmos.weather.haptics.HapticEngine.Event.TAP); onClick() }
             .padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             // Still in the settings list: the card sits on a page people scroll through often.
@@ -218,7 +218,7 @@ private fun TierPicker(selected: String, onSelect: (Sponsor.Tier) -> Unit) {
                     .background(Rose.copy(alpha = .07f * pick))
                     .semantics(mergeDescendants = true) {
                         selectedState = on
-                        contentDescription = "${t.title}，${Sponsor.prices[t.id] ?: Sponsor.price(t)}，${t.detail}"
+                        contentDescription = io.atmos.weather.ui.trd("${t.title}，${Sponsor.prices[t.id] ?: Sponsor.price(t)}，${t.detail}")
                     }
                     .clickable(role = Role.RadioButton) { onSelect(t) }
                     .padding(horizontal = 15.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {

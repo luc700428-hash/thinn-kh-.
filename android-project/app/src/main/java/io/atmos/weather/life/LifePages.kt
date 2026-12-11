@@ -287,7 +287,7 @@ private fun PressureChart(o: PressurePain.Outlook, modifier: Modifier) {
     val line = pressureColor(o.level)
     val zone = ZoneId.systemDefault()
     val label = remember { android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG) }
-    Canvas(modifier.semantics { contentDescription = "未來氣壓走勢圖" }) {
+    Canvas(modifier.semantics { contentDescription = io.atmos.weather.ui.trd("未來氣壓走勢圖") }) {
         val pts = o.series; if (pts.size < 2) return@Canvas
         val left = 40.dp.toPx(); val bottom = size.height - 20.dp.toPx(); val top = 6.dp.toPx(); val right = size.width
         val t0 = pts.first().at.epochSecond.toDouble(); val t1 = pts.last().at.epochSecond.toDouble()

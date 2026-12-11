@@ -66,7 +66,7 @@ import androidx.compose.ui.unit.sp
    Column(Modifier.fillMaxWidth().iosJellyPress().clip(RoundedCornerShape(26.dp))
     .background(colors.surface)
     .border((1f+1.5f*ring).dp,androidx.compose.ui.graphics.lerp(colors.outlineVariant,c1,ring),RoundedCornerShape(26.dp))
-    .semantics{contentDescription="主題顏色：${theme.title}";stateDescription=if(chosen)"已選取" else "未選取"}
+    .semantics{contentDescription=io.atmos.weather.ui.trd("主題顏色：${theme.title}");stateDescription=io.atmos.weather.ui.trd(if(chosen)"已選取" else "未選取")}
     .selectable(chosen,role=Role.RadioButton,onClick={
      if(onChoose!=null)onChoose(theme) else {
       AppThemeColors.update(context,theme);io.atmos.weather.widgets.WidgetSync.refreshCached(context)

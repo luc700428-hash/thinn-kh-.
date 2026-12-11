@@ -16,11 +16,11 @@ import org.json.JSONObject
  * Labels always go through [LocationLabels.clean]: never 中國台灣 / 中華台北 / Taiwan, Province of China.
  */
 object PlaceSearch {
-    suspend fun search(http: OkHttpClient, query: String, limit: Int = 15): List<WeatherCity> = withContext(Dispatchers.IO) {
+    suspend fun search(http: OkHttpClient, query: String, limit: Int = 15, language: String = "zh"): List<WeatherCity> = withContext(Dispatchers.IO) {
         val url = "https://nominatim.openstreetmap.org/search".toHttpUrl().newBuilder()
             .addQueryParameter("q", query).addQueryParameter("format", "jsonv2")
             .addQueryParameter("addressdetails", "1").addQueryParameter("limit", limit.toString())
-            .addQueryParameter("accept-language", "zh-TW,zh,en").build()
+            .addQueryParameter("accept-language", if (language == "zh") "zh-TW,zh,en" else "$language,en,zh-TW").build()
         // Nominatim's usage policy requires an identifying User-Agent.
         val body = http.newCall(Request.Builder().url(url).header("User-Agent", "thinn-khi weather (github.com/luc700428-hash/thinn-kh-.)").build())
             .execute().use { r -> if (!r.isSuccessful) return@withContext emptyList(); r.body?.string() ?: "[]" }

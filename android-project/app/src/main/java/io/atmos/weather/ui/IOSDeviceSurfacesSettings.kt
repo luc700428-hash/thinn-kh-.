@@ -67,7 +67,7 @@ internal val buddyWidgetKinds=listOf(
  val haptics=io.atmos.weather.haptics.LocalHapticEngine.current
  IOSV25SettingsGroup{
   Row(Modifier.fillMaxWidth().padding(14.dp),verticalAlignment=Alignment.CenterVertically){
-   androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(io.atmos.weather.R.drawable.buddy_vector_still_sun_day),"天氣夥伴",
+   androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(io.atmos.weather.R.drawable.buddy_vector_still_sun_day),io.atmos.weather.ui.trd("天氣夥伴"),
     Modifier.size(72.dp).graphicsLayer{translationY=-hop.value*22.dp.toPx();scaleY=1f+hop.value*.08f;scaleX=1f-hop.value*.05f}
      .clickable(onClickLabel="摸摸夥伴"){
       val line=io.atmos.weather.widgets.BuddyMood.pet(ctx)

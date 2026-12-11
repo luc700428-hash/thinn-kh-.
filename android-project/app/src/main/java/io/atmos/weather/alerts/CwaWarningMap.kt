@@ -139,7 +139,7 @@ internal class WarningMapPainter {
             val touching=io.atmos.weather.ui.rememberTouching()
             androidx.compose.foundation.layout.Spacer(Modifier.fillMaxWidth().then(if(io.atmos.weather.ui.currentAppWindowLayout().width>=600f)Modifier.height(io.atmos.weather.ui.adaptiveMapHeight(460.dp)) else Modifier.aspectRatio(.94f)).clip(androidx.compose.foundation.shape.RoundedCornerShape(18.dp))
                 .background(Color(colours.background)).onSizeChanged{size=it}
-                .semantics{contentDescription="臺灣警戒範圍地圖；"+if(activeNames.isBlank())"請查看查詢狀態" else "涉及 $activeNames"}
+                .semantics{contentDescription=io.atmos.weather.ui.trd("臺灣警戒範圍地圖；"+if(activeNames.isBlank())"請查看查詢狀態" else "涉及 $activeNames")}
                 .trackTouch(touching)
                 .pointerInput(loaded,size,density.density,zoom,pan) {
                     detectTapGestures {point->selectedCounty=WarningMapLayout.hit(loaded,WarningMapLayout.viewports(size.width.toFloat(),size.height.toFloat(),density.density,zoom,pan),point)}

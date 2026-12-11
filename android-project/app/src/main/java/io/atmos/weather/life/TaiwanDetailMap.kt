@@ -268,7 +268,7 @@ internal fun TaiwanDetailMap(
     val bg = if (photo) Color(0xFF1F2A22) else if (dark) Color(0xFF1C2026) else Color(0xFFF2EFE9)
     val chosen = pins.firstOrNull { it.id == selected }
     Box(modifier.clip(RoundedCornerShape(22.dp)).border(.5.dp, Color.White.copy(alpha = if (dark) .14f else .5f), RoundedCornerShape(22.dp))
-        .semantics { contentDescription = "地圖，${pins.size} 個地點" + (chosen?.let { "，已選 ${it.title}" } ?: "") }) {
+        .semantics { contentDescription = io.atmos.weather.ui.trd("地圖，${pins.size} 個地點" + (chosen?.let { "，已選 ${it.title}" } ?: "")) }) {
         Canvas(Modifier.fillMaxSize().onSizeChanged { w = it.width; h = it.height }
             .pointerInput(Unit) {
                 detectTransformGestures { centroid, pan, zoomBy, _ ->

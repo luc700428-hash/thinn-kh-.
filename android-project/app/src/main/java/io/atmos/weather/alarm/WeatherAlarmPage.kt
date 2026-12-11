@@ -68,7 +68,7 @@ fun WeatherAlarmPage(onClose:()->Unit) {
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().navigationBarsPadding()) {
         Box(Modifier.fillMaxWidth()) {
             io.atmos.weather.ui.IOSSettingsHeader("天氣鬧鐘",onClose)
-            IconButton(onClick={editing=null;showEditor=true},modifier=Modifier.align(Alignment.CenterEnd).padding(end=8.dp)) {Icon(Icons.Rounded.Add,"新增鬧鐘",tint=accent)}
+            IconButton(onClick={editing=null;showEditor=true},modifier=Modifier.align(Alignment.CenterEnd).padding(end=8.dp)) {Icon(Icons.Rounded.Add,io.atmos.weather.ui.trd("新增鬧鐘"),tint=accent)}
         }
     Column(Modifier.weight(1f).appleBouncingScroll().verticalScroll(rememberScrollState())
         .padding(horizontal=16.dp).padding(top=6.dp,bottom=24.dp)) {

@@ -125,7 +125,7 @@ internal fun Badge(text: String, color: Color) {
 @Composable
 internal fun RingGauge(fraction: Float, color: Color, center: String, caption: String, size: Dp = 112.dp) {
     val track = ink.copy(alpha = .10f)
-    Box(Modifier.size(size).semantics { contentDescription = "$center $caption" }, contentAlignment = Alignment.Center) {
+    Box(Modifier.size(size).semantics { contentDescription = io.atmos.weather.ui.trd("$center $caption") }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.matchParentSize()) {
             val w = 11.dp.toPx()
             val tl = Offset(w / 2, w / 2); val sz = Size(this.size.width - w, this.size.height - w)
@@ -166,7 +166,7 @@ internal fun CountyStatusMap(fill: (String) -> Color?, modifier: Modifier, marke
     val atlas by produceState<WarningCountyAtlas?>(null, ctx) { value = WarningCountyAtlas.load(ctx) }
     val dark = isDark
     val paint = remember { android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG) }
-    androidx.compose.foundation.layout.Spacer(modifier.semantics { contentDescription = description }.rasterCached {
+    androidx.compose.foundation.layout.Spacer(modifier.semantics { contentDescription = io.atmos.weather.ui.trd(description) }.rasterCached {
         val loaded = atlas ?: return@rasterCached
         val view = WarningMapViewport(Rect(Offset.Zero, size), 119.95, 21.85, 122.10, 25.35)
         val canvas = drawContext.canvas.nativeCanvas

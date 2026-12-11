@@ -205,8 +205,8 @@ object SnapRender {
             listOfNotNull(e.note.trim().takeIf { it.isNotEmpty() && Field.NOTE in has }?.take(24),
                 f.pressure?.takeIf { Field.PRESSURE in has }?.let { "$it hPa" }, f.humidity?.takeIf { Field.HUMIDITY in has }?.let { "濕度 $it%" },
                 f.altitude?.takeIf { Field.ALTITUDE in has }?.let { "海拔 $it m" }),
-            if (Field.TIME in has) DateTimeFormatter.ofPattern("yyyy.MM.dd", Locale.TAIWAN).format(t) else null,
-            if (Field.TIME in has) DateTimeFormatter.ofPattern("HH:mm", Locale.TAIWAN).format(t) else null)
+            if (Field.TIME in has) DateTimeFormatter.ofPattern("yyyy.MM.dd", io.atmos.weather.ui.I18n.locale).format(t) else null,
+            if (Field.TIME in has) DateTimeFormatter.ofPattern("HH:mm", io.atmos.weather.ui.I18n.locale).format(t) else null)
     }
 
     /** The weather caption in the chosen design. [photo] (when given) lets 玻璃卡 frost what is behind it. */
@@ -240,17 +240,17 @@ object SnapRender {
                 if (top) {
                     var y = pad
                     (lines + tail).forEachIndexed { i, (s, p) ->
-                        y += p.textSize * .95f; c.drawText(s, pad, y, p); y += p.textSize * .22f
+                        y += p.textSize * .95f; c.drawText(io.atmos.weather.ui.tr(s), pad, y, p); y += p.textSize * .22f
                         if (i == lines.size - 1 && tail.isNotEmpty()) { c.drawRect(pad, y + 8f * u, pad + 120f * u, y + 11f * u, Paint().apply { color = 0xCCFFFFFF.toInt() }); y += 26f * u }
                     }
                 } else {
                     var y = h - pad
-                    tail.asReversed().forEach { (s, p) -> c.drawText(s, pad, y, p); y -= p.textSize * 1.3f }
+                    tail.asReversed().forEach { (s, p) -> c.drawText(io.atmos.weather.ui.tr(s), pad, y, p); y -= p.textSize * 1.3f }
                     if (tail.isNotEmpty()) { c.drawRect(pad, y + 4f * u, pad + 120f * u, y + 7f * u, Paint().apply { color = 0xCCFFFFFF.toInt() }); y -= 30f * u }
-                    lines.asReversed().forEach { (s, p) -> c.drawText(s, pad - (if (p === big) 10f * u else 0f), y, p); y -= p.textSize * (if (p === big) .98f else 1.25f) }
+                    lines.asReversed().forEach { (s, p) -> c.drawText(io.atmos.weather.ui.tr(s), pad - (if (p === big) 10f * u else 0f), y, p); y -= p.textSize * (if (p === big) .98f else 1.25f) }
                 }
                 val stamp = listOfNotNull(x.date, x.clock).joinToString("  ")
-                if (stamp.isNotEmpty()) c.drawText(stamp, w - pad, if (top) h - pad else pad + 30f * u, text(30f * u, 0xE6FFFFFF.toInt(), medium, .08f).apply { textAlign = Paint.Align.RIGHT }.shadow(u))
+                if (stamp.isNotEmpty()) c.drawText(io.atmos.weather.ui.tr(stamp), w - pad, if (top) h - pad else pad + 30f * u, text(30f * u, 0xE6FFFFFF.toInt(), medium, .08f).apply { textAlign = Paint.Align.RIGHT }.shadow(u))
             }
             Template.GLASS -> {
                 // A frosted card: the photo behind it blurred (shrunk and stretched), lightened, with a bright rim.
@@ -275,22 +275,22 @@ object SnapRender {
                 if (ctx != null) f.buddy?.let { id -> ContextCompat.getDrawable(ctx, id)?.let { d ->
                     d.setBounds(tx.toInt(), (r.top + 50f * u).toInt(), (tx + 170f * u).toInt(), (r.top + 220f * u).toInt()); d.draw(c); tx += 196f * u } }
                 val big = text(124f * u, Color.WHITE, bold).shadow(u, 0x40)
-                x.temp?.let { c.drawText(it, tx, r.top + 152f * u, big); tx += big.measureText(it) + 30f * u }
-                x.condition?.let { c.drawText(it, tx, r.top + 104f * u, text(44f * u, Color.WHITE, bold).shadow(u, 0x40)) }
-                x.place?.let { c.drawText(it.take(12), tx, r.top + 156f * u, text(34f * u, 0xF2FFFFFF.toInt(), medium).shadow(u, 0x40)) }
+                x.temp?.let { c.drawText(io.atmos.weather.ui.tr(it), tx, r.top + 152f * u, big); tx += big.measureText(it) + 30f * u }
+                x.condition?.let { c.drawText(io.atmos.weather.ui.tr(it), tx, r.top + 104f * u, text(44f * u, Color.WHITE, bold).shadow(u, 0x40)) }
+                x.place?.let { c.drawText(io.atmos.weather.ui.tr(it.take(12)), tx, r.top + 156f * u, text(34f * u, 0xF2FFFFFF.toInt(), medium).shadow(u, 0x40)) }
                 val foot = (listOfNotNull(x.date, x.clock) + x.details.take(1)).joinToString("  ·  ")
-                if (foot.isNotEmpty()) c.drawText(foot, r.left + 40f * u, r.bottom - 34f * u, text(28f * u, 0xE6FFFFFF.toInt(), medium, .04f).shadow(u, 0x40))
+                if (foot.isNotEmpty()) c.drawText(io.atmos.weather.ui.tr(foot), r.left + 40f * u, r.bottom - 34f * u, text(28f * u, 0xE6FFFFFF.toInt(), medium, .04f).shadow(u, 0x40))
             }
             Template.BIG -> {
                 val big = text(min(w, h) * .36f, Color.WHITE, thin, -.03f).apply { textAlign = Paint.Align.CENTER }.shadow(u * 2, 0x59)
                 val line = text(46f * u, Color.WHITE, medium, .06f).apply { textAlign = Paint.Align.CENTER }.shadow(u)
                 val small = text(30f * u, 0xE6FFFFFF.toInt(), medium, .2f).apply { textAlign = Paint.Align.CENTER }.shadow(u)
                 val y = if (top) pad + big.textSize * .82f else h - pad - line.textSize * 2.6f
-                x.temp?.let { c.drawText(it, w / 2f + big.textSize * .08f, y, big) }
+                x.temp?.let { c.drawText(io.atmos.weather.ui.tr(it), w / 2f + big.textSize * .08f, y, big) }
                 val under = listOfNotNull(x.condition, x.place?.take(14)).joinToString("   ")
-                if (under.isNotEmpty()) c.drawText(under, w / 2f, y + line.textSize * 1.45f, line)
+                if (under.isNotEmpty()) c.drawText(io.atmos.weather.ui.tr(under), w / 2f, y + line.textSize * 1.45f, line)
                 val stamp = listOfNotNull(x.date, x.clock).joinToString("  ")
-                if (stamp.isNotEmpty()) c.drawText(stamp, w / 2f, y + line.textSize * 2.6f, small)
+                if (stamp.isNotEmpty()) c.drawText(io.atmos.weather.ui.tr(stamp), w / 2f, y + line.textSize * 2.6f, small)
             }
             Template.MINIMAL -> {
                 // One quiet line and a hairline, centred: the photo does the talking.
@@ -298,7 +298,7 @@ object SnapRender {
                 val s = listOfNotNull(x.temp, x.condition, x.place?.take(12), listOfNotNull(x.date, x.clock).joinToString(" ").ifBlank { null }).joinToString("   ·   ")
                 val y = if (top) pad + 30f * u else h - pad
                 c.drawRect(w / 2f - 40f * u, y - p.textSize * 1.55f, w / 2f + 40f * u, y - p.textSize * 1.55f + 3f * u, Paint().apply { color = 0xCCFFFFFF.toInt() })
-                if (s.isNotEmpty()) c.drawText(s, w / 2f, y, p)
+                if (s.isNotEmpty()) c.drawText(io.atmos.weather.ui.tr(s), w / 2f, y, p)
             }
             Template.FILM -> {
                 val face = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
@@ -306,10 +306,10 @@ object SnapRender {
                 val right = w - 64f * u
                 val y = if (top) 116f * u else h - 72f * u
                 val t = f.time.atZone(zone)
-                if (Field.TIME in e.fields) c.drawText(DateTimeFormatter.ofPattern("''yy  M  d", Locale.US).format(t), right, y, stamp)
+                if (Field.TIME in e.fields) c.drawText(io.atmos.weather.ui.tr(DateTimeFormatter.ofPattern("''yy  M  d", Locale.US).format(t)), right, y, stamp)
                 val small = text(34f * u, 0xFFFFB25C.toInt(), face).apply { textAlign = Paint.Align.RIGHT; setShadowLayer(6f * u, 0f, 0f, 0xB3FF5A00.toInt()) }
                 val line = listOfNotNull(x.temp, f.pressure?.takeIf { Field.PRESSURE in e.fields }?.let { "${it}hPa" }, x.place?.take(10)).joinToString("  ")
-                if (line.isNotEmpty()) c.drawText(line, right, if (top) y + 58f * u else y - 62f * u, small)
+                if (line.isNotEmpty()) c.drawText(io.atmos.weather.ui.tr(line), right, if (top) y + 58f * u else y - 62f * u, small)
             }
             else -> {}
         }
@@ -334,12 +334,12 @@ object SnapRender {
         val mid = (top + bottom) / 2
         val big = text(96f * u, ink, bold)
         var tx = left + 10f * u
-        x.temp?.let { c.drawText(it, tx, mid + big.textSize * .36f, big); tx += big.measureText(it) + 24f * u }
-        x.condition?.let { c.drawText(it, tx, mid - 4f * u, text(40f * u, ink, medium)) }
+        x.temp?.let { c.drawText(io.atmos.weather.ui.tr(it), tx, mid + big.textSize * .36f, big); tx += big.measureText(it) + 24f * u }
+        x.condition?.let { c.drawText(io.atmos.weather.ui.tr(it), tx, mid - 4f * u, text(40f * u, ink, medium)) }
         val note = listOfNotNull(x.place?.take(12)).joinToString("")
-        if (note.isNotEmpty()) c.drawText(note, tx, mid + 44f * u, text(32f * u, soft, serif))
+        if (note.isNotEmpty()) c.drawText(io.atmos.weather.ui.tr(note), tx, mid + 44f * u, text(32f * u, soft, serif))
         val stamp = listOfNotNull(x.date, x.clock).joinToString("  ")
-        if (stamp.isNotEmpty()) c.drawText(stamp, right - 10f * u, mid + 44f * u, text(30f * u, soft, serif).apply { textAlign = Paint.Align.RIGHT; textSkewX = -.18f })
+        if (stamp.isNotEmpty()) c.drawText(io.atmos.weather.ui.tr(stamp), right - 10f * u, mid + 44f * u, text(30f * u, soft, serif).apply { textAlign = Paint.Align.RIGHT; textSkewX = -.18f })
     }
 
     /** Opens a photo at most [maxSide] px on its long side, upright (EXIF rotation applied). */

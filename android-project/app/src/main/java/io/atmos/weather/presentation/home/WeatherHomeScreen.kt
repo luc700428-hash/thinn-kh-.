@@ -755,13 +755,13 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                     Row(Modifier.weight(1f).heightIn(min=54.dp).clip(RoundedCornerShape(999.dp))
                         .background(weatherSky.ink.copy(alpha=.12f)).border(1.dp,weatherSky.ink.copy(alpha=.32f),RoundedCornerShape(999.dp))
                         .clickable {locationOpen=true}.padding(horizontal=18.dp,vertical=13.dp),verticalAlignment=Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.Search,"搜尋城市",tint=weatherSky.ink,modifier=Modifier.size(22.dp))
+                        Icon(Icons.Rounded.Search,io.atmos.weather.ui.trd("搜尋城市"),tint=weatherSky.ink,modifier=Modifier.size(22.dp))
                         Spacer(Modifier.width(10.dp))
                         Text("搜尋城市、鄉鎮或地點",color=weatherSky.ink.copy(alpha=.95f),fontSize=15.sp,maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     }
                     Spacer(Modifier.width(12.dp))
                     Column(horizontalAlignment=Alignment.CenterHorizontally) {
-                        Image(painterResource(R.drawable.brand_mark),"thinn-khì 標誌",Modifier.size(34.dp))
+                        Image(painterResource(R.drawable.brand_mark),io.atmos.weather.ui.trd("thinn-khì 標誌"),Modifier.size(34.dp))
                         Spacer(Modifier.height(3.dp))
                         Text("thinn-khì",color=weatherSky.ink,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
                     }
@@ -909,7 +909,7 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                                 color=MaterialTheme.colorScheme.primary,fontSize=14.sp,maxLines=2)
 
                         }
-                        Icon(Icons.Rounded.ChevronRight,contentDescription="查看颱風動向",tint=TextSoft)
+                        Icon(Icons.Rounded.ChevronRight,contentDescription=io.atmos.weather.ui.trd("查看颱風動向"),tint=TextSoft)
                     }
                     Spacer(Modifier.height(12.dp))
                 }
@@ -1444,7 +1444,7 @@ private fun HeaderButton(image: androidx.compose.ui.graphics.vector.ImageVector,
         .background(io.atmos.weather.ui.ThinnOpticalMaterial.raised)
         .border(1.dp,White.copy(alpha=.42f),CircleShape)
         .clickable { feedback?.play(HapticEngine.Event.TAP);click() }, contentAlignment=Alignment.Center) {
-        Icon(image,contentDescription=description,tint=White,modifier=Modifier.size(19.dp))
+        Icon(image,contentDescription=io.atmos.weather.ui.trd(description),tint=White,modifier=Modifier.size(19.dp))
     }
 }
 
@@ -2037,7 +2037,7 @@ private fun ShareTodayButton(weather:WeatherSnapshot,place:String) {
                 sharing=false
             }
         },contentAlignment=Alignment.Center) {
-        Icon(Icons.Rounded.IosShare,"分享天氣",tint=HomeInk.primary,modifier=Modifier.size(17.dp))
+        Icon(Icons.Rounded.IosShare,io.atmos.weather.ui.trd("分享天氣"),tint=HomeInk.primary,modifier=Modifier.size(17.dp))
     }
 }
 

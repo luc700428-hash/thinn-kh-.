@@ -14,4 +14,10 @@
     <string name="widget_alert_description">Warnings, earthquakes and rain for your area at a glance</string>
     <string name="widget_hourly_name">Hourly weather</string>
     <string name="widget_hourly_description">Now and feels-like, with a temperature curve and rain chance for the next hours</string>
+    <string name="widget_weather_icon">Weather icon</string>
+    <string name="widget_analog_clock">Analog clock</string>
+    <string name="widget_waiting_sync">Waiting for weather</string>
+    <string name="widget_preview_sample">24°  Clear</string>
+    <string name="widget_date_short">MMM d</string>
+    <string name="widget_date_long">EEEE, MMM d</string>
 </resources>

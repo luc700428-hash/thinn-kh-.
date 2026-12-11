@@ -75,7 +75,7 @@ fun IOSV25SettingsCell(
         tween(if(held)80 else 250),label="settings-cell-highlight")
     Column {
         Row(Modifier.fillMaxWidth().iosJellyPress().background(fill)
-            .semantics(mergeDescendants=true) {contentDescription=listOf(title,subtitle,trailing).filter {it.isNotBlank()}.joinToString("，");this.selected=selected}
+            .semantics(mergeDescendants=true) {contentDescription=io.atmos.weather.ui.trd(listOf(title,subtitle,trailing).filter {it.isNotBlank()}.joinToString("，"));this.selected=selected}
             .clickable(interactionSource=interactions,indication=null,role=Role.Button,onClick={
                 feedback?.play(io.atmos.weather.haptics.HapticEngine.Event.TAP);onClick()
             })

@@ -712,7 +712,7 @@ internal fun CameraScreen(facts: LifeCards.SnapFacts, startTemplate: SnapRender.
                     focusAt?.let { f -> val s = 36.dp.toPx(); drawRect(Color(0xFFFFD60A), Offset(f.x - s, f.y - s), androidx.compose.ui.geometry.Size(s * 2, s * 2), style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx())) }
                 }
                 LaunchedEffect(focusAt) { if (focusAt != null) { delay(1200); focusAt = null } }
-                overlay?.let { img -> Image(img, "浮水印預覽：${template.label}", Modifier.at(frameRect), contentScale = ContentScale.FillBounds) }
+                overlay?.let { img -> Image(img, io.atmos.weather.ui.trd("浮水印預覽：${template.label}"), Modifier.at(frameRect), contentScale = ContentScale.FillBounds) }
                 // 專業: the histogram, at the frame's top-right corner.
                 if (mode == CamMode.PRO && prefs.histogram) histogram?.let { bins ->
                     Canvas(Modifier.offset { androidx.compose.ui.unit.IntOffset((frameRect.right - with(density) { 132.dp.toPx() }).roundToInt(), (frameRect.top + with(density) { 12.dp.toPx() }).roundToInt()) }

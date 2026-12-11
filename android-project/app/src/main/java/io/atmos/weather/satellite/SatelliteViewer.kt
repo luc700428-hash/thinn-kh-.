@@ -358,7 +358,7 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
         index < frames.size -> frames.getOrNull(index)?.let { "觀測 " + DateTimeFormatter.ofPattern("MM/dd HH:mm").withZone(taipei).format(it) }
         step != null -> {
             val days = java.time.Duration.between(lastObserved ?: Instant.now(), step.first).toHours() / 24.0
-            "預報 " + DateTimeFormatter.ofPattern("MM/dd(E) HH:00", java.util.Locale.TAIWAN).withZone(taipei).format(step.first) +
+            "預報 " + io.atmos.weather.ui.localDates("MM/dd(E) HH:00","EEE MM/dd HH:00").withZone(taipei).format(step.first) +
                 " · " + if (days < 1) "${java.time.Duration.between(Instant.now(), step.first).toHours().coerceAtLeast(0)} 小時後" else "%.1f 天後".format(days)
         }
         else -> null

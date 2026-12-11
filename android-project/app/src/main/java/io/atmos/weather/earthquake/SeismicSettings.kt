@@ -285,7 +285,7 @@ fun EarthquakeSettingsPage(onClose: () -> Unit) {
                                         .background(if(on)fill else fill.copy(alpha=.22f))
                                         .border(if(on)2.dp else 0.dp,if(on)MaterialTheme.colorScheme.onSurface else Color.Transparent,RoundedCornerShape(12.dp))
                                         .clickable(role=androidx.compose.ui.semantics.Role.RadioButton){minimum=grade;SeismicAlertThreshold.choose(ctx,grade)}
-                                        .semantics{contentDescription="${SeismicDisplayFormat.symbol(grade)} 級以上";selected=on},
+                                        .semantics{contentDescription=io.atmos.weather.ui.trd("${SeismicDisplayFormat.symbol(grade)} 級以上");selected=on},
                                         contentAlignment=Alignment.Center) {
                                         Text(SeismicDisplayFormat.symbol(grade),fontSize=16.sp,fontWeight=FontWeight.Bold,
                                             color=if(on)seismicInkOn(fill) else MaterialTheme.colorScheme.onSurface)
@@ -502,7 +502,7 @@ fun EarthquakeSettingsPage(onClose: () -> Unit) {
             if(!SeismicPreviewPlayer.play(ctx,s)) android.widget.Toast.makeText(ctx,
                 "無法播放試聽音，請檢查音量及音效資源",android.widget.Toast.LENGTH_SHORT).show()
         },contentPadding=PaddingValues(horizontal=8.dp,vertical=2.dp),modifier=Modifier.heightIn(min=44.dp)) {
-            Icon(Icons.Rounded.PlayArrow,"試聽",modifier=Modifier.size(17.dp),tint=ice)
+            Icon(Icons.Rounded.PlayArrow,io.atmos.weather.ui.trd("試聽"),modifier=Modifier.size(17.dp),tint=ice)
             Text("試聽",fontSize=14.sp,color=ice)
         }
         Switch(checked=checked,onCheckedChange={checked=it;SeismicAlertPolicy.setSoundEnabled(ctx,s,it)},

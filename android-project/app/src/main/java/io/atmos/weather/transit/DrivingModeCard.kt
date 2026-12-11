@@ -411,11 +411,11 @@ fun DrivingModeCard(drive: DrivingMode.Drive?, ink: Color, motion: TransitMotion
                 }
                 .border(.75.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = .22f), Color.White.copy(alpha = .05f))), RoundedCornerShape(30.dp))
                 .padding(horizontal = 16.dp, vertical = 14.dp).semantics {
-                    contentDescription = "駕車模式，時速 $live" + (limit?.let { "，速限 $it" } ?: "") +
+                    contentDescription = io.atmos.weather.ui.trd("駕車模式，時速 $live" + (limit?.let { "，速限 $it" } ?: "") +
                         (alert?.let { "，" + SpeedCameras.speech(it) } ?: "") +
                         (st?.let { s -> "，${s.road}${s.direction}" + (s.exit?.let { "，下個出口${it.place.name}，${Freeways.distance(it.metres)}" } ?: "") +
                             (s.service?.let { "，${it.place.name}${Freeways.distance(it.metres)}" } ?: "") } ?: "") +
-                        "，" + road.joinToString("，") { "${it.ahead.minutes} 分鐘後${it.text}" }
+                        "，" + road.joinToString("，") { "${it.ahead.minutes} 分鐘後${it.text}" })
                 }) {
                 // Landscape (a car mount, a tablet, an unfolded phone): the dial on the left, the road on the right.
                 if (split) Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
@@ -879,7 +879,7 @@ private fun RideFeelTile(speed: Int, modifier: Modifier) {
     val tint = when { feel == null -> Color(0xFF8E8E93); feel < 10 -> Color(0xFF64B5FF); feel < 18 -> Color(0xFF5AC8FA); feel > 32 -> Color(0xFFFF9F0A); else -> Color(0xFF32D74B) }
     Column(modifier.clip(PanelShape).background(Brush.verticalGradient(listOf(tint.copy(alpha = .16f), Color.White.copy(alpha = .04f))))
         .border(.5.dp, tint.copy(alpha = .35f), PanelShape).padding(12.dp)
-        .semantics { contentDescription = feel?.let { "騎乘體感約 ${it.roundToInt()} 度" } ?: "騎乘體感暫無資料" }) {
+        .semantics { contentDescription = io.atmos.weather.ui.trd(feel?.let { "騎乘體感約 ${it.roundToInt()} 度" } ?: "騎乘體感暫無資料") }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.Air, null, Modifier.size(18.dp), tint = tint)
             Spacer(Modifier.width(6.dp))

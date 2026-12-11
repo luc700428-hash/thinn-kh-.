@@ -205,7 +205,7 @@ fun NextReorderableToolDock(
             val current=selectedHidden?:visible.firstOrNull{it.id==displayId}?:visible.firstOrNull()
             Box((if(fillAvailableHeight)Modifier.fillMaxSize() else Modifier.fillMaxWidth().height(with(density){dockHeightPx.toDp()}))
                 .graphicsLayer{alpha=((compact-.5f)*2f).coerceIn(0f,1f)}
-                .semantics{contentDescription="展開分頁列，目前："+(current?.label?:"")}
+                .semantics{contentDescription=io.atmos.weather.ui.trd("展開分頁列，目前："+(current?.label?:""))}
                 .clickable(role=Role.Button){haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove);onExpand()},
                 contentAlignment=Alignment.Center) {
                 if(current!=null)Image(current.icon,null,Modifier.size((iconSize+3f).dp),colorFilter=ColorFilter.tint(activeInk))
@@ -269,7 +269,7 @@ fun NextReorderableToolDock(
                             .graphicsLayer(scaleX = scale, scaleY = scale, translationX = if (reduceMotion) 0f else localX)
                             .background(Color.Transparent, RoundedCornerShape(22.dp))
                             .semantics {
-                                contentDescription = action.label
+                                contentDescription = io.atmos.weather.ui.trd(action.label)
                                 customActions = if(allowReorder) listOf(
                                     CustomAccessibilityAction("將${action.label}往左移") { move(action.id, -1) },
                                     CustomAccessibilityAction("將${action.label}往右移") { move(action.id, 1) }
@@ -298,7 +298,7 @@ fun NextReorderableToolDock(
                 val moreLabel=selectedHidden?.label?:"更多"
                 Box(Modifier.fillMaxSize()) {
                     Column(
-                        Modifier.fillMaxSize().semantics{contentDescription=moreLabel;selected=moreSelected}
+                        Modifier.fillMaxSize().semantics{contentDescription=io.atmos.weather.ui.trd(moreLabel);selected=moreSelected}
                             .clickable(role=Role.Tab){showOverflow=!showOverflow}.padding(vertical=cellPadding.dp),
                         horizontalAlignment=Alignment.CenterHorizontally,
                         verticalArrangement=Arrangement.spacedBy(2.dp,Alignment.CenterVertically)
@@ -322,7 +322,7 @@ fun NextReorderableToolDock(
                                                 .padding(horizontal = 14.dp, vertical = 13.dp),
                                                 color = inactiveInk, fontSize = 14.sp)
                                             // Accessible alternative to dragging a hidden action.
-                                            if(allowReorder)Image(Icons.Rounded.KeyboardArrowUp, "移到工具列前方",
+                                            if(allowReorder)Image(Icons.Rounded.KeyboardArrowUp, io.atmos.weather.ui.trd("移到工具列前方"),
                                                 Modifier.size(40.dp).clickable {
                                                     val updated = order.toMutableList()
                                                     updated.remove(action.id)
@@ -399,7 +399,7 @@ private fun androidx.compose.foundation.layout.BoxScope.DockAccessoryBubble(acti
         NextOpticalSurface(modifier=Modifier.fillMaxSize().shadow(14.dp,RoundedCornerShape(9999.dp),
             ambientColor=Color.Black.copy(alpha=.10f),spotColor=Color.Black.copy(alpha=.10f)),
             cornerRadiusDp=9999f,useBackdrop=true,calm=true,reduceTransparency=reduceTransparency,darkBackdrop=darkBackdrop,clearGlass=true) {
-            Box(Modifier.fillMaxSize().semantics{contentDescription=action.label}.clickable(role=Role.Button){onClick()},
+            Box(Modifier.fillMaxSize().semantics{contentDescription=io.atmos.weather.ui.trd(action.label)}.clickable(role=Role.Button){onClick()},
                 contentAlignment=Alignment.Center) {
                 Image(action.icon,null,Modifier.size(24.dp),colorFilter=ColorFilter.tint(ink))
             }

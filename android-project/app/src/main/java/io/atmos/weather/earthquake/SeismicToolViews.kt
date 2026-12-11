@@ -85,7 +85,7 @@ import io.atmos.weather.ui.iosJellyPress
         candidates.forEachIndexed{index,report->
             Row(Modifier.fillMaxWidth().iosAppear(index).iosJellyPress().clip(RoundedCornerShape(18.dp))
                 .clickable(enabled=!busy,role=Role.Button){onPick(report)}
-                .semantics{contentDescription="回放 ${report.shortLocation} ${SeismicDisplayFormat.magnitude(report.magnitude)}"}
+                .semantics{contentDescription=io.atmos.weather.ui.trd("回放 ${report.shortLocation} ${SeismicDisplayFormat.magnitude(report.magnitude)}")}
                 .padding(horizontal=6.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
                 SeismicIntensityTile(report.maxIntensity,40.dp)
                 Spacer(Modifier.width(12.dp))
@@ -126,7 +126,7 @@ import io.atmos.weather.ui.iosJellyPress
                 Text(report?.let{reportTime(it,"yyyy/MM/dd HH:mm:ss")}?:"",color=palette.onSurfaceVariant,fontSize=15.sp)
             }
             Box(Modifier.size(40.dp).clip(CircleShape).background(palette.onSurface.copy(alpha=.07f)).clickable(role=Role.Button,onClick=onStop)
-                .semantics{contentDescription=if(drill!=null)"結束演練" else "結束回放"},contentAlignment=Alignment.Center) {
+                .semantics{contentDescription=io.atmos.weather.ui.trd(if(drill!=null)"結束演練" else "結束回放")},contentAlignment=Alignment.Center) {
                 Icon(Icons.Rounded.Close,null,tint=palette.onSurfaceVariant)
             }
         }
@@ -148,7 +148,7 @@ import io.atmos.weather.ui.iosJellyPress
             verticalArrangement=Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment=Alignment.CenterVertically) {
                 Box(Modifier.size(56.dp).clip(CircleShape).background(palette.primary).clickable(role=Role.Button,onClick=onToggle)
-                    .semantics{contentDescription=if(playing)"暫停回放" else "播放回放"},contentAlignment=Alignment.Center) {
+                    .semantics{contentDescription=io.atmos.weather.ui.trd(if(playing)"暫停回放" else "播放回放")},contentAlignment=Alignment.Center) {
                     androidx.compose.animation.Crossfade(playing,animationSpec=androidx.compose.animation.core.tween(180),label="播放鍵形變") {p->
                         Icon(if(p)Icons.Rounded.Pause else Icons.Rounded.PlayArrow,null,tint=palette.onPrimary,modifier=Modifier.size(30.dp))
                     }
@@ -172,7 +172,7 @@ import io.atmos.weather.ui.iosJellyPress
                 listOf(1f,2f,4f).forEach{s->
                     val on=s==speed
                     Box(Modifier.height(38.dp).clip(RoundedCornerShape(999.dp)).background(if(on)palette.primary else palette.onSurface.copy(alpha=.07f))
-                        .clickable(role=Role.RadioButton){onSpeed(s)}.semantics{contentDescription="${s.toInt()} 倍速"}
+                        .clickable(role=Role.RadioButton){onSpeed(s)}.semantics{contentDescription=io.atmos.weather.ui.trd("${s.toInt()} 倍速")}
                         .padding(horizontal=13.dp),contentAlignment=Alignment.Center) {
                         Text("${s.toInt()}×",color=if(on)palette.onPrimary else palette.onSurface,fontSize=15.sp,fontWeight=FontWeight.SemiBold)
                     }
@@ -205,7 +205,7 @@ import io.atmos.weather.ui.iosJellyPress
     val palette=MaterialTheme.colorScheme
     val total=duration.coerceAtLeast(1f)
     val shown by animateFloatAsState(position/total,spring(1f,2000f),label="replay-thumb")
-    Canvas(Modifier.fillMaxWidth().height(28.dp).semantics{contentDescription="回放進度"}
+    Canvas(Modifier.fillMaxWidth().height(28.dp).semantics{contentDescription=io.atmos.weather.ui.trd("回放進度")}
         .pointerInput(total){detectTapGestures{o->onSeek((o.x/size.width).coerceIn(0f,1f)*total)}}
         .pointerInput(total){detectHorizontalDragGestures{change,_->change.consume();onSeek((change.position.x/size.width).coerceIn(0f,1f)*total)}}) {
         val y=size.height/2;val h=5.dp.toPx()
@@ -220,7 +220,7 @@ import io.atmos.weather.ui.iosJellyPress
 @Composable private fun RoundTool(icon:androidx.compose.ui.graphics.vector.ImageVector,label:String,enabled:Boolean,onClick:()->Unit) {
     val palette=MaterialTheme.colorScheme
     Box(Modifier.size(40.dp).clip(CircleShape).background(palette.onSurface.copy(alpha=.07f))
-        .clickable(enabled=enabled,role=Role.Button,onClick=onClick).semantics{contentDescription=label},contentAlignment=Alignment.Center) {
+        .clickable(enabled=enabled,role=Role.Button,onClick=onClick).semantics{contentDescription=io.atmos.weather.ui.trd(label)},contentAlignment=Alignment.Center) {
         Icon(icon,null,tint=if(enabled)palette.onSurface else palette.onSurface.copy(alpha=.3f),modifier=Modifier.size(22.dp))
     }
 }
@@ -283,7 +283,7 @@ import io.atmos.weather.ui.iosJellyPress
     icon:androidx.compose.ui.graphics.vector.ImageVector=Icons.Rounded.PlayArrow) {
     val palette=MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().iosAppear(index).iosJellyPress().clip(RoundedCornerShape(20.dp)).background(accent.copy(alpha=.12f))
-        .clickable(role=Role.Button,onClick=onStart).semantics{contentDescription="開始$title"}.padding(14.dp),
+        .clickable(role=Role.Button,onClick=onStart).semantics{contentDescription=io.atmos.weather.ui.trd("開始$title")}.padding(14.dp),
         verticalAlignment=Alignment.CenterVertically) {
         Box(Modifier.size(44.dp).clip(CircleShape).background(accent),contentAlignment=Alignment.Center) {
             Icon(icon,null,tint=Color.White)

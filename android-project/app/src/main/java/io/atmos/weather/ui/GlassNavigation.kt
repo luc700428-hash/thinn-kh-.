@@ -88,7 +88,7 @@ fun GlassAction(title:String,subtitle:String="",modifier:Modifier=Modifier,onCli
 fun GlassToggle(label:String,description:String,value:Boolean,change:(Boolean)->Unit) {
     ThinnRow(title=label,subtitle=description,trailing={
         GlassSwitch(checked=value,onCheckedChange=change,
-            modifier=Modifier.semantics { contentDescription=label })
+            modifier=Modifier.semantics { contentDescription=io.atmos.weather.ui.trd(label) })
     })
 }
 
@@ -101,7 +101,7 @@ fun GlassTrackingSlider(title:String,value:Float,valueLabel:String?=null,onFinis
             Text(valueLabel?:"${(bounded*100f).roundToInt()}%",color=soft,fontSize=15.sp)
         }
         GlassSlider(bounded,change,onValueChangeFinished=onFinished,modifier=Modifier.fillMaxWidth()
-            .semantics { contentDescription=title })
+            .semantics { contentDescription=io.atmos.weather.ui.trd(title) })
     }
 }
 
@@ -352,10 +352,10 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
                     androidx.compose.foundation.text.BasicTextField(search,{search=it},singleLine=true,
                         textStyle=androidx.compose.ui.text.TextStyle(color=palette.onSurface,fontSize=17.sp),
                         cursorBrush=androidx.compose.ui.graphics.SolidColor(palette.primary),
-                        modifier=Modifier.fillMaxWidth().semantics{contentDescription="搜尋設定"})
+                        modifier=Modifier.fillMaxWidth().semantics{contentDescription=io.atmos.weather.ui.trd("搜尋設定")})
                 }
                 if(search.isNotEmpty())Box(Modifier.size(28.dp).clip(RoundedCornerShape(99.dp)).clickable{search=""},contentAlignment=Alignment.Center){
-                    Icon(Icons.Rounded.Close,"清除搜尋",Modifier.size(16.dp),tint=palette.onSurfaceVariant)
+                    Icon(Icons.Rounded.Close,io.atmos.weather.ui.trd("清除搜尋"),Modifier.size(16.dp),tint=palette.onSurfaceVariant)
                 }
             }
             Spacer(Modifier.height(22.dp))

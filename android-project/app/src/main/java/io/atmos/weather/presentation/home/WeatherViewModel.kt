@@ -158,18 +158,22 @@ class WeatherViewModel(
             val saved=mutableState.value.savedCities
             val local=withContext(Dispatchers.Default){CitySearchRules.distinct(
                 OfflineCitySearch.search(context,q)+(saved+RecentCityStore.read(context)).filter{CitySearchRules.score(q,it.name)>0})}
-            mutableState.update{it.copy(searchResults=local,searching=q.length>=2,searchExecuted=true,searchError=null)}
+            mutableState.update{it.copy(searchResults=io.atmos.weather.location.rankSearchResults(q,local),searching=q.length>=2,searchExecuted=true,searchError=null)}
             if(q.length<2||CitySearchRules.coordinate(q)!=null){mutableState.update{it.copy(searching=false)};return@launch}
             var succeeded=false
             val remote=supervisorScope {
-                val requests=listOf(async {withTimeoutOrNull(6500){runCatching{AppContainer.geoApi.search(q,count=40).results.orEmpty().mapNotNull{runCatching{it.asCity()}.getOrNull()}}.getOrNull()}},
+                val lang=io.atmos.weather.location.placeSearchLanguage()
+                // Taiwan places keep their Chinese county names (warnings are matched on them), so in
+                // another language the world query leaves Taiwan to the Chinese one.
+                val requests=listOf(async {withTimeoutOrNull(6500){runCatching{AppContainer.geoApi.search(q,count=40,language=lang).results.orEmpty().mapNotNull{runCatching{it.asCity()}.getOrNull()}
+                    .filter{lang=="zh"||!io.atmos.weather.location.LocationLabels.probablyTaiwan(it.coordinate)}}.getOrNull()}},
                     async {withTimeoutOrNull(6500){runCatching{AppContainer.geoApi.search(q.replace('臺','台'),count=30,countryCode="TW").results.orEmpty().mapNotNull{runCatching{it.asCity()}.getOrNull()}}.getOrNull()}},
                     // Landmarks, scenic spots and villages (OpenStreetMap) beyond city names.
-                    async {withTimeoutOrNull(6500){runCatching{io.atmos.weather.location.PlaceSearch.search(AppContainer.httpClient,q)}.getOrNull()}})
+                    async {withTimeoutOrNull(6500){runCatching{io.atmos.weather.location.PlaceSearch.search(AppContainer.httpClient,q,language=if(Regex("[\\u4e00-\\u9fff]").containsMatchIn(q))"zh" else lang)}.getOrNull()}})
                 requests.flatMap {it.await()?.also{succeeded=true}.orEmpty()}
             }
             if(generation==searchGeneration)mutableState.update{it.copy(searching=false,
-                searchResults=CitySearchRules.distinct(local+remote),searchError=if(!succeeded)"網路搜尋暫不可用，已保留本機地點" else null)}
+                searchResults=io.atmos.weather.location.rankSearchResults(q,CitySearchRules.distinct(local+remote)),searchError=if(!succeeded)"網路搜尋暫不可用，已保留本機地點" else null)}
         }
     }
     fun refreshWarnings() {

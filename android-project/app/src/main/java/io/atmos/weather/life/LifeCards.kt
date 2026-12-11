@@ -44,19 +44,19 @@ object LifeCards {
         val ink = if (day) 0xFF3B2A24.toInt() else Color.WHITE
         val soft = if (day) 0xB33B2A24.toInt() else 0xB3FFFFFF.toInt()
         val pad = 90f
-        c.drawText("給${person.nickname.ifBlank { person.relation }}的天氣關心", pad, 170f, text(54f, ink, true))
-        c.drawText(person.place.take(16), pad, 236f, text(40f, soft))
+        c.drawText(io.atmos.weather.ui.tr("給${person.nickname.ifBlank { person.relation }}的天氣關心"), pad, 170f, text(54f, ink, true))
+        c.drawText(io.atmos.weather.ui.tr(person.place.take(16)), pad, 236f, text(40f, soft))
         ContextCompat.getDrawable(ctx, WeatherShareCard.buddy(w.condition, day))?.let { d -> d.setBounds(size - 400, 150, size - 70, 480); d.draw(c) }
-        c.drawText("${w.temperatureC.roundToInt()}°", pad - 8f, 470f, text(210f, ink, true))
+        c.drawText(io.atmos.weather.ui.tr("${w.temperatureC.roundToInt()}°"), pad - 8f, 470f, text(210f, ink, true))
         val facts = listOfNotNull(w.maxTempC?.let { "高 ${it.roundToInt()}°" }, w.minTempC?.let { "低 ${it.roundToInt()}°" },
             w.nextHourRainProbabilityPct?.let { "降雨 $it%" }).joinToString("  ·  ")
-        c.drawText(facts, pad, 548f, text(42f, soft))
+        c.drawText(io.atmos.weather.ui.tr(facts), pad, 548f, text(42f, soft))
         val box = RectF(pad - 20f, 610f, size - pad + 20f, 930f)
         c.drawRoundRect(box, 48f, 48f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (day) 0x66FFFFFF else 0x22FFFFFF })
         val line = text(48f, ink)
         var y = 690f
-        WeatherShareCard.wrap(message, line, box.width() - 80f).take(4).forEach { c.drawText(it, box.left + 40f, y, line); y += 66f }
-        c.drawText("thinn-khì 安心天氣", pad, size - 70f, text(34f, soft, true))
+        WeatherShareCard.wrap(message, line, box.width() - 80f).take(4).forEach { c.drawText(io.atmos.weather.ui.tr(it), box.left + 40f, y, line); y += 66f }
+        c.drawText(io.atmos.weather.ui.tr("thinn-khì 安心天氣"), pad, size - 70f, text(34f, soft, true))
         return bmp
     }
 
@@ -96,10 +96,10 @@ object LifeCards {
                     shader = LinearGradient(0f, h * .62f, 0f, h.toFloat(), 0x00000000, 0x99000000.toInt(), Shader.TileMode.CLAMP)
                 })
                 val pad = 64f * u
-                c.drawText(temp, pad, h - 250f * u, text(200f * u, Color.WHITE, true))
-                c.drawText(facts.place.take(18), pad, h - 160f * u, text(54f * u, Color.WHITE, true))
-                c.drawText(details.joinToString("  ·  "), pad, h - 100f * u, text(36f * u, 0xDDFFFFFF.toInt()))
-                c.drawText(DateTimeFormatter.ofPattern("yyyy.MM.dd  HH:mm", Locale.TAIWAN).format(t), pad, h - 50f * u, text(32f * u, 0xBBFFFFFF.toInt()))
+                c.drawText(io.atmos.weather.ui.tr(temp), pad, h - 250f * u, text(200f * u, Color.WHITE, true))
+                c.drawText(io.atmos.weather.ui.tr(facts.place.take(18)), pad, h - 160f * u, text(54f * u, Color.WHITE, true))
+                c.drawText(io.atmos.weather.ui.tr(details.joinToString("  ·  ")), pad, h - 100f * u, text(36f * u, 0xDDFFFFFF.toInt()))
+                c.drawText(io.atmos.weather.ui.tr(DateTimeFormatter.ofPattern("yyyy.MM.dd  HH:mm", io.atmos.weather.ui.I18n.locale).format(t)), pad, h - 50f * u, text(32f * u, 0xBBFFFFFF.toInt()))
                 val brand = text(30f * u, 0xBBFFFFFF.toInt(), true).apply { textAlign = Paint.Align.RIGHT }
                 c.drawText("thinn-khì", w - pad, h - 50f * u, brand)
             }
@@ -110,17 +110,17 @@ object LifeCards {
                 }
                 val right = w - 60f * u
                 stamp.textAlign = Paint.Align.RIGHT
-                c.drawText(DateTimeFormatter.ofPattern("''yy  M  d", Locale.US).format(t), right, h - 70f * u, stamp)
+                c.drawText(io.atmos.weather.ui.tr(DateTimeFormatter.ofPattern("''yy  M  d", Locale.US).format(t)), right, h - 70f * u, stamp)
                 val small = text(34f * u, 0xFFFFC46B.toInt(), true).apply { typeface = Typeface.MONOSPACE; textAlign = Paint.Align.RIGHT; setShadowLayer(4f * u, 1f * u, 1f * u, 0xCC3A1200.toInt()) }
-                c.drawText("$temp  ${facts.pressure?.let { "${it}hPa" } ?: ""}  ${facts.place.take(10)}", right, h - 130f * u, small)
+                c.drawText(io.atmos.weather.ui.tr("$temp  ${facts.pressure?.let { "${it}hPa" } ?: ""}  ${facts.place.take(10)}"), right, h - 130f * u, small)
             }
             SnapStyle.MINIMAL -> {
                 val pad = 56f * u
                 val bar = RectF(pad, h - 190f * u, w - pad, h - pad)
                 c.drawRoundRect(bar, 36f * u, 36f * u, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x66000000 })
-                c.drawText(temp, bar.left + 36f * u, bar.bottom - 44f * u, text(84f * u, Color.WHITE, true))
-                c.drawText(facts.place.take(16), bar.left + 220f * u, bar.top + 66f * u, text(38f * u, Color.WHITE, true))
-                c.drawText((details.take(2) + DateTimeFormatter.ofPattern("M/d HH:mm").format(t)).joinToString(" · "),
+                c.drawText(io.atmos.weather.ui.tr(temp), bar.left + 36f * u, bar.bottom - 44f * u, text(84f * u, Color.WHITE, true))
+                c.drawText(io.atmos.weather.ui.tr(facts.place.take(16)), bar.left + 220f * u, bar.top + 66f * u, text(38f * u, Color.WHITE, true))
+                c.drawText(io.atmos.weather.ui.tr((details.take(2) + DateTimeFormatter.ofPattern("M/d HH:mm").format(t)).joinToString(" · ")),
                     bar.left + 220f * u, bar.top + 116f * u, text(30f * u, 0xDDFFFFFF.toInt()))
             }
         }

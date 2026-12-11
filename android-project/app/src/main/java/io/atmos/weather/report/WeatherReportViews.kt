@@ -77,7 +77,7 @@ fun WeatherReportSheet(weather: WeatherSnapshot?, report: WeatherReports.Report?
                                     .background(if (selected) BrandPalette.selection.copy(alpha = .18f) else palette.surfaceVariant.copy(alpha = .7f))
                                     .border(if (selected) 1.5.dp else 0.dp, if (selected) BrandPalette.selection else Color.Transparent, RoundedCornerShape(20.dp))
                                     .clickable(role = Role.Button) { sent = kind; onReport(kind) }
-                                    .padding(vertical = 12.dp).semantics { contentDescription = "回報${kind.label}" },
+                                    .padding(vertical = 12.dp).semantics { contentDescription = io.atmos.weather.ui.trd("回報${kind.label}") },
                                     horizontalAlignment = Alignment.CenterHorizontally) {
                                     androidx.compose.foundation.Image(
                                         androidx.compose.ui.res.painterResource(io.atmos.weather.presentation.home.WeatherShareCard.buddy(kind.condition, weather?.isDay != false)),

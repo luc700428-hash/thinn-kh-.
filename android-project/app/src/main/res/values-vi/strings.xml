@@ -14,4 +14,10 @@
     <string name="widget_alert_description">Cảnh báo, động đất và mưa tại khu vực của bạn</string>
     <string name="widget_hourly_name">Thời tiết theo giờ</string>
     <string name="widget_hourly_description">Nhiệt độ hiện tại và cảm giác, kèm đường nhiệt độ và khả năng mưa vài giờ tới</string>
+    <string name="widget_weather_icon">Biểu tượng thời tiết</string>
+    <string name="widget_analog_clock">Đồng hồ kim</string>
+    <string name="widget_waiting_sync">Đang chờ đồng bộ thời tiết</string>
+    <string name="widget_preview_sample">24°  Quang đãng</string>
+    <string name="widget_date_short">d/M</string>
+    <string name="widget_date_long">EEEE, d/M</string>
 </resources>

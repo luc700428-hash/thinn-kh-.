@@ -113,7 +113,7 @@ object AppIntro {
             setBackgroundColor(0xFF0D312E.toInt())
             setWillNotDraw(false)
             isClickable=true
-            contentDescription="開場動畫，輕觸即可略過"
+            contentDescription=io.atmos.weather.ui.trd("開場動畫，輕觸即可略過")
             setOnClickListener{leave(true)}
             video.setZOrderOnTop(true)
             video.holder.setFormat(android.graphics.PixelFormat.TRANSLUCENT)

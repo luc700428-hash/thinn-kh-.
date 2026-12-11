@@ -277,7 +277,7 @@ fun R10AlarmEditor(initial:WeatherAlarm?,onClose:()->Unit,onDelete:(WeatherAlarm
                                 textStyle=androidx.compose.ui.text.TextStyle(color=secondary,fontSize=17.sp,textAlign=TextAlign.End),
                                 keyboardOptions=androidx.compose.foundation.text.KeyboardOptions(imeAction=androidx.compose.ui.text.input.ImeAction.Done),
                                 keyboardActions=androidx.compose.foundation.text.KeyboardActions(onDone={focusManager.clearFocus()}),
-                                modifier=Modifier.fillMaxWidth().semantics {contentDescription="鬧鐘標籤"})
+                                modifier=Modifier.fillMaxWidth().semantics {contentDescription=io.atmos.weather.ui.trd("鬧鐘標籤")})
                         }
                     });Line()
                     GlassSetting("鈴聲",detail=(R10AlarmTones.label(uri)?:"系統鈴聲"),chevron=true,click={choosing=true});Line()
@@ -406,7 +406,7 @@ private fun R10RingtonePicker(selected:String?,onChoose:(String)->Unit,onClose:(
                                 .background(Brush.linearGradient(listOf(choice.upper,choice.lower)))
                                 .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha=.45f),Color.Black.copy(alpha=.72f))))
                                 .border(if(chosen) 2.dp else 1.dp,if(chosen) brandColor(0xFF7ED2BA) else Color.White.copy(alpha=.18f),RoundedCornerShape(22.dp))
-                                .semantics{stateDescription=if(chosen)"已選取" else "未選取"}
+                                .semantics{stateDescription=io.atmos.weather.ui.trd(if(chosen)"已選取" else "未選取")}
                                 .selectable(chosen,role=Role.RadioButton,onClick={
                                     active=R10AlarmTones.prefix+choice.id
                                     preview?.release();preview=null;weatherPreview?.close()

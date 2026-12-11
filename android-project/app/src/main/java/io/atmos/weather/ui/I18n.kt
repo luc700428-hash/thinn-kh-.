@@ -21,7 +21,7 @@ import java.util.zip.CRC32
 object I18n {
     enum class Lang(val code: String, val label: String, val locale: Locale) {
         SYSTEM("system", "跟隨系統", Locale.getDefault()),
-        ZH_TW("zh-TW", "繁體中文（臺灣）", Locale.TAIWAN), ZH_CN("zh-CN", "简体中文", Locale.SIMPLIFIED_CHINESE),
+        ZH_TW("zh-TW", "繁體中文（臺灣）", Locale.TAIWAN), ZH_HK("zh-HK", "繁體中文（香港）", Locale("zh", "HK")), ZH_CN("zh-CN", "简体中文", Locale.SIMPLIFIED_CHINESE),
         EN("en", "English", Locale.ENGLISH), JA("ja", "日本語", Locale.JAPANESE), KO("ko", "한국어", Locale.KOREAN),
         VI("vi", "Tiếng Việt", Locale("vi")), MS("ms", "Bahasa Melayu", Locale("ms")), ID("id", "Bahasa Indonesia", Locale("in")),
         TH("th", "ไทย", Locale("th")), FR("fr", "Français", Locale.FRENCH), DE("de", "Deutsch", Locale.GERMAN),
@@ -34,6 +34,14 @@ object I18n {
     @Volatile var current: Lang = Lang.ZH_TW; private set
     @Volatile private var table: Map<Long, String> = emptyMap()
     @Volatile private var templates: List<Template> = emptyList()
+    @Volatile private var hkWords: List<Pair<String, String>> = emptyList()
+    @Volatile private var hkPattern: Regex? = null
+    @Volatile private var hkMap: Map<String, String> = emptyMap()
+    private fun hongKongWords(s: String): String {
+        val rx = hkPattern ?: return s
+        val map = hkMap
+        return rx.replace(s) { m -> map[m.value] ?: m.value }
+    }
     private val cache = ConcurrentHashMap<String, String>()
     @Volatile private var app: Context? = null
 
@@ -45,6 +53,7 @@ object I18n {
         val tag = locale.toLanguageTag()
         return when {
             locale.language == "zh" && (tag.contains("Hans") || locale.country in listOf("CN", "SG")) -> Lang.ZH_CN
+            locale.language == "zh" && (locale.country in listOf("HK", "MO") || tag.contains("-HK") || tag.contains("-MO")) -> Lang.ZH_HK
             locale.language == "zh" -> Lang.ZH_TW
             locale.language == "in" || locale.language == "id" -> Lang.ID
             else -> Lang.entries.firstOrNull { it != Lang.SYSTEM && it.locale.language == locale.language } ?: Lang.EN
@@ -79,6 +88,18 @@ object I18n {
             }
         }
         table = map
+        if (lang == Lang.ZH_HK) {
+            // Hong Kong is the same written Chinese with its own words: the table holds whole
+            // sentences, and live text (forecasts, server messages) gets the word list.
+            hkWords = runCatching {
+                ctx.assets.open("i18n/zh-HK-words.tsv").bufferedReader().readLines().mapNotNull { l ->
+                    val t = l.indexOf('\t'); if (t <= 0) null else l.substring(0, t) to l.substring(t + 1)
+                }.sortedByDescending { it.first.length }
+            }.getOrDefault(emptyList())
+            hkMap = hkWords.toMap()
+            hkPattern = hkWords.takeIf { it.isNotEmpty() }?.let { w -> Regex(w.joinToString("|") { Regex.escape(it.first) }) }
+            templates = emptyList(); revision++; return
+        }
         templates = runCatching {
             ctx.assets.open("i18n/templates.tsv").bufferedReader().readLines().mapNotNull { line ->
                 val tab = line.indexOf('\t'); if (tab <= 0) return@mapNotNull null
@@ -92,7 +113,9 @@ object I18n {
                 // Literal parts must match exactly; each {n} takes the shortest text that fits.
                 val rx = buildString {
                     append('^'); var i = 0
-                    Regex("\\{(\\d+)\\}").findAll(pattern).forEach { m -> append(Regex.escape(pattern.substring(i, m.range.first))); append("(.+?)"); i = m.range.last + 1 }
+                    // A long sentence may have a piece that is empty at run time ("…比較{0}；…" with no extra note).
+                    val slot = if (literal.length >= 8) "(.*?)" else "(.+?)"
+                    Regex("\\{(\\d+)\\}").findAll(pattern).forEach { m -> append(Regex.escape(pattern.substring(i, m.range.first))); append(slot); i = m.range.last + 1 }
                     append(Regex.escape(pattern.substring(i))); append('$')
                 }
                 Template(Regex(rx, RegexOption.DOT_MATCHES_ALL), out, literal, key)
@@ -110,6 +133,12 @@ object I18n {
     fun t(s: String): String {
         if (current == Lang.ZH_TW || s.isEmpty() || !han.containsMatchIn(s)) return s
         cache[s]?.let { return it }
+        if (current == Lang.ZH_HK) {
+            val out = table[id(s)] ?: hongKongWords(s)
+            if (cache.size > 6000) cache.clear()
+            cache[s] = out
+            return out
+        }
         val out = translate(s, 0)
         if (cache.size > 6000) cache.clear()
         cache[s] = out
@@ -144,15 +173,17 @@ object I18n {
         return null
     }
 
-    private fun template(s: String, depth: Int): String? {
+    private fun template(s: String, depth: Int, multiSentence: Boolean = false): String? {
         for (tp in templates) {
             if (!s.contains(tp.key)) continue
+            if (multiSentence && !tp.literal.trimEnd().dropLast(1).contains('。') && !tp.literal.contains('\n')) continue
             val m = tp.regex.matchEntire(s) ?: continue
             // Tiny patterns ("{0}時", "{0} 級") only take numbers and names written in other scripts,
             // so a word that merely ends in that character ("小時") is never cut apart.
             if (tp.literal.trim().length <= 2 && m.groupValues.drop(1).any { han.containsMatchIn(it) }) continue
             var out = tp.translated
             m.groupValues.drop(1).forEachIndexed { i, g -> out = out.replace("{$i}", if (han.containsMatchIn(g)) translate(g, depth + 1) else g) }
+            if (m.groupValues.drop(1).any { it.isEmpty() }) out = out.replace(Regex(" {2,}"), " ").replace(Regex(" ([,.;:!?])"), "$1").trim()
             return out
         }
         return null
@@ -163,6 +194,8 @@ object I18n {
         if (depth > 5) return s
         val trimmed = s.trim()
         if (trimmed != s && trimmed.isNotEmpty()) table[id(trimmed)]?.let { return s.replace(trimmed, it) }
+        // A template written as several sentences (with line breaks or 。 inside it) is matched whole first.
+        if (s.trimEnd().dropLast(1).contains('。') || s.contains('\n')) template(s, depth, multiSentence = true)?.let { return it }
         // Several sentences: each one on its own.
         if (s.trimEnd().dropLast(1).contains('。') || (s.contains('。') && !s.trimEnd().endsWith('。'))) {
             val sentences = s.split('。')
@@ -199,7 +232,7 @@ object I18n {
         return s
     }
 
-    private fun Lang.hanScriptOutput() = this == Lang.ZH_CN || this == Lang.JA
+    private fun Lang.hanScriptOutput() = this == Lang.ZH_CN || this == Lang.ZH_HK || this == Lang.JA
 
     private fun joinSentences(pieces: List<String>, closed: Boolean): String {
         if (current.hanScriptOutput()) return pieces.joinToString("") { if (it.endsWith('。')) it else "$it。" }.let { if (closed) it else it.removeSuffix("。") }
@@ -216,7 +249,7 @@ object I18n {
     }
 
     /** Chinese punctuation becomes the target language's. */
-    private fun localSeparator(sep: String): String = if (current == Lang.ZH_CN || current == Lang.JA) sep else when (sep) {
+    private fun localSeparator(sep: String): String = if (current == Lang.ZH_CN || current == Lang.ZH_HK || current == Lang.JA) sep else when (sep) {
         "，" -> ", "; "；" -> "; "; "：" -> ": "; "、" -> ", "; else -> sep
     }
 
@@ -226,3 +259,17 @@ object I18n {
 
 /** Shorthand for code outside Compose text (notifications, speech, widget views). */
 fun tr(s: String): String = I18n.t(s)
+
+/** A spoken label (content or state description) in the chosen language. */
+fun trd(s: String): String = I18n.t(s)
+@JvmName("trdNullable") fun trd(s: String?): String? = s?.let { I18n.t(it) }
+@JvmName("trdChars") fun trd(s: CharSequence): String = I18n.t(s.toString())
+
+/**
+ * A date pattern in the chosen language: [chinese] (with 月/日/週) for Chinese, otherwise [other],
+ * always with that language's own weekday and month names.
+ */
+fun localDates(chinese: String, other: String = chinese): java.time.format.DateTimeFormatter =
+    java.time.format.DateTimeFormatter.ofPattern(if (I18n.current.hanScriptChinese()) chinese else other, I18n.locale)
+
+internal fun I18n.Lang.hanScriptChinese() = code.startsWith("zh")

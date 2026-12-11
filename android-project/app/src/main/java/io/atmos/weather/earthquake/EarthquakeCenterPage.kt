@@ -126,11 +126,11 @@ fun EarthquakeCenterPage(onClose: () -> Unit) {
             Column(Modifier.fillMaxSize().appleBouncingScroll().verticalScroll(rememberScrollState()).padding(horizontal=22.dp,vertical=28.dp)) {
                 Spacer(Modifier.height(14.dp))
                 Row(verticalAlignment=Alignment.CenterVertically) {
-                    IconButton(onClick={haptics?.play(HapticEngine.Event.TAP);onClose()}) {Icon(Icons.Rounded.ArrowBack,"返回",tint=white)}
+                    IconButton(onClick={haptics?.play(HapticEngine.Event.TAP);onClose()}) {Icon(Icons.Rounded.ArrowBack,io.atmos.weather.ui.trd("返回"),tint=white)}
                     Column(Modifier.weight(1f)) {
                         Text("臺灣即時地震監測",fontSize=25.sp,fontWeight=FontWeight.Bold,color=white)
                     }
-                    IconButton(onClick = { settingsOpen = true }) { Icon(Icons.Rounded.Settings,"地震設定",tint=cyan,modifier=Modifier.size(27.dp)) }
+                    IconButton(onClick = { settingsOpen = true }) { Icon(Icons.Rounded.Settings,io.atmos.weather.ui.trd("地震設定"),tint=cyan,modifier=Modifier.size(27.dp)) }
                 }
                 Spacer(Modifier.height(17.dp))
                 SeismicGlass {
@@ -166,7 +166,7 @@ fun EarthquakeCenterPage(onClose: () -> Unit) {
                             Text("第二頁 · 全臺即時監測地圖",color=white,fontSize=17.sp,fontWeight=FontWeight.Bold)
                         }
                         IconButton(onClick={monitorOpen=true;haptics?.play(HapticEngine.Event.TAP)}) {
-                            Icon(Icons.Rounded.ChevronRight,"開啟地圖",tint=cyan)
+                            Icon(Icons.Rounded.ChevronRight,io.atmos.weather.ui.trd("開啟地圖"),tint=cyan)
                         }
                     }
                     Spacer(Modifier.height(7.dp))

@@ -14,4 +14,10 @@
     <string name="widget_alert_description">Amaran, gempa bumi dan hujan untuk kawasan anda</string>
     <string name="widget_hourly_name">Cuaca setiap jam</string>
     <string name="widget_hourly_description">Suhu kini dan terasa seperti, dengan lengkung suhu dan peluang hujan beberapa jam akan datang</string>
+    <string name="widget_weather_icon">Ikon cuaca</string>
+    <string name="widget_analog_clock">Jam analog</string>
+    <string name="widget_waiting_sync">Menunggu cuaca disegerakkan</string>
+    <string name="widget_preview_sample">24°  Cerah</string>
+    <string name="widget_date_short">d MMM</string>
+    <string name="widget_date_long">EEEE, d MMM</string>
 </resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_weather_icon">天氣圖示</string>
+    <string name="widget_analog_clock">本機指針時鐘</string>
+    <string name="widget_waiting_sync">等待天氣同步</string>
+    <string name="widget_preview_sample">24°　晴朗</string>
+    <string name="widget_date_short">M月d日</string>
+    <string name="widget_date_long">M月d日 EEEE</string>
+    <string name="widget_buddy_description">Q 版天氣夥伴 · 現在天氣</string>
+    <string name="widget_buddy_forecast_name">Q 版一週預報</string>
+    <string name="widget_buddy_forecast_description">Q 版夥伴與未來幾天的高低温、降雨概率</string>
+    <string name="widget_buddy_outing_name">Q 版出門小幫手</string>
+    <string name="widget_buddy_outing_description">Q 版夥伴提醒何時下雨、要帶什麼、紫外線與空氣</string>
+    <string name="widget_buddy_clock_name">時光與天氣夥伴</string>
+    <string name="widget_buddy_clock_description">即時時鐘、Q 版動態天氣與更新狀態</string>
+    <string name="widget_refresh_weather">更新天氣</string>
+    <string name="widget_city_name">城市地標與時間</string>
+    <string name="widget_city_description">Q 版夥伴站在城市地標前，搭配即時時鐘與天氣</string>
+    <string name="widget_alert_name">天氣警報</string>
+    <string name="widget_alert_description">警特報、地震與下雨，一眼看懂影響你的地區</string>
+    <string name="widget_hourly_name">逐時天氣</string>
+    <string name="widget_hourly_description">現在的氣温與體感，加上一條温度曲線看接下來幾小時與降雨概率</string>
+</resources>

@@ -229,7 +229,7 @@ internal fun KitPageV2() {
                                 color = if (days <= 30) CLOSED else dim, fontSize = 14.sp, fontWeight = if (days <= 30) FontWeight.SemiBold else FontWeight.Normal)
                         }
                     }
-                    GlassIconButton(onClick = { dating = it2 }) { Icon(Icons.Rounded.Event, "設定到期日", tint = MaterialTheme.colorScheme.primary) }
+                    GlassIconButton(onClick = { dating = it2 }) { Icon(Icons.Rounded.Event, io.atmos.weather.ui.trd("設定到期日"), tint = MaterialTheme.colorScheme.primary) }
                 }
             }
         }
@@ -289,7 +289,7 @@ internal fun ShelterPageV2() {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         val deg = io.atmos.weather.transit.DrivingMode.bearing(here.coordinate.latitude, here.coordinate.longitude, first.shelter.lat, first.shelter.lon)
                         androidx.compose.foundation.layout.Box(Modifier.size(54.dp).frosted(99.dp, Color(0xFF34C759)), contentAlignment = Alignment.Center) {
-                            Icon(Icons.Rounded.Navigation, "方向", Modifier.size(30.dp).rotate(deg.toFloat()), tint = Color.White)
+                            Icon(Icons.Rounded.Navigation, io.atmos.weather.ui.trd("方向"), Modifier.size(30.dp).rotate(deg.toFloat()), tint = Color.White)
                         }
                         Text("${first.bearing} ${Shelters.distance(first.km)}", color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                     }

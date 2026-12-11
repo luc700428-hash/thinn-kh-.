@@ -46,7 +46,7 @@ fun LanguagePage(onBack: () -> Unit) {
                     }.padding(horizontal = 16.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             // Each language is named in itself; never translated.
-                            RawText(if (lang == I18n.Lang.SYSTEM) "跟隨系統 · System" else lang.label, color = p.onSurface, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+                            RawText(if (lang == I18n.Lang.SYSTEM) (if (I18n.current == I18n.Lang.ZH_TW) "跟隨系統 · System" else I18n.t("跟隨系統")) else lang.label, color = p.onSurface, fontSize = 17.sp, fontWeight = FontWeight.Medium)
                             if (lang == I18n.Lang.SYSTEM) RawText(I18n.fromSystem().label, color = p.onSurfaceVariant, fontSize = 14.sp)
                         }
                         if (chosen == lang) Icon(Icons.Rounded.Check, null, tint = p.primary)

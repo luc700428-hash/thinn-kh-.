@@ -14,4 +14,10 @@
     <string name="widget_alert_description">내 지역의 특보, 지진, 비를 한눈에</string>
     <string name="widget_hourly_name">시간별 날씨</string>
     <string name="widget_hourly_description">현재 기온과 체감, 앞으로 몇 시간의 기온 곡선과 강수 확률</string>
+    <string name="widget_weather_icon">날씨 아이콘</string>
+    <string name="widget_analog_clock">아날로그 시계</string>
+    <string name="widget_waiting_sync">날씨 동기화 대기 중</string>
+    <string name="widget_preview_sample">24°  맑음</string>
+    <string name="widget_date_short">M월 d일</string>
+    <string name="widget_date_long">M월 d일 EEEE</string>
 </resources>

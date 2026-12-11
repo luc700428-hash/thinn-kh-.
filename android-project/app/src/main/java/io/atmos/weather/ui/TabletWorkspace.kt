@@ -155,7 +155,7 @@ internal val LocalWorkspaceBottomClearance=staticCompositionLocalOf{0.dp}
                     AppGlassNavigation(selected,onSelect,
                         Modifier.offset(dock.left.dp,dock.top.dp).size(dock.width.dp,dock.height.dp)
                             .graphicsLayer{alpha=if(paneChanged)1f else opacity.value}
-                            .semantics{contentDescription="主導覽 Dock · ${target.position.title}"}.testTag("tablet-navigation-dock"),
+                            .semantics{contentDescription=io.atmos.weather.ui.trd("主導覽 Dock · ${target.position.title}")}.testTag("tablet-navigation-dock"),
                         vertical=if(paneChanged)target.position.vertical else renderedVertical,edgeSized=true,darkBackdrop=darkBackdrop)
                     }
             }

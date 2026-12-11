@@ -66,3 +66,35 @@ object RecentCityStore {
         context.getSharedPreferences("thinn_settings",0).edit().putString(key,j.toString()).apply()
     }
 }
+
+/** What was typed into search lately, newest first, so a search can be repeated with one tap. */
+object RecentSearchStore {
+    private const val key="recent_place_queries_v1"
+    fun read(context:Context):List<String> = runCatching {
+        val j=JSONArray(context.getSharedPreferences("thinn_settings",0).getString(key,"[]"))
+        (0 until j.length()).map{j.getString(it)}.filter{it.isNotBlank()}.take(8)
+    }.getOrDefault(emptyList())
+    fun record(context:Context,query:String) {
+        val q=query.trim().take(40);if(q.length<1||CitySearchRules.coordinate(q)!=null)return
+        val list=(listOf(q)+read(context).filterNot{CitySearchRules.normalize(it)==CitySearchRules.normalize(q)}).take(8)
+        context.getSharedPreferences("thinn_settings",0).edit().putString(key,JSONArray(list).toString()).apply()
+    }
+    fun clear(context:Context)=context.getSharedPreferences("thinn_settings",0).edit().remove(key).apply()
+}
+
+/** Best match first: an exact name, then names starting with the query, then the rest; Taiwan first on a tie. */
+fun rankSearchResults(query:String,cities:List<WeatherCity>):List<WeatherCity> {
+    if(query.isBlank())return cities
+    val q=CitySearchRules.normalize(query)
+    return cities.withIndex().sortedWith(compareByDescending<IndexedValue<WeatherCity>>{(_,c)->
+        if(c.id.startsWith("point-"))1000 else CitySearchRules.score(query,c.name).let{s->
+            // English or other scripts: compare with the place's own last part too.
+            if(s>0)s else{val tail=CitySearchRules.normalize(c.name.substringAfterLast('·'));if(tail.startsWith(q))70 else if(tail.contains(q))40 else 0}}
+    }.thenByDescending{(_,c)->c.name.startsWith("台灣")||LocationLabels.probablyTaiwan(c.coordinate)}.thenBy{it.index}).map{it.value}
+}
+
+/** The language place names are fetched in: the app's language, Chinese for the Chinese ones. */
+fun placeSearchLanguage():String = when(io.atmos.weather.ui.I18n.current) {
+    io.atmos.weather.ui.I18n.Lang.ZH_TW,io.atmos.weather.ui.I18n.Lang.ZH_HK,io.atmos.weather.ui.I18n.Lang.ZH_CN,io.atmos.weather.ui.I18n.Lang.SYSTEM->"zh"
+    else->io.atmos.weather.ui.I18n.current.code
+}

@@ -14,4 +14,10 @@
     <string name="widget_alert_description">Warnungen, Erdbeben und Regen für deine Region</string>
     <string name="widget_hourly_name">Wetter stündlich</string>
     <string name="widget_hourly_description">Aktuelle und gefühlte Temperatur mit Temperaturkurve und Regenrisiko der nächsten Stunden</string>
+    <string name="widget_weather_icon">Wettersymbol</string>
+    <string name="widget_analog_clock">Analoguhr</string>
+    <string name="widget_waiting_sync">Warte auf Wetterdaten</string>
+    <string name="widget_preview_sample">24°  Klar</string>
+    <string name="widget_date_short">d. MMM</string>
+    <string name="widget_date_long">EEEE, d. MMM</string>
 </resources>

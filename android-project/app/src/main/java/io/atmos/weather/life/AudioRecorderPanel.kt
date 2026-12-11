@@ -219,7 +219,7 @@ internal fun AudioRecorderPanel(high: Boolean, onHigh: (Boolean) -> Unit, modifi
                         Text(r.name.removePrefix("thinn-khi-").removeSuffix(".m4a"), color = Color.White, fontSize = 15.sp, maxLines = 1)
                         Text(SoundRecorder.duration(r.durationMs), color = Color.White.copy(alpha = .6f), fontSize = 14.sp)
                     }
-                    Icon(Icons.Rounded.IosShare, "分享", Modifier.size(22.dp).clickable {
+                    Icon(Icons.Rounded.IosShare, io.atmos.weather.ui.trd("分享"), Modifier.size(22.dp).clickable {
                         runCatching {
                             val send = Intent(Intent.ACTION_SEND).setType("audio/mp4").putExtra(Intent.EXTRA_STREAM, r.uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                             ctx.startActivity(Intent.createChooser(send, "分享錄音").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

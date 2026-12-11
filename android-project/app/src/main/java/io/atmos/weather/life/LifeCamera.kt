@@ -278,7 +278,7 @@ private fun EditorScreen(src: Bitmap, start: SnapRender.Edit, facts: LifeCards.S
                     }.padding(horizontal = 16.dp, vertical = 9.dp))
             }
             Box(Modifier.weight(1f).fillMaxWidth().padding(12.dp), contentAlignment = Alignment.Center) {
-                preview?.let { Image(it, "編輯中的照片", Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
+                preview?.let { Image(it, io.atmos.weather.ui.trd("編輯中的照片"), Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
                 if (status.isNotEmpty()) Text(status, color = Color.White, fontSize = 15.sp, modifier = Modifier.align(Alignment.BottomCenter)
                     .clip(RoundedCornerShape(99.dp)).background(Color.Black.copy(alpha = .6f)).padding(horizontal = 14.dp, vertical = 8.dp))
             }

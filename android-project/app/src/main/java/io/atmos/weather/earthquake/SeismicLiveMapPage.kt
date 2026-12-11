@@ -569,7 +569,7 @@ private fun MonitorMap(dark: Boolean, now: Long, lastRtsAt: Long, fresh: Boolean
             }
         })
         Canvas(Modifier.fillMaxSize().testTag("seismic-monitor-map").trackTouch(touching)
-            .semantics { contentDescription = "臺灣測站與震央地圖"; stateDescription = "縮放 %.1f×".format(Locale.US, zoom) }
+            .semantics { contentDescription = io.atmos.weather.ui.trd("臺灣測站與震央地圖"); stateDescription = io.atmos.weather.ui.trd("縮放 %.1f×".format(Locale.US, zoom)) }
             .pointerInput(Unit) {
                 detectTapGestures { at ->
                     val p = proj(size.width.toFloat(), size.height.toFloat())
@@ -784,7 +784,7 @@ private fun SetupRow(missing: List<String>, onOpen: () -> Unit) {
 internal fun SeismicStateCapsule(label: String, color: Color, pulse: Boolean) {
     val beat = if (pulse) io.atmos.weather.ui.rememberDecorPhase(1600, from = .35f, to = 1f) else rememberUpdatedState(1f)
     Row(Modifier.clip(RoundedCornerShape(99.dp)).background(color.copy(alpha = .16f)).padding(horizontal = 10.dp, vertical = 5.dp)
-        .semantics { contentDescription = "狀態 $label" }, verticalAlignment = Alignment.CenterVertically) {
+        .semantics { contentDescription = io.atmos.weather.ui.trd("狀態 $label") }, verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(8.dp).graphicsLayer { alpha = beat.value }.clip(CircleShape).background(color))
         Spacer(Modifier.width(6.dp))
         Text(label, color = color, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)

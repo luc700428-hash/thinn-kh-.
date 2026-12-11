@@ -10,7 +10,26 @@ object LocationLabels {
             countryName?.trim()?.uppercase(java.util.Locale.ROOT) in setOf("TW","TWN","TPE") ||
             countryName?.let(::clean)?.contains("台灣") == true
 
-    fun clean(raw: String): String = unwanted.replace(raw.replace("臺灣","台灣").replace('\u3000',' '), "台灣")
+    /**
+     * Hong Kong and Macau are named on their own (never 中國香港 / 香港特別行政區 / Hong Kong SAR,
+     * China); for 新疆 and 西藏 the country prefix and the "autonomous region" title are left out.
+     */
+    private val regionTitles = listOf(
+        Regex("中[國国]\\s*[·,，/-]?\\s*(?=香港|澳[門门]|新疆|西藏)") to "",
+        Regex("(?i)(?:People'?s\\s+Republic\\s+of\\s+)?China\\s*[·,/-]\\s*(?=Hong\\s*Kong|Maca[uo]|Xinjiang|Tibet)") to "",
+        Regex("中[華华]人民共和[國国]\\s*[·,，/-]?\\s*(?=香港|澳[門门]|新疆|西藏)") to "",
+        Regex("(香港|澳[門门])(?:特[別别]行政[區区])") to "$1",
+        Regex("(?i)(Hong\\s*Kong|Maca[uo])(?:\\s+S\\.?A\\.?R\\.?)?(?:\\s*[,，(（]\\s*China\\s*[)）]?)") to "$1",
+        Regex("(?i)(Hong\\s*Kong|Maca[uo])\\s+S\\.?A\\.?R\\.?\\b") to "$1",
+        Regex("新疆(?:維吾爾|维吾尔)?自治[區区]") to "新疆",
+        Regex("西藏自治[區区]") to "西藏",
+        Regex("(?i)Xinjiang(?:\\s+Uyghur|\\s+Uygur)?\\s+Autonomous\\s+Region") to "Xinjiang",
+        Regex("(?i)Tibet(?:an)?\\s+Autonomous\\s+Region") to "Tibet",
+    )
+    private val ownNamed = Regex("(?i)香港|澳[門门]|新疆|西藏|Hong\\s*Kong|Maca[uo]|Xinjiang|Tibet")
+    private fun regions(raw: String): String = regionTitles.fold(raw) { t, (rx, to) -> rx.replace(t, to) }
+
+    fun clean(raw: String): String = unwanted.replace(regions(raw).replace("臺灣","台灣").replace('\u3000',' '), "台灣")
         .replace("台湾", "台灣")
         .replace(Regex("台灣\\s*[(（]\\s*台灣\\s*[)）]"),"台灣")
         .replace(Regex("台灣(?:\\s*[,·/-]\\s*台灣)+"), "台灣")
@@ -23,7 +42,13 @@ object LocationLabels {
         return if (isTaiwan(countryCode, country)) {
             (listOf("台灣") + parts).joinToString(" · ")
         } else {
-            (listOfNotNull(country?.let(::clean)) + parts).distinct().joinToString(" · ")
+            // Hong Kong, Macau, 新疆 and 西藏 are shown by their own name, without a country before it.
+            val own = countryCode?.uppercase(java.util.Locale.ROOT) in setOf("HK", "MO") || parts.any { ownNamed.containsMatchIn(it) }
+            val countryPart = if (own) {
+                when (countryCode?.uppercase(java.util.Locale.ROOT)) { "HK" -> "香港"; "MO" -> "澳門"; else -> null }
+                    ?.takeIf { c -> parts.none { it.contains(c) } }
+            } else country?.let(::clean)
+            (listOfNotNull(countryPart) + parts).filter { it.isNotBlank() }.distinct().joinToString(" · ")
                 .ifBlank { "未知地點" }
         }
     }

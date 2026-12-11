@@ -89,9 +89,9 @@ internal object SeismicIntensityColors {
         }
         if(!compact)Spacer(Modifier.height(8.dp))
         Box(Modifier.fillMaxWidth().then(if(compact)Modifier.weight(1f) else Modifier.height(viewportHeight)).testTag("seismic-warning-map").clip(RoundedCornerShape(24.dp)).background(sea)
-            .semantics{contentDescription="可縮放的臺灣縣市震度地圖；"+
+            .semantics{contentDescription=io.atmos.weather.ui.trd("可縮放的臺灣縣市震度地圖；"+
                 (if(historical)"921 歷史縣市最大震度（舊制）；" else if(simulation)"演練情境震度（虛構）；" else if(estimated)"來源未提供縣市震度，依規模、深度與距離本機推算著色；" else "依來源縣市震度著色；")+
-                "灰色為未提供；波圈為示意，非到達預測。"+rotation.joinToString("；"){it.county+" "+it.grade}}
+                "灰色為未提供；波圈為示意，非到達預測。"+rotation.joinToString("；"){it.county+" "+it.grade})}
             .pointerInput(incident.id){detectTransformGestures{centroid,move,factor,_->
                 if(factor.isFinite()&&factor>0&&move.x.isFinite()&&move.y.isFinite()){
                     val next=(zoom*factor).coerceIn(1f,8f);val anchor=centroid-Offset(size.width/2f,size.height/2f)

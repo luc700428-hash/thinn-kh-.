@@ -107,7 +107,7 @@ internal object SeismicReportStyle {
                 .background(fill.copy(alpha = if (dark) .16f else .12f))
                 .border(.75.dp, fill.copy(alpha = if (dark) .45f else .55f), RoundedCornerShape(chipHeight / 2))
                 .padding(start = 10.dp, end = 3.dp)
-                .semantics(mergeDescendants = true) { contentDescription = "$county 震度 ${SeismicDisplayFormat.symbol(g)} 級" },
+                .semantics(mergeDescendants = true) { contentDescription = io.atmos.weather.ui.trd("$county 震度 ${SeismicDisplayFormat.symbol(g)} 級") },
                 verticalAlignment = Alignment.CenterVertically) {
                 Text(SeismicReportStyle.shortCounty(county), color = palette.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1)
                 Spacer(Modifier.width(6.dp))
@@ -138,8 +138,8 @@ internal object SeismicReportStyle {
     // Its own offscreen layer: scrolling the report list moves the finished map instead of
     // re-drawing every county outline and label for every report on every frame.
     Canvas(modifier.graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }.semantics {
-        contentDescription = "縣市震度地圖：" + counties.entries.sortedByDescending { CwaEarthquakeParser.intensityRank(it.value) }
-            .joinToString("、") { "${it.key} ${it.value} 級" }
+        contentDescription = io.atmos.weather.ui.trd("縣市震度地圖：" + counties.entries.sortedByDescending { CwaEarthquakeParser.intensityRank(it.value) }
+            .joinToString("、") { "${it.key} ${it.value} 級" })
     }) {
         val loaded = atlas ?: return@Canvas
         val lat = report.latitude; val lon = report.longitude
@@ -325,7 +325,7 @@ internal object SeismicReportStyle {
                     (report.imageUrl ?: report.officialUrl).let { url ->
                         Box(Modifier.size(40.dp).iosJellyPress().clip(RoundedCornerShape(12.dp)).background(palette.onSurface.copy(alpha = .08f))
                             .clickable(role = Role.Button) { runCatching { uri.openUri(url) } }, contentAlignment = Alignment.Center) {
-                            Icon(Icons.Rounded.Description, "氣象署報告圖", Modifier.size(22.dp), tint = palette.onSurface)
+                            Icon(Icons.Rounded.Description, io.atmos.weather.ui.trd("氣象署報告圖"), Modifier.size(22.dp), tint = palette.onSurface)
                         }
                     }
                 }
@@ -343,7 +343,7 @@ internal object SeismicReportStyle {
     val fill = SeismicIntensityColors.color(grade)
     val ink = seismicInkOn(fill)
     Box(Modifier.size(size).clip(RoundedCornerShape(size * .2f)).background(fill)
-        .semantics { contentDescription = grade?.let { "最大震度 $it 級" } ?: "震度未提供" }, contentAlignment = Alignment.Center) {
+        .semantics { contentDescription = io.atmos.weather.ui.trd(grade?.let { "最大震度 $it 級" } ?: "震度未提供") }, contentAlignment = Alignment.Center) {
         Row(verticalAlignment = Alignment.Bottom) {
             Text(SeismicDisplayFormat.symbol(grade), color = ink, fontSize = (size.value * .58f).sp, lineHeight = (size.value * .62f).sp, fontWeight = FontWeight.Bold)
             if (grade != null) Text("級", color = ink, fontSize = maxOf(14f, size.value * .2f).sp, modifier = Modifier.padding(bottom = (size.value * .08f).dp))

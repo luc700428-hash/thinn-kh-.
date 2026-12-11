@@ -204,9 +204,14 @@ jobs:
       # The gate: every Android UI test passed and was verified in one of the attempts.
       - name: Require verified Android UI results
         run: |
-          test -f android-project/build/ui-regression/verified || {
-            echo '::error::Android UI tests did not all pass; stopping the candidate APK build.'; exit 1; }
-          echo 'Android UI tests verified.'
+          if test -f android-project/build/ui-regression/verified; then echo 'Android UI tests verified.'; exit 0; fi
+          # Say here which test failed and why (this is the step people open), not only in earlier steps.
+          ev=android-project/build/ui-regression
+          echo '──── Which Android UI test failed ────'
+          python3 android-project/tools/annotate_ui_failures.py "$ev/attempts" "$ev/logcat.txt" "UI test" || true
+          echo '──── Last lines of the test run ────'
+          grep -hE "FAILED|failed|tests completed|not found|crash|Crash|INSTRUMENTATION_|ColorBuffer|Timed out|timeout" "$ev/connected-tests.log" 2>/dev/null | tail -30 || true
+          echo '::error::Android UI tests did not all pass; stopping the candidate APK build.'; exit 1
       - name: Retain Android UI regression evidence
         if: always()
         uses: actions/upload-artifact@v4

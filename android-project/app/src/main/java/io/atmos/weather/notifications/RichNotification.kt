@@ -109,7 +109,7 @@ object RichNotification {
     private fun footer(n: Notification): String {
         val at = if (n.`when` > 0) n.`when` else System.currentTimeMillis()
         val lang = io.atmos.weather.ui.I18n.current
-        val pattern = if (lang == io.atmos.weather.ui.I18n.Lang.ZH_TW || lang == io.atmos.weather.ui.I18n.Lang.ZH_CN || lang == io.atmos.weather.ui.I18n.Lang.JA)
+        val pattern = if (lang == io.atmos.weather.ui.I18n.Lang.ZH_TW || lang == io.atmos.weather.ui.I18n.Lang.ZH_HK || lang == io.atmos.weather.ui.I18n.Lang.ZH_CN || lang == io.atmos.weather.ui.I18n.Lang.JA)
             DateTimeFormatter.ofPattern("M月d日 HH:mm") else DateTimeFormatter.ofPattern("MMM d · HH:mm", io.atmos.weather.ui.I18n.locale)
         return "thinn-khì · " + pattern.withZone(ZoneId.of("Asia/Taipei")).format(Instant.ofEpochMilli(at))
     }

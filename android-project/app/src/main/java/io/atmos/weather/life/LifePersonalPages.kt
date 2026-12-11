@@ -76,7 +76,7 @@ internal fun CalendarPageV2() {
         Row(verticalAlignment = Alignment.CenterVertically) {
             val today = LocalDate.now()
             Column(Modifier.size(84.dp).clip(RoundedCornerShape(20.dp)).background(Color.White), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(DateTimeFormatter.ofPattern("E", Locale.TAIWAN).format(today), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                Text(io.atmos.weather.ui.localDates("E").format(today), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.fillMaxWidth().background(Color(0xFFFF3B30)).padding(vertical = 3.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 Text("${today.dayOfMonth}", color = Color(0xFF1C1C1E), fontSize = 38.sp, fontWeight = FontWeight.Bold, lineHeight = 44.sp)
             }
@@ -110,7 +110,7 @@ internal fun CalendarPageV2() {
     val zone = ZoneId.systemDefault()
     list.orEmpty().groupBy { it.event.begin.atZone(zone).toLocalDate() }.forEach { (day, items) ->
         val today = LocalDate.now()
-        SectionTitle(when (day) { today -> "今天"; today.plusDays(1) -> "明天"; else -> DateTimeFormatter.ofPattern("M/d（E）", Locale.TAIWAN).format(day) },
+        SectionTitle(when (day) { today -> "今天"; today.plusDays(1) -> "明天"; else -> io.atmos.weather.ui.localDates("M/d（E）","EEE M/d").format(day) },
             Icons.Rounded.Event, IOSColors.red, "${items.size} 個")
         items.forEach { r -> EventCard(r, done, lead) }
     }
@@ -212,7 +212,7 @@ internal fun RulesPageV2() {
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 Text(if (rules.isEmpty()) "讓天氣自動提醒你" else "下一次檢查", color = dim, fontSize = 14.sp)
-                Text(next?.let { (t, r) -> "${DateTimeFormatter.ofPattern("E HH:mm", Locale.TAIWAN).format(t)} · ${r.name}" } ?: "選一個範本或自己組合",
+                Text(next?.let { (t, r) -> "${io.atmos.weather.ui.localDates("E HH:mm","EEE HH:mm").format(t)} · ${r.name}" } ?: "選一個範本或自己組合",
                     color = MaterialTheme.colorScheme.onSurface, fontSize = 19.sp, fontWeight = FontWeight.Bold, lineHeight = 25.sp)
             }
         }
@@ -385,7 +385,7 @@ private fun FamilyCardV2(p: FamilyCare.Person, w: WeatherSnapshot?, concerns: Li
             }, enabled = w != null, modifier = Modifier.weight(1f)) {
                 Icon(Icons.Rounded.Favorite, null); Spacer(Modifier.width(6.dp)); Text("傳送關心小卡")
             }
-            GlassIconButton(onClick = { confirm = true }) { Icon(Icons.Rounded.Delete, "移除", tint = ThinnDesignTokens.critical) }
+            GlassIconButton(onClick = { confirm = true }) { Icon(Icons.Rounded.Delete, io.atmos.weather.ui.trd("移除"), tint = ThinnDesignTokens.critical) }
         }
         if (confirm) Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("確定移除 ${p.nickname.ifBlank { p.relation }}？", color = MaterialTheme.colorScheme.onSurface, fontSize = 15.sp, modifier = Modifier.weight(1f))

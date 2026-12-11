@@ -37,7 +37,7 @@ data class AlarmWeatherReading(
 object WeatherAlarmNarration {
     // Weather readouts must not be refreshed by rereading a cached UI state.
     const val MAX_WEATHER_AGE_MS: Long = 2 * 60 * 60 * 1000L
-    private val dateFormat = DateTimeFormatter.ofPattern("M月d日，EEEE", Locale.TAIWAN)
+    private val dateFormat get() = io.atmos.weather.ui.localDates("M月d日，EEEE","EEEE, MMMM d")
 
     fun greeting(hour: Int): String = when (hour) {
         in 5..11 -> "早安"

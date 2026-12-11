@@ -98,7 +98,7 @@ internal object TabletDockGeometry {
                         AppText(position.title+(if(position==TabletDockPosition.RIGHT)" · 預設" else ""),fontSize=17.sp,lineHeight=28.sp,
                             fontWeight=if(selected)FontWeight.SemiBold else FontWeight.Normal,color=if(selected)p.onPrimaryContainer else p.onSurface,
                             modifier=Modifier.weight(1f).padding(start=14.dp))
-                        if(selected)Icon(Icons.Rounded.CheckCircle,"已選取",Modifier.size(24.dp),tint=p.onPrimaryContainer)
+                        if(selected)Icon(Icons.Rounded.CheckCircle,io.atmos.weather.ui.trd("已選取"),Modifier.size(24.dp),tint=p.onPrimaryContainer)
                     }
                     if(index<TabletDockPosition.entries.lastIndex)GlassDivider()
                 }

@@ -48,7 +48,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
+import io.atmos.weather.ui.AppText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -100,8 +100,8 @@ object MapChrome {
     val bg by animateColorAsState(if (active) MapChrome.Blue else fill, tween(220), label = "round")
     Box(Modifier.size(MapChrome.ButtonSize).clip(CircleShape).background(bg)
         .border(.6.dp, Color.White.copy(alpha = .18f), CircleShape)
-        .clickable(enabled = enabled, onClickLabel = label, onClick = onClick), contentAlignment = Alignment.Center) {
-        Icon(icon, label, tint = Color.White.copy(alpha = if (enabled) 1f else .4f), modifier = Modifier.size(21.dp))
+        .clickable(enabled = enabled, onClickLabel = trd(label), onClick = onClick), contentAlignment = Alignment.Center) {
+        Icon(icon, trd(label), tint = Color.White.copy(alpha = if (enabled) 1f else .4f), modifier = Modifier.size(21.dp))
     }
 }
 
@@ -200,7 +200,7 @@ object MapChrome {
                 val on = i == shown
                 Box(Modifier.weight(1f).fillMaxHeight().semantics(mergeDescendants = true) {
                     this.selected = i == selected; this.role = androidx.compose.ui.semantics.Role.Tab
-                    onClick(label) { if (i != current) { settle(i); pick(i) }; true }
+                    onClick(trd(label)) { if (i != current) { settle(i); pick(i) }; true }
                 }.graphicsLayer {
                     // Labels under the lifted lens grow a touch, like the Dock icons.
                     val near = (1f - kotlin.math.abs(head.value - i)).coerceIn(0f, 1f)

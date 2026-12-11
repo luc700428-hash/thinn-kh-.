@@ -165,7 +165,7 @@ import androidx.compose.ui.graphics.graphicsLayer
     Box(Modifier.fillMaxWidth()) {
         IOSSettingsHeader("颱風動向與警報",onClose)
         GlassIconButton(onRefresh,enabled=!loading,modifier=Modifier.align(Alignment.CenterEnd).padding(end=16.dp)) {
-            Icon(Icons.Rounded.Refresh,"更新官方颱風資料",tint=MaterialTheme.colorScheme.primary)
+            Icon(Icons.Rounded.Refresh,io.atmos.weather.ui.trd("更新官方颱風資料"),tint=MaterialTheme.colorScheme.primary)
         }
     }
 }
@@ -240,8 +240,8 @@ import androidx.compose.ui.graphics.graphicsLayer
             })
             Column(Modifier.align(Alignment.TopEnd).padding(10.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
                 GlassTextButton({fitTrack=!fitTrack;mapZoom=1f;mapPan=Offset.Zero}){Text(if(fitTrack)"回到臺灣" else "完整路徑")}
-                GlassIconButton({mapZoom=(mapZoom*1.5f).coerceAtMost(32f)}){Icon(Icons.Rounded.Add,"放大颱風地圖")}
-                GlassIconButton({mapZoom=(mapZoom/1.5f).coerceAtLeast(1f)}){Icon(Icons.Rounded.Remove,"縮小颱風地圖")}
+                GlassIconButton({mapZoom=(mapZoom*1.5f).coerceAtMost(32f)}){Icon(Icons.Rounded.Add,io.atmos.weather.ui.trd("放大颱風地圖"))}
+                GlassIconButton({mapZoom=(mapZoom/1.5f).coerceAtLeast(1f)}){Icon(Icons.Rounded.Remove,io.atmos.weather.ui.trd("縮小颱風地圖"))}
             }
             Text("Natural Earth 10m · © 國土測繪中心",color=if(dark)brandColor(0xFFD1EFE6) else brandColor(0xFF1E463B),fontSize=14.sp,
                 modifier=Modifier.align(Alignment.BottomStart).background(if(dark)brandColor(0xD90B201A) else brandColor(0xDEDDF3ED)).padding(7.dp))

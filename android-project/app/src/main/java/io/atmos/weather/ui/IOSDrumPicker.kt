@@ -48,7 +48,7 @@ fun IOSDrumColumn(value:Int,count:Int,onValue:(Int)->Unit,modifier:Modifier=Modi
  LaunchedEffect(value,count){if(value!=sent){motion?.cancel();selected=value.coerceIn(0,count-1);sent=selected;offset=0f}}
  LaunchedEffect(enabled){if(!enabled){motion?.cancel();offset=0f}}
  Box(modifier.height(row*5.6f).clip(RoundedCornerShape(18.dp)).semantics(mergeDescendants=true){
-  contentDescription=label;stateDescription=display(selected)
+  contentDescription=io.atmos.weather.ui.trd(label);stateDescription=io.atmos.weather.ui.trd(display(selected))
   customActions=listOf(CustomAccessibilityAction("增加"){detent(1)},CustomAccessibilityAction("減少"){detent(-1)})
   progressBarRangeInfo=ProgressBarRangeInfo(selected.toFloat(),0f..(count-1).toFloat(),(count-2).coerceAtLeast(0))
   setProgress{v->if(enabled){motion?.cancel();offset=0f;choose(v.roundToInt());true}else false}

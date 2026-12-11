@@ -82,7 +82,7 @@ class WeatherBriefingWorker(context:Context,params:WorkerParameters):CoroutineWo
 
 data class WeatherBriefingText(val title:String,val subtitle:String,val body:String)
 object WeatherBriefingMessage {
-    private val format=DateTimeFormatter.ofPattern("週E HH:mm",Locale.TAIWAN)
+    private val format get()=io.atmos.weather.ui.localDates("週E HH:mm","EEE HH:mm")
     fun build(w:WeatherSnapshot,start:Instant,until:Instant):WeatherBriefingText {
         // The reminders are scheduled in the handset's local zone, not the queried city's zone.
         val zone=ZoneId.systemDefault()

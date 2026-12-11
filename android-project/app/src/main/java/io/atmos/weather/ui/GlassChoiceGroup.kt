@@ -55,7 +55,7 @@ fun GlassChoiceGroup(labels:List<String>,selected:Int,onSelect:(Int)->Unit,modif
                             .clip(shape).background(fill)
                             .border(if(chosen)1.5.dp else 1.dp,if(chosen) BrandPalette.selection else scheme.outline.copy(alpha=.35f),shape)
                             .thinnSpecularEdge(22.dp)
-                            .semantics {stateDescription=if(chosen)"已選取" else "未選取"}
+                            .semantics {stateDescription=io.atmos.weather.ui.trd(if(chosen)"已選取" else "未選取")}
                             .selectable(selected=chosen,role=Role.RadioButton,onClick={
                                 if(!chosen){feedback?.play(HapticEngine.Event.TAP);onSelect(index)}
                             }).padding(horizontal=10.dp,vertical=10.dp),
@@ -82,7 +82,7 @@ fun GlassChoiceGroup(labels:List<String>,selected:Int,onSelect:(Int)->Unit,modif
     Row(modifier.heightIn(min=48.dp).widthIn(min=48.dp).iosJellyPress()
         .clip(RoundedCornerShape(18.dp)).background(if(selected)BrandPalette.selection else p.surfaceVariant)
         .border(if(selected)1.5.dp else 1.dp,if(selected)BrandPalette.selection else p.outline,RoundedCornerShape(18.dp))
-        .thinnSpecularEdge(18.dp).semantics{stateDescription=if(selected)"已選取" else "未選取"}
+        .thinnSpecularEdge(18.dp).semantics{stateDescription=io.atmos.weather.ui.trd(if(selected)"已選取" else "未選取")}
         .toggleable(selected,role=Role.Checkbox,onValueChange={onToggle()})
         .padding(horizontal=8.dp,vertical=9.dp),verticalAlignment=Alignment.CenterVertically,
         horizontalArrangement=Arrangement.Center) {
@@ -102,7 +102,7 @@ fun GlassChoiceGroup(labels:List<String>,selected:Int,onSelect:(Int)->Unit,modif
             labels.indices.chunked(columns).forEach{row->
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                     row.forEach{index->GlassToggleChoice(labels[index],index in selected,{onToggle(index)},
-                        Modifier.weight(1f).semantics{contentDescription="星期"+labels[index]})}
+                        Modifier.weight(1f).semantics{contentDescription=io.atmos.weather.ui.trd("星期"+labels[index])})}
                     repeat(columns-row.size){Spacer(Modifier.weight(1f))}
                 }
             }

@@ -175,7 +175,7 @@ private val poorColor=Color(0xFFE5534B)
                 val tall by animateDpAsState(if(r.at in bestHours)28.dp else 20.dp,androidx.compose.animation.core.spring(.7f,380f),label="最佳時段柱")
                 Box(Modifier.weight(1f).iosAppear(shown.indexOf(r)/3).height(tall).clip(RoundedCornerShape(5.dp))
                     .background(color.copy(alpha=if(r.at in bestHours)1f else .55f))
-                    .semantics{contentDescription="${h.format(r.at)} 時 ${r.level.word}"})
+                    .semantics{contentDescription=io.atmos.weather.ui.trd("${h.format(r.at)} 時 ${r.level.word}")})
             }
         }
         // One time label per six hours, each over its six-hour block.

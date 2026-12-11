@@ -24,7 +24,7 @@ import kotlin.math.*
         val delta=((target-angle.value)%360+540)%360-180
         if(reduce)angle.snapTo(angle.value+delta) else angle.animateTo(angle.value+delta,spring(.82f,160f))
     }
-    Canvas(modifier.semantics{contentDescription="$label ${degrees?.roundToInt()?.let{"$it 度"}?:"未提供"}，正北在上"}) {
+    Canvas(modifier.semantics{contentDescription=io.atmos.weather.ui.trd("$label ${degrees?.roundToInt()?.let{"$it 度"}?:"未提供"}，正北在上")}) {
         val center=Offset(size.width/2,size.height/2);val r=minOf(size.width,size.height)*.36f
         drawCircle(palette.primary.copy(alpha=.08f),r,center)
         drawCircle(palette.outlineVariant,r,center,style=Stroke(density))

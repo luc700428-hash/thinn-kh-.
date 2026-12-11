@@ -186,8 +186,8 @@ fun FontPicker(current: Int, onPick: (Int) -> Unit) {
                 Spacer(Modifier.width(10.dp))
                 when {
                     progress != null -> AppText("$progress%", color = p.primary, fontSize = 14.sp)
-                    on -> Icon(Icons.Rounded.CheckCircle, "使用中", tint = p.primary)
-                    !ready -> Icon(Icons.Rounded.CloudDownload, "下載", tint = p.onSurfaceVariant)
+                    on -> Icon(Icons.Rounded.CheckCircle, io.atmos.weather.ui.trd("使用中"), tint = p.primary)
+                    !ready -> Icon(Icons.Rounded.CloudDownload, io.atmos.weather.ui.trd("下載"), tint = p.onSurfaceVariant)
                 }
             }
         }

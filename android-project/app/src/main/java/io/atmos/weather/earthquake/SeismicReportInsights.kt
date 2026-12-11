@@ -137,7 +137,7 @@ internal object SeismicReportFacts {
 /** The intensity scale under the map: a slim 1–7 ramp; the grades that occurred stand up, numbered. */
 @Composable internal fun SeismicIntensityLegend(present: Set<String>, modifier: Modifier = Modifier) {
     val grades = listOf("1", "2", "3", "4", "5弱", "5強", "6弱", "6強", "7")
-    Row(modifier.height(18.dp).semantics { contentDescription = "震度色階" }, horizontalArrangement = Arrangement.spacedBy(2.dp),
+    Row(modifier.height(18.dp).semantics { contentDescription = io.atmos.weather.ui.trd("震度色階") }, horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.CenterVertically) {
         grades.forEach { g ->
             val on = g in present
@@ -166,7 +166,7 @@ internal object SeismicReportFacts {
     Column(modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(io.atmos.weather.ui.ThinnOpticalMaterial.surface)
         .border(.75.dp, palette.onSurface.copy(alpha = if (dark) .10f else .08f), RoundedCornerShape(24.dp)).padding(16.dp)
         .semantics(mergeDescendants = true) {
-            contentDescription = "近 7 天 ${week.count} 次地震：" + week.days.mapIndexed { i, d -> "${dayLabels[i].monthValue} 月 ${dayLabels[i].dayOfMonth} 日 ${d.size} 次" }.joinToString("、")
+            contentDescription = io.atmos.weather.ui.trd("近 7 天 ${week.count} 次地震：" + week.days.mapIndexed { i, d -> "${dayLabels[i].monthValue} 月 ${dayLabels[i].dayOfMonth} 日 ${d.size} 次" }.joinToString("、"))
         }) {
         Text("近 7 天", color = palette.onSurface, fontSize = 17.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(10.dp))

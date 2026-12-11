@@ -80,7 +80,7 @@ fun RadarThreeHourCard(weather:WeatherSnapshot) {
         if(supported && radar!=null) {
             val observation=radar!!
             Box(Modifier.fillMaxWidth().aspectRatio(1f).border(1.dp,Color.White.copy(alpha=.32f),RoundedCornerShape(18.dp))) {
-                Image(observation.bitmap.asImageBitmap(),contentDescription="中央氣象署雷達回波圖；顯示觀測，不是三小時預測",
+                Image(observation.bitmap.asImageBitmap(),contentDescription=io.atmos.weather.ui.trd("中央氣象署雷達回波圖；顯示觀測，不是三小時預測"),
                     modifier=Modifier.fillMaxSize(),contentScale=ContentScale.FillBounds)
                 Box(Modifier.align(androidx.compose.ui.Alignment.TopStart).padding(9.dp)
                     .background(brandColor(0xD4102C24),RoundedCornerShape(12.dp))

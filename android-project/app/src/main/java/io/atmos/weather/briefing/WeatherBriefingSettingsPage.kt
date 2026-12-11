@@ -75,7 +75,7 @@ fun WeatherBriefingSettingsPage(onClose:()->Unit) {
                     }
                     if(slot.enabled) {
                         val next=WeatherBriefingPlan.upcoming(listOf(slot),Instant.now(),ZoneId.systemDefault())
-                        Text("下次預計：${next?.time?.format(DateTimeFormatter.ofPattern("MM/dd 週E HH:mm",Locale.TAIWAN)) ?: "未排程"}",
+                        Text("下次預計：${next?.time?.format(io.atmos.weather.ui.localDates("MM/dd 週E HH:mm","EEE MM/dd HH:mm")) ?: "未排程"}",
                             fontSize=14.sp,color=azure)
                     }
                     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {

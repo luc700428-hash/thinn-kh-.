@@ -14,4 +14,10 @@
     <string name="widget_alert_description">คำเตือน แผ่นดินไหว และฝนในพื้นที่ของคุณ</string>
     <string name="widget_hourly_name">อากาศรายชั่วโมง</string>
     <string name="widget_hourly_description">อุณหภูมิตอนนี้และที่รู้สึก พร้อมเส้นอุณหภูมิและโอกาสฝนในชั่วโมงถัดไป</string>
+    <string name="widget_weather_icon">ไอคอนสภาพอากาศ</string>
+    <string name="widget_analog_clock">นาฬิกาเข็ม</string>
+    <string name="widget_waiting_sync">กำลังรอซิงค์สภาพอากาศ</string>
+    <string name="widget_preview_sample">24°  ท้องฟ้าแจ่มใส</string>
+    <string name="widget_date_short">d MMM</string>
+    <string name="widget_date_long">EEEE d MMM</string>
 </resources>

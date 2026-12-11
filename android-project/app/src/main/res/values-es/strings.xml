@@ -14,4 +14,10 @@
     <string name="widget_alert_description">Avisos, sismos y lluvia de tu zona de un vistazo</string>
     <string name="widget_hourly_name">Tiempo por horas</string>
     <string name="widget_hourly_description">Temperatura actual y sensación, con curva de temperatura y probabilidad de lluvia de las próximas horas</string>
+    <string name="widget_weather_icon">Icono del tiempo</string>
+    <string name="widget_analog_clock">Reloj analógico</string>
+    <string name="widget_waiting_sync">Esperando el tiempo</string>
+    <string name="widget_preview_sample">24°  Despejado</string>
+    <string name="widget_date_short">d MMM</string>
+    <string name="widget_date_long">EEEE, d MMM</string>
 </resources>

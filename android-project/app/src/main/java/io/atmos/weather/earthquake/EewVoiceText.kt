@@ -24,6 +24,9 @@ object EewVoiceText {
                         val act: String, val quake: String, val now: String, val weak: String, val strong: String, val decimal: Char = '.')
 
     private fun words(lang: I18n.Lang): Words = when (lang) {
+        // Hong Kong: written Chinese read by the Cantonese voice, in the Observatory's wording.
+        I18n.Lang.ZH_HK -> Words("地震預警。", "黎克特制%s級。", "此處預計震度%s級。", "大約%d秒後搖晃到達。", "搖晃可能已經到達。",
+            "伏下、掩護、穩住。", "地震！", "搖晃到達，穩住！", "弱", "強")
         I18n.Lang.JA -> Words("緊急地震速報。", "マグニチュード%s。", "この付近の予想震度は%s。", "あと約%d秒で揺れが来ます。", "揺れが来ている可能性があります。",
             "身を守ってください。", "地震です！", "揺れが来ます。身を守ってください！", "弱", "強")
         I18n.Lang.KO -> Words("지진 조기경보.", "규모 %s.", "이곳 예상 진도 %s.", "약 %d초 후 흔들림이 도착합니다.", "흔들림이 이미 도착했을 수 있습니다.",
@@ -57,7 +60,7 @@ object EewVoiceText {
         val strong = tail.startsWith("強") || tail.startsWith("+")
         val weak = tail.startsWith("弱") || tail.startsWith("-") || tail.startsWith("−")
         return when {
-            lang == I18n.Lang.JA -> digit + (if (strong) "強" else if (weak) "弱" else "")
+            lang == I18n.Lang.JA || lang == I18n.Lang.ZH_HK -> digit + (if (strong) "強" else if (weak) "弱" else "")
             strong -> "$digit ${w.strong}"
             weak -> "$digit ${w.weak}"
             else -> digit
@@ -71,7 +74,7 @@ object EewVoiceText {
     fun warning(lang: I18n.Lang, magnitude: Double?, localGrade: String?, secondsLeft: Int?): String {
         val w = words(lang)
         val g = localGrade?.takeIf { it.isNotBlank() && it != "—" }?.let { grade(lang, it) }
-        val sep = if (lang == I18n.Lang.JA || lang == I18n.Lang.TH) "" else " "
+        val sep = if (lang == I18n.Lang.JA || lang == I18n.Lang.ZH_HK || lang == I18n.Lang.TH) "" else " "
         if (secondsLeft != null && secondsLeft in 1..20)
             return listOfNotNull(w.quake, g?.let { w.here.format(it) }, w.act).joinToString(if (lang == I18n.Lang.TH) " " else sep)
         val m = magnitude?.takeIf { it.isFinite() && it in 0.0..10.0 }?.let { String.format(Locale.US, "%.1f", it).replace('.', w.decimal) }
@@ -91,6 +94,7 @@ object EewVoiceText {
             (g?.let { "這裡預估${it.replace("−", "弱").replace("+", "強")}級。" } ?: "") + "趴下、掩護、穩住！"
         val w = words(lang)
         val note = when (lang) {
+            I18n.Lang.ZH_HK -> "這是演習，並非真實地震。"
             I18n.Lang.JA -> "これは訓練です。実際の地震ではありません。"
             I18n.Lang.KO -> "이것은 훈련입니다. 실제 지진이 아닙니다."
             I18n.Lang.VI -> "Đây là diễn tập, không phải động đất thật."
@@ -103,7 +107,7 @@ object EewVoiceText {
             I18n.Lang.PT -> "Isto é um simulado, não um sismo real."
             else -> "This is a drill, not a real earthquake."
         }
-        val sep = if (lang == I18n.Lang.JA || lang == I18n.Lang.TH) "" else " "
+        val sep = if (lang == I18n.Lang.JA || lang == I18n.Lang.ZH_HK || lang == I18n.Lang.TH) "" else " "
         return listOfNotNull(w.title, note, g?.let { w.here.format(grade(lang, it)) }, w.act).joinToString(if (lang == I18n.Lang.TH) " " else sep)
     }
 

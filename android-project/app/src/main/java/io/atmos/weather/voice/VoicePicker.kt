@@ -62,7 +62,7 @@ import io.atmos.weather.ui.iosJellyPress
                     Text(if (v == null) "依手機上的語音自動挑最好的" else "品質 ${when { v.quality >= 500 -> "極佳"; v.quality >= 400 -> "很好"; else -> "一般" }} · ${v.locale.displayName}",
                         color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
                 }
-                if (on) Icon(Icons.Rounded.Check, "使用中", tint = MaterialTheme.colorScheme.primary)
+                if (on) Icon(Icons.Rounded.Check, io.atmos.weather.ui.trd("使用中"), tint = MaterialTheme.colorScheme.primary)
             }
         }
     }

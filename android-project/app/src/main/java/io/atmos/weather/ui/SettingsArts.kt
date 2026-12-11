@@ -116,7 +116,7 @@ private fun Modifier.glass(shape: Shape, elevation: Dp = 14.dp, tint: Color = Co
     val palette = MaterialTheme.colorScheme
     val scene = remember(kind, palette.primary) { sceneFor(kind, palette.primary) }
     Stage(scene, drift, modifier.fillMaxWidth().height(196.dp).clip(RoundedCornerShape(26.dp))
-        .clickable(onClickLabel = "重播") { replay++ }.semantics { contentDescription = "示範動畫，輕觸重播" }) {
+        .clickable(onClickLabel = "重播") { replay++ }.semantics { contentDescription = io.atmos.weather.ui.trd("示範動畫，輕觸重播") }) {
         when (kind) {
             SettingsArtKind.LANGUAGE -> LanguageScene(t)
             SettingsArtKind.THEME -> ThemeScene(t, palette.primary)
