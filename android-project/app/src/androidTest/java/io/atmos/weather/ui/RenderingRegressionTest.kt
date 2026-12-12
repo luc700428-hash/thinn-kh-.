@@ -67,6 +67,8 @@ class RenderingRegressionTest {
         context.getSharedPreferences("thinn_crash_diagnostics",Context.MODE_PRIVATE).edit().clear().commit()
         // The checks read the Traditional Chinese source text; the CI emulator's system language is English.
         I18n.set(context,I18n.Lang.ZH_TW)
+        // The checks read Celsius numbers; the emulator's US region would otherwise default to °F.
+        Temp.set(context,false)
     }
     private fun expandDockIfCondensed() {
         val condensed=compose.onAllNodesWithContentDescription("展開分頁列",substring=true)

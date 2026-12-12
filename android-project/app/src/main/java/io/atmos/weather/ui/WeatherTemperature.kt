@@ -41,7 +41,7 @@ private data class TemperatureGeometry(val parts:List<TemperatureGlyph>,val degr
  val contours=geometry.parts.map{it.contour}
  Canvas(Modifier.fillMaxWidth().height((126f*density.fontScale).dp).onSizeChanged{pixels=it}
   .weatherGlyphCollisionSurfaces(contours).semantics{
-   contentDescription=io.atmos.weather.ui.trd("$value 攝氏度")
+   contentDescription=io.atmos.weather.ui.trd(if(Temp.fahrenheit)"$value 華氏度" else "$value 攝氏度")
   }) {
   paint.color=ink.toArgb()
   drawIntoCanvas {canvas->
