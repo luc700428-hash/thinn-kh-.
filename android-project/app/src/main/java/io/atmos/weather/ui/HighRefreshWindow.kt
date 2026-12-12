@@ -125,10 +125,9 @@ private fun Context.activity():Activity?=when(this) {
             // Keep the underlay themed instead of relying on the retired color API.
             if(dialogWindow==null)it.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(navigationColor))
             // The bar colour can only be set before Android 15; from 15 the bars are transparent anyway.
-            if(Build.VERSION.SDK_INT<35){
-                it.navigationBarColor=if(transparentNavigation)android.graphics.Color.TRANSPARENT else navigationColor
-                it.isNavigationBarContrastEnforced=!transparentNavigation
-            }
+            if(Build.VERSION.SDK_INT<35)it.navigationBarColor=if(transparentNavigation)android.graphics.Color.TRANSPARENT else navigationColor
+            // Not retired: from Android 15 this keeps the system's grey scrim away from the glass Dock.
+            it.isNavigationBarContrastEnforced=!transparentNavigation&&Build.VERSION.SDK_INT<35
         }
     }
 }

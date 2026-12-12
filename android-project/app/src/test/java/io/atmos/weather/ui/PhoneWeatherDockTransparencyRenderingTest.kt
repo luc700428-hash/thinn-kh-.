@@ -44,7 +44,9 @@ abstract class PhoneWeatherDockTransparencyFixture:TransparentDockFixture(){
                     val tabs=nodes(view).filter{it.config.contains(SemanticsProperties.Role)&&it.config[SemanticsProperties.Role]==Role.Tab}
                     assertEquals(4,tabs.size);val dockBottom=tabs.maxOf{it.boundsInRoot.bottom}
                     assertTrue("Dock must clear system navigation: bottom=$dockBottom, inset=$bottom",dockBottom<=892-bottom+1)
-                    assertEquals(android.graphics.Color.TRANSPARENT,window.navigationBarColor);assertFalse(window.isNavigationBarContrastEnforced)
+                    // From Android 15 the system draws the bar transparent itself and ignores the retired colour setter.
+                    if(android.os.Build.VERSION.SDK_INT<35)assertEquals(android.graphics.Color.TRANSPARENT,window.navigationBarColor)
+                    assertFalse(window.isNavigationBarContrastEnforced)
                     val scroll=nodes(view).first{it.config.contains(SemanticsProperties.VerticalScrollAxisRange)&&it.config.contains(SemanticsActions.ScrollBy)}
                     assertTrue("Forecast viewport stopped above glass",scroll.boundsInRoot.bottom>=dockBottom)
                     scroll.config[SemanticsActions.ScrollBy].action!!.invoke(0f,scroll.config[SemanticsProperties.VerticalScrollAxisRange].maxValue());pump(view).recycle()
