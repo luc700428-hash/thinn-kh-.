@@ -101,13 +101,13 @@ object DailyDigest {
         val whenWord = if (evening) "明天" else "今天"
         val first = buildString {
             append(whenWord)
-            if (low != null && high != null) append(" ${low.roundToInt()}–${high.roundToInt()}°")
+            if (low != null && high != null) append(" ${io.atmos.weather.ui.Temp.of(low)}–${io.atmos.weather.ui.Temp.of(high)}°")
             when {
                 wet != null -> append("，${clock(wet.at, zone)}起可能下雨，出門帶傘")
                 maxPop != null && maxPop >= 30 -> append("，降雨機率 $maxPop%，備把折傘")
                 else -> append("，大致不會下雨")
             }
-            if (low != null && high != null && high - low >= 8) append("；早晚溫差 ${(high - low).roundToInt()}°，多帶件外套")
+            if (low != null && high != null && high - low >= 8) append("；早晚溫差 ${io.atmos.weather.ui.Temp.gap((high - low))}°，多帶件外套")
             else if (low != null) {
                 val felt = low + input.comfortBiasC
                 if (felt < 16) append("；偏涼，記得保暖") else if ((high ?: low) + input.comfortBiasC >= 32) append("；炎熱，注意補水")
@@ -148,8 +148,8 @@ object ComfortCalibration {
     }.coerceIn(-LIMIT, LIMIT).let { (it * 4).roundToInt() / 4.0 }
 
     fun describe(bias: Double): String = when {
-        bias <= -.25 -> "你比一般人怕冷約 ${"%.1f".format(java.util.Locale.US, -bias)}°，建議已自動多加一層"
-        bias >= .25 -> "你比一般人怕熱約 ${"%.1f".format(java.util.Locale.US, bias)}°，建議已自動穿少一點"
+        bias <= -.25 -> "你比一般人怕冷約 ${"%.1f".format(java.util.Locale.US, if (io.atmos.weather.ui.Temp.fahrenheit) -bias * 1.8 else -bias)}°，建議已自動多加一層"
+        bias >= .25 -> "你比一般人怕熱約 ${"%.1f".format(java.util.Locale.US, if (io.atmos.weather.ui.Temp.fahrenheit) bias * 1.8 else bias)}°，建議已自動穿少一點"
         else -> "你的體感接近一般人，建議照標準給"
     }
 }
@@ -177,12 +177,12 @@ object FamilyCare {
             out += Concern("warn:$it", "${who}那裡有$it", "${p.place}目前有$it，傳個訊息關心一下吧。")
         }
         if (todayLow != null && tomorrowLow != null && todayLow - tomorrowLow >= 8)
-            out += Concern("cold:${today.plusDays(1)}", "${who}那裡明天驟降 ${(todayLow - tomorrowLow).roundToInt()}°",
-                "${p.place}明天最低約 ${tomorrowLow.roundToInt()}°，比今天低 ${(todayLow - tomorrowLow).roundToInt()}°，提醒多穿一點。")
+            out += Concern("cold:${today.plusDays(1)}", "${who}那裡明天驟降 ${io.atmos.weather.ui.Temp.gap((todayLow - tomorrowLow))}°",
+                "${p.place}明天最低約 ${io.atmos.weather.ui.Temp.of(tomorrowLow)}°，比今天低 ${io.atmos.weather.ui.Temp.gap((todayLow - tomorrowLow))}°，提醒多穿一點。")
         else if (tomorrowLow != null && tomorrowLow <= 10)
-            out += Concern("chill:${today.plusDays(1)}", "${who}那裡明天很冷", "${p.place}明天最低約 ${tomorrowLow.roundToInt()}°，記得保暖。")
+            out += Concern("chill:${today.plusDays(1)}", "${who}那裡明天很冷", "${p.place}明天最低約 ${io.atmos.weather.ui.Temp.of(tomorrowLow)}°，記得保暖。")
         if (tomorrowHigh != null && tomorrowHigh >= 35)
-            out += Concern("heat:${today.plusDays(1)}", "${who}那裡明天高溫 ${tomorrowHigh.roundToInt()}°", "${p.place}明天很熱，提醒多喝水、避開中午外出。")
+            out += Concern("heat:${today.plusDays(1)}", "${who}那裡明天高溫 ${io.atmos.weather.ui.Temp.of(tomorrowHigh)}°", "${p.place}明天很熱，提醒多喝水、避開中午外出。")
         val heavy = w.hourly.filter { it.at.isAfter(now) && it.at.isBefore(now.plus(Duration.ofHours(24))) }
             .firstOrNull { (it.precipitationProbabilityPct ?: 0) >= 80 }
         if (heavy != null && out.none { it.key.startsWith("warn") })
@@ -194,7 +194,7 @@ object FamilyCare {
     /** The words on the care card sent to them. */
     fun careMessage(p: Person, w: WeatherSnapshot, concern: Concern?): String {
         val who = p.nickname.ifBlank { p.relation }
-        val body = concern?.detail ?: "${p.place}現在 ${w.temperatureC.roundToInt()}°" +
+        val body = concern?.detail ?: "${p.place}現在 ${io.atmos.weather.ui.Temp.of(w.temperatureC)}°" +
             (w.nextHourRainProbabilityPct?.let { "，降雨機率 $it%" } ?: "") + "。"
         return "$who，$body 照顧好自己 ❤"
     }

@@ -144,7 +144,8 @@ private val GlassShape = RoundedCornerShape(30.dp)
 
 /** Center the temperature DIGITS; position the degree glyph on their right. */
 @Composable
-private fun CenteredTemperature(value: Int, appearance: WeatherAppearance) {
+private fun CenteredTemperature(celsius: Int, appearance: WeatherAppearance) {
+    val value = io.atmos.weather.ui.Temp.of(celsius)
     var digitsWidthPx by remember { mutableIntStateOf(0) }
     Box(Modifier.fillMaxWidth().height(145.dp),contentAlignment=Alignment.Center) {
         Text("$value",style=androidx.compose.ui.text.TextStyle(fontFeatureSettings="tnum"),
@@ -628,7 +629,7 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
             modifier=Modifier.lightningScreenEffect(lightningAlpha,!themedPage&&mainPager.currentPage==0&&!reducedMotion,isNight),
             onSearch={locationOpen=true},cities=state.savedCities,selectedCity=state.city,
             onCity={clearWorkspaceDetails();viewModel.onIntent(WeatherIntent.SelectCity(it));showMainTab(0)},
-            overview=snapshot?.let{"${it.temperatureC.toInt()}° · ${io.atmos.weather.domain.model.WeatherDescriptions.label(it.condition,it.weatherCode,it.visibilityM,it.isDay)}"}?:"正在更新天氣",
+            overview=snapshot?.let{"${io.atmos.weather.ui.Temp.of(it.temperatureC)}° · ${io.atmos.weather.domain.model.WeatherDescriptions.label(it.condition,it.weatherCode,it.visibilityM,it.isDay)}"}?:"正在更新天氣",
             background=if(themedPage)SolidColor(MaterialTheme.colorScheme.background) else Brush.verticalGradient(listOf(blendTop,blendMid,blendLow)),
             darkBackdrop=if(themedPage)null else weatherSky.dark,
             backgroundContent={
@@ -825,7 +826,7 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                         modifier=Modifier.skyGlow(!snapshot.isDay,reduceCityMotion||!weatherSceneActive)
                     )
                     if(reportOpen) io.atmos.weather.report.WeatherReportSheet(snapshot,state.report,
-                        onReport={viewModel.reportWeather(it)},onWithdraw={viewModel.withdrawReport()},onDismiss={reportOpen=false})
+                        onReport={kind,minutes->viewModel.reportWeather(kind,minutes)},onWithdraw={viewModel.withdrawReport()},onDismiss={reportOpen=false})
                     // 高鐵模式 / 火車模式: appears by itself while the phone moves along a railway.
                     // 高鐵模式 / 火車模式 on a railway, 駕車模式 on the road.
                     io.atmos.weather.transit.TransitModeCard(weatherSceneActive,weatherSky.ink)

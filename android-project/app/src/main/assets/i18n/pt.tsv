@@ -59,6 +59,7 @@
 0290fa18	Boas-vindas ao thinn-khì
 02a0a977	Neve fraca passageira
 02a9db26	Tempo à frente no comboio
+02b180d6	Salvo
 02b2d9ec	 · chuva máx. {0}%
 02b766a0	Hora
 02e5bbf8	Beleza no retrato
@@ -110,6 +111,7 @@
 051d7408	Não foi possível abrir as configurações de notificação em tela cheia
 05346846	Violão matinal
 05392204	Cor sólida
+0540ded9	Esta atualização inclui uma nova página de Lugares, edição da tela inicial e relatos do tempo mais fáceis, e correções:
 0545ff37	Localização desconhecida · não é possível calcular a chegada
 0549a4e9	Ir a Configurações
 054ee7a5	Taiwan · Chiayi
@@ -264,6 +266,7 @@
 0d26a2cb	Casinha do tempo em miniatura
 0d4ae2b8	Os períodos abaixo são dados por condado para {0}
 0d4b7eaa	Previsão de 24 horas
+0d511f5b	Fahrenheit °F
 0d73da5e	Ao tocar no widget
 0d833f9a	Piscar a lanterna em terremotos fortes
 0d83619b	Feliz Ano-Novo Lunar · muita prosperidade!
@@ -395,8 +398,10 @@
 13cc3869	Suficiente
 13d0492b	A busca ordena por correspondência, separa Taiwan e outros lugares e lembra buscas recentes; Hong Kong e Macau aparecem pelo nome
 13d04e56	Fresco
+13ddb0f6	Névoa seca
 13edafef	Fim do trecho
 13f21097	Cuidado no trânsito
+140539ac	Aplicado à tela inicial e aos widgets; volta aos dados oficiais em {0}. Obrigado!
 14093f63	Vínculo
 1423a1f9	6 fotos
 1426eeae	O comunicado oficial não carregou. Tente de novo. Não ter carregado não significa que não há alerta.
@@ -447,6 +452,7 @@
 169cf298	Para o trabalho / para casa
 16a16970	Tower Bridge, Londres
 16a67f6c	Fundo ao pressionar opções
+16b40e4d	Oculto
 16b49a48	Arpejo de harpa
 16bd2a5b	Ilha das Orquídeas e Ilha Verde
 16ca88ae	Sem alerta público aqui; a mostrar relatórios
@@ -591,6 +597,7 @@
 1dde0482	Profundidade {0} km
 1de13e7d	Quando a fonte não tem intensidade para sua localização, o alerta aparece mesmo assim marcado como desconhecido
 1df521c4	Ponte Danjiang
+1dffc1a6	Diferente da previsão: agora mostra o que você vê e busca as observações e o radar mais recentes. Volta aos dados oficiais em {0}. Obrigado!
 1e0c7da4	O sistema não permite downloads em segundo plano agora; tente mais tarde
 1e10a614	Detectado cerca de um minuto após embarcar, pela localização e velocidade
 1e1227ea	Itens pessoais
@@ -618,6 +625,7 @@
 1ed1de09	 · externo
 1ed6402a	Há {0} dias
 1ee29f9a	Matsu
+1ee362b4	Adicionar aos meus lugares
 1ee8b5a0	Aqui:
 1f24b033	Esta cópia do thinn-khì não foi instalada pelo Google Play. Abra a página na Play Store e as próximas atualizações virão do Google Play, sem reinstalar.
 1f56155c	Temperatura nas próximas seis horas
@@ -657,6 +665,7 @@
 2166acb0	Média acima
 216d2b64	Direção do sol
 2170d695	Soneca
+217507e8	Esta atualização inclui uma nova página de Lugares, unidades de temperatura, um novo idioma e correções:
 21773c5e	Hora fora do intervalo
 2177b29c	Ativar notificações
 217fb512	Sismo sentido
@@ -742,6 +751,7 @@
 25e71cb4	Tempo bom no fim de semana: ótimo para lavar o carro ou acampar
 25eba015	(estimativa de replay)
 25ed07a7	Otimização de bateria
+25f176fd	Por quanto tempo mostrar
 260937ae	Estimativa do modelo local · só para simulados
 260b4f1e	Consome dados e bateria
 2638a1d9	Companheiro do tempo · {0} · {1}: {2}
@@ -973,6 +983,7 @@
 3290b0e2	Encoberto
 3296d259	Um pouco de dinheiro (incluindo moedas)
 32a772b4	Torre Juguang, Kinmen
+32ac3744	O app mostra: {0} · {1}°
 32cdde3b	Nenhum alerta ativo nestes dados.
 32ea1f57	Última consulta: {0} (horário de Taiwan; indica só quando foi consultado)
 32eb9700	O redirecionamento do APK não é HTTPS
@@ -995,6 +1006,7 @@
 337b6e7b	UV muito forte: evite o sol ao meio-dia
 338fbc9b	Aparência e movimento avançados
 339631bf	Cerca de {0} min
+33a174f6	Alterne a unidade de temperatura entre Celsius °C e Fahrenheit °F
 33a8eb90	Válido até {0}
 33aaa75f	Poeira em suspensão
 33b7592e	O vento recente está em cerca de {0} quilômetros por hora.
@@ -1083,6 +1095,7 @@
 37cb3864	Frequência de atualização do tempo
 37cfad8d	Réveillon
 37dfbe03	Fim do trecho
+37fe0f95	Diferente da previsão: agora mostra o que você vê e busca as observações e o radar mais recentes. Volta aos dados oficiais em {0}. Obrigado!
 3802b8f4	Automático: Samsung TTS em celulares Samsung; nos outros, o do sistema
 3807f684	Sua sensação térmica é parecida com a da maioria; sugestões padrão
 38269224	Himawari-9 banda 3 visível · cerca de 1 km · só de dia
@@ -1110,6 +1123,7 @@
 39437c62	Mapa base © OpenStreetMap contributors ↗
 3953b1a2	Editar
 395ffd64	Faltam {0} metros
+397e0558	Sensação abaixo de {0}°, agasalhe-se
 39868459	Aparece por 30 minutos após o recebimento; atualiza sozinho quando chega um novo relatório verificado.
 399078e7	Alertas de terremoto, alertas, chuva e alarmes
 39919a5f	Novo alarme
@@ -1128,6 +1142,7 @@
 3a2d8444	Pausando o download…
 3a34d49b	Aguardando atualização
 3a38f6a6	12 horas
+3a3c42f9	Cartão {0}
 3a4ada01	Abaixo do horizonte agora; não visível.
 3a4f73ab	Monitorização ao vivo desativada
 3a5ee56f	Atualizar hoje à noite
@@ -1374,6 +1389,7 @@
 457cb99e	❄ Chuva congelante
 45800aae	Relatório de sismo de terceiros
 45b51ae8	Alarme
+45bda956	Arrastar ao editar a tela inicial ficou mais suave; os relatos do tempo duram o quanto você escolher e se desfazem com um toque
 45f70d8f	 · integrada
 46001dc1	 + Live Updates do Android 16
 4608490a	Atenção às mudanças de temperatura se sair à noite
@@ -1402,6 +1418,7 @@
 47dc646f	Ainda não há relatórios de terremotos. Quando estiver online, você poderá escolher um terremoto para reproduzir.
 47ea93fc	Gorro / cachecol
 47f6df24	Notificações de novos relatórios de terremotos
+47ff79bb	{0} lugares
 48033145	Ilhota Pengjia
 48200d31	A CWA não informou a temperatura
 4820c362	Asma
@@ -1485,6 +1502,7 @@
 4d16756d	Máximas e mínimas ainda não sincronizadas
 4d204162	Exceção do Não perturbe
 4d2d73ea	Segure firme nos pés da mesa até o tremor parar
+4d57552f	Traduções completas em todos os idiomas; nomes de lugares uniformes, Hong Kong e Macau pelo nome
 4d6ee09b	A voz usa a conversão de texto em voz integrada do celular. Ao dirigir, mantenha os olhos na pista; os avisos são só uma referência.
 4d7cb39e	{0} pessoas
 4d8e079a	Nevando
@@ -1561,6 +1579,7 @@
 5128e1ae	Relatório de terremoto da CWA. {0}, magnitude {1}. É um relatório posterior ao terremoto, não um alerta antecipado.
 5131592e	Anel estelar
 51344355	Naquele dia
+513d131e	Monte Hehuan
 515a86be	Próximas 6 horas
 5199d8b5	Fundo
 51a0d7d8	Começar configuração
@@ -1600,6 +1619,7 @@
 52e32b67	Muito frio
 52edffa9	Se o modelo de qualidade do ar indicar valores altos, pessoas sensíveis devem limitar atividades intensas ao ar livre.
 52f57512	Tibete
+52f5e5fe	Se for diferente, toque no tempo que você vê
 52f92d55	Que divertido~
 530f5951	Ver
 531b71f5	Mostra sempre o tempo atual ou o evento quando acontece
@@ -1722,6 +1742,7 @@
 5995600e	Alertas de trajeto
 599ce748	Aceleração na estação ≥ 200 gal
 59a31e77	Ilhota de Keelung
+59a97e1f	Atualize o tempo e os alertas do seu local com GPS
 59a9e339	Salvo em Recordings/thinn-khi
 59b01ff2	{0} · intensidade máx. {1}
 59b0b077	Nangang
@@ -2120,6 +2141,7 @@
 6d5e89d8	limite {0} km/h
 6d7fb886	Alertas em tela cheia
 6d8490d2	Observações: CWA · Previsão: Open-Meteo
+6d85c9fd	Máx. {0}° Mín. {1}°
 6d902357	Fechar configurações
 6da49f28	Ranau, Sabah (cenário 2015)
 6dc93655	Histórico de alertas
@@ -2175,6 +2197,7 @@
 70e935e1	Observações de radar ao vivo · previsão do modelo para três horas
 70eac51f	As gotas podem congelar ao tocar o chão. Pistas molhadas e pontes são de alto risco; evite dirigir sem necessidade.
 70ef3f8a	Feliz Ano-Novo {0}!
+70f24fa0	As atualizações ao vivo voltam à Now Bar da Samsung; sem travamentos ao abrir ou ao atualizar widgets
 70f344ea	; velocidade do vento {0} km/h
 70f7d195	Uma reprodução educativa de um evento passado, não um alerta atual.
 7101e213	Estimativa preliminar neste celular: intensidade estimada {1} em {0}. Pode ser imprecisa; proteja-se agora.
@@ -2214,6 +2237,7 @@
 72d421ef	{0} condados anunciaram suspensão de trabalho e aulas
 72d932a4	Saturno
 730e56a0	Seu {0} marcado
+732919d8	Prévia do tempo: Open-Meteo · Nomes e coordenadas de distritos: GeoNames (CC BY 4.0) · Pontos de referência: OpenStreetMap (ODbL) · Nomes administrativos: Centro Nacional de Cartografia
 734bf08a	Casaco grosso e camada externa corta-vento; leve gorro, cachecol e luvas
 73557cfa	Fazer carinho no companheiro
 73604db6	Simulado de sismo sob Tóquio
@@ -2282,6 +2306,7 @@
 772c3786	Relatório de terremoto compilado de dados públicos da ExpTech: {0}, magnitude {1}. Não é um alerta antecipado.
 77393384	O último erro de renderização fica salvo neste celular; você pode copiá-lo para ajudar na correção.
 77554999	Baixa · tempo menos estável
+7771a7db	Arraste a alça à direita (ou toque e segure um cartão) para reordenar; desligue a chave para ocultá-lo.
 7771e530	Tipo redondinho e divertido
 777dd7cd	Todas as permissões podem ser puladas e ativadas depois em Configurações
 77918fa7	Terremoto perto de {0} · atenção aos tremores secundários
@@ -2342,9 +2367,11 @@
 7afd5888	Relatório oficial da CWA
 7affd689	O volume do ambiente está em 0%; arraste para a direita para ativar
 7b47e811	Verificando atualizações
+7b4a2e99	Aplicado à tela inicial e aos widgets; volta aos dados oficiais em {0}. Obrigado!
 7b4bf99f	Custos dos alertas de terremoto, dos alertas e dos dados meteorológicos
 7b4c0b23	DotGothic pixel
 7b8684a0	Ativar modo de economia para desastres
+7b8e2508	Lugares
 7b922f39	Mostrando: {0}
 7b92f8ce	Lembretes dos seus itens
 7b9d7515	Conecta-se de forma independente ao endpoint SSE público DPIP da ExpTech. Não é o app oficial TREM-Lite para Android e não copia seu código AGPL. Confira os termos da API antes de uso comercial ou público em grande escala.
@@ -2370,6 +2397,7 @@
 7c60b727	Um novo relatório do mesmo terremoto
 7c6df640	{0} · cerca de {1} MB
 7c73f921	Chuva congelante
+7c78e87a	Deslize para a esquerda para remover
 7c7a4b65	Enxaqueca
 7c81bca0	As informações de versão OTA não usam HTTPS
 7c87a562	Tremores detectados por estações e status da conexão
@@ -2611,6 +2639,7 @@
 8a750915	Cópias do documento de identidade, da caderneta bancária e das apólices de seguro
 8a872171	Direita
 8a8d0e51	Saipan
+8a8f53cb	Celsius °C
 8a9486f9	O radar não terminou de carregar; tente de novo ou abra abaixo o radar interativo.
 8a94d1ff	Sans animada estilo marcador
 8a9b4237	{0} por perto
@@ -2753,6 +2782,7 @@
 91900eff	O nome do pacote OTA não confere
 919ace0c	Próximo alarme
 91b83cd0	Sincronizar
+91c76a48	Seu relato
 91d8c303	Maior chance de chuva por volta das {0}; deixe {1} à mão antes de sair. Chance não quer dizer que vai chover o tempo todo.
 91fb806e	Alta; tempo bem estável
 920190dc	Feliz Natal
@@ -3487,6 +3517,7 @@ b5699588	O sistema não informou nenhum protocolo de notificação em destaque c
 b569afcc	Limão-siciliano
 b588024b	Lembrar de levar guarda-chuva quando a chance de chuva em seis horas chegar a {0}%
 b589464a	Cidade de Taoyuan
+b592735d	Alterne entre Celsius °C e Fahrenheit °F, e foi adicionado o chinês tradicional (Hong Kong)
 b598154b	Banqiao
 b5a7dcb7	Notificações de relatórios de terremotos; não é um alerta antecipado
 b5b938a7	Calçado fechado; evite chinelos
@@ -3514,6 +3545,7 @@ b72fa4a5	Alerta de tsunami · MetMalaysia
 b748017f	Para quedas de energia ou sem internet
 b751ebb5	Alarmes que você define. O som é tocado pelo serviço de alarmes do Android.
 b76368de	Vista do mapa
+b76c7f42	Lugares populares
 b7a3f581	Horas exibidas: {0}
 b7ad8af5	Guarda-chuva
 b7aeac11	{0} {1} h {2} min
@@ -3568,6 +3600,7 @@ b9e8005a	, média {0} km/h
 b9f0eb60	Push na nuvem (reserva)
 ba074882	{0} · N.º {1}
 ba0d94fe	Simulado de segurança local do thinn-khì
+ba1ed335	Nova página de Lugares: cada lugar tem seu céu, hora local e temperatura atual, e a busca também mostra o tempo
 ba307704	Pingtung
 ba4312c7	Sem registo de alerta para este sismo
 ba4cc535	600 m
@@ -3870,6 +3903,7 @@ c975bd7b	Regras do tempo personalizadas
 c98c23d5	Mostrando o cache offline; pode estar desatualizado
 c98e6a5c	Próximas paradas
 c999011d	Ponte quebrada de Longteng
+c99cf143	Busque cidades, distritos, pontos ou coordenadas
 c9aafb50	Pequeno
 c9abc2ff	Chance de granizo
 c9bb8042	Anúncio de voz dos alertas
@@ -4144,6 +4178,7 @@ d79f8a49	Evite por volta das {0} {1}: {2}
 d7a03b97	Tempo agradável no trajeto: bom para pedalar
 d7a6d6d1	d 'de' MMM HH:mm
 d7bc139e	Parecida com a temperatura do ar
+d7fef2e8	App agora
 d828af6a	Marte
 d82ef7f0	O comunicado oficial não traz uma lista verificável de áreas em alerta; abra o mapa oficial de alertas.
 d830d64f	Relatórios de sismos do Japão, Malásia e Indonésia agora mostram um mapa local, não o de Taiwan
@@ -4179,6 +4214,7 @@ da2ce86d	Intensidade 4+
 da309a78	Nitidez
 da3966f2	Relação
 da3b7ad6	Abre ao tocar
+da508be5	Exibido por mais {0} min; escolha outro tempo para mudar
 da56da4e	Máxima
 da5bb809	Isóbaras a cada 4 hPa (1000 hPa em negrito), isotermas a cada 3 °C, barbelas em nós; H alta, L baixa. Quanto mais longe, menos certo.
 da79edcc	, limite {0}
@@ -4267,6 +4303,7 @@ de74eb0b	Cores: intensidade máxima medida por condado (relatório de terremoto)
 de97b400	Selecionar
 deaffb49	Ative para ver os tremores ao vivo
 deb46bd5	Malásia · sismos MetMalaysia e EMSC
+debc2d9e	Você informou “{1}” às {0}
 dec5a98c	Escuro
 dee77ff9	{1}% de chance de chuva por volta das {0}
 def46ade	Página 2 · mapa de monitoramento ao vivo de Taiwan
@@ -4502,6 +4539,7 @@ ecb48518	Está nevando; vista camadas extras hoje
 ecba26c3	Estou aqui com você
 ecbceaac	Parcialmente nublado
 ecc5e378	Este link não é uma página oficial da CWA, então continua no app.
+eccd7f62	Os relatos ficam no seu telefone: num raio de 8 km aparece primeiro o tempo que você viu, e depois voltam os dados oficiais.
 ecf40a00	Nevoeiro congelante
 ecf6ec09	Cancelado
 ecfe67c8	Preparando o som ambiente do tempo…
@@ -4777,9 +4815,11 @@ fad0b751	Atualizado agora
 faecfac3	Escolha seu tema
 faefb970	Leve um casaco; acrescente uma camada de manhã cedo e à noite
 faf795c5	Natural Earth 10m · © NLSC
+faff3e7a	Unidade de temperatura
 fb0464a3	Seleção atual: {0} · {1}
 fb0e4cbc	Aplicar só aos widgets
 fb17eb88	Teclas
+fb1da178	Exibindo agora
 fb28b5b5	Girar 90° para a direita
 fb34c54f	mantenha a velocidade média
 fb36674d	Taiwan
@@ -4817,6 +4857,7 @@ fcd536ac	Percorridos {0} de cerca de {1}
 fcda87fc	Todos os dias
 fcdeba8c	A chuva está tão barulhenta…
 fce43c82	Bermuda leve
+fd1683e8	Pode esfriar cerca de {0}°{1} nas próximas seis horas; não esqueça o casaco.
 fd306613	Transparência do vidro
 fd5c0bdb	Brilho
 fd60bd0b	Prévia: {0}

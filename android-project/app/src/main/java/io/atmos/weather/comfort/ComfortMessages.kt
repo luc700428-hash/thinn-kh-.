@@ -74,13 +74,13 @@ object ComfortMessages {
         val wet = hours.firstOrNull { (it.precipitationProbabilityPct ?: 0) >= 50 }
         val uv = (hours.mapNotNull { it.uvIndex } + listOfNotNull(w.currentUv)).maxOrNull()
         val lines = mutableListOf<String>()
-        lines += "今天 ${low.roundToInt()}–${high.roundToInt()}°，${conditionWord(w.condition)}" + (pop?.let { "，降雨機率最高 $it%" } ?: "")
+        lines += "今天 ${io.atmos.weather.ui.Temp.of(low)}–${io.atmos.weather.ui.Temp.of(high)}°，${conditionWord(w.condition)}" + (pop?.let { "，降雨機率最高 $it%" } ?: "")
         lines += "穿著：" + outfit((feels + temps).min(), high)
         umbrella(pop)?.let { lines += "雨具：$it" + (wet?.let { h -> "（${hm.format(h.at.atZone(zone))} 前後最可能下雨）" } ?: "") }
         w.usAqi?.let { lines += "空氣品質：${aqiWord(it)}" + if (it > 100) "，敏感族群戴口罩" else "" }
         uv?.takeIf { it >= 3 }?.let { lines += "紫外線：${uvWord(it)}" + if (it >= 6) "，記得防曬" else "" }
-        if (high - low >= 10) lines += "早晚溫差 ${(high - low).roundToInt()}°，洋蔥式穿搭最方便"
-        val summary = "${low.roundToInt()}–${high.roundToInt()}° · ${conditionWord(w.condition)}" + (pop?.let { " · 降雨 $it%" } ?: "")
+        if (high - low >= 10) lines += "早晚溫差 ${io.atmos.weather.ui.Temp.gap((high - low))}°，洋蔥式穿搭最方便"
+        val summary = "${io.atmos.weather.ui.Temp.of(low)}–${io.atmos.weather.ui.Temp.of(high)}° · ${conditionWord(w.condition)}" + (pop?.let { " · 降雨 $it%" } ?: "")
         return ComfortText("早安，$place 今日天氣", summary, lines.joinToString("\n"))
     }
 
@@ -96,17 +96,17 @@ object ComfortMessages {
         val morning = hours.filter { it.at.atZone(zone).hour in 7..9 }
         val word = hours.mapNotNull { codeWord(it.weatherCode) }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
         val lines = mutableListOf<String>()
-        lines += "明天 ${low.roundToInt()}–${high.roundToInt()}°" + (word?.let { "，$it" } ?: "") + (pop?.let { "，降雨機率最高 $it%" } ?: "")
+        lines += "明天 ${io.atmos.weather.ui.Temp.of(low)}–${io.atmos.weather.ui.Temp.of(high)}°" + (word?.let { "，$it" } ?: "") + (pop?.let { "，降雨機率最高 $it%" } ?: "")
         if (morning.isNotEmpty()) {
             val mt = morning.mapNotNull { it.temperatureC }; val mp = morning.mapNotNull { it.precipitationProbabilityPct }.maxOrNull()
-            if (mt.isNotEmpty()) lines += "明早出門（7–9 點）約 ${mt.average().roundToInt()}°" + (mp?.let { "，降雨 $it%" } ?: "")
+            if (mt.isNotEmpty()) lines += "明早出門（7–9 點）約 ${io.atmos.weather.ui.Temp.of(mt.average())}°" + (mp?.let { "，降雨 $it%" } ?: "")
         }
         val todayHigh = w.maxTempC
         if (todayHigh != null && kotlin.math.abs(high - todayHigh) >= 4)
-            lines += if (high < todayHigh) "比今天涼 ${(todayHigh - high).roundToInt()}°，衣服多帶一件" else "比今天熱 ${(high - todayHigh).roundToInt()}°"
+            lines += if (high < todayHigh) "比今天涼 ${io.atmos.weather.ui.Temp.gap((todayHigh - high))}°，衣服多帶一件" else "比今天熱 ${io.atmos.weather.ui.Temp.gap((high - todayHigh))}°"
         lines += "穿著：" + outfit((hours.mapNotNull { it.feelsLikeC } + temps).min(), high)
         umbrella(pop)?.let { lines += "雨具：$it" }
-        val summary = "明天 ${low.roundToInt()}–${high.roundToInt()}°" + (pop?.let { " · 降雨 $it%" } ?: "")
+        val summary = "明天 ${io.atmos.weather.ui.Temp.of(low)}–${io.atmos.weather.ui.Temp.of(high)}°" + (pop?.let { " · 降雨 $it%" } ?: "")
         return ComfortText("晚安，$place 明日天氣", summary, lines.joinToString("\n"))
     }
 
@@ -131,8 +131,8 @@ object ComfortMessages {
             val rest = window(w, now, day.atTime(23, 0).atZone(zone).toInstant()).mapNotNull { it.temperatureC }
             val drop = rest.minOrNull()?.let { w.temperatureC - it }
             if (drop != null && drop >= 7) out += Smart.TEMP_SWING to ComfortText("晚上會明顯變涼",
-                "今晚最低約 ${rest.min().roundToInt()}°，比現在低 ${drop.roundToInt()}°",
-                "現在 ${w.temperatureC.roundToInt()}°，今晚會降到約 ${rest.min().roundToInt()}°。晚點回家記得帶件外套。")
+                "今晚最低約 ${io.atmos.weather.ui.Temp.of(rest.min())}°，比現在低 ${io.atmos.weather.ui.Temp.gap(drop)}°",
+                "現在 ${io.atmos.weather.ui.Temp.of(w.temperatureC)}°，今晚會降到約 ${io.atmos.weather.ui.Temp.of(rest.min())}°。晚點回家記得帶件外套。")
         }
         if (Smart.UV_HIGH in enabled) {
             val uv = (next.mapNotNull { it.uvIndex } + listOfNotNull(w.currentUv)).maxOrNull()
@@ -162,14 +162,14 @@ object ComfortMessages {
         val a = at(from, leave); val b = to?.let { at(it, leave.plusSeconds(3600)) }
         val pops = listOfNotNull(a?.precipitationProbabilityPct, b?.precipitationProbabilityPct)
         val maxPop = pops.maxOrNull()
-        fun part(name: String, h: HourlyWeather?) = h?.let { "$name ${it.temperatureC?.roundToInt()?.let { t -> "$t°" } ?: ""}" +
+        fun part(name: String, h: HourlyWeather?) = h?.let { "$name ${it.temperatureC?.roundToInt()?.let { t -> "${io.atmos.weather.ui.Temp.of(t)}°" } ?: ""}" +
             (it.precipitationProbabilityPct?.let { p -> " · 降雨 $p%" } ?: "") }
         val lines = listOfNotNull(part(fromName, a), part(toName, b)).toMutableList()
         umbrella(maxPop)?.let { lines += "雨具：$it" }
         val temps = listOfNotNull(a?.temperatureC, b?.temperatureC)
-        if (temps.size == 2 && kotlin.math.abs(temps[0] - temps[1]) >= 4) lines += "兩地溫差 ${kotlin.math.abs(temps[0] - temps[1]).roundToInt()}°，多帶一件衣服"
+        if (temps.size == 2 && kotlin.math.abs(temps[0] - temps[1]) >= 4) lines += "兩地溫差 ${io.atmos.weather.ui.Temp.gap(kotlin.math.abs(temps[0] - temps[1]))}°，多帶一件衣服"
         val summary = (if ((maxPop ?: 0) >= 50) "可能下雨，記得帶傘" else if ((maxPop ?: 0) >= 30) "可能有雨" else "天氣穩定") +
-            (temps.firstOrNull()?.let { " · ${it.roundToInt()}°" } ?: "")
+            (temps.firstOrNull()?.let { " · ${io.atmos.weather.ui.Temp.of(it)}°" } ?: "")
         return ComfortText("$label · $fromName → $toName", summary, lines.joinToString("\n"))
     }
 }

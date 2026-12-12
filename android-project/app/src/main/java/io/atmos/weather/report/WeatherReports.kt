@@ -23,14 +23,22 @@ object WeatherReports {
         CLOUDY("多雲", WeatherCondition.PARTLY_CLOUDY, 2, false),
         OVERCAST("陰天", WeatherCondition.CLOUDY, 3, false),
         FOG("起霧", WeatherCondition.FOG, 45, false),
+        HAZE("霧霾", WeatherCondition.HAZE, 5, false),
         DRIZZLE("毛毛雨", WeatherCondition.RAIN, 51, true),
+        SHOWERS("陣雨", WeatherCondition.RAIN, 80, true),
         RAIN("下雨", WeatherCondition.RAIN, 63, true),
         HEAVY_RAIN("大雨", WeatherCondition.RAIN, 65, true),
         THUNDER("雷雨", WeatherCondition.THUNDERSTORM, 95, true),
         HAIL("冰雹", WeatherCondition.HAIL, 96, true),
+        SNOW("下雪", WeatherCondition.SNOW, 73, true),
     }
 
-    data class Report(val kind: Kind, val at: Long, val lat: Double, val lon: Double)
+    /** A report counts for [minutes] (the person chooses 30, 60 or 120). */
+    data class Report(val kind: Kind, val at: Long, val lat: Double, val lon: Double, val minutes: Int = 60) {
+        val lifetimeMs: Long get() = minutes.coerceIn(10, 180) * 60_000L
+        fun minutesLeft(now: Long): Int = ((at + lifetimeMs - now) / 60_000L).toInt().coerceAtLeast(0)
+    }
+    val durations = listOf(30, 60, 120)
 
     const val LIFETIME_MS = 60 * 60_000L
     const val RADIUS_KM = 8.0
@@ -46,7 +54,7 @@ object WeatherReports {
 
     /** The report that applies here and now, if any. */
     fun applicable(reports: List<Report>, lat: Double, lon: Double, now: Long): Report? =
-        reports.filter { now - it.at in 0 until LIFETIME_MS && distanceKm(lat, lon, it.lat, it.lon) <= RADIUS_KM }.maxByOrNull { it.at }
+        reports.filter { now - it.at in 0 until it.lifetimeMs && distanceKm(lat, lon, it.lat, it.lon) <= RADIUS_KM }.maxByOrNull { it.at }
 
     /** The snapshot as the person sees it: their sky, with the measured numbers unchanged. */
     fun apply(w: WeatherSnapshot, r: Report, zone: ZoneId = ZoneId.of("Asia/Taipei")): WeatherSnapshot =
@@ -68,14 +76,14 @@ object WeatherReports {
         (0 until a.length()).mapNotNull { i ->
             val o = a.getJSONObject(i)
             val kind = runCatching { Kind.valueOf(o.getString("k")) }.getOrNull() ?: return@mapNotNull null
-            Report(kind, o.getLong("t"), o.getDouble("la"), o.getDouble("lo"))
+            Report(kind, o.getLong("t"), o.getDouble("la"), o.getDouble("lo"), o.optInt("m", 60))
         }
     }.getOrDefault(emptyList())
 
     fun save(ctx: Context, report: Report) {
         val kept = (load(ctx) + report).sortedBy { it.at }.takeLast(30)
         val a = JSONArray()
-        kept.forEach { a.put(JSONObject().put("k", it.kind.name).put("t", it.at).put("la", it.lat).put("lo", it.lon)) }
+        kept.forEach { a.put(JSONObject().put("k", it.kind.name).put("t", it.at).put("la", it.lat).put("lo", it.lon).put("m", it.minutes)) }
         prefs(ctx).edit().putString("reports", a.toString()).apply()
     }
 
@@ -83,7 +91,7 @@ object WeatherReports {
     fun clear(ctx: Context, lat: Double, lon: Double) {
         val kept = load(ctx).filter { distanceKm(lat, lon, it.lat, it.lon) > RADIUS_KM }
         val a = JSONArray()
-        kept.forEach { a.put(JSONObject().put("k", it.kind.name).put("t", it.at).put("la", it.lat).put("lo", it.lon)) }
+        kept.forEach { a.put(JSONObject().put("k", it.kind.name).put("t", it.at).put("la", it.lat).put("lo", it.lon).put("m", it.minutes)) }
         prefs(ctx).edit().putString("reports", a.toString()).apply()
     }
 }

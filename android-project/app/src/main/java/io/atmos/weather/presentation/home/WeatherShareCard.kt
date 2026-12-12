@@ -97,9 +97,9 @@ object WeatherShareCard {
             val size = 420
             d.setBounds(W - size - 40, 210, W - 40, 210 + size); d.draw(c)
         }
-        c.drawText(io.atmos.weather.ui.tr("${w.temperatureC.roundToInt()}°"), pad - 10f, 560f, text(260f, white, true))
+        c.drawText(io.atmos.weather.ui.tr("${io.atmos.weather.ui.Temp.of(w.temperatureC)}°"), pad - 10f, 560f, text(260f, white, true))
         c.drawText(io.atmos.weather.ui.tr(WeatherDescriptions.current(w)), pad, 650f, text(56f, white, true))
-        val range = listOfNotNull(w.maxTempC?.let { "最高 ${it.roundToInt()}°" }, w.minTempC?.let { "最低 ${it.roundToInt()}°" }).joinToString("  ·  ")
+        val range = listOfNotNull(w.maxTempC?.let { "最高 ${io.atmos.weather.ui.Temp.of(it)}°" }, w.minTempC?.let { "最低 ${io.atmos.weather.ui.Temp.of(it)}°" }).joinToString("  ·  ")
         if (range.isNotEmpty()) c.drawText(io.atmos.weather.ui.tr(range), pad, 722f, text(40f, soft))
         // One sentence about the next twelve hours, wrapped to two lines.
         val outlook = HomeOutlook.build(w, now)

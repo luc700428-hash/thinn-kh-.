@@ -74,6 +74,8 @@ object I18n {
     }
 
     private fun load(ctx: Context, lang: Lang) {
+        HanVariants.init(ctx)
+        Temp.init(ctx)
         current = lang
         cache.clear()
         if (lang == Lang.ZH_TW) { table = emptyMap(); templates = emptyList(); revision++; return }
@@ -258,12 +260,12 @@ object I18n {
 }
 
 /** Shorthand for code outside Compose text (notifications, speech, widget views). */
-fun tr(s: String): String = I18n.t(s)
+fun tr(s: String): String = Temp.text(I18n.t(s))
 
 /** A spoken label (content or state description) in the chosen language. */
-fun trd(s: String): String = I18n.t(s)
-@JvmName("trdNullable") fun trd(s: String?): String? = s?.let { I18n.t(it) }
-@JvmName("trdChars") fun trd(s: CharSequence): String = I18n.t(s.toString())
+fun trd(s: String): String = Temp.text(I18n.t(s))
+@JvmName("trdNullable") fun trd(s: String?): String? = s?.let { Temp.text(I18n.t(it)) }
+@JvmName("trdChars") fun trd(s: CharSequence): String = Temp.text(I18n.t(s.toString()))
 
 /**
  * A date pattern in the chosen language: [chinese] (with 月/日/週) for Chinese, otherwise [other],
@@ -273,3 +275,28 @@ fun localDates(chinese: String, other: String = chinese): java.time.format.DateT
     java.time.format.DateTimeFormatter.ofPattern(if (I18n.current.hanScriptChinese()) chinese else other, I18n.locale)
 
 internal fun I18n.Lang.hanScriptChinese() = code.startsWith("zh")
+
+
+/**
+ * Simplified Chinese characters in place names from map services (中国, 重庆, 福岛) written the
+ * Traditional way. One character to one, without the ones that are ambiguous in names (台, 里, 谷…).
+ */
+object HanVariants {
+    @Volatile private var map: Map<Char, Char> = emptyMap()
+    fun init(ctx: Context) {
+        if (map.isNotEmpty()) return
+        map = runCatching {
+            val s = ctx.assets.open("i18n/s2t-chars.txt").bufferedReader(Charsets.UTF_8).use { it.readText() }
+            HashMap<Char, Char>(s.length).apply { var i = 0; while (i + 1 < s.length) { put(s[i], s[i + 1]); i += 2 } }
+        }.getOrDefault(emptyMap())
+    }
+    /** For tests and previews that do not load the language tables. */
+    internal fun use(pairs: Map<Char, Char>) { map = pairs }
+    fun traditional(s: String): String {
+        val m = map
+        if (m.isEmpty() || I18n.current == I18n.Lang.ZH_CN) return s
+        var changed = false
+        val out = CharArray(s.length) { i -> val c = s[i]; m[c]?.also { changed = true } ?: c }
+        return if (changed) String(out) else s
+    }
+}

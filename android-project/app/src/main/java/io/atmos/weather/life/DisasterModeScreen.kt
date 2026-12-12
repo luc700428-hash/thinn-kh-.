@@ -51,7 +51,7 @@ fun DisasterModeScreen(snapshot: WeatherSnapshot?, countyWarnings: List<String>,
         Text("災難省電模式", color = warn, fontSize = 26.sp, fontWeight = FontWeight.Bold)
         Text("已關閉動畫與高耗電畫面。${DateTimeFormatter.ofPattern("M/d HH:mm").format(Instant.now().atZone(zone))}", color = dim, fontSize = 15.sp)
         snapshot?.let { w ->
-            Text("${here?.name ?: w.city.name}  ${w.temperatureC.roundToInt()}°", color = white, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+            Text("${here?.name ?: w.city.name}  ${io.atmos.weather.ui.Temp.of(w.temperatureC)}°", color = white, fontSize = 30.sp, fontWeight = FontWeight.Bold)
             Text("最後更新 ${DateTimeFormatter.ofPattern("M/d HH:mm").format(w.fetchedAt.atZone(zone))}" +
                 (w.nextHourRainProbabilityPct?.let { " · 下一小時降雨 $it%" } ?: ""), color = dim, fontSize = 16.sp)
         }

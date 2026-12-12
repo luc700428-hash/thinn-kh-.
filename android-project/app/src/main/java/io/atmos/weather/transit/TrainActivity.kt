@@ -180,7 +180,7 @@ fun TrainScreen(pip: Boolean, onExit: () -> Unit, onFloat: () -> Unit) {
                         Column {
                             Text(label, color = p.onSurfaceVariant, fontSize = 14.sp)
                             Text(name, color = p.onSurface, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                            Text(w?.let { "${it.temperature}°" } ?: "—", color = p.onSurface, fontSize = 15.sp)
+                            Text(w?.let { "${io.atmos.weather.ui.Temp.of(it.temperature)}°" } ?: "—", color = p.onSurface, fontSize = 15.sp)
                         }
                     }
                 }

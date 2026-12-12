@@ -97,7 +97,7 @@ object LifestyleAdvisor {
         val extras=buildList {
             if(coldest<4)add("氣溫或體感有低於 4°C 的時段，特別留意低溫；頭頸與四肢保持溫暖，長者、幼兒避免久留戶外。")
             else if(coldest<10)add("氣溫或體感低於 10°C 的時段請完整保暖，風大或下雨時加防風、防水外層。")
-            if(laterMinimum!=null&&weather.temperatureC-laterMinimum>=6)add("未來六小時可能降溫約 ${(weather.temperatureC-laterMinimum).roundToInt()}°C，外套別留在家。")
+            if(laterMinimum!=null&&weather.temperatureC-laterMinimum>=6)add("未來六小時可能降溫約 ${io.atmos.weather.ui.Temp.gap(weather.temperatureC-laterMinimum)}°${if (io.atmos.weather.ui.Temp.fahrenheit) "F" else "C"}，外套別留在家。")
             if(coatRequired&&(weather.windKmh?:0.0)>=18)add("風勢會加重冷感，外層選防風材質；騎車時留意側風。")
             if(coatRequired&&currentRain)add("濕冷時衣物保持乾燥，雨衣內仍要留保暖層。")
             if((weather.currentUv?:0.0)>=(if(preferences.sunSensitive)3.0 else 6.0))add("紫外線偏強，準備防曬、帽子與飲水。")

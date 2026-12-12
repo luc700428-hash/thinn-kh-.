@@ -68,12 +68,12 @@ internal object HomeOutlook {
         val t0 = days.firstOrNull { it.date == today }?.highC ?: w.maxTempC
         val t1 = days.firstOrNull { it.date == today.plusDays(1) }
         val tomorrow = t1?.highC?.let { high ->
-            val base = "明天 ${t1.lowC?.roundToInt()}–${high.roundToInt()}°"
+            val base = "明天 ${t1.lowC?.let{io.atmos.weather.ui.Temp.of(it)}}–${io.atmos.weather.ui.Temp.of(high)}°"
             val diff = t0?.let { high - it }
             base + when {
                 diff == null -> ""
-                diff <= -3 -> "，比今天涼 ${abs(diff).roundToInt()}°"
-                diff >= 3 -> "，比今天熱 ${diff.roundToInt()}°"
+                diff <= -3 -> "，比今天涼 ${io.atmos.weather.ui.Temp.gap(abs(diff))}°"
+                diff >= 3 -> "，比今天熱 ${io.atmos.weather.ui.Temp.gap(diff)}°"
                 else -> "，和今天差不多"
             } + (t1.precipitationProbabilityPct?.takeIf { it >= 50 }?.let { "，可能下雨" } ?: "")
         }
@@ -90,7 +90,7 @@ internal object HomeOutlook {
             w.usAqi?.let { add(Tile("空氣品質", it.toString(), ComfortMessages.aqiWord(it))) }
             if (size < 3) (next.mapNotNull { it.uvIndex }.maxOrNull() ?: w.currentUv)?.takeIf { it >= 1 }?.let { add(Tile("紫外線", it.roundToInt().toString(), ComfortMessages.uvWord(it) + "量級")) }
             if (size < 3) next.mapNotNull { h -> h.temperatureC?.takeIf { it.isFinite() }?.let { h to it } }.minByOrNull { it.second }?.let { (h, t) ->
-                add(Tile("最低溫", "${t.roundToInt()}°", "約 ${hm.format(h.at.atZone(zone))}"))
+                add(Tile("最低溫", "${io.atmos.weather.ui.Temp.of(t)}°", "約 ${hm.format(h.at.atZone(zone))}"))
             }
         }.take(3)
         return Outlook(rain, tomorrow, tiles)
@@ -104,8 +104,8 @@ internal object HomeOutlook {
     /** Text for the system share sheet. */
     fun shareText(w: WeatherSnapshot, place: String, now: Instant): String {
         val o = build(w, now)
-        return listOfNotNull("$place 現在 ${w.temperatureC.roundToInt()}°，${ComfortMessages.conditionWord(w.condition)}",
-            if (w.minTempC != null && w.maxTempC != null) "今天 ${w.minTempC.roundToInt()}–${w.maxTempC.roundToInt()}°" else null,
+        return listOfNotNull("$place 現在 ${io.atmos.weather.ui.Temp.of(w.temperatureC)}°，${ComfortMessages.conditionWord(w.condition)}",
+            if (w.minTempC != null && w.maxTempC != null) "今天 ${io.atmos.weather.ui.Temp.of(w.minTempC)}–${io.atmos.weather.ui.Temp.of(w.maxTempC)}°" else null,
             o.rain, o.tomorrow, "— thinn-khì").joinToString("\n")
     }
 }

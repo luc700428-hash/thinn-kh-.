@@ -135,6 +135,12 @@ object V25TaiwanVoice {
         .replace(Regex("""M\s*(\d+(?:\.\d+)?)"""), "規模$1")
         .replace(Regex("""(\d+(?:\.\d+)?)\s*km/h"""), "每小時$1公里")
         .replace(Regex("""(\d+(?:\.\d+)?)\s*km"""), "$1公里")
+        .let { io.atmos.weather.ui.Temp.text(it) }
+        .replace(Regex("""(-?\d+(?:\.\d+)?)\s*°F"""), "華氏$1度")
+        // In Fahrenheit, plain "°" numbers were already changed where the text was written.
+        .let { if (!io.atmos.weather.ui.Temp.fahrenheit) it else it
+            .replace(Regex("""(-?\d+)\s*[–~～-]\s*(-?\d+)\s*°(?![CF])"""), "華氏$1到$2度")
+            .replace(Regex("""(-?\d+(?:\.\d+)?)\s*°(?![CF])"""), "華氏$1度") }
         .replace(Regex("""(-?\d+(?:\.\d+)?)\s*°C?"""), "$1度")
         .replace(Regex("""(\d+)\s*%"""), "百分之$1")
         .replace(Regex("""(\d+)\s*[–~～-]\s*(\d+)度"""), "$1到$2度")

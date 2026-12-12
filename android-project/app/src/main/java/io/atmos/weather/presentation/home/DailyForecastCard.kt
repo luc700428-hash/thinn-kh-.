@@ -83,7 +83,7 @@ internal fun forecastDays(w: WeatherSnapshot, today: LocalDate): List<DailyWeath
                             Icon(weatherVector(d.weatherCode, 12), null, tint = Color(0xFFFFDB92), modifier = Modifier.size(22.dp))
                             if (pop != null) Text("$pop%", color = Color(0xFF8FD0FF), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                         }
-                        Text("${lo.roundToInt()}°", color = HomeInk.secondary, fontSize = 17.sp, textAlign = TextAlign.End, modifier = Modifier.width(40.dp))
+                        Text("${io.atmos.weather.ui.Temp.of(lo)}°", color = HomeInk.secondary, fontSize = 17.sp, textAlign = TextAlign.End, modifier = Modifier.width(40.dp))
                         // Range bar on the week's scale; warm colours on the hot end like iOS.
                         val now = if (d.date == today) weather.temperatureC else null
                         Canvas(Modifier.weight(1f).height(6.dp).padding(horizontal = 10.dp)) {
@@ -98,14 +98,14 @@ internal fun forecastDays(w: WeatherSnapshot, today: LocalDate): List<DailyWeath
                                 drawCircle(HomeInk.primary, size.height * .7f, Offset(x(now), size.height / 2))
                             }
                         }
-                        Text("${hi.roundToInt()}°", color = HomeInk.primary, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(40.dp))
+                        Text("${io.atmos.weather.ui.Temp.of(hi)}°", color = HomeInk.primary, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(40.dp))
                     }
                     androidx.compose.animation.AnimatedVisibility(open == d.date,
                         enter = androidx.compose.animation.expandVertically(androidx.compose.animation.core.spring(.78f, 380f)) + androidx.compose.animation.fadeIn(),
                         exit = androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.spring(.9f, 500f)) + androidx.compose.animation.fadeOut()) {
                         Text(listOfNotNull(hourlyWeatherName(d.weatherCode, 12),
                             d.precipitationProbabilityPct?.let { "${io.atmos.weather.domain.model.PrecipitationKind.of(d.weatherCode, d.lowC).probabilityLabel} $it%" },
-                            "溫差 ${(hi - lo).roundToInt()}°",
+                            "溫差 ${io.atmos.weather.ui.Temp.gap((hi - lo))}°",
                             io.atmos.weather.comfort.ComfortMessages.umbrella(d.precipitationProbabilityPct)).joinToString(" · "),
                             color = HomeInk.secondary, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp, start = 52.dp))
                     }

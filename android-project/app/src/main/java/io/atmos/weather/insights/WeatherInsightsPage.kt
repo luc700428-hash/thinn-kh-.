@@ -88,7 +88,7 @@ import kotlin.math.roundToInt
                     Spacer(Modifier.height(12.dp))
                     Text("也可以",color=p.onSurfaceVariant,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
                     others.forEach{w->
-                        Text("${dayLabel(w.hours.first().at,now,zone)} ${hm.format(w.hours.first().at)} – ${hm.format(w.hours.last().at.plusSeconds(3600))} · 降雨 ${w.rain}% · ${w.temperature.roundToInt()}°",
+                        Text("${dayLabel(w.hours.first().at,now,zone)} ${hm.format(w.hours.first().at)} – ${hm.format(w.hours.last().at.plusSeconds(3600))} · 降雨 ${w.rain}% · ${io.atmos.weather.ui.Temp.of(w.temperature)}°",
                             color=p.onSurface,fontSize=16.sp,modifier=Modifier.padding(top=4.dp))
                     }
                 }
@@ -110,8 +110,8 @@ import kotlin.math.roundToInt
             TileGrid(listOf(
                 Tile("風",number(weather.windKmh,"km/h"),listOfNotNull(direction?.let{"${it}風"},beaufort?.let{"$it 級"},beaufort?.let{windWord(it)}).joinToString(" · ").ifBlank{"未提供"}),
                 Tile("陣風",number(weather.windGustKmh,"km/h"),weather.windGustKmh?.let{if(it>=50)"騎車、撐傘要小心" else if(it>=30)"偶有較強陣風" else "陣風不大"}?:"未提供"),
-                Tile("濕度",weather.humidityPct?.let{"$it%"}?:"未提供",dew?.let{"露點 ${it.roundToInt()}° · ${mugginess(it)}"}?:"未提供"),
-                Tile("體感",number(weather.feelsLikeC,"°C"),weather.feelsLikeC?.let{f->val d=f-weather.temperatureC;if(d>=2)"比氣溫熱 ${d.roundToInt()}°" else if(d<=-2)"比氣溫冷 ${(-d).roundToInt()}°" else "和氣溫差不多"}?:"未提供"),
+                Tile("濕度",weather.humidityPct?.let{"$it%"}?:"未提供",dew?.let{"露點 ${io.atmos.weather.ui.Temp.of(it)}° · ${mugginess(it)}"}?:"未提供"),
+                Tile("體感",number(weather.feelsLikeC,"°C"),weather.feelsLikeC?.let{f->val d=f-weather.temperatureC;if(d>=2)"比氣溫熱 ${io.atmos.weather.ui.Temp.gap(d)}°" else if(d<=-2)"比氣溫冷 ${io.atmos.weather.ui.Temp.gap((-d))}°" else "和氣溫差不多"}?:"未提供"),
                 Tile("氣壓",number(weather.pressureHpa,"hPa"),weather.pressureHpa?.let{if(it<1000)"偏低，天氣可能不穩" else if(it>1020)"偏高，天氣較穩定" else "正常範圍"}?:"未提供"),
                 Tile("能見度",number(weather.visibilityM?.div(1000),"km"),weather.visibilityM?.let{if(it<1000)"很差，開車留意" else if(it<5000)"稍差" else "良好"}?:"未提供"),
             ))
@@ -199,7 +199,7 @@ private val poorColor=Color(0xFFE5534B)
 @Composable private fun ReasonChips(w:OutdoorWindow,mode:OutdoorMode) {
     val chips=buildList {
         add("降雨 ${w.rain}%")
-        add("${if(w.usesFeelsLike)"體感" else "氣溫"} ${w.temperature.roundToInt()}°")
+        add("${if(w.usesFeelsLike)"體感" else "氣溫"} ${io.atmos.weather.ui.Temp.of(w.temperature)}°")
         add(when{w.wind<12->"幾乎無風";w.wind<29->"微風";else->"風稍大"})
         w.uv?.let{add("紫外線 ${it.roundToInt()}")}
         if(mode==OutdoorMode.LAUNDRY)add("最高相對濕度 ${w.humidity?.let{"$it%"}?:"未提供"}")

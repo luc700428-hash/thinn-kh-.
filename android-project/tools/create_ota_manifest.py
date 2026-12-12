@@ -20,7 +20,7 @@ def validate_concise_notes(text: str) -> None:
         raise ValueError("Concise release notes require one current changes block")
     body=text.split(start,1)[1].split(end,1)[0]
     lines=[line.strip() for line in body.splitlines() if line.strip()]
-    # iOS-style notes: an optional one-line lead ending in "：", "### " section titles, and 1–6 bullets.
+    # Notes: an optional one-line lead ending in "：", "### " section titles, and 1–6 bullets.
     if lines and not lines[0].startswith(("- ","### ")) and lines[0].endswith("：") and len(lines[0])<=40:
         lines=lines[1:]
     bullets=[line for line in lines if line.startswith("- ")]
@@ -31,6 +31,9 @@ def validate_concise_notes(text: str) -> None:
     outside=text.split(start,1)[0]+text.split(end,1)[1]
     if any(line.strip() and not line.startswith("# ") for line in outside.splitlines()) or len(text)>900:
         raise ValueError("Keep release notes to a title and the current short changes")
+    # The notes describe this app on its own: never compare it with another platform or brand.
+    if re.search(r"(?i)\bi\s*os\b|iphone|ipad|apple|蘋果|苹果|安卓|android", text):
+        raise ValueError("Release notes must not mention iOS, Apple or other platforms")
 
 
 def make_manifest(apk: Path, notes: Path, version: str, version_code: int, preview: bool = False, concise: bool = False) -> dict:

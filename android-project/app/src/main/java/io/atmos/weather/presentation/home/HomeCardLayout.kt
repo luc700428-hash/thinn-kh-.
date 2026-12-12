@@ -1,5 +1,11 @@
 package io.atmos.weather.presentation.home
 
+import kotlinx.coroutines.launch
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.border
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.Animatable
 import android.content.Context
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -10,7 +16,7 @@ import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.DragHandle
+import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
@@ -68,61 +74,126 @@ object HomeCardLayout {
     val revision = mutableIntStateOf(0)
 }
 
-/** iOS widget-style editor: long-press the handle to drag, switch to show or hide. */
+/** What each home card looks like in the editor: an icon on its own colour. */
+private val cardLooks = mapOf(
+    "outing" to (Icons.Rounded.WbSunny to Color(0xFFFF9F0A)), "forecast" to (Icons.Rounded.Schedule to Color(0xFF0A84FF)),
+    "daily" to (Icons.Rounded.CalendarMonth to Color(0xFF5E5CE6)), "radar" to (Icons.Rounded.Radar to Color(0xFF30B0C7)),
+    "details" to (Icons.Rounded.Air to Color(0xFF34C759)), "commute" to (Icons.Rounded.DirectionsCar to Color(0xFFFF375F)),
+    "key" to (Icons.Rounded.Bolt to Color(0xFFFFCC00)))
+
+/**
+ * Editing the home cards. Grab the handle (or press and hold a card) and drag: the card lifts,
+ * the others slide aside to show where it will land, and it settles into place when let go.
+ * The switch shows or hides a card.
+ */
+class HomeCardEditorState(order: List<String>, hidden: Set<String>) {
+    var order by mutableStateOf(order)
+    var hidden by mutableStateOf(hidden)
+}
+
 @Composable fun HomeCardEditor(onClose: () -> Unit) {
     val ctx = LocalContext.current
+    val st = remember { HomeCardEditorState(HomeCardLayout.order(ctx), HomeCardLayout.hidden(ctx)) }
+    io.atmos.weather.ui.IOSFormSheet("編輯首頁", onDismiss = onClose, onDone = { HomeCardLayout.save(ctx, st.order, st.hidden); onClose() }) {
+        HomeCardEditorContent(st)
+    }
+}
+
+/** The editor's list (inside the sheet; drawn on its own in tests, [preview] starting a drag). */
+@Composable internal fun HomeCardEditorContent(st: HomeCardEditorState, preview: Pair<String, Float>? = null) {
     val haptics = LocalHapticFeedback.current
-    var order by remember { mutableStateOf(HomeCardLayout.order(ctx)) }
-    var hidden by remember { mutableStateOf(HomeCardLayout.hidden(ctx)) }
-    var dragging by remember { mutableStateOf<String?>(null) }
-    var dragY by remember { mutableFloatStateOf(0f) }
-    var rowPx by remember { mutableIntStateOf(1) }
-    io.atmos.weather.ui.IOSFormSheet("編輯首頁", onDismiss = onClose, onDone = { HomeCardLayout.save(ctx, order, hidden); onClose() }) {
-        Text("長按右側把手拖曳排序，開關可隱藏卡片。", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
-        Column(Modifier.fillMaxWidth().testTag("home-card-editor")) {
+    val scope = rememberCoroutineScope()
+    val palette = MaterialTheme.colorScheme
+    var order by st::order
+    var hidden by st::hidden
+    var dragging by remember { mutableStateOf(preview?.first) }
+    var dragY by remember { mutableFloatStateOf(preview?.second ?: 0f) }
+    var slotPx by remember { mutableIntStateOf(1) }
+    val gapPx = with(androidx.compose.ui.platform.LocalDensity.current) { 8.dp.roundToPx() }
+    // Where the lifted card would land; the cards in between move aside to make room.
+    val from = dragging?.let { order.indexOf(it) } ?: -1
+    val target = if (from < 0) -1 else (from + (dragY / slotPx).roundToInt()).coerceIn(0, order.lastIndex)
+    LaunchedEffect(target) { if (dragging != null && target >= 0) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
+    val settle = remember { mutableStateMapOf<String, Animatable<Float, AnimationVector1D>>() }
+    fun lift(id: String) { dragging = id; dragY = 0f; haptics.performHapticFeedback(HapticFeedbackType.LongPress) }
+    fun drop() {
+        val id = dragging ?: return
+        val f = order.indexOf(id); val t = target.coerceAtLeast(0)
+        val rest = dragY - (t - f) * slotPx
+        order = order.toMutableList().apply { add(t, removeAt(f)) }
+        dragging = null; dragY = 0f
+        // The card glides from where the finger left it into its new place.
+        scope.launch { settle.getOrPut(id) { Animatable(0f) }.apply { snapTo(rest); animateTo(0f, spring(.78f, 520f)) } }
+    }
+    fun move(index: Int, by: Int): Boolean {
+        val to = index + by; if (to !in order.indices) return false
+        order = order.toMutableList().apply { add(to, removeAt(index)) }; return true
+    }
+    val dragModifier: (String) -> Modifier = { id ->
+        Modifier.pointerInput(id) {
+            detectDragGestures(onDragStart = { lift(id) }, onDrag = { c, d -> c.consume(); dragY += d.y },
+                onDragEnd = { drop() }, onDragCancel = { drop() })
+        }
+    }
+    run {
+        Text("按住右側把手（或長按卡片）拖曳排序；關閉開關可隱藏卡片。", color = palette.onSurfaceVariant, fontSize = 14.sp)
+        Spacer(Modifier.height(6.dp))
+        Column(Modifier.fillMaxWidth().testTag("home-card-editor"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             order.forEachIndexed { index, id ->
-                val lifted = dragging == id
-                val lift by animateFloatAsState(if (lifted) 1f else 0f, spring(.62f, 480f), label = "卡片浮起")
-                val shade by animateDpAsState(if (lifted) 14.dp else 0.dp, spring(.8f, 500f), label = "卡片陰影")
-                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).onSizeChanged { rowPx = it.height.coerceAtLeast(1) }
-                    .graphicsLayer {
-                        translationY = if (lifted) dragY else 0f
-                        val s = 1f + .035f * lift; scaleX = s; scaleY = s
+                key(id) {
+                    val lifted = dragging == id
+                    // Cards between the old and new place step one slot towards where the lifted card came from.
+                    val shift = when {
+                        from < 0 || lifted -> 0f
+                        target > from && index in (from + 1)..target -> -slotPx.toFloat()
+                        target < from && index in target until from -> slotPx.toFloat()
+                        else -> 0f
                     }
-                    .zIndex(if (lifted) 1f else 0f)
-                    .shadow(shade, RoundedCornerShape(16.dp))
-                    .clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface)
-                    .semantics {
-                        customActions = listOf(
-                            CustomAccessibilityAction("上移") { if (index > 0) { order = order.toMutableList().apply { add(index - 1, removeAt(index)) }; true } else false },
-                            CustomAccessibilityAction("下移") { if (index < order.lastIndex) { order = order.toMutableList().apply { add(index + 1, removeAt(index)) }; true } else false })
+                    val aside by animateFloatAsState(shift, if (dragging == null) snap() else spring(.82f, 620f), label = "讓位")
+                    val raise by animateFloatAsState(if (lifted) 1f else 0f, spring(.6f, 520f), label = "浮起")
+                    val glide = settle[id]?.value ?: 0f
+                    val (icon, tint) = cardLooks[id] ?: (Icons.Rounded.Widgets to palette.primary)
+                    val shown = id !in hidden
+                    Row(Modifier.fillMaxWidth()
+                        .onSizeChanged { slotPx = (it.height + gapPx).coerceAtLeast(1) }
+                        .zIndex(if (lifted) 2f else if (glide != 0f) 1f else 0f)
+                        .graphicsLayer {
+                            translationY = if (lifted) dragY else aside + glide
+                            val sc = 1f + .045f * raise; scaleX = sc; scaleY = sc
+                            shadowElevation = 22.dp.toPx() * raise
+                            shape = RoundedCornerShape(18.dp); clip = false
+                        }
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(if (lifted) palette.surface else palette.surface.copy(alpha = .92f))
+                        .border(if (lifted) 1.5.dp else 0.dp, if (lifted) palette.primary.copy(alpha = .55f) else Color.Transparent, RoundedCornerShape(18.dp))
+                        .pointerInput(id) {
+                            detectDragGesturesAfterLongPress(onDragStart = { lift(id) }, onDrag = { c, d -> c.consume(); dragY += d.y },
+                                onDragEnd = { drop() }, onDragCancel = { drop() })
+                        }
+                        .semantics {
+                            customActions = listOf(
+                                CustomAccessibilityAction(io.atmos.weather.ui.trd("上移")) { move(index, -1) },
+                                CustomAccessibilityAction(io.atmos.weather.ui.trd("下移")) { move(index, 1) })
+                        }
+                        .padding(start = 12.dp, end = 6.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        io.atmos.weather.ui.IOSIconTile(icon, if (shown) tint else palette.onSurfaceVariant.copy(alpha = .5f), 34.dp)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(HomeCardLayout.titles.getValue(id), color = if (shown) palette.onSurface else palette.onSurfaceVariant,
+                                fontSize = 17.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                            Text(if (shown) "第 ${order.filterNot { it in hidden }.indexOf(id) + 1} 張" else "已隱藏", color = palette.onSurfaceVariant, fontSize = 14.sp)
+                        }
+                        GlassSwitch(shown, { on -> hidden = if (on) hidden - id else hidden + id })
+                        // The handle drags at once, no long press needed.
+                        Box(Modifier.size(48.dp).then(dragModifier(id)), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Rounded.DragHandle, io.atmos.weather.ui.trd("拖曳排序"),
+                                tint = if (lifted) palette.primary else palette.onSurfaceVariant, modifier = Modifier.size(26.dp))
+                        }
                     }
-                    .padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(HomeCardLayout.titles.getValue(id), color = if (id in hidden) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                        fontSize = 17.sp, modifier = Modifier.weight(1f))
-                    GlassSwitch(id !in hidden, { on -> hidden = if (on) hidden - id else hidden + id })
-                    Spacer(Modifier.width(10.dp))
-                    Icon(Icons.Rounded.DragHandle, io.atmos.weather.ui.trd("拖曳排序"), tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(28.dp).pointerInput(id) {
-                            detectDragGesturesAfterLongPress(
-                                onDragStart = { dragging = id; dragY = 0f; haptics.performHapticFeedback(HapticFeedbackType.LongPress) },
-                                onDrag = { change, amount ->
-                                    change.consume(); dragY += amount.y
-                                    val from = order.indexOf(id)
-                                    val to = (from + (dragY / rowPx).roundToInt()).coerceIn(0, order.lastIndex)
-                                    if (to != from) {
-                                        order = order.toMutableList().apply { add(to, removeAt(from)) }
-                                        dragY -= (to - from) * rowPx
-                                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    }
-                                },
-                                onDragEnd = { dragging = null; dragY = 0f },
-                                onDragCancel = { dragging = null; dragY = 0f })
-                        })
                 }
             }
         }
-        Text("恢復預設", color = MaterialTheme.colorScheme.primary, fontSize = 17.sp,
+        Text("恢復預設", color = palette.primary, fontSize = 17.sp,
             modifier = Modifier.clickable { order = HomeCardLayout.defaultOrder; hidden = setOf("key") }.padding(vertical = 8.dp))
     }
 }
@@ -146,7 +217,7 @@ object HomeCardLayout {
                 listOf(home to a, work to b).forEachIndexed { i, (place, w) ->
                     Column(Modifier.weight(1f).iosAppear(i).clip(RoundedCornerShape(16.dp)).background(HomeInk.tile).padding(12.dp)) {
                         Text(if (i == 0) "家 · ${place.name}" else "公司 · ${place.name}", color = HomeInk.secondary, fontSize = 14.sp, maxLines = 1)
-                        Text(w?.let { "${it.temperatureC.roundToInt()}°" } ?: "—", color = HomeInk.primary, fontSize = 28.sp, fontWeight = FontWeight.SemiBold)
+                        Text(w?.let { "${io.atmos.weather.ui.Temp.of(it.temperatureC)}°" } ?: "—", color = HomeInk.primary, fontSize = 28.sp, fontWeight = FontWeight.SemiBold)
                         val pop = w?.hourly?.take(4)?.mapNotNull { it.precipitationProbabilityPct }?.maxOrNull()
                         Text(w?.let { ComfortMessages.conditionWord(it.condition) + (pop?.let { p -> " · 降雨 $p%" } ?: "") } ?: "載入中",
                             color = HomeInk.secondary, fontSize = 14.sp, maxLines = 1)

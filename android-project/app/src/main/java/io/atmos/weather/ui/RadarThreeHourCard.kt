@@ -144,7 +144,7 @@ fun RadarThreeHourCard(weather:WeatherSnapshot) {
                     Text(if((probability ?: 0)>=45) "☁☂" else "☁",fontSize=27.sp,color=blue)
                     Text(probability?.let { "$it%" } ?: "—",color=ink,fontSize=17.sp,
                         fontWeight=FontWeight.Bold)
-                    Text(hour.temperatureC?.let { "${it.toInt()}°" } ?: "—",
+                    Text(hour.temperatureC?.let { "${io.atmos.weather.ui.Temp.of(it)}°" } ?: "—",
                         fontSize=14.sp,color=muted)
                 }
             }

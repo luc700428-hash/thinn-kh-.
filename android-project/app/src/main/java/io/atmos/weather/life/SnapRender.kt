@@ -199,7 +199,7 @@ object SnapRender {
     private fun facts(e: Edit, f: LifeCards.SnapFacts, zone: ZoneId): Facts {
         val has = e.fields; val t = f.time.atZone(zone)
         return Facts(
-            if (Field.TEMP in has) f.temperature?.let { "$it°" } else null,
+            if (Field.TEMP in has) f.temperature?.let { "${io.atmos.weather.ui.Temp.of(it)}°" } else null,
             f.condition.takeIf { Field.CONDITION in has },
             f.place.takeIf { Field.PLACE in has },
             listOfNotNull(e.note.trim().takeIf { it.isNotEmpty() && Field.NOTE in has }?.take(24),

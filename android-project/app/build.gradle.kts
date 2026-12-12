@@ -105,6 +105,8 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.activity:activity-compose:1.10.1")
+    // Pulled in by other libraries at 1.1.0 (flagged as outdated by Google Play); use the current release.
+    implementation("androidx.fragment:fragment-ktx:1.8.6")
     implementation("androidx.window:window:1.5.1")
     implementation("androidx.core:core-ktx:1.17.0")
     implementation("androidx.webkit:webkit:1.14.0")

@@ -885,9 +885,9 @@ private fun RideFeelTile(speed: Int, modifier: Modifier) {
             Spacer(Modifier.width(6.dp))
             Text("騎乘體感", fontSize = 14.sp, color = Color.White.copy(alpha = .8f), fontWeight = FontWeight.SemiBold)
         }
-        Text(ambient?.let { "氣溫 ${it.first.roundToInt()}° · 時速 $speed" } ?: "等待天氣資料", fontSize = 14.sp, color = Color.White.copy(alpha = .55f))
+        Text(ambient?.let { "氣溫 ${io.atmos.weather.ui.Temp.of(it.first)}° · 時速 $speed" } ?: "等待天氣資料", fontSize = 14.sp, color = Color.White.copy(alpha = .55f))
         Spacer(Modifier.height(4.dp))
-        Text(feel?.let { "約 ${it.roundToInt()}°" } ?: "—", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Color.White, style = tabular)
+        Text(feel?.let { "約 ${io.atmos.weather.ui.Temp.of(it)}°" } ?: "—", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Color.White, style = tabular)
     }
 }
 

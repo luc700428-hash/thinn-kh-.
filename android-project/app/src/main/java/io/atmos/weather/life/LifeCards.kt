@@ -47,8 +47,8 @@ object LifeCards {
         c.drawText(io.atmos.weather.ui.tr("給${person.nickname.ifBlank { person.relation }}的天氣關心"), pad, 170f, text(54f, ink, true))
         c.drawText(io.atmos.weather.ui.tr(person.place.take(16)), pad, 236f, text(40f, soft))
         ContextCompat.getDrawable(ctx, WeatherShareCard.buddy(w.condition, day))?.let { d -> d.setBounds(size - 400, 150, size - 70, 480); d.draw(c) }
-        c.drawText(io.atmos.weather.ui.tr("${w.temperatureC.roundToInt()}°"), pad - 8f, 470f, text(210f, ink, true))
-        val facts = listOfNotNull(w.maxTempC?.let { "高 ${it.roundToInt()}°" }, w.minTempC?.let { "低 ${it.roundToInt()}°" },
+        c.drawText(io.atmos.weather.ui.tr("${io.atmos.weather.ui.Temp.of(w.temperatureC)}°"), pad - 8f, 470f, text(210f, ink, true))
+        val facts = listOfNotNull(w.maxTempC?.let { "高 ${io.atmos.weather.ui.Temp.of(it)}°" }, w.minTempC?.let { "低 ${io.atmos.weather.ui.Temp.of(it)}°" },
             w.nextHourRainProbabilityPct?.let { "降雨 $it%" }).joinToString("  ·  ")
         c.drawText(io.atmos.weather.ui.tr(facts), pad, 548f, text(42f, soft))
         val box = RectF(pad - 20f, 610f, size - pad + 20f, 930f)
@@ -88,7 +88,7 @@ object LifeCards {
         c.drawBitmap(Bitmap.createScaledBitmap(photo, w, h, true), 0f, 0f, Paint(Paint.FILTER_BITMAP_FLAG))
         val u = minOf(w, h) / 1080f
         val t = facts.time.atZone(zone)
-        val temp = facts.temperature?.let { "$it°" } ?: "--°"
+        val temp = facts.temperature?.let { "${io.atmos.weather.ui.Temp.of(it)}°" } ?: "--°"
         val details = listOfNotNull(facts.condition, facts.pressure?.let { "$it hPa" }, facts.altitude?.let { "海拔 $it m" }, facts.humidity?.let { "濕度 $it%" })
         when (style) {
             SnapStyle.MAGAZINE -> {

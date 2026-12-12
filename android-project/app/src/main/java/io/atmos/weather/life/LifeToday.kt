@@ -208,7 +208,7 @@ fun TodayHeroStrip(weather: WeatherSnapshot, ink: Color, soft: Color, tile: Colo
     fun tempColor(t: Double) = when { t < 10 -> Color(0xFF6FA8F0); t < 18 -> Color(0xFF6FC7D9); t < 24 -> Color(0xFF7BD389); t < 29 -> Color(0xFFF2C14E); t < 33 -> Color(0xFFF08A3C); else -> Color(0xFFE5554F) }
     Column(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("${low.roundToInt()}°", color = soft, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            Text("${io.atmos.weather.ui.Temp.of(low)}°", color = soft, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             Canvas(Modifier.weight(1f).height(26.dp).padding(horizontal = 10.dp).semantics {
                 contentDescription = io.atmos.weather.ui.trd("今天最低 ${low.roundToInt()} 度，最高 ${high.roundToInt()} 度，現在 ${weather.temperatureC.roundToInt()} 度")
             }) {
@@ -219,7 +219,7 @@ fun TodayHeroStrip(weather: WeatherSnapshot, ink: Color, soft: Color, tile: Colo
                 drawCircle(Color.White, 8.dp.toPx(), Offset(size.width * f, y))
                 drawCircle(tempColor(weather.temperatureC), 5.dp.toPx(), Offset(size.width * f, y))
             }
-            Text("${high.roundToInt()}°", color = ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+            Text("${io.atmos.weather.ui.Temp.of(high)}°", color = ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

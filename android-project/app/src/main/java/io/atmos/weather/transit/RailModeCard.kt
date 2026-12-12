@@ -215,7 +215,7 @@ private fun StationTile(label: String, station: String, eta: String, w: StationW
         Column {
             Text(label, fontSize = 14.sp, color = ink.copy(alpha = .65f))
             Text(station, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = ink)
-            Text(listOfNotNull(eta, w?.let { "${it.temperature}°" }).joinToString(" · "), fontSize = 14.sp, color = ink.copy(alpha = .8f))
+            Text(listOfNotNull(eta, w?.let { "${io.atmos.weather.ui.Temp.of(it.temperature)}°" }).joinToString(" · "), fontSize = 14.sp, color = ink.copy(alpha = .8f))
         }
     }
 }

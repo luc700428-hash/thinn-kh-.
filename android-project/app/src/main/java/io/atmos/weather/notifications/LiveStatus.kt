@@ -146,12 +146,12 @@ object LiveStatus {
         val next = hours.filter { it.first >= now - 30 * 60_000L }.take(6)
         val rain = next.maxOfOrNull { it.second }
         val chip = when (chipKind) {
-            Prefs.Chip.TEMP -> "$temp°"; Prefs.Chip.FEELS -> "${feels ?: temp}°"
-            Prefs.Chip.RAIN -> rain?.let { "$it%" } ?: "$temp°"; Prefs.Chip.AQI -> aqi?.let { "AQI $it" } ?: "$temp°"
+            Prefs.Chip.TEMP -> "${io.atmos.weather.ui.Temp.of(temp)}°"; Prefs.Chip.FEELS -> "${io.atmos.weather.ui.Temp.of(feels ?: temp)}°"
+            Prefs.Chip.RAIN -> rain?.let { "$it%" } ?: "${io.atmos.weather.ui.Temp.of(temp)}°"; Prefs.Chip.AQI -> aqi?.let { "AQI $it" } ?: "${io.atmos.weather.ui.Temp.of(temp)}°"
         }
-        val text = listOfNotNull(place.takeIf { it.isNotBlank() }, feels?.let { "體感 $it°" }, rain?.let { "接下來降雨 $it%" }, aqi?.let { "AQI $it" }).joinToString(" · ")
+        val text = listOfNotNull(place.takeIf { it.isNotBlank() }, feels?.let { "體感 ${io.atmos.weather.ui.Temp.of(it)}°" }, rain?.let { "接下來降雨 $it%" }, aqi?.let { "AQI $it" }).joinToString(" · ")
         fun tone(p: Int) = when { p >= 80 -> 0xFF1F6FE5.toInt(); p >= 60 -> 0xFF3D8BEA.toInt(); p >= 30 -> 0xFF8DB9F0.toInt(); else -> 0xFFC9D6E3.toInt() }
-        return Status(chip, "$temp° · " + io.atmos.weather.domain.model.WeatherDescriptions.label(condition, cache.getInt("widget_weather_code", -1).takeIf { it >= 0 }, null, cache.getBoolean("widget_day", true)), text, 0xFF3D8BEA.toInt(),
+        return Status(chip, "${io.atmos.weather.ui.Temp.of(temp)}° · " + io.atmos.weather.domain.model.WeatherDescriptions.label(condition, cache.getInt("widget_weather_code", -1).takeIf { it >= 0 }, null, cache.getBoolean("widget_day", true)), text, 0xFF3D8BEA.toInt(),
             if (next.size >= 2) next.map { 60 to tone(it.second) } else listOf(60 to 0xFFC9D6E3.toInt()), 0, emptyList(), SurfacePreferences.Group.RAIN, now + 75 * 60_000L)
     }
 

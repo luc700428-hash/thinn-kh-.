@@ -61,9 +61,9 @@ object RichNotification {
     internal fun weatherFacts(ctx: Context): Pair<List<Pair<String, String>>, Int> {
         val p = ctx.getSharedPreferences("weather_cache", Context.MODE_PRIVATE)
         val facts = ArrayList<Pair<String, String>>()
-        p.getInt("widget_temp", Int.MIN_VALUE).takeIf { it != Int.MIN_VALUE }?.let { facts += "氣溫" to "$it°" }
+        p.getInt("widget_temp", Int.MIN_VALUE).takeIf { it != Int.MIN_VALUE }?.let { facts += "氣溫" to "${io.atmos.weather.ui.Temp.of(it)}°" }
         p.getInt("widget_rain", -1).takeIf { it >= 0 }?.let { facts += "降雨" to "$it%" }
-        if (p.contains("widget_high")) facts += "高／低" to "${p.getInt("widget_high", 0)}°／${p.getInt("widget_low", 0)}°"
+        if (p.contains("widget_high")) facts += "高／低" to "${io.atmos.weather.ui.Temp.of(p.getInt("widget_high", 0))}°／${io.atmos.weather.ui.Temp.of(p.getInt("widget_low", 0))}°"
         p.getInt("widget_humidity", -1).takeIf { it >= 0 }?.let { facts += "濕度" to "$it%" }
         p.getFloat("widget_wind", -1f).takeIf { it >= 0 }?.let { facts += "風速" to "%.1f m/s".format(it) }
         p.getInt("widget_air", -1).takeIf { it >= 0 }?.let { facts += "空氣" to "AQI $it" }

@@ -55,7 +55,7 @@ fun OutfitPage(weather: WeatherSnapshot, stale: Boolean, onOpenSettings: () -> U
             LifeHero(accent) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("體感 ${feels.roundToInt()}°", color = accent, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        Text("體感 ${io.atmos.weather.ui.Temp.of(feels)}°", color = accent, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                         Text(plan.headline, color = p.onSurface, fontSize = 23.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold)
                     }
                     Box(Modifier.size(64.dp).clip(RoundedCornerShape(18.dp)).background(accent.copy(alpha = .16f)), contentAlignment = Alignment.Center) {
@@ -91,8 +91,8 @@ fun OutfitPage(weather: WeatherSnapshot, stale: Boolean, onOpenSettings: () -> U
             SectionTitle("為什麼這樣穿", Icons.Rounded.Thermostat, IOSColors.red)
             val rain = weather.hourly.take(6).mapNotNull { it.precipitationProbabilityPct }.maxOrNull() ?: weather.nextHourRainProbabilityPct
             InsightTiles(
-                Triple("氣溫", "${weather.temperatureC.roundToInt()}°", weather.minTempC?.let { lo -> weather.maxTempC?.let { hi -> "今天 ${lo.roundToInt()}–${hi.roundToInt()}°" } }),
-                Triple("體感", "${feels.roundToInt()}°", "偏好：${preferences.comfort.label}"),
+                Triple("氣溫", "${io.atmos.weather.ui.Temp.of(weather.temperatureC)}°", weather.minTempC?.let { lo -> weather.maxTempC?.let { hi -> "今天 ${io.atmos.weather.ui.Temp.of(lo)}–${io.atmos.weather.ui.Temp.of(hi)}°" } }),
+                Triple("體感", "${io.atmos.weather.ui.Temp.of(feels)}°", "偏好：${preferences.comfort.label}"),
                 Triple("6 小時降雨", rain?.let { "$it%" } ?: "—", weather.windKmh?.let { "風 ${it.roundToInt()} km/h" }),
             )
             Text(plan.evidence, color = p.onSurfaceVariant, fontSize = 14.sp, lineHeight = 19.sp)

@@ -22,8 +22,8 @@ object HomeWeatherBriefing {
         val change=if(firstTemp!=null&&lastTemp!=null)lastTemp-firstTemp else null
         val trend=HomeWeatherFact("未來六小時氣溫",when {
             change==null -> "—"
-            change >= 1.0 -> "上升 ${change.roundToInt()}°"
-            change <= -1.0 -> "下降 ${abs(change).roundToInt()}°"
+            change >= 1.0 -> "上升 ${io.atmos.weather.ui.Temp.gap(change)}°"
+            change <= -1.0 -> "下降 ${io.atmos.weather.ui.Temp.gap(abs(change))}°"
             else -> "變化不大"
         },if(change==null) "尚無連續氣溫預報" else "依逐時預報計算")
         val wind=weather.windKmh

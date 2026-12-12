@@ -26,7 +26,8 @@ private data class TemperatureGlyph(val path:AndroidPath,val contour:CollisionCo
 private data class TemperatureGeometry(val parts:List<TemperatureGlyph>,val degreeX:Float,val degreeY:Float,val degreeSize:Float)
 
 /** Drawing and collisions use the same native font outlines, including the holes in 0/8/9. */
-@Composable internal fun WeatherTemperature(value:Int,ink:Color) {
+@Composable internal fun WeatherTemperature(celsius:Int,ink:Color) {
+ val value=Temp.of(celsius)
  val density=LocalDensity.current;val appearance=LocalAppearance.current
  var pixels by remember{mutableStateOf(IntSize.Zero)}
  val fontVersion=FontLibrary.version.intValue

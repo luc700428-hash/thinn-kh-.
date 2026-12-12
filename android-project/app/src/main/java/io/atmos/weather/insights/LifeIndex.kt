@@ -49,7 +49,7 @@ internal object LifeIndex {
             out += when {
                 (aqi ?: 0) > 150 -> Item("戶外運動", Level.POOR, "空氣品質不佳（AQI $aqi）")
                 pop12 >= 60 -> Item("戶外運動", Level.POOR, "降雨機率 $pop12%")
-                hot >= 35 -> Item("戶外運動", Level.POOR, "體感高達 ${hot.toInt()}°，小心中暑")
+                hot >= 35 -> Item("戶外運動", Level.POOR, "體感高達 ${io.atmos.weather.ui.Temp.of(hot)}°，小心中暑")
                 (aqi ?: 0) > 100 || pop12 >= 30 || hot >= 31 || cold < 10 -> Item("戶外運動", Level.FAIR,
                     when { (aqi ?: 0) > 100 -> "敏感族群減少劇烈運動"; pop12 >= 30 -> "可能下雨"; hot >= 31 -> "偏熱，多補水"; else -> "偏冷，先暖身" })
                 else -> Item("戶外運動", Level.GOOD, "天氣舒適")
@@ -59,8 +59,8 @@ internal object LifeIndex {
         if (temps.size >= 6) {
             val swing = temps.max() - temps.min()
             out += when {
-                swing >= 10 || temps.min() < 10 -> risk("著涼風險", Level.POOR, if (swing >= 10) "早晚溫差 ${swing.toInt()}°，容易著涼，多帶件外套" else "體感低於 10°，出門穿暖")
-                swing >= 7 || temps.min() < 15 -> risk("著涼風險", Level.FAIR, if (swing >= 7) "早晚溫差 ${swing.toInt()}°，帶件薄外套" else "偏涼，加件衣服就好")
+                swing >= 10 || temps.min() < 10 -> risk("著涼風險", Level.POOR, if (swing >= 10) "早晚溫差 ${io.atmos.weather.ui.Temp.gap(swing)}°，容易著涼，多帶件外套" else "體感低於 ${io.atmos.weather.ui.Temp.of(10)}°，出門穿暖")
+                swing >= 7 || temps.min() < 15 -> risk("著涼風險", Level.FAIR, if (swing >= 7) "早晚溫差 ${io.atmos.weather.ui.Temp.gap(swing)}°，帶件薄外套" else "偏涼，加件衣服就好")
                 else -> risk("著涼風險", Level.GOOD, "溫差不大，照平常穿")
             }
         }

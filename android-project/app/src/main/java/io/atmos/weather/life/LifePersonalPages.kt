@@ -145,7 +145,7 @@ private fun EventCard(r: CalendarWeather.Row, done: Boolean, lead: Int) {
         }
         if (f != null) Column(horizontalAlignment = Alignment.CenterHorizontally) {
             f.code?.let { Image(painterResource(WeatherShareCard.buddy(WidgetWeatherArt.condition(it), true)), null, Modifier.size(38.dp)) }
-            Text(f.temperature?.let { "$it°" } ?: "—", color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text(f.temperature?.let { "${io.atmos.weather.ui.Temp.of(it)}°" } ?: "—", color = MaterialTheme.colorScheme.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             f.rain?.let { Text("$it%", color = rainColor(it), fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
         }
     }
@@ -360,14 +360,14 @@ private fun FamilyCardV2(p: FamilyCare.Person, w: WeatherSnapshot?, concerns: Li
             }
             if (w != null) {
                 Image(painterResource(WeatherShareCard.buddy(w.condition, w.isDay)), null, Modifier.size(44.dp))
-                Text("${w.temperatureC.roundToInt()}°", color = MaterialTheme.colorScheme.onSurface, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                Text("${io.atmos.weather.ui.Temp.of(w.temperatureC)}°", color = MaterialTheme.colorScheme.onSurface, fontSize = 30.sp, fontWeight = FontWeight.Bold)
             }
         }
         Spacer(Modifier.height(10.dp))
         when {
             loading -> Note("正在取得那裡的天氣…")
             w == null -> Note("暫時取不到那裡的天氣。")
-            concerns.isEmpty() -> InsightTiles(Triple("高／低", "${w.maxTempC?.roundToInt() ?: "—"}°/${w.minTempC?.roundToInt() ?: "—"}°", "今天"),
+            concerns.isEmpty() -> InsightTiles(Triple("高／低", "${w.maxTempC?.let{io.atmos.weather.ui.Temp.of(it)} ?: "—"}°/${w.minTempC?.let{io.atmos.weather.ui.Temp.of(it)} ?: "—"}°", "今天"),
                 Triple("降雨", w.nextHourRainProbabilityPct?.let { "$it%" } ?: "—", "下一小時"), Triple("狀態", "平穩", "不用擔心"))
             else -> concerns.forEach { c ->
                 Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.Top) {

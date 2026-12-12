@@ -29,7 +29,7 @@ object LocationLabels {
     private val ownNamed = Regex("(?i)香港|澳[門门]|新疆|西藏|Hong\\s*Kong|Maca[uo]|Xinjiang|Tibet")
     private fun regions(raw: String): String = regionTitles.fold(raw) { t, (rx, to) -> rx.replace(t, to) }
 
-    fun clean(raw: String): String = unwanted.replace(regions(raw).replace("臺灣","台灣").replace('\u3000',' '), "台灣")
+    fun clean(raw: String): String = unwanted.replace(regions(io.atmos.weather.ui.HanVariants.traditional(raw)).replace("臺灣","台灣").replace('\u3000',' '), "台灣")
         .replace("台湾", "台灣")
         .replace(Regex("台灣\\s*[(（]\\s*台灣\\s*[)）]"),"台灣")
         .replace(Regex("台灣(?:\\s*[,·/-]\\s*台灣)+"), "台灣")

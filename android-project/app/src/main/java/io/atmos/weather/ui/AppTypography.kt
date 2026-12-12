@@ -94,7 +94,7 @@ internal fun I18n.Lang.hanScript():Boolean = this==I18n.Lang.ZH_TW||this==I18n.L
     style:TextStyle=LocalTextStyle.current) {
     // 語言: drawn text goes through the translation table (unchanged in 繁體中文).
     val lang=I18n.revision
-    val shown=if(I18n.current==I18n.Lang.ZH_TW)text else remember(text,lang){I18n.t(text)}
+    val shown=Temp.text(if(I18n.current==I18n.Lang.ZH_TW)text else remember(text,lang){I18n.t(text)})
     val family=languageFamily(fontFamily)
     val weight=readingWeight(fontWeight,style)
     if(!I18n.current.hanScript()&&FittedText(shown,modifier,color,fontSize,fontStyle,weight,family,letterSpacing,textDecoration,

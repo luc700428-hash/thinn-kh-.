@@ -216,9 +216,9 @@ class WeatherViewModel(
      * 回報目前天氣: the sky changes at once on the home page, in the animation and on the widgets,
      * then the latest observation is fetched. After an hour the official data returns by itself.
      */
-    fun reportWeather(kind: io.atmos.weather.report.WeatherReports.Kind) {
+    fun reportWeather(kind: io.atmos.weather.report.WeatherReports.Kind, minutes: Int = 60) {
         val city = mutableState.value.city
-        val r = io.atmos.weather.report.WeatherReports.Report(kind, System.currentTimeMillis(), city.coordinate.latitude, city.coordinate.longitude)
+        val r = io.atmos.weather.report.WeatherReports.Report(kind, System.currentTimeMillis(), city.coordinate.latitude, city.coordinate.longitude, minutes)
         io.atmos.weather.report.WeatherReports.save(context, r)
         mutableState.value.weather?.let { w ->
             val shown = io.atmos.weather.report.WeatherReports.apply(w, r)
@@ -227,7 +227,7 @@ class WeatherViewModel(
         }
         reportExpiry?.cancel()
         reportExpiry = viewModelScope.launch {
-            kotlinx.coroutines.delay(io.atmos.weather.report.WeatherReports.LIFETIME_MS + 1_000L); load(false)
+            kotlinx.coroutines.delay(r.lifetimeMs + 1_000L); load(false)
         }
         load(true)
     }

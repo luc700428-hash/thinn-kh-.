@@ -1,5 +1,6 @@
 package io.atmos.weather.alarm
 
+import androidx.activity.enableEdgeToEdge
 import io.atmos.weather.ui.brandColor
 
 import android.app.NotificationManager
@@ -79,8 +80,10 @@ class WeatherAlarmRingActivity : ComponentActivity() {
             setShowWhenLocked(true)
             setTurnScreenOn(true)
         }
-        window.statusBarColor = android.graphics.Color.BLACK
-        window.navigationBarColor = android.graphics.Color.BLACK
+        // Black bars on the black alarm screen, without the retired Window bar-colour setters.
+        enableEdgeToEdge(androidx.activity.SystemBarStyle.dark(android.graphics.Color.BLACK),
+            androidx.activity.SystemBarStyle.dark(android.graphics.Color.BLACK))
+        window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.BLACK))
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         // The reference screen is intentionally immersive, with only the gesture bar visible.
         WindowCompat.getInsetsController(window, window.decorView)
@@ -401,7 +404,7 @@ internal fun alarmWeatherLine(reading: AlarmWeatherReading?, now: Long = System.
         "CLEAR", "SUNNY", "MOSTLY_CLEAR" -> "晴"; "PARTLY_CLOUDY", "FAIR" -> "多雲時晴"; "CLOUDY" -> "多雲"
         "RAIN", "DRIZZLE", "HEAVY_RAIN" -> "下雨"; "THUNDERSTORM" -> "雷雨"; "FOG" -> "有霧"; "SNOW" -> "下雪"; else -> null
     }
-    val range = if (r.lowC != null && r.highC != null) " · ${r.lowC.roundToInt()}–${r.highC.roundToInt()}°" else ""
+    val range = if (r.lowC != null && r.highC != null) " · ${io.atmos.weather.ui.Temp.of(r.lowC)}–${io.atmos.weather.ui.Temp.of(r.highC)}°" else ""
     val rain = r.hours.mapNotNull { it.rainChancePct }.maxOrNull()?.takeIf { it >= 40 }?.let { " · 記得帶傘" }.orEmpty()
-    return listOfNotNull(r.city.takeIf { it.isNotBlank() }, "${r.temperatureC.roundToInt()}°" + (condition?.let { " $it" } ?: "")).joinToString(" · ") + range + rain
+    return listOfNotNull(r.city.takeIf { it.isNotBlank() }, "${io.atmos.weather.ui.Temp.of(r.temperatureC)}°" + (condition?.let { " $it" } ?: "")).joinToString(" · ") + range + rain
 }

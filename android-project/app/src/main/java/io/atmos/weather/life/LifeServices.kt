@@ -294,7 +294,7 @@ class LifeWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
                     val title = inputData.getString("title").orEmpty()
                     val city = ComfortStore.current(ctx)
                     val w = city?.let { LifeSources.weather(ctx, it.name, it.coordinate.latitude, it.coordinate.longitude) }
-                    val line = w?.let { "${it.temperatureC.toInt()}° · ${io.atmos.weather.domain.model.WeatherDescriptions.label(it.condition, it.weatherCode, it.visibilityM, it.isDay)}" }
+                    val line = w?.let { "${io.atmos.weather.ui.Temp.of(it.temperatureC)}° · ${io.atmos.weather.domain.model.WeatherDescriptions.label(it.condition, it.weatherCode, it.visibilityM, it.isDay)}" }
                     post(ctx, (39500 + (inputData.getLong("event", 0L) % 400)).toInt(), ThinnNotificationChannels.Type.SMART,
                         "快出門了：$title", inputData.getString("advice")?.ifBlank { null } ?: line ?: "記得看一下天氣",
                         listOfNotNull(line, inputData.getString("advice")?.ifBlank { null }).joinToString("\n"))

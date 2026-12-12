@@ -54,8 +54,8 @@ internal object TodayGlance {
         }
         return Glance(
             mood = mood,
-            wear = wear, wearNote = "體感 ${feels.roundToInt()}°",
-            coat = coat, coatNote = low?.let { "最低 ${it.roundToInt()}°" } ?: "",
+            wear = wear, wearNote = "體感 ${io.atmos.weather.ui.Temp.of(feels)}°",
+            coat = coat, coatNote = low?.let { "最低 ${io.atmos.weather.ui.Temp.of(it)}°" } ?: "",
             rain = rain, rainNote = pop?.let { "降雨 $it%" } ?: "未提供機率",
         )
     }

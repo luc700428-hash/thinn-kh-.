@@ -70,7 +70,7 @@ internal object IslandContent {
             "APP_UPDATE"->IslandCompact("軟體更新",if("下載" in text)"下載中" else "新版本",BLUE,false)
             "AMBIENT_WEATHER","WEATHER_BRIEFING"->IslandCompact(
                 fit(weatherLabel?.takeIf{it.isNotBlank()&&it!="天氣資料"}?:if(kind=="WEATHER_BRIEFING")"天氣簡報" else "目前天氣",LABEL_MAX),
-                temperatureC?.takeIf{it in -50..60}?.let{"$it°"}?:primary?.takeIf{it.isNotBlank()}?.let{fit(it,VALUE_MAX)}?:"已更新",SKY,false)
+                temperatureC?.takeIf{it in -50..60}?.let{"${io.atmos.weather.ui.Temp.of(it)}°"}?:primary?.takeIf{it.isNotBlank()}?.let{fit(it,VALUE_MAX)}?:"已更新",SKY,false)
             "USER_TEST"->IslandCompact("測試通知","正常",GREEN,false)
             else->IslandCompact("天氣通知","查看",SKY,false)
         }

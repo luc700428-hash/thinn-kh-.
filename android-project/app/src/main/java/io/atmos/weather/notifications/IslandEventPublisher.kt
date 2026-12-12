@@ -90,7 +90,7 @@ object IslandEventPublisher {
             ThinnNotificationChannels.channelId(ctx, ThinnNotificationChannels.Type.BRIEFINGS))
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle(io.atmos.weather.ui.I18n.t("即時天氣")).setContentText(io.atmos.weather.ui.I18n.t(heading))
-            .addExtras(android.os.Bundle().apply{putString("thinn.island.primary","${temperatureC}°")})
+            .addExtras(android.os.Bundle().apply{putString("thinn.island.primary","${io.atmos.weather.ui.Temp.of(temperatureC)}°")})
             .setContentIntent(openApp(ctx,id)).setOnlyAlertOnce(true)
             .setAutoCancel(true).setTimeoutAfter(20_000L).build()
         return WeatherNotificationDispatcher.post(ctx,id,note,"即時天氣",heading,

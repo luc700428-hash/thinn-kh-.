@@ -359,6 +359,7 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
                 }
             }
             Spacer(Modifier.height(22.dp))
+            val unitContext=androidx.compose.ui.platform.LocalContext.current
             fun open(detail:String){appearanceOpen=false;themeOpen=false;accessibilityOpen=false;surfacesOpen=false;islandOpen=false;languageOpen=false;dockOpen=false;sponsorOpen=false
                 lastDetail=detail
                 when(detail){"appearance"->appearanceOpen=true;"theme"->themeOpen=true;"surfaces"->surfacesOpen=true;"island"->islandOpen=true
@@ -373,7 +374,9 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
             val categories=listOf(
                 "" to listOf(
                     SettingsEntry("軟體更新",Icons.Rounded.SystemUpdate,IOSColors.gray,onUpdateCenter),
-                    SettingsEntry("語言 · Language",Icons.Rounded.Translate,IOSColors.blue,{open("language")},"language")),
+                    SettingsEntry("語言 · Language",Icons.Rounded.Translate,IOSColors.blue,{open("language")},"language"),
+                    // One tap switches °C and °F everywhere: pages, widgets, notifications and voice.
+                    SettingsEntry("溫度單位",Icons.Rounded.Thermostat,IOSColors.orange,{Temp.set(unitContext,!Temp.fahrenheit)},"unit")),
                 "顯示與操作" to listOfNotNull(
                     SettingsEntry("外觀",Icons.Rounded.LightMode,IOSColors.blue,{open("appearance")},"appearance"),
                     SettingsEntry("主題顏色",Icons.Rounded.Palette,IOSColors.cyan,{open("theme")},"theme"),
@@ -402,7 +405,7 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
                     if(title.isNotEmpty())Text(title,fontSize=14.sp,color=palette.onSurfaceVariant,modifier=Modifier.padding(start=16.dp,bottom=7.dp))
                     IOSV25SettingsGroup {
                         shown.forEachIndexed {index,row ->IOSV25SettingsCell(row.title,"",row.icon,row.color,
-                            trailing=if(row.detail=="dock")dockPosition.title else "",last=index==shown.lastIndex,selected=LocalWorkspaceDetailTitle.current==row.title||
+                            trailing=if(row.detail=="dock")dockPosition.title else if(row.detail=="unit")(if(Temp.fahrenheit)"華氏 °F" else "攝氏 °C") else "",last=index==shown.lastIndex,selected=LocalWorkspaceDetailTitle.current==row.title||
                                 (detailsVisible&&row.detail!=null&&row.detail==lastDetail),
                             onClick={if(row.detail==null){appearanceOpen=false;themeOpen=false;accessibilityOpen=false;surfacesOpen=false;islandOpen=false;languageOpen=false;dockOpen=false;sponsorOpen=false};row.action()})}
                     }

@@ -57,15 +57,15 @@ internal object HomeDetailTiles {
             if (feels != null) {
                 val delta = feels - w.temperatureC
                 val caption = when {
-                    delta >= 2 -> "比實際悶熱 ${delta.roundToInt()}°"
-                    delta <= -2 -> "比實際冷 ${(-delta).roundToInt()}°"
+                    delta >= 2 -> "比實際悶熱 ${io.atmos.weather.ui.Temp.gap(delta)}°"
+                    delta <= -2 -> "比實際冷 ${io.atmos.weather.ui.Temp.gap((-delta))}°"
                     else -> "與實際氣溫相近"
                 }
-                add(Tile(Kind.FEELS, "體感", "${feels.roundToInt()}°", caption, ((feels + 5) / 45).toFloat()))
+                add(Tile(Kind.FEELS, "體感", "${io.atmos.weather.ui.Temp.of(feels)}°", caption, ((feels + 5) / 45).toFloat()))
             }
             w.humidityPct?.takeIf { it in 0..100 }?.let { rh ->
                 val dew = dewPoint(w.temperatureC, rh)
-                add(Tile(Kind.HUMIDITY, "濕度", "$rh%", dew?.let { "露點 ${it.roundToInt()}°" } ?: humidityWord(rh), rh / 100f))
+                add(Tile(Kind.HUMIDITY, "濕度", "$rh%", dew?.let { "露點 ${io.atmos.weather.ui.Temp.of(it)}°" } ?: humidityWord(rh), rh / 100f))
             }
             w.windKmh?.takeIf { it.isFinite() && it >= 0 }?.let { kmh ->
                 val gust = w.windGustKmh?.takeIf { it.isFinite() && it > kmh + 5 }

@@ -1,5 +1,6 @@
 package io.atmos.weather
 
+import androidx.activity.enableEdgeToEdge
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.pm.PackageManager
@@ -46,8 +47,8 @@ class MainActivity : ComponentActivity() {
         }
         // Lock-screen activation is governed by OS notification policy. Do not
         // enable wake from an exported Activity intent extra that another app can forge.
-        window.statusBarColor = android.graphics.Color.TRANSPARENT
-        window.navigationBarColor = android.graphics.Color.TRANSPARENT
+        // Transparent system bars the current way (the retired Window bar-colour setters are not used).
+        enableEdgeToEdge()
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window,false)
         io.atmos.weather.ui.HighRefreshWindow.apply(window,window.decorView)
         ThinnNotificationChannels.ensure(this)

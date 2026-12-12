@@ -80,7 +80,7 @@ fun InteractiveForecast(
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,
             verticalAlignment=Alignment.CenterVertically) {
             Text("24 小時預報",fontSize=21.sp,color=WeatherCardPalettes.current.ink,fontWeight=FontWeight.SemiBold)
-            Text("${local.format(clock)}  ${hour.temperatureC?.roundToInt()?.let { "$it°" } ?: "—"}",
+            Text("${local.format(clock)}  ${hour.temperatureC?.roundToInt()?.let { "${io.atmos.weather.ui.Temp.of(it)}°" } ?: "—"}",
                 color=Color(0xFFFFD68A),fontSize=16.sp,style=TextStyle(fontFeatureSettings="tnum"))
         }
         Spacer(Modifier.height(8.dp))
@@ -126,7 +126,7 @@ fun InteractiveForecast(
                         readings.forEach { reading ->
                             val value=reading.temperatureC ?: temps.firstOrNull() ?: 20.0
                             Box(Modifier.width(columnWidth).fillMaxHeight()) {
-                                Text("${value.roundToInt()}°",modifier=Modifier
+                                Text("${io.atmos.weather.ui.Temp.of(value)}°",modifier=Modifier
                                     .align(Alignment.TopCenter)
                                     .offset(y=(yDp(value)-34f).coerceAtLeast(0f).dp),
                                     color=WeatherCardPalettes.current.ink,fontSize=16.sp,fontWeight=FontWeight.Medium,

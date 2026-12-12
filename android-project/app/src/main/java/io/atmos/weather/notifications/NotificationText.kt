@@ -14,19 +14,19 @@ object NotificationText {
         Notification.EXTRA_SUB_TEXT, Notification.EXTRA_SUMMARY_TEXT, Notification.EXTRA_INFO_TEXT)
 
     fun localized(n: Notification): Notification {
-        if (I18n.current == I18n.Lang.ZH_TW) return n
+        if (I18n.current == I18n.Lang.ZH_TW && !io.atmos.weather.ui.Temp.fahrenheit) return n
         runCatching {
             val extras = n.extras
-            for (key in keys) extras.getCharSequence(key)?.let { extras.putCharSequence(key, I18n.t(it.toString())) }
+            for (key in keys) extras.getCharSequence(key)?.let { extras.putCharSequence(key, io.atmos.weather.ui.Temp.text(I18n.t(it.toString()))) }
             extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.let { lines ->
-                extras.putCharSequenceArray(Notification.EXTRA_TEXT_LINES, lines.map { I18n.t(it.toString()) }.toTypedArray())
+                extras.putCharSequenceArray(Notification.EXTRA_TEXT_LINES, lines.map { io.atmos.weather.ui.Temp.text(I18n.t(it.toString())) }.toTypedArray())
             }
-            n.tickerText?.let { n.tickerText = I18n.t(it.toString()) }
-            n.actions?.forEach { action -> action.title?.let { action.title = I18n.t(it.toString()) } }
+            n.tickerText?.let { n.tickerText = io.atmos.weather.ui.Temp.text(I18n.t(it.toString())) }
+            n.actions?.forEach { action -> action.title?.let { action.title = io.atmos.weather.ui.Temp.text(I18n.t(it.toString())) } }
         }
         return n
     }
 
     /** Translated plain text for card builders. */
-    fun t(s: String): String = I18n.t(s)
+    fun t(s: String): String = io.atmos.weather.ui.Temp.text(I18n.t(s))
 }

@@ -176,16 +176,22 @@ object WeatherRules {
             val v = value(w, c.metric, rule.period, today, zone, now, rule.fromHour, rule.toHour)
             Triple(c, v, v != null && holds(c, v))
         }
-        val text = parts.joinToString("、") { (c, v, ok) -> "${if (ok) "✓" else "✗"} ${c.metric.label} ${v?.let { fmt(it) + c.metric.unit } ?: "無資料"}" }
+        val text = parts.joinToString("、") { (c, v, ok) -> "${if (ok) "✓" else "✗"} ${c.metric.label} ${v?.let { shown(c.metric, it) + c.metric.unit } ?: "無資料"}" }
         val fires = parts.isNotEmpty() && if (rule.match == Match.ALL) parts.all { it.third } else parts.any { it.third }
         return Verdict(fires, "${rule.period.label}：$text")
     }
 
     fun conditionText(c: Condition) = when (c.op) {
-        Op.BETWEEN, Op.OUTSIDE -> "${c.metric.label}${c.op.label} ${fmt(minOf(c.value, c.value2))}–${fmt(maxOf(c.value, c.value2))}${c.metric.unit}"
-        else -> "${c.metric.label}${c.op.label} ${fmt(c.value)}${c.metric.unit}"
+        Op.BETWEEN, Op.OUTSIDE -> "${c.metric.label}${c.op.label} ${shown(c.metric, minOf(c.value, c.value2))}–${shown(c.metric, maxOf(c.value, c.value2))}${c.metric.unit}"
+        else -> "${c.metric.label}${c.op.label} ${shown(c.metric, c.value)}${c.metric.unit}"
     }
 
+    /** A rule's number as shown: temperatures in the chosen unit (differences without the offset). */
+    fun shown(m: Metric, v: Double): String = when {
+        m.unit != "°" -> fmt(v)
+        m == Metric.SWING || m == Metric.COOLING || m == Metric.WARMING -> io.atmos.weather.ui.Temp.gap(v).toString()
+        else -> io.atmos.weather.ui.Temp.of(v).toString()
+    }
     fun fmt(v: Double) = if (abs(v - v.roundToInt()) < .05) "${v.roundToInt()}" else "%.1f".format(java.util.Locale.US, v)
 
     /** Is [hour] inside the rule's quiet hours? */

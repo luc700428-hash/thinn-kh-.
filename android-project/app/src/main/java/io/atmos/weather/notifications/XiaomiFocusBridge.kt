@@ -217,7 +217,7 @@ object XiaomiFocusBridge {
                 val at=java.time.Instant.ofEpochMilli(weatherStamp).atZone(java.time.ZoneId.systemDefault()).format(java.time.format.DateTimeFormatter.ofPattern("HH:mm"))
                 val rain=cached.getInt("widget_rain",-1).takeIf{it in 0..100}?.let{"降雨 $it%"}
                 val wind=cached.getFloat("widget_wind",-1f).takeIf{it.isFinite()&&it>=0f}?.let{"風速 ${"%.1f".format(it)} m/s"}
-                listOfNotNull("${cached.getString("widget_city","")} · $temperature° · ${IslandInformationPolicy.weatherLabel(cached.getString("widget_condition","")?:"")}",rain,wind,"更新 $at").joinToString(" · ")
+                listOfNotNull("${cached.getString("widget_city","")} · ${io.atmos.weather.ui.Temp.of(temperature)}° · ${IslandInformationPolicy.weatherLabel(cached.getString("widget_condition","")?:"")}",rain,wind,"更新 $at").joinToString(" · ")
             } else ""
             val info=IslandInformation(title,listOf(detail,weatherLine).filter{it.isNotBlank()}.joinToString("\n"),producerPrimary,deadline,progress,
                 if(showWeather)IslandInformationPolicy.weatherLabel(cached.getString("widget_condition","")?:"") else null,if(showWeather)temperature else null)

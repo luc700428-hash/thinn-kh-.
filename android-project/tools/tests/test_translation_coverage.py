@@ -64,3 +64,35 @@ class TranslationCoverageTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ReleaseNotesWordingTests(unittest.TestCase):
+    def test_release_notes_never_mention_ios(self):
+        import sys
+        sys.path.insert(0, str(ROOT / 'tools'))
+        import create_ota_manifest as m
+        notes = (ROOT / 'tools/stable_maintenance_notes.md').read_text()
+        m.validate_concise_notes(notes)
+        self.assertNotRegex(notes, r'(?i)\bi\s*os\b|iphone|apple|蘋果')
+        with self.assertRaises(ValueError):
+            m.validate_concise_notes(notes.replace('全新地點頁面', '媲美 iOS 的全新地點頁面'))
+
+
+class PlayConsoleWarningsTests(unittest.TestCase):
+    def test_retired_window_bar_colour_setters_are_not_used_on_android_15(self):
+        """Google Play flags Window.setStatusBarColor / setNavigationBarColor (retired in Android 15)."""
+        bad = []
+        for p in SRC.rglob('*.kt'):
+            text = p.read_text()
+            for n, line in enumerate(text.splitlines(), 1):
+                if re.search(r'\bstatusBarColor\s*=|setStatusBarColor\(', line): bad.append(f'{p.name}:{n}')
+                if re.search(r'\bnavigationBarColor\s*=|setNavigationBarColor\(', line):
+                    # Allowed only behind a check for versions before Android 15.
+                    window = '\n'.join(text.splitlines()[max(0, n - 4):n])
+                    if 'SDK_INT<35' not in window.replace(' ', ''): bad.append(f'{p.name}:{n}')
+        self.assertEqual([], bad)
+        self.assertIn('enableEdgeToEdge()', (SRC / 'MainActivity.kt').read_text())
+
+    def test_fragment_library_is_current(self):
+        gradle = (ROOT / 'app/build.gradle.kts').read_text()
+        self.assertRegex(gradle, r'androidx\.fragment:fragment(-ktx)?:1\.(8|9|1\d)\.')
