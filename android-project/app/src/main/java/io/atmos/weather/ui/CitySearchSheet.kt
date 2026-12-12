@@ -26,6 +26,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -49,7 +51,6 @@ import io.atmos.weather.AppContainer
 import io.atmos.weather.domain.model.*
 import io.atmos.weather.location.*
 import io.atmos.weather.presentation.home.LocationFeedback
-import io.atmos.weather.widgets.IOSWidgetSky
 import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.ZoneOffset
@@ -214,14 +215,57 @@ private fun placeParts(city:WeatherCity):Pair<String,String> {
     return tr(parts.lastOrNull()?:city.name) to parts.dropLast(1).joinToString(" · "){tr(it)}
 }
 
+/** The look of a place's sky: two gradient colours and what floats in it. */
+private enum class SkyDeco { SUN, STARS, CLOUDS, RAIN, SNOW, MIST, NONE }
+private data class PlaceSky(val top:Color,val bottom:Color,val deco:SkyDeco)
+
+/** Clear and vivid skies per weather and time of day, so every place is told apart at a glance. */
+private fun placeSky(now:PlaceNow?):PlaceSky {
+    if(now==null)return PlaceSky(Color(0xFF3A4E66),Color(0xFF5B7390),SkyDeco.NONE)
+    val d=now.day
+    return when(now.condition) {
+        WeatherCondition.CLEAR->if(d)PlaceSky(Color(0xFF1E7FE0),Color(0xFF63BDF6),SkyDeco.SUN) else PlaceSky(Color(0xFF0A1433),Color(0xFF26407F),SkyDeco.STARS)
+        WeatherCondition.PARTLY_CLOUDY->if(d)PlaceSky(Color(0xFF3D86C9),Color(0xFF8DBCE3),SkyDeco.CLOUDS) else PlaceSky(Color(0xFF131D3C),Color(0xFF39497A),SkyDeco.STARS)
+        WeatherCondition.CLOUDY->if(d)PlaceSky(Color(0xFF5F738B),Color(0xFF9AACBF),SkyDeco.CLOUDS) else PlaceSky(Color(0xFF242C3A),Color(0xFF4A5568),SkyDeco.CLOUDS)
+        WeatherCondition.RAIN,WeatherCondition.FREEZING_RAIN,WeatherCondition.SLEET->
+            if(d)PlaceSky(Color(0xFF3B5670),Color(0xFF6C8AA4),SkyDeco.RAIN) else PlaceSky(Color(0xFF17212E),Color(0xFF34465A),SkyDeco.RAIN)
+        WeatherCondition.THUNDERSTORM,WeatherCondition.HAIL->PlaceSky(Color(0xFF231C3D),Color(0xFF574A82),SkyDeco.RAIN)
+        WeatherCondition.SNOW->if(d)PlaceSky(Color(0xFF7FA6CF),Color(0xFFC9DDF1),SkyDeco.SNOW) else PlaceSky(Color(0xFF2E3D58),Color(0xFF5F7595),SkyDeco.SNOW)
+        WeatherCondition.FOG,WeatherCondition.HAZE,WeatherCondition.DUST,WeatherCondition.DUST_STORM->
+            if(d)PlaceSky(Color(0xFF7D868F),Color(0xFFB8BFC5),SkyDeco.MIST) else PlaceSky(Color(0xFF353B42),Color(0xFF5B6269),SkyDeco.MIST)
+        else->PlaceSky(Color(0xFF3A4E66),Color(0xFF5B7390),SkyDeco.NONE)
+    }
+}
+
+/** What floats in the sky, drawn once (no animation): sun glow, stars, soft clouds, rain, snow or mist. */
+private fun Modifier.skyDecoration(sky:PlaceSky,seed:Int):Modifier=drawBehind {
+    val w=size.width;val h=size.height
+    var r=seed.toLong() xor 0x5DEECE66DL
+    fun rnd():Float{r=(r*0x5DEECE66DL+0xBL) and ((1L shl 48)-1);return (r ushr 24).toFloat()/(1L shl 24)}
+    when(sky.deco) {
+        SkyDeco.SUN->drawCircle(Brush.radialGradient(listOf(Color(0x66FFF4C2),Color(0x22FFE9A0),Color.Transparent),Offset(w*.86f,h*.08f),h*1.1f),h*1.1f,Offset(w*.86f,h*.08f))
+        SkyDeco.STARS->repeat(26){val x=rnd()*w;val y=rnd()*h*.85f;drawCircle(Color.White.copy(alpha=.25f+rnd()*.55f),(.6f+rnd()*1.3f)*density,Offset(x,y))}
+        SkyDeco.CLOUDS->repeat(3){i->val cx=w*(.55f+.2f*i)-rnd()*w*.1f;val cy=h*(.18f+.25f*rnd());val rr=h*(.42f+.2f*rnd())
+            drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha=.16f),Color.Transparent),Offset(cx,cy),rr),rr,Offset(cx,cy))}
+        SkyDeco.RAIN->repeat(34){val x=rnd()*w;val y=rnd()*h;val l=(8f+rnd()*10f)*density
+            drawLine(Color.White.copy(alpha=.10f+rnd()*.12f),Offset(x,y),Offset(x-l*.28f,y+l),strokeWidth=1.1f*density)}
+        SkyDeco.SNOW->repeat(30){drawCircle(Color.White.copy(alpha=.35f+rnd()*.45f),(1.1f+rnd()*1.8f)*density,Offset(rnd()*w,rnd()*h))}
+        SkyDeco.MIST->repeat(3){i->val y=h*(.35f+.22f*i)
+            drawRect(Brush.horizontalGradient(listOf(Color.Transparent,Color.White.copy(alpha=.13f),Color.Transparent)),Offset(0f,y),androidx.compose.ui.geometry.Size(w,h*.09f))}
+        SkyDeco.NONE->Unit
+    }
+}
+
 /** A saved place with its own sky (iOS Weather's places list), lit like Liquid Glass. */
 @Composable private fun PlaceWeatherCard(city:WeatherCity,now:PlaceNow?,current:Boolean,onClick:()->Unit) {
     val (name,area)=placeParts(city)
-    val (top,bottom)=now?.let{IOSWidgetSky.sky(it.condition,it.day)}?:(0xFF3C5068.toInt() to 0xFF5E7187.toInt())
+    val sky=placeSky(now)
     val shape=RoundedCornerShape(26.dp)
     Box(Modifier.fillMaxWidth().iosJellyPress().clip(shape)
-        .background(Brush.linearGradient(listOf(Color(top),Color(bottom))))
-        .background(Brush.verticalGradient(listOf(Color.White.copy(alpha=.13f),Color.Transparent,Color.Black.copy(alpha=.10f))))
+        .background(Brush.linearGradient(listOf(sky.top,sky.bottom),start=Offset.Zero,end=Offset(0f,Float.POSITIVE_INFINITY)))
+        .skyDecoration(sky,city.id.hashCode())
+        // A light sheen at the top and a little shade at the bottom keep white text readable on bright skies.
+        .background(Brush.verticalGradient(listOf(Color.White.copy(alpha=.10f),Color.Transparent,Color.Black.copy(alpha=.16f))))
         .border(if(current)1.5.dp else .6.dp,if(current)Color.White.copy(alpha=.75f) else Color.White.copy(alpha=.22f),shape)
         .clickable(onClick=onClick).padding(horizontal=18.dp,vertical=15.dp)) {
         Row(verticalAlignment=Alignment.Top) {
@@ -252,9 +296,10 @@ private fun placeParts(city:WeatherCity):Pair<String,String> {
 /** A recently viewed place: name and temperature on its own small sky. */
 @Composable private fun MiniPlaceCard(city:WeatherCity,now:PlaceNow?,modifier:Modifier,onClick:()->Unit) {
     val (name,_)=placeParts(city)
-    val (top,bottom)=now?.let{IOSWidgetSky.sky(it.condition,it.day)}?:(0xFF3C5068.toInt() to 0xFF5E7187.toInt())
+    val sky=placeSky(now)
     val shape=RoundedCornerShape(20.dp)
-    Column(modifier.width(132.dp).iosJellyPress().clip(shape).background(Brush.linearGradient(listOf(Color(top),Color(bottom))))
+    Column(modifier.width(132.dp).iosJellyPress().clip(shape).background(Brush.linearGradient(listOf(sky.top,sky.bottom),start=Offset.Zero,end=Offset(0f,Float.POSITIVE_INFINITY)))
+        .skyDecoration(sky,city.id.hashCode()).background(Brush.verticalGradient(listOf(Color.Transparent,Color.Black.copy(alpha=.14f))))
         .border(.6.dp,Color.White.copy(alpha=.22f),shape).clickable(onClick=onClick).padding(14.dp)) {
         Text(name,color=Color.White,fontSize=16.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
         Spacer(Modifier.height(10.dp))

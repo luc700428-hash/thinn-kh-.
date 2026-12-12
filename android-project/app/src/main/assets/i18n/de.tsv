@@ -640,6 +640,7 @@
 1fcf4421	Wetterbeschreibung
 1fd07fc9	\nBuild-ID · 
 1ff65e36	Stündliche Symbole
+1ffe6399	Gilt für Startseite, Orte, Widgets, Mitteilungen, Live-Updates und Sprachausgabe; auch Temperaturunterschiede werden umgerechnet.
 201f4ed0	Intensität an Drittanbieterstationen 4+ · drei aufeinanderfolgende Messungen nötig
 2022d179	Nebelbildung
 2030d1bd	Wird heruntergeladen … noch etwa 
@@ -1653,6 +1654,7 @@
 54eec568	 · Wecker
 54f00368	Luftdruck fällt rasch – hohes Risiko für Kopf- und Gelenkschmerzen; wer zu Asthma oder alten Verletzungen neigt, sollte vorsorgen und sich schonen.
 54f6c21a	CWA · neuester Erdbebenbericht
+550de5ee	In den meisten Regionen üblich, etwa Taiwan, Hongkong, Japan und Europa
 552b8110	Erinnerung an Softwareupdate
 556b91d1	Startanimation; zum Überspringen tippen
 5576f332	Höchste Bildrate
@@ -1759,6 +1761,7 @@
 5a2d720d	Übung Nankai-Graben-Beben
 5a2f2a31	Starke Erschütterungen
 5a4cdc1b	ONO
+5a54d100	Vergleich
 5a57b174	Gleich geht’s los: {0}
 5a67533e	JMA
 5a68ead5	☁  Radar · beobachtet
@@ -2830,6 +2833,7 @@
 93c14ecb	Werkzeuge
 93cc91e4	11-Tage-Vorhersage derzeit nicht verfügbar
 93ce0f17	AQI {0}; Fenster besser schließen
+93de01be	Live-Updates auf Samsung-Handys wieder in der Now Bar; kein Einfrieren mehr beim Start, beim Tabwechsel oder bei Widget-Updates
 93f3aa13	Hochgeschwindigkeitszug (THSR)
 9400f55c	Nächster Termin
 9406bc98	Es wird ermittelt, in welchem Zug du sitzt …
@@ -2895,6 +2899,7 @@
 96d34a74	Anhand von Standort und Geschwindigkeit des Telefons; Ankunftszeiten sind geschätzt, maßgeblich sind die Durchsagen am Bahnhof und im Zug.
 96e0b0e1	Tainan
 96e2e9ce	Auf diesem Telefon geschätzt · aus Magnitude, Tiefe und Entfernung
+96e5405c	Aktuell: {0}
 96fde8e5	{0} neueste Benachrichtigungen
 9706a5d4	Erzwingt die Darstellung mit der höchsten Bildwiederholrate des Telefons; braucht mehr Akku und wird wärmer. Aus: Das System passt automatisch an
 972d58ef	Maßgeblich sind die amtlichen Notfallwarnungen
@@ -3468,6 +3473,7 @@ b2e4e0b9	Vorhersage: MET Norway · CC BY 4.0 (Reservequelle)
 b2e861c8	SO
 b2efc59d	Aufgabe konnte nicht gespeichert werden
 b2f672ed	Größe des Begleiters
+b308c7df	In den USA und wenigen anderen Ländern üblich
 b30bc5d8	Noch keine Erdbebenberichte
 b30e2978	Luft
 b31ee470	© NLSC
@@ -3781,10 +3787,12 @@ c24e1372	Gefühlt max.
 c27c3025	Abendbericht
 c282a394	Taifundaten zu groß
 c288e97c	{0}-mal Magnitude 4
+c28be9b9	Automatisch (Region des Handys)
 c28c78e9	Termine erscheinen nur mit Ortsangabe
 c2b211e4	Telefonstandort (Kreis anhand des nächstgelegenen Zentrums geschätzt)
 c2bcdcc9	Welle (klassisch)
 c2ec65d5	Benachrichtigungen für thinn-khì sind auf diesem Gerät aus, daher können Live-Aktivitäten und andere Erinnerungen nicht erscheinen. Bitte zuerst Benachrichtigungen aktivieren.
+c306a0bc	{0}° wärmer als gestern
 c33f18ae	Uhr
 c344354a	Karte zurücksetzen
 c34b35dc	bitte Tempolimit einhalten

@@ -640,6 +640,7 @@
 1fcf4421	Mô tả thời tiết
 1fd07fc9	\nMã bản dựng · 
 1ff65e36	Biểu tượng theo giờ
+1ffe6399	Áp dụng cho trang chủ, địa điểm, tiện ích, thông báo, cập nhật trực tiếp và giọng đọc; chênh lệch nhiệt độ cũng được quy đổi.
 201f4ed0	Cường độ trạm bên thứ ba từ 4 · cần 3 lần xác nhận liên tiếp
 2022d179	Sương mù hình thành
 2030d1bd	Đang tải xuống… còn khoảng 
@@ -1653,6 +1654,7 @@
 54eec568	 · Báo thức
 54f00368	Khí áp giảm nhanh, nguy cơ đau đầu, đau khớp cao; người hen suyễn hoặc chấn thương cũ dễ tái phát hãy chuẩn bị trước và tránh quá sức.
 54f6c21a	CWA · báo cáo động đất mới nhất
+550de5ee	Dùng ở hầu hết nơi, gồm Đài Loan, Hồng Kông, Nhật Bản, châu Âu
 552b8110	Nhắc cập nhật phần mềm
 556b91d1	Hoạt ảnh mở đầu, chạm để bỏ qua
 5576f332	Tần số quét cao nhất
@@ -1759,6 +1761,7 @@
 5a2d720d	Diễn tập động đất máng Nankai
 5a2f2a31	Rung lắc mạnh
 5a4cdc1b	Đông Đông Bắc
+5a54d100	Bảng đối chiếu
 5a57b174	Sắp đi rồi: {0}
 5a67533e	JMA
 5a68ead5	☁  Phản hồi radar · quan trắc
@@ -2830,6 +2833,7 @@
 93c14ecb	Công cụ
 93cc91e4	Tạm thời không lấy được dự báo 11 ngày
 93ce0f17	AQI {0}; nên đóng cửa sổ
+93de01be	Cập nhật trực tiếp trên điện thoại Samsung trở lại Now Bar; không còn đơ khi mở app, chuyển tab hoặc khi tiện ích cập nhật
 93f3aa13	Đường sắt cao tốc
 9400f55c	Việc tiếp theo
 9406bc98	Đang xác định bạn đi chuyến nào…
@@ -2895,6 +2899,7 @@
 96d34a74	Dựa vào vị trí và tốc độ của điện thoại; giờ đến ga là ước tính, hãy theo thông báo tại ga và trên tàu.
 96e0b0e1	Đài Nam
 96e2e9ce	Ước tính trên máy · theo độ lớn, độ sâu và khoảng cách
+96e5405c	Hiện tại: {0}
 96fde8e5	{0} thông báo gần đây
 9706a5d4	Ép hiển thị ở Hz cao nhất của điện thoại; tốn pin và nóng hơn. Khi tắt, hệ thống tự điều chỉnh
 972d58ef	Hãy theo cảnh báo thiên tai chính thức
@@ -3468,6 +3473,7 @@ b2e4e0b9	Dự báo: Viện Khí tượng Na Uy MET Norway · CC BY 4.0 (nguồn 
 b2e861c8	Đông Nam
 b2efc59d	Lưu việc thất bại
 b2f672ed	Kích thước bạn đồng hành
+b308c7df	Dùng ở Hoa Kỳ và một số nơi khác
 b30bc5d8	Chưa có báo cáo động đất
 b30e2978	Không khí
 b31ee470	© NLSC
@@ -3781,10 +3787,12 @@ c24e1372	Cảm giác cao nhất
 c27c3025	Bản tin buổi tối
 c282a394	Dữ liệu bão quá lớn
 c288e97c	Gấp {0} lần độ lớn 4
+c28be9b9	Tự động theo khu vực điện thoại
 c28c78e9	Lịch trình phải có địa điểm mới hiện
 c2b211e4	Vị trí điện thoại (tên huyện/thành phố ước theo tâm gần nhất)
 c2bcdcc9	Gợn sóng (cổ điển)
 c2ec65d5	Thiết bị này đang tắt thông báo của thinn-khì nên hoạt động trực tiếp và các nhắc nhở khác không hiện được. Hãy bật thông báo trước.
+c306a0bc	Cao hơn hôm qua {0}°
 c33f18ae	Đồng hồ
 c344354a	Đặt lại bản đồ
 c34b35dc	hãy chạy đúng tốc độ cho phép

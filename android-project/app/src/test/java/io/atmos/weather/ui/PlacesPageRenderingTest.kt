@@ -29,7 +29,11 @@ class PlacesPageRenderingTest:IPadFixture() {
     private val hongKong=WeatherCity("om-3","中國 · 香港特別行政區 · 旺角",GeoPoint(22.32,114.17))
     private val hualien=WeatherCity("tw-hualien","台灣 · 花蓮縣 · 花蓮市",GeoPoint(23.98,121.6))
 
+    private val sapporo=WeatherCity("om-4","日本 · 北海道 · 札幌",GeoPoint(43.06,141.35))
+    private val kaohsiung=WeatherCity("tw-kaohsiung","台灣 · 高雄市",GeoPoint(22.63,120.30))
     private fun seed() {
+        PlacePreview.seed(sapporo.coordinate,PlaceNow(-3,73,true,0,-6,9*3600))
+        PlacePreview.seed(kaohsiung.coordinate,PlaceNow(27,0,true,30,22,8*3600))
         PlacePreview.seed(taipei.coordinate,PlaceNow(24,2,true,27,20,8*3600))
         PlacePreview.seed(tokyo.coordinate,PlaceNow(9,0,false,12,4,9*3600))
         PlacePreview.seed(chongqing.coordinate,PlaceNow(13,61,true,15,11,8*3600))
@@ -37,9 +41,23 @@ class PlacesPageRenderingTest:IPadFixture() {
         PlacePreview.seed(hualien.coordinate,PlaceNow(22,95,true,25,19,8*3600))
     }
 
+    @Test fun skiesForEveryKindOfWeather() {
+        val ctx=RuntimeEnvironment.getApplication()
+        I18n.set(ctx,I18n.Lang.ZH_TW);runCatching{installOfflineWorkspaceNetwork()};seed()
+        render(true,1f,"places-skies",{AdaptiveWindowProvider{
+            PlacesPage(kaohsiung,listOf(kaohsiung,tokyo,chongqing,hongKong,sapporo),emptyList(),false,null,LocationFeedback(),{},{},{},{},{})
+        }}){view,_->repeat(4){pump(view).recycle()};save(view,"places-skies")}
+        render(true,1f,"temperature-unit",{AdaptiveWindowProvider{TemperatureUnitPage{}}}){view,_->
+            repeat(3){pump(view).recycle()}
+            val texts=nodes(view).flatMap{n->if(n.config.contains(SemanticsProperties.Text))n.config[SemanticsProperties.Text].map{it.text} else emptyList()}
+            assertTrue(texts.toString(),texts.contains("依手機地區自動"))
+            save(view,"temperature-unit")
+        }
+    }
+
     @Test fun placesListAndSearchResults() {
         val ctx=RuntimeEnvironment.getApplication()
-        I18n.set(ctx,I18n.Lang.ZH_TW);installOfflineWorkspaceNetwork();seed()
+        I18n.set(ctx,I18n.Lang.ZH_TW);runCatching{installOfflineWorkspaceNetwork()};seed()
         val saved=listOf(taipei,tokyo,chongqing,hongKong)
         render(true,1f,"places-list",{AdaptiveWindowProvider{
             PlacesPage(taipei,saved,emptyList(),false,null,LocationFeedback(),{},{},{},{},{})

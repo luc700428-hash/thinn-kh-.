@@ -640,6 +640,7 @@
 1fcf4421	Description
 1fd07fc9	\nID de build · 
 1ff65e36	Icônes horaires
+1ffe6399	S'applique à l'accueil, aux lieux, aux widgets, aux notifications, aux activités en direct et à la voix ; les écarts de température sont aussi convertis.
 201f4ed0	Intensité aux stations tierces 4+ · trois mesures consécutives nécessaires
 2022d179	Formation de brouillard
 2030d1bd	Téléchargement… environ 
@@ -1653,6 +1654,7 @@
 54eec568	 · Alarme
 54f00368	La pression chute rapidement, avec un risque élevé de maux de tête et de douleurs articulaires. Si vous souffrez d’asthme ou d’anciennes blessures qui se réveillent, préparez-vous et évitez de forcer.
 54f6c21a	CWA · dernier rapport de séisme
+550de5ee	Utilisé presque partout, dont Taïwan, Hong Kong, le Japon et l'Europe
 552b8110	Rappel de mise à jour logicielle
 556b91d1	Animation d’ouverture ; touchez pour passer
 5576f332	Fréquence maximale
@@ -1759,6 +1761,7 @@
 5a2d720d	Exercice séisme de la fosse de Nankai
 5a2f2a31	Fortes secousses
 5a4cdc1b	ENE
+5a54d100	Correspondances
 5a57b174	Bientôt : {0}
 5a67533e	JMA
 5a68ead5	☁  Échos radar · observés
@@ -2830,6 +2833,7 @@
 93c14ecb	Outils
 93cc91e4	Prévisions à 11 jours indisponibles pour le moment
 93ce0f17	IQA {0} ; fermez les fenêtres
+93de01be	Les activités en direct reviennent dans la Now Bar des Samsung ; plus de blocages au lancement, en changeant d'onglet ni lors des mises à jour des widgets
 93f3aa13	THSR (grande vitesse)
 9400f55c	Prochaine tâche
 9406bc98	Identification de votre train…
@@ -2895,6 +2899,7 @@
 96d34a74	Basé sur la position et la vitesse du téléphone ; les heures d’arrivée sont estimées, suivez les annonces en gare et à bord.
 96e0b0e1	Tainan
 96e2e9ce	Estimation sur ce téléphone · selon magnitude, profondeur et distance
+96e5405c	Actuel : {0}
 96fde8e5	{0} notifications récentes
 9706a5d4	Force l’affichage à la fréquence maximale du téléphone ; consomme plus et chauffe davantage. Désactivé, le système ajuste automatiquement
 972d58ef	Suivez les alertes officielles
@@ -3468,6 +3473,7 @@ b2e4e0b9	Prévisions : MET Norway · CC BY 4.0 (source de secours)
 b2e861c8	SE
 b2efc59d	Impossible d’enregistrer la tâche
 b2f672ed	Taille du compagnon
+b308c7df	Utilisé aux États-Unis et dans quelques autres pays
 b30bc5d8	Aucun rapport de séisme
 b30e2978	Air
 b31ee470	© NLSC
@@ -3781,10 +3787,12 @@ c24e1372	Ressenti maximal
 c27c3025	Bulletin du soir
 c282a394	Données du typhon trop volumineuses
 c288e97c	{0} fois une magnitude 4
+c28be9b9	Automatique (région du téléphone)
 c28c78e9	Les événements doivent avoir un lieu pour apparaître
 c2b211e4	Position du téléphone (comté estimé d’après le centre le plus proche)
 c2bcdcc9	Ondulation (classique)
 c2ec65d5	Les notifications de thinn-khì sont désactivées sur cet appareil ; activités en direct et rappels ne peuvent pas s’afficher. Activez d’abord les notifications.
+c306a0bc	{0}° de plus qu'hier
 c33f18ae	Horloge
 c344354a	Réinitialiser la carte
 c34b35dc	respectez la limitation

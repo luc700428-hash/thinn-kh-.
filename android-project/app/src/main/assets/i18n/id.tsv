@@ -640,6 +640,7 @@
 1fcf4421	Deskripsi cuaca
 1fd07fc9	\nID build · 
 1ff65e36	Ikon per jam
+1ffe6399	Berlaku untuk beranda, tempat, widget, notifikasi, pembaruan langsung, dan suara; selisih suhu juga dikonversi.
 201f4ed0	Intensitas stasiun pihak ketiga 4+ · perlu tiga pembacaan berturut-turut
 2022d179	Kabut terbentuk
 2030d1bd	Mengunduh… sekitar 
@@ -1653,6 +1654,7 @@
 54eec568	 · Alarm
 54f00368	Tekanan udara turun cepat, risiko sakit kepala dan nyeri sendi tinggi; jika Anda punya asma atau cedera lama yang mudah kambuh, bersiaplah lebih awal dan hindari kelelahan.
 54f6c21a	CWA · laporan gempa terbaru
+550de5ee	Dipakai di sebagian besar wilayah, termasuk Taiwan, Hong Kong, Jepang, dan Eropa
 552b8110	Pengingat pembaruan perangkat lunak
 556b91d1	Animasi pembuka; ketuk untuk melewati
 5576f332	Refresh rate tertinggi
@@ -1759,6 +1761,7 @@
 5a2d720d	Latihan gempa besar Palung Nankai
 5a2f2a31	Guncangan kuat
 5a4cdc1b	TTL
+5a54d100	Perbandingan
 5a57b174	Sebentar lagi: {0}
 5a67533e	JMA
 5a68ead5	☁  Pantulan radar · pengamatan
@@ -2830,6 +2833,7 @@
 93c14ecb	Alat
 93cc91e4	Prakiraan 11 hari sementara tidak tersedia
 93ce0f17	AQI {0}; sebaiknya tutup jendela
+93de01be	Pembaruan Langsung di ponsel Samsung kembali ke Now Bar; tidak macet lagi saat dibuka, berpindah tab, atau saat widget diperbarui
 93f3aa13	Kereta cepat
 9400f55c	Agenda berikutnya
 9406bc98	Mengenali kereta yang Anda naiki…
@@ -2895,6 +2899,7 @@
 96d34a74	Berdasarkan lokasi dan kecepatan ponsel; waktu tiba adalah perkiraan, ikuti pengumuman di stasiun dan di kereta.
 96e0b0e1	Tainan
 96e2e9ce	Perkiraan di ponsel ini · dari magnitudo, kedalaman, dan jarak
+96e5405c	Saat ini: {0}
 96fde8e5	{0} notifikasi terbaru
 9706a5d4	Memaksa tampilan pada Hz maksimum ponsel; lebih boros baterai dan lebih panas. Jika nonaktif, sistem menyesuaikan otomatis
 972d58ef	Ikuti peringatan bencana resmi
@@ -3468,6 +3473,7 @@ b2e4e0b9	Prakiraan: MET Norway · CC BY 4.0 (sumber cadangan)
 b2e861c8	TG
 b2efc59d	Gagal menyimpan tugas
 b2f672ed	Ukuran teman
+b308c7df	Dipakai di Amerika Serikat dan beberapa tempat lain
 b30bc5d8	Belum ada laporan gempa
 b30e2978	Udara
 b31ee470	© NLSC
@@ -3781,10 +3787,12 @@ c24e1372	Terasa tertinggi
 c27c3025	Ringkasan malam
 c282a394	Data topan terlalu besar
 c288e97c	{0} kali magnitudo 4
+c28be9b9	Otomatis (wilayah ponsel)
 c28c78e9	Acara harus punya lokasi agar muncul
 c2b211e4	Lokasi ponsel (nama kabupaten/kota diperkirakan dari pusat terdekat)
 c2bcdcc9	Riak (klasik)
 c2ec65d5	Notifikasi thinn-khì dinonaktifkan di perangkat ini, jadi aktivitas langsung dan pengingat lainnya tidak dapat tampil. Aktifkan notifikasi terlebih dahulu.
+c306a0bc	{0}° lebih hangat dari kemarin
 c33f18ae	Jam
 c344354a	Atur ulang peta
 c34b35dc	harap patuhi batas kecepatan

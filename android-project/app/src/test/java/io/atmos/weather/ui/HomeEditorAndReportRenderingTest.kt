@@ -46,6 +46,28 @@ class HomeEditorAndReportRenderingTest:IPadFixture() {
         }
     }
 
+    @Test fun draggingTheHandleWithTouchReallyReorders() {
+        I18n.set(RuntimeEnvironment.getApplication(),I18n.Lang.ZH_TW)
+        val st=HomeCardEditorState(HomeCardLayout.defaultOrder,setOf("key"))
+        render(false,1f,"home-editor-touch",{AdaptiveWindowProvider{Column(Modifier.background(MaterialTheme.colorScheme.background).padding(16.dp)){
+            HomeCardEditorContent(st)
+        }}}){view,_->
+            repeat(4){pump(view).recycle()}
+            // The second card's handle (「24 小時預報」).
+            val handles=nodes(view).filter{it.config.contains(SemanticsProperties.ContentDescription)&&it.config[SemanticsProperties.ContentDescription].contains("拖曳排序")}
+                .sortedBy{it.boundsInRoot.top}
+            val h=handles[1].boundsInRoot;val rowGap=handles[2].boundsInRoot.top-h.top
+            val x=h.center.x;var y=h.center.y;val t0=android.os.SystemClock.uptimeMillis()
+            fun send(action:Int,at:Float,time:Long){val e=android.view.MotionEvent.obtain(t0,time,action,x,at,0);view.dispatchTouchEvent(e);e.recycle();pump(view).recycle()}
+            send(android.view.MotionEvent.ACTION_DOWN,y,t0)
+            // Drag down a little over two rows, in small steps like a finger.
+            repeat(24){i->y+=rowGap*2.1f/24;send(android.view.MotionEvent.ACTION_MOVE,y,t0+16L*(i+1))}
+            send(android.view.MotionEvent.ACTION_UP,y,t0+16L*26)
+            repeat(20){pump(view).recycle()}
+            assertEquals(listOf("outing","daily","radar","forecast","details","commute","key"),st.order)
+        }
+    }
+
     @Test fun reportSheetShowsContextDurationAndUndo() {
         I18n.set(RuntimeEnvironment.getApplication(),I18n.Lang.ZH_TW)
         val w=weather()

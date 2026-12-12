@@ -22,8 +22,19 @@ object Temp {
         val chosen = context.getSharedPreferences("thinn_settings", 0).getString(KEY, null)
         fahrenheit = (chosen ?: if (java.util.Locale.getDefault().country in fahrenheitRegions) "F" else "C") == "F"
     }
-    fun set(context: Context, useFahrenheit: Boolean) {
-        context.getSharedPreferences("thinn_settings", 0).edit().putString(KEY, if (useFahrenheit) "F" else "C").apply()
+    /** "auto" (the phone's region decides), "C" or "F". */
+    fun choice(context: Context): String = context.getSharedPreferences("thinn_settings", 0).getString(KEY, null) ?: "auto"
+    fun regionPrefersFahrenheit(): Boolean = java.util.Locale.getDefault().country in fahrenheitRegions
+    fun choose(context: Context, choice: String) {
+        val prefs = context.getSharedPreferences("thinn_settings", 0).edit()
+        if (choice == "auto") prefs.remove(KEY) else prefs.putString(KEY, choice)
+        prefs.apply()
+        val f = if (choice == "auto") regionPrefersFahrenheit() else choice == "F"
+        if (f != fahrenheit) set(context, f, remember = false) else fahrenheit = f
+    }
+
+    fun set(context: Context, useFahrenheit: Boolean, remember: Boolean = true) {
+        if (remember) context.getSharedPreferences("thinn_settings", 0).edit().putString(KEY, if (useFahrenheit) "F" else "C").apply()
         fahrenheit = useFahrenheit
         // Widgets, the status chip and the notifications show temperatures too.
         runCatching { io.atmos.weather.widgets.WidgetSync.refreshCached(context.applicationContext) }

@@ -640,6 +640,7 @@
 1fcf4421	Descripción
 1fd07fc9	\nID de compilación · 
 1ff65e36	Iconos por hora
+1ffe6399	Se aplica al inicio, lugares, widgets, notificaciones, actividades en vivo y voz; las diferencias de temperatura también se convierten.
 201f4ed0	Intensidad en estaciones de terceros 4+ · se necesitan tres lecturas seguidas
 2022d179	Se forma niebla
 2030d1bd	Descargando… quedan unos 
@@ -1653,6 +1654,7 @@
 54eec568	 · Alarma
 54f00368	La presión baja rápido: alto riesgo de dolor de cabeza y articulaciones; si tienes asma o lesiones antiguas, prevén y descansa.
 54f6c21a	CWA · último informe sísmico
+550de5ee	Se usa en casi todo el mundo, como Taiwán, Hong Kong, Japón y Europa
 552b8110	Recordatorio de actualización de software
 556b91d1	Animación de inicio; toca para omitir
 5576f332	Frecuencia máxima
@@ -1759,6 +1761,7 @@
 5a2d720d	Simulacro del megaterremoto de Nankai
 5a2f2a31	Movimiento fuerte
 5a4cdc1b	ENE
+5a54d100	Equivalencias
 5a57b174	Ya casi: {0}
 5a67533e	JMA
 5a68ead5	☁  Radar · observado
@@ -2830,6 +2833,7 @@
 93c14ecb	Herramientas
 93cc91e4	Pronóstico de 11 días no disponible ahora
 93ce0f17	AQI {0}; mantén las ventanas cerradas
+93de01be	Las actividades en vivo vuelven a la Now Bar de Samsung; ya no se congela al abrir, al cambiar de pestaña ni al actualizar widgets
 93f3aa13	Tren de alta velocidad (THSR)
 9400f55c	Próxima tarea
 9406bc98	Averiguando en qué tren vas…
@@ -2895,6 +2899,7 @@
 96d34a74	Según la ubicación y la velocidad del teléfono; las horas de llegada son estimadas, así que sigue los anuncios de la estación y a bordo.
 96e0b0e1	Tainan
 96e2e9ce	Estimado en este teléfono · según magnitud, profundidad y distancia
+96e5405c	Ahora: {0}
 96fde8e5	{0} notificaciones recientes
 9706a5d4	Fuerza el dibujado a la frecuencia máxima del teléfono; consume más batería y calienta más. Desactivado, el sistema ajusta automáticamente
 972d58ef	Sigue las alertas oficiales de emergencia
@@ -3468,6 +3473,7 @@ b2e4e0b9	Pronóstico: MET Norway · CC BY 4.0 (fuente de respaldo)
 b2e861c8	SE
 b2efc59d	No se pudo guardar la tarea
 b2f672ed	Tamaño del compañero
+b308c7df	Se usa en Estados Unidos y algunos otros lugares
 b30bc5d8	Sin informes de sismos
 b30e2978	Aire
 b31ee470	© NLSC
@@ -3781,10 +3787,12 @@ c24e1372	Sensación máxima
 c27c3025	Resumen vespertino
 c282a394	Datos del tifón demasiado grandes
 c288e97c	{0} veces magnitud 4
+c28be9b9	Automático (región del teléfono)
 c28c78e9	Los eventos solo aparecen si tienen ubicación
 c2b211e4	Ubicación del teléfono (condado estimado según el centro más cercano)
 c2bcdcc9	Onda (clásico)
 c2ec65d5	Las notificaciones de thinn-khì están desactivadas en este dispositivo, así que no se pueden mostrar actividades en vivo ni otros recordatorios. Activa primero las notificaciones.
+c306a0bc	{0}° más que ayer
 c33f18ae	Reloj
 c344354a	Restablecer mapa
 c34b35dc	respeta el límite

@@ -89,6 +89,19 @@ private val cardLooks = mapOf(
 class HomeCardEditorState(order: List<String>, hidden: Set<String>) {
     var order by mutableStateOf(order)
     var hidden by mutableStateOf(hidden)
+
+    /** Where a card dragged [dy] pixels from its place lands, with rows [slot] pixels apart. */
+    fun landing(id: String, dy: Float, slot: Int): Int {
+        val from = order.indexOf(id); if (from < 0) return -1
+        return (from + (dy / slot.coerceAtLeast(1)).roundToInt()).coerceIn(0, order.lastIndex)
+    }
+    /** Drops the card there; returns how far it still has to glide (pixels) to its new place. */
+    fun drop(id: String, dy: Float, slot: Int): Float {
+        val from = order.indexOf(id); if (from < 0) return 0f
+        val to = landing(id, dy, slot)
+        if (to != from) order = order.toMutableList().apply { add(to, removeAt(from)) }
+        return dy - (to - from) * slot
+    }
 }
 
 @Composable fun HomeCardEditor(onClose: () -> Unit) {
@@ -112,15 +125,14 @@ class HomeCardEditorState(order: List<String>, hidden: Set<String>) {
     val gapPx = with(androidx.compose.ui.platform.LocalDensity.current) { 8.dp.roundToPx() }
     // Where the lifted card would land; the cards in between move aside to make room.
     val from = dragging?.let { order.indexOf(it) } ?: -1
-    val target = if (from < 0) -1 else (from + (dragY / slotPx).roundToInt()).coerceIn(0, order.lastIndex)
+    val target = dragging?.let { st.landing(it, dragY, slotPx) } ?: -1
     LaunchedEffect(target) { if (dragging != null && target >= 0) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
     val settle = remember { mutableStateMapOf<String, Animatable<Float, AnimationVector1D>>() }
     fun lift(id: String) { dragging = id; dragY = 0f; haptics.performHapticFeedback(HapticFeedbackType.LongPress) }
+    // Reads the drag as it is now (the gesture outlives this composition, so nothing is captured).
     fun drop() {
         val id = dragging ?: return
-        val f = order.indexOf(id); val t = target.coerceAtLeast(0)
-        val rest = dragY - (t - f) * slotPx
-        order = order.toMutableList().apply { add(t, removeAt(f)) }
+        val rest = st.drop(id, dragY, slotPx)
         dragging = null; dragY = 0f
         // The card glides from where the finger left it into its new place.
         scope.launch { settle.getOrPut(id) { Animatable(0f) }.apply { snapTo(rest); animateTo(0f, spring(.78f, 520f)) } }

@@ -244,6 +244,7 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
     var surfacesOpen by rememberSaveable {mutableStateOf(false)}
     var islandOpen by rememberSaveable {mutableStateOf(false)}
     var languageOpen by rememberSaveable {mutableStateOf(false)}
+    var unitOpen by rememberSaveable {mutableStateOf(false)}
     var sponsorOpen by rememberSaveable {mutableStateOf(false)}
     var dockOpen by rememberSaveable {mutableStateOf(false)}
     val dockDevice=LocalDevicePosture.current?.kind
@@ -253,10 +254,10 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
     val dockPosition=rememberTabletDockPosition()
     var lastDetail by rememberSaveable {mutableStateOf("appearance")}
     val settingsScroll=rememberScrollState()
-    val detailsVisible=themeOpen || appearanceOpen || accessibilityOpen || surfacesOpen || islandOpen || languageOpen || sponsorOpen || (dockOpen&&showDockPosition)
+    val detailsVisible=themeOpen || appearanceOpen || accessibilityOpen || surfacesOpen || islandOpen || languageOpen || sponsorOpen || unitOpen || (dockOpen&&showDockPosition)
     SideEffect {onDetailVisibility(detailsVisible)}
     DisposableEffect(Unit) {onDispose {onDetailVisibility(false)}}
-    androidx.activity.compose.BackHandler(enabled=detailsVisible) {appearanceOpen=false;themeOpen=false;accessibilityOpen=false;surfacesOpen=false;islandOpen=false;languageOpen=false;dockOpen=false;sponsorOpen=false}
+    androidx.activity.compose.BackHandler(enabled=detailsVisible) {appearanceOpen=false;themeOpen=false;accessibilityOpen=false;surfacesOpen=false;islandOpen=false;languageOpen=false;dockOpen=false;sponsorOpen=false;unitOpen=false}
     val appearanceContent:@Composable ()->Unit = {
         IOS27AppearancePage(onBack={appearanceOpen=false},advancedSettings={
             // 玻璃: a live preview card, then the three looks and the fine controls.
@@ -327,7 +328,7 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
         }
     }
     AdaptivePageFrame(Modifier.background(palette.background).imePadding(),maxContentWidth=1280.dp) {
-    WorkspaceSettingsStack(nested=detailsVisible,onBack={appearanceOpen=false;themeOpen=false;accessibilityOpen=false;surfacesOpen=false;islandOpen=false;languageOpen=false;dockOpen=false;sponsorOpen=false},
+    WorkspaceSettingsStack(nested=detailsVisible,onBack={appearanceOpen=false;themeOpen=false;accessibilityOpen=false;surfacesOpen=false;islandOpen=false;languageOpen=false;dockOpen=false;sponsorOpen=false;unitOpen=false},
         modifier=Modifier.fillMaxSize(),root={
     Column(Modifier.fillMaxSize().background(palette.background).statusBarsPadding().navigationBarsPadding()) {
         // iOS Settings: a large title, the search field always under it, then inset groups.
@@ -359,11 +360,10 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
                 }
             }
             Spacer(Modifier.height(22.dp))
-            val unitContext=androidx.compose.ui.platform.LocalContext.current
-            fun open(detail:String){appearanceOpen=false;themeOpen=false;accessibilityOpen=false;surfacesOpen=false;islandOpen=false;languageOpen=false;dockOpen=false;sponsorOpen=false
+            fun open(detail:String){appearanceOpen=false;themeOpen=false;accessibilityOpen=false;surfacesOpen=false;islandOpen=false;languageOpen=false;dockOpen=false;sponsorOpen=false;unitOpen=false
                 lastDetail=detail
                 when(detail){"appearance"->appearanceOpen=true;"theme"->themeOpen=true;"surfaces"->surfacesOpen=true;"island"->islandOpen=true
-                    "language"->languageOpen=true;"dock"->dockOpen=true;"sponsor"->sponsorOpen=true;else->accessibilityOpen=true}}
+                    "language"->languageOpen=true;"dock"->dockOpen=true;"sponsor"->sponsorOpen=true;"unit"->unitOpen=true;else->accessibilityOpen=true}}
             // Like the account card at the top of iOS Settings: supporting the app through Google Play.
             if(search.isEmpty()){
                 io.atmos.weather.support.SponsorSettingsCard{open("sponsor")}
@@ -376,7 +376,7 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
                     SettingsEntry("軟體更新",Icons.Rounded.SystemUpdate,IOSColors.gray,onUpdateCenter),
                     SettingsEntry("語言 · Language",Icons.Rounded.Translate,IOSColors.blue,{open("language")},"language"),
                     // One tap switches °C and °F everywhere: pages, widgets, notifications and voice.
-                    SettingsEntry("溫度單位",Icons.Rounded.Thermostat,IOSColors.orange,{Temp.set(unitContext,!Temp.fahrenheit)},"unit")),
+                    SettingsEntry("溫度單位",Icons.Rounded.Thermostat,IOSColors.orange,{open("unit")},"unit")),
                 "顯示與操作" to listOfNotNull(
                     SettingsEntry("外觀",Icons.Rounded.LightMode,IOSColors.blue,{open("appearance")},"appearance"),
                     SettingsEntry("主題顏色",Icons.Rounded.Palette,IOSColors.cyan,{open("theme")},"theme"),
@@ -405,9 +405,9 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
                     if(title.isNotEmpty())Text(title,fontSize=14.sp,color=palette.onSurfaceVariant,modifier=Modifier.padding(start=16.dp,bottom=7.dp))
                     IOSV25SettingsGroup {
                         shown.forEachIndexed {index,row ->IOSV25SettingsCell(row.title,"",row.icon,row.color,
-                            trailing=if(row.detail=="dock")dockPosition.title else if(row.detail=="unit")(if(Temp.fahrenheit)"華氏 °F" else "攝氏 °C") else "",last=index==shown.lastIndex,selected=LocalWorkspaceDetailTitle.current==row.title||
+                            trailing=if(row.detail=="dock")dockPosition.title else if(row.detail=="unit")(if(Temp.fahrenheit)"°F" else "°C") else "",last=index==shown.lastIndex,selected=LocalWorkspaceDetailTitle.current==row.title||
                                 (detailsVisible&&row.detail!=null&&row.detail==lastDetail),
-                            onClick={if(row.detail==null){appearanceOpen=false;themeOpen=false;accessibilityOpen=false;surfacesOpen=false;islandOpen=false;languageOpen=false;dockOpen=false;sponsorOpen=false};row.action()})}
+                            onClick={if(row.detail==null){appearanceOpen=false;themeOpen=false;accessibilityOpen=false;surfacesOpen=false;islandOpen=false;languageOpen=false;dockOpen=false;sponsorOpen=false;unitOpen=false};row.action()})}
                     }
                     Spacer(Modifier.height(28.dp))
                 }
@@ -418,7 +418,7 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
                 modifier=Modifier.fillMaxWidth(),textAlign=androidx.compose.ui.text.style.TextAlign.Center)
             Spacer(Modifier.height(workspaceBottomPadding(if(LocalWorkspaceLayout.current.tablet)24.dp else 120.dp)))
         }
-    }},detail={AdaptivePageFrame(maxContentWidth=760.dp){when(lastDetail){"theme"->ThemeColorPage{themeOpen=false};"appearance"->appearanceContent();"surfaces"->WidgetSettingsPage{surfacesOpen=false};"island"->IslandSettingsPage{islandOpen=false};"language"->LanguagePage{languageOpen=false};"dock"->TabletDockSettingsPage{dockOpen=false};"sponsor"->io.atmos.weather.support.SponsorPage{sponsorOpen=false};else->accessibilityContent()}}})
+    }},detail={AdaptivePageFrame(maxContentWidth=760.dp){when(lastDetail){"theme"->ThemeColorPage{themeOpen=false};"appearance"->appearanceContent();"surfaces"->WidgetSettingsPage{surfacesOpen=false};"island"->IslandSettingsPage{islandOpen=false};"language"->LanguagePage{languageOpen=false};"unit"->TemperatureUnitPage{unitOpen=false};"dock"->TabletDockSettingsPage{dockOpen=false};"sponsor"->io.atmos.weather.support.SponsorPage{sponsorOpen=false;unitOpen=false};else->accessibilityContent()}}})
     }
 }
 private data class SettingsEntry(val title:String,val icon:androidx.compose.ui.graphics.vector.ImageVector,

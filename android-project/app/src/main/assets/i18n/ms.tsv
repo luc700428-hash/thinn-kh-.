@@ -640,6 +640,7 @@
 1fcf4421	Penerangan cuaca
 1fd07fc9	\nID binaan · 
 1ff65e36	Ikon setiap jam
+1ffe6399	Digunakan pada laman utama, tempat, widget, pemberitahuan, kemas kini langsung dan suara; perbezaan suhu turut ditukar.
 201f4ed0	Keamatan stesen pihak ketiga 4+ · memerlukan tiga bacaan berturut-turut
 2022d179	Kabus terbentuk
 2030d1bd	Memuat turun… kira-kira 
@@ -1653,6 +1654,7 @@
 54eec568	 · Penggera
 54f00368	Tekanan menurun dengan cepat, dengan risiko tinggi sakit kepala dan sakit sendi. Jika anda menghidap asma atau kecederaan lama yang mudah berulang, bersedia lebih awal dan elakkan terlalu memaksa diri.
 54f6c21a	CWA · laporan gempa bumi terkini
+550de5ee	Digunakan di kebanyakan tempat termasuk Taiwan, Hong Kong, Jepun dan Eropah
 552b8110	Peringatan kemas kini perisian
 556b91d1	Animasi pembukaan; ketik untuk langkau
 5576f332	Kadar segar semula tertinggi
@@ -1759,6 +1761,7 @@
 5a2d720d	Latihan gempa besar Palung Nankai
 5a2f2a31	Gegaran kuat
 5a4cdc1b	TTL
+5a54d100	Perbandingan
 5a57b174	Hampir tiba masa: {0}
 5a67533e	JMA
 5a68ead5	☁  Radar · dicerap
@@ -2830,6 +2833,7 @@
 93c14ecb	Alat
 93cc91e4	Ramalan 11 hari tidak tersedia sekarang
 93ce0f17	AQI {0}; tutup tingkap
+93de01be	Kemas Kini Langsung pada telefon Samsung kembali ke Now Bar; tiada lagi sekatan semasa dibuka, menukar tab atau widget dikemas kini
 93f3aa13	HSR
 9400f55c	Tugasan seterusnya
 9406bc98	Mengenal pasti kereta api yang anda naiki…
@@ -2895,6 +2899,7 @@
 96d34a74	Berdasarkan lokasi dan kelajuan telefon; masa ketibaan ialah anggaran, jadi ikut pengumuman stesen dan dalam kereta api.
 96e0b0e1	Tainan
 96e2e9ce	Anggaran telefon ini · daripada magnitud, kedalaman dan jarak
+96e5405c	Kini: {0}
 96fde8e5	{0} pemberitahuan terkini
 9706a5d4	Memaksa paparan pada Hz maksimum telefon; menggunakan lebih banyak bateri dan lebih panas. Apabila dimatikan, sistem melaraskan secara automatik
 972d58ef	Ikut amaran kecemasan rasmi
@@ -3468,6 +3473,7 @@ b2e4e0b9	Ramalan: MET Norway · CC BY 4.0 (sumber sandaran)
 b2e861c8	TG
 b2efc59d	Tidak dapat menyimpan tugasan
 b2f672ed	Saiz rakan
+b308c7df	Digunakan di Amerika Syarikat dan beberapa tempat lain
 b30bc5d8	Belum ada laporan gempa
 b30e2978	Udara
 b31ee470	© NLSC
@@ -3781,10 +3787,12 @@ c24e1372	Terasa tertinggi
 c27c3025	Taklimat petang
 c282a394	Data taufan terlalu besar
 c288e97c	{0} kali magnitud 4
+c28be9b9	Automatik (kawasan telefon)
 c28c78e9	Acara perlu ada lokasi untuk muncul
 c2b211e4	Lokasi telefon (daerah dianggar daripada pusat terdekat)
 c2bcdcc9	Riak (klasik)
 c2ec65d5	Pemberitahuan untuk thinn-khì dimatikan pada peranti ini, jadi aktiviti langsung dan peringatan lain tidak dapat dipaparkan. Sila hidupkan pemberitahuan dahulu.
+c306a0bc	{0}° lebih panas daripada semalam
 c33f18ae	Jam
 c344354a	Set semula peta
 c34b35dc	sila patuhi had laju

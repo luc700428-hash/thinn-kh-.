@@ -640,6 +640,7 @@
 1fcf4421	Weather description
 1fd07fc9	\nBuild ID · 
 1ff65e36	Hourly icons
+1ffe6399	Applies to the home page, places, widgets, notifications, live updates and spoken weather; temperature differences are converted too.
 201f4ed0	Third-party station intensity 4+ · needs three readings in a row
 2022d179	Fog forming
 2030d1bd	Downloading… about 
@@ -1653,6 +1654,7 @@
 54eec568	 · Alarm
 54f00368	Pressure is dropping fast, with a high risk of headaches and joint pain. If you have asthma or old injuries that flare up, prepare ahead and avoid overexertion.
 54f6c21a	CWA · latest earthquake report
+550de5ee	Used in most places, including Taiwan, Hong Kong, Japan and Europe
 552b8110	Software update reminder
 556b91d1	Opening animation; tap to skip
 5576f332	Highest refresh rate
@@ -1759,6 +1761,7 @@
 5a2d720d	Nankai Trough megaquake drill
 5a2f2a31	Strong shaking
 5a4cdc1b	ENE
+5a54d100	Comparison
 5a57b174	Almost time: {0}
 5a67533e	JMA
 5a68ead5	☁  Radar · observed
@@ -2830,6 +2833,7 @@
 93c14ecb	Tools
 93cc91e4	11-day forecast unavailable right now
 93ce0f17	AQI {0}; keep windows closed
+93de01be	Live Updates on Samsung phones are back in the Now Bar; no more freezes at launch, when switching tabs or when widgets update
 93f3aa13	HSR
 9400f55c	Next to-do
 9406bc98	Working out which train you're on…
@@ -2895,6 +2899,7 @@
 96d34a74	Based on phone location and speed; arrival times are estimates, so follow station and on-board announcements.
 96e0b0e1	Tainan
 96e2e9ce	Estimated on this phone · from magnitude, depth and distance
+96e5405c	Now: {0}
 96fde8e5	{0} recent notifications
 9706a5d4	Forces drawing at the phone's maximum Hz; uses more battery and runs warmer. When off, the system adjusts automatically
 972d58ef	Follow official emergency alerts
@@ -3468,6 +3473,7 @@ b2e4e0b9	Forecast: MET Norway · CC BY 4.0 (backup source)
 b2e861c8	SE
 b2efc59d	Couldn't save task
 b2f672ed	Buddy size
+b308c7df	Used in the United States and a few other places
 b30bc5d8	No earthquake reports yet
 b30e2978	Air
 b31ee470	© NLSC
@@ -3781,10 +3787,12 @@ c24e1372	Highest feels-like
 c27c3025	Evening briefing
 c282a394	Typhoon data too large
 c288e97c	{0} times magnitude 4
+c28be9b9	Automatic (phone region)
 c28c78e9	Events need a location to appear
 c2b211e4	Phone location (county estimated from the nearest centre)
 c2bcdcc9	Ripple (classic)
 c2ec65d5	Notifications for thinn-khì are off on this device, so live activities and other reminders can't show. Please turn on notifications first.
+c306a0bc	{0}° warmer than yesterday
 c33f18ae	Clock
 c344354a	Reset map
 c34b35dc	please keep to the limit

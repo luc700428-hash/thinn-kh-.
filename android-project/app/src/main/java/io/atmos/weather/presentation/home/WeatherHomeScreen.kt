@@ -280,12 +280,14 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
     // Changing page always shows the full bar again.
     LaunchedEffect(mainPager.currentPage){dockMinimized=false}
     val tabResetEpochs=remember {mutableStateListOf(0,0,0,0)}
+    // A tab tap goes straight to its page, like a native tab bar. Sliding there built every page in
+    // between (the live quake map on the way to Settings) and stuttered on quick taps.
     fun showMainTab(index:Int,exitDelay:Long=0L) {
         mainTabJob?.cancel()
         mainTabJob=mainPagerScope.launch {
             if(exitDelay>0)delay(exitDelay)
-            if(reduceCityMotion)mainPager.scrollToPage(index.coerceIn(0,3))
-            else mainPager.animateScrollToPage(index.coerceIn(0,3))
+            val target=index.coerceIn(0,3)
+            if(target!=mainPager.currentPage)mainPager.scrollToPage(target)
             dockRequestedTab=null
         }
     }
@@ -591,7 +593,8 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
             settingsDetailOpen||weatherAlarmOpen||updatePageOpen||locationOpen||nativeRadarOpen||lifeOpen
         clearWorkspaceDetails()
         val target=requested.coerceIn(0,3);dockRequestedTab=target
-        if(!tabletWindow)setOf(mainPager.currentPage,target).forEach{tab->tabResetEpochs[tab]=tabResetEpochs[tab]+1}
+        // Only the page being opened starts fresh; rebuilding the page being left was wasted work mid-switch.
+        if(!tabletWindow)tabResetEpochs[target]=tabResetEpochs[target]+1
         showMainTab(target,if(leaving&&!reducedMotion)160L else 0L)
     }
     val workspaceDetailTitle=when {

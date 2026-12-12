@@ -640,6 +640,7 @@
 1fcf4421	Descrição
 1fd07fc9	\nID da build · 
 1ff65e36	Ícones por hora
+1ffe6399	Vale para a tela inicial, lugares, widgets, notificações, atualizações ao vivo e voz; as diferenças de temperatura também são convertidas.
 201f4ed0	Intensidade em estações de terceiros 4+ · são necessárias três leituras seguidas
 2022d179	Formação de nevoeiro
 2030d1bd	Baixando… faltam cerca de 
@@ -1653,6 +1654,7 @@
 54eec568	 · Alarme
 54f00368	A pressão cai rápido: alto risco de dor de cabeça e nas articulações; se você tem asma ou lesões antigas, previna-se e descanse.
 54f6c21a	CWA · último relatório de terremoto
+550de5ee	Usado na maioria dos lugares, como Taiwan, Hong Kong, Japão e Europa
 552b8110	Lembrete de atualização de software
 556b91d1	Animação de abertura; toque para pular
 5576f332	Taxa máxima
@@ -1759,6 +1761,7 @@
 5a2d720d	Simulado do megassismo de Nankai
 5a2f2a31	Tremor forte
 5a4cdc1b	ENE
+5a54d100	Equivalências
 5a57b174	Quase na hora: {0}
 5a67533e	JMA
 5a68ead5	☁  Radar · observado
@@ -2830,6 +2833,7 @@
 93c14ecb	Ferramentas
 93cc91e4	Previsão de 11 dias indisponível agora
 93ce0f17	AQI {0}; mantenha as janelas fechadas
+93de01be	As atualizações ao vivo voltam à Now Bar da Samsung; sem travamentos ao abrir, ao trocar de aba ou ao atualizar widgets
 93f3aa13	Trem de alta velocidade (THSR)
 9400f55c	Próxima tarefa
 9406bc98	Descobrindo em qual trem você está…
@@ -2895,6 +2899,7 @@
 96d34a74	Com base na localização e na velocidade do celular; os horários de chegada são estimados, então siga os avisos da estação e a bordo.
 96e0b0e1	Tainan
 96e2e9ce	Estimado neste telefone · pela magnitude, profundidade e distância
+96e5405c	Atual: {0}
 96fde8e5	{0} notificações recentes
 9706a5d4	Força o desenho na taxa máxima do celular; gasta mais bateria e esquenta mais. Desativado, o sistema ajusta automaticamente
 972d58ef	Siga os alertas oficiais de emergência
@@ -3468,6 +3473,7 @@ b2e4e0b9	Previsão: MET Norway · CC BY 4.0 (fonte reserva)
 b2e861c8	SE
 b2efc59d	Não foi possível salvar a tarefa
 b2f672ed	Tamanho do companheiro
+b308c7df	Usado nos Estados Unidos e em alguns outros lugares
 b30bc5d8	Sem relatórios de sismos
 b30e2978	Ar
 b31ee470	© NLSC
@@ -3781,10 +3787,12 @@ c24e1372	Sensação máxima
 c27c3025	Boletim da noite
 c282a394	Dados do tufão grandes demais
 c288e97c	{0} vezes magnitude 4
+c28be9b9	Automático (região do telefone)
 c28c78e9	Os eventos só aparecem se tiverem local
 c2b211e4	Localização do celular (condado estimado pelo centro mais próximo)
 c2bcdcc9	Ondulação (clássico)
 c2ec65d5	As notificações do thinn-khì estão desativadas neste aparelho, então atividades ao vivo e outros lembretes não podem aparecer. Ative as notificações primeiro.
+c306a0bc	{0}° a mais que ontem
 c33f18ae	Relógio
 c344354a	Redefinir mapa
 c34b35dc	respeite o limite
