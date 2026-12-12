@@ -1,12 +1,15 @@
 package io.atmos.weather.ui
 
-import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
-import java.util.Locale
-import java.util.concurrent.ConcurrentHashMap
-import java.util.zip.CRC32
+import io.atmos.weather.core.Bundled
+import io.atmos.weather.core.Crc32
+import io.atmos.weather.core.HanChars
+import io.atmos.weather.core.Phone
+import io.atmos.weather.core.Prefs
+import io.atmos.weather.core.SharedCache
+import kotlin.concurrent.Volatile
 
 /**
  * 語言 / Language. The app is written in Traditional Chinese (Taiwan); every other language is a
@@ -17,15 +20,19 @@ import java.util.zip.CRC32
  * pieces (numbers, names) are kept, and words inside them are translated too. A sentence with no
  * translation shows in Chinese rather than wrong, and composite lines ("多雲 · 25°") are translated
  * piece by piece.
+ *
+ * Shared by the Android and iPhone apps (both read the same tables); Android adds `locale` and the
+ * Context-taking helpers in androidMain.
  */
 object I18n {
-    enum class Lang(val code: String, val label: String, val locale: Locale) {
-        SYSTEM("system", "跟隨系統", Locale.getDefault()),
-        ZH_TW("zh-TW", "繁體中文（臺灣）", Locale.TAIWAN), ZH_HK("zh-HK", "繁體中文（香港）", Locale("zh", "HK")), ZH_CN("zh-CN", "简体中文", Locale.SIMPLIFIED_CHINESE),
-        EN("en", "English", Locale.ENGLISH), JA("ja", "日本語", Locale.JAPANESE), KO("ko", "한국어", Locale.KOREAN),
-        VI("vi", "Tiếng Việt", Locale("vi")), MS("ms", "Bahasa Melayu", Locale("ms")), ID("id", "Bahasa Indonesia", Locale("in")),
-        TH("th", "ไทย", Locale("th")), FR("fr", "Français", Locale.FRENCH), DE("de", "Deutsch", Locale.GERMAN),
-        ES("es", "Español", Locale("es")), PT("pt", "Português", Locale("pt")),
+    /** [tag] is the language for dates, numbers and the voice ("" = the phone's own). */
+    enum class Lang(val code: String, val label: String, val tag: String) {
+        SYSTEM("system", "跟隨系統", ""),
+        ZH_TW("zh-TW", "繁體中文（臺灣）", "zh-TW"), ZH_HK("zh-HK", "繁體中文（香港）", "zh-HK"), ZH_CN("zh-CN", "简体中文", "zh-CN"),
+        EN("en", "English", "en"), JA("ja", "日本語", "ja"), KO("ko", "한국어", "ko"),
+        VI("vi", "Tiếng Việt", "vi"), MS("ms", "Bahasa Melayu", "ms"), ID("id", "Bahasa Indonesia", "in"),
+        TH("th", "ไทย", "th"), FR("fr", "Français", "fr"), DE("de", "Deutsch", "de"),
+        ES("es", "Español", "es"), PT("pt", "Português", "pt"),
     }
 
     const val PREF = "app_language"
@@ -42,46 +49,47 @@ object I18n {
         val map = hkMap
         return rx.replace(s) { m -> map[m.value] ?: m.value }
     }
-    private val cache = ConcurrentHashMap<String, String>()
-    @Volatile private var app: Context? = null
+    private val cache = SharedCache()
 
     /** [key] is the longest literal piece, used to skip templates cheaply before trying the regex. */
     private class Template(val regex: Regex, val translated: String, val literal: String, val key: String)
 
     /** The language to use for "follow the system". */
-    fun fromSystem(locale: Locale = Locale.getDefault()): Lang {
-        val tag = locale.toLanguageTag()
+    fun fromSystem(tag: String = Phone.languageTag()): Lang {
+        val parts = tag.replace('_', '-').split('-').filter { it.isNotEmpty() }
+        val language = parts.firstOrNull()?.lowercase().orEmpty()
+        val rest = parts.drop(1)
+        val country = rest.firstOrNull { it.length == 2 && it.all { c -> c.isLetter() } }?.uppercase()
         return when {
-            locale.language == "zh" && (tag.contains("Hans") || locale.country in listOf("CN", "SG")) -> Lang.ZH_CN
-            locale.language == "zh" && (locale.country in listOf("HK", "MO") || tag.contains("-HK") || tag.contains("-MO")) -> Lang.ZH_HK
-            locale.language == "zh" -> Lang.ZH_TW
-            locale.language == "in" || locale.language == "id" -> Lang.ID
-            else -> Lang.entries.firstOrNull { it != Lang.SYSTEM && it.locale.language == locale.language } ?: Lang.EN
+            language == "zh" && (rest.any { it.equals("Hans", true) } || country in listOf("CN", "SG")) -> Lang.ZH_CN
+            language == "zh" && country in listOf("HK", "MO") -> Lang.ZH_HK
+            language == "zh" -> Lang.ZH_TW
+            language == "in" || language == "id" -> Lang.ID
+            else -> Lang.entries.firstOrNull { it != Lang.SYSTEM && it.tag == language } ?: Lang.EN
         }
     }
 
-    fun chosen(ctx: Context): Lang = Lang.entries.firstOrNull { it.code == ctx.getSharedPreferences("thinn_settings", 0).getString(PREF, "system") } ?: Lang.SYSTEM
+    fun chosen(): Lang = Lang.entries.firstOrNull { it.code == Prefs("thinn_settings").getString(PREF, "system") } ?: Lang.SYSTEM
 
-    fun init(ctx: Context) {
-        app = ctx.applicationContext
-        val chosen = chosen(ctx)
-        load(ctx, if (chosen == Lang.SYSTEM) fromSystem() else chosen)
+    fun init() {
+        val chosen = chosen()
+        load(if (chosen == Lang.SYSTEM) fromSystem() else chosen)
     }
 
-    fun set(ctx: Context, lang: Lang) {
-        ctx.getSharedPreferences("thinn_settings", 0).edit().putString(PREF, lang.code).apply()
-        load(ctx, if (lang == Lang.SYSTEM) fromSystem() else lang)
+    fun set(lang: Lang) {
+        Prefs("thinn_settings").edit { putString(PREF, lang.code) }
+        load(if (lang == Lang.SYSTEM) fromSystem() else lang)
     }
 
-    private fun load(ctx: Context, lang: Lang) {
-        HanVariants.init(ctx)
-        Temp.init(ctx)
+    private fun load(lang: Lang) {
+        HanVariants.init()
+        Temp.init()
         current = lang
         cache.clear()
         if (lang == Lang.ZH_TW) { table = emptyMap(); templates = emptyList(); revision++; return }
         val map = HashMap<Long, String>(8192)
         runCatching {
-            ctx.assets.open("i18n/${lang.code}.tsv").bufferedReader().useLines { lines ->
+            Bundled.text("i18n/${lang.code}.tsv")!!.lineSequence().let { lines ->
                 lines.forEach { line ->
                     val tab = line.indexOf('\t'); if (tab <= 0) return@forEach
                     val id = line.substring(0, tab).toLongOrNull(16) ?: return@forEach
@@ -94,7 +102,7 @@ object I18n {
             // Hong Kong is the same written Chinese with its own words: the table holds whole
             // sentences, and live text (forecasts, server messages) gets the word list.
             hkWords = runCatching {
-                ctx.assets.open("i18n/zh-HK-words.tsv").bufferedReader().readLines().mapNotNull { l ->
+                Bundled.text("i18n/zh-HK-words.tsv")!!.lines().mapNotNull { l ->
                     val t = l.indexOf('\t'); if (t <= 0) null else l.substring(0, t) to l.substring(t + 1)
                 }.sortedByDescending { it.first.length }
             }.getOrDefault(emptyList())
@@ -103,7 +111,7 @@ object I18n {
             templates = emptyList(); revision++; return
         }
         templates = runCatching {
-            ctx.assets.open("i18n/templates.tsv").bufferedReader().readLines().mapNotNull { line ->
+            Bundled.text("i18n/templates.tsv")!!.lines().mapNotNull { line ->
                 val tab = line.indexOf('\t'); if (tab <= 0) return@mapNotNull null
                 val id = line.substring(0, tab).toLongOrNull(16) ?: return@mapNotNull null
                 val pattern = line.substring(tab + 1).replace("\\n", "\n")
@@ -126,7 +134,7 @@ object I18n {
         revision++
     }
 
-    fun id(s: String): Long = CRC32().apply { update(s.toByteArray(Charsets.UTF_8)) }.value
+    fun id(s: String): Long = Crc32.of(s)
 
     private val han = Regex("[\\u4e00-\\u9fff]")
     private val separators = listOf("\n", " · ", "・", "；", "，", "：", " / ", "、")
@@ -254,27 +262,9 @@ object I18n {
     private fun localSeparator(sep: String): String = if (current == Lang.ZH_CN || current == Lang.ZH_HK || current == Lang.JA) sep else when (sep) {
         "，" -> ", "; "；" -> "; "; "：" -> ": "; "、" -> ", "; else -> sep
     }
-
-    /** The locale for dates, numbers and the voice. */
-    val locale: Locale get() = if (current == Lang.ZH_TW) Locale.TAIWAN else current.locale
 }
 
-/** Shorthand for code outside Compose text (notifications, speech, widget views). */
-fun tr(s: String): String = Temp.text(I18n.t(s))
-
-/** A spoken label (content or state description) in the chosen language. */
-fun trd(s: String): String = Temp.text(I18n.t(s))
-@JvmName("trdNullable") fun trd(s: String?): String? = s?.let { Temp.text(I18n.t(it)) }
-@JvmName("trdChars") fun trd(s: CharSequence): String = Temp.text(I18n.t(s.toString()))
-
-/**
- * A date pattern in the chosen language: [chinese] (with 月/日/週) for Chinese, otherwise [other],
- * always with that language's own weekday and month names.
- */
-fun localDates(chinese: String, other: String = chinese): java.time.format.DateTimeFormatter =
-    java.time.format.DateTimeFormatter.ofPattern(if (I18n.current.hanScriptChinese()) chinese else other, I18n.locale)
-
-internal fun I18n.Lang.hanScriptChinese() = code.startsWith("zh")
+fun I18n.Lang.hanScriptChinese() = code.startsWith("zh")
 
 
 /**
@@ -282,21 +272,11 @@ internal fun I18n.Lang.hanScriptChinese() = code.startsWith("zh")
  * Traditional way. One character to one, without the ones that are ambiguous in names (台, 里, 谷…).
  */
 object HanVariants {
-    @Volatile private var map: Map<Char, Char> = emptyMap()
-    fun init(ctx: Context) {
-        if (map.isNotEmpty()) return
-        map = runCatching {
-            val s = ctx.assets.open("i18n/s2t-chars.txt").bufferedReader(Charsets.UTF_8).use { it.readText() }
-            HashMap<Char, Char>(s.length).apply { var i = 0; while (i + 1 < s.length) { put(s[i], s[i + 1]); i += 2 } }
-        }.getOrDefault(emptyMap())
+    fun init() {
+        if (HanChars.ready) return
+        Bundled.text("i18n/s2t-chars.txt")?.let { HanChars.load(it) }
     }
     /** For tests and previews that do not load the language tables. */
-    internal fun use(pairs: Map<Char, Char>) { map = pairs }
-    fun traditional(s: String): String {
-        val m = map
-        if (m.isEmpty() || I18n.current == I18n.Lang.ZH_CN) return s
-        var changed = false
-        val out = CharArray(s.length) { i -> val c = s[i]; m[c]?.also { changed = true } ?: c }
-        return if (changed) String(out) else s
-    }
+    fun use(pairs: Map<Char, Char>) { HanChars.use(pairs) }
+    fun traditional(s: String): String = if (I18n.current == I18n.Lang.ZH_CN) s else HanChars.traditional(s)
 }

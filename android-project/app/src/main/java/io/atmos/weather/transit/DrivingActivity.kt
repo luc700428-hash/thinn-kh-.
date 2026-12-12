@@ -1,5 +1,7 @@
 package io.atmos.weather.transit
 
+import io.atmos.weather.ui.locale
+
 import android.Manifest
 import android.app.PictureInPictureParams
 import android.content.Context

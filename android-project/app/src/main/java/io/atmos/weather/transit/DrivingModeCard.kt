@@ -1,5 +1,7 @@
 package io.atmos.weather.transit
 
+import io.atmos.weather.ui.locale
+
 import android.speech.tts.TextToSpeech
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing

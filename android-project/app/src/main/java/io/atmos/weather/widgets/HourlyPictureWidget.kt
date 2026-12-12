@@ -1,5 +1,7 @@
 package io.atmos.weather.widgets
 
+import io.atmos.weather.ui.locale
+
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap

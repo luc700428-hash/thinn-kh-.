@@ -1,5 +1,7 @@
 package io.atmos.weather.transit
 
+import io.atmos.weather.ui.locale
+
 import android.content.Context
 import android.location.Geocoder
 import androidx.compose.animation.core.Animatable

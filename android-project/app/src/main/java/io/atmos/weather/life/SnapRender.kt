@@ -1,5 +1,7 @@
 package io.atmos.weather.life
 
+import io.atmos.weather.ui.locale
+
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory

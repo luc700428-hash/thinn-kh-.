@@ -1,4 +1,6 @@
 package io.atmos.weather
+
+import io.atmos.weather.ui.init
 import android.app.Activity
 import android.app.Application
 import android.os.Bundle
@@ -6,6 +8,12 @@ import io.atmos.weather.ui.HighRefreshWindow
 class ThinnApplication:Application() {
     override fun onCreate() {
         super.onCreate()
+        // Each settings file starts loading from disk on its own thread as soon as it is first
+        // named; naming them all here lets them load side by side, so later reads rarely wait.
+        for (name in WARM_PREFERENCES) getSharedPreferences(name, MODE_PRIVATE)
+        // Code shared with the iPhone app reads settings and bundled files through this.
+        io.atmos.weather.core.AndroidApp.init(this)
+        io.atmos.weather.ui.Temp.onUnitChanged = { io.atmos.weather.widgets.WidgetSync.refreshCached(this) }
         CrashDiagnostics.install(this)
         MainThreadWatch.start(this)
         io.atmos.weather.ui.AppThemeColors.initialize(this)
@@ -29,5 +37,9 @@ class ThinnApplication:Application() {
     override fun onTrimMemory(level:Int) {
         super.onTrimMemory(level)
         MemoryRelief.onTrim(level)
+    }
+    companion object {
+        /** Settings files read soon after launch (screens, widgets, alerts). */
+        val WARM_PREFERENCES = listOf("thinn_settings", "thinn_seismic_v15", "weather_cache", "atmos_settings", "thinn_alarms")
     }
 }

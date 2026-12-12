@@ -1,5 +1,7 @@
 package io.atmos.weather.life
 
+import io.atmos.weather.ui.locale
+
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent

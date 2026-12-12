@@ -1,5 +1,7 @@
 package io.atmos.weather.earthquake
 
+import io.atmos.weather.ui.locale
+
 import io.atmos.weather.ui.I18n
 import java.util.Locale
 

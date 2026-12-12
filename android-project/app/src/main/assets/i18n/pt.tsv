@@ -5,6 +5,7 @@
 002ada7c	85 Sky Tower, Kaohsiung
 0037d975	Verificando o tempo na estrada à frente…
 0039cd66	Aguardando observações das estações
+004a1d35	Idioma
 004a8ee5	Manual
 0066ef23	Ainda não há dados de vento
 006db507	Perigoso
@@ -732,6 +733,7 @@
 2455a9c9	Fora de Taiwan: mude para radar global
 245dd61b	As tarefas ficam salvas neste celular. Com os lembretes ativados, o Android pode atrasá-los por causa das configurações de bateria; a permissão de notificações do sistema precisa estar ativada.
 2460a15f	Emitido {0} · ver detalhes no app ›
+24794367	Próxima da temperatura real
 247d78d0	Neve
 2486fb30	Taipei 101 · cidade em miniatura
 248e2c3f	{0} · {1} km/h
@@ -920,6 +922,7 @@
 2eaee054	Arraste o céu com o dedo; faça pinça para zoom
 2eb9494f	Cidade de Kaohsiung
 2ed53642	Último terremoto
+2ede7d8e	Celsius
 2edfe84d	Chuva {0}
 2eedf09a	Radar de velocidade à frente
 2f027801	Crepúsculo
@@ -1277,6 +1280,7 @@
 4050f9c4	, limite {0} km/h
 4060a366	Leve
 4061a03b	Dounan
+40630d62	Local não encontrado. Tente outra grafia
 4082735b	Informações de versão OTA inválidas ou grandes demais
 409ee9b5	 · expirado
 40a82f6f	Esta atualização inclui um novo idioma, uma busca de lugares melhor e correções:
@@ -1750,6 +1754,7 @@
 59b0b077	Nangang
 59bebe71	Animação de demonstração, toque para repetir
 59c1569f	Este fim de semana
+59c68a47	Fahrenheit
 59cf9332	Hoje a mínima é de {0} graus, a máxima de {1} graus e agora faz {2} graus
 59d9f1c2	Índice UV
 59dd1e73	Escolher da galeria
@@ -1815,6 +1820,7 @@
 5c2312e2	manhã
 5c4f1662	Estação de terceiros da ExpTech {0}: {1}, confirmado repetidamente; não é um alerta oficial de terremoto
 5c527ac5	Feliz
+5c5cf429	Aplica-se às temperaturas, máximas e mínimas e sensação térmica.
 5c69b1f8	Período anunciado
 5c78815c	Suave · arpejos de marimba · 104 BPM
 5c9a30dc	Sobre
@@ -1854,6 +1860,7 @@
 5e2fa8f6	A localizar epicentro
 5e779051	Ópera de Sydney
 5e7c30b5	Leve um corta-vento leve
+5e9f5667	Previsão de 10 dias
 5eb050ae	Lienchiang
 5ee6be79	{0}h
 5ee90407	Notificar só magnitude M {0}+
@@ -1985,6 +1992,7 @@
 6535a809	Abaixo de 10°C, agasalhe-se bem
 653aa2da	Desenvolvimento contínuo
 653b32f2	Horário silencioso
+65459648	Muito alto
 655509f1	Antecedência: {0}
 6558a95f	Dia dos Namorados
 6563aa57	Não esqueça o guarda-chuva
@@ -2090,6 +2098,7 @@
 6a997537	Jazz de janela chuvosa
 6aa3be42	Alertas meteorológicos
 6aadb28e	Os eventos em curso aparecem na cápsula da barra de estado e no ecrã de bloqueio.
+6ab2a88c	O vento faz parecer mais frio
 6ab4795c	Formato de versão do APK inválido
 6ac157ce	Ilha Ishigaki
 6ac57808	Lanche recebido, energia recarregada!
@@ -2474,6 +2483,7 @@
 80835fd2	CWA · Alerta de tufão terrestre
 80a0b9fd	Vinheta
 80bdec22	Próximos 7 dias
+80c1453f	Moderado
 80d3ad23	O Google Play não consegue concluir o pagamento agora. Tente mais tarde.
 80f83c33	Terremotos passados
 8116316b	Ao largo de Keelung
@@ -2604,6 +2614,7 @@
 886a2309	{0}/mês
 88790ce1	Nome do reservatório
 887971e1	Ex.: levar guarda-chuva, buscar uma encomenda
+8888f996	Dados meteorológicos: Open-Meteo
 8898fdf7	{0} não tem voz offline em chinês tradicional; o app não mudou para o Google
 889f4cad	Barra do melhor horário
 88a23b23	Navegação
@@ -2887,6 +2898,7 @@
 96436f21	Manter cache e status de vencimento
 964cbfec	Transmissão ao vivo ExpTech SSE iniciada por você no app
 9656f242	Ilha Diaoyu
+965adfdc	A umidade faz parecer mais quente
 96608350	Duração do dia {0} h {1} min
 966987d6	Contagem regressiva
 966b3ed3	Taiwan · Taipé
@@ -3049,6 +3061,7 @@
 9e2f8502	Não é possível calcular agora as posições do sol e da lua para este lugar; tente outra data ou outro lugar.
 9e56520c	Ainda não há tarefas
 9e5aeabb	☼ Parcialmente nublado
+9e5eaef9	Obtendo o tempo…
 9e7efca4	Toque no companheiro no ecrã inicial para lhe fazer festas.
 9e81f72e	Um pequeno pedido de cada vez
 9e89576f	Chishang
@@ -3307,6 +3320,7 @@ aadd6bd5	Ma Shan Zheng
 aae98ee3	Alerta de tempestades fortes
 aaf14003	Intensidade na estação ≥ 4
 ab001aba	Próximas 120 horas · pontos de referência da CWA para grandes cidades / ilhas periféricas
+ab05c8ac	Máx. {0}  Mín. {1}
 ab0d8476	{0} intensidade máx. {1} · sentido em {2} condados
 ab0dbd08	Intensidades estimadas que a fonte dá para outros condados:
 ab131f98	8 fotos
@@ -4191,6 +4205,7 @@ d7fef2e8	App agora
 d828af6a	Marte
 d82ef7f0	O comunicado oficial não traz uma lista verificável de áreas em alerta; abra o mapa oficial de alertas.
 d830d64f	Relatórios de sismos do Japão, Malásia e Indonésia agora mostram um mapa local, não o de Taiwan
+d853a80f	{0}h
 d85c58b6	Apoiadores
 d8615d52	O download do Google Play falhou. Tente mais tarde.
 d862ec31	Oliva
@@ -4211,6 +4226,7 @@ d998e968	Fulong
 d99d3bd1	Aguardando observações válidas
 d9a13d42	Taiwan e ilhas periféricas
 d9a14546	Este relatório não inclui intensidade por área
+d9b45cf4	Previsão por hora
 d9be6fae	Hualien
 d9d28577	Japão · alerta sísmico da JMA
 d9db0e41	Escurecer fundo: {0}%
@@ -4521,6 +4537,7 @@ eaebbfc4	Trabalho · {0}
 eaebd963	Há uma nova versão no Google Play. Abra Atualização de software para instalar.
 eb19d5a1	Avisos, sons e mapa
 eb3e2381	Chance de chuva das próximas horas, com contagem regressiva
+eb3eef32	Pesquisar cidade ou região
 eb56698b	Alerta
 eb578ab0	Última observação, não ao vivo
 eb581925	Progresso do download e lembretes de instalação
@@ -4743,6 +4760,7 @@ f67d8e03	Sensação de até {0}°; cuidado com insolação
 f684a4be	Opacidade do eco {0}%
 f69121d0	também sinal vermelho
 f69914cd	Tremor perceptível
+f6a06209	Extremo
 f6abb359	Agradável
 f6ac74d1	Enviar uma notificação de teste com o som escolhido
 f6d497a3	Terremoto

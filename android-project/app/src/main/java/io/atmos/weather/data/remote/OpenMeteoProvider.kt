@@ -130,19 +130,7 @@ internal fun windKmh(value:Double?,unit:String?):Double? {
 private fun String.asInstant(zone: ZoneId): Instant = LocalDateTime.parse(this).atZone(zone).toInstant()
 
 /** Open-Meteo current weather_code uses WMO numeric codes. */
-fun conditionFromWmo(code: Int?): WeatherCondition = when (code) {
-    0 -> WeatherCondition.CLEAR
-    1, 2 -> WeatherCondition.PARTLY_CLOUDY
-    3 -> WeatherCondition.CLOUDY
-    45, 48 -> WeatherCondition.FOG
-    56, 57, 66, 67 -> WeatherCondition.FREEZING_RAIN
-    77 -> WeatherCondition.SLEET
-    in 51..55, in 61..65, in 80..82 -> WeatherCondition.RAIN
-    in 71..75, 85, 86 -> WeatherCondition.SNOW
-    96, 99 -> WeatherCondition.HAIL
-    95 -> WeatherCondition.THUNDERSTORM
-    else -> WeatherCondition.UNKNOWN
-}
+fun conditionFromWmo(code: Int?): WeatherCondition = io.atmos.weather.core.wmoCondition(code)
 
 /** Model-based air-mass characterization, NOT an official dust-storm alert.
  * Mark as dust storm only when dust + reduced visibility + strong wind concur.

@@ -1,5 +1,7 @@
 package io.atmos.weather.notifications
 
+import io.atmos.weather.ui.locale
+
 import android.app.Notification
 import android.content.Context
 import android.os.Bundle

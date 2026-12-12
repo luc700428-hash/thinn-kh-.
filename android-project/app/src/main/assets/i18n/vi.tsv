@@ -5,6 +5,7 @@
 002ada7c	Tháp 85 Sky, Cao Hùng
 0037d975	Đang xem thời tiết đoạn đường phía trước…
 0039cd66	Đang chờ quan trắc trạm
+004a1d35	Ngôn ngữ
 004a8ee5	Thủ công
 0066ef23	Chưa có dữ liệu tốc độ gió
 006db507	Nguy hiểm
@@ -732,6 +733,7 @@
 2455a9c9	Ngoài phạm vi Đài Loan — chuyển sang radar toàn cầu
 245dd61b	Việc được lưu trên điện thoại này. Nếu bật nhắc nhở, Android có thể làm trễ thông báo do cài đặt tiết kiệm pin; cần bật quyền thông báo hệ thống.
 2460a15f	Ban hành {0} · xem chi tiết trong ứng dụng ›
+24794367	Gần với nhiệt độ thực tế
 247d78d0	Tuyết rơi
 2486fb30	Đài Bắc 101 · thành phố thu nhỏ
 248e2c3f	{0} · {1} km/h
@@ -920,6 +922,7 @@
 2eaee054	Dùng ngón tay kéo bầu trời, chụm hai ngón để thu phóng
 2eb9494f	Thành phố Cao Hùng
 2ed53642	Động đất mới nhất
+2ede7d8e	Độ C
 2edfe84d	Mưa {0}
 2eedf09a	Phía trước có camera radar bắn tốc độ
 2f027801	Hoàng hôn
@@ -1277,6 +1280,7 @@
 4050f9c4	, giới hạn {0} km/h
 4060a366	Nên mang
 4061a03b	Dounan
+40630d62	Không tìm thấy địa điểm. Hãy thử cách viết khác
 4082735b	Thông tin phiên bản OTA không hợp lệ hoặc quá lớn
 409ee9b5	 · đã hết hiệu lực
 40a82f6f	Bản cập nhật này gồm một ngôn ngữ mới, tìm kiếm địa điểm tốt hơn và sửa lỗi:
@@ -1750,6 +1754,7 @@
 59b0b077	Nangang
 59bebe71	Hoạt ảnh minh họa, chạm để phát lại
 59c1569f	Cuối tuần này
+59c68a47	Độ F
 59cf9332	Hôm nay thấp nhất {0} độ, cao nhất {1} độ, hiện tại {2} độ
 59d9f1c2	Chỉ số UV
 59dd1e73	Chọn từ thư viện
@@ -1815,6 +1820,7 @@
 5c2312e2	buổi sáng
 5c4f1662	Trạm bên thứ ba ExpTech {0}: {1}, đã xác nhận liên tiếp; không phải cảnh báo động đất chính thức
 5c527ac5	Vui vẻ
+5c5cf429	Áp dụng cho nhiệt độ, cao nhất, thấp nhất và cảm giác như.
 5c69b1f8	Khung giờ báo trước
 5c78815c	Nhẹ nhàng · hợp âm rải marimba · 104 BPM
 5c9a30dc	Giới thiệu
@@ -1854,6 +1860,7 @@
 5e2fa8f6	Đang xác định tâm chấn
 5e779051	Nhà hát Opera Sydney
 5e7c30b5	Mang áo khoác mỏng chắn gió
+5e9f5667	Dự báo 10 ngày
 5eb050ae	Liên Giang
 5ee6be79	{0} giờ
 5ee90407	Chỉ thông báo độ lớn M {0} trở lên
@@ -1985,6 +1992,7 @@
 6535a809	Dưới 10°C, giữ ấm đầy đủ
 653aa2da	Phát triển liên tục
 653b32f2	Giờ yên lặng
+65459648	Rất cao
 655509f1	Báo trước: {0}
 6558a95f	Lễ tình nhân
 6563aa57	Nhớ mang ô nhé
@@ -2090,6 +2098,7 @@
 6a997537	Jazz bên cửa sổ mưa
 6aa3be42	Nhắc cảnh báo thời tiết
 6aadb28e	Sự kiện đang diễn ra hiện ở viên trạng thái và màn hình khóa.
+6ab2a88c	Gió khiến cảm giác lạnh hơn
 6ab4795c	Định dạng phiên bản APK không hợp lệ
 6ac157ce	Đảo Ishigaki
 6ac57808	Đã nhận đồ ăn vặt, nạp năng lượng xong!
@@ -2474,6 +2483,7 @@
 80835fd2	CWA · Cảnh báo bão trên đất liền
 80a0b9fd	Làm tối viền
 80bdec22	7 ngày tới
+80c1453f	Trung bình
 80d3ad23	Google Play hiện không thể hoàn tất thanh toán. Vui lòng thử lại sau.
 80f83c33	Động đất đã qua
 8116316b	Ngoài khơi Cơ Long
@@ -2604,6 +2614,7 @@
 886a2309	{0}/tháng
 88790ce1	Tên hồ chứa
 887971e1	Ví dụ: mang ô, nhận bưu kiện
+8888f996	Dữ liệu thời tiết: Open-Meteo
 8898fdf7	{0} không có giọng ngoại tuyến tiếng Trung phồn thể; ứng dụng không chuyển sang Google
 889f4cad	Thanh khung giờ tốt nhất
 88a23b23	Dẫn đường
@@ -2887,6 +2898,7 @@
 96436f21	Giữ bộ nhớ đệm và trạng thái hết hạn
 964cbfec	Luồng trực tiếp ExpTech SSE do bạn bật trong ứng dụng
 9656f242	Đảo Điếu Ngư
+965adfdc	Độ ẩm khiến cảm giác nóng hơn
 96608350	Ngày dài {0} giờ {1} phút
 966987d6	Đang đếm ngược
 966b3ed3	Đài Loan · Đài Bắc
@@ -3049,6 +3061,7 @@
 9e2f8502	Hiện không tính được vị trí mặt trời, mặt trăng tại đây; hãy đổi ngày hoặc địa điểm.
 9e56520c	Chưa có việc nào
 9e5aeabb	☼ Nắng xen mây
+9e5eaef9	Đang lấy thời tiết…
 9e7efca4	Chạm vào bạn nhỏ trên màn hình chính để vuốt ve.
 9e81f72e	Mỗi lần một yêu cầu nhỏ
 9e89576f	Chishang
@@ -3307,6 +3320,7 @@ aadd6bd5	Ma Shan Zheng
 aae98ee3	Tin dông mạnh tức thời
 aaf14003	Trạm cường độ từ 4
 ab001aba	120 giờ tới · điểm tham chiếu thành phố chính / đảo xa của CWA
+ab05c8ac	Cao {0}  Thấp {1}
 ab0d8476	{0} cường độ lớn nhất {1} · cảm nhận ở {2} huyện/thành phố
 ab0dbd08	Cường độ dự kiến của các huyện/thành phố khác do nguồn cung cấp:
 ab131f98	8 ảnh
@@ -4191,6 +4205,7 @@ d7fef2e8	App hiện tại
 d828af6a	Sao Hỏa
 d82ef7f0	Thông báo chính thức không có danh sách khu vực cảnh báo có thể đối chiếu; hãy mở bản đồ cảnh báo chính thức.
 d830d64f	Báo cáo động đất ở Nhật Bản, Malaysia và Indonesia nay dùng bản đồ địa phương thay vì Đài Loan
+d853a80f	{0} giờ
 d85c58b6	Người ủng hộ
 d8615d52	Tải từ Google Play thất bại. Vui lòng thử lại sau.
 d862ec31	Ô liu
@@ -4211,6 +4226,7 @@ d998e968	Fulong
 d99d3bd1	Đang chờ quan trắc hợp lệ
 d9a13d42	Đài Loan và các đảo xa
 d9a14546	Báo cáo này không kèm cường độ theo khu vực
+d9b45cf4	Dự báo theo giờ
 d9be6fae	Hoa Liên
 d9d28577	Nhật Bản · Cảnh báo động đất JMA
 d9db0e41	Làm tối nền: {0}%
@@ -4521,6 +4537,7 @@ eaebbfc4	Nơi làm việc · {0}
 eaebd963	Google Play có phiên bản mới. Mở Cập nhật phần mềm để tải và cài đặt.
 eb19d5a1	Thông báo, âm báo và bản đồ
 eb3e2381	Khả năng mưa vài giờ tới, đếm ngược khi sắp mưa
+eb3eef32	Tìm thành phố hoặc khu vực
 eb56698b	Cảnh giác
 eb578ab0	Quan trắc lần trước, không phải trực tiếp
 eb581925	Tiến độ tải và nhắc cài đặt
@@ -4743,6 +4760,7 @@ f67d8e03	Cảm giác lên tới {0}°; cẩn thận say nắng
 f684a4be	Độ trong suốt tiếng vọng {0}%
 f69121d0	kèm camera vượt đèn đỏ
 f69914cd	Rung lắc rõ
+f6a06209	Cực cao
 f6abb359	Dễ chịu
 f6ac74d1	Gửi thông báo thử bằng âm đã chọn
 f6d497a3	Động đất

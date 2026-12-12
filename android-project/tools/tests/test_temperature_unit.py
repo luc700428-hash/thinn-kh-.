@@ -20,7 +20,8 @@ class TemperatureUnitTests(unittest.TestCase):
         self.assertEqual([], bad)
 
     def test_text_hooks_convert_celsius(self):
-        i18n = (SRC / 'ui/I18n.kt').read_text()
+        # The translation engine is shared with the iPhone app (core module).
+        i18n = (SRC.parents[6] / 'core/src/commonMain/kotlin/io/atmos/weather/ui/Tr.kt').read_text()
         self.assertIn('fun tr(s: String): String = Temp.text(I18n.t(s))', i18n)
         self.assertIn('Temp.text(', (SRC / 'ui/AppTypography.kt').read_text())
         self.assertIn('Temp.text(', (SRC / 'notifications/NotificationText.kt').read_text())

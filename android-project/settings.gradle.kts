@@ -6,4 +6,7 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "thinn-khi"
-include(":app")
+// The iPhone build (.github/workflows/build-ios.yml) runs on a Mac without the Android SDK:
+// it needs only the shared logic and the iPhone screens.
+include(":core")
+if (System.getenv("THINN_IOS_ONLY") != "1") include(":app")

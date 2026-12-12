@@ -41,7 +41,8 @@ class TranslationCoverageTests(unittest.TestCase):
         self.assertTrue((RES / 'values-zh-rHK/strings.xml').exists())
 
     def test_hong_kong_language_is_offered_and_complete(self):
-        i18n = (SRC / 'ui/I18n.kt').read_text()
+        # The translation engine is shared with the iPhone app (core module).
+        i18n = (SRC.parents[6] / 'core/src/commonMain/kotlin/io/atmos/weather/ui/I18n.kt').read_text()
         self.assertIn('ZH_HK("zh-HK", "繁體中文（香港）"', i18n)
         self.assertTrue((ASSETS / 'zh-HK.tsv').stat().st_size > 1000)
         self.assertTrue((ASSETS / 'zh-HK-words.tsv').exists())

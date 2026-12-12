@@ -1,4 +1,7 @@
 package io.atmos.weather.ui
+
+import io.atmos.weather.core.SkyDeco
+import io.atmos.weather.core.skyLook
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.*
 import androidx.compose.animation.expandVertically
@@ -216,25 +219,12 @@ private fun placeParts(city:WeatherCity):Pair<String,String> {
 }
 
 /** The look of a place's sky: two gradient colours and what floats in it. */
-private enum class SkyDeco { SUN, STARS, CLOUDS, RAIN, SNOW, MIST, NONE }
 private data class PlaceSky(val top:Color,val bottom:Color,val deco:SkyDeco)
 
-/** Clear and vivid skies per weather and time of day, so every place is told apart at a glance. */
+/** Clear and vivid skies per weather and time of day (the palette is shared with the iPhone app). */
 private fun placeSky(now:PlaceNow?):PlaceSky {
-    if(now==null)return PlaceSky(Color(0xFF3A4E66),Color(0xFF5B7390),SkyDeco.NONE)
-    val d=now.day
-    return when(now.condition) {
-        WeatherCondition.CLEAR->if(d)PlaceSky(Color(0xFF1E7FE0),Color(0xFF63BDF6),SkyDeco.SUN) else PlaceSky(Color(0xFF0A1433),Color(0xFF26407F),SkyDeco.STARS)
-        WeatherCondition.PARTLY_CLOUDY->if(d)PlaceSky(Color(0xFF3D86C9),Color(0xFF8DBCE3),SkyDeco.CLOUDS) else PlaceSky(Color(0xFF131D3C),Color(0xFF39497A),SkyDeco.STARS)
-        WeatherCondition.CLOUDY->if(d)PlaceSky(Color(0xFF5F738B),Color(0xFF9AACBF),SkyDeco.CLOUDS) else PlaceSky(Color(0xFF242C3A),Color(0xFF4A5568),SkyDeco.CLOUDS)
-        WeatherCondition.RAIN,WeatherCondition.FREEZING_RAIN,WeatherCondition.SLEET->
-            if(d)PlaceSky(Color(0xFF3B5670),Color(0xFF6C8AA4),SkyDeco.RAIN) else PlaceSky(Color(0xFF17212E),Color(0xFF34465A),SkyDeco.RAIN)
-        WeatherCondition.THUNDERSTORM,WeatherCondition.HAIL->PlaceSky(Color(0xFF231C3D),Color(0xFF574A82),SkyDeco.RAIN)
-        WeatherCondition.SNOW->if(d)PlaceSky(Color(0xFF7FA6CF),Color(0xFFC9DDF1),SkyDeco.SNOW) else PlaceSky(Color(0xFF2E3D58),Color(0xFF5F7595),SkyDeco.SNOW)
-        WeatherCondition.FOG,WeatherCondition.HAZE,WeatherCondition.DUST,WeatherCondition.DUST_STORM->
-            if(d)PlaceSky(Color(0xFF7D868F),Color(0xFFB8BFC5),SkyDeco.MIST) else PlaceSky(Color(0xFF353B42),Color(0xFF5B6269),SkyDeco.MIST)
-        else->PlaceSky(Color(0xFF3A4E66),Color(0xFF5B7390),SkyDeco.NONE)
-    }
+    val look=skyLook(now?.condition,now?.day?:true)
+    return PlaceSky(Color(look.top),Color(look.bottom),look.deco)
 }
 
 /** What floats in the sky, drawn once (no animation): sun glow, stars, soft clouds, rain, snow or mist. */

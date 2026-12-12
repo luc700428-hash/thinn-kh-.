@@ -5,6 +5,7 @@
 002ada7c	85 Sky Tower, Kaohsiung
 0037d975	Checking the weather on the road ahead…
 0039cd66	Waiting for station observations
+004a1d35	Language
 004a8ee5	Manual
 0066ef23	No wind speed data yet
 006db507	Hazardous
@@ -732,6 +733,7 @@
 2455a9c9	Outside Taiwan — switch to global radar
 245dd61b	Tasks are saved on this phone. If reminders are on, Android may delay them because of battery settings; system notification permission must be on.
 2460a15f	Issued {0} · see details in the app ›
+24794367	Similar to the actual temperature
 247d78d0	Snow
 2486fb30	Taipei 101 · miniature city
 248e2c3f	{0} · {1} km/h
@@ -920,6 +922,7 @@
 2eaee054	Drag the sky with your finger; pinch to zoom
 2eb9494f	Kaohsiung City
 2ed53642	Latest earthquake
+2ede7d8e	Celsius
 2edfe84d	Rain {0}
 2eedf09a	Radar speed camera ahead
 2f027801	Dusk
@@ -1277,6 +1280,7 @@
 4050f9c4	, limit {0} km/h
 4060a366	Bring one
 4061a03b	Dounan
+40630d62	Place not found. Try another spelling
 4082735b	OTA version info is invalid or too large
 409ee9b5	 · expired
 40a82f6f	This update includes a new language, better place search and bug fixes:
@@ -1750,6 +1754,7 @@
 59b0b077	Nangang
 59bebe71	Demo animation, tap to replay
 59c1569f	This weekend
+59c68a47	Fahrenheit
 59cf9332	Today's low is {0} degrees, high {1} degrees, and it's {2} degrees now
 59d9f1c2	UV index
 59dd1e73	Choose from gallery
@@ -1815,6 +1820,7 @@
 5c2312e2	morning
 5c4f1662	ExpTech third-party station {0}: {1}, confirmed repeatedly; not an official earthquake warning
 5c527ac5	Happy
+5c5cf429	Applies to temperatures, highs and lows, and feels-like.
 5c69b1f8	Announced period
 5c78815c	Gentle · marimba arpeggios · 104 BPM
 5c9a30dc	About
@@ -1854,6 +1860,7 @@
 5e2fa8f6	Locating epicentre
 5e779051	Sydney Opera House
 5e7c30b5	Bring a thin windproof jacket
+5e9f5667	10-day forecast
 5eb050ae	Lienchiang
 5ee6be79	{0}:00
 5ee90407	Only notify for magnitude M {0}+
@@ -1985,6 +1992,7 @@
 6535a809	Below 10°C, dress fully for the cold
 653aa2da	Keep it growing
 653b32f2	Quiet hours
+65459648	Very high
 655509f1	Ahead: {0}
 6558a95f	Valentine's Day
 6563aa57	Remember your umbrella
@@ -2090,6 +2098,7 @@
 6a997537	Rainy window jazz
 6aa3be42	Weather warning alerts
 6aadb28e	Ongoing events appear in the status-bar chip and on the lock screen.
+6ab2a88c	Wind makes it feel colder
 6ab4795c	Invalid APK version format
 6ac157ce	Ishigaki Island
 6ac57808	Snack received, fully recharged!
@@ -2474,6 +2483,7 @@
 80835fd2	CWA · Land typhoon warning
 80a0b9fd	Vignette
 80bdec22	Next 7 days
+80c1453f	Moderate
 80d3ad23	Google Play can't complete the payment right now. Please try again later.
 80f83c33	Past earthquakes
 8116316b	Off Keelung
@@ -2604,6 +2614,7 @@
 886a2309	{0}/month
 88790ce1	Reservoir name
 887971e1	e.g. Take an umbrella, pick up a parcel
+8888f996	Weather data: Open-Meteo
 8898fdf7	{0} has no offline Traditional Chinese voice; the app did not switch to Google
 889f4cad	Best time bar
 88a23b23	Navigate
@@ -2887,6 +2898,7 @@
 96436f21	Keep cache and expired status
 964cbfec	ExpTech SSE live stream started by you in the app
 9656f242	Diaoyu Island
+965adfdc	Humidity makes it feel warmer
 96608350	Day length {0} h {1} min
 966987d6	Counting down
 966b3ed3	Taiwan · Taipei
@@ -3049,6 +3061,7 @@
 9e2f8502	Sun and moon positions can't be calculated for this place right now; try another date or place.
 9e56520c	No tasks yet
 9e5aeabb	☼ Partly cloudy
+9e5eaef9	Getting the weather…
 9e7efca4	Tap the buddy on your home screen to pat it.
 9e81f72e	One small request at a time
 9e89576f	Chishang
@@ -3307,6 +3320,7 @@ aadd6bd5	Ma Shan Zheng
 aae98ee3	Severe thunderstorm alert
 aaf14003	Station intensity 4+
 ab001aba	Next 120 hours · CWA reference points for major cities / outlying islands
+ab05c8ac	H:{0}  L:{1}
 ab0d8476	{0} max intensity {1} · felt in {2} counties
 ab0dbd08	Estimated intensities the source gives for other counties:
 ab131f98	8 frames
@@ -4191,6 +4205,7 @@ d7fef2e8	App now
 d828af6a	Mars
 d82ef7f0	The official announcement gives no verifiable list of warning areas; please open the official warning map.
 d830d64f	Earthquake reports for Japan, Malaysia and Indonesia now show a local map instead of Taiwan's
+d853a80f	{0}:00
 d85c58b6	Supporters
 d8615d52	The Google Play download failed. Please try again later.
 d862ec31	Olive
@@ -4211,6 +4226,7 @@ d998e968	Fulong
 d99d3bd1	Waiting for valid observations
 d9a13d42	Taiwan and outlying islands
 d9a14546	This report has no intensity by area
+d9b45cf4	Hourly forecast
 d9be6fae	Hualien
 d9d28577	Japan · JMA Earthquake Early Warning
 d9db0e41	Darken background: {0}%
@@ -4521,6 +4537,7 @@ eaebbfc4	Work · {0}
 eaebd963	A new version is on Google Play. Open Software Update to download and install it.
 eb19d5a1	Announcements, sounds and map
 eb3e2381	Chance of rain for the next hours, counting down when rain is near
+eb3eef32	Search for a city or area
 eb56698b	Warning
 eb578ab0	Last observation, not live
 eb581925	Download progress and install reminders
@@ -4743,6 +4760,7 @@ f67d8e03	Feels as hot as {0}°; watch for heatstroke
 f684a4be	Echo opacity {0}%
 f69121d0	also red-light camera
 f69914cd	Noticeable shaking
+f6a06209	Extreme
 f6abb359	Comfortable
 f6ac74d1	Send a test notification with the chosen sound
 f6d497a3	Earthquake

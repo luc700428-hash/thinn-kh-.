@@ -90,7 +90,7 @@ jobs:
             --init-script "$RUNNER_TEMP/thinn-test-memory.gradle" \
             '-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8' \
             -Pkotlin.compiler.execution.strategy=in-process \
-            :app:testDebugUnitTest
+            :app:testDebugUnitTest :core:testDebugUnitTest
           gradle --no-daemon --no-configuration-cache --console=plain \
             --project-dir android-project --max-workers=1 \
             '-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8' \
@@ -323,6 +323,9 @@ jobs:
           app_files=sorted(p for p in (root/'app/src/main').rglob('*')
                            if p.is_file() and p.name!='build_source_proof.json')
           app_files.append(root/'app/build.gradle.kts')
+          # The weather logic shared with the iPhone app ships inside the APK too.
+          app_files+=sorted(p for d in ('commonMain','androidMain') for p in (root/'core/src'/d).rglob('*') if p.is_file())
+          app_files.append(root/'core/build.gradle.kts')
           tree=hashlib.sha256()
           for f in app_files:
               tree.update(str(f.relative_to(root)).encode('utf-8')+b'\0')

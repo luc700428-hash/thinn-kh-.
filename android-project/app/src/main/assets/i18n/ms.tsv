@@ -5,6 +5,7 @@
 002ada7c	Menara 85 Sky, Kaohsiung
 0037d975	Menyemak cuaca di jalan hadapan…
 0039cd66	Menunggu cerapan stesen
+004a1d35	Bahasa
 004a8ee5	Manual
 0066ef23	Belum ada data kelajuan angin
 006db507	Berbahaya
@@ -732,6 +733,7 @@
 2455a9c9	Di luar Taiwan — tukar ke radar global
 245dd61b	Tugasan disimpan pada telefon ini. Jika peringatan dihidupkan, Android mungkin melewatkannya kerana tetapan bateri; kebenaran pemberitahuan sistem mesti dihidupkan.
 2460a15f	Dikeluarkan {0} · lihat butiran dalam aplikasi ›
+24794367	Hampir sama dengan suhu sebenar
 247d78d0	Salji
 2486fb30	Taipei 101 · bandar miniatur
 248e2c3f	{0} · {1} km/j
@@ -920,6 +922,7 @@
 2eaee054	Seret langit dengan jari; cubit untuk zum
 2eb9494f	Bandar Kaohsiung
 2ed53642	Gempa bumi terkini
+2ede7d8e	Celsius
 2edfe84d	Hujan {0}
 2eedf09a	Kamera laju radar di hadapan
 2f027801	Senja
@@ -1277,6 +1280,7 @@
 4050f9c4	, had {0} km/j
 4060a366	Bawa
 4061a03b	Dounan
+40630d62	Tempat tidak ditemui. Cuba ejaan lain
 4082735b	Maklumat versi OTA tidak sah atau terlalu besar
 409ee9b5	 · tamat tempoh
 40a82f6f	Kemas kini ini termasuk bahasa baharu, carian tempat yang lebih baik dan pembetulan pepijat:
@@ -1750,6 +1754,7 @@
 59b0b077	Nangang
 59bebe71	Animasi demo, ketik untuk main semula
 59c1569f	Hujung minggu ini
+59c68a47	Fahrenheit
 59cf9332	Suhu terendah hari ini {0} darjah, tertinggi {1} darjah, dan sekarang {2} darjah
 59d9f1c2	Indeks UV
 59dd1e73	Pilih daripada galeri
@@ -1815,6 +1820,7 @@
 5c2312e2	pagi
 5c4f1662	Stesen pihak ketiga ExpTech {0}: {1}, disahkan berulang kali; bukan amaran gempa bumi rasmi
 5c527ac5	Gembira
+5c5cf429	Digunakan untuk suhu, suhu tertinggi dan terendah, serta suhu terasa.
 5c69b1f8	Tempoh diumumkan
 5c78815c	Lembut · arpeggio marimba · 104 BPM
 5c9a30dc	Perihal
@@ -1854,6 +1860,7 @@
 5e2fa8f6	Mengesahkan pusat gempa
 5e779051	Rumah Opera Sydney
 5e7c30b5	Bawa jaket nipis kalis angin
+5e9f5667	Ramalan 10 hari
 5eb050ae	Lienchiang
 5ee6be79	{0}:00
 5ee90407	Hanya beritahu untuk magnitud M {0}+
@@ -1985,6 +1992,7 @@
 6535a809	Bawah 10°C, berpakaian lengkap untuk sejuk
 653aa2da	Pembangunan berterusan
 653b32f2	Waktu senyap
+65459648	Sangat tinggi
 655509f1	Awal: {0}
 6558a95f	Hari Kekasih
 6563aa57	Jangan lupa payung
@@ -2090,6 +2098,7 @@
 6a997537	Jazz tingkap hujan
 6aa3be42	Peringatan amaran cuaca
 6aadb28e	Peristiwa berterusan dipapar dalam cip bar status dan skrin kunci.
+6ab2a88c	Angin menjadikannya terasa lebih sejuk
 6ab4795c	Format versi APK tidak sah
 6ac157ce	Pulau Ishigaki
 6ac57808	Snek diterima, tenaga penuh!
@@ -2474,6 +2483,7 @@
 80835fd2	CWA · Amaran taufan darat
 80a0b9fd	Vinyet
 80bdec22	7 hari akan datang
+80c1453f	Sederhana
 80d3ad23	Google Play tidak dapat melengkapkan pembayaran sekarang. Sila cuba lagi nanti.
 80f83c33	Gempa bumi lalu
 8116316b	Luar pantai Keelung
@@ -2604,6 +2614,7 @@
 886a2309	{0}/bulan
 88790ce1	Nama empangan
 887971e1	cth. Bawa payung, ambil bungkusan
+8888f996	Data cuaca: Open-Meteo
 8898fdf7	{0} tiada suara luar talian Cina Tradisional; aplikasi tidak bertukar ke Google
 889f4cad	Bar masa terbaik
 88a23b23	Navigasi
@@ -2887,6 +2898,7 @@
 96436f21	Kekalkan cache dan status tamat tempoh
 964cbfec	Strim langsung ExpTech SSE dimulakan oleh anda dalam aplikasi
 9656f242	Pulau Diaoyu
+965adfdc	Kelembapan menjadikannya terasa lebih panas
 96608350	Panjang siang {0} j {1} minit
 966987d6	Mengira detik
 966b3ed3	Taiwan · Taipei
@@ -3049,6 +3061,7 @@
 9e2f8502	Kedudukan matahari dan bulan tidak dapat dikira untuk tempat ini sekarang; cuba tarikh atau tempat lain.
 9e56520c	Belum ada tugasan
 9e5aeabb	☼ Cerah berselang berawan
+9e5eaef9	Mendapatkan cuaca…
 9e7efca4	Ketik rakan di skrin utama untuk membelainya.
 9e81f72e	Satu permintaan kecil pada satu masa
 9e89576f	Chishang
@@ -3307,6 +3320,7 @@ aadd6bd5	Ma Shan Zheng
 aae98ee3	Makluman ribut petir
 aaf14003	Keamatan stesen 4+
 ab001aba	120 jam akan datang · titik rujukan CWA untuk bandar utama / pulau terpencil
+ab05c8ac	Tinggi {0}  Rendah {1}
 ab0d8476	{0} keamatan maks {1} · dirasai di {2} daerah
 ab0dbd08	Anggaran keamatan yang diberikan sumber untuk daerah lain:
 ab131f98	8 bingkai
@@ -4191,6 +4205,7 @@ d7fef2e8	Apl kini
 d828af6a	Marikh
 d82ef7f0	Pengumuman rasmi tidak memberikan senarai kawasan amaran yang boleh disahkan; sila buka peta amaran rasmi.
 d830d64f	Laporan gempa Jepun, Malaysia dan Indonesia kini memaparkan peta tempatan, bukan Taiwan
+d853a80f	{0}:00
 d85c58b6	Penyokong
 d8615d52	Muat turun Google Play gagal. Sila cuba lagi nanti.
 d862ec31	Zaitun
@@ -4211,6 +4226,7 @@ d998e968	Fulong
 d99d3bd1	Menunggu cerapan sah
 d9a13d42	Taiwan dan pulau-pulau terpencil
 d9a14546	Laporan ini tiada keamatan mengikut kawasan
+d9b45cf4	Ramalan setiap jam
 d9be6fae	Hualien
 d9d28577	Jepun · Amaran awal gempa JMA
 d9db0e41	Gelapkan latar: {0}%
@@ -4521,6 +4537,7 @@ eaebbfc4	Tempat kerja · {0}
 eaebd963	Versi baharu ada di Google Play. Buka Kemas Kini Perisian untuk memuat turun dan memasang.
 eb19d5a1	Pengumuman, bunyi dan peta
 eb3e2381	Peluang hujan beberapa jam akan datang, kira detik apabila hampir hujan
+eb3eef32	Cari bandar atau kawasan
 eb56698b	Amaran
 eb578ab0	Cerapan terakhir, bukan langsung
 eb581925	Kemajuan muat turun dan peringatan pemasangan
@@ -4743,6 +4760,7 @@ f67d8e03	Terasa sepanas {0}°; awas strok haba
 f684a4be	Kelegapan gema {0}%
 f69121d0	juga kamera lampu merah
 f69914cd	Gegaran ketara
+f6a06209	Melampau
 f6abb359	Selesa
 f6ac74d1	Hantar pemberitahuan ujian dengan bunyi yang dipilih
 f6d497a3	Gempa bumi

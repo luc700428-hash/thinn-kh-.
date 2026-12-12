@@ -1,5 +1,7 @@
 package io.atmos.weather.widgets
 
+import io.atmos.weather.ui.set
+
 import android.app.Application
 import android.graphics.Bitmap
 import io.atmos.weather.alerts.WarningCountyAtlas

@@ -5,6 +5,7 @@
 002ada7c	85 Sky Tower, Kaohsiung
 0037d975	Wetter auf der Strecke vor dir wird geprüft …
 0039cd66	Warte auf Stationsbeobachtungen
+004a1d35	Sprache
 004a8ee5	Manuell
 0066ef23	Noch keine Winddaten
 006db507	Gefährlich
@@ -732,6 +733,7 @@
 2455a9c9	Außerhalb Taiwans – zu globalem Radar wechseln
 245dd61b	Aufgaben werden auf diesem Telefon gespeichert. Bei aktivierten Erinnerungen kann Android Benachrichtigungen wegen Energiespareinstellungen verzögern; die Benachrichtigungsberechtigung des Systems muss aktiviert sein.
 2460a15f	Ausgegeben {0} · Details in der App ›
+24794367	Ähnlich wie die tatsächliche Temperatur
 247d78d0	Schnee
 2486fb30	Taipei 101 · Miniaturstadt
 248e2c3f	{0} · {1} km/h
@@ -920,6 +922,7 @@
 2eaee054	Himmel mit dem Finger ziehen; mit zwei Fingern zoomen
 2eb9494f	Stadt Kaohsiung
 2ed53642	Neuestes Erdbeben
+2ede7d8e	Celsius
 2edfe84d	Regen {0}
 2eedf09a	Radarblitzer voraus
 2f027801	Dämmerung
@@ -1277,6 +1280,7 @@
 4050f9c4	, Limit {0} km/h
 4060a366	Mitnehmen
 4061a03b	Dounan
+40630d62	Ort nicht gefunden. Versuche eine andere Schreibweise
 4082735b	OTA-Versionsinfo ungültig oder zu groß
 409ee9b5	 · abgelaufen
 40a82f6f	Dieses Update bringt eine neue Sprache, eine bessere Ortssuche und Fehlerbehebungen:
@@ -1750,6 +1754,7 @@
 59b0b077	Nangang
 59bebe71	Demo-Animation, zum Wiederholen tippen
 59c1569f	Dieses Wochenende
+59c68a47	Fahrenheit
 59cf9332	Heute Tiefstwert {0} Grad, Höchstwert {1} Grad, aktuell {2} Grad
 59d9f1c2	UV-Index
 59dd1e73	Aus Galerie wählen
@@ -1815,6 +1820,7 @@
 5c2312e2	Vormittag
 5c4f1662	ExpTech-Drittanbieterstation {0}: {1}, mehrfach bestätigt; keine amtliche Erdbebenwarnung
 5c527ac5	Fröhlich
+5c5cf429	Gilt für Temperaturen, Höchst- und Tiefstwerte und gefühlte Temperatur.
 5c69b1f8	Angekündigter Zeitraum
 5c78815c	Sanft · Marimba-Arpeggien · 104 BPM
 5c9a30dc	Info
@@ -1854,6 +1860,7 @@
 5e2fa8f6	Epizentrum wird bestimmt
 5e779051	Opernhaus Sydney
 5e7c30b5	Dünne Windjacke mitnehmen
+5e9f5667	10-Tage-Vorhersage
 5eb050ae	Lienchiang
 5ee6be79	{0} Uhr
 5ee90407	Nur ab Magnitude M {0} benachrichtigen
@@ -1985,6 +1992,7 @@
 6535a809	Unter 10 °C: komplett warm anziehen
 653aa2da	Weiterentwicklung
 653b32f2	Ruhezeiten
+65459648	Sehr hoch
 655509f1	Vorlauf: {0}
 6558a95f	Valentinstag
 6563aa57	Denk an deinen Schirm
@@ -2090,6 +2098,7 @@
 6a997537	Regenfenster-Jazz
 6aa3be42	Wetterwarnungen
 6aadb28e	Laufende Ereignisse erscheinen im Statusleisten-Chip und auf dem Sperrbildschirm.
+6ab2a88c	Durch den Wind fühlt es sich kälter an
 6ab4795c	Ungültiges APK-Versionsformat
 6ac157ce	Ishigaki-jima
 6ac57808	Snack erhalten, Akku voll!
@@ -2474,6 +2483,7 @@
 80835fd2	CWA · Taifunwarnung für Land
 80a0b9fd	Vignette
 80bdec22	Nächste 7 Tage
+80c1453f	Mittel
 80d3ad23	Google Play kann die Zahlung gerade nicht abschließen. Bitte später erneut versuchen.
 80f83c33	Frühere Erdbeben
 8116316b	Vor Keelung
@@ -2604,6 +2614,7 @@
 886a2309	{0}/Monat
 88790ce1	Name der Talsperre
 887971e1	Z. B.: Schirm mitnehmen, Paket abholen
+8888f996	Wetterdaten: Open-Meteo
 8898fdf7	{0} hat keine Offline-Stimme für traditionelles Chinesisch; die App hat nicht zu Google gewechselt
 889f4cad	Balken der besten Zeit
 88a23b23	Navigation
@@ -2887,6 +2898,7 @@
 96436f21	Cache und Ablaufstatus beibehalten
 964cbfec	Von dir in der App gestarteter ExpTech-SSE-Live-Stream
 9656f242	Diaoyu-Insel
+965adfdc	Durch die Feuchtigkeit fühlt es sich wärmer an
 96608350	Taglänge {0} Std. {1} Min.
 966987d6	Countdown läuft
 966b3ed3	Taiwan · Taipeh
@@ -3049,6 +3061,7 @@
 9e2f8502	Sonnen- und Mondposition lassen sich für diesen Ort derzeit nicht berechnen; anderes Datum oder anderen Ort wählen.
 9e56520c	Noch keine Aufgaben
 9e5aeabb	☼ Heiter bis wolkig
+9e5eaef9	Wetter wird geladen…
 9e7efca4	Tippe auf den Begleiter auf dem Startbildschirm, um ihn zu streicheln.
 9e81f72e	Eine kleine Bitte nach der anderen
 9e89576f	Chishang
@@ -3307,6 +3320,7 @@ aadd6bd5	Ma Shan Zheng
 aae98ee3	Unwetter-Gewitterwarnung
 aaf14003	Stationsintensität ab 4
 ab001aba	Nächste 120 Stunden · CWA-Referenzpunkte für Großstädte / vorgelagerte Inseln
+ab05c8ac	H: {0}  T: {1}
 ab0d8476	{0} max. Intensität {1} · spürbar in {2} Kreisen
 ab0dbd08	Von der Quelle erwartete Intensitäten anderer Kreise:
 ab131f98	8 Bilder
@@ -4191,6 +4205,7 @@ d7fef2e8	App aktuell
 d828af6a	Mars
 d82ef7f0	Die amtliche Bekanntmachung enthält keine überprüfbare Liste der Warnbereiche; bitte die amtliche Warnkarte öffnen.
 d830d64f	Erdbebenberichte für Japan, Malaysia und Indonesien zeigen jetzt eine lokale Karte statt Taiwan
+d853a80f	{0} Uhr
 d85c58b6	Unterstützer
 d8615d52	Der Google-Play-Download ist fehlgeschlagen. Bitte später erneut versuchen.
 d862ec31	Oliv
@@ -4211,6 +4226,7 @@ d998e968	Fulong
 d99d3bd1	Warte auf gültige Beobachtungen
 d9a13d42	Taiwan und Außeninseln
 d9a14546	Dieser Bericht enthält keine Intensitäten nach Gebiet
+d9b45cf4	Stündliche Vorhersage
 d9be6fae	Hualien
 d9d28577	Japan · JMA-Erdbebenfrühwarnung
 d9db0e41	Hintergrund abdunkeln: {0} %
@@ -4521,6 +4537,7 @@ eaebbfc4	Arbeit · {0}
 eaebd963	Neue Version bei Google Play. Öffne Softwareupdate, um sie zu installieren.
 eb19d5a1	Ansagen, Töne und Karte
 eb3e2381	Regenwahrscheinlichkeit der nächsten Stunden, Countdown wenn Regen naht
+eb3eef32	Stadt oder Region suchen
 eb56698b	Warnung
 eb578ab0	Letzte Beobachtung, nicht live
 eb581925	Download-Fortschritt und Installationshinweise
@@ -4743,6 +4760,7 @@ f67d8e03	Gefühlt bis {0}°; Vorsicht vor Hitzschlag
 f684a4be	Echo-Deckkraft {0} %
 f69121d0	auch Rotlicht
 f69914cd	Deutliche Erschütterungen
+f6a06209	Extrem
 f6abb359	Angenehm
 f6ac74d1	Testbenachrichtigung mit dem gewählten Ton senden
 f6d497a3	Erdbeben

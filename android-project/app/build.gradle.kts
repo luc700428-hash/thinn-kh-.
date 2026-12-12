@@ -96,7 +96,14 @@ android {
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
 }
 
+composeCompiler {
+    // Shared and java.time types are immutable: let Compose skip them when they have not changed.
+    stabilityConfigurationFiles.add(rootProject.layout.projectDirectory.file("compose-stability.conf"))
+}
+
 dependencies {
+    // Weather logic shared with the iPhone app (conditions, skies, units, place names).
+    implementation(project(":core"))
     implementation(platform("androidx.compose:compose-bom:2025.04.01"))
     implementation("androidx.compose.ui:ui")
     implementation("com.google.android.filament:filament-utils-android:1.75.1")

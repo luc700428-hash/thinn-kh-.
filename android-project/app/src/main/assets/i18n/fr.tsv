@@ -5,6 +5,7 @@
 002ada7c	Tour 85 Sky, Kaohsiung
 0037d975	Vérification de la météo sur la route devant…
 0039cd66	En attente des observations des stations
+004a1d35	Langue
 004a8ee5	Manuel
 0066ef23	Pas encore de données de vent
 006db507	Dangereux
@@ -732,6 +733,7 @@
 2455a9c9	Hors de Taïwan — passez au radar mondial
 245dd61b	Les tâches sont enregistrées sur ce téléphone. Si les rappels sont activés, Android peut les retarder selon les réglages de batterie ; l’autorisation de notification doit être activée.
 2460a15f	Émis {0} · voir les détails dans l’app ›
+24794367	Proche de la température réelle
 247d78d0	Neige
 2486fb30	Taipei 101 · ville miniature
 248e2c3f	{0} · {1} km/h
@@ -920,6 +922,7 @@
 2eaee054	Faites glisser le ciel du doigt, pincez pour zoomer
 2eb9494f	Ville de Kaohsiung
 2ed53642	Dernier séisme
+2ede7d8e	Celsius
 2edfe84d	Pluie {0}
 2eedf09a	Radar de vitesse devant
 2f027801	Crépuscule
@@ -1277,6 +1280,7 @@
 4050f9c4	, limite {0} km/h
 4060a366	À prendre
 4061a03b	Dounan
+40630d62	Lieu introuvable. Essayez une autre orthographe
 4082735b	Infos de version OTA invalides ou trop volumineuses
 409ee9b5	 · expirée
 40a82f6f	Cette mise à jour apporte une nouvelle langue, une meilleure recherche de lieux et des corrections :
@@ -1750,6 +1754,7 @@
 59b0b077	Nangang
 59bebe71	Animation de démo, touchez pour rejouer
 59c1569f	Ce week-end
+59c68a47	Fahrenheit
 59cf9332	Aujourd’hui minimum {0} degrés, maximum {1} degrés, et il fait {2} degrés actuellement
 59d9f1c2	Indice UV
 59dd1e73	Choisir dans la galerie
@@ -1815,6 +1820,7 @@
 5c2312e2	matin
 5c4f1662	Station tierce ExpTech {0} : {1}, confirmée à plusieurs reprises ; pas une alerte sismique officielle
 5c527ac5	Content
+5c5cf429	S'applique aux températures, aux max. et min. et au ressenti.
 5c69b1f8	Période annoncée
 5c78815c	Doux · arpèges de marimba · 104 BPM
 5c9a30dc	À propos
@@ -1854,6 +1860,7 @@
 5e2fa8f6	Épicentre en cours
 5e779051	Opéra de Sydney
 5e7c30b5	Prenez un coupe-vent léger
+5e9f5667	Prévisions sur 10 jours
 5eb050ae	Lienchiang
 5ee6be79	{0} h
 5ee90407	Notifier seulement à partir de la magnitude M {0}
@@ -1985,6 +1992,7 @@
 6535a809	Sous 10 °C, couvrez-vous entièrement
 653aa2da	Développement continu
 653b32f2	Heures calmes
+65459648	Très élevé
 655509f1	À l’avance : {0}
 6558a95f	Saint-Valentin
 6563aa57	N’oublie pas ton parapluie
@@ -2090,6 +2098,7 @@
 6a997537	Jazz à la fenêtre pluvieuse
 6aa3be42	Rappels d’alertes météo
 6aadb28e	Les événements en cours apparaissent dans la pastille de la barre d’état et sur l’écran verrouillé.
+6ab2a88c	Le vent accentue le froid
 6ab4795c	Format de version de l’APK invalide
 6ac157ce	Île d’Ishigaki
 6ac57808	Goûter reçu, batteries rechargées !
@@ -2474,6 +2483,7 @@
 80835fd2	CWA · Alerte typhon à terre
 80a0b9fd	Vignettage
 80bdec22	7 prochains jours
+80c1453f	Modéré
 80d3ad23	Google Play ne peut pas finaliser le paiement pour le moment. Réessayez plus tard.
 80f83c33	Séismes passés
 8116316b	Au large de Keelung
@@ -2604,6 +2614,7 @@
 886a2309	{0}/mois
 88790ce1	Nom du barrage
 887971e1	ex. Prendre un parapluie, retirer un colis
+8888f996	Données météo : Open-Meteo
 8898fdf7	{0} n’a aucune voix hors ligne en chinois traditionnel ; l’app n’est pas passée à Google
 889f4cad	Barre du meilleur créneau
 88a23b23	Itinéraire
@@ -2887,6 +2898,7 @@
 96436f21	Conserver le cache et l’état expiré
 964cbfec	Flux en direct ExpTech SSE lancé par vous dans l’app
 9656f242	Île Diaoyu
+965adfdc	L'humidité accentue la chaleur
 96608350	Durée du jour {0} h {1} min
 966987d6	Compte à rebours
 966b3ed3	Taïwan · Taipei
@@ -3049,6 +3061,7 @@
 9e2f8502	Les positions du soleil et de la lune ne peuvent pas être calculées pour ce lieu ; essayez une autre date ou un autre lieu.
 9e56520c	Aucune tâche pour l’instant
 9e5aeabb	☼ Éclaircies
+9e5eaef9	Récupération de la météo…
 9e7efca4	Touchez le compagnon sur l’écran d’accueil pour le caresser.
 9e81f72e	Une petite demande à la fois
 9e89576f	Chishang
@@ -3307,6 +3320,7 @@ aadd6bd5	Ma Shan Zheng
 aae98ee3	Alerte orages violents
 aaf14003	Intensité station ≥ 4
 ab001aba	Prochaines 120 heures · points de référence de la CWA pour les grandes villes / îles éloignées
+ab05c8ac	Max. {0}  Min. {1}
 ab0d8476	{0} intensité max. {1} · ressenti dans {2} comtés
 ab0dbd08	Intensités estimées fournies par la source pour les autres comtés :
 ab131f98	8 images
@@ -4191,6 +4205,7 @@ d7fef2e8	Affiché
 d828af6a	Mars
 d82ef7f0	L’annonce officielle ne fournit pas de liste vérifiable des zones d’alerte ; ouvrez la carte officielle des alertes.
 d830d64f	Les rapports de séismes au Japon, en Malaisie et en Indonésie affichent une carte locale, plus celle de Taïwan
+d853a80f	{0} h
 d85c58b6	Soutiens
 d8615d52	Le téléchargement Google Play a échoué. Réessayez plus tard.
 d862ec31	Olive
@@ -4211,6 +4226,7 @@ d998e968	Fulong
 d99d3bd1	En attente d’observations valides
 d9a13d42	Taïwan et îles éloignées
 d9a14546	Ce rapport n’indique pas l’intensité par zone
+d9b45cf4	Prévisions heure par heure
 d9be6fae	Hualien
 d9d28577	Japon · alerte sismique de la JMA
 d9db0e41	Assombrir le fond : {0} %
@@ -4521,6 +4537,7 @@ eaebbfc4	Travail · {0}
 eaebd963	Une nouvelle version est sur Google Play. Ouvrez Mise à jour logicielle pour l'installer.
 eb19d5a1	Annonces, sons et carte
 eb3e2381	Risque de pluie des prochaines heures, compte à rebours quand elle approche
+eb3eef32	Rechercher une ville ou une région
 eb56698b	Alerte
 eb578ab0	Dernière observation, pas en direct
 eb581925	Progression du téléchargement et rappels d’installation
@@ -4743,6 +4760,7 @@ f67d8e03	Ressenti jusqu’à {0}° ; attention au coup de chaleur
 f684a4be	Opacité des échos {0} %
 f69121d0	aussi feu rouge
 f69914cd	Secousses nettes
+f6a06209	Extrême
 f6abb359	Agréable
 f6ac74d1	Envoyer une notification de test avec le son choisi
 f6d497a3	Séisme

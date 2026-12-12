@@ -2,9 +2,10 @@ package io.atmos.weather.domain.model
 
 import java.time.Instant
 
-data class GeoPoint(val latitude: Double, val longitude: Double)
+/** Shared with the iPhone app (see :core). */
+typealias GeoPoint = io.atmos.weather.core.GeoPoint
 data class WeatherCity(val id: String, val name: String, val coordinate: GeoPoint)
-enum class WeatherCondition { CLEAR, PARTLY_CLOUDY, CLOUDY, FOG, HAZE, DUST, DUST_STORM, RAIN, FREEZING_RAIN, SLEET, SNOW, HAIL, THUNDERSTORM, UNKNOWN }
+typealias WeatherCondition = io.atmos.weather.core.WeatherCondition
 data class HourlyWeather(
     val at: Instant,
     val temperatureC: Double?,
