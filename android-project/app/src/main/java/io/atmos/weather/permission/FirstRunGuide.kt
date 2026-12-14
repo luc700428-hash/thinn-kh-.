@@ -25,6 +25,7 @@ import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DoNotDisturbOn
 import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.PhonelinkRing
@@ -68,6 +69,7 @@ private val Mint = Color(0xFF34C759)
 
 private fun icon(item: Item): ImageVector = when (item) {
     Item.LOCATION -> Icons.Rounded.LocationOn
+    Item.BACKGROUND_LOCATION -> Icons.Rounded.MyLocation
     Item.NOTIFICATIONS -> Icons.Rounded.NotificationsActive
     Item.BATTERY -> Icons.Rounded.BatteryChargingFull
     Item.FULL_SCREEN -> Icons.Rounded.PhonelinkRing
@@ -77,6 +79,7 @@ private fun icon(item: Item): ImageVector = when (item) {
 }
 private fun tint(item: Item): Color = when (item) {
     Item.LOCATION -> Color(0xFF007AFF)
+    Item.BACKGROUND_LOCATION -> Color(0xFF0A84FF)
     Item.NOTIFICATIONS -> Color(0xFFFF3B30)
     Item.BATTERY -> Color(0xFF34C759)
     Item.FULL_SCREEN -> Color(0xFFFF9500)
@@ -179,12 +182,14 @@ private fun Checklist(onDone: () -> Unit) {
     }
     val runtimeLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { revision++ }
     fun ask(item: Item) {
+        // 「一律允許」 can only be asked once 「位置」 is allowed; ask for that first.
+        if (item == Item.BACKGROUND_LOCATION && granted[Item.LOCATION] != true) { ask(Item.LOCATION); return }
         val perms = OnboardingPermissions.runtime[item]
         val askedKey = "onboarding_asked_${item.name.lowercase()}"
         if (perms != null && perms.isNotEmpty() && !prefs.getBoolean(askedKey, false)) {
             // The home screen must not ask again for what was asked here.
             prefs.edit().putBoolean(askedKey, true)
-                .putBoolean(if (item == Item.LOCATION) "location_permission_asked" else "alert_permission_asked", true).apply()
+                .putBoolean(when (item) { Item.LOCATION -> "location_permission_asked"; Item.BACKGROUND_LOCATION -> "background_location_asked"; else -> "alert_permission_asked" }, true).apply()
             runtimeLauncher.launch(perms)
         } else OnboardingPermissions.open(ctx, item)
     }

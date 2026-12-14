@@ -10,6 +10,8 @@
     <!-- Full-screen alarm notifications require explicit user authorization on newer Android versions. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- 「一律允許」: earthquake alerts that arrive while the app is closed estimate shaking at where you are now. -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
     <!-- 行事曆天氣: read-only, asked only when the person opens that page. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
     <!-- 天空浮水印相機: asked only when the camera page opens; the app works without it. -->

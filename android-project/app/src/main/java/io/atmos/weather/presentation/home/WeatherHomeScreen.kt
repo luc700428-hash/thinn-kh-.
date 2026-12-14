@@ -1677,6 +1677,8 @@ private fun SkyLayers(condition:WeatherCondition?, night:Boolean, heavyRain:Bool
     if(weatherSurface==WeatherSurface.Kind.SAND) WeatherSurfaceOverlay(weatherSurface, windKmh.toFloat(), Modifier.fillMaxSize())
     // NEXT secondary layer. Existing sky, brand, forecast layout and pager remain unchanged.
     NextWeatherBackdrop(WeatherScenes.classify(condition,weatherCode,visibilityM),phase,night,precipitation=false)
+    // 流星雨之夜: on a clear night near a shower's peak, an occasional meteor crosses the sky.
+    HomeMeteorOverlay(condition, night)
     if (condition == WeatherCondition.THUNDERSTORM && lightningAlpha > 0f) {
         Canvas(Modifier.fillMaxSize()) {
             val w=size.width; val h=size.height

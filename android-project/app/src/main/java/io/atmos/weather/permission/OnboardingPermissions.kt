@@ -21,6 +21,7 @@ internal object OnboardingPermissions {
         NOTIFICATIONS("通知", "地震速報、特報、下雨與鬧鐘提醒", true),
         BATTERY("電池使用不受限制", "背景監測地震不會被省電功能中斷", true),
         FULL_SCREEN("全螢幕警報", "鎖定畫面時，地震速報與鬧鐘直接亮起", true),
+        BACKGROUND_LOCATION("位置：一律允許", "App 關閉時，地震速報也能用你現在的位置", false),
         OVERLAY("跳出速報視窗", "使用其他 App 時，速報也能立刻跳出", false),
         EXACT_ALARM("準時鬧鐘", "天氣鬧鐘與提醒分秒不差", false),
         DND("勿擾模式例外", "開啟勿擾時，地震速報仍會響", false),
@@ -29,11 +30,14 @@ internal object OnboardingPermissions {
     /** Runtime permissions are asked in-app; the rest open a system page. */
     val runtime: Map<Item, Array<String>> = mapOf(
         Item.LOCATION to arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION),
+        // Asked on its own, after 「位置」: Android 11+ then opens the page that offers 「一律允許」.
+        Item.BACKGROUND_LOCATION to arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION),
         Item.NOTIFICATIONS to if (Build.VERSION.SDK_INT >= 33) arrayOf(Manifest.permission.POST_NOTIFICATIONS) else emptyArray(),
     )
 
     fun applicable(item: Item, sdk: Int = Build.VERSION.SDK_INT): Boolean = when (item) {
         Item.NOTIFICATIONS -> sdk >= 33
+        Item.BACKGROUND_LOCATION -> sdk >= 29
         Item.FULL_SCREEN -> sdk >= 34
         Item.EXACT_ALARM -> sdk >= 31
         else -> true
@@ -44,6 +48,7 @@ internal object OnboardingPermissions {
     fun granted(ctx: Context, item: Item): Boolean = runCatching {
         when (item) {
             Item.LOCATION -> PermissionGuide.hasLocation(ctx)
+            Item.BACKGROUND_LOCATION -> PermissionGuide.hasBackgroundLocation(ctx)
             Item.NOTIFICATIONS -> PermissionGuide.hasNotifications(ctx)
             Item.BATTERY -> (ctx.getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(ctx.packageName)
             Item.FULL_SCREEN -> Build.VERSION.SDK_INT < 34 || (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).canUseFullScreenIntent()
@@ -66,7 +71,7 @@ internal object OnboardingPermissions {
             Item.EXACT_ALARM -> if (Build.VERSION.SDK_INT >= 31) listOf(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, pkg), details) else listOf(details)
             Item.DND -> listOf(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS), details)
             Item.NOTIFICATIONS -> listOf(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName), details)
-            Item.LOCATION -> listOf(details)
+            Item.LOCATION, Item.BACKGROUND_LOCATION -> listOf(details)
         }
     }
 

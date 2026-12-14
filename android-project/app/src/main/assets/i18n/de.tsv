@@ -47,12 +47,15 @@
 01c17cc9	Erdbebenübung · Hinlegen / Schützen / Festhalten
 01c211ea	Zug
 01c7e2bc	Philippinensee
+01f7810e	Heute Maximum
 021a2b75	☁  Globales Radar · beobachtet
 0233fe7b	Die Sicht kann eingeschränkt sein
 0236c8eb	Datenquelle: {0} · Aufzeichnungen nach dem Beben, keine Warnungen.
 023a72b3	Zen Maru Gothic
 024540de	Stopp
 0246e233	Rückgängig
+0248b875	Südliche Tauriden
+024e08ed	Zuerst Standort erlauben
 0252767e	Benachrichtigungen aus
 025463cf	Persönliche Aufgaben-Erinnerungen
 02727a1d	{0} km entfernt · {1}
@@ -162,6 +165,7 @@
 07a48191	 oder 
 07aabf7e	Wartet auf Quelle
 07b4b160	Ruhezeit (keine Hinweise)
+07d7dd52	Komet Thatcher
 07dbc24b	Standort
 07e1a0e1	Dein Empfinden
 07e44e95	Süßes oder Saures! Fröhliches Halloween
@@ -249,6 +253,7 @@
 0c2ae14e	Erdbeben · {0}
 0c32862e	Vor Kaohsiung
 0c3750f0	Schlummerdauer
+0c392688	Komet Giacobini-Zinner
 0c3ffbd8	HONOR
 0c563c7b	Funkelnde Spieluhr · 108 BPM
 0c699914	Taitung
@@ -297,6 +302,7 @@
 0eb891b2	M 8.6 · vor der Westküste (simuliert)
 0ed13f1a	Ja: dicke Jacke und komplett warm anziehen; Mütze, Schal und Handschuhe nicht vergessen
 0ed6ee13	1 Std.
+0edfd531	Planeten, helle Sterne, Sternbilder oder Meteorströme suchen
 0efda91d	Zurück zu meinem Standort
 0f02bbb4	 · Magnitude {0}
 0f1e60bf	Verwaltung in Google Play unter Zahlungen & Abos
@@ -363,6 +369,7 @@
 1206a8c3	Der Wetter-Begleiter wechselt mit Tag und Nacht, schwebt, blinzelt, schaut sich um und planscht im Regen. Die Animation richtet sich nach Launcher- und Energiespareinstellungen.
 1232c018	Morgen früh 16°
 123bd4ff	Lokale PGA-Erstschätzung · Unterstufe noch offen
+124aeaa3	{0} Tage nach dem Maximum
 12506dd4	{0} hPa
 1256ee9f	{0} Intensität {1}
 12589468	Regenschutz
@@ -528,6 +535,7 @@
 19ed3a86	Standort außerhalb Taiwans; keine lokalen CWA-Warnungen
 19f3f9b8	Regen
 1a15a1ba	Luodong
+1a1a43d6	Ursiden
 1a30b986	Max. Intensität {0}
 1a35b12a	Sprachansage der Berichte
 1a365044	Keine gültigen Live-Daten · keine Intensität berechnet
@@ -581,10 +589,12 @@
 1ca8af2e	Absteigendes Celesta-Paar, weich und klar
 1cb3971f	Richtung {0}
 1cca1230	Highlights heute Nacht
+1ccf669f	Komet Tempel-Tuttle
 1d2f5bc5	Wird zusammengefügt …
 1d435dec	Erdbebenwarnungen und Regen-Countdowns erscheinen in der Now Bar und Statusleiste.
 1d4ec78c	Wind
 1d54c585	Ein erfolgreiches Abo bedeutet weder, dass das Backend bereitsteht, noch, dass eine rechtmäßige Echtzeit-Warnquelle vorliegt. Dieser Dienst kann keine Benachrichtigung vor dem Eintreffen eines Erdbebens garantieren; maßgeblich in Notfällen sind die CWA und die amtlichen Notfallwarnungen deines Telefons.
+1d62bacf	Maximum in {0} Tagen
 1d69c980	Benachrichtigungstöne · 20 zur Auswahl
 1d7189d0	{0} Min.
 1d7a8b08	☂ Regen in 1 Std.
@@ -628,6 +638,7 @@
 1ee29f9a	Matsu
 1ee362b4	Zu meinen Orten hinzufügen
 1ee8b5a0	Hier:
+1f1592aa	Etwa {0} pro Stunde
 1f24b033	Diese Kopie von thinn-khì wurde nicht über Google Play installiert. Öffne die Play-Store-Seite, dann kommen künftige Updates ohne Neuinstallation über Google Play.
 1f56155c	Temperatur in den nächsten 6 Stunden
 1f5a5d2c	Benachrichtigungen
@@ -640,6 +651,7 @@
 1fbda2b3	Fester Blitzer voraus
 1fcf4421	Wetterbeschreibung
 1fd07fc9	\nBuild-ID · 
+1fe10b41	Radiant noch nicht aufgegangen
 1ff65e36	Stündliche Symbole
 1ffe6399	Gilt für Startseite, Orte, Widgets, Mitteilungen, Live-Updates und Sprachausgabe; auch Temperaturunterschiede werden umgerechnet.
 201f4ed0	Intensität an Drittanbieterstationen 4+ · drei aufeinanderfolgende Messungen nötig
@@ -698,6 +710,7 @@
 22de2b4f	Neu in thinn-khì {0}
 22dffd35	Die UV-Werte sollen in den nächsten Stunden hoch sein. Denk an Sonnenschutz.
 22e40dd4	Kernintensität und Struktur
+22e97884	Weitere Widget-Korrekturen, vollständige Übersetzungen in allen Sprachen und ein paar behobene Fehler
 22f57ff2	Jetzt testen
 230152be	Updatedatei wird überprüft …
 231c7e90	Live-Erdbebenüberwachung
@@ -728,6 +741,7 @@
 2425fc1c	Celesta, sanft abfallend
 24294e17	Gefühlt {0}°
 242ce217	Nicht erlaubt · nur Benachrichtigungen
+243ae76d	Komet Encke
 244c7b6d	Sagt an, wenn ein neuer Erdbebenbericht eintrifft
 24552f49	New York
 2455a9c9	Außerhalb Taiwans – zu globalem Radar wechseln
@@ -926,6 +940,7 @@
 2edfe84d	Regen {0}
 2eedf09a	Radarblitzer voraus
 2f027801	Dämmerung
+2f3f9ec5	Wird abgespielt…
 2f414b18	Windig
 2f606706	Live-Karten
 2f6b1351	Bekanntmachung und betroffene Gebiete ansehen
@@ -938,6 +953,7 @@
 2fb3d65a	; ab {0} Regen möglich – Schirm mitnehmen
 2fc4205e	Mehr erfahren …
 2fd1c75e	Dichter Nebel
+30097ac1	Sternkarte flüssiger und sparsamer; die Milchstraße wird bei ruhigem Handy nicht neu berechnet
 30119f25	Kontrollturm des Flughafens Taoyuan
 301ce729	Nach deiner Meldung zeigen Startbildschirm, Wetteranimation und Widgets eine Stunde lang das Wetter, das du siehst, und die neuesten Beobachtungen werden erneut abgerufen.
 301ef0ae	Max. {0}
@@ -983,6 +999,7 @@
 321a1add	thinn-khì Softwareupdate
 323f1f90	Amtliche Informationen der CWA
 325db3af	Guten Abend
+3262ab52	Draconiden
 327ebe83	Mag
 3290b0e2	Bedeckt
 3296d259	Etwas Bargeld (auch Münzen)
@@ -1050,6 +1067,7 @@
 3584791e	Speichern und teilen
 3592d661	Ausgeschaltete Einträge benachrichtigen weiter, nur ohne Statusleisten-Chip.
 3595db97	Beschleunigung · stark
+35960dbc	Alpha-Capricorniden
 35a0437a	{0} zu schnell
 35b9bbf9	Bitte bestimme zuerst auf dem Startbildschirm deinen Standort oder wähle eine Stadt.
 35f1990e	Verbunden
@@ -1088,6 +1106,7 @@
 37722ad9	Vor Budai, Chiayi
 377aa9b7	Wetter-Klangkulisse ist aus
 3789bee1	Warm halten
+379123d2	Meteorstrom
 3794258f	Höchstwert der nächsten 12 Stunden
 3796a206	Sonne-Mond-See
 379beac2	Kein Wetterstatus (Erdbeben, Fahren weiter sichtbar)
@@ -1159,6 +1178,7 @@
 3aaf3347	Nahaufnahme
 3abf34b1	Luftfeuchtigkeit etwa {0} %; trocknet schlecht
 3ac476bc	; höchste Regenwahrscheinlichkeit in den nächsten 6 Stunden {0} %
+3ae41a6e	Helles Mondlicht überstrahlt schwächere Meteore.
 3ae76a64	Erwartete Ankunft
 3afcaca2	Damit Erdbebenwarnungen zuverlässig auf dem Sperrbildschirm und im Hintergrund erscheinen, sind die ersten vier Punkte nötig.
 3b032ad5	Handlungen vorlesen
@@ -1500,6 +1520,7 @@
 4c8d0be1	USGS · im Umkreis von 2.000 km und große Beben weltweit
 4c8d100e	Ausgegeben {0}
 4c9d3195	Hoch {0}°
+4cac5e8c	Klarere Milchstraße, Verfolgung des galaktischen Zentrums und Wiedergabe der echten Himmelsbewegung heute Nacht
 4cae25fa	„Passiert“ und Abschnittsmittel ansagen
 4cf2579e	Regenschutz nicht vergessen
 4d06ad98	{0} ansehen
@@ -1738,6 +1759,7 @@
 58ee4491	{0} Warnung · {1}
 58fa8e25	Absturzprotokoll kopieren (zur Behebung von Werkzeuge / Einstellungen)
 59021f74	Eher kalt
+590279b8	Lyriden
 5906446f	Anpassen
 5913079d	Erkennung · mittel
 5922b254	Intensität nicht angegeben
@@ -1861,6 +1883,7 @@
 5e779051	Opernhaus Sydney
 5e7c30b5	Dünne Windjacke mitnehmen
 5e9f5667	10-Tage-Vorhersage
+5eaa1213	Meteorströme: aktive Radianten am Himmel markiert, verfolgbar, mit Stundenrate und bester Zeit heute Nacht
 5eb050ae	Lienchiang
 5ee6be79	{0} Uhr
 5ee90407	Nur ab Magnitude M {0} benachrichtigen
@@ -1978,6 +2001,7 @@
 648ff362	Frohes Mondfest · Vollmond und Familie vereint
 649f06fd	Neu-Taipeh
 64b0ce56	Als Live-Update angezeigte Ereignisse
+64b3a8b4	Leoniden
 64b6add6	Vor dem Regen benachrichtigt werden
 64cde8be	Zeigt den nächsten Halt, die ungefähre Ankunftszeit sowie das Wetter am nächsten Halt und am Ziel.
 64de737b	Nicht erlaubt / vom System deaktiviert
@@ -2029,6 +2053,7 @@
 66ddf211	Wartung
 670d19d5	Zuhause wählen
 672cf5ab	OSO
+672f8333	Nördliche Tauriden
 67481514	Spürbar
 675db49f	Laufende Ereignisse aktualisieren sich live in der Statusleiste und auf dem Sperrbildschirm, z. B. Erdbeben-Countdown, nahender Regen und Update-Downloads.
 676b7e78	Leichter gefrierender Nieselregen
@@ -2103,6 +2128,7 @@
 6ac157ce	Ishigaki-jima
 6ac57808	Snack erhalten, Akku voll!
 6adaa451	Regenlicht-Beat
+6afa317b	Komet Swift-Tuttle
 6afc6d10	Niedrig; Wetter eventuell unbeständig
 6b028dea	In {0} Metern
 6b0818d3	In den nächsten 24 Stunden gibt es Wetter, auf das du achten solltest; prüfe vor der Planung die neuesten Warnungen.
@@ -2117,6 +2143,7 @@
 6b7226fc	Hinlegen · Schützen · Festhalten
 6b8b1a3c	An
 6b919307	. Die Geschwindigkeit stammt vom GPS; beachte die Verkehrsschilder und achte beim Fahren auf die Straße.
+6b984db3	Derzeit nicht aktiv · nächstes Maximum um den {1}.{0}.
 6b9e51f2	Insel
 6be73fb8	Wird berechnet
 6be8fd9a	Magnitude
@@ -2168,6 +2195,7 @@
 6e3e39bf	Thermo-Unterwäsche + Pullover oder dicker Langarm
 6e49f753	CWA-API-Schlüssel nicht festgelegt
 6e5b6451	Anhören
+6e62d390	Südliche Delta-Aquariiden
 6e649c7f	Intensität nach Gebiet
 6e6593ce	\nÖffne die App, um mit einem Tipp eine Wettergruß-Karte zu senden.
 6e803873	Stimme / Sprachausgabe
@@ -2441,6 +2469,7 @@
 7df023b8	Tief
 7dff26c9	 · amtlich aktualisiert {0}
 7e072db8	Regen in den nächsten 3 Std. wahrscheinlich: Schirm mitnehmen
+7e1465ba	In Sternschnuppennächten ziehen auch über den klaren Nachthimmel der Wetter-Startseite ab und zu Meteore
 7e1e7e22	Protokoll kopieren
 7e448ca5	Lüften
 7e699ac9	; heiß – ausreichend trinken
@@ -2475,6 +2504,7 @@
 8009de45	Kleidungsstil
 8040b05b	Widgets
 80501d64	Straßen können rutschig sein
+8054f19e	Auf „Immer erlauben“ ändern
 8059e9f0	2 Std.
 805f96a3	Super-Nachtmodus {0} / {1} · Telefon ruhig halten
 805fbe7e	{0} (von dir um {1} gemeldet)
@@ -2515,6 +2545,7 @@
 8243043f	Vorab benachrichtigen
 829639f9	Mondneujahr
 829dbaf2	Große Unterstützung für Server und Entwicklung
+82a7af14	pro Stunde
 82a87640	Termine erscheinen hier
 82baedb3	Einige Warnkategorien sind aus
 82f4a409	Taschenschirm oder leichten Regenmantel mitnehmen; in den nächsten 6 Stunden ist Regen möglich
@@ -2590,6 +2621,7 @@
 86e3f808	Frühe Morgenstunden
 8720d29e	Hengchun
 87287247	Aufgabenliste und persönliche Erinnerungen
+87315a96	{0} · etwa {1} pro Stunde im Maximum (ideal dunkler Himmel)
 873284a1	Tagesindizes
 874e7ad3	Noch nicht veröffentlicht
 874faa30	Merkur
@@ -2674,6 +2706,7 @@
 8b21657c	Vorhersage seitlich wischen; Kurven-Cursor und Angaben oben bewegen sich mit · {0} · {1}
 8b2d1609	Kontrast
 8b30aa9b	mindestens
+8b3801bc	Standort kann immer erlaubt werden, damit Erdbebenwarnungen auch bei geschlossener App deinen Ort nutzen
 8b3c3dd8	Kaum Temperaturunterschied; wie gewohnt anziehen
 8b4f1f11	Eigene Regel zusammenstellen
 8b54456e	Nicht von der Quelle · auf diesem Telefon geschätzt
@@ -2713,6 +2746,7 @@
 8cde7e25	✚ Epizentrum
 8cecf5a5	Und nun das Wetter für heute.
 8cf13a42	Stationen: NIED · Karte: Global Map Japan (GSI)
+8cfe791e	Geminiden
 8cffff7b	Luftdruck in den nächsten 24 Stunden stabil
 8d03c655	Die Zahlung erfolgt auf der sicheren Seite von ECPay
 8d177b55	Mäßig
@@ -2743,6 +2777,7 @@
 8e57f3d7	Bambusflöte im Hain
 8e5d1426	Termine hinzufügen, um ihr Wetter hier zu sehen
 8e610e86	Warte auf Standortberechtigung …
+8e68bac9	Die Meteore auf dem Bildschirm sind Illustrationen; Richtung und Tempo folgen dem echten Radianten.
 8e6e4cfa	Glaseffekte nutzen kompatible Darstellung
 8e6f2f7e	Warm
 8e77f4e3	SSO
@@ -2925,6 +2960,7 @@
 97ade731	Jetzt aktualisieren
 97b2b882	Wird geladen
 97c931dc	Jetzt installieren
+97d797e2	Erlaubt: Erdbebenwarnungen können deinen Standort auch bei geschlossener App nutzen
 97ea5703	Regen möglich; Taschenschirm mitnehmen
 97ee1f8c	Ältere Berichte konnten nicht geladen werden; zum Wiederholen tippen
 98066138	Empire State Building, New York
@@ -3077,6 +3113,7 @@
 9f01ce00	Warnungs-Pop-up
 9f07d6cc	Blau
 9f1d820e	Regen wahrscheinlich; Schirm nicht vergessen
+9f209e27	Quadrantiden
 9f3812ce	Dock-Position auf dem Tablet
 9f3f164c	Gewählte Zeit
 9f47c297	Links
@@ -3107,6 +3144,7 @@ a0451c97	Abbrechen
 a045bfa9	Ergebnis schon vor der Aufnahme sehen
 a04cc8f7	Wird aktualisiert
 a0870e09	Die vorhergesagte Temperatur wechselt von etwa {0} °C auf {1} °C; Kleidung zum An- und Ausziehen bereithalten.
+a09284ed	{0} km/s · von {1}
 a0abcb02	Übung beenden
 a0b038f6	{0} Stationen pausiert
 a0d5c170	Starker Schneefall
@@ -3212,6 +3250,7 @@ a5efd947	Beste Zeiten zum Rausgehen und Tagesindizes
 a60b6deb	Modell kann nicht angezeigt werden: {0}
 a634bf72	Was anziehen
 a63764d3	Schützen
+a6478f22	Der hellste Teil der Milchstraße. Am besten fern von Stadtlicht in mondlosen Nächten.
 a65f7a5b	Prognose-Zeitleiste
 a66e12de	Mir geht’s gut. Gerade gab es ein Erdbeben nahe {0}, hier ist alles in Ordnung. (Gesendet mit thinn-khì)
 a66f0d24	Hongkong
@@ -3240,6 +3279,7 @@ a755f269	Frohes Laternenfest · Vollmond und Harmonie
 a75a1b6b	Versionsdetails
 a761ce8f	Eine andere App nutzt gerade die Audiowiedergabe; zur App zurückkehren oder zum Wiederholen auf „Anhören“ tippen
 a76c9eec	Keine passenden Einstellungen
+a76dcac7	Dieses Update ergänzt den Astronomiemodus um Meteorströme und einen Milchstraßen-Führer und erlaubt den Standort jederzeit:
 a78b068c	10-Sekunden-Wetterdemo beendet
 a792c09d	Vorschau
 a7972080	⚠ Starkregenwarnung: Norden
@@ -3437,6 +3477,7 @@ b07e9b75	Wiedergabe beendet (keine echte Warnung)
 b0a1d355	Zur Kleidung: Trag atmungsaktive Sachen, trink genug und meide lange Sonne.
 b0aac6ea	Kleidung
 b0c7ef51	Regenstunden
+b0cf146a	Perseiden
 b0d480f6	Daten zu groß
 b0dd4a33	Epizentrum
 b0e80e5b	Außerdem
@@ -3584,6 +3625,7 @@ b8178fe4	Wird geladen …
 b81ee946	{0}; Stimme: {1} (das System meldet die tatsächliche Sprachausgabe nicht)
 b8267cbb	CWA · hochauflösendes Radar Taiwan · letzte 2 Stunden
 b83be995	Einen angenehmen Tag.
+b840eb28	Zum Maximum etwa {0} pro Stunde (idealer dunkler Himmel)
 b8505456	Weitere Aktionen
 b8519858	Stationserkennung
 b864255e	{0} · {1} · {2} km entfernt · geschätzte Intensität hier {3}
@@ -3621,6 +3663,7 @@ b9e8005a	, Schnitt {0} km/h
 b9f0eb60	Cloud-Push (Reserve)
 ba074882	{0} · Nr. {1}
 ba0d94fe	Lokale Sicherheitsübung von thinn-khì
+ba1c2159	Komet NEAT
 ba1ed335	Neue Orte-Seite: jeder Ort mit eigenem Himmel, Ortszeit und aktueller Temperatur; auch Suchergebnisse zeigen das Wetter
 ba307704	Pingtung
 ba4312c7	Keine Frühwarnung zu diesem Beben
@@ -3651,10 +3694,12 @@ bb24fe51	{0} Grad Celsius
 bb27079e	{0} · {1} (keine Live-Warnung)
 bb27d346	Astro
 bb376ddb	Unbekannt
+bb3ba368	Übersetzungen in allen Sprachen ergänzt und ein paar Fehler behoben
 bb436227	Verbindung zur amtlichen Zugbahn wird wiederhergestellt …
 bb4b71ca	Als Nächstes
 bb58d075	Atmungsaktives Kurzarmshirt aus Baumwolle oder Funktionsshirt
 bb6615d5	Leichte Jacke
+bb664eb5	Galaktisches Zentrum
 bb6cd4eb	Live-Uhr, Datum, Wecker und Wetter
 bb85207c	Natürlich
 bbdd345f	Marimba und Zupfinstrumente · passt sich dem Wetter an
@@ -3764,6 +3809,7 @@ c06e83c1	Di
 c07776ce	Miaoli
 c084d1d3	Aktuelles Wetter auf Wecker- und Timer-Inseln zeigen
 c091db3c	Sanftes Klavier mit klarem Beat · passt sich dem Wetter an
+c0a3c5c5	Nur während der Nutzung: Bei geschlossener App können Erdbebenwarnungen nicht von deinem Standort aus schätzen
 c0ca6877	Karte der Kreisintensitäten:
 c0e0f70c	Erstes Viertel
 c0ed0204	Wanhua
@@ -3796,6 +3842,7 @@ c2111465	Überwachung beenden
 c2117a4b	Zurück zum gewählten Ort
 c213e133	Willkommen
 c21e2f84	Morgenspaziergang im Wald
+c22322cd	Eta-Aquariiden
 c229f933	{0} jetzt {1}°
 c24e1372	Gefühlt max.
 c27c3025	Abendbericht
@@ -3906,6 +3953,7 @@ c88e5ebd	Vor dem Losgehen die Kurzfristvorhersage prüfen; bei längeren Unterne
 c88f2e85	Aktualisierung fehlgeschlagen – ältere Daten
 c89f003a	Diese Farbe wählen
 c8a8ee09	Sonniger Schwung
+c8abafc2	Standort: Immer erlauben
 c8c1b776	Ausstiegserinnerung: {0}
 c8c3d725	Straßensperrung
 c8d489d7	Heute sonnig, 25°, ideal für einen Spaziergang
@@ -4048,6 +4096,7 @@ cf5bd29b	Die amtliche Zugbahn lässt sich derzeit nicht aktualisieren; erneut ve
 cf6b112b	Kein Monduntergang an diesem Tag
 cf791117	Für Aufnahmen ist die Mikrofonberechtigung nötig
 cf7c3ed7	+3 Stunden
+cfbd9a0f	Milchstraße · Richtung Schütze
 cfd3d0ea	Innerhalb von 6 Stunden wird es gegen {0} kühler, Temperatur oder gefühlt etwa {1} °C; Jacke für den Rückweg mitnehmen.
 cfe5209f	Taiwan hochauflösend
 cfe878e5	Kurz vor Regen
@@ -4112,6 +4161,7 @@ d26a6545	Startbildschirm lange drücken › Widgets › thinn-khì.
 d2723259	Taipei 101
 d278af6c	Wetter bei deiner Familie im Blick
 d28ee03b	EEEE, dd. MMM
+d295f48e	Heute Nacht die ganze Dunkelheit unter dem Horizont.
 d2963f8f	Warme Jacke
 d2a2e146	Verbindung mit Google Play
 d2b184ff	Groß
@@ -4142,6 +4192,7 @@ d407a858	Hagel kann verletzen; offenes Gelände meiden.
 d4186af9	Reinweiß
 d4188bf9	{0}:{1} · tippen, um den Weckbildschirm zu öffnen
 d421bab4	Beginn {0}
+d42a28ef	Meteorstrom · Maximum um den {1}.{0}.
 d43779cc	Arbeits- und Schulausfälle auf einen Blick
 d43935a5	{0} · Magnitude {1}
 d439e430	Softwareupdate öffnen, um Version {0} zu prüfen und zu installieren
@@ -4325,6 +4376,7 @@ de4868f4	Jetzt
 de58c88c	Demo des Bewegungssensors
 de59477e	{0}\nQuelle: {1}
 de74eb0b	Farben: gemessene Höchstintensität je Kreis (Erdbebenbericht)
+de8a05b3	Orioniden
 de97b400	Auswählen
 deaffb49	Einschalten, um Erschütterungen live zu sehen
 deb46bd5	Malaysia · Beben von MetMalaysia und EMSC
@@ -4443,6 +4495,7 @@ e5276234	Heutige Wetterkarte teilen
 e539a952	Gewässer um die Dongsha-Insel
 e54db1d6	Glas
 e54eb356	Temperaturkurve
+e5673f52	Halleyscher Komet
 e5727b79	Freund-Uhr
 e57315b0	In {0} morgen Tiefstwerte um {1}° – warm halten.
 e57fcee1	Designfarbe: {0}
@@ -4459,6 +4512,7 @@ e609e32b	{0} Uhr
 e60bba99	Schwebend
 e610c0e8	Warnton
 e6196d92	Quelle meldet offline
+e61c0ed1	Heute Nacht abspielen
 e626b35e	Art der Warnung
 e6596216	Nicht gewährt; Standortangaben sind eventuell nicht verfügbar
 e6645030	In {0} wird es morgen sehr kalt
@@ -4672,6 +4726,7 @@ f1c53635	Tastenglanz
 f1c6313d	☁ Bewölkt
 f1cb6699	{0}-mal hing der Bildschirm länger als 0,7 s. Kopieren und an den Entwickler senden, um die Ursache zu finden.
 f1e9a5f9	Serif
+f1ef93c4	Erdbebenwarnungen nutzen deinen Standort auch bei geschlossener App
 f2032956	Heftige Erschütterungen
 f2461fe4	Zeitweise starker Schneefall
 f259ae25	Wetter wird aufbereitet
@@ -4722,6 +4777,7 @@ f44be58d	Erlaube auf dem Wetter-Startbildschirm den Standort oder wähle einen K
 f44e7d04	Landkreis Yunlin
 f4511564	Deine Schirm-Schwelle wird in 6 Stunden nicht erreicht, prüfe aber das Wetter für den Rückweg; bei großen Unterschieden zwischen drinnen und draußen im Zwiebellook.
 f4565d2f	Jetzt {0}°, heute Nacht sinkt es auf etwa {1}°. Nimm eine Jacke mit, wenn du spät heimkommst.
+f46895d8	Komet Machholz
 f468ebfd	Wenn
 f4aadbaf	Küstenmodell-Vorhersage · Meeres- und Landtemperaturen getrennt berechnet
 f4c307f3	Hitzeinformation
@@ -4745,6 +4801,7 @@ f546d5ef	Leuchtturm Eluanbi
 f54e8775	Beobachtet Beben in der Nähe
 f573f28c	Speichern fehlgeschlagen; bitte Speicherplatz prüfen
 f57da6e6	Höchste vorhergesagte Wahrscheinlichkeit im Zeitraum
+f5900ff0	Asteroid 2003 EH1
 f591b57a	Sonnig
 f5994900	{0} m/s
 f5ba4e84	Tief
@@ -4816,6 +4873,8 @@ f972e5f9	Wie fühlt sich heute an?
 f981fcc6	UV {0}
 f991217d	City Pop · E-Piano und federnder Bass · 104 BPM
 f9984428	Licht und Kommunikation
+f9ab1e92	Asteroid Phaethon
+f9ae2d41	Komet Tuttle
 f9b14b5a	Es fällt Schneeregen; warm halten und auf die Straßen achten
 f9b3845d	☂ Nachmittags Gewitter, Schirm mitnehmen
 f9c08758	Hier ist das aktuelle Wetter für {0}, aktualisiert vor etwa {1} Minuten.
@@ -4886,6 +4945,7 @@ fcdeba8c	Der Regen ist so laut …
 fce43c82	Leichte Shorts
 fd1683e8	In den nächsten sechs Stunden kann es um etwa {0}°{1} abkühlen; Jacke nicht vergessen.
 fd306613	Glastransparenz
+fd3ecea9	Heute am besten gegen {0} ({1}° hoch)
 fd5c0bdb	Glanz
 fd60bd0b	Vorschau: {0}
 fd6157e4	Die nächsten 6 Stunden

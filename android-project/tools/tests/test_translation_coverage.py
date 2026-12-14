@@ -76,7 +76,7 @@ class ReleaseNotesWordingTests(unittest.TestCase):
         m.validate_concise_notes(notes)
         self.assertNotRegex(notes, r'(?i)\bi\s*os\b|iphone|apple|蘋果')
         with self.assertRaises(ValueError):
-            m.validate_concise_notes(notes.replace('全新地點頁面', '媲美 iOS 的全新地點頁面'))
+            m.validate_concise_notes(notes.replace('\n- ', '\n- 媲美 iOS 的', 1))
 
 
 class PlayConsoleWarningsTests(unittest.TestCase):

@@ -80,6 +80,9 @@ internal sealed class SkyTarget(val label: String, val kind: String) {
     class ConstellationT(val c: StarSky.Constellation) : SkyTarget(c.name, "星座")
     object Sun : SkyTarget("太陽", "恆星")
     object Moon : SkyTarget("月亮", "衛星")
+    class ShowerT(val shower: MeteorShower) : SkyTarget(shower.name, "流星雨")
+    /** 銀河中心: the bright heart of the Milky Way, in Sagittarius. */
+    object GalacticCentre : SkyTarget("銀河中心", "銀河")
 }
 
 /** The orientation of the view: three horizon-frame unit vectors (east, north, up components). */
@@ -175,6 +178,7 @@ fun StarMapPage(city: WeatherCity, fixedTime: Instant? = null, startView: Pair<F
     var red by remember { mutableStateOf(false) }
     var settled by remember { mutableStateOf(false) }
     var hint by remember { mutableStateOf(true) }
+    var playing by remember { mutableStateOf(false) }
 
     val hasSensor = rememberSkySensor(gyro) { f, u ->
         view.follow(f, u, if (settled) .22f else 1f); settled = true; frame++
@@ -189,6 +193,27 @@ fun StarMapPage(city: WeatherCity, fixedTime: Instant? = null, startView: Pair<F
         val v = sky.horizonOf(t, catalog) ?: return
         if (!following) { val (az, alt) = StarSky.azAlt(v[0], v[1], v[2]); view.aim(az.toFloat(), alt.toFloat()) }
         frame++
+    }
+    // 播放今晚: the next eight hours in nine seconds, so you can watch where it really goes tonight.
+    LaunchedEffect(playing) {
+        if (!playing) return@LaunchedEffect
+        val target = selected
+        val start = offsetMin
+        if (target != null && !following) {
+            // Look where it will be halfway through, with a wide view, so it crosses the screen.
+            SkyMoment.of(at.plusSeconds(4 * 3600L), lat, lon).horizonOf(target, catalog)?.let { v ->
+                val (az, alt) = StarSky.azAlt(v[0], v[1], v[2]); view.aim(az.toFloat(), alt.toFloat().coerceIn(12f, 70f))
+            }
+            fov = 110f
+        }
+        val begin = withFrameMillis { it }
+        while (true) {
+            val p = ((withFrameMillis { it } - begin) / 9000f).coerceAtMost(1f)
+            val eased = p * p * (3 - 2 * p)
+            offsetMin = start + (eased * 8 * 60).toInt(); frame++
+            if (p >= 1f) break
+        }
+        playing = false
     }
 
     Box(Modifier.fillMaxSize().background(Color.Black).testTag("star-map")
@@ -220,6 +245,8 @@ fun StarMapPage(city: WeatherCity, fixedTime: Instant? = null, startView: Pair<F
             frame // read so the canvas redraws when the view moves
             drawSky(sky, view, fov, catalog, buffers, selected, showLines, showNames, showMilky, showGrid, textPaint, boldPaint, density.density)
         }
+        // Meteors streaking out of the picked shower's radiant (only while one is picked).
+        (selected as? SkyTarget.ShowerT)?.let { MeteorOverlay(it.shower, sky, view, { fov }, { frame }) }
 
         // ---- top: back · where and when · search and layers
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -249,7 +276,8 @@ fun StarMapPage(city: WeatherCity, fixedTime: Instant? = null, startView: Pair<F
                 "tonight" -> TonightPanel(sky) { t -> selected = t; panel = null; aimAt(t) }
             }
             if (panel != null) Spacer(Modifier.height(10.dp))
-            selected?.let { t -> TargetCard(t, sky, catalog, following, onPoint = { aimAt(t) }, onClose = { selected = null; frame++ }) }
+            selected?.let { t -> TargetCard(t, sky, catalog, following, playing, offsetMin, onPoint = { aimAt(t) }, onPlay = { playing = true },
+                onNow = { offsetMin = 0; frame++ }, onClose = { selected = null; playing = false; frame++ }) }
             if (selected == null) Row(Modifier.clip(RoundedCornerShape(99.dp)).background(glass).padding(5.dp), verticalAlignment = Alignment.CenterVertically) {
                 DockButton(if (following) Icons.Rounded.ScreenRotation else Icons.Rounded.PanTool,
                     if (following) "陀螺儀" else if (hasSensor) "手動" else "手動", following, enabled = hasSensor) {
@@ -306,6 +334,8 @@ internal class SkyMoment(val at: Instant, val lat: Double, val lon: Double, val 
         is SkyTarget.ConstellationT -> horizon(doubleArrayOf(t.c.x.toDouble(), t.c.y.toDouble(), t.c.z.toDouble()))
         SkyTarget.Sun -> sun
         SkyTarget.Moon -> moon
+        is SkyTarget.ShowerT -> t.shower.xyz.let { horizon(doubleArrayOf(it[0].toDouble(), it[1].toDouble(), it[2].toDouble())) }
+        SkyTarget.GalacticCentre -> MeteorShowers.galacticCentre.let { horizon(doubleArrayOf(it[0].toDouble(), it[1].toDouble(), it[2].toDouble())) }
     }
     companion object {
         fun of(at: Instant, lat: Double, lon: Double): SkyMoment {
@@ -332,13 +362,38 @@ internal class SkyBuffers(c: StarSky.Catalog) {
         val bitmap: android.graphics.Bitmap = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
         var kernel = FloatArray(0)
         val paint = Paint(Paint.FILTER_BITMAP_FLAG)
+        private val last = FloatArray(11) { Float.NaN }
+        /** True when the camera or the sky moved enough since the last picture to be worth redoing. */
+        fun moved(r: FloatArray, u: FloatArray, fw: FloatArray, f: Float, night: Float): Boolean {
+            var d = abs(f - last[9]) / f.coerceAtLeast(1f) * 10f
+            d = max(d, abs(night - last[10]) * 4f)
+            for (i in 0..2) { d = max(d, abs(r[i] - last[i])); d = max(d, abs(u[i] - last[3 + i])); d = max(d, abs(fw[i] - last[6 + i])) }
+            if (!(d < .0015f)) { r.copyInto(last, 0); u.copyInto(last, 3); fw.copyInto(last, 6); last[9] = f; last[10] = night; return true }
+            return false
+        }
+        private val table = IntArray(LUT_SIZE)
+        private var tableNight = -1f
+        /** Brightness → colour: blue-white arms warming to pale gold toward the bright star clouds. */
+        fun lut(night: Float): IntArray {
+            if (abs(night - tableNight) < .005f) return table
+            tableNight = night
+            val peak = night * 215f
+            for (i in 0 until LUT_SIZE) {
+                val e = 1f - kotlin.math.exp(-(i / LUT_SCALE) * 2.1f)
+                val a = (e * e * (1.4f - .4f * e)) * peak
+                val warm = (e * 1.25f - .35f).coerceIn(0f, 1f)
+                val rr = (196 + 52 * warm).toInt(); val gg = (210 + 22 * warm).toInt(); val bl = (255 - 60 * warm).toInt()
+                table[i] = (a.toInt().coerceIn(0, 255) shl 24) or (rr shl 16) or (gg shl 8) or bl
+            }
+            return table
+        }
     }
     private var glow: Glow? = null
     fun glow(w: Float, h: Float): Glow {
         val gw = (w / GLOW).toInt().coerceAtLeast(1); val gh = (h / GLOW).toInt().coerceAtLeast(1)
         return glow?.takeIf { it.w == gw && it.h == gh } ?: Glow(gw, gh).also { glow = it }
     }
-    companion object { const val GLOW = 4f }
+    companion object { const val GLOW = 4f; const val LUT_SIZE = 2048; const val LUT_SCALE = 512f }
     /** Fine star dust sprinkled over the Milky Way (x, y pairs). */
     var dust = FloatArray(0)
     val lines = FloatArray(c.figures.sumOf { it.segments.size } / 3 * 2 + 8)
@@ -390,7 +445,11 @@ private fun DrawScope.drawSky(sky: SkyMoment, view: SkyView, fov: Float, c: Star
         // the screen), which is then drawn stretched and filtered, so the band reads as smooth light.
         if (showMilky && night > .05f) {
             val g = b.glow(w, h)
-            val acc = g.acc; acc.fill(0f)
+            // The band is only splatted again when the view or the sky has really moved (more than about
+            // a tenth of a degree); holding the phone still costs nothing but drawing the picture.
+            val moved = g.moved(R, U, F, f, night)
+            val acc = g.acc
+            if (moved) { acc.fill(0f)
             val scale = 1f / SkyBuffers.GLOW
             // A little tighter than before (1.1° instead of 1.25°) at a finer grid: the band keeps its shape and lanes.
             val sigma = (pxPerDeg * 1.1f * scale).coerceIn(.8f, 14f)
@@ -398,7 +457,8 @@ private fun DrawScope.drawSky(sky: SkyMoment, view: SkyView, fov: Float, c: Star
             val kw = rad * 2 + 1
             if (g.kernel.size < kw * kw) g.kernel = FloatArray(kw * kw)
             for (ky in -rad..rad) for (kx in -rad..rad) g.kernel[(ky + rad) * kw + kx + rad] = kotlin.math.exp(-(kx * kx + ky * ky) / (2f * sigma * sigma))
-            val weight = floatArrayOf(.12f, .24f, .38f, .54f, .7f)
+            // Brighter star clouds stand out more than before (clearer core, darker gaps).
+            val weight = floatArrayOf(.10f, .24f, .42f, .64f, .9f)
             val xyz = c.milkyWay.xyz
             for (i in c.milkyWay.level.indices) {
                 val x = xyz[i * 3]; val y = xyz[i * 3 + 1]; val z = xyz[i * 3 + 2]
@@ -417,15 +477,11 @@ private fun DrawScope.drawSky(sky: SkyMoment, view: SkyView, fov: Float, c: Star
             }
             // More contrast (faint edges stay faint, the core lights up) and colour: blue-white
             // arms warming to a pale gold toward the bright star clouds, as in long exposures.
-            val peak = night * 190f
-            for (p in acc.indices) {
-                val e = 1f - kotlin.math.exp(-acc[p] * 2.1f)
-                val a = (e * e * (1.35f - .35f * e)) * peak
-                val warm = (e * 1.25f - .35f).coerceIn(0f, 1f)
-                val r = (196 + 52 * warm).toInt(); val gC = (210 + 22 * warm).toInt(); val bl = (255 - 60 * warm).toInt()
-                g.pixels[p] = (a.toInt().coerceIn(0, 255) shl 24) or (r shl 16) or (gC shl 8) or bl
-            }
+            // A precomputed table maps brightness to colour, so no exp() per pixel per frame.
+            val lut = g.lut(night)
+            for (p in acc.indices) g.pixels[p] = lut[(acc[p] * SkyBuffers.LUT_SCALE).toInt().coerceIn(0, SkyBuffers.LUT_SIZE - 1)]
             g.bitmap.setPixels(g.pixels, 0, g.w, 0, 0, g.w, g.h)
+            }
             canvas.drawBitmap(g.bitmap, null, android.graphics.RectF(0f, 0f, w, h), g.paint)
             // Star dust: unresolved stars as fine grain over the brighter parts of the band, fixed to
             // the sky (a hash of the sample), denser where the band is brighter. Only when zoomed in a bit.
@@ -434,6 +490,7 @@ private fun DrawScope.drawSky(sky: SkyMoment, view: SkyView, fov: Float, c: Star
                 if (b.dust.size < need) b.dust = FloatArray(need)
                 var n = 0
                 val spread = .9f * pxPerDeg
+                val xyz = c.milkyWay.xyz
                 for (i in c.milkyWay.level.indices) {
                     val lv = c.milkyWay.level[i].toInt(); if (lv < 2) continue
                     val x = xyz[i * 3]; val y = xyz[i * 3 + 1]; val z = xyz[i * 3 + 2]
@@ -533,6 +590,37 @@ private fun DrawScope.drawSky(sky: SkyMoment, view: SkyView, fov: Float, c: Star
             bold.textSize = 15f * dp; bold.textAlign = Paint.Align.LEFT; bold.color = p.color
             canvas.drawText(io.atmos.weather.ui.tr(p.label), sx + 12 * dp, sy + 5 * dp, bold)
         } }
+    }
+    // 流星雨 radiants (only showers active today): a small burst where the meteors seem to come from.
+    if (night > .05f) {
+        val today = MeteorShowers.localDate(sky.at)
+        MeteorShowers.active(today).forEach { s ->
+            val days = MeteorShowers.daysFromPeak(s, today) ?: return@forEach
+            val strength = (kotlin.math.exp(-abs(days) / s.width).toFloat() * .7f + .3f) * (.4f + .6f * night)
+            val v = s.xyz
+            local(v[0], v[1], v[2]) { x, y, z -> project(x, y, z, cx, cy, f, .0f) { sx, sy ->
+                b?.line?.let { p ->
+                    p.color = android.graphics.Color.argb((235 * strength).roundToInt(), 255, 170, 90); p.strokeWidth = 1.6f * dp
+                    for (i in 0 until 8) {
+                        val a = i * Math.PI.toFloat() / 4f
+                        canvas.drawLine(sx + cos(a) * 4f * dp, sy + sin(a) * 4f * dp, sx + cos(a) * 11f * dp, sy + sin(a) * 11f * dp, p)
+                    }
+                }
+                if (showNames) {
+                    bold.textSize = 14f * dp; bold.textAlign = Paint.Align.LEFT
+                    bold.color = android.graphics.Color.argb((235 * strength).roundToInt(), 255, 194, 122)
+                    canvas.drawText(io.atmos.weather.ui.tr(s.name), sx + 14 * dp, sy + 5 * dp, bold)
+                }
+            } }
+        }
+        // 銀河中心, named so the brightest part of the band is easy to find.
+        if (showMilky && showNames && night > .3f) MeteorShowers.galacticCentre.let { v ->
+            local(v[0], v[1], v[2]) { x, y, z -> project(x, y, z, cx, cy, f, .0f) { sx, sy ->
+                text.textSize = 13f * dp; text.textAlign = Paint.Align.CENTER
+                text.color = android.graphics.Color.argb((150 * night).roundToInt(), 214, 200, 255)
+                canvas.drawText(io.atmos.weather.ui.tr("銀河中心"), sx, sy + 22 * dp, text)
+            } }
+        }
     }
     // The Moon, lit on the side facing the Sun, and the Sun.
     var sunX = 0f; var sunY = 0f; var sunOn = false
@@ -734,7 +822,8 @@ private fun TimePanel(offsetMin: Int, onChange: (Int) -> Unit) = Sheet {
 }
 
 @Composable
-private fun TargetCard(t: SkyTarget, sky: SkyMoment, c: StarSky.Catalog?, following: Boolean, onPoint: () -> Unit, onClose: () -> Unit) {
+private fun TargetCard(t: SkyTarget, sky: SkyMoment, c: StarSky.Catalog?, following: Boolean, playing: Boolean, offsetMin: Int,
+    onPoint: () -> Unit, onPlay: () -> Unit, onNow: () -> Unit, onClose: () -> Unit) {
     val v = sky.horizonOf(t, c) ?: return
     val (az, alt) = StarSky.azAlt(v[0], v[1], v[2])
     val (icon, color) = targetLook(t)
@@ -751,6 +840,8 @@ private fun TargetCard(t: SkyTarget, sky: SkyMoment, c: StarSky.Catalog?, follow
                     is SkyTarget.ConstellationT -> "星座"
                     SkyTarget.Moon -> "月亮 · ${SkyEphemeris.phaseName(sky.moonPhase)}"
                     SkyTarget.Sun -> "太陽 · 請勿直視"
+                    is SkyTarget.ShowerT -> "流星雨 · 極大期約 ${t.shower.peakMonth}/${t.shower.peakDay}"
+                    SkyTarget.GalacticCentre -> "銀河 · 人馬座方向"
                 }
                 Text(sub, color = Color.White.copy(alpha = .65f), fontSize = 14.sp)
             }
@@ -765,6 +856,10 @@ private fun TargetCard(t: SkyTarget, sky: SkyMoment, c: StarSky.Catalog?, follow
                     is SkyTarget.StarT -> add(String.format(Locale.US, "%.1f", t.star.mag) to "星等")
                     is SkyTarget.PlanetT -> sky.planets.firstOrNull { it.first == t.planet }?.let { add(String.format(Locale.US, "%.1f 億", it.second.second * 1.496) to "公里") }
                     SkyTarget.Moon -> add("${(sky.moonFraction * 100).roundToInt()}%" to "被照亮")
+                    is SkyTarget.ShowerT -> {
+                        val days = MeteorShowers.daysFromPeak(t.shower, MeteorShowers.localDate(sky.at))
+                        add("${MeteorShowers.hourlyRate(t.shower, alt, days)}" to "顆／小時")
+                    }
                     else -> {}
                 }
             }
@@ -776,16 +871,25 @@ private fun TargetCard(t: SkyTarget, sky: SkyMoment, c: StarSky.Catalog?, follow
                 }
             }
         }
+        if (t is SkyTarget.ShowerT || t == SkyTarget.GalacticCentre) TargetNotes(t, sky)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(if (alt < 0) "目前在地平線下，看不到。" else if (following) "跟著黃色箭頭轉動手機就能找到。" else "拖曳天空或點右邊置中。",
                 color = Color.White.copy(alpha = .65f), fontSize = 14.sp, modifier = Modifier.weight(1f))
             if (!following && alt >= 0) Text("置中", color = gold, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.clip(RoundedCornerShape(99.dp)).clickable(onClick = onPoint).padding(horizontal = 10.dp, vertical = 4.dp))
+            if (t is SkyTarget.ShowerT || t == SkyTarget.GalacticCentre) {
+                val label = when { playing -> "播放中…"; offsetMin != 0 -> "回到現在"; else -> "播放今晚" }
+                Text(label, color = if (playing) Color.White.copy(alpha = .5f) else gold, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.clip(RoundedCornerShape(99.dp)).clickable(enabled = !playing) { if (offsetMin != 0) onNow() else onPlay() }
+                        .padding(horizontal = 10.dp, vertical = 4.dp))
+            }
         }
     }
 }
 
 private fun targetLook(t: SkyTarget) = when (t) {
+    is SkyTarget.ShowerT -> Icons.Rounded.Flare to Color(0xFFFF9F43)
+    SkyTarget.GalacticCentre -> Icons.Rounded.BlurOn to Color(0xFFB79CFF)
     is SkyTarget.PlanetT -> Icons.Rounded.Public to Color(t.planet.color)
     is SkyTarget.ConstellationT -> Icons.Rounded.Timeline to IOSColors.indigo
     SkyTarget.Sun -> Icons.Rounded.WbSunny to IOSColors.orange
@@ -800,12 +904,31 @@ private fun TonightPanel(sky: SkyMoment, onPick: (SkyTarget) -> Unit) = Sheet {
         if (StarSky.azAlt(sky.moon[0], sky.moon[1], sky.moon[2]).second > 0) add(SkyTarget.Moon)
         sky.planets.filter { (p, pos) -> p != StarSky.Planet.NEPTUNE && p != StarSky.Planet.URANUS && sky.horizon(pos.first)[2] > 0 }.forEach { add(SkyTarget.PlanetT(it.first)) }
         if (sky.sunAlt > 0) add(SkyTarget.Sun)
+        if (sky.sunAlt < -12 && sky.horizonOf(SkyTarget.GalacticCentre, null)!![2] > 0) add(SkyTarget.GalacticCentre)
     }
+    val today = MeteorShowers.localDate(sky.at)
+    val showers = MeteorShowers.active(today)
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(if (sky.sunAlt > -6) "現在天空" else "今晚看點", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
         Text(when { sky.sunAlt > 0 -> "白天 · 星星被陽光蓋過"; sky.sunAlt > -12 -> "暮光 · 亮星先出現"; else -> "天色已暗" }, color = Color.White.copy(alpha = .6f), fontSize = 14.sp)
     }
-    if (up.isEmpty()) Text("目前沒有行星在地平線上，可以用時間往後看看。", color = Color.White.copy(alpha = .7f), fontSize = 14.sp)
+    if (up.isEmpty() && showers.isEmpty()) Text("目前沒有行星在地平線上，可以用時間往後看看。", color = Color.White.copy(alpha = .7f), fontSize = 14.sp)
+    // 流星雨: the ones active now, with how close to their peak they are.
+    showers.forEach { s ->
+        val t = SkyTarget.ShowerT(s)
+        val v = sky.horizonOf(t, null)!!
+        val (_, alt) = StarSky.azAlt(v[0], v[1], v[2])
+        val days = MeteorShowers.daysFromPeak(s, today)!!
+        val (icon, color) = targetLook(t)
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(onClickLabel = t.label) { onPick(t) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            IOSIconTile(icon, color, 32.dp); Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(t.label, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(peakText(days), color = Color(0xFFFFC27A), fontSize = 14.sp)
+            }
+            Text(if (alt > 0) "每小時約 ${MeteorShowers.hourlyRate(s, alt, days)} 顆" else "輻射點未升起", color = Color.White.copy(alpha = .65f), fontSize = 14.sp)
+        }
+    }
     up.forEach { t ->
         val v = sky.horizonOf(t, null) ?: return@forEach
         val (az, alt) = StarSky.azAlt(v[0], v[1], v[2])
@@ -823,8 +946,9 @@ private fun SearchPanel(c: StarSky.Catalog?, onPick: (SkyTarget) -> Unit, onClos
     var query by remember { mutableStateOf("") }
     val all = remember(c) {
         buildList<SkyTarget> {
-            add(SkyTarget.Moon); add(SkyTarget.Sun)
+            add(SkyTarget.Moon); add(SkyTarget.Sun); add(SkyTarget.GalacticCentre)
             StarSky.Planet.entries.forEach { add(SkyTarget.PlanetT(it)) }
+            MeteorShowers.all.forEach { add(SkyTarget.ShowerT(it)) }
             c?.stars?.filter { it.name.isNotEmpty() }?.forEach { add(SkyTarget.StarT(it)) }
             c?.constellations?.sortedBy { it.rank }?.forEach { add(SkyTarget.ConstellationT(it)) }
         }
@@ -837,7 +961,7 @@ private fun SearchPanel(c: StarSky.Catalog?, onPick: (SkyTarget) -> Unit, onClos
                 Icon(Icons.Rounded.Search, null, Modifier.size(20.dp), tint = Color.White.copy(alpha = .7f)); Spacer(Modifier.width(8.dp))
                 BasicTextField(query, { query = it }, singleLine = true, textStyle = TextStyle(color = Color.White, fontSize = 17.sp),
                     cursorBrush = SolidColor(Color.White), modifier = Modifier.weight(1f),
-                    decorationBox = { inner -> if (query.isEmpty()) Text("找行星、亮星或星座", color = Color.White.copy(alpha = .45f), fontSize = 17.sp); inner() })
+                    decorationBox = { inner -> if (query.isEmpty()) Text("找行星、亮星、星座或流星雨", color = Color.White.copy(alpha = .45f), fontSize = 17.sp); inner() })
             }
             Spacer(Modifier.width(12.dp))
             Text("完成", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable(onClick = onClose).padding(6.dp))
@@ -847,18 +971,128 @@ private fun SearchPanel(c: StarSky.Catalog?, onPick: (SkyTarget) -> Unit, onClos
             items(shown, key = { "${it.kind}-${it.label}-${(it as? SkyTarget.StarT)?.star?.mag}" }) { t ->
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable { onPick(t) }.padding(horizontal = 6.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    val (icon, color) = when (t) {
-                        is SkyTarget.PlanetT -> Icons.Rounded.Public to Color(t.planet.color)
-                        is SkyTarget.ConstellationT -> Icons.Rounded.Timeline to IOSColors.indigo
-                        SkyTarget.Sun -> Icons.Rounded.WbSunny to IOSColors.orange
-                        SkyTarget.Moon -> Icons.Rounded.DarkMode to IOSColors.gray
-                        else -> Icons.Rounded.AutoAwesome to IOSColors.blue
-                    }
+                    val (icon, color) = targetLook(t)
                     IOSIconTile(icon, color, 32.dp); Spacer(Modifier.width(12.dp))
                     Text(t.label, color = Color.White, fontSize = 17.sp, modifier = Modifier.weight(1f))
                     Text(t.kind, color = Color.White.copy(alpha = .55f), fontSize = 14.sp)
                 }
             }
+        }
+    }
+}
+
+// ------------------------------------------------------------------ 流星雨 and 銀河
+
+/** "今天是極大期", "3 天後極大期", "極大期過後 2 天". */
+private fun peakText(days: Int): String = when {
+    days == 0 -> "今天是極大期"
+    days < 0 -> "${-days} 天後極大期"
+    else -> "極大期過後 $days 天"
+}
+
+/**
+ * When tonight it is highest while the sky is dark (Sun 12° below the horizon or more): the hour
+ * to go out. Null when it stays below the horizon all through the dark hours.
+ */
+private fun bestTonight(dir: FloatArray, sky: SkyMoment): Pair<Instant, Double>? {
+    var best: Pair<Instant, Double>? = null
+    for (step in 0..64) {
+        val at = sky.at.plusSeconds(step * 15 * 60L)
+        val sun = runCatching { SunPosition.compute().on(at).at(sky.lat, sky.lon).execute().trueAltitude }.getOrDefault(0.0)
+        if (sun > -12) { if (best != null) break else continue }
+        val v = StarSky.apply(StarSky.skyToHorizon(at, sky.lat, sky.lon), dir[0].toDouble(), dir[1].toDouble(), dir[2].toDouble())
+        val alt = Math.toDegrees(kotlin.math.asin(v[2].coerceIn(-1.0, 1.0)))
+        if (alt > 0 && (best == null || alt > best.second)) best = at to alt
+    }
+    return best
+}
+
+@Composable
+private fun TargetNotes(t: SkyTarget, sky: SkyMoment) {
+    val dir = when (t) { is SkyTarget.ShowerT -> t.shower.xyz; else -> MeteorShowers.galacticCentre }
+    val best = remember(t, sky.at.epochSecond / 600) { bestTonight(dir, sky) }
+    val clock = remember { DateTimeFormatter.ofPattern("HH:mm") }
+    val lines = buildList {
+        if (t is SkyTarget.ShowerT) {
+            val s = t.shower
+            val days = MeteorShowers.daysFromPeak(s, MeteorShowers.localDate(sky.at))
+            if (days != null) add(peakText(days) + " · 極大期每小時約 ${s.zhr} 顆（理想暗空）")
+            else MeteorShowers.upcoming(MeteorShowers.localDate(sky.at)).firstOrNull { it.first == s }?.let {
+                add("目前不在活躍期 · 下次極大期約 ${it.second.monthValue}/${it.second.dayOfMonth}")
+            }
+            add("每秒 ${s.speedKmS} 公里 · 來自${s.parent}")
+            if (sky.moonFraction > .5 && sky.moon[2] > 0) add("月光較亮，暗的流星會被蓋過。")
+            if (days != null) add("畫面上的流星是示意，方向與速度依真實輻射點。")
+        } else add("銀河最亮的部分。遠離光害、沒有月光的夜晚才看得清楚。")
+        add(best?.let { "今晚最佳時段約 ${clock.format(it.first.atZone(ZoneId.systemDefault()))}（高度 ${it.second.roundToInt()}°）" }
+            ?: "今晚天黑後都在地平線下。")
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        lines.forEach { Text(it, color = Color.White.copy(alpha = .78f), fontSize = 14.sp) }
+    }
+}
+
+private class Meteor(val bornMs: Long, val durationMs: Long, val from: Double, val length: Double, val perp: DoubleArray)
+
+/**
+ * Meteors streaking out of the radiant of the picked shower: each flies along a great circle away
+ * from it, quick for fast showers. Drawn only while the shower is active, its radiant is up and the
+ * sky is dark, and only on this small layer (the star map underneath is not redrawn).
+ */
+@Composable
+private fun MeteorOverlay(shower: MeteorShower, sky: SkyMoment, view: SkyView, fov: () -> Float, frame: () -> Int) {
+    val radiant = sky.horizonOf(SkyTarget.ShowerT(shower), null) ?: return
+    val night = ((-sky.sunAlt - 2) / 12).coerceIn(0.0, 1.0)
+    val days = MeteorShowers.daysFromPeak(shower, MeteorShowers.localDate(sky.at))
+    if (days == null || radiant[2] < .05 || night < .3) return
+    val meteors = remember(shower) { ArrayList<Meteor>() }
+    var tick by remember { mutableLongStateOf(0L) }
+    val dp = LocalDensity.current.density
+    LaunchedEffect(shower) {
+        val rnd = kotlin.random.Random(shower.id.hashCode())
+        while (true) {
+            // Busier showers send them more often (still far more often than the real hourly rate).
+            delay((1200 + rnd.nextLong(2600) * 40 / (shower.zhr.coerceAtMost(120) + 20)).coerceAtLeast(700))
+            val any = doubleArrayOf(rnd.nextDouble() - .5, rnd.nextDouble() - .5, rnd.nextDouble() - .5)
+            val dot = any[0] * radiant[0] + any[1] * radiant[1] + any[2] * radiant[2]
+            for (i in 0..2) any[i] -= dot * radiant[i]
+            val l = sqrt(any[0] * any[0] + any[1] * any[1] + any[2] * any[2]).coerceAtLeast(1e-6)
+            for (i in 0..2) any[i] /= l
+            val fast = shower.speedKmS > 55
+            val start = withFrameMillis { it }
+            meteors.add(Meteor(start, if (fast) 450L + rnd.nextLong(250) else 700L + rnd.nextLong(500),
+                Math.toRadians(4.0 + rnd.nextDouble() * 30), Math.toRadians(7.0 + rnd.nextDouble() * 14), any))
+            while (meteors.isNotEmpty()) {
+                val now = withFrameMillis { it }
+                meteors.removeAll { now - it.bornMs > it.durationMs + 250 }
+                tick = now
+            }
+        }
+    }
+    Canvas(Modifier.fillMaxSize()) {
+        frame(); val now = tick
+        if (meteors.isEmpty()) return@Canvas
+        val w = size.width; val h = size.height; val cx = w / 2; val cy = h / 2
+        val f = (min(w, h) / 2f) / (2f * tan(Math.toRadians(fov() / 4.0)).toFloat())
+        fun screen(a: Double, perp: DoubleArray): Offset? {
+            val ca = cos(a); val sa = sin(a)
+            val vx = ca * radiant[0] + sa * perp[0]; val vy = ca * radiant[1] + sa * perp[1]; val vz = ca * radiant[2] + sa * perp[2]
+            val x = (view.right[0] * vx + view.right[1] * vy + view.right[2] * vz).toFloat()
+            val y = (view.up[0] * vx + view.up[1] * vy + view.up[2] * vz).toFloat()
+            val z = (view.fwd[0] * vx + view.fwd[1] * vy + view.fwd[2] * vz).toFloat()
+            if (z < .05f) return null
+            val k = 2f / (1f + z)
+            return Offset(cx + f * k * x, cy - f * k * y)
+        }
+        meteors.forEach { m ->
+            val p = ((now - m.bornMs).toFloat() / m.durationMs).coerceIn(0f, 1.25f)
+            val head = m.from + m.length * p.coerceAtMost(1f)
+            val tail = m.from + m.length * (p - .45f).coerceAtLeast(0f)
+            val fade = if (p > 1f) 1f - (p - 1f) * 4f else (p * 6f).coerceAtMost(1f)
+            val a = screen(tail, m.perp) ?: return@forEach; val b = screen(head, m.perp) ?: return@forEach
+            drawLine(Brush.linearGradient(listOf(Color.Transparent, Color(0xFFFFF4DA).copy(alpha = .95f * fade)), a, b), a, b,
+                strokeWidth = 2.2f * dp, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            drawCircle(Color.White.copy(alpha = .9f * fade), 1.8f * dp, b)
         }
     }
 }

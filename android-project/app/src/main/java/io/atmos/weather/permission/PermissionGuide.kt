@@ -18,6 +18,10 @@ object PermissionGuide {
         ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
         ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
+    /** 「一律允許」: the location can also be read while the app is closed (Android 10+). */
+    fun hasBackgroundLocation(context: Context) = hasLocation(context) &&
+        ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED
+
     fun hasNotifications(context: Context) = Build.VERSION.SDK_INT < 33 ||
         ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS)== PackageManager.PERMISSION_GRANTED
 

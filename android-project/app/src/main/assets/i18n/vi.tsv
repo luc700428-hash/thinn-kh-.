@@ -47,12 +47,15 @@
 01c17cc9	Diễn tập động đất · Nằm xuống / Che chắn / Bám chặt
 01c211ea	Tàu hỏa
 01c7e2bc	Biển Philippines
+01f7810e	Cực đại hôm nay
 021a2b75	☁  Radar toàn cầu · quan trắc
 0233fe7b	Tầm nhìn có thể giảm
 0236c8eb	Nguồn dữ liệu: {0} · ghi nhận sau động đất, không phải cảnh báo.
 023a72b3	Zen Maru Gothic
 024540de	Dừng
 0246e233	Hoàn tác
+0248b875	Mưa sao băng Nam Taurids
+024e08ed	Cho phép vị trí trước
 0252767e	Thông báo tắt
 025463cf	Nhắc việc cá nhân
 02727a1d	Cách {0} km · {1}
@@ -162,6 +165,7 @@
 07a48191	 hoặc 
 07aabf7e	Chờ nguồn cung cấp
 07b4b160	Giờ yên lặng (không làm phiền)
+07d7dd52	sao chổi Thatcher
 07dbc24b	Vị trí
 07e1a0e1	Cảm nhận của bạn
 07e44e95	Trick or treat! Chúc mừng Halloween
@@ -249,6 +253,7 @@
 0c2ae14e	Động đất · {0}
 0c32862e	Ngoài khơi Cao Hùng
 0c3750f0	Thời gian báo lại
+0c392688	sao chổi Giacobini–Zinner
 0c3ffbd8	HONOR
 0c563c7b	Hộp nhạc lấp lánh · 108 BPM
 0c699914	Đài Đông
@@ -297,6 +302,7 @@
 0eb891b2	M 8.6 · ngoài khơi bờ tây (mô phỏng)
 0ed13f1a	Cần, áo khoác dày và giữ ấm đầy đủ; đừng quên mũ, khăn và găng tay
 0ed6ee13	1 giờ
+0edfd531	Tìm hành tinh, sao sáng, chòm sao hoặc mưa sao băng
 0efda91d	Về vị trí của tôi
 0f02bbb4	 · độ lớn {0}
 0f1e60bf	Quản lý trong mục Thanh toán và gói thuê bao của Google Play
@@ -363,6 +369,7 @@
 1206a8c3	Bạn thời tiết đổi vai theo ngày đêm, cùng chuyển động bay bổng tự nhiên, chớp mắt, nhìn quanh và té nước mưa. Hoạt ảnh tuân theo cài đặt màn hình chính và tiết kiệm pin.
 1232c018	Sáng mai 16°
 123bd4ff	Ước tính PGA ban đầu trên máy · cấp chi tiết chờ xác nhận
+124aeaa3	{0} ngày sau cực đại
 12506dd4	{0} hPa
 1256ee9f	{0} cường độ {1}
 12589468	Đồ đi mưa
@@ -528,6 +535,7 @@
 19ed3a86	Vị trí ngoài Đài Loan, không có cảnh báo của CWA cho nơi này
 19f3f9b8	Mưa
 1a15a1ba	Luodong
+1a1a43d6	Mưa sao băng Ursids
 1a30b986	Cường độ lớn nhất {0}
 1a35b12a	Đọc báo cáo bằng giọng nói
 1a365044	Không phải dữ liệu trực tiếp hợp lệ · không tính cường độ
@@ -581,10 +589,12 @@
 1ca8af2e	Hai nốt celesta đi xuống, êm và rõ
 1cb3971f	Hướng {0}
 1cca1230	Điểm nhấn tối nay
+1ccf669f	sao chổi Tempel–Tuttle
 1d2f5bc5	Đang ghép…
 1d435dec	Cảnh báo động đất và đếm ngược mưa hiện trên Now Bar và thanh trạng thái.
 1d4ec78c	Gió
 1d54c585	Đăng ký thành công không có nghĩa máy chủ đã triển khai, cũng không có nghĩa đã có nguồn cảnh báo thời gian thực hợp pháp. Dịch vụ này không thể bảo đảm thông báo trước khi động đất đến; thông tin phòng chống thiên tai khẩn cấp hãy theo CWA và cảnh báo khẩn cấp chính thức trên điện thoại.
+1d62bacf	Cực đại sau {0} ngày
 1d69c980	Âm thông báo · chọn trong 20 âm
 1d7189d0	{0} phút
 1d7a8b08	☂ Mưa trong 1 giờ
@@ -628,6 +638,7 @@
 1ee29f9a	Mã Tổ
 1ee362b4	Thêm vào địa điểm của tôi
 1ee8b5a0	Ở đây có:
+1f1592aa	Khoảng {0} sao/giờ
 1f24b033	Bản thinn-khì này không được cài từ Google Play. Mở trang Play Store, các bản cập nhật sau sẽ đến từ Google Play mà không cần cài lại.
 1f56155c	Nhiệt độ sáu giờ tới
 1f5a5d2c	Thông báo
@@ -640,6 +651,7 @@
 1fbda2b3	Phía trước có camera bắn tốc độ cố định
 1fcf4421	Mô tả thời tiết
 1fd07fc9	\nMã bản dựng · 
+1fe10b41	Điểm phát xạ chưa mọc
 1ff65e36	Biểu tượng theo giờ
 1ffe6399	Áp dụng cho trang chủ, địa điểm, tiện ích, thông báo, cập nhật trực tiếp và giọng đọc; chênh lệch nhiệt độ cũng được quy đổi.
 201f4ed0	Cường độ trạm bên thứ ba từ 4 · cần 3 lần xác nhận liên tiếp
@@ -698,6 +710,7 @@
 22de2b4f	Tính năng mới trong thinn-khì {0}
 22dffd35	Chỉ số UV dự báo cao trong vài giờ tới. Nhớ chống nắng.
 22e40dd4	Cường độ và cấu trúc tâm bão
+22e97884	Tiếp tục sửa tiện ích màn hình chính, bổ sung bản dịch cho mọi ngôn ngữ và sửa vài lỗi
 22f57ff2	Thử ngay
 230152be	Đang xác minh tệp cập nhật…
 231c7e90	Đang giám sát động đất trực tiếp
@@ -728,6 +741,7 @@
 2425fc1c	Celesta nhẹ nhàng rơi xuống
 24294e17	Cảm giác {0}°
 242ce217	Chưa cho phép · chỉ nhận thông báo
+243ae76d	sao chổi Encke
 244c7b6d	Đọc khi nhận báo cáo động đất mới
 24552f49	New York
 2455a9c9	Ngoài phạm vi Đài Loan — chuyển sang radar toàn cầu
@@ -926,6 +940,7 @@
 2edfe84d	Mưa {0}
 2eedf09a	Phía trước có camera radar bắn tốc độ
 2f027801	Hoàng hôn
+2f3f9ec5	Đang phát…
 2f414b18	Gió lớn
 2f606706	Bản đồ theo dõi trực tiếp
 2f6b1351	Xem nội dung thông báo và khu vực bị ảnh hưởng
@@ -938,6 +953,7 @@
 2fb3d65a	, có thể mưa từ {0}, ra ngoài mang ô
 2fc4205e	Tìm hiểu thêm…
 2fd1c75e	Sương mù dày
+30097ac1	Bản đồ sao mượt hơn, tiết kiệm pin hơn; không tính lại Ngân Hà khi điện thoại đứng yên
 30119f25	Tháp kiểm soát sân bay Đào Viên
 301ce729	Sau khi báo cáo, màn hình chính, hoạt ảnh thời tiết và widget sẽ đổi thành thời tiết bạn thấy trong một giờ, đồng thời lấy lại quan trắc mới nhất.
 301ef0ae	Tối đa {0}
@@ -983,6 +999,7 @@
 321a1add	Cập nhật phần mềm thinn-khì
 323f1f90	Thông tin chính thức của CWA
 325db3af	Chào buổi tối
+3262ab52	Mưa sao băng Draconids
 327ebe83	Báo
 3290b0e2	Âm u
 3296d259	Ít tiền mặt (kể cả tiền xu)
@@ -1050,6 +1067,7 @@
 3584791e	Lưu và chia sẻ
 3592d661	Mục đã tắt vẫn thông báo bình thường, chỉ không hiện trên thanh trạng thái.
 3595db97	Gia tốc · mạnh
+35960dbc	Mưa sao băng Alpha Capricornids
 35a0437a	Vượt {0}
 35b9bbf9	Hãy định vị hoặc chọn thành phố ở màn hình chính trước.
 35f1990e	Đã kết nối
@@ -1088,6 +1106,7 @@
 37722ad9	Ngoài khơi Bố Đại, Gia Nghĩa
 377aa9b7	Âm nền thời tiết đã tắt
 3789bee1	Cần giữ ấm
+379123d2	Mưa sao băng
 3794258f	Cao nhất 12 giờ tới
 3796a206	Hồ Nhật Nguyệt
 379beac2	Không hiện trạng thái thời tiết (động đất, lái xe vẫn hiện)
@@ -1159,6 +1178,7 @@
 3aaf3347	Cận cảnh
 3abf34b1	Độ ẩm khoảng {0}%; khó khô
 3ac476bc	; xác suất mưa cao nhất sáu giờ tới {0}%
+3ae41a6e	Trăng sáng sẽ che các sao băng mờ.
 3ae76a64	Thời gian đến dự kiến
 3afcaca2	Cảnh báo động đất cần bốn mục đầu để hiện ổn định trên màn hình khóa và khi chạy nền.
 3b032ad5	Đọc to các động tác
@@ -1500,6 +1520,7 @@
 4c8d0be1	USGS · trong 2.000 km và động đất lớn toàn cầu
 4c8d100e	Ban hành {0}
 4c9d3195	Cao {0}°
+4cac5e8c	Ngân Hà rõ hơn, theo dõi Tâm Ngân Hà và phát lại chuyển động thật của bầu trời đêm nay
 4cae25fa	Báo “đã qua” và tốc độ trung bình đoạn
 4cf2579e	Nhớ mang đồ đi mưa
 4d06ad98	Xem {0}
@@ -1738,6 +1759,7 @@
 58ee4491	Cảnh báo {0} · {1}
 58fa8e25	Sao chép nhật ký sự cố (để sửa trang Công cụ / Cài đặt)
 59021f74	Hơi lạnh
+590279b8	Mưa sao băng Lyrids
 5906446f	Điều chỉnh
 5913079d	Phát hiện · vừa
 5922b254	Không có cường độ
@@ -1861,6 +1883,7 @@
 5e779051	Nhà hát Opera Sydney
 5e7c30b5	Mang áo khoác mỏng chắn gió
 5e9f5667	Dự báo 10 ngày
+5eaa1213	Mưa sao băng trong chế độ thiên văn: điểm phát xạ hiển thị trên bầu trời, theo dõi được, kèm số sao mỗi giờ và giờ đẹp nhất đêm nay
 5eb050ae	Liên Giang
 5ee6be79	{0} giờ
 5ee90407	Chỉ thông báo độ lớn M {0} trở lên
@@ -1978,6 +2001,7 @@
 648ff362	Chúc mừng Trung thu · trăng tròn, gia đình sum họp
 649f06fd	Tân Bắc
 64b0ce56	Sự kiện hiển thị dạng cập nhật trực tiếp
+64b3a8b4	Mưa sao băng Leonids
 64b6add6	Nhắc bạn trước khi mưa
 64cde8be	Hiển thị ga tiếp theo, còn khoảng mấy phút tới ga, cùng thời tiết ở ga tiếp theo và ga cuối.
 64de737b	Chưa cho phép / bị hệ thống tắt
@@ -2029,6 +2053,7 @@
 66ddf211	Bảo trì
 670d19d5	Chọn nhà
 672cf5ab	Đông Đông Nam
+672f8333	Mưa sao băng Bắc Taurids
 67481514	Có cảm
 675db49f	Các sự kiện đang diễn ra cập nhật trực tiếp trên thanh trạng thái và màn hình khóa, như đếm ngược cảnh báo động đất, mưa sắp đến và tải bản cập nhật.
 676b7e78	Mưa phùn băng nhẹ
@@ -2103,6 +2128,7 @@
 6ac157ce	Đảo Ishigaki
 6ac57808	Đã nhận đồ ăn vặt, nạp năng lượng xong!
 6adaa451	Nhịp ánh mưa
+6afa317b	sao chổi Swift–Tuttle
 6afc6d10	Thấp, thời tiết có thể bất ổn
 6b028dea	Phía trước {0} mét
 6b0818d3	Trong 24 giờ tới đều có thời tiết cần chú ý; hãy xem cảnh báo mới nhất trước khi lên kế hoạch.
@@ -2117,6 +2143,7 @@
 6b7226fc	Nằm xuống · Che chắn · Bám chặt
 6b8b1a3c	Đã bật
 6b919307	. Tốc độ theo GPS; hãy đi theo biển báo bên đường và tập trung nhìn đường.
+6b984db3	Hiện không hoạt động · cực đại tới khoảng {1}/{0}
 6b9e51f2	Đảo
 6be73fb8	Đang tính
 6be8fd9a	Độ lớn
@@ -2168,6 +2195,7 @@
 6e3e39bf	Áo giữ nhiệt + áo len hoặc áo dài tay dày
 6e49f753	Chưa đặt khóa API của CWA
 6e5b6451	Nghe thử
+6e62d390	Mưa sao băng Nam Delta Aquariids
 6e649c7f	Cường độ theo khu vực
 6e6593ce	\nMở ứng dụng để gửi thiệp hỏi thăm thời tiết chỉ với một chạm.
 6e803873	Giọng / bộ máy đọc
@@ -2441,6 +2469,7 @@
 7df023b8	Thấp nhất
 7dff26c9	 · cập nhật chính thức {0}
 7e072db8	Có thể mưa trong 3 giờ tới, mang ô
+7e1465ba	Vào đêm có mưa sao băng, bầu trời đêm quang đãng ở trang chủ thời tiết cũng thỉnh thoảng có sao băng
 7e1e7e22	Sao chép nhật ký giật đơ
 7e448ca5	Mở cửa thông gió
 7e699ac9	; trời nóng, nhớ uống nước
@@ -2475,6 +2504,7 @@
 8009de45	Phong cách trang phục
 8040b05b	Widget màn hình chính
 80501d64	Mặt đường có thể trơn
+8054f19e	Đổi sang Luôn cho phép
 8059e9f0	2 giờ
 805f96a3	Siêu đêm {0} / {1} · hãy giữ điện thoại ổn định
 805fbe7e	{0} (bạn báo lúc {1})
@@ -2515,6 +2545,7 @@
 8243043f	Thông báo sớm
 829639f9	Tết Nguyên đán
 829dbaf2	Ủng hộ mạnh cho máy chủ và phát triển
+82a7af14	sao/giờ
 82a87640	Sự kiện sẽ hiện ở đây
 82baedb3	Một số danh mục cảnh báo đang tắt
 82f4a409	Nên mang ô gấp / áo mưa mỏng, sáu giờ tới có thể mưa
@@ -2590,6 +2621,7 @@
 86e3f808	Rạng sáng
 8720d29e	Hằng Xuân
 87287247	Danh sách việc cần làm và nhắc nhở cá nhân
+87315a96	{0} · khoảng {1} sao/giờ lúc cực đại (trời tối lý tưởng)
 873284a1	Chỉ số đời sống
 874e7ad3	Chưa công bố
 874faa30	Sao Thủy
@@ -2674,6 +2706,7 @@
 8b21657c	Vuốt ngang dự báo, con trỏ đường cong và thông tin phía trên di chuyển cùng nhau · {0} · {1}
 8b2d1609	Tương phản
 8b30aa9b	ít nhất
+8b3801bc	Vị trí có thể đặt Luôn cho phép, để cảnh báo động đất dùng vị trí hiện tại kể cả khi đóng app
 8b3c3dd8	Nhiệt độ ít chênh; mặc như thường ngày
 8b4f1f11	Tự tạo quy tắc
 8b54456e	Nguồn không cung cấp · ước tính trên máy
@@ -2713,6 +2746,7 @@
 8cde7e25	✚ Tâm chấn
 8cecf5a5	Tiếp theo là thời tiết hôm nay.
 8cf13a42	Trạm: NIED · Bản đồ: Global Map Japan (GSI)
+8cfe791e	Mưa sao băng Geminids
 8cffff7b	Khí áp ổn định trong 24 giờ tới
 8d03c655	Thanh toán hoàn tất trên trang an toàn của ECPay
 8d177b55	Trung bình
@@ -2743,6 +2777,7 @@
 8e57f3d7	Sáo trúc rừng tre
 8e5d1426	Thêm sự kiện vào lịch để xem thời tiết tại đây
 8e610e86	Đang chờ quyền vị trí…
+8e68bac9	Sao băng trên màn hình là minh họa; hướng và tốc độ theo điểm phát xạ thật.
 8e6e4cfa	Hiệu ứng kính dùng chế độ hiển thị tương thích
 8e6f2f7e	Ấm áp
 8e77f4e3	Nam Đông Nam
@@ -2925,6 +2960,7 @@
 97ade731	Cập nhật ngay
 97b2b882	Đang tải
 97c931dc	Cài đặt ngay
+97d797e2	Đã cho phép: cảnh báo động đất dùng được vị trí kể cả khi đóng ứng dụng
 97ea5703	Có thể mưa; mang ô gấp
 97ee1f8c	Không tải được báo cáo cũ hơn, nhấn để thử lại
 98066138	Tòa nhà Empire State, New York
@@ -3077,6 +3113,7 @@
 9f01ce00	Bật cửa sổ cảnh báo
 9f07d6cc	Xanh lam
 9f1d820e	Nhiều khả năng mưa; nhớ mang ô
+9f209e27	Mưa sao băng Quadrantids
 9f3812ce	Vị trí dock trên máy tính bảng
 9f3f164c	Giờ đã chọn
 9f47c297	Bên trái
@@ -3107,6 +3144,7 @@ a0451c97	Hủy
 a045bfa9	Thấy thành phẩm trước khi chụp
 a04cc8f7	Đang cập nhật
 a0870e09	Nhiệt độ dự báo từ khoảng {0}°C chuyển sang {1}°C; nên mặc đồ dễ thêm bớt.
+a09284ed	{0} km/giây · từ {1}
 a0abcb02	Kết thúc diễn tập
 a0b038f6	{0} trạm tạm dừng cập nhật
 a0d5c170	Tuyết lớn
@@ -3212,6 +3250,7 @@ a5efd947	Khung giờ ra ngoài & chỉ số đời sống
 a60b6deb	Không hiển thị được mô hình: {0}
 a634bf72	Mặc gì
 a63764d3	Che chắn
+a6478f22	Phần sáng nhất của Ngân Hà. Rõ nhất khi xa ánh đèn và không có trăng.
 a65f7a5b	Xem dòng thời gian dự báo
 a66e12de	Mình an toàn. Vừa có động đất gần {0}, ở đây mình không sao. (Gửi từ thinn-khì)
 a66f0d24	Kiểu Hồng Kông
@@ -3240,6 +3279,7 @@ a755f269	Chúc mừng Nguyên tiêu
 a75a1b6b	Chi tiết phiên bản
 a761ce8f	Âm thanh khác đang tạm chiếm quyền phát; quay lại ứng dụng hoặc nhấn Nghe thử để thử lại
 a76c9eec	Không tìm thấy cài đặt phù hợp
+a76dcac7	Bản cập nhật thêm mưa sao băng và hướng dẫn Ngân Hà vào chế độ thiên văn, và cho phép vị trí luôn được cho phép:
 a78b068c	Đã kết thúc minh họa thời tiết 10 giây
 a792c09d	Xem trước
 a7972080	⚠ Cảnh báo mưa lớn: miền Bắc
@@ -3437,6 +3477,7 @@ b07e9b75	Phát lại xong (không phải cảnh báo thật)
 b0a1d355	Về trang phục, nên mặc đồ thoáng khí, uống nước và tránh nắng lâu.
 b0aac6ea	Quần áo
 b0c7ef51	Số giờ có thể mưa
+b0cf146a	Mưa sao băng Perseids
 b0d480f6	Dữ liệu quá lớn
 b0dd4a33	Tâm chấn
 b0e80e5b	Thêm nữa
@@ -3584,6 +3625,7 @@ b8178fe4	Đang tải…
 b81ee946	{0}; giọng: {1} (hệ thống không báo bộ máy thực tế)
 b8267cbb	CWA · radar độ phân giải cao Đài Loan · 2 giờ gần đây
 b83be995	Chúc bạn một ngày dễ chịu.
+b840eb28	Khoảng {0} sao băng mỗi giờ lúc cực đại (trời tối lý tưởng)
 b8505456	Thêm thao tác
 b8519858	Trạm phát hiện
 b864255e	{0} · {1} · cách {2} km · cường độ ước tính {3}
@@ -3621,6 +3663,7 @@ b9e8005a	, trung bình {0} km/h
 b9f0eb60	Thông báo đẩy qua đám mây (dự phòng)
 ba074882	{0} · số {1}
 ba0d94fe	Diễn tập phòng chống thiên tai trên máy thinn-khì
+ba1c2159	sao chổi NEAT
 ba1ed335	Trang Địa điểm mới: mỗi nơi có bầu trời, giờ địa phương và nhiệt độ hiện tại; kết quả tìm kiếm cũng hiện thời tiết
 ba307704	Bình Đông
 ba4312c7	Trận động đất này không có bản ghi cảnh báo
@@ -3651,10 +3694,12 @@ bb24fe51	{0} độ C
 bb27079e	{0} · {1} (không phải cảnh báo trực tiếp)
 bb27d346	Thiên văn
 bb376ddb	Chưa rõ
+bb3ba368	Bổ sung bản dịch mọi ngôn ngữ và sửa vài lỗi
 bb436227	Đang kết nối lại đường đi chính thức…
 bb4b71ca	Tiếp theo
 bb58d075	Áo cotton ngắn tay thoáng khí hoặc áo thấm mồ hôi
 bb6615d5	Áo khoác mỏng
+bb664eb5	Tâm Ngân Hà
 bb6cd4eb	Đồng hồ trực tiếp, ngày, báo thức và thời tiết
 bb85207c	Tự nhiên
 bbdd345f	Marimba và dây gảy · theo thời tiết
@@ -3764,6 +3809,7 @@ c06e83c1	T3
 c07776ce	Miêu Lật
 c084d1d3	Hiện thời tiết hiện tại trên đảo báo thức và hẹn giờ
 c091db3c	Piano nhẹ với nhịp rõ · theo thời tiết
+c0a3c5c5	Chỉ khi dùng ứng dụng: khi đóng, cảnh báo động đất không thể ước tính theo vị trí hiện tại
 c0ca6877	Bản đồ cường độ theo huyện/thành phố:
 c0e0f70c	Trăng thượng huyền
 c0ed0204	Wanhua
@@ -3796,6 +3842,7 @@ c2111465	Dừng giám sát
 c2117a4b	Quay lại địa điểm đã chọn
 c213e133	Chào mừng
 c21e2f84	Dạo sáng trong rừng
+c22322cd	Mưa sao băng Eta Aquariids
 c229f933	{0} bây giờ {1}°
 c24e1372	Cảm giác cao nhất
 c27c3025	Bản tin buổi tối
@@ -3906,6 +3953,7 @@ c88e5ebd	Xem dự báo ngắn hạn trước khi đi; ra ngoài lâu hãy mang n
 c88f2e85	Cập nhật thất bại — hiển thị dữ liệu trước
 c89f003a	Chọn màu này
 c8a8ee09	Nhịp ngày nắng
+c8abafc2	Vị trí: Luôn cho phép
 c8c1b776	Nhắc xuống ga: {0}
 c8c3d725	Đường bị phong tỏa
 c8d489d7	Hôm nay trời nắng, 25°, rất hợp đi dạo
@@ -4048,6 +4096,7 @@ cf5bd29b	Tạm thời không cập nhật được đường đi chính thức, 
 cf6b112b	Ngày này không có trăng lặn
 cf791117	Cần quyền micrô để ghi âm
 cf7c3ed7	+3 giờ
+cfbd9a0f	Ngân Hà · hướng chòm Nhân Mã
 cfd3d0ea	Trong sáu giờ tới khoảng {0} sẽ mát hơn, nhiệt độ hoặc cảm nhận khoảng {1}°C; nhớ mang áo khoác cho lúc về.
 cfe5209f	Độ phân giải cao Đài Loan
 cfe878e5	Khi sắp mưa
@@ -4112,6 +4161,7 @@ d26a6545	Nhấn giữ màn hình chính › Tiện ích › thinn-khì.
 d2723259	Đài Bắc 101
 d278af6c	Quan tâm thời tiết nơi người thân ở
 d28ee03b	EEEE, d MMM
+d295f48e	Ở dưới đường chân trời suốt đêm nay.
 d2963f8f	Áo khoác dày
 d2a2e146	Đang kết nối Google Play
 d2b184ff	Lớn
@@ -4142,6 +4192,7 @@ d407a858	Mưa đá có thể gây thương tích; tránh nơi trống trải.
 d4186af9	Trắng tinh
 d4188bf9	{0}:{1} · nhấn để mở màn hình báo thức
 d421bab4	Bắt đầu {0}
+d42a28ef	Mưa sao băng · cực đại khoảng {1}/{0}
 d43779cc	Tra cứu nghỉ làm nghỉ học
 d43935a5	{0} · độ lớn {1}
 d439e430	Mở cập nhật phần mềm, xác nhận và cài phiên bản mới {0}
@@ -4325,6 +4376,7 @@ de4868f4	Bây giờ
 de58c88c	Minh họa cảm biến chuyển động điện thoại
 de59477e	{0}\nNguồn: {1}
 de74eb0b	Màu: cường độ lớn nhất thực đo theo huyện/thành phố (báo cáo động đất)
+de8a05b3	Mưa sao băng Orionids
 de97b400	Chọn
 deaffb49	Bật để xem rung lắc tại các trạm trực tiếp
 deb46bd5	Malaysia · Động đất MetMalaysia và EMSC
@@ -4443,6 +4495,7 @@ e5276234	Chia sẻ thẻ thời tiết hôm nay
 e539a952	Vùng biển đảo Đông Sa
 e54db1d6	Kính
 e54eb356	Đường nhiệt độ
+e5673f52	sao chổi Halley
 e5727b79	Đồng hồ bạn Q
 e57315b0	Nhiệt độ thấp nhất ngày mai ở {0} khoảng {1}°, nhớ giữ ấm.
 e57fcee1	Màu chủ đề: {0}
@@ -4459,6 +4512,7 @@ e609e32b	{0} giờ
 e60bba99	Nổi
 e610c0e8	Cảnh báo
 e6196d92	Nguồn báo ngoại tuyến
+e61c0ed1	Phát đêm nay
 e626b35e	Cách nhắc
 e6596216	Chưa cấp quyền, có thể không lấy được thông tin liên quan vị trí
 e6645030	{0} ngày mai rất lạnh
@@ -4672,6 +4726,7 @@ f1c53635	Ánh sáng nút
 f1c6313d	☁ Nhiều mây
 f1cb6699	Đã ghi {0} lần màn hình đứng hơn 0,7 giây. Sao chép và gửi cho nhà phát triển để tìm nguyên nhân.
 f1e9a5f9	Có chân
+f1ef93c4	Cảnh báo động đất dùng vị trí hiện tại kể cả khi ứng dụng đã đóng
 f2032956	Rung lắc dữ dội
 f2461fe4	Tuyết lớn thoáng qua
 f259ae25	Đang tổng hợp thông tin thời tiết
@@ -4722,6 +4777,7 @@ f44be58d	Hãy cho phép định vị ở màn hình thời tiết chính, hoặc
 f44e7d04	Huyện Vân Lâm
 f4511564	Trong sáu giờ chưa đến ngưỡng nhắc mang ô của bạn, vẫn chú ý thời tiết lúc về; trong và ngoài nhà chênh nhiệt thì mặc nhiều lớp.
 f4565d2f	Bây giờ {0}°, tối nay xuống khoảng {1}°. Nếu về muộn hãy mang áo khoác.
+f46895d8	sao chổi Machholz
 f468ebfd	Nếu
 f4aadbaf	Dự báo mô hình gần bờ · nhiệt độ vùng biển và đất liền tính riêng
 f4c307f3	Thông tin nắng nóng
@@ -4745,6 +4801,7 @@ f546d5ef	Hải đăng Nga Loan Tị
 f54e8775	Đang theo dõi động đất lân cận
 f573f28c	Không lưu được; hãy kiểm tra bộ nhớ
 f57da6e6	Xác suất dự báo cao nhất trong kỳ
+f5900ff0	tiểu hành tinh 2003 EH1
 f591b57a	Trời nắng
 f5994900	{0} m/s
 f5ba4e84	Sâu
@@ -4816,6 +4873,8 @@ f972e5f9	Hôm nay bạn thấy thế nào?
 f981fcc6	UV {0}
 f991217d	City Pop · piano điện và bass nảy · 104 BPM
 f9984428	Chiếu sáng & liên lạc
+f9ab1e92	tiểu hành tinh Phaethon
+f9ae2d41	sao chổi Tuttle
 f9b14b5a	Đang mưa tuyết, giữ ấm và chú ý đường
 f9b3845d	☂ Chiều có giông, nhớ mang ô
 f9c08758	Đây là thời tiết mới nhất tại {0}, cập nhật khoảng {1} phút trước.
@@ -4886,6 +4945,7 @@ fcdeba8c	Tiếng mưa ồn quá…
 fce43c82	Quần short mỏng
 fd1683e8	Trong sáu giờ tới có thể giảm khoảng {0}°{1}; đừng quên áo khoác.
 fd306613	Độ trong của kính
+fd3ecea9	Tốt nhất đêm nay khoảng {0} (cao {1}°)
 fd5c0bdb	Vệt sáng
 fd60bd0b	Xem trước {0}
 fd6157e4	Điểm chính 6 giờ tới
