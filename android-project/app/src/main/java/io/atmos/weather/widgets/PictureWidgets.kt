@@ -67,7 +67,8 @@ import kotlin.random.Random
  */
 internal object PictureWidgets {
     /** Bitmaps are drawn at most this many pixels on the long side, then stretched by the launcher. */
-    private const val MAX_SIDE = 1100f
+    /** Longest side of a widget picture in pixels: sharper on roomy phones, lighter on modest ones. */
+    private val MAX_SIDE get() = io.atmos.weather.MemoryRelief.tier.pictureSide
 
     data class Canvasing(val width: Int, val height: Int, val scale: Float)
 

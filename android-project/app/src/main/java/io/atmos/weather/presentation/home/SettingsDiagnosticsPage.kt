@@ -89,6 +89,7 @@ fun SettingsDiagnosticsPage(onClose:()->Unit) {
                 onDecline={ disclose=false })
             HealthStatus("版本更新自動檢查",if(updateEnabled)"開啟 · ${workStates["thinn_update_auto_check"]?:"讀取中"}" else "已停用",updateEnabled && workStates["thinn_update_auto_check"]?.contains("ENQUEUED")==true)
             HealthStatus("地震即時 SSE 連線",if(realtime.enabled)"EEW：${realtime.eewStatus} · RTS：${realtime.rtsStatus}" else "未啟動；需在地震中心開啟前景監測",realtime.enabled && realtime.eewStatus.contains("已連線"))
+            HealthStatus("記憶體配置",io.atmos.weather.ui.tr(io.atmos.weather.MemoryRelief.tier.label)+" · %.0f GB".format(io.atmos.weather.MemoryRelief.totalRamGb),true)
             Text("智慧天氣定時通知 · ${enabledSlots.size}/5 已啟用",fontSize=16.sp,fontWeight=FontWeight.SemiBold)
             (1..5).forEach { id ->
                 val slot=slots.firstOrNull{it.id==id}

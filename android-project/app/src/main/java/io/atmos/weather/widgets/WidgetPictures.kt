@@ -39,6 +39,9 @@ internal object WidgetPictures {
     @Suppress("UNCHECKED_CAST") internal fun <T : Any> peek(slot: String): T? = pictures[slot]?.value as T?
     internal fun put(slot: String, key: Any, value: Any) { pictures[slot] = Entry(key, value) }
 
+    /** Frees every kept picture (they are redrawn when next needed). */
+    fun clear() = pictures.clear()
+
     /** A picture job: what it depends on (compared to decide whether to redraw) and how to draw it. */
     class Job<T : Any>(val key: Any, val render: () -> T)
 

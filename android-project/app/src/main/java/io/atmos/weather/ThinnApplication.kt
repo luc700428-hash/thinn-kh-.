@@ -8,6 +8,7 @@ import io.atmos.weather.ui.HighRefreshWindow
 class ThinnApplication:Application() {
     override fun onCreate() {
         super.onCreate()
+        MemoryRelief.init(this)
         night=resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK
         // Each settings file starts loading from disk on its own thread as soon as it is first
         // named; naming them all here lets them load side by side, so later reads rarely wait.

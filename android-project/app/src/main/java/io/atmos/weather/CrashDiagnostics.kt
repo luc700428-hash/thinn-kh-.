@@ -31,15 +31,21 @@ object CrashDiagnostics {
     fun collectPreviousExit(ctx:Context) {
         try {
             val prefs=ctx.getSharedPreferences("thinn_crash_diagnostics",Context.MODE_PRIVATE)
+            // Before r91 every memory close was kept as a problem; those old entries are dropped.
+            if(prefs.getString("last_process_exit",null)?.contains("Android 系統紀錄：系統記憶體不足")==true)
+                prefs.edit().remove("last_process_exit").remove("last_process_exit_at").apply()
             val checked=prefs.getLong("checked_exit_at",0L)
             val manager=ctx.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
             val exits=manager.getHistoricalProcessExitReasons(ctx.packageName,0,8)
             val latest=exits.filter {it.processName==ctx.packageName && it.timestamp>checked}.maxByOrNull {it.timestamp} ?: return
+            // Android closing the app to free memory while it sat in the background is normal and harmless
+            // (it reopens where it was), so only a close while it was on screen is worth reporting.
+            val onScreen=latest.importance<=ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE
             val reason=when(latest.reason) {
                 ApplicationExitInfo.REASON_CRASH -> "Java／Kotlin 異常"
                 ApplicationExitInfo.REASON_CRASH_NATIVE -> "原生程式異常"
                 ApplicationExitInfo.REASON_ANR -> "應用程式無回應"
-                ApplicationExitInfo.REASON_LOW_MEMORY -> "系統記憶體不足"
+                ApplicationExitInfo.REASON_LOW_MEMORY -> if(onScreen) "手機記憶體不足，Android 暫時關閉了 App（不是當機）" else null
                 else -> null
             }
             val editor=prefs.edit().putLong("checked_exit_at",latest.timestamp)
