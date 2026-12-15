@@ -354,6 +354,7 @@
 116346d8	Đã áp dụng cho màn hình chính và widget, sau một giờ tự quay về dữ liệu chính thức. Cảm ơn bạn!
 11680b34	Đường cảnh báo đã kết nối; khi không có động đất có thể không có tin
 11689419	Khoảng dự báo: {0}
+116bf10f	Đồng ý và tiếp tục
 11809ee8	Dữ liệu huyện/thành phố này chưa đầy đủ; vui lòng xem thông báo chính thức.
 118f297d	Mở rộng menu
 1192f847	Km đến ga tiếp theo
@@ -455,6 +456,7 @@
 164c5054	Vui lòng nhập tên việc
 1683b11f	Hướng
 16857ea8	Nhiệt độ cao nhất, Nhiệt độ thấp nhất, Chỉ số UV, Xác suất mưa 12 giờ, Hiện tượng thời tiết
+168ef11b	Dùng vị trí của bạn trong nền
 169a8aef	Sắp hết đoạn đo trung bình, giới hạn {0} km/h, chạy đúng tốc độ
 169b3046	Cảnh báo chính thức, đường đi và dòng thời gian dự báo
 169cf298	Đi làm / về nhà
@@ -470,6 +472,7 @@
 1707ed4f	Gió nhẹ
 170db5d2	Cảnh báo và cập nhật từ cường độ 3, cùng báo cáo động đất
 17127409	Bản đồ khu vực cảnh báo tại Đài Loan
+171546d9	Vị trí chỉ được dùng cho các tính năng trên, không bao giờ bị bán hay dùng cho quảng cáo. Khi tra cứu thời tiết, tọa độ được gửi đến nguồn dữ liệu thời tiết.
 1739586e	Bản cập nhật beta
 173bb4b7	dài {0}
 173c1408	Ra ngoài nhớ mang đồ đi mưa
@@ -834,6 +837,7 @@
 297ee199	Xem cảnh báo chính thức của CWA
 29a112e4	Phát lại sự kiện đã qua · không phải cảnh báo trực tiếp
 29a8dc20	Đồng bộ thời tiết lên widget
+29ad8e28	Tiếp theo, hãy chọn "Luôn cho phép" trong cài đặt hệ thống. Bạn có thể đổi lại trong Cài đặt bất cứ lúc nào.
 29e2d01f	Mưa đá
 29f72e9b	Nhân bản
 29fb8e21	nằm giữa
@@ -1586,6 +1590,7 @@
 4fe744a7	Mưa tuyết hạt
 4ff4da7f	Vùng biển phía bắc Đài Loan
 5023086b	Ù tai
+502f7501	Gửi cảnh báo thời tiết và thiên tai cho khu vực bạn đang ở
 503377e3	Tuyết nhỏ
 503ec55c	Cảnh báo: {0}\nTrạm: {1}
 50444f0b	Đang phát lại dữ liệu lịch sử
@@ -2468,6 +2473,7 @@
 7dd42fb0	Hợp phơi chăn
 7df023b8	Thấp nhất
 7dff26c9	 · cập nhật chính thức {0}
+7e030132	Không, cảm ơn
 7e072db8	Có thể mưa trong 3 giờ tới, mang ô
 7e1465ba	Vào đêm có mưa sao băng, bầu trời đêm quang đãng ở trang chủ thời tiết cũng thỉnh thoảng có sao băng
 7e1e7e22	Sao chép nhật ký giật đơ
@@ -2857,6 +2863,7 @@
 92aa85fa	Dự báo chưa bao phủ thời gian này
 92b4fd33	Thông báo của thinn-khì đang tắt nên cảnh báo thời tiết có thể không đến được. Bạn có thể bật lại trong Cài đặt.
 92bdd100	Tháp Từ Ân, Nhật Nguyệt Đàm
+92d63a72	Khi có động đất, ước tính cường độ rung và số giây đến khi sóng tới vị trí của bạn, rồi gửi cảnh báo sớm ngay
 92e0a650	Mở lại trình cài đặt
 92e5cc93	Bản ghi quá ngắn, không được lưu
 92fb63b6	Cần quyền "vị trí chính xác", chỉ xét khi bạn mở trang thời tiết, không theo dõi vị trí khi chạy nền. Nhắc mang ô khi đi làm đặt nhà và nơi làm việc trong "Nhắc nhở & thông báo thời tiết".
@@ -3920,6 +3927,7 @@ c6b5dabb	Ban hành
 c6deb984	Tạp chí
 c6e31d76	Ngoài khơi bán đảo Kii (mô phỏng)
 c6f28ff7	Khu vực cảnh báo Đài Loan
+c6fc5088	Hiển thị thời tiết nơi bạn đang ở trên tiện ích màn hình chính và thông báo
 c7055e87	Trời trong
 c70a9d68	Thông báo ghim (Live Updates từ One UI 8)
 c70be886	Ngày mai lạnh hơn nhiều, chuẩn bị áo khoác
@@ -4403,6 +4411,7 @@ dfc0878d	Hôm nay ra ngoài nhớ mang đồ đi mưa
 dfc4b381	Nghỉ làm nghỉ học
 dfc9bfaf	UV {0}; ra ngoài bôi kem chống nắng
 dfd30466	Chú ý an toàn khi có dông
+dfd59cef	thinn-khì thu thập dữ liệu vị trí của bạn ngay cả khi ứng dụng đã đóng hoặc không được sử dụng, để:
 dfdbab05	Về trang phục, nên mang áo khoác và giữ ấm vào sáng sớm và buổi tối.
 dfe7c5f6	Thời gian hoặc giá trị dữ liệu thời tiết bất thường; không coi là quan trắc mới nhất
 dfef0815	Ước tính theo bảng thời gian truyền

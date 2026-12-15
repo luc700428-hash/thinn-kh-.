@@ -44,6 +44,7 @@ fun SettingsDiagnosticsPage(onClose:()->Unit) {
     val backgroundLocation=remember(refreshKey){PermissionGuide.hasBackgroundLocation(ctx)}
     // Android 11+ answers this by opening the location page that offers 「一律允許」.
     var askedAt by remember { mutableStateOf(0L) }
+    var disclose by remember { mutableStateOf(false) }
     val askBackground=androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()){ok->
         refreshKey++
         // Declined before: Android answers at once without showing anything. Open this app's
@@ -80,8 +81,12 @@ fun SettingsDiagnosticsPage(onClose:()->Unit) {
             HealthStatus("位置：一律允許",if(backgroundLocation)"已允許，App 關閉時地震速報也能用你的位置" else "目前僅在使用 App 時允許；App 關閉時，地震速報無法用你現在的位置估算",backgroundLocation)
             if(!backgroundLocation) OutlinedButton(onClick={
                 if(!location) askLocation.launch(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION,android.Manifest.permission.ACCESS_FINE_LOCATION))
-                else { askedAt=android.os.SystemClock.elapsedRealtime(); askBackground.launch(android.Manifest.permission.ACCESS_BACKGROUND_LOCATION) }
+                else disclose=true
             }) { Text(if(location)"改為一律允許" else "先允許位置",fontSize=14.sp) }
+            // Google Play: say what background location is for before asking.
+            if(disclose) io.atmos.weather.permission.BackgroundLocationDisclosureDialog(
+                onAgree={ disclose=false; askedAt=android.os.SystemClock.elapsedRealtime(); askBackground.launch(android.Manifest.permission.ACCESS_BACKGROUND_LOCATION) },
+                onDecline={ disclose=false })
             HealthStatus("版本更新自動檢查",if(updateEnabled)"開啟 · ${workStates["thinn_update_auto_check"]?:"讀取中"}" else "已停用",updateEnabled && workStates["thinn_update_auto_check"]?.contains("ENQUEUED")==true)
             HealthStatus("地震即時 SSE 連線",if(realtime.enabled)"EEW：${realtime.eewStatus} · RTS：${realtime.rtsStatus}" else "未啟動；需在地震中心開啟前景監測",realtime.enabled && realtime.eewStatus.contains("已連線"))
             Text("智慧天氣定時通知 · ${enabledSlots.size}/5 已啟用",fontSize=16.sp,fontWeight=FontWeight.SemiBold)

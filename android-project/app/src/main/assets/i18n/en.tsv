@@ -354,6 +354,7 @@
 116346d8	Applied to the home screen and widgets; returns to official data automatically after an hour. Thank you!
 11680b34	Alert line connected; there may be no messages when there are no earthquakes
 11689419	Forecast period: {0}
+116bf10f	Agree and continue
 11809ee8	This county's data isn't complete; please check the official announcement.
 118f297d	Menu expand
 1192f847	km to next stop
@@ -455,6 +456,7 @@
 164c5054	Please enter a task name
 1683b11f	Direction
 16857ea8	High, Low, UV index, 12-hour chance of rain, Weather
+168ef11b	Use your location in the background
 169a8aef	Average speed zone ends ahead, limit {0} km/h, keep to the limit
 169b3046	Official warnings, tracks and forecast timeline
 169cf298	To work / home
@@ -470,6 +472,7 @@
 1707ed4f	Light breeze
 170db5d2	Alerts and updates for intensity 3+, plus earthquake reports
 17127409	Map of warning areas in Taiwan
+171546d9	Your location is used only for these features. It is never sold or used for ads. When the weather is looked up, the coordinates are sent to the weather data source.
 1739586e	Beta updates
 173bb4b7	length {0}
 173c1408	Take rain gear when you go out
@@ -834,6 +837,7 @@
 297ee199	View official CWA warnings
 29a112e4	Past event replay · not a live alert
 29a8dc20	Sync widget weather
+29ad8e28	Next, choose "Allow all the time" in the system settings. You can change it back in Settings at any time.
 29e2d01f	Hail
 29f72e9b	Duplicate
 29fb8e21	between
@@ -1586,6 +1590,7 @@
 4fe744a7	Graupel
 4ff4da7f	Northern Taiwan waters
 5023086b	Tinnitus
+502f7501	Send weather and hazard alerts for the county or city you are in
 503377e3	Light snow
 503ec55c	Alert: {0}\nStations: {1}
 50444f0b	Replaying historical data
@@ -2468,6 +2473,7 @@
 7dd42fb0	Good for airing bedding
 7df023b8	Low
 7dff26c9	 · officially updated {0}
+7e030132	No thanks
 7e072db8	Rain likely in the next 3 hours: take an umbrella
 7e1465ba	On meteor shower nights, meteors now streak across the clear night sky on the weather home
 7e1e7e22	Copy freeze log
@@ -2857,6 +2863,7 @@
 92aa85fa	The forecast doesn't cover this time yet
 92b4fd33	thinn-khì notifications are off, so weather warnings may not reach you. You can turn them back on in Settings.
 92bdd100	Ci'en Pagoda, Sun Moon Lake
+92d63a72	Estimate the shaking and the seconds until the waves arrive where you are, and send earthquake early warnings at once
 92e0a650	Open the installer again
 92e5cc93	Recording too short; not saved
 92fb63b6	Needs precise location permission, used only while the weather page is open; your location is never tracked in the background. Set home and work for umbrella reminders in Weather alerts & notifications.
@@ -3920,6 +3927,7 @@ c6b5dabb	Issued
 c6deb984	Magazine
 c6e31d76	Off the Kii Peninsula (simulated)
 c6f28ff7	Taiwan warning areas
+c6fc5088	Show the weather where you are in home screen widgets and notifications
 c7055e87	Clear sky
 c70a9d68	Pinned notification (Live Updates from One UI 8)
 c70be886	Much colder tomorrow than today: get a coat ready
@@ -4403,6 +4411,7 @@ dfc0878d	Take rain gear when you go out today
 dfc4b381	Work & school closures
 dfc9bfaf	UV {0}; wear sunscreen outdoors
 dfd30466	Stay safe during thunderstorms
+dfd59cef	thinn-khì collects your location data even when the app is closed or not in use, to:
 dfdbab05	For clothing, bring a jacket and keep warm in the morning and evening.
 dfe7c5f6	Weather data time or values look wrong; not treated as the latest observation
 dfef0815	Estimated from travel-time tables

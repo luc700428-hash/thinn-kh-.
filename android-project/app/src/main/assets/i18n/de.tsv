@@ -354,6 +354,7 @@
 116346d8	Auf Startbildschirm und Widgets angewendet; nach einer Stunde automatisch zurück zu amtlichen Daten. Danke!
 11680b34	Warnleitung verbunden; ohne Erdbeben gibt es eventuell keine Meldungen
 11689419	Vorhersagezeitraum: {0}
+116bf10f	Zustimmen und fortfahren
 11809ee8	Die Daten dieses Kreises sind unvollständig; bitte prüfe die amtliche Meldung.
 118f297d	Menü aufklappen
 1192f847	km bis zum nächsten Halt
@@ -455,6 +456,7 @@
 164c5054	Bitte einen Namen für die Aufgabe eingeben
 1683b11f	Richtung
 16857ea8	Höchstwert, Tiefstwert, UV-Index, Regenwahrscheinlichkeit 12 Std., Wetter
+168ef11b	Deinen Standort im Hintergrund verwenden
 169a8aef	Ende der Abschnittskontrolle, Limit {0} km/h einhalten
 169b3046	Amtliche Warnungen, Zugbahnen und Vorhersage-Zeitleiste
 169cf298	Zur Arbeit / nach Hause
@@ -470,6 +472,7 @@
 1707ed4f	Leichte Brise
 170db5d2	Warnungen und Aktualisierungen ab Intensität 3 sowie Erdbebenberichte
 17127409	Karte der Warngebiete in Taiwan
+171546d9	Dein Standort wird nur für diese Funktionen genutzt, nie verkauft und nie für Werbung verwendet. Beim Abrufen des Wetters werden die Koordinaten an die Wetterdatenquelle gesendet.
 1739586e	Beta-Updates
 173bb4b7	Länge {0}
 173c1408	Beim Rausgehen Regenschutz mitnehmen
@@ -834,6 +837,7 @@
 297ee199	Amtliche CWA-Warnungen ansehen
 29a112e4	Wiedergabe eines vergangenen Ereignisses · keine Live-Warnung
 29a8dc20	Widget-Wetter synchronisieren
+29ad8e28	Wähle als Nächstes in den Systemeinstellungen „Immer zulassen“. Du kannst das jederzeit in den Einstellungen ändern.
 29e2d01f	Hagel
 29f72e9b	Duplizieren
 29fb8e21	zwischen
@@ -1586,6 +1590,7 @@
 4fe744a7	Graupel
 4ff4da7f	Gewässer nördlich von Taiwan
 5023086b	Tinnitus
+502f7501	Wetter- und Unwetterwarnungen für die Region senden, in der du bist
 503377e3	Leichter Schneefall
 503ec55c	Warnung: {0}\nStationen: {1}
 50444f0b	Historische Daten werden wiedergegeben
@@ -2468,6 +2473,7 @@
 7dd42fb0	Gut zum Bettzeug lüften
 7df023b8	Tief
 7dff26c9	 · amtlich aktualisiert {0}
+7e030132	Nein danke
 7e072db8	Regen in den nächsten 3 Std. wahrscheinlich: Schirm mitnehmen
 7e1465ba	In Sternschnuppennächten ziehen auch über den klaren Nachthimmel der Wetter-Startseite ab und zu Meteore
 7e1e7e22	Protokoll kopieren
@@ -2857,6 +2863,7 @@
 92aa85fa	Die Vorhersage reicht noch nicht bis zu dieser Zeit
 92b4fd33	Die Benachrichtigungen von thinn-khì sind deaktiviert, daher kommen Wetterwarnungen eventuell nicht an. Du kannst sie in den Einstellungen wieder aktivieren.
 92bdd100	Ci’en-Pagode, Sonne-Mond-See
+92d63a72	Bei einem Erdbeben die Erschütterung und die Sekunden bis zum Eintreffen der Wellen an deinem Ort abschätzen und sofort eine Frühwarnung senden
 92e0a650	Installationsprogramm erneut öffnen
 92e5cc93	Aufnahme zu kurz; nicht gespeichert
 92fb63b6	Benötigt die Berechtigung „Genauer Standort“; ausgewertet wird nur bei geöffneter Wetterseite, ohne Standortverfolgung im Hintergrund. Die Schirm-Erinnerung für den Arbeitsweg richtest du unter „Wettererinnerungen und Benachrichtigungen“ mit Zuhause und Arbeitsplatz ein.
@@ -3920,6 +3927,7 @@ c6b5dabb	Ausgegeben
 c6deb984	Magazin
 c6e31d76	Vor der Kii-Halbinsel (simuliert)
 c6f28ff7	Warngebiete in Taiwan
+c6fc5088	Das Wetter an deinem Ort in Widgets und Mitteilungen anzeigen
 c7055e87	Klarer Himmel
 c70a9d68	Dauerhafte Benachrichtigung (ab One UI 8)
 c70be886	Morgen viel kälter: Jacke bereitlegen
@@ -4403,6 +4411,7 @@ dfc0878d	Heute beim Rausgehen Regenschutz mitnehmen
 dfc4b381	Arbeits- und Schulausfall
 dfc9bfaf	UV {0}; draußen Sonnencreme verwenden
 dfd30466	Bei Gewitter auf Sicherheit achten
+dfd59cef	thinn-khì erfasst deine Standortdaten auch, wenn die App geschlossen ist oder nicht verwendet wird, um:
 dfdbab05	Zur Kleidung: Nimm eine Jacke mit und halte dich morgens und abends warm.
 dfe7c5f6	Zeit oder Werte der Wetterdaten wirken fehlerhaft; nicht als neueste Beobachtung gewertet
 dfef0815	Aus Laufzeittabellen geschätzt

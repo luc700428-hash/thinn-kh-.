@@ -354,6 +354,7 @@
 116346d8	Aplicado à tela inicial e aos widgets; volta aos dados oficiais automaticamente em uma hora. Obrigado!
 11680b34	Linha de alertas conectada; pode não haver mensagens quando não há terremotos
 11689419	Período da previsão: {0}
+116bf10f	Concordar e continuar
 11809ee8	Os dados deste condado não estão completos; confira o comunicado oficial.
 118f297d	Expandir menu
 1192f847	km até a próxima parada
@@ -455,6 +456,7 @@
 164c5054	Digite um nome para a tarefa
 1683b11f	Direção
 16857ea8	Máxima, Mínima, Índice UV, Chance de chuva em 12 horas, Tempo
+168ef11b	Usar sua localização em segundo plano
 169a8aef	Fim do trecho de velocidade média, limite {0} km/h, respeite
 169b3046	Alertas oficiais, trajetórias e linha do tempo da previsão
 169cf298	Para o trabalho / para casa
@@ -470,6 +472,7 @@
 1707ed4f	Brisa leve
 170db5d2	Alertas e atualizações de intensidade 3+, além dos relatórios de terremotos
 17127409	Mapa das áreas de alerta em Taiwan
+171546d9	Sua localização é usada só para esses recursos. Nunca é vendida nem usada para anúncios. Ao consultar o tempo, as coordenadas são enviadas à fonte de dados meteorológicos.
 1739586e	Atualizações beta
 173bb4b7	extensão {0}
 173c1408	Leve proteção contra chuva ao sair
@@ -834,6 +837,7 @@
 297ee199	Ver alertas oficiais da CWA
 29a112e4	Reprodução de um evento passado · não é um alerta ao vivo
 29a8dc20	Sincronizar o tempo dos widgets
+29ad8e28	Em seguida, escolha "Permitir o tempo todo" nas configurações do sistema. Você pode mudar isso quando quiser em Configurações.
 29e2d01f	Granizo
 29f72e9b	Duplicar
 29fb8e21	entre
@@ -1586,6 +1590,7 @@
 4fe744a7	Graupel
 4ff4da7f	Águas do norte de Taiwan
 5023086b	Zumbido
+502f7501	Enviar alertas de tempo e de desastres para a região onde você está
 503377e3	Neve fraca
 503ec55c	Alerta: {0}\nEstações: {1}
 50444f0b	Reproduzindo dados históricos
@@ -2468,6 +2473,7 @@
 7dd42fb0	Bom para estender
 7df023b8	Mín.
 7dff26c9	 · atualizado oficialmente {0}
+7e030132	Não, obrigado
 7e072db8	Chuva provável em 3 h: leve guarda-chuva
 7e1465ba	Em noites de chuva de meteoros, meteoros também cruzam o céu noturno limpo da página inicial do tempo
 7e1e7e22	Copiar registro
@@ -2857,6 +2863,7 @@
 92aa85fa	A previsão ainda não chega a esse horário
 92b4fd33	As notificações do thinn-khì estão desativadas, então os alertas meteorológicos podem não chegar até você. Você pode ativá-las de novo em Configurações.
 92bdd100	Pagode Ci'en, Lago do Sol e da Lua
+92d63a72	Quando há um terremoto, estimar a intensidade e os segundos até as ondas chegarem onde você está e enviar o alerta antecipado na hora
 92e0a650	Abrir o instalador de novo
 92e5cc93	Gravação curta demais; não foi salva
 92fb63b6	Requer a permissão de "Localização precisa"; só é avaliado com a página do tempo aberta, sem rastrear a localização em segundo plano. O lembrete de guarda-chuva para o trabalho é configurado com casa e trabalho em "Lembretes e notificações do tempo".
@@ -3920,6 +3927,7 @@ c6b5dabb	Emitido
 c6deb984	Revista
 c6e31d76	Ao largo da península de Kii (simulado)
 c6f28ff7	Áreas em alerta em Taiwan
+c6fc5088	Mostrar o tempo de onde você está nos widgets e nas notificações
 c7055e87	Céu limpo
 c70a9d68	Notificação fixa (a partir do One UI 8)
 c70be886	Amanhã bem mais frio: separe um casaco
@@ -4403,6 +4411,7 @@ dfc0878d	Hoje leve proteção contra chuva ao sair
 dfc4b381	Suspensão de trabalho e aulas
 dfc9bfaf	UV {0}; use protetor solar ao sair
 dfd30466	Fique em segurança durante as trovoadas
+dfd59cef	O thinn-khì coleta seus dados de localização mesmo quando o app está fechado ou não está em uso, para:
 dfdbab05	Quanto à roupa, leve um casaco e se agasalhe de manhã e à noite.
 dfe7c5f6	O horário ou os valores dos dados meteorológicos parecem errados; não são tratados como a observação mais recente
 dfef0815	Estimado por tabelas de tempo de percurso

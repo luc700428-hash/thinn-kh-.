@@ -354,6 +354,7 @@
 116346d8	Diterapkan ke layar utama dan widget; otomatis kembali ke data resmi setelah satu jam. Terima kasih!
 11680b34	Jalur peringatan terhubung; saat tidak ada gempa mungkin tidak ada pesan
 11689419	Periode prakiraan: {0}
+116bf10f	Setuju dan lanjutkan
 11809ee8	Data kabupaten/kota ini belum lengkap; periksa pengumuman resmi.
 118f297d	Bentangkan menu
 1192f847	Km ke stasiun berikutnya
@@ -455,6 +456,7 @@
 164c5054	Masukkan nama tugas
 1683b11f	Arah
 16857ea8	Suhu tertinggi, Suhu terendah, Indeks UV, Peluang hujan 12 jam, Fenomena cuaca
+168ef11b	Gunakan lokasi Anda di latar belakang
 169a8aef	Akhir zona rata-rata di depan, batas {0} km/jam, patuhi batas
 169b3046	Peringatan resmi, lintasan, dan linimasa prakiraan
 169cf298	Berangkat / pulang kerja
@@ -470,6 +472,7 @@
 1707ed4f	Angin sepoi-sepoi
 170db5d2	Peringatan dan pembaruan untuk intensitas 3+, serta laporan gempa
 17127409	Peta wilayah peringatan di Taiwan
+171546d9	Lokasi hanya digunakan untuk fitur di atas, tidak dijual dan tidak digunakan untuk iklan. Saat cuaca dicari, koordinat dikirim ke sumber data cuaca.
 1739586e	Pembaruan beta
 173bb4b7	panjang {0}
 173c1408	Bawa perlengkapan hujan saat keluar
@@ -834,6 +837,7 @@
 297ee199	Lihat peringatan resmi CWA
 29a112e4	Pemutaran ulang peristiwa lampau · bukan peringatan langsung
 29a8dc20	Sinkronkan cuaca widget
+29ad8e28	Selanjutnya, pilih "Izinkan sepanjang waktu" di setelan sistem. Anda dapat mengubahnya kembali di Setelan kapan saja.
 29e2d01f	Hujan es
 29f72e9b	Duplikat
 29fb8e21	antara
@@ -1586,6 +1590,7 @@
 4fe744a7	Graupel
 4ff4da7f	Perairan utara Taiwan
 5023086b	Telinga berdenging
+502f7501	Mengirim peringatan cuaca dan bencana untuk wilayah tempat Anda berada
 503377e3	Salju ringan
 503ec55c	Peringatan: {0}\nStasiun: {1}
 50444f0b	Memutar ulang data historis
@@ -2468,6 +2473,7 @@
 7dd42fb0	Cocok jemur selimut
 7df023b8	Terendah
 7dff26c9	 · diperbarui resmi {0}
+7e030132	Tidak, terima kasih
 7e072db8	Kemungkinan hujan 3 jam ke depan, bawa payung
 7e1465ba	Pada malam hujan meteor, langit malam cerah di beranda cuaca juga sesekali dilintasi meteor
 7e1e7e22	Salin log macet
@@ -2857,6 +2863,7 @@
 92aa85fa	Prakiraan belum mencakup waktu ini
 92b4fd33	Notifikasi thinn-khì nonaktif sehingga peringatan cuaca mungkin tidak sampai. Anda dapat mengaktifkannya lagi di Setelan.
 92bdd100	Pagoda Ci'en, Danau Sun Moon
+92d63a72	Saat gempa terjadi, memperkirakan guncangan dan detik hingga gelombang tiba di lokasi Anda, lalu langsung mengirim peringatan dini
 92e0a650	Buka penginstal lagi
 92e5cc93	Rekaman terlalu pendek; tidak disimpan
 92fb63b6	Memerlukan izin lokasi akurat, hanya dipakai saat halaman cuaca terbuka; lokasi Anda tidak pernah dilacak di latar belakang. Atur rumah dan kantor untuk pengingat payung di Pengingat & notifikasi cuaca.
@@ -3920,6 +3927,7 @@ c6b5dabb	Diterbitkan
 c6deb984	Majalah
 c6e31d76	Lepas Semenanjung Kii (simulasi)
 c6f28ff7	Wilayah peringatan Taiwan
+c6fc5088	Menampilkan cuaca di lokasi Anda pada widget layar utama dan notifikasi
 c7055e87	Langit cerah
 c70a9d68	Notifikasi tetap (sejak One UI 8)
 c70be886	Besok jauh lebih dingin, siapkan jaket
@@ -4403,6 +4411,7 @@ dfc0878d	Bawa perlengkapan hujan saat keluar hari ini
 dfc4b381	Libur kerja & sekolah
 dfc9bfaf	UV {0}; pakai tabir surya saat keluar
 dfd30466	Tetap aman selama hujan petir
+dfd59cef	thinn-khì mengumpulkan data lokasi Anda meskipun aplikasi ditutup atau tidak digunakan, untuk:
 dfdbab05	Untuk pakaian, bawalah jaket dan jaga tubuh tetap hangat pada pagi dan malam hari.
 dfe7c5f6	Waktu atau nilai data cuaca tidak wajar; tidak dianggap pengamatan terbaru
 dfef0815	Diperkirakan dari tabel waktu tempuh

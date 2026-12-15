@@ -354,6 +354,7 @@
 116346d8	Appliqué à l’écran d’accueil et aux widgets ; retour automatique aux données officielles après une heure. Merci !
 11680b34	Ligne d’alerte connectée ; sans séisme, il peut n’y avoir aucun message
 11689419	Période de prévision : {0}
+116bf10f	Accepter et continuer
 11809ee8	Les données de ce comté sont incomplètes ; consultez l’annonce officielle.
 118f297d	Déploiement du menu
 1192f847	km jusqu’au prochain arrêt
@@ -455,6 +456,7 @@
 164c5054	Saisissez un nom de tâche
 1683b11f	Direction
 16857ea8	Maximale, Minimale, Indice UV, Probabilité de pluie sur 12 h, Temps
+168ef11b	Utiliser votre position en arrière-plan
 169a8aef	Fin de zone de vitesse moyenne, limite {0} km/h, respectez-la
 169b3046	Alertes officielles, trajectoires et chronologie des prévisions
 169cf298	Aller au travail / rentrer
@@ -470,6 +472,7 @@
 1707ed4f	Légère brise
 170db5d2	Alertes et mises à jour pour une intensité 3+, plus les rapports de séisme
 17127409	Carte des zones d'alerte à Taïwan
+171546d9	Votre position sert uniquement à ces fonctions. Elle n'est jamais vendue ni utilisée pour la publicité. Pour obtenir la météo, les coordonnées sont envoyées à la source des données météo.
 1739586e	Mises à jour bêta
 173bb4b7	longueur {0}
 173c1408	Prenez de quoi vous protéger de la pluie
@@ -834,6 +837,7 @@
 297ee199	Voir les alertes officielles de la CWA
 29a112e4	Relecture d’un événement passé · pas une alerte en direct
 29a8dc20	Synchroniser la météo des widgets
+29ad8e28	Ensuite, choisissez « Toujours autoriser » dans les réglages du système. Vous pouvez revenir en arrière à tout moment dans Réglages.
 29e2d01f	Grêle
 29f72e9b	Dupliquer
 29fb8e21	entre
@@ -1586,6 +1590,7 @@
 4fe744a7	Grésil
 4ff4da7f	Eaux du nord de Taïwan
 5023086b	Acouphènes
+502f7501	Envoyer les alertes météo et risques pour la zone où vous êtes
 503377e3	Neige faible
 503ec55c	Alerte : {0}\nStations : {1}
 50444f0b	Relecture de données historiques
@@ -2468,6 +2473,7 @@
 7dd42fb0	Idéal pour aérer la literie
 7df023b8	Min.
 7dff26c9	 · mise à jour officielle {0}
+7e030132	Non merci
 7e072db8	Pluie probable dans 3 h : prenez un parapluie
 7e1465ba	Les nuits d'étoiles filantes, des météores traversent aussi le ciel nocturne dégagé de l'accueil météo
 7e1e7e22	Copier le journal
@@ -2857,6 +2863,7 @@
 92aa85fa	La prévision ne couvre pas encore cette heure
 92b4fd33	Les notifications de thinn-khì sont désactivées ; les alertes météo risquent de ne pas vous parvenir. Vous pouvez les réactiver dans les Réglages.
 92bdd100	Pagode Ci’en, lac du Soleil et de la Lune
+92d63a72	En cas de séisme, estimer l'intensité et les secondes avant l'arrivée des ondes là où vous êtes, et envoyer aussitôt l'alerte précoce
 92e0a650	Rouvrir le programme d’installation
 92e5cc93	Enregistrement trop court ; non sauvegardé
 92fb63b6	Nécessite l’autorisation de position précise, utilisée seulement quand la page météo est ouverte ; votre position n’est jamais suivie en arrière-plan. Définissez domicile et travail pour les rappels de parapluie dans Rappels et notifications météo.
@@ -3920,6 +3927,7 @@ c6b5dabb	Émise
 c6deb984	Magazine
 c6e31d76	Au large de la péninsule de Kii (simulé)
 c6f28ff7	Zones d’alerte à Taïwan
+c6fc5088	Afficher la météo de votre position dans les widgets et les notifications
 c7055e87	Ciel clair
 c70a9d68	Notification permanente (dès One UI 8)
 c70be886	Bien plus froid demain : prévoyez un manteau
@@ -4403,6 +4411,7 @@ dfc0878d	Prenez de quoi vous protéger de la pluie aujourd’hui
 dfc4b381	Fermetures bureaux et écoles
 dfc9bfaf	UV {0} ; mettez de la crème solaire dehors
 dfd30466	Restez prudent pendant les orages
+dfd59cef	thinn-khì collecte vos données de localisation même lorsque l'app est fermée ou inutilisée, pour :
 dfdbab05	Côté tenue, prenez une veste et couvrez-vous le matin et le soir.
 dfe7c5f6	Heure ou valeurs météo anormales ; non retenues comme dernière observation
 dfef0815	Estimé d’après les tables de temps de trajet

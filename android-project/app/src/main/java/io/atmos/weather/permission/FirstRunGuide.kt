@@ -181,9 +181,12 @@ private fun Checklist(onDone: () -> Unit) {
         lastCount = count
     }
     val runtimeLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { revision++ }
-    fun ask(item: Item) {
+    var disclose by remember { mutableStateOf(false) }
+    fun ask(item: Item, disclosed: Boolean = false) {
         // 「一律允許」 can only be asked once 「位置」 is allowed; ask for that first.
         if (item == Item.BACKGROUND_LOCATION && granted[Item.LOCATION] != true) { ask(Item.LOCATION); return }
+        // Google Play: say what background location is for before asking (or opening settings).
+        if (item == Item.BACKGROUND_LOCATION && !disclosed) { disclose = true; return }
         val perms = OnboardingPermissions.runtime[item]
         val askedKey = "onboarding_asked_${item.name.lowercase()}"
         if (perms != null && perms.isNotEmpty() && !prefs.getBoolean(askedKey, false)) {
@@ -193,6 +196,9 @@ private fun Checklist(onDone: () -> Unit) {
             runtimeLauncher.launch(perms)
         } else OnboardingPermissions.open(ctx, item)
     }
+    if (disclose) BackgroundLocationDisclosureDialog(
+        onAgree = { disclose = false; ask(Item.BACKGROUND_LOCATION, disclosed = true) },
+        onDecline = { disclose = false })
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().navigationBarsPadding()
         .padding(horizontal = 20.dp)) {
         Spacer(Modifier.height(24.dp))
