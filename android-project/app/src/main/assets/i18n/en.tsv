@@ -190,6 +190,7 @@
 08ffaab9	{0}. Watch for ice on high-altitude roads and bridges, and avoid trips without anti-slip gear.
 090d406e	Next exit
 091b8fae	Chip shows
+09236edb	Mix your own
 09237b88	Ethereal · electric piano and light drums · 96 BPM
 0929958b	Light long sleeves or short sleeves
 092f333e	Light triplet, delicate and gentle
@@ -276,6 +277,7 @@
 0d4b7eaa	24-hour forecast
 0d511f5b	Fahrenheit °F
 0d73da5e	Tapping the widget
+0d824698	Custom colors
 0d833f9a	Flash the flashlight in strong quakes
 0d83619b	Happy Lunar New Year · wishing you prosperity!
 0d96e45f	{0}\nDrop, cover, hold on · {1} report {2}\nThird-party alert, not a government emergency alert
@@ -315,6 +317,7 @@
 0f533ace	Current observed / estimated
 0f56db16	Laundry
 0f590492	No matching tools
+0f5ec4ba	Remove color {0}
 0f6ae282	The clouds are drifting slowly; I'll wait for the sun with you
 0f6dbc50	Compiled by ExpTech (third party)
 0f733e38	Epicentre awaiting source confirmation
@@ -431,6 +434,7 @@
 14dc509a	What's the weather like where you are?
 14dcf21b	Watch all day
 14ddf026	CWA reports
+14efc581	Rose gold
 14fef697	Corners
 1535074d	Medical & hygiene
 153ff5be	Speed km/h
@@ -475,6 +479,7 @@
 170db5d2	Alerts and updates for intensity 3+, plus earthquake reports
 17127409	Map of warning areas in Taiwan
 171546d9	Your location is used only for these features. It is never sold or used for ads. When the weather is looked up, the coordinates are sent to the weather data source.
+172e7407	Deep sea
 1739586e	Beta updates
 173bb4b7	length {0}
 173c1408	Take rain gear when you go out
@@ -692,6 +697,7 @@
 2196a19c	Buddy position
 21a44298	Air quality: {0}
 21a52132	Bring
+21a9d49c	Rose
 21acabcb	Welcome to the monthly feeding plan!
 21bdc589	Lunar New Year's Eve · countdown to the new year
 21cda48b	View typhoon track
@@ -763,6 +769,7 @@
 255fe115	Jelly horizontal bounce
 2569c322	3 nearest shelters and directions
 256fecbd	Station {0} · {1}
+2579d4a9	Dawn
 257a19f2	Humidity {0}%; clothes dry slowly
 2586afee	My rules
 25913500	8K recording couldn't start
@@ -907,6 +914,7 @@
 2cd120c4	Alert before rain
 2cda7776	{0} · depth {1}
 2cdb4019	System protocol {0}
+2ce76dd2	Peach soda
 2cf1c2d5	Resolution
 2cf80b68	Chiayi County
 2cff7336	Dongyin Lighthouse
@@ -1195,6 +1203,7 @@
 3b0cf02c	Past two hours of rain radar, in the app
 3b145066	Happy Winter Solstice · don't forget tangyuan
 3b1e0b24	There's a real alert now; the drill has stopped
+3b2aaafd	Color {0}
 3b41e400	Latest earthquake report · third-party compiled
 3b56e1f6	{1}{2} from {0}
 3b665ca8	Long sleeves
@@ -1458,6 +1467,7 @@
 48200d31	The CWA didn’t provide a temperature
 4820c362	Asthma
 48249a79	{0}° colder than actual
+48772613	Sky blue
 487a8d06	Place
 487de11a	Chance of snow: not provided by the source
 4889cc7c	Recommended
@@ -1496,6 +1506,7 @@
 4a6f0b43	Visibility
 4a7118ef	Thunderstorm
 4a827fa1	Drag left and right to see each official forecast time; frames in between are animation only, not extra forecasts
+4a83208f	Lavender field
 4a8441f3	Let the weather remind you automatically
 4a98a9ce	Strong wind warning (land)
 4ab68604	Stay safely indoors if you can
@@ -1700,6 +1711,7 @@
 5587c53f	System default (non-Samsung phones)
 55abc1e8	A special thank-you animation plays after you sponsor
 55c4d396	Waning crescent
+55c5de65	Autumn maple
 55d53d25	Previous bulletin
 56072393	Remove this condition
 560a37e5	Source reports maintenance
@@ -1855,6 +1867,7 @@
 5c1c507c	Singapore
 5c1cdf24	 km
 5c2312e2	morning
+5c2ae976	Navy
 5c4f1662	ExpTech third-party station {0}: {1}, confirmed repeatedly; not an official earthquake warning
 5c527ac5	Happy
 5c5cf429	Applies to temperatures, highs and lows, and feels-like.
@@ -1898,6 +1911,7 @@
 5e2fa8f6	Locating epicentre
 5e779051	Sydney Opera House
 5e7c30b5	Bring a thin windproof jacket
+5e8ce5f7	Glacier
 5e9f5667	10-day forecast
 5eaa1213	Meteor showers in Astronomy: active radiants marked on the sky, trackable, with hourly rates and tonight's best time
 5eb050ae	Lienchiang
@@ -1936,6 +1950,7 @@
 606c1651	Low chance of rain tomorrow; you can hang out the laundry
 6085278f	Average wind speed is about {0} km/h. Mind gusts and road conditions if you carry a hat or umbrella or ride a bike.
 60925423	Beta
+60aa27f0	Lagoon
 60bd83fe	Official RSS checked; {1} recent announcements matched by {0} (not a complete list of active warnings)
 60c7fc59	Tap to preview, then ✓ to apply.
 60cfccb5	Emergency kit checklist
@@ -2034,6 +2049,7 @@
 653aa2da	Keep it growing
 653b32f2	Quiet hours
 65459648	Very high
+65506ad4	Milk tea
 655509f1	Ahead: {0}
 6558a95f	Valentine's Day
 6563aa57	Remember your umbrella
@@ -2075,6 +2091,7 @@
 675db49f	Ongoing events update live in a status-bar chip and on the lock screen, such as earthquake warning countdowns, rain arriving and update downloads.
 676b7e78	Light freezing drizzle
 676cac7e	Tap a county to see its warnings
+6771225c	Violet
 6775407f	Text & numbers
 678cca64	CWA county data can't be verified right now: {0}
 6792fcd1	{0} {1} low {2} degrees high {3} degrees
@@ -2206,6 +2223,7 @@
 6dde2bc4	Big drop tomorrow
 6de832c3	, feels like about {0} degrees
 6dffdbb8	Updating
+6e0104b7	Grape
 6e0eb964	Alarm and weather details
 6e15da3c	Unsupported CWA dataset
 6e2088ea	WNW
@@ -2503,6 +2521,7 @@
 7ec78276	Recheck / repair schedules
 7edad275	Card
 7eea6d02	This system version has no compatible Super Island protocol
+7ef1357d	Ocean
 7ef49635	Took cover
 7efbb4a5	What's new in this update
 7f2183cc	No sunrise this day
@@ -2536,10 +2555,12 @@
 80bdec22	Next 7 days
 80c1453f	Moderate
 80d3ad23	Google Play can't complete the payment right now. Please try again later.
+80dcc616	Tropical
 80f83c33	Past earthquakes
 8116316b	Off Keelung
 811a325e	Estimated {0}
 8148a9f8	Waiting for stations
+816fee13	Diagonal
 81708ef6	Moderate air
 8172088b	The weather that matters most right now
 8174fb21	Checking for the latest stable version…
@@ -2564,6 +2585,7 @@
 8237d50f	Highest quality
 823a07fb	Repeat
 8243043f	Notify in advance
+826be2a8	Lime
 8275c592	Hourly
 829639f9	Lunar New Year
 829dbaf2	A big boost for servers and development
@@ -2604,6 +2626,7 @@
 848475aa	Ahead
 8496fbcd	Station locations not loaded yet
 84ab738b	Sounds are governed by Android notification permissions, notification categories, silent mode and Do Not Disturb. You can change each category's sound in system settings.
+84ae2d34	Cocoa
 84b9b261	Some clouds in the sky
 84f6afd4	Reads distance, type, limit and place; on approach, the distance left and your speed; confirms when passed.
 8504613b	NNW
@@ -2776,6 +2799,7 @@
 8d2cbb77	Put the dock where it's handy
 8d455577	Floating window
 8d53f7da	{0} m to go, now {1} km/h
+8d565f08	Starry sky
 8d5939aa	+1 hour
 8d5b0612	Close to the actual temperature
 8d62cfde	Downloading… less than 1 minute left
@@ -2923,6 +2947,7 @@
 94bb113a	Size
 94cf3d3b	Check whether highlights and shadows are clipped
 94de23a7	Volume is zero
+94e03d98	Peacock
 94e0901a	Send a weather check-in
 94e9f741	Lookup failed
 94eb754a	Seoul
@@ -2980,6 +3005,7 @@
 976c9f2c	Repeat days, ringtone and snooze
 977631e5	Thunderstorm hours
 979520ef	In use
+979c1b3d	Northern lights
 97a5d109	Marine conditions & waves
 97ade731	Update now
 97b2b882	Loading
@@ -3428,6 +3454,7 @@ acc438ba	When on, you'll see
 ad00c241	Morning
 ad0765fd	Feels below 10°; dress warmly
 ad0b2181	Chance of rain
+ad145631	Orange soda
 ad2981a9	Display & controls
 ad400807	Feels 26°
 ad4c7166	View alert
@@ -4112,6 +4139,7 @@ ce9d20b3	Notifies you when rain is possible within 3 hours
 cea31475	Drill sounds play separately; earthquake reports and live alerts can be controlled one by one in the earthquake settings centre, separate from the eight weather notification sounds.
 cecd53b3	Electric piano and brushed drums · 76 BPM
 cecd7e03	Weather right beside your events
+cedb92cc	Candy
 cee079d2	Thu
 cee400a4	Heavy freezing drizzle
 cef94c1e	{0} landmarks: {1}
@@ -4272,6 +4300,7 @@ d6cf71ae	APK source not trusted
 d6d43013	{0} h
 d70b0eda	Last updated {0}
 d7253c6d	Gallery
+d7257ed6	Vertical
 d72a20dc	Latest news
 d7329149	Tomorrow morning
 d7437df9	Sleet
@@ -4301,6 +4330,7 @@ d91b2ec5	{0}. It's {1}, {2}.
 d9215e61	Arrival times are estimated from your position and speed; follow station and on-board announcements.
 d9332d64	Sounds are affected by silent mode, Do Not Disturb and each notification channel's settings; focus notifications are up to the device maker.
 d9445c09	Northern Tokyo Bay (simulated)
+d975ce19	Choose this color
 d98bedd1	 observed
 d998e968	Fulong
 d99d3bd1	Waiting for valid observations
@@ -4315,6 +4345,7 @@ d9f70d80	Bold scribble style
 da037252	Replay
 da085cd8	The ground is shaking! Take cover and protect your head
 da178b97	Recent official announcement · validity to be confirmed
+da2b7093	Forest green
 da2ce86d	Intensity 4+
 da309a78	Sharpness
 da3966f2	Relationship
@@ -4343,6 +4374,7 @@ db65868f	Isoseismal map
 db6acf69	Satellite imagery
 db7aacfa	New version available
 dbb5e357	Connecting to stations
+dbbe2851	Glow
 dbc22c65	Can't find this place
 dbc4e217	Light gusts
 dbca97cc	Eiffel Tower · miniature city
@@ -4505,6 +4537,7 @@ e3fc4dbf	Feels like about {0}°C; comfortable, breathable everyday clothes.
 e40e9cdf	Level
 e4111b92	Radar: CWA · original 3600 × 3600 imagery
 e41b6b4c	Camera can't start ({0})
+e42e32e9	Three colors
 e433d2ba	Looking up place…
 e4358bbe	Identifies your train, next stop and local weather and speed, and sets an alight reminder.
 e46eaddb	Source lacks a valid depth
@@ -4602,6 +4635,7 @@ e9b4ee22	Shrink map
 e9d2be5a	Wed
 e9e33524	You are in {0}; estimated intensity {1}.
 e9f2a8f5	Source lacks a reliable origin time
+ea012832	Add a color
 ea0d100e	Midnight
 ea0df945	Air quality worsening
 ea0e05a0	Recent announcements may include updates or lifts; please check the original text.
@@ -4651,6 +4685,7 @@ ecb48518	Snow is falling; wear extra layers today
 ecba26c3	I'm here with you
 ecbceaac	Partly cloudy
 ecc5e378	This link isn't an official CWA page, so it stays in the app.
+ecccd73d	Caramel
 eccd7f62	Reports stay on your phone: within 8 km the weather you saw is shown first, and it returns to official data when time is up.
 ecf40a00	Rime fog
 ecf6ec09	Cancelled
@@ -4760,6 +4795,7 @@ f1cb6699	{0} times the screen froze for over 0.7 s. Copy and send this to the de
 f1e9a5f9	Serif
 f1ef93c4	Earthquake alerts use where you are, even when the app is closed
 f2032956	Violent shaking
+f2055301	Summer
 f2461fe4	Brief heavy snow
 f259ae25	Preparing the weather
 f25ad370	Thunderstorm watch
@@ -4829,6 +4865,7 @@ f526fc3a	{0} now {1}°, {2}
 f52a6ccc	Magnitude to be confirmed
 f52e22ca	Supply checks and expiry reminders
 f5348121	Reset
+f53f8807	Featured palettes
 f546d5ef	Eluanbi Lighthouse
 f54e8775	Watching nearby earthquakes
 f573f28c	Couldn't save; check your storage
@@ -4867,6 +4904,7 @@ f7a80286	Make widgets, animations and alerts even better
 f7a86529	Big Ben, London
 f7cd636d	Decrease
 f7d02a4a	Lap {0}
+f7dd3661	Midnight
 f7ded0ac	Exit {0}
 f7f1c56e	Gentle · celesta arpeggios · 96 BPM
 f7fd9894	Snow
@@ -4946,6 +4984,7 @@ fb4b0033	Lavender
 fb4da2ae	Hot
 fb594dbb	Vector base map © NLSC · warning data: CWA
 fb6b68d3	Lock-screen weather
+fb71abc2	Ice crystal
 fb71bab6	Intensity {0} · PGA {1} gal
 fb87e06f	Earthquake early warning received! Brace for strong shaking! This is a fictional local drill, not a real earthquake.
 fbac353b	Clear search
@@ -4978,6 +5017,7 @@ fcdeba8c	The rain is so noisy…
 fce43c82	Light shorts
 fd1683e8	It may cool by about {0}°{1} in the next six hours; don't leave your jacket at home.
 fd306613	Glass transparency
+fd3d3803	Mist white
 fd3ecea9	Best tonight around {0} ({1}° up)
 fd5c0bdb	Shine
 fd60bd0b	Preview {0}

@@ -85,6 +85,8 @@ object WidgetSync {
 }
 class WeatherWidgetWorker(context:Context,params:WorkerParameters):CoroutineWorker(context,params){
     override suspend fun doWork():Result {
+        // 目前位置 follows the phone: find where it is before fetching (see WidgetLocation).
+        runCatching{WidgetLocation.refresh(applicationContext)}
         val target=WidgetSnapshotStore.target(applicationContext)
         val city=target.city
         return try {

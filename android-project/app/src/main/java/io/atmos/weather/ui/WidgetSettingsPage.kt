@@ -116,9 +116,15 @@ private val WidgetSpring = spring<Float>(dampingRatio = .82f, stiffness = 380f)
                     0 -> {
                     SettingsSectionTitle("卡片")
                     IOSV25SettingsGroup {
-                        Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            IOSSegmentedControl(io.atmos.weather.widgets.CardTheme.Mode.entries.map { it.label }, card.mode.ordinal,
-                                { saveCard(card.copy(mode = io.atmos.weather.widgets.CardTheme.Mode.entries[it])) })
+                        Column(Modifier.padding(horizontal = 10.dp, vertical = 10.dp)) {
+                            CardModeTiles(card) { saveCard(card.copy(mode = it)) }
+                        }
+                        AnimatedVisibility(card.mode == io.atmos.weather.widgets.CardTheme.Mode.CUSTOM,
+                            enter = fadeIn(tween(240)) + expandVertically(spring(.9f, 320f)), exit = fadeOut(tween(160)) + shrinkVertically(spring(1f, 500f))) {
+                            Column {
+                                GlassDivider()
+                                CustomColorStudio(card) { saveCard(it) }
+                            }
                         }
                         AnimatedVisibility(card.mode != io.atmos.weather.widgets.CardTheme.Mode.CLEAR,
                             enter = fadeIn(tween(200)) + expandVertically(spring(1f, 380f)), exit = fadeOut(tween(140)) + shrinkVertically(spring(1f, 500f))) {

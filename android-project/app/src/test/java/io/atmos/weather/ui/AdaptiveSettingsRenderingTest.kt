@@ -157,6 +157,13 @@ class AdaptiveSettingsRenderingTest {
         render("widgets-phone", 822, 1782) { WidgetSettingsPage {} }
     }
 
+    @Test fun customCardColoursOfferPalettesAndAMixer() {
+        org.robolectric.RuntimeEnvironment.getApplication().getSharedPreferences("thinn_settings", 0).edit()
+            .putInt("widget_card_mode", io.atmos.weather.widgets.CardTheme.Mode.CUSTOM.ordinal).commit()
+        val text = render("widgets-custom-colors", 822, 3600) { WidgetSettingsPage {} }
+        assertTrue(text, text.contains("自訂配色") && text.contains("精選配色") && text.contains("自己調配") && text.contains("光暈"))
+    }
+
     @Test fun everySettingsArtDraws() {
         // At rest (as with 減少動態效果), so the picture shows each scene's finished moment.
         org.robolectric.RuntimeEnvironment.getApplication().getSharedPreferences("thinn_settings", 0).edit().putBoolean("reduce_motion", true).commit()

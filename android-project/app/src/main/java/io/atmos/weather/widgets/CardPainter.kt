@@ -63,6 +63,23 @@ internal data class CardOptions(val showCity: Boolean = true, val showCondition:
 internal class CardPicture(val bitmap: Bitmap, val buddy: CardSpot?, val buddyKind: Q3Resources.Kind, val time: CardSpot?, val date: CardSpot?,
     val countdown: CardSpot?, val badge: CardSpot?, val shadow: Boolean, val description: String, val palette: Q3Resources.Palette)
 
+/**
+ * The place name that fits: the whole name if there is room, otherwise without the country, then
+ * just the district (「台灣 · 嘉義市東區」 → 「嘉義市東區」 → 「東區」), rather than a name cut with 「…」.
+ */
+internal fun fitPlaceName(raw: String, county: String?, fits: (String) -> Boolean): String {
+    val parts = raw.split(" · ", "·", "，", ", ").map { it.trim() }.filter { it.isNotBlank() }
+    val countries = setOf("台灣", "臺灣", "Taiwan", "中華民國", tr("台灣"), tr("臺灣"))
+    val local = parts.filter { it !in countries }
+    val last = local.lastOrNull() ?: raw
+    val district = when {
+        county != null && last.startsWith(county) && last.length > county.length -> last.removePrefix(county).trim()
+        else -> Regex("^.{2,3}[市縣](.+[區鄉鎮市])$").find(last)?.groupValues?.get(1)
+    }
+    val options = listOfNotNull(raw, local.joinToString(" · ").ifBlank { null }, last, district, county).distinct()
+    return options.firstOrNull(fits) ?: options.minByOrNull { it.length } ?: raw
+}
+
 /** The Q character for the weather (and the air): a mask when the air is bad, sunglasses in the heat, a scarf in the cold. */
 internal fun q3Kind(condition: WeatherCondition, day: Boolean, tempC: Int? = null, aqi: Int? = null): Q3Resources.Kind {
     val masked = aqi != null && aqi > 100
@@ -155,7 +172,19 @@ internal object CardPainter {
         val w = canvasing.width / u; val h = canvasing.height / u
         if (!theme.clear) {
             cv.clipPath(Path().apply { addRoundRect(RectF(0f, 0f, canvasing.width.toFloat(), canvasing.height.toFloat()), corner * u, corner * u, Path.Direction.CW) })
-            cv.drawPaint(Paint().apply { shader = LinearGradient(0f, 0f, 0f, canvasing.height.toFloat(), theme.top, theme.bottom, Shader.TileMode.CLAMP) })
+            val W = canvasing.width.toFloat(); val H = canvasing.height.toFloat()
+            val stops = theme.stops.ifEmpty { listOf(theme.top, theme.bottom) }.let { if (it.size == 1) listOf(it[0], it[0]) else it }.toIntArray()
+            cv.drawPaint(Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
+                shader = when (theme.blend) {
+                    CardTheme.Blend.DIAGONAL -> LinearGradient(0f, 0f, W, H, stops, null, Shader.TileMode.CLAMP)
+                    CardTheme.Blend.VERTICAL -> LinearGradient(0f, 0f, 0f, H, stops, null, Shader.TileMode.CLAMP)
+                    CardTheme.Blend.GLOW -> android.graphics.RadialGradient(W * .18f, H * .12f, kotlin.math.hypot(W, H) * .95f, stops, null, Shader.TileMode.CLAMP)
+                }
+            })
+            if (theme.stops.isNotEmpty()) {
+                // A soft sheen across the top so a custom colour reads as a lit surface, not flat paint.
+                cv.drawPaint(Paint().apply { shader = LinearGradient(0f, 0f, 0f, H * .55f, 0x24FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP) })
+            }
         }
         val ink = Ink(ctx, cv, u, theme, WidgetCustom.typeface(WidgetCustom.read(ctx), false))
         val q = q3Kind(cd.d.condition, cd.d.day, cd.tempC, cd.aqi)
@@ -212,10 +241,16 @@ internal object CardPainter {
                 return
             }
             if (!o.showCity) return
-            val name = tr(cd.place.name.ifBlank { d.city })
-            val tw = ink.text(name, x, baseline, size, c.fg, 2, width = maxW - size)
+            val tw = ink.text(fitPlace(size, maxW - size), x, baseline, size, c.fg, 2, width = maxW - size)
             ink.arrow(x + tw + size * .35f, baseline - size * .72f, size * .5f, c.fg)
         }
+
+        /**
+         * The place name that fits: the whole name if there is room, otherwise without the country,
+         * then just the district (「台灣 · 嘉義市東區」 → 「嘉義市東區」 → 「東區」), never cut mid-word if a shorter form fits.
+         */
+        fun fitPlace(size: Float, maxW: Float, full: String? = null): String =
+            fitPlaceName(tr(full ?: cd.place.name.ifBlank { d.city }), cd.place.county?.let { tr(it) }) { ink.measure(it, size, 2) <= maxW }
 
         /** Big temperature, 體感 beside it and the colour pill. Returns the pill's bottom. */
         fun hero(x: Float, top: Float, size: Float): Float {
@@ -315,8 +350,7 @@ internal object CardPainter {
             val x = 12f * r + tw + 10f * r
             if (d.events.isNotEmpty()) badge = CardSpot(x, h / 2f - 22f * r, right - x, 20f * r, 11f * r)
             else {
-                val name = tr(cd.place.name.ifBlank { d.city })
-                val nw = ink.text(name, x, h / 2f - 4f * r, 13f * r, c.fg, 2, width = right - x - 12f * r)
+                val nw = ink.text(fitPlace(13f * r, right - x - 12f * r), x, h / 2f - 4f * r, 13f * r, c.fg, 2, width = right - x - 12f * r)
                 ink.arrow(x + nw + 4f * r, h / 2f - 13f * r, 7f * r, c.fg)
             }
             val second = when (kind) {
@@ -569,8 +603,8 @@ internal object CardPainter {
             val corner = if (compact && !tallMap) min(s(54f), (h - top) * .5f) else 0f
             if (corner > 0f) character(w - corner - s(6f), h - corner - s(6f), corner)
             val textW = (if (tallMap) w else mapRect?.left ?: w) - pad * 1.5f
-            ink.text(tr(cd.place.county?.let { county -> if (cd.place.name.isNotBlank() && cd.place.name != county) "$county · ${cd.place.name}" else county }
-                ?: cd.place.name.ifBlank { d.city }), pad, top + s(18f), s(15f), c.fg, 2, width = textW)
+            ink.text(fitPlace(s(15f), textW, cd.place.county?.let { county -> if (cd.place.name.isNotBlank() && cd.place.name != county) "$county · ${cd.place.name}" else county }),
+                pad, top + s(18f), s(15f), c.fg, 2, width = textW)
             var y = top + s(40f)
             if (e != null) {
                 wrapLines(tr(if (e.kind == WidgetEvent.Kind.WARNING) e.detail else e.title + " · " + e.detail), s(12f), if (compact) 2 else 1, textW)
@@ -769,7 +803,8 @@ internal object CardPainter {
                 ink.pill(pad + s(1f), s(104f), s(56f), s(6f), c.track)
                 if (aqi != null) ink.pill(pad + s(1f), s(104f), (s(56f) * aqi / 300f).coerceIn(s(6f), s(56f)), s(6f), color)
                 ink.text(word, pad + s(64f), s(111f), s(14f), c.fg, 2, width = w - pad * 2 - s(64f))
-                bars(pad, s(136f), w - pad * 2, s(20f))
+                // On a card taller than it is wide the two bars sit at the bottom instead of leaving a gap.
+                bars(pad, if (h < 250f) max(s(136f), h - s(34f)) else s(136f), w - pad * 2, s(20f))
                 if (h >= 250f) {
                     // Tall: the scale, what it means for today, and a bigger character.
                     scale(pad, s(172f), w - pad * 2)

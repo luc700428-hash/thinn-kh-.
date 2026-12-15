@@ -190,6 +190,7 @@
 08ffaab9	{0}. Attention au verglas sur les routes d’altitude et les ponts ; évitez tout trajet sans équipement antidérapant.
 090d406e	Prochaine sortie
 091b8fae	La puce affiche
+09236edb	Composez vos couleurs
 09237b88	Éthéré · piano électrique et batterie légère · 96 BPM
 0929958b	Manches longues légères ou manches courtes
 092f333e	Triolet léger, délicat et doux
@@ -276,6 +277,7 @@
 0d4b7eaa	Prévisions sur 24 heures
 0d511f5b	Fahrenheit °F
 0d73da5e	Toucher le widget
+0d824698	Couleurs perso
 0d833f9a	Faire clignoter la lampe torche lors de fortes secousses
 0d83619b	Joyeux Nouvel An lunaire · prospérité à vous !
 0d96e45f	{0}\nBaissez-vous, abritez-vous, agrippez-vous · {1} bulletin {2}\nAlerte tierce, pas un message d’alerte gouvernemental
@@ -315,6 +317,7 @@
 0f533ace	Observation / estimation actuelle
 0f56db16	Étendre le linge
 0f590492	Aucun outil correspondant
+0f5ec4ba	Retirer la couleur {0}
 0f6ae282	Les nuages passent doucement ; j’attends l’éclaircie avec toi
 0f6dbc50	Compilé par ExpTech (tiers)
 0f733e38	Épicentre en attente de confirmation par la source
@@ -431,6 +434,7 @@
 14dc509a	Quel temps fait-il chez vous ?
 14dcf21b	Surveiller en continu
 14ddf026	Rapports de la CWA
+14efc581	Or rose
 14fef697	Coins
 1535074d	Santé et hygiène
 153ff5be	Vitesse km/h
@@ -475,6 +479,7 @@
 170db5d2	Alertes et mises à jour pour une intensité 3+, plus les rapports de séisme
 17127409	Carte des zones d'alerte à Taïwan
 171546d9	Votre position sert uniquement à ces fonctions. Elle n'est jamais vendue ni utilisée pour la publicité. Pour obtenir la météo, les coordonnées sont envoyées à la source des données météo.
+172e7407	Abysses
 1739586e	Mises à jour bêta
 173bb4b7	longueur {0}
 173c1408	Prenez de quoi vous protéger de la pluie
@@ -692,6 +697,7 @@
 2196a19c	Position du compagnon
 21a44298	Qualité de l’air : {0}
 21a52132	À emporter
+21a9d49c	Rose
 21acabcb	Bienvenue dans le plan repas mensuel !
 21bdc589	Veille du Nouvel An lunaire · compte à rebours
 21cda48b	Voir la trajectoire du typhon
@@ -763,6 +769,7 @@
 255fe115	Rebond gélatine horizontal
 2569c322	Les 3 centres les plus proches et leur direction
 256fecbd	Station {0} · {1}
+2579d4a9	Aube
 257a19f2	Humidité {0} % ; le linge sèche mal
 2586afee	Mes règles
 25913500	Impossible de démarrer l’enregistrement 8K
@@ -907,6 +914,7 @@
 2cd120c4	Alerte avant la pluie
 2cda7776	{0} · profondeur {1}
 2cdb4019	Protocole système {0}
+2ce76dd2	Soda pêche
 2cf1c2d5	Résolution
 2cf80b68	Comté de Chiayi
 2cff7336	Phare de Dongyin
@@ -1195,6 +1203,7 @@
 3b0cf02c	Radar des pluies des deux dernières heures, dans l’app
 3b145066	Joyeux solstice d’hiver · n’oubliez pas les tangyuan
 3b1e0b24	Une vraie alerte est en cours ; l’exercice est arrêté
+3b2aaafd	Couleur {0}
 3b41e400	Dernier rapport de séisme · compilation tierce
 3b56e1f6	{1}{2} à partir de {0}
 3b665ca8	Manches longues
@@ -1458,6 +1467,7 @@
 48200d31	La CWA n’a pas fourni de température
 4820c362	Asthme
 48249a79	{0}° plus froid que la réalité
+48772613	Bleu ciel
 487a8d06	Lieu
 487de11a	Probabilité de neige : non fournie par la source
 4889cc7c	Recommandé
@@ -1496,6 +1506,7 @@
 4a6f0b43	Visibilité
 4a7118ef	Orage
 4a827fa1	Faites glisser à gauche et à droite pour voir chaque échéance officielle ; les images intermédiaires sont une animation, pas des prévisions supplémentaires
+4a83208f	Champ de lavande
 4a8441f3	Laissez la météo vous prévenir
 4a98a9ce	Vigilance vents violents
 4ab68604	Restez à l’abri à l’intérieur si possible
@@ -1700,6 +1711,7 @@
 5587c53f	Valeur système par défaut (téléphones non Samsung)
 55abc1e8	Une animation de remerciement spéciale s'affiche après votre soutien
 55c4d396	Dernier croissant
+55c5de65	Érable d'automne
 55d53d25	Bulletin précédent
 56072393	Supprimer cette condition
 560a37e5	La source signale une maintenance
@@ -1855,6 +1867,7 @@
 5c1c507c	Singapour
 5c1cdf24	 km
 5c2312e2	matin
+5c2ae976	Marine
 5c4f1662	Station tierce ExpTech {0} : {1}, confirmée à plusieurs reprises ; pas une alerte sismique officielle
 5c527ac5	Content
 5c5cf429	S'applique aux températures, aux max. et min. et au ressenti.
@@ -1898,6 +1911,7 @@
 5e2fa8f6	Épicentre en cours
 5e779051	Opéra de Sydney
 5e7c30b5	Prenez un coupe-vent léger
+5e8ce5f7	Glacier
 5e9f5667	Prévisions sur 10 jours
 5eaa1213	Pluies d'étoiles filantes : radiants actifs marqués dans le ciel, à suivre, avec taux horaire et meilleur moment ce soir
 5eb050ae	Lienchiang
@@ -1936,6 +1950,7 @@
 606c1651	Faible risque de pluie demain ; vous pouvez étendre le linge dehors
 6085278f	Vent moyen actuel d’environ {0} km/h. Attention aux rafales et à l’état de la route avec un chapeau, un parapluie ou à vélo.
 60925423	Bêta
+60aa27f0	Lagon
 60bd83fe	RSS officiel consulté ; {1} annonces récentes associées par {0} (liste non exhaustive des alertes en vigueur)
 60c7fc59	Touchez pour écouter, puis ✓ pour appliquer.
 60cfccb5	Liste du kit d’urgence
@@ -2034,6 +2049,7 @@
 653aa2da	Développement continu
 653b32f2	Heures calmes
 65459648	Très élevé
+65506ad4	Thé au lait
 655509f1	À l’avance : {0}
 6558a95f	Saint-Valentin
 6563aa57	N’oublie pas ton parapluie
@@ -2075,6 +2091,7 @@
 675db49f	Les événements en cours s’actualisent dans la barre d’état et sur l’écran verrouillé : compte à rebours sismique, pluie imminente, téléchargement de mise à jour.
 676b7e78	Bruine verglaçante faible
 676cac7e	Touchez un comté pour voir ses alertes
+6771225c	Violette
 6775407f	Texte et chiffres
 678cca64	Données par comté de la CWA invérifiables pour le moment : {0}
 6792fcd1	{0} {1} minimum {2} degrés maximum {3} degrés
@@ -2206,6 +2223,7 @@
 6dde2bc4	Forte baisse demain
 6de832c3	, ressenti d’environ {0} degrés
 6dffdbb8	Mise à jour
+6e0104b7	Raisin
 6e0eb964	Détails de l’alarme et de la météo
 6e15da3c	Jeu de données CWA non pris en charge
 6e2088ea	ONO
@@ -2503,6 +2521,7 @@
 7ec78276	Revérifier / réparer la programmation
 7edad275	Carte
 7eea6d02	Cette version du système n’a pas de protocole Super Island compatible
+7ef1357d	Océan
 7ef49635	À l’abri
 7efbb4a5	Nouveautés de cette mise à jour
 7f2183cc	Pas de lever du soleil ce jour
@@ -2536,10 +2555,12 @@
 80bdec22	7 prochains jours
 80c1453f	Modéré
 80d3ad23	Google Play ne peut pas finaliser le paiement pour le moment. Réessayez plus tard.
+80dcc616	Tropical
 80f83c33	Séismes passés
 8116316b	Au large de Keelung
 811a325e	Estimé {0}
 8148a9f8	En attente des stations
+816fee13	Diagonale
 81708ef6	Air moyen
 8172088b	La météo la plus importante maintenant
 8174fb21	Recherche de la dernière version stable…
@@ -2564,6 +2585,7 @@
 8237d50f	Qualité maximale
 823a07fb	Répéter
 8243043f	Prévenir à l’avance
+826be2a8	Citron vert
 8275c592	Horaire
 829639f9	Nouvel An lunaire
 829dbaf2	Un gros coup de pouce aux serveurs et au développement
@@ -2604,6 +2626,7 @@
 848475aa	En avant
 8496fbcd	Emplacements des stations pas encore chargés
 84ab738b	Les sons dépendent des autorisations de notification d’Android, des catégories, du mode silencieux et de Ne pas déranger. Vous pouvez changer le son de chaque catégorie dans les réglages système.
+84ae2d34	Cacao
 84b9b261	Quelques nuages dans le ciel
 84f6afd4	Annonce distance, type, limite et lieu ; à l’approche, la distance restante et votre vitesse ; confirme après le passage.
 8504613b	NNO
@@ -2776,6 +2799,7 @@
 8d2cbb77	Placez le dock là où c’est pratique
 8d455577	Fenêtre flottante
 8d53f7da	Encore {0} m, {1} km/h
+8d565f08	Ciel étoilé
 8d5939aa	+1 heure
 8d5b0612	Proche de la température réelle
 8d62cfde	Téléchargement… moins d’une minute restante
@@ -2923,6 +2947,7 @@
 94bb113a	Taille
 94cf3d3b	Vérifiez si les hautes lumières et les ombres sont surexposées
 94de23a7	Volume à zéro
+94e03d98	Paon
 94e0901a	Envoyer un mot météo
 94e9f741	Échec de la requête
 94eb754a	Séoul
@@ -2980,6 +3005,7 @@
 976c9f2c	Jours de répétition, sonnerie et répétition d’alarme
 977631e5	Heures d’orage
 979520ef	Utilisée
+979c1b3d	Aurore boréale
 97a5d109	État de la mer et vagues
 97ade731	Mettre à jour maintenant
 97b2b882	Chargement
@@ -3428,6 +3454,7 @@ acc438ba	Une fois activé, vous verrez
 ad00c241	Matin
 ad0765fd	Ressenti sous 10° ; couvrez-vous en sortant
 ad0b2181	Probabilité de pluie
+ad145631	Soda orange
 ad2981a9	Affichage et commandes
 ad400807	Ressenti 26°
 ad4c7166	Voir l’alerte
@@ -4112,6 +4139,7 @@ ce9d20b3	Vous prévient si la pluie est possible dans les 3 heures
 cea31475	Les sons d’exercice sont joués séparément ; rapports et alertes en direct se règlent un à un dans le centre des réglages séisme, indépendamment des huit sons de notification météo.
 cecd53b3	Piano électrique et balais · 76 BPM
 cecd7e03	La météo à côté de vos événements
+cedb92cc	Bonbon
 cee079d2	jeu.
 cee400a4	Bruine verglaçante forte
 cef94c1e	Monuments de {0} : {1}
@@ -4272,6 +4300,7 @@ d6cf71ae	Source de l’APK non fiable
 d6d43013	{0} h
 d70b0eda	Dernière mise à jour {0}
 d7253c6d	Galerie
+d7257ed6	Verticale
 d72a20dc	Dernières nouvelles
 d7329149	Demain matin
 d7437df9	Neige fondue
@@ -4301,6 +4330,7 @@ d91b2ec5	{0}. Il est {1}, {2}.
 d9215e61	Heures d’arrivée estimées selon la position et la vitesse ; suivez les annonces.
 d9332d64	Les sons dépendent du mode silencieux, de Ne pas déranger et des réglages de chaque canal ; les notifications ciblées dépendent du fabricant.
 d9445c09	Nord de la baie de Tokyo (simulé)
+d975ce19	Choisir cette couleur
 d98bedd1	 observé
 d998e968	Fulong
 d99d3bd1	En attente d’observations valides
@@ -4315,6 +4345,7 @@ d9f70d80	Style griffonné épais
 da037252	Rejouer
 da085cd8	Ça tremble ! Abrite-toi et protège ta tête
 da178b97	Annonce officielle récente · validité à confirmer
+da2b7093	Vert forêt
 da2ce86d	Intensité 4+
 da309a78	Netteté
 da3966f2	Lien
@@ -4343,6 +4374,7 @@ db65868f	Carte isoséiste
 db6acf69	Imagerie satellite
 db7aacfa	Nouvelle version disponible
 dbb5e357	Connexion aux stations
+dbbe2851	Halo
 dbc22c65	Lieu introuvable
 dbc4e217	Rafales faibles
 dbca97cc	Tour Eiffel · ville miniature
@@ -4505,6 +4537,7 @@ e3fc4dbf	Ressenti d’environ {0} °C ; tenue de tous les jours confortable et r
 e40e9cdf	Niveau
 e4111b92	Radar : CWA · image originale 3600 × 3600
 e41b6b4c	Impossible de démarrer l’appareil photo ({0})
+e42e32e9	Trois couleurs
 e433d2ba	Recherche du lieu…
 e4358bbe	Identifie votre train, le prochain arrêt, la météo locale et la vitesse, et règle un rappel de descente.
 e46eaddb	La source n’a pas de profondeur valide
@@ -4602,6 +4635,7 @@ e9b4ee22	Réduire la carte
 e9d2be5a	mer.
 e9e33524	Vous êtes à {0} ; intensité estimée {1}.
 e9f2a8f5	La source n’a pas d’heure d’origine fiable
+ea012832	Ajouter une couleur
 ea0d100e	Minuit
 ea0df945	Dégradation de la qualité de l’air
 ea0e05a0	Les annonces récentes peuvent inclure des mises à jour ou des levées ; consultez le texte original.
@@ -4651,6 +4685,7 @@ ecb48518	Il neige ; couvre-toi bien aujourd’hui
 ecba26c3	Je suis là avec toi
 ecbceaac	Partiellement nuageux
 ecc5e378	Ce lien n’est pas une page officielle de la CWA ; il reste dans l’app.
+ecccd73d	Caramel
 eccd7f62	Les signalements restent sur votre téléphone : dans un rayon de 8 km, votre météo s'affiche d'abord, puis les données officielles reviennent.
 ecf40a00	Brouillard givrant
 ecf6ec09	Annulé
@@ -4760,6 +4795,7 @@ f1cb6699	{0} blocages de l'écran de plus de 0,7 s. Copiez et envoyez-les au dé
 f1e9a5f9	Serif
 f1ef93c4	Les alertes séisme utilisent votre position, même app fermée
 f2032956	Secousses violentes
+f2055301	Été
 f2461fe4	Forte neige passagère
 f259ae25	Préparation des informations météo
 f25ad370	Vigilance orages
@@ -4829,6 +4865,7 @@ f526fc3a	{0} actuellement {1}°, {2}
 f52a6ccc	Magnitude à confirmer
 f52e22ca	Contrôle des réserves et rappels d’expiration
 f5348121	Réinitialiser
+f53f8807	Palettes choisies
 f546d5ef	Phare d’Eluanbi
 f54e8775	Surveillance des séismes proches
 f573f28c	Échec de l’enregistrement ; vérifiez l’espace de stockage
@@ -4867,6 +4904,7 @@ f7a80286	Améliorer encore widgets, animations et rappels
 f7a86529	Big Ben, Londres
 f7cd636d	Diminuer
 f7d02a4a	Tour {0}
+f7dd3661	Minuit
 f7ded0ac	Sortie {0}
 f7f1c56e	Doux · arpèges de célesta · 96 BPM
 f7fd9894	Neige
@@ -4946,6 +4984,7 @@ fb4b0033	Lavande
 fb4da2ae	Plutôt chaud
 fb594dbb	Fond de carte vectoriel © NLSC · données d’alerte : CWA
 fb6b68d3	Météo sur l’écran verrouillé
+fb71abc2	Cristal de glace
 fb71bab6	Intensité {0} · PGA {1} gal
 fb87e06f	Alerte sismique précoce reçue ! Attention aux fortes secousses ! Ceci est un exercice fictif sur ce téléphone, pas un vrai séisme.
 fbac353b	Effacer la recherche
@@ -4978,6 +5017,7 @@ fcdeba8c	La pluie fait tant de bruit…
 fce43c82	Short léger
 fd1683e8	Baisse possible d'environ {0}°{1} dans les six heures ; prenez une veste.
 fd306613	Transparence du verre
+fd3d3803	Blanc brume
 fd3ecea9	Meilleur moment ce soir vers {0} ({1}° de haut)
 fd5c0bdb	Balayage lumineux
 fd60bd0b	Aperçu : {0}

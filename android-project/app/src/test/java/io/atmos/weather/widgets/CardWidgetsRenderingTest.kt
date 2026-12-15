@@ -146,11 +146,51 @@ class CardWidgetsRenderingTest {
         save(bmp, "air-unhealthy-wide-dark")
     }
 
+    @Test fun customColoursPaintOneTwoOrThreeColourCardsWithReadableWords() {
+        val p = context.getSharedPreferences("thinn_settings", 0)
+        val cases = listOf(CardTheme.Palettes.solo[2], CardTheme.Palettes.duo[2], CardTheme.Palettes.trio[0], CardTheme.Palettes.trio[1])
+        cases.forEachIndexed { i, palette ->
+            val blend = CardTheme.Blend.entries[i % 3]
+            CardTheme.save(context, CardTheme.Settings(CardTheme.Mode.CUSTOM, 1f, true, palette.colors, blend))
+            val s = CardTheme.read(context)
+            assertEquals(palette.colors, s.colors); assertEquals(blend, s.blend)
+            val colors = CardTheme.colors(s, false, WeatherCondition.CLEAR, true)
+            // Words keep contrast with the card whatever the colours.
+            val bg = palette.colors.map { CardTheme.luminance(it) }.average()
+            val fg = CardTheme.luminance(colors.fg)
+            assertTrue("${palette.name} contrast", (maxOf(bg, fg) + .05) / (minOf(bg, fg) + .05) >= 2.2)
+            val (bmp, _) = render(if (i % 2 == 0) CardKind.WEATHER else CardKind.HOURLY, data(WeatherCondition.CLEAR, true), 360f, 170f, null)
+            save(bmp, "custom-${i}-${blend.name.lowercase()}")
+        }
+        p.edit().remove("widget_card_colors").commit()
+    }
+
+    @Test fun theWidgetPlaceFollowsThePhoneOnlyWhenItReallyMoves() {
+        val home = io.atmos.weather.domain.model.GeoPoint(23.4801, 120.4491)
+        assertTrue(!WidgetLocation.moved(home, io.atmos.weather.domain.model.GeoPoint(23.4810, 120.4495)))
+        assertTrue(WidgetLocation.moved(home, io.atmos.weather.domain.model.GeoPoint(23.5000, 120.4491)))
+        // Without 一律允許 the background keeps the last place the app saw.
+        assertTrue(!WidgetLocation.canFollow(context))
+        val src = File("src/main/java/io/atmos/weather/widgets/WidgetSync.kt").readText()
+        assertTrue(src.indexOf("WidgetLocation.refresh(applicationContext)") in 0 until src.indexOf("AppContainer.repository(applicationContext).load(city,true)"))
+    }
+
+    @Test fun aLongPlaceNameShortensToTheDistrict() {
+        val raw = "台灣 · 嘉義市東區"
+        assertEquals(raw, fitPlaceName(raw, "嘉義市") { true })
+        assertEquals("嘉義市東區", fitPlaceName(raw, "嘉義市") { it.length <= 5 })
+        assertEquals("東區", fitPlaceName(raw, "嘉義市") { it.length <= 3 })
+        assertEquals("東區", fitPlaceName(raw, null) { it.length <= 3 })
+        assertEquals("東區", fitPlaceName(raw, "嘉義市") { false })
+    }
+
     @Test fun theOldAppearanceCarriesOverAndThePlaceStaysPrivate() {
         val p = context.getSharedPreferences("thinn_settings", 0)
         p.edit().remove("widget_card_mode").remove("widget_card_opacity").putInt("widget_bg_mode", WidgetStyle.Mode.SOLID.ordinal)
             .putInt("widget_bg_color", 0xFF1C1C1E.toInt()).putFloat("widget_bg_alpha", .7f).commit()
-        assertEquals(CardTheme.Mode.DARK, CardTheme.read(context).mode)
+        // A colour chosen before r89 is kept: it becomes 自訂配色 with that colour.
+        assertEquals(CardTheme.Mode.CUSTOM, CardTheme.read(context).mode)
+        assertEquals(listOf(0xFF1C1C1E.toInt()), CardTheme.read(context).colors)
         assertEquals(.7f, CardTheme.read(context).opacity, .001f)
         p.edit().remove("widget_card_mode").putInt("widget_bg_mode", WidgetStyle.Mode.GLASS.ordinal).commit()
         assertEquals(CardTheme.Mode.SYSTEM, CardTheme.read(context).mode)
