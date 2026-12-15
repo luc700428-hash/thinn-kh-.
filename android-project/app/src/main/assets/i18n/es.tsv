@@ -227,6 +227,7 @@
 0aabf6c5	Nivel
 0ab6d884	en {0}
 0abb13ed	 m
+0abb6fde	Probabilidad de lluvia próxima
 0abdcde4	Sensación muy calurosa: bebe agua, evita el sol del mediodía
 0ac1dfbc	Bajo
 0ac47126	Llovizna
@@ -244,6 +245,7 @@
 0b431ef5	Actualizar pronóstico marítimo
 0b6f3651	Recordarme
 0b718aa1	Menta
+0b7b41be	Acariciar
 0b7be11a	Comprobando permisos del sistema…
 0bb53824	Esta lente de este teléfono no lo admite
 0be830e0	UV bajo
@@ -827,6 +829,7 @@
 28f42e4c	Hora de salida
 28fca41e	Ciudad de Taichung
 29030c1e	Máx./mín.
+29188eac	Ciudad
 2919499e	Bajada máx. de {0} hPa en 3 horas, {1} hPa en 24 horas
 291a9053	Descarga del APK incompleta; continúa la descarga
 29381fa6	Prueba no enviada: cambió el permiso de notificaciones o el estado del sistema
@@ -854,6 +857,7 @@
 2a59c117	Próxima área de servicio
 2a74527f	Indonesia
 2a78d7d9	Archivo APK demasiado grande
+2a8ba890	Aire limpio, ideal para salir
 2a921d11	¡Alerta sísmica temprana recibida! ¡Prepárate para un fuerte movimiento! ¡Agáchate, cúbrete y sujétate! {0}{1}{2}{3}{4}
 2a9b84ed	Torre de Tokio
 2aa7024d	E
@@ -1083,6 +1087,7 @@
 363e1129	Protección solar
 363eae36	Grave
 3642bc06	Mejora inteligente
+3648edb5	¡Todo listo!
 364bec1c	Puedes elegir una foto de la galería, grabar audio o permitir la cámara en los ajustes del sistema.
 36688e96	Las horas de las capas son las del compuesto de radar; los fotogramas intermedios son solo animación, no nuevas observaciones ni pronósticos. Las zonas en blanco pueden indicar falta de datos.
 3695660e	Jaja, no puedo parar
@@ -1162,6 +1167,7 @@
 39d5bebf	Cita
 39f10b90	Ahora unos {0}°C · {1}
 39f1afcd	Con el modo automático, la apariencia sigue el ajuste del sistema del teléfono; el modo manual conserva tu elección.
+39f25a43	{0} más
 39fb2c8c	Humedad relativa
 3a0bce45	M 7.3 · Bahía de Tokio norte (simulado)
 3a1322a3	En esta versión de One UI la Now Bar solo admite apps aprobadas por Samsung; los eventos se muestran como notificación fijada y en la barra de estado, y desde One UI 8.5 en la Now Bar.
@@ -1667,6 +1673,7 @@
 53f7e463	Vence pronto
 53ff88d5	La niebla es densa; conduce despacio
 540039d9	Permisos y estado del sistema
+5408f2d7	Más tarde
 5411724c	Graves y agudos alternos, suave y acuoso
 541183bc	Pantalón corto transpirable o pantalón largo ligero
 5413d7f5	Una suscripción correcta no significa que el backend esté desplegado ni que haya una fuente legal de alertas en tiempo real. Antes de activarlo hay que completar el Cloudflare Worker, el envío por FCM y las pruebas en dispositivos reales.
@@ -1679,6 +1686,7 @@
 54b687a4	Hacia {0}
 54bf9999	Próximo vencimiento
 54c8a4ba	Escapada soleada
+54e1ae79	Compañero del tiempo, toca para acariciarlo
 54e94192	Conectado, esperando datos de estaciones
 54ed025f	5 superior
 54eec568	 · Alarma
@@ -1698,6 +1706,7 @@
 5611cd2c	Condados bajo aviso terrestre
 561effd3	Nueva versión
 563ab143	Reconectando
+56575ac7	Grupos sensibles: limiten el tiempo al aire libre
 5662883c	Punto y haz
 5696436c	Probable lluvia en la próxima hora
 56af933d	Posible polvo; grupos sensibles, limiten actividades al aire libre.
@@ -1836,6 +1845,7 @@
 5bc320b8	◈ Aviso de granizo
 5bd0de6f	Respaldo con la app cerrada
 5bd12d76	Dirección del viento
+5bd9fc9f	Niveles de calidad del aire
 5bdae823	La lluvia helada congela la calzada; conduce con cuidado.
 5bdfa267	☀ Mañana 16°, lleva chaqueta
 5be70462	Compartir el tiempo de hoy
@@ -1860,6 +1870,7 @@
 5cecfaa6	Horas
 5ced2c95	Borrar fecha de vencimiento
 5cf00315	El motor de anuncios elegido no está instalado; el sonido de la alarma suena con normalidad
+5d02c38c	Cielo del tiempo
 5d094bc7	Campana clara (clásico)
 5d0981e6	Intensidad del escenario del simulacro (ficticia)
 5d1a8020	Fuente de datos de terceros · no es una alerta gubernamental de desastres
@@ -1934,6 +1945,7 @@
 60f4d484	Controles frecuentes, vigila la velocidad
 60fdac6f	Solo usa alertas pasadas verificables y nunca envía una alerta real. La voz depende del modo silencio, No molestar y el motor TTS del sistema.
 60fdd3bf	Marcas giratorias
+60ff0a89	Sincronizando la calidad del aire
 6105f899	Usar el radar de lluvia en la app
 61086d39	Hsinchu
 611befaf	Xincheng
@@ -2079,6 +2091,7 @@
 6837053c	Tiempo
 683a0140	Preferencias de ropa · funcionan solo en tu teléfono
 684399ab	Estado del tiempo en la pantalla de bloqueo
+68af1c08	Activar uno a uno
 68b04a97	Lo más importante de hoy: {0}
 68b0572c	Ilustración del modelo · no es un pronóstico oficial
 68b30ec5	Evita chaquetas gruesas y sofocantes; lleva una prenda ligera para el aire acondicionado
@@ -2431,6 +2444,7 @@
 7bdf1511	Mascarillas, toallitas húmedas y artículos de higiene
 7bfd69e8	Reintentar
 7c11759b	Izquierda
+7c16d8a7	ICA, PM2,5 y ozono; tu compañero usa mascarilla si el aire es malo
 7c2ce6e1	◌ Polvo
 7c2eedf0	No hay tifones
 7c311a4a	Animaciones del compañero
@@ -2508,6 +2522,7 @@
 7ff359be	Pronóstico: Plataforma de Datos Abiertos de la CWA
 8006e9cf	Pantalón cómodo de abrigo
 8009de45	Estilo de ropa
+803d11ca	Faltan {0} para que los avisos lleguen a tiempo
 8040b05b	Widgets
 80501d64	La calzada puede estar resbaladiza
 8054f19e	Cambiar a Permitir siempre
@@ -2549,6 +2564,7 @@
 8237d50f	Máxima calidad
 823a07fb	Repetir
 8243043f	Avisar con antelación
+8275c592	Por horas
 829639f9	Año Nuevo Lunar
 829dbaf2	Un gran impulso para servidores y desarrollo
 82a7af14	por hora
@@ -2625,6 +2641,7 @@
 86c4dd19	No ocultar
 86dfd596	Son umbrales personales de consejos de ropa, no los criterios oficiales de aviso por bajas temperaturas. La preferencia «caluroso» no desactiva los avisos de frío.
 86e3f808	Madrugada
+86f67c0e	Estos permisos están desactivados. Actívalos para que las alertas de sismo y las alarmas aparezcan en la pantalla de bloqueo y en segundo plano.
 8720d29e	Hengchun
 87287247	Lista de tareas y recordatorios personales
 87315a96	{0} · unos {1} por hora en el máximo (cielo oscuro ideal)
@@ -3556,6 +3573,7 @@ b3f3d2a0	Revisa el estado de la consulta
 b415f016	Temperatura grande
 b42664f9	Si se desactiva, no aparece tu zona
 b43d8505	Camiseta de manga larga o punto ligero
+b43f60d5	ICA de EE. UU. · estimación del modelo
 b447945d	Simplifica transiciones, destellos y movimientos
 b447afce	Nombre de la regla
 b45438e1	Te deseo salud en el Festival del Bote del Dragón
@@ -3865,6 +3883,7 @@ c33f18ae	Reloj
 c344354a	Restablecer mapa
 c34b35dc	respeta el límite
 c350e23d	Now Bar y chip de la barra de estado
+c359ad6e	Hoy durante el día
 c3732a8f	Monitoreo no iniciado
 c390cbd0	 · interior
 c3920f42	Sí: ahora hace fresco; ponte una chaqueta que puedas quitarte
@@ -3962,6 +3981,7 @@ c88f2e85	Error al actualizar: datos anteriores
 c89f003a	Elegir este color
 c8a8ee09	Brinco soleado
 c8abafc2	Ubicación: permitir siempre
+c8b45552	Las alertas de sismo, avisos y alarmas te llegarán a tiempo.
 c8c1b776	Aviso de bajada: {0}
 c8c3d725	Carretera cortada
 c8d489d7	Hoy está soleado, 25°, un buen día para pasear
@@ -4105,6 +4125,7 @@ cf6b112b	Sin puesta de la luna este día
 cf791117	Se necesita permiso del micrófono para grabar
 cf7c3ed7	+3 horas
 cfbd9a0f	Vía Láctea · hacia Sagitario
+cfc3ea12	Sal menos y usa mascarilla al salir
 cfd3d0ea	En las próximas seis horas refresca hacia las {0}, con temperatura o sensación de unos {1}°C; lleva la chaqueta para la vuelta.
 cfe5209f	Taiwán alta resolución
 cfe878e5	Cuando está por llover
@@ -4316,6 +4337,7 @@ db4774d2	Advertencia
 db53cdab	Da’an, Taipéi
 db5597b7	Gibosa menguante
 db5e4cfe	No se pudo iniciar la grabación
+db6437bc	Sistema
 db6485e2	Mis tareas
 db65868f	Mapa de isosistas
 db6acf69	Imágenes de satélite
@@ -4594,6 +4616,7 @@ ea730670	Falló temporalmente la actualización; se muestran datos oficiales ant
 ea8f7ea1	Taiwán · Taichung
 eaa13330	Se alcanzó el límite de tiempo de descarga del sistema; puedes continuar más tarde
 eab5d243	Estimada en este teléfono · solo como referencia
+ead2ac7d	Salir
 ead6fbda	Notificaciones y voz
 ead70081	Intensidad {0}
 eaebbfc4	Trabajo · {0}
@@ -4837,6 +4860,7 @@ f72a55e1	Proporción áurea
 f73b9e78	Agáchate, cúbrete y sujétate
 f7749090	No molestar
 f77951e9	N.º
+f77f1856	Bastante bien; precaución para personas muy sensibles
 f7895408	Aa Soleado 26°
 f7a5d640	Situación del tifón
 f7a80286	Widgets, animaciones y alertas cada vez mejores

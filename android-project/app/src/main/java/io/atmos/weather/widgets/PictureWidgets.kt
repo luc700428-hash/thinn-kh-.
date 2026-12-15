@@ -460,22 +460,8 @@ internal fun widgetPlace(ctx: Context): WidgetPlace {
     return WidgetPlace(lat, lon, county, locality ?: io.atmos.weather.location.LocationLabels.microcity(city).ifBlank { city })
 }
 
-/** 城市地標與時間 */
-class ThinnCityWidget : GlanceAppWidget() {
-    override val sizeMode: SizeMode = SizeMode.Exact
-    override val stateDefinition = PreferencesGlanceStateDefinition
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val revision0 = runCatching { getAppWidgetState<Preferences>(context, PreferencesGlanceStateDefinition, id)[WidgetSync.VIEW_REVISION] }.getOrNull() ?: 0L
-        val data0 = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { OpticalWidgetData.read(context) }
-        WidgetPictures.prepare(context, id) { size -> cityJob(context, data0, size.width.value, size.height.value, revision0) }
-        provideContent {
-            val revision = currentState<Preferences>()[WidgetSync.VIEW_REVISION] ?: 0L
-            val size = LocalSize.current
-            val data = remember(revision, size) { if (revision == revision0) data0 else OpticalWidgetData.read(context) }
-            CityContent(context, data, size.width.value, size.height.value, revision)
-        }
-    }
-}
+/** 城市地標與時間 (r89: a card like the others, see [CardWidget]). */
+class ThinnCityWidget : CardWidget(CardKind.CITY)
 
 /** The city widget's launcher views (picture plus the launcher's own clock, date and city), also used by tests. */
 internal fun cityRemote(context: Context, d: OpticalWidgetData, wDp: Float, hDp: Float): RemoteViews =
@@ -537,71 +523,8 @@ internal fun cityRemote(context: Context, d: OpticalWidgetData, wDp: Float, hDp:
 
 }
 
-@Composable private fun CityContent(context: Context, d: OpticalWidgetData, wDp: Float, hDp: Float, revision: Long) {
-    val cs = WidgetCustom.read(context)
-    val reacting = BuddyMood.reaction(context) != null
-    val picture = rememberWidgetPicture(cityJob(context, d, wDp, hDp, revision))
-    val remote = remember(picture, revision, wDp, hDp, I18n_rev(), reacting, cs) { cityRemote(context, d, wDp, hDp, picture) }
-
-    val open = WidgetCustom.tapIntent(context, cs)
-    Box(GlanceModifier.fillMaxSize().cornerRadius(WidgetCustom.cornerDp(cs, wDp, hDp).dp).clickable(actionStartActivity(open))) {
-        AndroidRemoteViews(remote, GlanceModifier.fillMaxSize())
-    }
-}
-
-/** 天氣警報 */
-class ThinnAlertWidget : GlanceAppWidget() {
-    override val sizeMode: SizeMode = SizeMode.Exact
-    override val stateDefinition = PreferencesGlanceStateDefinition
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val atlas = runCatching { WarningCountyAtlas.load(context) }.getOrNull()
-        val revision0 = runCatching { getAppWidgetState<Preferences>(context, PreferencesGlanceStateDefinition, id)[WidgetSync.VIEW_REVISION] }.getOrNull() ?: 0L
-        val data0 = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { OpticalWidgetData.read(context) }
-        WidgetPictures.prepare(context, id) { size -> alertJob(context, atlas, data0, revision0, size) }
-        provideContent {
-            val revision = currentState<Preferences>()[WidgetSync.VIEW_REVISION] ?: 0L
-            val size = LocalSize.current
-            val data = remember(revision, size) { if (revision == revision0) data0 else OpticalWidgetData.read(context) }
-            val density = context.resources.displayMetrics.density
-            val c = PictureWidgets.canvasing(size.width.value, size.height.value, density)
-            val (bitmap, buddyAt) = rememberWidgetPicture(alertJob(context, atlas, data, revision, size))
-            val reacting = BuddyMood.reaction(context) != null
-            val remote = remember(bitmap, reacting, buddyAt) {
-                RemoteViews(context.packageName, R.layout.widget_picture).apply {
-                    setImageViewBitmap(R.id.picture_bg, bitmap)
-                    placeBuddy(context, data, buddyAt, c.scale)
-                    val e = data.event
-                    setContentDescription(R.id.picture_bg, io.atmos.weather.ui.tr(if (e != null) "${e.title} · ${e.detail}" else "目前沒有警特報"))
-                }
-            }
-            val open = Intent(context, MainActivity::class.java).apply {
-                if (data.event?.kind == WidgetEvent.Kind.EEW || data.event?.kind == WidgetEvent.Kind.QUAKE) putExtra("open_earthquake_center", true)
-            }
-            Box(GlanceModifier.fillMaxSize().cornerRadius(minOf(26f, size.width.value * .16f, size.height.value * .16f).dp).clickable(actionStartActivity(open))) {
-                AndroidRemoteViews(remote, GlanceModifier.fillMaxSize())
-            }
-        }
-    }
-}
-
-/** The city picture: drawn off the main thread (see [WidgetPictures]); the key lists everything it shows. */
-private fun cityJob(context: Context, d: OpticalWidgetData, wDp: Float, hDp: Float, revision: Long): WidgetPictures.Job<Pair<Bitmap, RectF?>> {
-    val key = listOf("city", revision, wDp, hDp, I18n_rev(), WidgetCustom.read(context), widgetPlace(context), WidgetStyle.read(context).buddy,
-        context.resources.displayMetrics.density)
-    return WidgetPictures.Job(key) { cityPicture(context, d, wDp, hDp) }
-}
-
-/** The warnings picture: drawn off the main thread (see [WidgetPictures]); the key lists everything it shows. */
-private fun alertJob(context: Context, atlas: WarningCountyAtlas?, data: OpticalWidgetData, revision: Long, size: androidx.compose.ui.unit.DpSize): WidgetPictures.Job<Pair<Bitmap, RectF?>> {
-    val c = PictureWidgets.canvasing(size.width.value, size.height.value, context.resources.displayMetrics.density)
-    val place = widgetPlace(context)
-    val buddy = WidgetStyle.read(context).buddy
-    return WidgetPictures.Job(listOf("alert", revision, c, I18n_rev(), place, buddy, atlas != null)) {
-        PictureWidgets.alert(context, c, data, atlas, place.county, place.lat, place.lon, place.name, liveBuddy = buddy) to PictureWidgets.buddyAt
-    }
-}
-
-private fun I18n_rev(): String = io.atmos.weather.ui.I18n.current.code
+/** 天氣警報 (r89: a card like the others, see [CardWidget]). */
+class ThinnAlertWidget : CardWidget(CardKind.ALERT)
 
 class ThinnCityWidgetReceiver : SyncedWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = ThinnCityWidget() }
 class ThinnAlertWidgetReceiver : SyncedWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = ThinnAlertWidget() }

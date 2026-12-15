@@ -227,6 +227,7 @@
 0aabf6c5	Level
 0ab6d884	at {0}
 0abb13ed	 m
+0abb6fde	Chance of rain ahead
 0abdcde4	Feels very hot: drink water, avoid midday sun
 0ac1dfbc	Low
 0ac47126	Drizzle
@@ -244,6 +245,7 @@
 0b431ef5	Update marine forecast
 0b6f3651	Remind me
 0b718aa1	Mint
+0b7b41be	Pat
 0b7be11a	Checking system permissions…
 0bb53824	This lens on this phone doesn't support it
 0be830e0	Low UV
@@ -827,6 +829,7 @@
 28f42e4c	Departure time
 28fca41e	Taichung City
 29030c1e	High / Low
+29188eac	City
 2919499e	Up to {0} hPa drop in 3 hours, {1} hPa in 24 hours
 291a9053	APK download incomplete; please continue downloading
 29381fa6	Test not sent: notification permission or system state changed
@@ -854,6 +857,7 @@
 2a59c117	Next service area
 2a74527f	Indonesia
 2a78d7d9	APK file too large
+2a8ba890	Clean air, great for being outside
 2a921d11	Earthquake early warning received! Brace for strong shaking! Drop, cover, hold on! {0}{1}{2}{3}{4}
 2a9b84ed	Tokyo Tower
 2aa7024d	E
@@ -1083,6 +1087,7 @@
 363e1129	Sun protection
 363eae36	Deep
 3642bc06	Smart enhance
+3648edb5	All set!
 364bec1c	You can pick a photo from the gallery, record audio instead, or allow the camera in system settings.
 36688e96	Layer times are radar composite times; frames in between are animation only, not new observations or forecasts. Blank areas may mean missing data.
 3695660e	Haha, can’t stop
@@ -1162,6 +1167,7 @@
 39d5bebf	Date
 39f10b90	Now about {0}°C · {1}
 39f1afcd	When automatic is on, appearance follows your phone's system setting; manual mode keeps your choice.
+39f25a43	{0} more
 39fb2c8c	Relative humidity
 3a0bce45	M 7.3 · Northern Tokyo Bay (simulated)
 3a1322a3	This One UI version only opens the Now Bar to Samsung-approved apps, so events show as a pinned notification and in the status bar; from One UI 8.5 they enter the Now Bar.
@@ -1667,6 +1673,7 @@
 53f7e463	Expiring soon
 53ff88d5	The fog is thick; drive slowly
 540039d9	Permissions & system health
+5408f2d7	Later
 5411724c	Alternating low and high, soft and watery
 541183bc	Breathable shorts or light trousers
 5413d7f5	A successful subscription doesn't mean the backend is deployed or that a lawful real-time warning source is in place. Before enabling, the Cloudflare Worker, FCM sending and real-device testing must be completed.
@@ -1679,6 +1686,7 @@
 54b687a4	To {0}
 54bf9999	Next expiry
 54c8a4ba	Sunny getaway
+54e1ae79	Weather buddy, tap to pat
 54e94192	Connected, waiting for station data
 54ed025f	5 Upper
 54eec568	 · Alarm
@@ -1698,6 +1706,7 @@
 5611cd2c	Counties under land warning
 561effd3	New version
 563ab143	Reconnecting
+56575ac7	Sensitive groups: limit long time outdoors
 5662883c	Dot and beam
 5696436c	Rain likely within the hour
 56af933d	Dust possible; sensitive groups should limit time outdoors.
@@ -1836,6 +1845,7 @@
 5bc320b8	◈ Hail warning
 5bd0de6f	Backup when the app is closed
 5bd12d76	Wind direction
+5bd9fc9f	AQI levels
 5bdae823	Freezing rain ices roads; drive and ride with care.
 5bdfa267	☀ 16° tomorrow morning — take a jacket
 5be70462	Share today's weather
@@ -1860,6 +1870,7 @@
 5cecfaa6	Hours
 5ced2c95	Clear expiry date
 5cf00315	The chosen announcement engine isn't installed; the alarm sound plays normally
+5d02c38c	Weather sky
 5d094bc7	Clear bell (classic)
 5d0981e6	Drill scenario intensity (fictional)
 5d1a8020	Third-party data source · not a government disaster alert
@@ -1934,6 +1945,7 @@
 60f4d484	Police checks often ahead, watch your speed
 60fdac6f	Uses only verifiable past alerts and never sends a real alert. Voice depends on your phone's silent mode, Do Not Disturb and system TTS engine.
 60fdd3bf	Rotating ticks
+60ff0a89	Syncing air quality
 6105f899	Use the rain radar in the app
 61086d39	Hsinchu
 611befaf	Xincheng
@@ -2079,6 +2091,7 @@
 6837053c	Weather
 683a0140	Clothing preferences · fully on your phone
 684399ab	Weather status on the lock screen
+68af1c08	Turn on one by one
 68b04a97	Today's highlights: {0}
 68b0572c	Model illustration · not an official forecast
 68b30ec5	Avoid stuffy heavy jackets; take a light cover-up for air-conditioning
@@ -2431,6 +2444,7 @@
 7bdf1511	Masks, wet wipes and hygiene items
 7bfd69e8	Retry
 7c11759b	Left
+7c16d8a7	AQI, PM2.5 and ozone; your buddy wears a mask when the air is bad
 7c2ce6e1	◌ Dust
 7c2eedf0	No typhoon now
 7c311a4a	Buddy animations
@@ -2508,6 +2522,7 @@
 7ff359be	Forecast: CWA Open Data Platform
 8006e9cf	Comfortable warm trousers
 8009de45	Clothing style
+803d11ca	{0} more to go for alerts to arrive on time
 8040b05b	Widgets
 80501d64	Roads may be slippery
 8054f19e	Change to Allow all the time
@@ -2549,6 +2564,7 @@
 8237d50f	Highest quality
 823a07fb	Repeat
 8243043f	Notify in advance
+8275c592	Hourly
 829639f9	Lunar New Year
 829dbaf2	A big boost for servers and development
 82a7af14	per hour
@@ -2625,6 +2641,7 @@
 86c4dd19	Don’t hide
 86dfd596	These are personal clothing reminder thresholds, not the official low-temperature warning criteria. The "feel the heat" preference doesn't turn off cold reminders.
 86e3f808	Small hours
+86f67c0e	These permissions are off. Turn them on so earthquake alerts and alarms reliably appear on the lock screen and in the background.
 8720d29e	Hengchun
 87287247	To-do list and personal reminders
 87315a96	{0} · about {1} an hour at the peak (perfectly dark sky)
@@ -3556,6 +3573,7 @@ b3f3d2a0	Please check the query status
 b415f016	Big temperature
 b42664f9	When off, your area is not shown on the lock screen
 b43d8505	Long-sleeve top or light knit
+b43f60d5	US AQI · model estimate
 b447945d	Simplifies transitions, shine and movement
 b447afce	Rule name
 b45438e1	Wishing you a healthy Dragon Boat Festival
@@ -3865,6 +3883,7 @@ c33f18ae	Clock
 c344354a	Reset map
 c34b35dc	please keep to the limit
 c350e23d	Now Bar and status-bar chip
+c359ad6e	Today
 c3732a8f	Monitoring not started
 c390cbd0	 · indoor
 c3920f42	Yes: it's cool now, wear a jacket you can take off
@@ -3962,6 +3981,7 @@ c88f2e85	Update failed — showing earlier data
 c89f003a	Choose this colour
 c8a8ee09	Sunny bounce
 c8abafc2	Location: Allow all the time
+c8b45552	Earthquake alerts, warnings and alarms will reach you on time.
 c8c1b776	Alight reminder: {0}
 c8c3d725	Road closures
 c8d489d7	Sunny today, 25°, a good day for a walk
@@ -4105,6 +4125,7 @@ cf6b112b	No moonset this day
 cf791117	Microphone permission is needed to record
 cf7c3ed7	+3 hours
 cfbd9a0f	Milky Way · toward Sagittarius
+cfc3ea12	Stay in more; wear a mask when you go out
 cfd3d0ea	Within six hours it gets cooler around {0}, with temperature or feels-like about {1}°C; take your jacket for the trip back.
 cfe5209f	Taiwan high-res
 cfe878e5	When rain is near
@@ -4316,6 +4337,7 @@ db4774d2	Advisory
 db53cdab	Da'an, Taipei
 db5597b7	Waning gibbous
 db5e4cfe	Recording couldn't start
+db6437bc	Match phone
 db6485e2	My tasks
 db65868f	Isoseismal map
 db6acf69	Satellite imagery
@@ -4594,6 +4616,7 @@ ea730670	Update temporarily failed; showing earlier official data. Check the iss
 ea8f7ea1	Taiwan · Taichung
 eaa13330	System download time limit reached; you can continue later
 eab5d243	Estimated on this phone · for reference only
+ead2ac7d	Outing
 ead6fbda	Notifications & voice
 ead70081	Intensity {0}
 eaebbfc4	Work · {0}
@@ -4837,6 +4860,7 @@ f72a55e1	Golden ratio
 f73b9e78	Drop, cover, hold on
 f7749090	Do Not Disturb
 f77951e9	No.
+f77f1856	Mostly fine; very sensitive people take care
 f7895408	Aa Sunny 26°
 f7a5d640	Typhoon status
 f7a80286	Make widgets, animations and alerts even better

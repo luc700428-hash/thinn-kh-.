@@ -67,7 +67,7 @@ import kotlin.math.sin
 
 private val Mint = Color(0xFF34C759)
 
-private fun icon(item: Item): ImageVector = when (item) {
+internal fun icon(item: Item): ImageVector = when (item) {
     Item.LOCATION -> Icons.Rounded.LocationOn
     Item.BACKGROUND_LOCATION -> Icons.Rounded.MyLocation
     Item.NOTIFICATIONS -> Icons.Rounded.NotificationsActive
@@ -77,7 +77,7 @@ private fun icon(item: Item): ImageVector = when (item) {
     Item.EXACT_ALARM -> Icons.Rounded.AccessAlarm
     Item.DND -> Icons.Rounded.DoNotDisturbOn
 }
-private fun tint(item: Item): Color = when (item) {
+internal fun tint(item: Item): Color = when (item) {
     Item.LOCATION -> Color(0xFF007AFF)
     Item.BACKGROUND_LOCATION -> Color(0xFF0A84FF)
     Item.NOTIFICATIONS -> Color(0xFFFF3B30)
@@ -251,7 +251,7 @@ private fun ProgressRing(done: Int, total: Int) {
 }
 
 @Composable
-private fun PermissionRow(item: Item, granted: Boolean, last: Boolean, index: Int, onAsk: () -> Unit) {
+internal fun PermissionRow(item: Item, granted: Boolean, last: Boolean, index: Int, onAsk: () -> Unit) {
     val palette = MaterialTheme.colorScheme
     val light = palette.background.red > .5f
     val on by animateFloatAsState(if (granted) 1f else 0f, spring(.48f, 420f), label = "已允許")

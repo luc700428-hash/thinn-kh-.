@@ -14,6 +14,8 @@
     <string name="widget_alert_description">Vigilances, séismes et pluie pour votre zone en un coup d’œil</string>
     <string name="widget_hourly_name">Météo heure par heure</string>
     <string name="widget_hourly_description">Température actuelle et ressentie, avec une courbe et le risque de pluie des prochaines heures</string>
+    <string name="widget_air_name">Qualité de l\'air</string>
+    <string name="widget_air_description">IQA avec PM2,5 et ozone ; votre compagnon porte un masque quand l\'air est mauvais</string>
     <string name="widget_weather_icon">Icône météo</string>
     <string name="widget_analog_clock">Horloge analogique</string>
     <string name="widget_waiting_sync">En attente de la météo</string>

@@ -14,6 +14,8 @@
     <string name="widget_alert_description">Alertas, terremotos e chuva da sua região num relance</string>
     <string name="widget_hourly_name">Tempo por hora</string>
     <string name="widget_hourly_description">Temperatura atual e sensação, com curva de temperatura e chance de chuva nas próximas horas</string>
+    <string name="widget_air_name">Qualidade do ar</string>
+    <string name="widget_air_description">IQA com PM2,5 e ozônio; seu companheiro usa máscara quando o ar está ruim</string>
     <string name="widget_weather_icon">Ícone do tempo</string>
     <string name="widget_analog_clock">Relógio analógico</string>
     <string name="widget_waiting_sync">Aguardando o tempo</string>

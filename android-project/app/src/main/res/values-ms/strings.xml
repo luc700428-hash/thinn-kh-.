@@ -14,6 +14,8 @@
     <string name="widget_alert_description">Amaran, gempa bumi dan hujan untuk kawasan anda</string>
     <string name="widget_hourly_name">Cuaca setiap jam</string>
     <string name="widget_hourly_description">Suhu kini dan terasa seperti, dengan lengkung suhu dan peluang hujan beberapa jam akan datang</string>
+    <string name="widget_air_name">Kualiti udara</string>
+    <string name="widget_air_description">AQI dengan PM2.5 dan ozon; rakan anda memakai pelitup apabila udara tidak baik</string>
     <string name="widget_weather_icon">Ikon cuaca</string>
     <string name="widget_analog_clock">Jam analog</string>
     <string name="widget_waiting_sync">Menunggu cuaca disegerakkan</string>

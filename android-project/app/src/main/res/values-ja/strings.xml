@@ -14,6 +14,8 @@
     <string name="widget_alert_description">警報・地震・雨をあなたの地域でひと目で</string>
     <string name="widget_hourly_name">時間ごとの天気</string>
     <string name="widget_hourly_description">現在の気温と体感、この先数時間の気温カーブと降水確率</string>
+    <string name="widget_air_name">大気質</string>
+    <string name="widget_air_description">AQI と PM2.5・オゾン。空気が悪い日は相棒がマスクをつけます</string>
     <string name="widget_weather_icon">天気アイコン</string>
     <string name="widget_analog_clock">アナログ時計</string>
     <string name="widget_waiting_sync">天気の同期を待っています</string>

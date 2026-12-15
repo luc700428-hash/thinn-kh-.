@@ -125,6 +125,8 @@ class MainActivity : ComponentActivity() {
             io.atmos.weather.ui.AdaptiveWindowProvider {
             if (!introComplete) FirstRunGuide(onContinue={
                 consent.edit().putBoolean("v8_intro_completed",true).apply()
+                // What was skipped in the checklist is not asked again straight away.
+                io.atmos.weather.permission.PermissionPrompt.snooze(this, io.atmos.weather.permission.PermissionPrompt.missing(this))
                 introComplete = true
             }) else WeatherHomeScreen(viewModel=vm, onLocate={
                 if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
@@ -134,6 +136,8 @@ class MainActivity : ComponentActivity() {
                     locationLauncher.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION,Manifest.permission.ACCESS_FINE_LOCATION))
                 }
             })
+            // Something the alerts need is off: a sheet asks for it (see PermissionPrompt).
+            if (introComplete) io.atmos.weather.permission.PermissionPromptHost()
             io.atmos.weather.festival.FestivalOverlay(host=true)
             io.atmos.weather.earthquake.SeismicForegroundAlertHost()
             } // Current resizable app window; no physical-tablet or pixel-ratio flag.
@@ -152,17 +156,10 @@ class MainActivity : ComponentActivity() {
         }
         // Opening the app is a visit for the Q buddy's 心情引擎.
         runCatching { io.atmos.weather.widgets.BuddyMood.visit(this) }
-        // Samsung resets 全螢幕通知 on every update: ask once, with the one button that fixes it.
+        // Samsung resets 全螢幕通知 on every update: the permission sheet comes up at once to switch it back on.
         if (io.atmos.weather.permission.FullScreenGuard.onResume(this)) {
             io.atmos.weather.permission.FullScreenGuard.acknowledge(this)
-            android.app.AlertDialog.Builder(this)
-                .setTitle("請重新開啟全螢幕通知")
-                .setMessage(if (io.atmos.weather.earthquake.SeismicPopup.canOverlay(this))
-                    "這次更新後，三星系統又關閉了 thinn-khì 的「全螢幕通知」。地震速報仍會透過「顯示在其他應用程式上層」在鎖定畫面亮起；重新開啟全螢幕通知可讓鬧鐘也直接亮起。"
-                    else "這次更新後，系統關閉了 thinn-khì 的「全螢幕通知」。沒有它，螢幕鎖定時地震速報與鬧鐘不會直接亮起。")
-                .setPositiveButton("開啟設定") { _, _ -> runCatching { startActivity(io.atmos.weather.permission.FullScreenGuard.settingsIntent(this)) } }
-                .setNegativeButton("稍後", null)
-                .show()
+            io.atmos.weather.permission.PermissionPrompt.forced = true
         }
         val prefs = getSharedPreferences("thinn_settings", MODE_PRIVATE)
         val nowAllowed = io.atmos.weather.permission.PermissionGuide.canNotify(this)

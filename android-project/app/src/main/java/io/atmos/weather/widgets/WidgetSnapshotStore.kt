@@ -69,6 +69,8 @@ object WidgetSnapshotStore {
             .putInt("widget_rain",weather.nextHourRainProbabilityPct ?: -1)
             .putInt("widget_snow",weather.nextHours.firstOrNull()?.snowfallProbabilityPct ?: -1)
             .putInt("widget_air",weather.usAqi ?: -1)
+            .putFloat("widget_pm25",weather.pm25?.toFloat()?:-1f)
+            .putFloat("widget_o3",weather.ozone?.toFloat()?:-1f)
             .putInt("widget_visibility",weather.visibilityM?.div(1000)?.toInt() ?: -1)
             .putBoolean("widget_day",weather.isDay)
             .putString("widget_landmark",scene.landmark.name)

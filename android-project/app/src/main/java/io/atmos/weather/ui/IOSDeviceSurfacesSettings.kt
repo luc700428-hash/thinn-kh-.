@@ -54,7 +54,8 @@ internal val buddyWidgetKinds=listOf(
  BuddyWidgetKind("出門小幫手","何時下雨、要帶什麼、紫外線與空氣",io.atmos.weather.widgets.BuddyOutingWidgetReceiver::class.java),
  BuddyWidgetKind("城市地標與時間","地標天際線、夥伴、時鐘與逐時天氣",io.atmos.weather.widgets.ThinnCityWidgetReceiver::class.java),
  BuddyWidgetKind("逐時天氣","時鐘、日期與接下來幾小時的天氣",io.atmos.weather.widgets.ThinnHourlyWidgetReceiver::class.java),
- BuddyWidgetKind("天氣警報","警特報、地震與你所在縣市的地圖",io.atmos.weather.widgets.ThinnAlertWidgetReceiver::class.java))
+ BuddyWidgetKind("天氣警報","警特報、地震與你所在縣市的地圖",io.atmos.weather.widgets.ThinnAlertWidgetReceiver::class.java),
+ BuddyWidgetKind("空氣品質","AQI、PM2.5 與臭氧，空氣差時夥伴戴口罩",io.atmos.weather.widgets.ThinnAirWidgetReceiver::class.java))
 
 /** The buddy's mood right now, three gentle needs and a way to pat it from the app. */
 @Composable internal fun BuddyMoodCard(){

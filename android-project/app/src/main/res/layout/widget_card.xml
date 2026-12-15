@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- r89 card widgets: the drawn card, then the launcher's own live views on top of it
+     (clock, date, alarm countdown, warning badge and the animated Q character), each placed
+     with setViewLayoutMargin from CardPainter's spots. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/card_root"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:clipChildren="false" android:clipToPadding="false">
+    <ImageView android:id="@+id/card_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY"/>
+    <TextClock android:id="@+id/card_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:visibility="gone"
+        android:fontFamily="sans-serif-light" android:includeFontPadding="false" android:maxLines="1" android:textColor="#FFFFFFFF"
+        android:format12Hour="h:mm" android:format24Hour="HH:mm"/>
+    <TextClock android:id="@+id/card_time_shadow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:visibility="gone"
+        android:fontFamily="sans-serif-light" android:includeFontPadding="false" android:maxLines="1" android:textColor="#FFFFFFFF"
+        android:format12Hour="h:mm" android:format24Hour="HH:mm" android:shadowColor="#73000000" android:shadowDy="1" android:shadowRadius="4"/>
+    <TextClock android:id="@+id/card_date" android:layout_width="wrap_content" android:layout_height="wrap_content" android:visibility="gone"
+        android:fontFamily="sans-serif-medium" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:textColor="#FFFFFFFF"/>
+    <TextClock android:id="@+id/card_date_shadow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:visibility="gone"
+        android:fontFamily="sans-serif-medium" android:includeFontPadding="false" android:maxLines="1" android:ellipsize="end" android:textColor="#FFFFFFFF"
+        android:shadowColor="#73000000" android:shadowDy="1" android:shadowRadius="4"/>
+    <Chronometer android:id="@+id/card_countdown" android:layout_width="wrap_content" android:layout_height="wrap_content" android:visibility="gone"
+        android:fontFamily="sans-serif-medium" android:includeFontPadding="false" android:maxLines="1" android:textColor="#FF2F8DEB"/>
+    <FrameLayout android:id="@+id/card_badge" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/>
+    <FrameLayout android:id="@+id/card_buddy" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"
+        android:clipChildren="false" android:clipToPadding="false" android:contentDescription="@null"/>
+</FrameLayout>

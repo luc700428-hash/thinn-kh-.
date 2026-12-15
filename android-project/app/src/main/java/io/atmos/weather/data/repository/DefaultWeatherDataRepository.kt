@@ -30,7 +30,8 @@ class DefaultWeatherDataRepository(
         for (provider in providers) {
             try {
                 val loaded = provider.get(displayCity)
-                val result = loaded.copy(city=io.atmos.weather.location.LocationLabels.city(loaded.city))
+                // The forecast starts from what is observed now, so the page never says two things (see WeatherConsistency).
+                val result = io.atmos.weather.domain.model.WeatherConsistency.align(loaded.copy(city=io.atmos.weather.location.LocationLabels.city(loaded.city)))
                 check(io.atmos.weather.domain.model.WeatherDataQuality.current(result,clock.instant())) {"氣象資料時間或數值異常，暫不視為最新觀測"}
                 mutex.withLock { memory["${city.id}@${city.coordinate.latitude},${city.coordinate.longitude}"] = result }
                 diskCache?.save(result)

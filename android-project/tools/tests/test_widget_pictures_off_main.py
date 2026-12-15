@@ -24,24 +24,24 @@ def blocks(text, opener):
 
 class WidgetPicturesOffMainTests(unittest.TestCase):
     def test_picture_widgets_never_draw_inside_the_composition(self):
+        # r89: every widget is a card (CardWidgets.kt); its picture is drawn only by the Job.
+        text = (W / 'CardWidgets.kt').read_text()
+        bodies = blocks(text, 'provideContent {') + blocks(text, '@Composable internal fun CardWidgetContent(')
+        self.assertTrue(bodies)
+        for body in bodies:
+            for slow in SLOW + ('cardPicture(', 'CardPainter.paint('):
+                self.assertNotIn(slow, body, f'{slow} runs on the main thread')
+        content = blocks(text, '@Composable internal fun CardWidgetContent(')[0]
+        self.assertIn('rememberWidgetPicture(', content)
+        # The old widgets' classes are now cards and no longer draw in a composition of their own.
         for name in ('PictureWidgets.kt', 'HourlyPictureWidget.kt'):
-            text = (W / name).read_text()
-            bodies = blocks(text, 'provideContent {') + blocks(text, '@Composable private fun CityContent(')
-            self.assertTrue(bodies, name)
-            for body in bodies:
-                # Only the Job lambdas (defined outside the composition) may draw.
-                for slow in SLOW:
-                    self.assertNotIn(slow, body, f'{name}: {slow} runs on the main thread')
-                self.assertTrue('rememberWidgetPicture(' in body or 'CityContent(' in body, name)
+            self.assertFalse(blocks((W / name).read_text(), 'provideContent {'), name)
 
     def test_pictures_are_prepared_and_redrawn_in_the_background(self):
         helper = (W / 'WidgetPictures.kt').read_text()
         self.assertIn('withContext(Dispatchers.Default)', helper)
         self.assertEqual(2, helper.count('withContext(Dispatchers.Default)'))
-        for name in ('PictureWidgets.kt', 'HourlyPictureWidget.kt'):
-            text = (W / name).read_text()
-            self.assertGreaterEqual(text.count('WidgetPictures.prepare(context, id)'), 1, name)
-        self.assertEqual(2, (W / 'PictureWidgets.kt').read_text().count('WidgetPictures.prepare(context, id)'))
+        self.assertEqual(1, (W / 'CardWidgets.kt').read_text().count('WidgetPictures.prepare(context, id)'))
 
     def test_widget_map_skips_sub_pixel_detail(self):
         text = (W / 'PictureWidgets.kt').read_text()

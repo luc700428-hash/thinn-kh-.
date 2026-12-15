@@ -2,6 +2,8 @@ package io.atmos.weather.ui
 
 import android.content.Context
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.foundation.layout.offset
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.*
@@ -77,6 +79,8 @@ private val WidgetSpring = spring<Float>(dampingRatio = .82f, stiffness = 380f)
     var petHaptic by remember { mutableStateOf(p.getBoolean("widget_pet_haptic", true)) }
     var agenda by remember { mutableStateOf(p.getBoolean("widget_show_agenda", true)) }
     fun saveLook(v: WidgetStyle.Settings) { look = v; WidgetStyle.save(ctx, v) }
+    var card by remember { mutableStateOf(io.atmos.weather.widgets.CardTheme.read(ctx)) }
+    fun saveCard(v: io.atmos.weather.widgets.CardTheme.Settings) { card = v; io.atmos.weather.widgets.CardTheme.save(ctx, v) }
     fun saveCustom(v: WidgetCustom.Settings) { custom = v; WidgetCustom.save(ctx, v) }
     fun flag(key: String, v: Boolean) { p.edit().putBoolean(key, v).apply(); WidgetSync.refreshCached(ctx) }
 
@@ -87,7 +91,7 @@ private val WidgetSpring = spring<Float>(dampingRatio = .82f, stiffness = 380f)
     SettingsPageScaffold("小工具", onBack) {
         // 1. What it will look like.
         IOSV25SettingsGroup {
-            WidgetLivePreview(look, custom, textScale, motion, agenda, Modifier.padding(10.dp))
+            CardLivePreview(card, custom, motion, agenda, Modifier.padding(10.dp))
         }
 
         // 2. Put one on the home screen: a row of cards, one tap each.
@@ -113,40 +117,18 @@ private val WidgetSpring = spring<Float>(dampingRatio = .82f, stiffness = 380f)
                     SettingsSectionTitle("卡片")
                     IOSV25SettingsGroup {
                         Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            IOSSegmentedControl(WidgetStyle.Mode.entries.map { if (it == WidgetStyle.Mode.GLASS) "玻璃" else it.label }, look.mode.ordinal,
-                                { saveLook(look.copy(mode = WidgetStyle.Mode.entries[it])) })
+                            IOSSegmentedControl(io.atmos.weather.widgets.CardTheme.Mode.entries.map { it.label }, card.mode.ordinal,
+                                { saveCard(card.copy(mode = io.atmos.weather.widgets.CardTheme.Mode.entries[it])) })
                         }
-                        AnimatedVisibility(look.mode == WidgetStyle.Mode.GLASS || look.mode == WidgetStyle.Mode.AUTO,
+                        AnimatedVisibility(card.mode != io.atmos.weather.widgets.CardTheme.Mode.CLEAR,
                             enter = fadeIn(tween(200)) + expandVertically(spring(1f, 380f)), exit = fadeOut(tween(140)) + shrinkVertically(spring(1f, 500f))) {
                             Column {
                                 GlassDivider()
-                                PercentSlider("透明度", 1f - look.glassOpacity, { look = look.copy(glassOpacity = 1f - it) }) { saveLook(look) }
-                                PercentSlider("磨砂", look.frost, { look = look.copy(frost = it) }) { saveLook(look) }
+                                PercentSlider("不透明度", card.opacity, { card = card.copy(opacity = it.coerceAtLeast(.3f)) }, .3f..1f) { saveCard(card) }
                             }
                         }
-                        AnimatedVisibility(look.mode == WidgetStyle.Mode.SOLID,
-                            enter = fadeIn(tween(200)) + expandVertically(spring(1f, 380f)), exit = fadeOut(tween(140)) + shrinkVertically(spring(1f, 500f))) {
-                            Column {
-                                GlassDivider()
-                                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 12.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    (WidgetStyle.COLORS + AppThemeColors.saved.primaryArgb.toInt()).forEach { c ->
-                                        val on = look.color == c
-                                        val ring by animateDpAsState(if (on) 3.dp else 1.dp, spring(.7f, 500f), label = "swatch")
-                                        Box(Modifier.size(36.dp).clip(CircleShape).background(Color(c))
-                                            .border(ring, if (on) palette.primary else palette.outlineVariant, CircleShape)
-                                            .clickable(onClickLabel = "選擇這個顏色") { saveLook(look.copy(color = c)) })
-                                    }
-                                }
-                                PercentSlider("不透明度", look.alpha, { look = look.copy(alpha = it.coerceAtLeast(.15f)) }) { saveLook(look) }
-                            }
-                        }
-                        GlassDivider()
-                        ChoiceRow("文字顏色", WidgetStyle.Ink.entries.map { it.label }, look.ink.ordinal) { saveLook(look.copy(ink = WidgetStyle.Ink.entries[it])) }
                         GlassDivider()
                         ChoiceRow("圓角", WidgetCustom.Corner.entries.map { it.label }, custom.corner.ordinal) { saveCustom(custom.copy(corner = WidgetCustom.Corner.entries[it])) }
-                        GlassDivider()
-                        GlassToggle("文字陰影", "", custom.shadow) { saveCustom(custom.copy(shadow = it)) }
                     }
 
                     SettingsSectionTitle("文字與數字")
@@ -177,14 +159,6 @@ private val WidgetSpring = spring<Float>(dampingRatio = .82f, stiffness = 380f)
                                 }
                             }
                         }
-                    }
-
-                    SettingsSectionTitle("天氣圖小工具的背景")
-                    IOSV25SettingsGroup {
-                        PictureBackdropPreview(custom, Modifier.padding(10.dp))
-                        ChoiceRow("背景", WidgetCustom.Backdrop.entries.map { it.label }, custom.backdrop.ordinal) { saveCustom(custom.copy(backdrop = WidgetCustom.Backdrop.entries[it])) }
-                        GlassDivider()
-                        PercentSlider("加暗", custom.dim, { custom = custom.copy(dim = it) }, 0f..0.6f) { saveCustom(custom) }
                     }
 
                     }
@@ -223,13 +197,11 @@ private val WidgetSpring = spring<Float>(dampingRatio = .82f, stiffness = 380f)
                     SettingsSectionTitle("Q 版夥伴")
                     BuddyMoodCard()
                     IOSV25SettingsGroup {
-                        GlassToggle("顯示夥伴", "", look.buddy) { saveLook(look.copy(buddy = it)) }
-                        AnimatedVisibility(look.buddy, enter = fadeIn(tween(200)) + expandVertically(spring(1f, 380f)), exit = fadeOut(tween(140)) + shrinkVertically(spring(1f, 500f))) {
+                        GlassToggle("顯示夥伴", "", card.buddy) { saveCard(card.copy(buddy = it)) }
+                        AnimatedVisibility(card.buddy, enter = fadeIn(tween(200)) + expandVertically(spring(1f, 380f)), exit = fadeOut(tween(140)) + shrinkVertically(spring(1f, 500f))) {
                             Column {
                                 GlassDivider()
                                 ChoiceRow("大小", WidgetCustom.BuddySize.entries.map { it.label }, custom.buddySize.ordinal) { saveCustom(custom.copy(buddySize = WidgetCustom.BuddySize.entries[it])) }
-                                GlassDivider()
-                                ChoiceRow("位置", WidgetCustom.Side.entries.map { it.label }, custom.buddySide.ordinal) { saveCustom(custom.copy(buddySide = WidgetCustom.Side.entries[it])) }
                                 GlassDivider()
                                 GlassToggle("動畫", "", motion) { motion = it; flag("widget_motion_enabled", it) }
                                 GlassDivider()
@@ -259,6 +231,67 @@ private val WidgetSpring = spring<Float>(dampingRatio = .82f, stiffness = 380f)
             }
         }
         GlassButton(onClick = { WidgetSync.request(ctx) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text("立即更新桌面天氣") }
+    }
+}
+
+/**
+ * The real widget, drawn by the same code as on the home screen, on a sample wallpaper. The chips
+ * switch between the eight widgets; the Q character moves, and a tap on it plays a reaction.
+ */
+@Composable private fun CardLivePreview(card: io.atmos.weather.widgets.CardTheme.Settings, custom: WidgetCustom.Settings, motion: Boolean, agenda: Boolean, modifier: Modifier) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val palette = MaterialTheme.colorScheme
+    val kinds = io.atmos.weather.widgets.CardKind.entries
+    var kind by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(0) }
+    val drift = remember { mutableFloatStateOf(.3f) }
+    val names = listOf("天氣", "時鐘", "預報", "出門", "城市", "警報", "逐時", "空氣")
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().height(236.dp).clip(RoundedCornerShape(22.dp)), contentAlignment = Alignment.Center) {
+            Wallpaper(Modifier.fillMaxSize(), drift)
+            val wDp = (maxWidth.value - 28f).coerceAtMost(380f)
+            val hDp = 170f
+            val shown = kinds[kind]
+            val picture by androidx.compose.runtime.produceState<io.atmos.weather.widgets.CardPicture?>(null, card, custom, shown, wDp, agenda) {
+                value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                    runCatching { io.atmos.weather.widgets.cardPicture(ctx, shown, io.atmos.weather.widgets.OpticalWidgetData.read(ctx), wDp, hDp) }.getOrNull()
+                }
+            }
+            AnimatedContent(picture, transitionSpec = { (fadeIn(tween(260)) + androidx.compose.animation.scaleIn(spring(.8f, 400f), .96f)) togetherWith fadeOut(tween(160)) },
+                label = "card-preview") { pic ->
+                Box(Modifier.size(wDp.dp, hDp.dp)) {
+                    if (pic != null) {
+                        androidx.compose.foundation.Image(pic.bitmap.asImageBitmap(), null, Modifier.fillMaxSize())
+                        pic.buddy?.let { spot ->
+                            val entry = io.atmos.weather.widgets.Q3Resources.of(pic.buddyKind, pic.palette)
+                            var taps by remember { mutableIntStateOf(0) }
+                            androidx.compose.ui.viewinterop.AndroidView({ c -> android.widget.ImageView(c) },
+                                Modifier.offset(spot.x.dp, spot.y.dp).size(spot.w.dp)
+                                    .clickable(onClickLabel = "摸摸頭") { taps++ },
+                                update = { iv ->
+                                    val res = when {
+                                        !motion -> entry.still
+                                        taps > 0 -> entry.reactionDrawables[(taps - 1) % entry.reactionDrawables.size]
+                                        else -> entry.moving
+                                    }
+                                    if (iv.tag != "$res/$taps") {
+                                        iv.tag = "$res/$taps"; iv.setImageResource(res)
+                                        (iv.drawable as? android.graphics.drawable.Animatable)?.start()
+                                    }
+                                })
+                        }
+                    }
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            names.forEachIndexed { i, label ->
+                val on = i == kind
+                val fill by animateColorAsState(if (on) palette.primary else palette.onSurface.copy(alpha = .07f), tween(200), label = "chip")
+                Box(Modifier.clip(RoundedCornerShape(50)).background(fill).clickable(onClickLabel = label) { kind = i }.padding(horizontal = 14.dp, vertical = 8.dp)) {
+                    Text(label, color = if (on) palette.onPrimary else palette.onSurface, fontSize = 14.sp)
+                }
+            }
+        }
     }
 }
 

@@ -14,6 +14,8 @@
     <string name="widget_alert_description">Peringatan, gempa, dan hujan untuk wilayah Anda</string>
     <string name="widget_hourly_name">Cuaca per jam</string>
     <string name="widget_hourly_description">Suhu sekarang dan terasa, dengan kurva suhu dan peluang hujan beberapa jam ke depan</string>
+    <string name="widget_air_name">Kualitas udara</string>
+    <string name="widget_air_description">AQI dengan PM2.5 dan ozon; teman kecilmu memakai masker saat udara buruk</string>
     <string name="widget_weather_icon">Ikon cuaca</string>
     <string name="widget_analog_clock">Jam analog</string>
     <string name="widget_waiting_sync">Menunggu sinkronisasi cuaca</string>

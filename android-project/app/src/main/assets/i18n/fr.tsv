@@ -227,6 +227,7 @@
 0aabf6c5	Niveau
 0ab6d884	à {0}
 0abb13ed	 m
+0abb6fde	Risque de pluie à venir
 0abdcde4	Ressenti très chaud : buvez, évitez le soleil de midi
 0ac1dfbc	Faible
 0ac47126	Bruine
@@ -244,6 +245,7 @@
 0b431ef5	Actualiser les prévisions marines
 0b6f3651	Me le rappeler
 0b718aa1	Menthe
+0b7b41be	Caresser
 0b7be11a	Vérification des autorisations système…
 0bb53824	Cet objectif de ce téléphone ne le permet pas
 0be830e0	UV faibles
@@ -827,6 +829,7 @@
 28f42e4c	Heure de départ
 28fca41e	Ville de Taichung
 29030c1e	Max. / Min.
+29188eac	Ville
 2919499e	Baisse jusqu’à {0} hPa en 3 h, {1} hPa en 24 h
 291a9053	Téléchargement de l’APK incomplet ; continuez le téléchargement
 29381fa6	Test non envoyé : l’autorisation de notification ou l’état du système a changé
@@ -854,6 +857,7 @@
 2a59c117	Prochaine aire de service
 2a74527f	Indonésie
 2a78d7d9	Fichier APK trop volumineux
+2a8ba890	Air pur, idéal pour sortir
 2a921d11	Alerte sismique précoce reçue ! Attention aux fortes secousses ! Baissez-vous, abritez-vous, agrippez-vous ! {0}{1}{2}{3}{4}
 2a9b84ed	Tour de Tokyo
 2aa7024d	E
@@ -1083,6 +1087,7 @@
 363e1129	Protection solaire
 363eae36	Grave
 3642bc06	Optimisation intelligente
+3648edb5	Tout est activé !
 364bec1c	Vous pouvez choisir une photo dans la galerie, enregistrer de l’audio à la place ou autoriser l’appareil photo dans les réglages système.
 36688e96	Les heures des calques sont celles des composites radar ; les images intermédiaires sont de simples transitions, pas de nouvelles observations ni des prévisions. Les zones vides peuvent aussi signifier un manque de données.
 3695660e	Haha, impossible d’arrêter
@@ -1162,6 +1167,7 @@
 39d5bebf	Rendez-vous
 39f10b90	Environ {0} °C actuellement · {1}
 39f1afcd	En mode automatique, l’apparence suit le réglage du téléphone ; le mode manuel conserve votre choix.
+39f25a43	{0} de plus
 39fb2c8c	Humidité relative
 3a0bce45	M 7.3 · Baie de Tokyo nord (simulé)
 3a1322a3	Dans cette version de One UI, la Now Bar est réservée aux applis approuvées par Samsung : les événements s’affichent en notification épinglée et dans la barre d’état ; dès One UI 8.5 ils entrent dans la Now Bar.
@@ -1667,6 +1673,7 @@
 53f7e463	Expire bientôt
 53ff88d5	Le brouillard est épais ; roule doucement
 540039d9	Autorisations et état du système
+5408f2d7	Plus tard
 5411724c	Grave et aigu en alternance, doux comme l’eau
 541183bc	Short respirant ou pantalon léger
 5413d7f5	Un abonnement réussi ne signifie ni que le serveur est déployé ni qu’une source légale d’alertes en temps réel est disponible. Avant activation, le Cloudflare Worker, l’envoi FCM et des tests sur appareil réel doivent être réalisés.
@@ -1679,6 +1686,7 @@
 54b687a4	Vers {0}
 54bf9999	Prochaine expiration
 54c8a4ba	Escapade sous le ciel bleu
+54e1ae79	Compagnon météo, touchez pour le caresser
 54e94192	Connecté, en attente des données des stations
 54ed025f	5 fort
 54eec568	 · Alarme
@@ -1698,6 +1706,7 @@
 5611cd2c	Comtés en alerte terrestre
 561effd3	Nouvelle version
 563ab143	Reconnexion
+56575ac7	Personnes sensibles : limitez les longues activités dehors
 5662883c	Point et faisceau
 5696436c	Pluie probable dans l’heure
 56af933d	Poussière possible ; personnes sensibles, limitez les sorties.
@@ -1836,6 +1845,7 @@
 5bc320b8	◈ Alerte grêle
 5bd0de6f	Secours quand l’app est fermée
 5bd12d76	Direction du vent
+5bd9fc9f	Niveaux de qualité de l'air
 5bdae823	La pluie verglaçante gèle les routes ; prudence.
 5bdfa267	☀ 16° demain matin, prenez une veste
 5be70462	Partager la météo du jour
@@ -1860,6 +1870,7 @@
 5cecfaa6	Heures
 5ced2c95	Effacer la date d’expiration
 5cf00315	Le moteur d’annonce choisi n’est pas installé ; l’alarme sonne normalement
+5d02c38c	Ciel météo
 5d094bc7	Clochette claire (classique)
 5d0981e6	Intensité du scénario d’exercice (fictive)
 5d1a8020	Source de données tierce · pas une alerte gouvernementale de catastrophe
@@ -1934,6 +1945,7 @@
 60f4d484	Contrôles fréquents devant, attention à la vitesse
 60fdac6f	N’utilise que des alertes passées vérifiables et n’envoie jamais de vraie alerte. La voix dépend du mode silencieux, de Ne pas déranger et du moteur TTS du système.
 60fdd3bf	Graduations rotatives
+60ff0a89	Synchronisation de la qualité de l'air
 6105f899	Utiliser le radar des pluies dans l’app
 61086d39	Hsinchu
 611befaf	Xincheng
@@ -2079,6 +2091,7 @@
 6837053c	Temps
 683a0140	Préférences de tenue · entièrement sur votre téléphone
 684399ab	État météo sur l’écran de verrouillage
+68af1c08	Activer un par un
 68b04a97	L’essentiel du jour : {0}
 68b0572c	Illustration du modèle · pas une prévision officielle
 68b30ec5	Évitez les vestes épaisses étouffantes ; prenez une petite veste pour la climatisation
@@ -2431,6 +2444,7 @@
 7bdf1511	Masques, lingettes et produits d’hygiène
 7bfd69e8	Réessayer
 7c11759b	Gauche
+7c16d8a7	IQA, PM2,5 et ozone ; le compagnon met un masque si l'air est mauvais
 7c2ce6e1	◌ Poussière
 7c2eedf0	Aucun typhon
 7c311a4a	Animations du compagnon
@@ -2508,6 +2522,7 @@
 7ff359be	Prévisions : plateforme de données ouvertes de la CWA
 8006e9cf	Pantalon chaud et confortable
 8009de45	Style vestimentaire
+803d11ca	Encore {0} pour que les alertes arrivent à temps
 8040b05b	Widgets
 80501d64	Les routes peuvent être glissantes
 8054f19e	Passer à « Toujours autoriser »
@@ -2549,6 +2564,7 @@
 8237d50f	Qualité maximale
 823a07fb	Répéter
 8243043f	Prévenir à l’avance
+8275c592	Horaire
 829639f9	Nouvel An lunaire
 829dbaf2	Un gros coup de pouce aux serveurs et au développement
 82a7af14	par heure
@@ -2625,6 +2641,7 @@
 86c4dd19	Ne pas masquer
 86dfd596	Ce sont des seuils de rappel vestimentaire personnels, pas les critères officiels d’alerte au froid. La préférence « craint la chaleur » ne désactive pas les rappels de froid.
 86e3f808	Petit matin
+86f67c0e	Ces autorisations sont désactivées. Activez-les pour que les alertes séisme et les alarmes s'affichent sur l'écran verrouillé et en arrière-plan.
 8720d29e	Hengchun
 87287247	Liste de tâches et rappels personnels
 87315a96	{0} · environ {1} par heure au pic (ciel parfaitement noir)
@@ -3556,6 +3573,7 @@ b3f3d2a0	Consultez l’état de la requête
 b415f016	Grande température
 b42664f9	Désactivé, votre zone n’apparaît pas
 b43d8505	Haut à manches longues ou maille légère
+b43f60d5	IQA américain · estimation du modèle
 b447945d	Simplifie transitions, balayages lumineux et déplacements
 b447afce	Nom de la règle
 b45438e1	Bonne fête des bateaux-dragons
@@ -3865,6 +3883,7 @@ c33f18ae	Horloge
 c344354a	Réinitialiser la carte
 c34b35dc	respectez la limitation
 c350e23d	Now Bar et puce de la barre d’état
+c359ad6e	Aujourd'hui
 c3732a8f	Surveillance non démarrée
 c390cbd0	 · intérieur
 c3920f42	Oui : il fait frais, portez une veste facile à retirer
@@ -3962,6 +3981,7 @@ c88f2e85	Échec — données précédentes affichées
 c89f003a	Choisir cette couleur
 c8a8ee09	Rebond ensoleillé
 c8abafc2	Position : toujours autoriser
+c8b45552	Alertes séisme, avertissements et alarmes vous parviendront à temps.
 c8c1b776	Rappel de descente : {0}
 c8c3d725	Routes fermées
 c8d489d7	Ensoleillé aujourd’hui, 25°, idéal pour une promenade
@@ -4105,6 +4125,7 @@ cf6b112b	Pas de coucher de lune ce jour
 cf791117	L’autorisation du micro est nécessaire pour enregistrer
 cf7c3ed7	+3 heures
 cfbd9a0f	Voie lactée · vers le Sagittaire
+cfc3ea12	Sortez moins et portez un masque dehors
 cfd3d0ea	Dans les 6 h, il fera plus frais vers {0}, avec une température ou un ressenti d’environ {1} °C ; prenez une veste pour le retour.
 cfe5209f	Taïwan haute résolution
 cfe878e5	Pluie imminente
@@ -4316,6 +4337,7 @@ db4774d2	Avis
 db53cdab	Da’an, Taipei
 db5597b7	Gibbeuse décroissante
 db5e4cfe	Impossible de démarrer l’enregistrement
+db6437bc	Système
 db6485e2	Mes tâches
 db65868f	Carte isoséiste
 db6acf69	Imagerie satellite
@@ -4594,6 +4616,7 @@ ea730670	Échec temporaire de la mise à jour ; données officielles précédent
 ea8f7ea1	Taïwan · Taichung
 eaa13330	Délai de téléchargement du système atteint ; vous pourrez reprendre plus tard
 eab5d243	Estimée sur ce téléphone · à titre indicatif
+ead2ac7d	Sortie
 ead6fbda	Notifications et voix
 ead70081	Intensité {0}
 eaebbfc4	Travail · {0}
@@ -4837,6 +4860,7 @@ f72a55e1	Nombre d’or
 f73b9e78	Baissez-vous, abritez-vous, agrippez-vous
 f7749090	Ne pas déranger
 f77951e9	N°
+f77f1856	Plutôt bon ; prudence pour les personnes très sensibles
 f7895408	Aa Ensoleillé 26°
 f7a5d640	Situation du typhon
 f7a80286	Améliorer encore widgets, animations et rappels

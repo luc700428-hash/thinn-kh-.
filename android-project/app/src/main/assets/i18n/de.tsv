@@ -227,6 +227,7 @@
 0aabf6c5	Stufe
 0ab6d884	bei {0}
 0abb13ed	 m
+0abb6fde	Regenwahrscheinlichkeit demnächst
 0abdcde4	Gefühlt sehr heiß: trinken, Mittagssonne meiden
 0ac1dfbc	Niedrig
 0ac47126	Nieselregen
@@ -244,6 +245,7 @@
 0b431ef5	Seewettervorhersage aktualisieren
 0b6f3651	Erinnere mich
 0b718aa1	Minze
+0b7b41be	Streicheln
 0b7be11a	Systemberechtigungen werden geprüft …
 0bb53824	Dieses Objektiv dieses Telefons unterstützt das nicht
 0be830e0	Schwache UV-Strahlung
@@ -827,6 +829,7 @@
 28f42e4c	Abfahrtszeit
 28fca41e	Stadt Taichung
 29030c1e	Hoch/Tief
+29188eac	Stadt
 2919499e	Max. {0} hPa Abfall in 3 Stunden, {1} hPa in 24 Stunden
 291a9053	APK-Download unvollständig; bitte Download fortsetzen
 29381fa6	Test nicht gesendet: Benachrichtigungsberechtigung oder Systemzustand hat sich geändert
@@ -854,6 +857,7 @@
 2a59c117	Nächster Rastplatz
 2a74527f	Indonesien
 2a78d7d9	APK-Datei zu groß
+2a8ba890	Saubere Luft, ideal für draußen
 2a921d11	Erdbebenfrühwarnung empfangen! Achtung, starke Erschütterungen! Hinlegen, schützen, festhalten! {0}{1}{2}{3}{4}
 2a9b84ed	Tokyo Tower
 2aa7024d	O
@@ -1083,6 +1087,7 @@
 363e1129	Sonnenschutz
 363eae36	Tief
 3642bc06	Intelligente Optimierung
+3648edb5	Alles eingeschaltet!
 364bec1c	Du kannst ein Foto aus der Galerie wählen, stattdessen Audio aufnehmen oder die Kamera in den Systemeinstellungen erlauben.
 36688e96	Die Ebenenzeiten sind Radar-Kompositzeiten; Bilder dazwischen sind nur Animation, keine neuen Beobachtungen oder Vorhersagen. Leere Bereiche können fehlende Daten bedeuten.
 3695660e	Haha, kann nicht aufhören
@@ -1162,6 +1167,7 @@
 39d5bebf	Verabredung
 39f10b90	Derzeit etwa {0} °C · {1}
 39f1afcd	Ist Automatik an, folgt das Erscheinungsbild der Systemeinstellung des Telefons; im manuellen Modus bleibt deine Wahl erhalten.
+39f25a43	{0} weitere
 39fb2c8c	Relative Luftfeuchtigkeit
 3a0bce45	M 7.3 · Nördliche Bucht von Tokio (simuliert)
 3a1322a3	In dieser One-UI-Version ist die Now Bar nur für von Samsung freigegebene Apps offen; Ereignisse erscheinen als angeheftete Benachrichtigung und in der Statusleiste, ab One UI 8.5 in der Now Bar.
@@ -1667,6 +1673,7 @@
 53f7e463	Läuft bald ab
 53ff88d5	Dichter Nebel; bitte langsam fahren
 540039d9	Berechtigungen und Systemzustand
+5408f2d7	Später
 5411724c	Tief und hoch im Wechsel, weich und wässrig
 541183bc	Atmungsaktive Shorts oder leichte lange Hose
 5413d7f5	Ein erfolgreiches Abo bedeutet weder, dass das Backend bereitsteht, noch, dass eine rechtmäßige Echtzeit-Warnquelle vorliegt. Vor dem Aktivieren müssen Cloudflare Worker, FCM-Versand und Tests auf echten Geräten abgeschlossen sein.
@@ -1679,6 +1686,7 @@
 54b687a4	Richtung {0}
 54bf9999	Nächster Ablauf
 54c8a4ba	Ausflug unter blauem Himmel
+54e1ae79	Wetterbegleiter, zum Streicheln tippen
 54e94192	Verbunden, warte auf Stationsdaten
 54ed025f	5 stark
 54eec568	 · Wecker
@@ -1698,6 +1706,7 @@
 5611cd2c	Kreise mit Landwarnung
 561effd3	Neue Version
 563ab143	Neu verbinden
+56575ac7	Empfindliche Gruppen: lange Aktivitäten im Freien meiden
 5662883c	Punkt mit Strahl
 5696436c	Regen in der nächsten Stunde wahrscheinlich
 56af933d	Möglicher Staub; Empfindliche sollten weniger draußen sein.
@@ -1836,6 +1845,7 @@
 5bc320b8	◈ Hagelwarnung
 5bd0de6f	Ersatz bei geschlossener App
 5bd12d76	Windrichtung
+5bd9fc9f	Luftqualitätsstufen
 5bdae823	Gefrierender Regen macht Straßen glatt; vorsichtig fahren.
 5bdfa267	☀ Morgen früh 16°, Jacke mitnehmen
 5be70462	Heutiges Wetter teilen
@@ -1860,6 +1870,7 @@
 5cecfaa6	Stunden
 5ced2c95	Ablaufdatum löschen
 5cf00315	Die gewählte Ansage-Sprachausgabe ist nicht installiert; der Weckton spielt normal
+5d02c38c	Wetterhimmel
 5d094bc7	Helle Glocke (klassisch)
 5d0981e6	Intensität des Übungsszenarios (fiktiv)
 5d1a8020	Datenquelle eines Drittanbieters · keine staatliche Katastrophenwarnung
@@ -1934,6 +1945,7 @@
 60f4d484	Häufig Kontrollen voraus, aufs Tempo achten
 60fdac6f	Nutzt nur überprüfbare frühere Warnungen und sendet nie echte Warnungen. Die Stimme hängt von Lautlos, Nicht stören und der TTS-Sprachausgabe des Systems ab.
 60fdd3bf	Drehende Markierungen
+60ff0a89	Luftqualität wird synchronisiert
 6105f899	Regenradar in der App nutzen
 61086d39	Hsinchu
 611befaf	Xincheng
@@ -2079,6 +2091,7 @@
 6837053c	Wetter
 683a0140	Kleidungsvorlieben · läuft vollständig auf dem Telefon
 684399ab	Wetterstatus auf dem Sperrbildschirm
+68af1c08	Nacheinander einschalten
 68b04a97	Das Wichtigste heute: {0}
 68b0572c	Modellhafte Darstellung · keine amtliche Vorhersage
 68b30ec5	Keine stickige dicke Jacke; für klimatisierte Räume eine leichte Überjacke mitnehmen
@@ -2431,6 +2444,7 @@
 7bdf1511	Masken, Feuchttücher und Hygieneartikel
 7bfd69e8	Erneut versuchen
 7c11759b	Links
+7c16d8a7	AQI, PM2,5 und Ozon; der Begleiter trägt bei schlechter Luft eine Maske
 7c2ce6e1	◌ Staub
 7c2eedf0	Derzeit kein Taifun
 7c311a4a	Freund-Animationen
@@ -2508,6 +2522,7 @@
 7ff359be	Vorhersage: CWA Open Data Platform
 8006e9cf	Bequeme warme Hose
 8009de45	Kleidungsstil
+803d11ca	Noch {0}, damit Hinweise pünktlich ankommen
 8040b05b	Widgets
 80501d64	Straßen können rutschig sein
 8054f19e	Auf „Immer erlauben“ ändern
@@ -2549,6 +2564,7 @@
 8237d50f	Höchste Qualität
 823a07fb	Wiederholen
 8243043f	Vorab benachrichtigen
+8275c592	Stündlich
 829639f9	Mondneujahr
 829dbaf2	Große Unterstützung für Server und Entwicklung
 82a7af14	pro Stunde
@@ -2625,6 +2641,7 @@
 86c4dd19	Nicht ausblenden
 86dfd596	Dies sind persönliche Schwellen für Kleidungshinweise, nicht die amtlichen Kriterien für Kältewarnungen. Die Vorliebe „hitzeempfindlich“ schaltet Kältehinweise nicht ab.
 86e3f808	Frühe Morgenstunden
+86f67c0e	Diese Berechtigungen sind aus. Schalte sie ein, damit Erdbebenwarnungen und Wecker auch auf dem Sperrbildschirm und im Hintergrund zuverlässig erscheinen.
 8720d29e	Hengchun
 87287247	Aufgabenliste und persönliche Erinnerungen
 87315a96	{0} · etwa {1} pro Stunde im Maximum (ideal dunkler Himmel)
@@ -3556,6 +3573,7 @@ b3f3d2a0	Bitte Abfragestatus prüfen
 b415f016	Große Temperatur
 b42664f9	Aus: Dein Gebiet erscheint nicht
 b43d8505	Langarmoberteil oder leichter Strick
+b43f60d5	US-AQI · Modellschätzung
 b447945d	Vereinfacht Übergänge, Glanzeffekte und Bewegungen
 b447afce	Regelname
 b45438e1	Gesundes Drachenbootfest
@@ -3865,6 +3883,7 @@ c33f18ae	Uhr
 c344354a	Karte zurücksetzen
 c34b35dc	bitte Tempolimit einhalten
 c350e23d	Now Bar und Statusleisten-Chip
+c359ad6e	Heute tagsüber
 c3732a8f	Überwachung nicht gestartet
 c390cbd0	 · Innen
 c3920f42	Ja: jetzt kühl, eine ausziehbare Jacke tragen
@@ -3962,6 +3981,7 @@ c88f2e85	Aktualisierung fehlgeschlagen – ältere Daten
 c89f003a	Diese Farbe wählen
 c8a8ee09	Sonniger Schwung
 c8abafc2	Standort: Immer erlauben
+c8b45552	Erdbebenwarnungen, Wetterwarnungen und Wecker erreichen dich pünktlich.
 c8c1b776	Ausstiegserinnerung: {0}
 c8c3d725	Straßensperrung
 c8d489d7	Heute sonnig, 25°, ideal für einen Spaziergang
@@ -4105,6 +4125,7 @@ cf6b112b	Kein Monduntergang an diesem Tag
 cf791117	Für Aufnahmen ist die Mikrofonberechtigung nötig
 cf7c3ed7	+3 Stunden
 cfbd9a0f	Milchstraße · Richtung Schütze
+cfc3ea12	Weniger rausgehen, draußen Maske tragen
 cfd3d0ea	Innerhalb von 6 Stunden wird es gegen {0} kühler, Temperatur oder gefühlt etwa {1} °C; Jacke für den Rückweg mitnehmen.
 cfe5209f	Taiwan hochauflösend
 cfe878e5	Kurz vor Regen
@@ -4316,6 +4337,7 @@ db4774d2	Hinweis
 db53cdab	Da’an, Taipeh
 db5597b7	Abnehmender Mond
 db5e4cfe	Aufnahme konnte nicht gestartet werden
+db6437bc	Wie Telefon
 db6485e2	Meine Aufgaben
 db65868f	Isoseistenkarte
 db6acf69	Satellitenbilder
@@ -4594,6 +4616,7 @@ ea730670	Aktualisierung vorübergehend fehlgeschlagen; frühere amtliche Daten w
 ea8f7ea1	Taiwan · Taichung
 eaa13330	Download-Zeitlimit des Systems erreicht; später fortsetzen möglich
 eab5d243	Auf diesem Telefon geschätzt · nur zur Orientierung
+ead2ac7d	Unterwegs
 ead6fbda	Benachrichtigungen und Stimme
 ead70081	Intensität {0}
 eaebbfc4	Arbeit · {0}
@@ -4837,6 +4860,7 @@ f72a55e1	Goldener Schnitt
 f73b9e78	Hinlegen, schützen, festhalten
 f7749090	Nicht stören
 f77951e9	Nr.
+f77f1856	Größtenteils gut; besonders Empfindliche aufpassen
 f7895408	Aa Sonnig 26°
 f7a5d640	Taifunlage
 f7a80286	Widgets, Animationen und Hinweise werden immer besser

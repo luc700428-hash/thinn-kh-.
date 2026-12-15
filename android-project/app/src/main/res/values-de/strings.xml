@@ -14,6 +14,8 @@
     <string name="widget_alert_description">Warnungen, Erdbeben und Regen für deine Region</string>
     <string name="widget_hourly_name">Wetter stündlich</string>
     <string name="widget_hourly_description">Aktuelle und gefühlte Temperatur mit Temperaturkurve und Regenrisiko der nächsten Stunden</string>
+    <string name="widget_air_name">Luftqualität</string>
+    <string name="widget_air_description">AQI mit PM2,5 und Ozon; dein Begleiter trägt eine Maske, wenn die Luft schlecht ist</string>
     <string name="widget_weather_icon">Wettersymbol</string>
     <string name="widget_analog_clock">Analoguhr</string>
     <string name="widget_waiting_sync">Warte auf Wetterdaten</string>

@@ -8,6 +8,7 @@ import io.atmos.weather.ui.HighRefreshWindow
 class ThinnApplication:Application() {
     override fun onCreate() {
         super.onCreate()
+        night=resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK
         // Each settings file starts loading from disk on its own thread as soon as it is first
         // named; naming them all here lets them load side by side, so later reads rarely wait.
         for (name in WARM_PREFERENCES) getSharedPreferences(name, MODE_PRIVATE)
@@ -41,5 +42,13 @@ class ThinnApplication:Application() {
     companion object {
         /** Settings files read soon after launch (screens, widgets, alerts). */
         val WARM_PREFERENCES = listOf("thinn_settings", "thinn_seismic_v15", "weather_cache", "atmos_settings", "thinn_alarms")
+    }
+    /** Widgets in 跟隨手機 follow dark mode: when the phone switches, they are redrawn in the new look. */
+    private var night=-1
+    override fun onConfigurationChanged(newConfig:android.content.res.Configuration){
+        super.onConfigurationChanged(newConfig)
+        val now=newConfig.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK
+        if(night!=-1&&now!=night)runCatching{io.atmos.weather.widgets.WidgetSync.refreshCached(this)}
+        night=now
     }
 }

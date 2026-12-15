@@ -227,6 +227,7 @@
 0aabf6c5	Nível
 0ab6d884	em {0}
 0abb13ed	 m
+0abb6fde	Chance de chuva a seguir
 0abdcde4	Sensação muito quente: beba água, evite o sol do meio-dia
 0ac1dfbc	Baixo
 0ac47126	Garoa
@@ -244,6 +245,7 @@
 0b431ef5	Atualizar previsão marítima
 0b6f3651	Lembrar-me
 0b718aa1	Menta
+0b7b41be	Fazer carinho
 0b7be11a	Verificando permissões do sistema…
 0bb53824	Esta lente deste celular não suporta isso
 0be830e0	UV baixo
@@ -827,6 +829,7 @@
 28f42e4c	Horário de saída
 28fca41e	Cidade de Taichung
 29030c1e	Máx./mín.
+29188eac	Cidade
 2919499e	Queda máx. de {0} hPa em 3 horas, {1} hPa em 24 horas
 291a9053	Download do APK incompleto; continue o download
 29381fa6	Teste não enviado: a permissão de notificações ou o estado do sistema mudou
@@ -854,6 +857,7 @@
 2a59c117	Próximo posto de serviço
 2a74527f	Indonésia
 2a78d7d9	Arquivo APK grande demais
+2a8ba890	Ar limpo, ótimo para atividades ao ar livre
 2a921d11	Alerta antecipado de terremoto recebido! Prepare-se para tremores fortes! Abaixe-se, proteja-se e segure-se! {0}{1}{2}{3}{4}
 2a9b84ed	Torre de Tóquio
 2aa7024d	L
@@ -1083,6 +1087,7 @@
 363e1129	Proteção solar
 363eae36	Grave
 3642bc06	Otimização inteligente
+3648edb5	Tudo pronto!
 364bec1c	Você pode escolher uma foto da galeria, gravar áudio ou permitir a câmera nas configurações do sistema.
 36688e96	Os horários das camadas são os do composto de radar; os quadros intermediários são só animação, não novas observações nem previsões. Áreas em branco podem indicar falta de dados.
 3695660e	Haha, não paro
@@ -1162,6 +1167,7 @@
 39d5bebf	Encontro
 39f10b90	Agora cerca de {0}°C · {1}
 39f1afcd	Com o automático ativado, a aparência segue a configuração do sistema do celular; o modo manual mantém sua escolha.
+39f25a43	mais {0}
 39fb2c8c	Umidade relativa
 3a0bce45	M 7.3 · Baía de Tóquio norte (simulado)
 3a1322a3	Nesta versão do One UI a Now Bar só aceita apps aprovadas pela Samsung; os eventos aparecem como notificação fixa e na barra de estado, e a partir do One UI 8.5 na Now Bar.
@@ -1667,6 +1673,7 @@
 53f7e463	Vence em breve
 53ff88d5	O nevoeiro está denso; dirija devagar
 540039d9	Permissões e saúde do sistema
+5408f2d7	Mais tarde
 5411724c	Graves e agudos alternados, suave e aquático
 541183bc	Bermuda respirável ou calça leve
 5413d7f5	Uma assinatura bem-sucedida não significa que o backend está implantado nem que há uma fonte legal de alertas em tempo real. Antes de ativar, é preciso concluir o Cloudflare Worker, o envio pelo FCM e os testes em aparelhos reais.
@@ -1679,6 +1686,7 @@
 54b687a4	Sentido {0}
 54bf9999	Próximo vencimento
 54c8a4ba	Escapada ensolarada
+54e1ae79	Companheiro do tempo, toque para fazer carinho
 54e94192	Conectado, aguardando dados das estações
 54ed025f	5 superior
 54eec568	 · Alarme
@@ -1698,6 +1706,7 @@
 5611cd2c	Condados sob alerta terrestre
 561effd3	Nova versão
 563ab143	Reconectando
+56575ac7	Grupos sensíveis: limitem atividades longas ao ar livre
 5662883c	Ponto e feixe
 5696436c	Chuva provável na próxima hora
 56af933d	Possível poeira; grupos sensíveis devem limitar atividades ao ar livre.
@@ -1836,6 +1845,7 @@
 5bc320b8	◈ Alerta de granizo
 5bd0de6f	Reserva com a app fechada
 5bd12d76	Direção do vento
+5bd9fc9f	Níveis de qualidade do ar
 5bdae823	Chuva congelante congela as vias; dirija com cuidado.
 5bdfa267	☀ Amanhã 16°, leve um casaco
 5be70462	Compartilhar o tempo de hoje
@@ -1860,6 +1870,7 @@
 5cecfaa6	Horas
 5ced2c95	Limpar data de vencimento
 5cf00315	O mecanismo de anúncio escolhido não está instalado; o som do alarme toca normalmente
+5d02c38c	Céu do tempo
 5d094bc7	Sino claro (clássico)
 5d0981e6	Intensidade do cenário do simulado (fictícia)
 5d1a8020	Fonte de dados de terceiros · não é um alerta governamental de desastres
@@ -1934,6 +1945,7 @@
 60f4d484	Blitz frequente à frente, atenção à velocidade
 60fdac6f	Usa só alertas passados verificáveis e nunca envia um alerta real. A voz depende do modo silencioso, do Não perturbe e do mecanismo TTS do sistema.
 60fdd3bf	Marcas giratórias
+60ff0a89	Sincronizando a qualidade do ar
 6105f899	Usar o radar de chuva no app
 61086d39	Hsinchu
 611befaf	Xincheng
@@ -2079,6 +2091,7 @@
 6837053c	Tempo
 683a0140	Preferências de roupa · funcionam só no seu celular
 684399ab	Status do tempo na tela de bloqueio
+68af1c08	Ativar um por um
 68b04a97	Destaques de hoje: {0}
 68b0572c	Ilustração do modelo · não é uma previsão oficial
 68b30ec5	Evite casacos grossos e abafados; leve uma peça leve para o ar-condicionado
@@ -2431,6 +2444,7 @@
 7bdf1511	Máscaras, lenços umedecidos e itens de higiene
 7bfd69e8	Tentar de novo
 7c11759b	Esquerda
+7c16d8a7	IQA, PM2,5 e ozônio; o companheiro usa máscara quando o ar está ruim
 7c2ce6e1	◌ Poeira
 7c2eedf0	Nenhum tufão agora
 7c311a4a	Animações do companheiro
@@ -2508,6 +2522,7 @@
 7ff359be	Previsão: Plataforma de Dados Abertos da CWA
 8006e9cf	Calça confortável e quente
 8009de45	Estilo de roupa
+803d11ca	Faltam {0} para os alertas chegarem na hora
 8040b05b	Widgets
 80501d64	A pista pode estar escorregadia
 8054f19e	Mudar para Permitir sempre
@@ -2549,6 +2564,7 @@
 8237d50f	Qualidade máxima
 823a07fb	Repetir
 8243043f	Avisar com antecedência
+8275c592	Por hora
 829639f9	Ano-Novo Lunar
 829dbaf2	Um grande apoio a servidores e desenvolvimento
 82a7af14	por hora
@@ -2625,6 +2641,7 @@
 86c4dd19	Não ocultar
 86dfd596	Estes são limites pessoais para dicas de roupa, não os critérios oficiais de alerta de baixas temperaturas. A preferência "calorento" não desativa os avisos de frio.
 86e3f808	Madrugada
+86f67c0e	Essas permissões estão desativadas. Ative-as para que alertas de terremoto e alarmes apareçam na tela de bloqueio e em segundo plano.
 8720d29e	Hengchun
 87287247	Lista de tarefas e lembretes pessoais
 87315a96	{0} · cerca de {1} por hora no pico (céu escuro ideal)
@@ -3556,6 +3573,7 @@ b3f3d2a0	Confira o status da consulta
 b415f016	Temperatura grande
 b42664f9	Desligado, sua área não aparece
 b43d8505	Blusa de manga comprida ou tricô leve
+b43f60d5	IQA dos EUA · estimativa do modelo
 b447945d	Simplifica transições, brilhos e movimentos
 b447afce	Nome da regra
 b45438e1	Saúde no Festival do Barco-Dragão
@@ -3865,6 +3883,7 @@ c33f18ae	Relógio
 c344354a	Redefinir mapa
 c34b35dc	respeite o limite
 c350e23d	Now Bar e chip da barra de status
+c359ad6e	Hoje durante o dia
 c3732a8f	Monitoramento não iniciado
 c390cbd0	 · interno
 c3920f42	Sim: agora está fresco; use um casaco que dê para tirar
@@ -3962,6 +3981,7 @@ c88f2e85	Falha ao atualizar: dados anteriores
 c89f003a	Escolher esta cor
 c8a8ee09	Pulo ensolarado
 c8abafc2	Localização: permitir sempre
+c8b45552	Alertas de terremoto, avisos e alarmes chegarão na hora.
 c8c1b776	Aviso de desembarque: {0}
 c8c3d725	Estrada interditada
 c8d489d7	Hoje está ensolarado, 25°, um bom dia para passear
@@ -4105,6 +4125,7 @@ cf6b112b	Sem pôr da lua neste dia
 cf791117	É preciso permissão do microfone para gravar
 cf7c3ed7	+3 horas
 cfbd9a0f	Via Láctea · em direção a Sagitário
+cfc3ea12	Saia menos e use máscara ao sair
 cfd3d0ea	Nas próximas seis horas esfria por volta das {0}, com temperatura ou sensação de cerca de {1}°C; leve o casaco para a volta.
 cfe5209f	Taiwan alta resolução
 cfe878e5	Quando a chuva está perto
@@ -4316,6 +4337,7 @@ db4774d2	Aviso
 db53cdab	Da’an, Taipé
 db5597b7	Minguante gibosa
 db5e4cfe	Não foi possível iniciar a gravação
+db6437bc	Sistema
 db6485e2	Minhas tarefas
 db65868f	Mapa de isossistas
 db6acf69	Imagens de satélite
@@ -4594,6 +4616,7 @@ ea730670	A atualização falhou temporariamente; mostrando dados oficiais anteri
 ea8f7ea1	Taiwan · Taichung
 eaa13330	Limite de tempo de download do sistema atingido; você pode continuar depois
 eab5d243	Estimada neste celular · só para referência
+ead2ac7d	Sair
 ead6fbda	Notificações e voz
 ead70081	Intensidade {0}
 eaebbfc4	Trabalho · {0}
@@ -4837,6 +4860,7 @@ f72a55e1	Proporção áurea
 f73b9e78	Abaixe-se, proteja-se e segure-se
 f7749090	Não perturbe
 f77951e9	N.º
+f77f1856	Em geral bom; pessoas muito sensíveis devem ter cuidado
 f7895408	Aa Sol 26°
 f7a5d640	Situação do tufão
 f7a80286	Widgets, animações e alertas cada vez melhores

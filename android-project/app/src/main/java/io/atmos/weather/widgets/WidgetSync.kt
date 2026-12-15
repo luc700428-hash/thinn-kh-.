@@ -36,7 +36,7 @@ object WidgetSync {
     }
     suspend fun refreshAll(context:Context) {
         io.atmos.weather.ui.AppThemeColors.initialize(context)
-        val widgets=listOf(WeatherBuddyWidget(),BuddyClockWidget(),BuddyForecastWidget(),BuddyOutingWidget(),ThinnCityWidget(),ThinnAlertWidget(),ThinnHourlyWidget())
+        val widgets=listOf(WeatherBuddyWidget(),BuddyClockWidget(),BuddyForecastWidget(),BuddyOutingWidget(),ThinnCityWidget(),ThinnAlertWidget(),ThinnHourlyWidget(),ThinnAirWidget())
         val manager=GlanceAppWidgetManager(context)
         var failure:Exception?=null
         for(widget in widgets) {

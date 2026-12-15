@@ -11,7 +11,7 @@ import androidx.glance.layout.*
 import io.atmos.weather.R
 import kotlinx.coroutines.launch
 
-class WeatherBuddyWidget:AtmosWidget(27)
+class WeatherBuddyWidget:CardWidget(CardKind.WEATHER)
 class WeatherBuddyWidgetReceiver:SyncedWidgetReceiver(){override val glanceAppWidget:GlanceAppWidget=WeatherBuddyWidget()}
 
 /** Native vectors resolve at the launcher's final dimensions, including after a resize. */

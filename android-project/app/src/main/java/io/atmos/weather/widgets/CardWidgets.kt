@@ -1,0 +1,185 @@
+package io.atmos.weather.widgets
+
+import android.content.Context
+import android.content.Intent
+import android.util.TypedValue
+import android.view.View
+import android.widget.RemoteViews
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.datastore.preferences.core.Preferences
+import androidx.glance.GlanceId
+import androidx.glance.GlanceModifier
+import androidx.glance.LocalSize
+import androidx.glance.action.clickable
+import androidx.glance.appwidget.AndroidRemoteViews
+import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.LocalAppWidgetOptions
+import androidx.glance.appwidget.SizeMode
+import androidx.glance.appwidget.action.actionStartActivity
+import androidx.glance.appwidget.cornerRadius
+import androidx.glance.appwidget.provideContent
+import androidx.glance.appwidget.state.getAppWidgetState
+import androidx.glance.currentState
+import androidx.glance.layout.Box
+import androidx.glance.layout.fillMaxSize
+import androidx.glance.state.PreferencesGlanceStateDefinition
+import io.atmos.weather.MainActivity
+import io.atmos.weather.R
+import io.atmos.weather.alerts.WarningCountyAtlas
+import io.atmos.weather.ui.tr
+import io.atmos.weather.ui.locale
+import kotlin.math.abs
+
+/**
+ * The r89 widgets: one clean card each (white, dark, weather sky or clear, see [CardTheme]) with a
+ * big temperature, 體感, the colour pill and the coming hours or days, and a Q character that is
+ * always moving (an AnimatedVectorDrawable the launcher runs by itself) and answers a tap with one
+ * of six reactions. Clock, date, alarm countdown and warning badges stay live launcher views.
+ *
+ * Every widget keeps its receiver, so widgets already on a home screen simply take the new look.
+ */
+abstract class CardWidget internal constructor(private val kind: CardKind) : GlanceAppWidget() {
+    override val sizeMode: SizeMode = SizeMode.Exact
+    override val stateDefinition = PreferencesGlanceStateDefinition
+
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val atlas = if (kind == CardKind.ALERT) runCatching { WarningCountyAtlas.load(context) }.getOrNull() else null
+        val revision0 = runCatching { getAppWidgetState<Preferences>(context, PreferencesGlanceStateDefinition, id)[WidgetSync.VIEW_REVISION] }.getOrNull() ?: 0L
+        val data0 = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { OpticalWidgetData.read(context) }
+        val locked0 = runCatching {
+            val wid = androidx.glance.appwidget.GlanceAppWidgetManager(context).getAppWidgetId(id)
+            android.appwidget.AppWidgetManager.getInstance(context).getAppWidgetOptions(wid)
+                .getInt(android.appwidget.AppWidgetManager.OPTION_APPWIDGET_HOST_CATEGORY, 1) == android.appwidget.AppWidgetProviderInfo.WIDGET_CATEGORY_KEYGUARD
+        }.getOrDefault(false)
+        WidgetPictures.prepare(context, id) { size -> cardJob(context, kind, shown(context, data0, locked0), revision0, size, atlas) }
+        provideContent {
+            val revision = currentState<Preferences>()[WidgetSync.VIEW_REVISION] ?: 0L
+            val size = LocalSize.current
+            val raw = remember(revision, size) { if (revision == revision0) data0 else OpticalWidgetData.read(context) }
+            CardWidgetContent(context, kind, raw, revision, size, atlas)
+        }
+    }
+}
+
+/** On the lock screen (or always, as chosen in 小工具進階自訂) alarm and to-do titles stay private. */
+private fun shown(context: Context, raw: OpticalWidgetData, locked: Boolean) = WidgetCustom.private(raw, WidgetCustom.read(context), locked)
+
+@Composable internal fun CardWidgetContent(context: Context, kind: CardKind, raw: OpticalWidgetData, revision: Long, size: DpSize, atlas: WarningCountyAtlas?) {
+    val custom = WidgetCustom.read(context)
+    val locked = LocalAppWidgetOptions.current.getInt(android.appwidget.AppWidgetManager.OPTION_APPWIDGET_HOST_CATEGORY, 1) ==
+        android.appwidget.AppWidgetProviderInfo.WIDGET_CATEGORY_KEYGUARD
+    val data = shown(context, raw, locked)
+    val picture = rememberWidgetPicture(cardJob(context, kind, data, revision, size, atlas))
+    val reaction = BuddyMood.reaction(context)
+    val motion = widgetMotion(context)
+    val remote = remember(picture, reaction, motion, custom, data) { cardRemote(context, data, picture, reaction, motion, custom) }
+    Box(GlanceModifier.fillMaxSize().cornerRadius(WidgetCustom.cornerDp(custom, size.width.value, size.height.value).dp)
+        .clickable(actionStartActivity(cardTap(context, kind, data, custom)))) {
+        AndroidRemoteViews(remote, GlanceModifier.fillMaxSize())
+    }
+}
+
+/** Where a tap on the card goes: the chosen place, the earthquake centre for a quake, alarms from the clock. */
+internal fun cardTap(context: Context, kind: CardKind, d: OpticalWidgetData, custom: WidgetCustom.Settings): Intent =
+    (if (custom.tap != WidgetCustom.Tap.APP) WidgetCustom.tapIntent(context, custom) else Intent(context, MainActivity::class.java)).apply {
+        if (d.event?.kind == WidgetEvent.Kind.EEW || d.event?.kind == WidgetEvent.Kind.QUAKE) putExtra("open_earthquake_center", true)
+        if (kind == CardKind.CLOCK) putExtra("open_weather_alarms", true)
+    }
+
+/** The card picture is drawn off the main thread (see [WidgetPictures]); the key lists everything it shows. */
+internal fun cardJob(context: Context, kind: CardKind, data: OpticalWidgetData, revision: Long, size: DpSize, atlas: WarningCountyAtlas?): WidgetPictures.Job<CardPicture> {
+    val theme = CardTheme.read(context)
+    val dark = CardTheme.systemDark(context)
+    val custom = WidgetCustom.read(context)
+    val density = context.resources.displayMetrics.density
+    val key = listOf("card", kind, revision, size.width.value, size.height.value, density, io.atmos.weather.ui.I18n.current.code, theme, dark, custom,
+        widgetPlace(context), io.atmos.weather.ui.Temp.fahrenheit, data, atlas != null, CardOptions.of(context, custom))
+    return WidgetPictures.Job(key) { cardPicture(context, kind, data, size.width.value, size.height.value, atlas) }
+}
+
+/** Draws one card (also used by tests and previews). */
+internal fun cardPicture(context: Context, kind: CardKind, data: OpticalWidgetData, wDp: Float, hDp: Float, atlas: WarningCountyAtlas? = null): CardPicture {
+    val theme = CardTheme.read(context)
+    val colors = CardTheme.colors(theme, CardTheme.systemDark(context), data.condition, data.day)
+    val corner = WidgetCustom.cornerDp(WidgetCustom.read(context), wDp, hDp)
+    val custom = WidgetCustom.read(context)
+    return CardPainter.paint(context, kind, CardData.read(context, data), wDp, hDp, colors, corner, theme.buddy, atlas, opts = CardOptions.of(context, custom))
+}
+
+/** The card picture plus the launcher's live views on top of it. */
+internal fun cardRemote(context: Context, d: OpticalWidgetData, pic: CardPicture, reaction: String?, motion: Boolean,
+                        custom: WidgetCustom.Settings = WidgetCustom.read(context)): RemoteViews =
+    RemoteViews(context.packageName, R.layout.widget_card).apply {
+        val dip = TypedValue.COMPLEX_UNIT_DIP
+        setImageViewBitmap(R.id.card_bg, pic.bitmap)
+        setContentDescription(R.id.card_bg, pic.description)
+        fun at(id: Int, spot: CardSpot, sized: Boolean) {
+            setViewVisibility(id, View.VISIBLE)
+            setViewLayoutMargin(id, RemoteViews.MARGIN_LEFT, spot.x, dip)
+            setViewLayoutMargin(id, RemoteViews.MARGIN_TOP, spot.y, dip)
+            if (sized) { setViewLayoutWidth(id, spot.w, dip); setViewLayoutHeight(id, spot.h, dip) }
+        }
+        pic.time?.let { spot ->
+            val id = if (pic.shadow) R.id.card_time_shadow else R.id.card_time
+            at(id, spot, false)
+            setTextViewTextSize(id, dip, spot.font); setTextColor(id, spot.color)
+            when (custom.clock) {
+                WidgetCustom.Clock.H12 -> { setCharSequence(id, "setFormat12Hour", "h:mm"); setCharSequence(id, "setFormat24Hour", "h:mm") }
+                WidgetCustom.Clock.H24 -> { setCharSequence(id, "setFormat12Hour", "HH:mm"); setCharSequence(id, "setFormat24Hour", "HH:mm") }
+                WidgetCustom.Clock.SYSTEM -> { setCharSequence(id, "setFormat12Hour", "h:mm"); setCharSequence(id, "setFormat24Hour", "HH:mm") }
+            }
+            setContentDescription(id, tr("目前時間，依手機時鐘自動更新"))
+        }
+        pic.date?.takeIf { custom.showDate }?.let { spot ->
+            val id = if (pic.shadow) R.id.card_date_shadow else R.id.card_date
+            at(id, spot, false)
+            val pattern = android.text.format.DateFormat.getBestDateTimePattern(io.atmos.weather.ui.I18n.locale, "MMMdEEE")
+            setCharSequence(id, "setFormat12Hour", pattern); setCharSequence(id, "setFormat24Hour", pattern)
+            setTextViewTextSize(id, dip, spot.font); setTextColor(id, spot.color)
+        }
+        pic.countdown?.let { spot ->
+            d.alarmAt?.let { alarm -> WidgetPresentationRules.countdownBase(alarm, System.currentTimeMillis(), android.os.SystemClock.elapsedRealtime()) }?.let { base ->
+                at(R.id.card_countdown, spot, false)
+                setChronometer(R.id.card_countdown, base, null, true); setChronometerCountDown(R.id.card_countdown, true)
+                setTextViewTextSize(R.id.card_countdown, dip, spot.font); setTextColor(R.id.card_countdown, spot.color)
+            }
+        }
+        removeAllViews(R.id.card_badge)
+        pic.badge?.takeIf { d.events.isNotEmpty() }?.let { spot ->
+            at(R.id.card_badge, spot, true)
+            addView(R.id.card_badge, eventBadge(context, d, WidgetRegion(WidgetRegion.Kind.TEXT, spot.x, spot.y, spot.w, spot.h, d.event?.title ?: "", spot.font), motion))
+        }
+        removeAllViews(R.id.card_buddy)
+        pic.buddy?.let { spot ->
+            at(R.id.card_buddy, spot, true)
+            addView(R.id.card_buddy, q3Remote(context, Q3Resources.of(pic.buddyKind, palette(pic)), reaction, motion, spot.w))
+            val pat = android.app.PendingIntent.getBroadcast(context, 7301, Intent(context, BuddyPetReceiver::class.java),
+                android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE)
+            setOnClickPendingIntent(R.id.card_buddy, pat)
+            setContentDescription(R.id.card_buddy, tr("天氣夥伴，輕點摸摸頭"))
+        }
+    }
+
+private fun palette(pic: CardPicture) = pic.palette
+
+/** The Q character: idle animation, one of six tap reactions (with a reply when there is room), or standing still. */
+internal fun q3Remote(context: Context, entry: Q3Resources.Entry, reaction: String?, motion: Boolean, sideDp: Float): RemoteViews {
+    if (!motion) return RemoteViews(context.packageName, R.layout.widget_q3_still).apply { setImageViewResource(R.id.q3_still, entry.still) }
+    if (reaction == null) return RemoteViews(context.packageName, entry.idle)
+    // Each pat picks its own reaction (hop, spin, hearts, laugh, wave or shy).
+    val until = context.getSharedPreferences("thinn_buddy_mood", 0).getLong("react_until", 0L)
+    val pick = entry.reactions[abs((until / 997L).toInt()) % entry.reactions.size]
+    return RemoteViews(context.packageName, pick).apply {
+        if (sideDp >= 60f) {
+            setTextViewText(R.id.q3_say, tr(reaction))
+            setTextViewTextSize(R.id.q3_say, TypedValue.COMPLEX_UNIT_DIP, (sideDp * .15f).coerceIn(10f, 13f))
+            setViewVisibility(R.id.q3_say, View.VISIBLE)
+        }
+    }
+}
+
+class ThinnAirWidget : CardWidget(CardKind.AIR)
+class ThinnAirWidgetReceiver : SyncedWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = ThinnAirWidget() }

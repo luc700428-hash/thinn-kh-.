@@ -153,7 +153,7 @@ class AdaptiveSettingsRenderingTest {
 
     @Test fun widgetPageGroupsEveryOptionUnderAPreview() {
         val text = render("widgets-fold", 1380, 1682) { WidgetSettingsPage {} }
-        assertTrue(text, text.contains("卡片") && text.contains("透明度") && text.contains("磨砂") && !text.contains("進階自訂"))
+        assertTrue(text, text.contains("卡片") && text.contains("不透明度") && text.contains("跟隨手機") && text.contains("天氣天空") && !text.contains("進階自訂"))
         render("widgets-phone", 822, 1782) { WidgetSettingsPage {} }
     }
 

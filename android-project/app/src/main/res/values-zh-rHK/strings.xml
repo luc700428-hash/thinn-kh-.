@@ -20,4 +20,6 @@
     <string name="widget_alert_description">警特報、地震與下雨，一眼看懂影響你的地區</string>
     <string name="widget_hourly_name">逐時天氣</string>
     <string name="widget_hourly_description">現在的氣温與體感，加上一條温度曲線看接下來幾小時與降雨概率</string>
+    <string name="widget_air_name">空氣質素</string>
+    <string name="widget_air_description">AQI 與 PM2.5、臭氧，空氣差時夥伴會戴上口罩</string>
 </resources>
