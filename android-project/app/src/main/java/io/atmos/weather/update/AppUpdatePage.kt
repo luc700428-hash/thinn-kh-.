@@ -303,64 +303,29 @@ private fun PlayStoreUpdatePage(onClose: () -> Unit) {
         lifecycle.addObserver(observer); onDispose { lifecycle.removeObserver(observer) }
     }
     val outside = remember { PlayMove.installedOutsidePlay(context) }
-    Column(Modifier.fillMaxSize().background(palette.background).statusBarsPadding().navigationBarsPadding()) {
-        Box(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
-            io.atmos.weather.ui.IOS27RoundControl("‹", onClick = onClose,
-                modifier = Modifier.align(Alignment.CenterStart), fill = palette.surface, foreground = palette.onSurface)
-            Text("軟體更新", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
-        }
-        Column(Modifier.fillMaxSize().appleBouncingScroll().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-            Spacer(Modifier.height(14.dp))
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(palette.surface)) {
-                ApplePullDownMenu(label = "自動更新", choices = listOf("開啟", "關閉"),
-                    selected = if (automatic) "開啟" else "關閉", onChoose = { choice ->
-                        automatic = choice == "開啟"
-                        prefs.edit().putBoolean("check_updates_automatically", automatic).apply()
-                        UpdateCheckWorker.schedule(context)
-                    }, modifier = Modifier.padding(horizontal = 16.dp))
-            }
-            Text("開啟後，Google Play 有新版本時會通知你。", fontSize = 14.sp, lineHeight = 19.sp,
-                color = palette.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp, vertical = 7.dp))
-            Spacer(Modifier.height(12.dp))
-            NextOtaStatusCard(state = state,
-                onCheck = { check() },
-                onDownload = {
-                    haptic?.play(HapticEngine.Event.TAP)
-                    if (!PlayUpdates.download(context, launcher)) PlayMove.open(context)
-                },
-                onInstall = { haptic?.play(HapticEngine.Event.RELEASE); PlayUpdates.install(context) },
-                version = PlayUpdates.offered ?: BuildConfig.VERSION_NAME,
-                sizeBytes = PlayUpdates.totalBytes.takeIf { it > 0 },
-                hasPending = PlayUpdates.offered != null,
-                reduceTransparency = prefs.getBoolean("reduce_transparency", false))
-            Spacer(Modifier.height(12.dp))
-            Text(if (outside && !PlayUpdates.reachable) "這份 thinn-khì 不是從 Google Play 安裝的。打開 Play 商店頁面，之後的更新就會由 Google Play 完成，不用重新安裝。"
-                else "更新由 Google Play 下載與安裝，下載時可以繼續使用 App。",
-                fontSize = 14.sp, lineHeight = 19.sp, color = palette.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp))
-            Text("在 Google Play 查看", color = palette.primary, fontSize = 15.sp,
-                modifier = Modifier.clickable { PlayMove.open(context) }.padding(16.dp))
-            // What this installed version brought, laid out like iOS: a lead line, section titles, bullets.
-            val notes = remember { InstalledReleaseNotes.read(context) }
-            if (notes.isNotEmpty()) {
-                Text("thinn-khì ${BuildConfig.VERSION_NAME} 的新功能", fontSize = 14.sp, color = palette.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 6.dp))
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(palette.surface).padding(16.dp)) {
-                    notes.forEach { (kind, line) ->
-                        when (kind) {
-                            InstalledReleaseNotes.Kind.LEAD -> Text(line, fontSize = 15.sp, lineHeight = 21.sp, color = palette.onSurface)
-                            InstalledReleaseNotes.Kind.SECTION -> Text(line, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface,
-                                modifier = Modifier.padding(top = 14.dp, bottom = 4.dp))
-                            InstalledReleaseNotes.Kind.BULLET -> Row(Modifier.padding(vertical = 2.dp)) {
-                                Text("•", fontSize = 15.sp, color = palette.onSurface, modifier = Modifier.padding(end = 8.dp))
-                                Text(line, fontSize = 15.sp, lineHeight = 21.sp, color = palette.onSurface)
-                            }
-                        }
-                    }
-                }
-            }
-            Spacer(Modifier.height(24.dp))
-        }
-    }
+    val notes = remember { InstalledReleaseNotes.read(context) }
+    UpdateCenterContent(
+        state = state,
+        installed = BuildConfig.VERSION_NAME,
+        offered = PlayUpdates.offered,
+        sizeBytes = PlayUpdates.totalBytes.takeIf { it > 0 },
+        automatic = automatic,
+        onAutomatic = { on ->
+            automatic = on
+            prefs.edit().putBoolean("check_updates_automatically", on).apply()
+            UpdateCheckWorker.schedule(context)
+        },
+        onCheck = { check() },
+        onDownload = {
+            haptic?.play(HapticEngine.Event.TAP)
+            if (!PlayUpdates.download(context, launcher)) PlayMove.open(context)
+        },
+        onInstall = { haptic?.play(HapticEngine.Event.RELEASE); PlayUpdates.install(context) },
+        onOpenStore = { PlayMove.open(context) },
+        outsideStore = outside && !PlayUpdates.reachable,
+        notes = notes,
+        buildId = BuildConfig.THINN_BUILD_SHA.take(10),
+        onClose = onClose)
 }
 
 

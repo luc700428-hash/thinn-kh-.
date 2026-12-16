@@ -1,0 +1,14 @@
+{
+  "source": "Natural Earth 1:50m physical land",
+  "license": "Public domain",
+  "license_url": "https://www.naturalearthdata.com/about/terms-of-use/",
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_land.geojson",
+      "sha256": "e874b27a51d146452be360cafb3cc50c86001074a67d534113e6534682f9826b"
+    }
+  ],
+  "polygons": 1016,
+  "sha256": "86bfff437df03679938de33360e9e6486eb171b853ef45f3af4c93d0b9f0cf28",
+  "processing": "Outer rings only; rings smaller than 0.02 square degrees dropped; Douglas-Peucker 0.06 degrees; coordinates rounded to 0.01 degrees. One ring per line as lon,lat pairs. Used for the Christmas Eve globe; not a navigation chart."
+}

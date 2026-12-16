@@ -1005,6 +1005,8 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                     }
                     Spacer(Modifier.height(12.dp))
                 }
+                // Christmas Eve: where Santa is, from midnight on the 24th until he is home.
+                io.atmos.weather.santa.HomeSantaBanner(snapshot) { openWorkspaceDetail("life:santa") }
 
                     },trailing={
                 if (snapshot != null) {

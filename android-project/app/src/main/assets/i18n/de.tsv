@@ -112,6 +112,7 @@
 04e92669	Aktualisierung alle 60 Sekunden im Vordergrund; Netz- und Dienstverzögerungen nicht garantiert
 04f46149	Prüft etwa alle 60 Sekunden auf neue Berichte, solange die Erdbebenseite offen ist
 04fe9787	Vollbild-Wecker einrichten
+05171005	Johannesburg
 051d7408	Einstellungen für Vollbildbenachrichtigungen lassen sich nicht öffnen
 05346846	Morgengitarre
 05392204	Volltonfarbe
@@ -141,9 +142,11 @@
 0649c64e	Stimme {0}
 064a6cf4	Öffentliche Erdbebenberichte werden geprüft …
 065e8ed6	Zum Seismologischen Zentrum der CWA
+066263ad	Los Angeles
 066a7e5f	Diaoyutai-Inseln (Position schematisch)
 066bae5a	Qixi-Fest
 066e2130	Nachtmodus des Telefons
+0699626d	La Paz
 06a29a43	Erdbebenberichte können gerade nicht aktualisiert werden; bitte später erneut versuchen
 06ab457c	17. Nov.
 06b64b97	Alle
@@ -157,9 +160,11 @@
 0717c312	Übungen und Wiedergaben für Japan und Malaysia mit Warnton und Sprachansage in der Gerätesprache
 071def85	Wetter ist eine Vorhersage; maßgeblich sind die amtlichen Warnungen vor Ort.
 071e38fa	Freiheitsstatue, New York
+0727c604	Schlitten 1
 0730e6d3	Aktueller Standort · {0}, {1}
 0735bad2	Gefrierender Regen
 077f3d59	Hm… bin wach
+07897343	Bengaluru
 07a41a3d	Eingeschränkte Mobilität
 07a45544	Android-Systemprotokoll: {0}\n
 07a48191	 oder 
@@ -169,6 +174,7 @@
 07dbc24b	Standort
 07e1a0e1	Dein Empfinden
 07e44e95	Süßes oder Saures! Fröhliches Halloween
+0811e66d	Alle Geschenke verteilt. Frohe Weihnachten!
 081cce41	Morphing der Wiedergabetaste
 0839905a	Landwarngebiete: {0}. Prüfe, ob dein Standort betroffen ist.
 0848eac4	Powerbank (voll geladen)
@@ -194,6 +200,7 @@
 09237b88	Ätherisch · E-Piano und leichte Drums · 96 BPM
 0929958b	Leichte lange Ärmel oder kurze Ärmel
 092f333e	Leichte Triole, fein und sanft
+093575c8	Riad
 0967e1b9	Zimt
 096bc5ee	Taifun Nr. {0}
 096de5f5	Hydranten
@@ -220,6 +227,7 @@
 0a3cf9ed	Modellvorhersage (11 Tage, alle 6 Std.)
 0a40ec41	Hell
 0a41ad92	{0} konnte nicht abgespielt werden
+0a42353e	Colombo
 0a42594e	Landkreis Nantou
 0a5210f3	Für Tablets und aufgeklappte Foldables. Telefone behalten das Dock unten; schmale oder niedrige Fenster nutzen vorübergehend unten und kehren bei mehr Platz zu deiner Wahl zurück.
 0a55f2d0	Geisterfest
@@ -243,6 +251,7 @@
 0b293eb3	Wind
 0b2c8f38	Sonnenuntergang
 0b2cad85	 · erwartete max. Intensität {0}
+0b338d76	Das Update wurde nicht abgeschlossen
 0b431ef5	Seewettervorhersage aktualisieren
 0b6f3651	Erinnere mich
 0b718aa1	Minze
@@ -262,8 +271,10 @@
 0c699914	Taitung
 0c6de739	Erdbebenberichte
 0c7459c1	Tief {0}°
+0c7e22a4	Kuala Lumpur
 0c9fe510	Keine anstehenden Aufgaben
 0ca23abf	Schnee möglich. Achte auf glatte Straßen und tiefe Temperaturen.
+0ca7f582	Winnipeg
 0cb27a27	Radio (Kurbel oder Batterie)
 0cc8b14c	Welcher Tag geprüft wird
 0cdd97ee	Übergänge und Bewegungen vereinfachen
@@ -342,6 +353,7 @@
 105f3344	Diesen Wecker löschen
 10615931	{0} {1} Uhr
 10864cdb	Maximale Bodenbeschleunigung der letzten zwei Minuten
+10a8847c	Schau nach, ob neben dem Bett eine Überraschung liegt!
 10ab6ba7	Ausgeschaltete Ereignisse werden weiterhin normal gemeldet.
 10b116da	Verbinden
 10b134e7	Alles erledigt – los geht’s
@@ -387,6 +399,7 @@
 1292d915	Film
 12936a80	aktiv
 12aa7ad0	Speichern fehlgeschlagen; bitte Telefonspeicher prüfen
+12b01863	{0} % fertig
 12bfb22f	San Francisco
 12c56923	Tag · Sterne werden vom Sonnenlicht überstrahlt
 12d85ffa	Strömung fließt nach
@@ -402,6 +415,7 @@
 13448de7	Abendrot
 1353d46b	UV zu stark
 135841e4	Der Boden kann rutschig sein; geh vorsichtig
+1359c33e	Suva
 1365949a	Noch keine Berichte
 137afca5	Shalu
 137b9abe	Leichte Erschütterungen
@@ -490,6 +504,7 @@
 17440768	Wöchentlich
 17480fee	Bis zum Ende
 1755d3c2	Eckig
+177f15c6	Penang
 178eb7cb	Erschütterung erkannt · Intensität {0}
 17937943	Kleidung:
 1797c2e6	Wasserstandswarnungen aktiv
@@ -553,6 +568,7 @@
 1a30b986	Max. Intensität {0}
 1a35b12a	Sprachansage der Berichte
 1a365044	Keine gültigen Live-Daten · keine Intensität berechnet
+1a41865b	Buenos Aires
 1a4ebd0b	Überwiegend klare Nacht
 1a56025f	Historisches Szenario 21.09.1999 · keine Live-Warnung
 1a7058c5	Aktiviere es unter Einstellungen › Apps › thinn-khì › Benachrichtigungen.
@@ -676,6 +692,7 @@
 205e6dd6	Download fehlgeschlagen; bitte erneut versuchen
 20644b57	Diese Version wird über Google Play aktualisiert
 2079d304	Bedingungen (Benachrichtigung nur, wenn alle erfüllt sind)
+20acd482	Kathmandu
 20c02fe7	Starkregen: am Nachmittag Wolkenbrüche
 20cc7574	Platz für {0} Personen
 20d26407	Magnitude {0}.
@@ -705,12 +722,14 @@
 21a9d49c	Rose
 21acabcb	Willkommen beim monatlichen Futterplan!
 21bdc589	Vorabend des Mondneujahrs · Countdown
+21c48ca5	Ankunft in {1} gegen {0}
 21cda48b	Taifunverlauf ansehen
 21d973e2	Kaohsiung
 21e075fe	Achtung
 21e447c6	Vor Westsumatra (simuliert)
 21ebab26	Wiedergabe eines historischen Erdbebens. Es geschieht nicht jetzt und ist keine Live-Warnung.
 21fac0d5	Zufällig
+22307f71	Istanbul
 22350ce8	Keine aktuellen Erdbeben-Pushs
 225014f0	Warnungsarten und Töne
 2265bca4	Orte und Städte
@@ -765,10 +784,12 @@
 2460a15f	Ausgegeben {0} · Details in der App ›
 24794367	Ähnlich wie die tatsächliche Temperatur
 247d78d0	Schnee
+2484b802	Dein Zuhause
 2486fb30	Taipei 101 · Miniaturstadt
 248e2c3f	{0} · {1} km/h
 24926287	85 Sky Tower
 24c8146f	Übungstest · kein echtes Erdbeben
+254a4b84	Moskau
 25577e69	Historische Höchstintensität des 921-Bebens je Kreis (alte Skala);
 255f1c7b	Suchergebnisse · zum Speichern und Ansehen tippen
 255fe115	Gelee-Zurückfedern horizontal
@@ -831,6 +852,7 @@
 28a5d30e	Zhi Mang Xing
 28bbb65e	Original
 28bcf4e1	Erkennung · schwach
+28d50bcd	Fukuoka
 28d797cf	Geschätzte lokale Intensität für diese Übung: {0}{1}.
 28d84579	UV derzeit stark – schattige Wege nehmen, trinken und Pausen einlegen.
 28ded88b	Nicht notwendige Wege vermeiden, Türen und Fenster schließen, Gegenstände auf dem Balkon sichern; wenn du raus musst, auf Sturm, Starkregen und Verkehrssicherheit achten.
@@ -958,6 +980,7 @@
 2eb9494f	Stadt Kaohsiung
 2ed53642	Neuestes Erdbeben
 2ede7d8e	Celsius
+2edf4359	Build-ID
 2edfe84d	Regen {0}
 2eedf09a	Radarblitzer voraus
 2f027801	Dämmerung
@@ -980,6 +1003,7 @@
 301ef0ae	Max. {0}
 3028330e	Wellenrichtung (aus)
 302fc9d5	Landkreis
+30352b86	Perth
 303892ae	Liest deinen Kalender nur, ändert ihn nie
 3041e6e0	Kalenderwetter
 3059ef9c	Wird abgespielt …
@@ -1026,8 +1050,10 @@
 3296d259	Etwas Bargeld (auch Münzen)
 32a772b4	Juguang-Turm, Kinmen
 32ac3744	App zeigt: {0} · {1}°
+32b525f7	Phoenix
 32cdde3b	Keine aktiven Warnungen in diesen Daten.
 32ea1f57	Zuletzt geprüft: {0} (taiwanische Zeit; nur der Zeitpunkt der Prüfung)
+32ea27a1	Suche nach Updates …
 32eb9700	APK-Weiterleitung ist nicht HTTPS
 330933c5	Klingelton
 3317aff6	Umarmung~ so warm
@@ -1107,6 +1133,7 @@
 36a069c7	Zuhause · {0}
 36a5d6e4	Abfall innerhalb von 24 Stunden
 36ba4593	Im Schatten bleiben, anstrengende Aktivitäten draußen pausieren
+36cdbac4	Er war schon in {0}!
 36d1d48e	Gemeinsames Panel ein/aus
 36e4f917	Überschwemmung
 36f65a68	Zu „Meine Aufgaben“ hinzugefügt; Erinnerung am {1}.{0}. um 9 Uhr.
@@ -1138,6 +1165,7 @@
 37a37762	Berichtston
 37ad6dec	Wetter für den Arbeitsweg
 37b582ca	Hitzeempfindlich
+37bb0842	Baku
 37bb4078	Übung starten
 37cb3864	Aktualisierungshäufigkeit
 37cfad8d	Silvester
@@ -1162,6 +1190,7 @@
 38c907ea	{0}
 38d1c41c	Notfallrucksack vorbereiten
 38dc60dd	Limit in diesem Abschnitt {0} km/h
+38dd0e69	Als Nächstes: {0}
 39280750	Mondfest
 392f4fd4	Erdbebenwarnung · Drittquelle · Meldung {0}
 39313b4c	Zeit zwischen den Wellen
@@ -1174,6 +1203,7 @@
 39868459	Wird nach Empfang 30 Minuten angezeigt; bei einem neuen geprüften Bericht automatische Aktualisierung.
 399078e7	Erdbebenwarnungen, Wetterwarnungen, Regen- und Weckererinnerungen
 39919a5f	Neuer Wecker
+399b7ed6	Neu-Delhi
 39bd0a1b	Ungesund
 39bea97a	Karte der Stationen und des Epizentrums in Taiwan
 39bf7b02	Ich lass mich so gern von dir streicheln
@@ -1221,6 +1251,7 @@
 3ba20773	{0} beobachtet {1}
 3ba58845	JMA-Hypozentrum und Intensität
 3ba89d19	Benachrichtigungen sind aus – Erdbebenwarnungen und Regen-Countdowns können nicht erscheinen.
+3bcbca69	Rangun
 3bd0f606	Bitte zuerst den Notfallwarnmodus aktivieren
 3bd3ceff	Wir erinnern heute Abend an die Installation
 3bd49c1e	Gerade aufgenommenes Foto bearbeiten
@@ -1234,6 +1265,7 @@
 3c185dfb	{0}° Unterschied zwischen Morgen und Abend; Zwiebellook ist am praktischsten
 3c213786	Verhaltenshinweise
 3c21b6a0	Google Play lädt Updates herunter und installiert sie. Du kannst die App währenddessen weiter nutzen.
+3c312738	Kapstadt
 3c4b8116	Zeitweise unter 4 °C – besonders auf Kälte achten. Kopf, Hals und Gliedmaßen warm halten; ältere Menschen und Kleinkinder sollten nicht lange draußen bleiben.
 3c537aea	Nächster persönlicher Eintrag in der Freund-Uhr
 3c7623ac	Warte auf Magnitude und Epizentrum von der Quelle …
@@ -1264,6 +1296,7 @@
 3da75b17	Skyline, Freund, Uhr und stündliches Wetter
 3dc38c1e	{0} (Übung)
 3dc41f4e	Standard: 3
+3dcadaa9	Caracas
 3dda95a4	Kaum Regen
 3ddd9e1f	┄ Amtliche Vorhersage →
 3de05e17	Erinnert dich, wenn sich das Wetter bei deiner Familie ändert, und sendet mit einem Tipp eine Grußkarte
@@ -1337,6 +1370,7 @@
 40d57d6a	Intelligente Wetterstimme
 40d6a63a	Starkwind
 40e6e38e	Vollbild-Wecker noch nicht erlaubt; auf dem Sperrbildschirm erscheint evtl. nur eine Benachrichtigung.
+40ebdd4e	Auf dem Heimweg zum Nordpol
 41105b5d	Abschnittskontrolle, {0} lang, Limit {1}
 41293266	Schnee
 412c0b2c	Stern
@@ -1367,21 +1401,25 @@
 425a6956	Ungesund für empfindliche Gruppen
 42608051	Sonnenschein
 426efaa7	Polarlicht-Party
+427c8ae0	Lissabon
 427e38bb	Vor dem Losgehen die neueste Regenvorhersage prüfen
 4288bfc3	Im Ausland wird das globale Radarmosaik genutzt; gröber als Taiwans CWA-Radar, auf See evtl. leer. Karte © OpenStreetMap contributors.
 429fe302	Nächstgelegene
 42a44318	Hinzugefügt
 42af16c3	Aufgabe bearbeiten
 42bb1ef1	, {0}
+42c67a81	Anchorage
 42ebc045	Haupt-Dock · {0}
 42ec8763	Liest nur Termine der nächsten 7 Tage mit Ortsangabe; die Daten bleiben auf dem Telefon.
 42ee4c87	Zuhause
 430e2ac7	Live-Updates aktivieren
 431ab666	Dieses Telefon
+431b4a5f	Sendai
 4321bb05	Schütze Kopf und Nacken; zögere das Schutzsuchen nicht hinaus, um aufs Telefon zu schauen
 432e85a6	Bewegungsrichtung {0} · nähert sich laut Vorhersage Taiwan, Penghu, Kinmen und Matsu
 435c8430	Mampf mampf~
 435d6058	M+ Rounded
+436b4030	Santiago de Chile
 4370fe7d	Leichter Regen – Straßen rutschig
 437d73b2	Windrichtung nicht angegeben
 43832b19	Sonnenschutz: Jacke, Hut oder Schirm
@@ -1389,6 +1427,7 @@
 43a20e4d	Standort wählen
 43a9885e	Kann durch Energiesparen unterbrochen werden · auf Uneingeschränkt stellen
 43adc62b	CWA · Taifunwarnung für See
+43b3a7bb	Port Louis
 43c52955	Tag
 43d55542	Ja, ich sitze im Zug
 43dc026e	Lebensmittel
@@ -1414,6 +1453,7 @@
 447f60fb	Erdbebenberichte (keine Frühwarnung)
 4492ada3	Daten nach dem Erdbeben, keine Frühwarnung
 4495bf14	Niedrig
+44970505	Wien
 449fe339	Testdaten
 44a5ace0	Weitere Optionen
 44a5d037	Himmel jetzt
@@ -1440,11 +1480,14 @@
 45776e81	Pendeln
 457cb99e	❄ Gefrierender Regen
 45800aae	Erdbebenbericht eines Drittanbieters
+459f71f2	Aktualisierungen
 45b51ae8	Wecker
 45bda956	Flüssigeres Ziehen beim Bearbeiten der Startseite; Wettermeldungen mit wählbarer Dauer und mit einem Tipp rückgängig
+45d00eb4	Auckland
 45f70d8f	 · integriert
 46001dc1	 + Android-16-Live-Updates
 4608490a	Abends beim Rausgehen auf Temperaturwechsel achten
+461436c9	Die App startet von selbst neu.
 46184488	Schwarzer Hintergrund, große Schrift, keine Animation; für Stromausfälle
 463516aa	Farben: historische Höchstintensität des 921-Bebens (alte Skala) · Wellenkreise veranschaulichen die Übung
 4641f8c1	Verbindung zur amtlichen Seite fehlgeschlagen. Bitte erneut versuchen.
@@ -1509,6 +1552,7 @@
 4a27bf04	Milchglas
 4a346e76	Schneeregen
 4a497796	Lage des Epizentrums noch unbestätigt.
+4a4b218d	Malé
 4a4e0e64	Im Umkreis von 3 km
 4a582269	Bewegung reduzieren
 4a5837e7	Gegen {0} Uhr
@@ -1540,6 +1584,7 @@
 4bd731d9	Heute außerdem beachten
 4be9b06a	Bevorstehend · in Kraft ab {0} (taiwanische Zeit)
 4c060d83	Osttor
+4c061a8e	Geflogene Strecke
 4c185bb2	Radardienst derzeit nicht erreichbar; die Karte funktioniert weiter, bitte erneut versuchen
 4c2c02d1	In den nächsten 12 Stunden kaum Regen
 4c303181	Ablaufdatum festlegen
@@ -1576,6 +1621,7 @@
 4e2883d8	Xiluo-Brücke
 4e3194e3	Dieses Gerät hat keinen nutzbaren Beschleunigungssensor
 4e36f635	Feucht; trocknet langsam
+4e44ac5d	Chengdu
 4e5720e6	In {0} gegen {1} Uhr {2} % Regenwahrscheinlichkeit – Schirm nicht vergessen.
 4e5c6120	Halloween
 4e5cbdcd	Hervorragend
@@ -1681,6 +1727,7 @@
 52f5e5fe	Wenn es anders ist, tippen Sie auf das Wetter, das Sie sehen
 52f92d55	Macht Spaß~
 530f5951	Ansehen
+53126687	Taschkent
 531b71f5	Zeigt immer das aktuelle Wetter, bei Ereignissen das Ereignis
 5324c8cb	Polarlicht-Synth
 5340a15a	WSW
@@ -1701,6 +1748,7 @@
 5413d7f5	Ein erfolgreiches Abo bedeutet weder, dass das Backend bereitsteht, noch, dass eine rechtmäßige Echtzeit-Warnquelle vorliegt. Vor dem Aktivieren müssen Cloudflare Worker, FCM-Versand und Tests auf echten Geräten abgeschlossen sein.
 5444f069	Nationaltheater Taichung
 54474c32	Dialog-Skalierung
+546dfda6	Ganze Welt
 548183cd	Wahrscheinlichkeit gefrierender Regen
 54aa418f	Start, Pause, Runden und Zurücksetzen
 54af9cf7	Klaviermelodie · 14 Wetter-Arrangements
@@ -1720,6 +1768,7 @@
 5576f332	Höchste Bildrate
 5585f367	In {0} gab es einst ein Erdbeben der Magnitude {1}.
 5587c53f	Systemstandard (Nicht-Samsung-Telefone)
+55a8ce60	Teheran
 55aa3854	Lege Zuhause und Arbeit (oder Schule) fest, um das Wetter beider Orte nebeneinander zu sehen – mit Erinnerung 15 Minuten vor dem Losgehen.
 55abc1e8	Nach dem Unterstützen erscheint eine besondere Dankesanimation
 55c4d396	Abnehmende Sichel
@@ -1728,8 +1777,10 @@
 56072393	Diese Bedingung entfernen
 560a37e5	Quelle meldet Wartung
 5611cd2c	Kreise mit Landwarnung
+5612e55f	Unterwegs nach {0}
 561effd3	Neue Version
 563ab143	Neu verbinden
+564c82c0	Hat gerade {0} verlassen
 56575ac7	Empfindliche Gruppen: lange Aktivitäten im Freien meiden
 5662883c	Punkt mit Strahl
 5696436c	Regen in der nächsten Stunde wahrscheinlich
@@ -1780,9 +1831,11 @@
 585add7d	Source Han Sans KR
 585c5147	Klingelt
 5868a05b	Deutlich spürbar
+586a2e63	Verteilt
 587e1219	Wiedergabe pausieren
 588a79c5	Die Erdbebenüberwachung im Hintergrund wird nicht durch Energiesparfunktionen unterbrochen
 58917cfa	Die Bildwiederholrate ist nicht gleich den tatsächlich gerenderten FPS; Energiesparen, Temperaturbegrenzung und Telefoneinstellungen haben das letzte Wort.
+58a2acd0	Miami
 58abc610	Tiefstwert heute Nacht etwa {0}°, {1}° kühler als jetzt
 58af6876	Morgenlicht
 58af7bbe	Ruhigere Aufnahmen beim Gehen
@@ -1796,6 +1849,7 @@
 58e9541f	Zu fester Zeit
 58ee4491	{0} Warnung · {1}
 58fa8e25	Absturzprotokoll kopieren (zur Behebung von Werkzeuge / Einstellungen)
+58ff332e	Verteilt Geschenke in {0}
 59021f74	Eher kalt
 590279b8	Lyriden
 5906446f	Anpassen
@@ -1837,9 +1891,11 @@
 5a8b24ae	Lanyang-Museum
 5a8e5d08	Systemspeicher knapp
 5a96763a	Timer: noch {0} Min. {1} s
+5aa62417	Vancouver
 5aa9c53e	Kein Mondaufgang an diesem Tag
 5abffe65	Angezeigte Stunden
 5ac0f135	Meine Orte
+5acddc5f	Nouméa
 5acfcb69	Jacke dazu
 5ad88508	Warte auf Wetterdaten
 5adbb90e	Warnfenster, Countdown und Sprachansage – auch auf dem Sperrbildschirm
@@ -1852,6 +1908,7 @@
 5b165847	Weckzeiten und Wiederholungen werden auf diesem Telefon gespeichert
 5b16a5f8	Drei elektronische Pieptöne mit fester Tonhöhe, ohne Melodie.
 5b202dff	Derzeit keine überprüfbaren amtlichen Wahrscheinlichkeiten; bitte später erneut versuchen. Fehlende Werte bedeuten nicht 0 %.
+5b256093	Jakarta
 5b26889c	Kälte- oder hitzeempfindlich, Kleidungsstil und ab welcher Regenwahrscheinlichkeit an den Schirm erinnert wird
 5b321088	Benachrichtigungen zu neuen Versionen
 5b3acc39	Innen
@@ -1941,6 +1998,7 @@
 5f1cb099	Auch bei unbekannter Intensität warnen
 5f38aa3d	Quelle {0} · Meldung {1} · ID {2}
 5f3a4d86	Das Wichtigste heute
+5f42549a	Geschenke packen
 5f4471d8	Danke für {0}.
 5f52e6bc	Animation wird vorbereitet …
 5f5930aa	Letzte 7 Tage
@@ -2007,6 +2065,7 @@
 62268ba5	Taifunkarte verkleinern
 6263e97e	Dieses Gerät unterstützt einen Haptikmotor; die tatsächliche Stärke hängt von Hardware und System ab.
 62672307	Schwitze leicht
+627fb47b	Der Weihnachtsmann ist sicher am Nordpol zurück.
 628183a9	Noch keine Wetterdaten; zum Aktualisieren zum Startbildschirm zurückkehren.
 6290a1a9	Kyōto
 62a4f5ae	Schönes Wetter, lass uns spazieren gehen!
@@ -2048,6 +2107,7 @@
 647bcf7e	Widget-Wetter jetzt aktualisieren
 648ff362	Frohes Mondfest · Vollmond und Familie vereint
 649f06fd	Neu-Taipeh
+64a348a4	Ho-Chi-Minh-Stadt
 64b0ce56	Als Live-Update angezeigte Ereignisse
 64b3a8b4	Leoniden
 64b6add6	Vor dem Regen benachrichtigt werden
@@ -2078,9 +2138,11 @@
 65b0f339	Milchglas
 65c24b7d	thinn-khì Darstellungsprotokoll
 65c48268	Etwa 1 Minute
+65c8c53e	Saisonal
 65ced6e5	Bericht einklappen
 65d18de3	{0} · letzte Beobachtung {1}
 65d2b5f0	Wasserzeichen-Vorschau: {0}
+65d3208d	Pago Pago
 65d3b3e9	System-Sprachausgabe (evtl. Google)
 65dd5e94	Wiedergabe beenden
 65fcbd09	Entfernen
@@ -2100,6 +2162,7 @@
 66c9c66b	Suchen
 66d5f920	Meldung · Gültigkeitszeitraum prüfen
 66ddf211	Wartung
+66de0ca1	Nordpol
 670d19d5	Zuhause wählen
 672cf5ab	OSO
 672f8333	Nördliche Tauriden
@@ -2215,6 +2278,7 @@
 6c4e1f96	Gut zum Autowaschen/Campen
 6c64abfa	Tipp mich an~
 6c66e7ae	Einfarbig
+6c7ff4c3	Gelandet
 6c9e4984	Stationsintensität ab 2
 6ca839db	Taipeh
 6cb1cc0f	Brise (klassisch)
@@ -2242,6 +2306,7 @@
 6dcbbcc5	{0} Grad Fahrenheit
 6dde2bc4	Morgen starker Temperatursturz
 6de832c3	, gefühlt etwa {0} Grad
+6dfe3cc3	Gerade am Nordpol gestartet
 6dffdbb8	Wird aktualisiert
 6e0104b7	Traube
 6e0add0c	Regen-Balkendiagramm
@@ -2262,12 +2327,15 @@
 6e9bb9bd	−1 Stunde
 6eb9315f	Sprachhinweise ausschalten
 6ec6e386	Nordwestpazifik
+6edd0d73	Canberra
 6ee3f299	4 Bilder
 6ee52721	Familienmitglied hinzufügen
 6ee5a1d0	Senden fehlgeschlagen – prüfe, ob Benachrichtigungen an sind.
 6ef217d3	Zhuifen
 6efcff4b	Schriftstärke
+6f0ddae5	Gleich fertig.
 6f26354e	Xizhi
+6f3f3c8b	São Paulo
 6f438c2d	Verbindung zu den Live-Erdbebendaten von ExpTech; die Zustellung von Warnungen ist nicht amtlich garantiert
 6f5eeea5	Guten Morgen! Heute 22–28 °C, wolkig mit sonnigen Abschnitten, Regenwahrscheinlichkeit 20 %. Ein Taschenschirm wäre gut.
 6f6d86b2	Die höchste Regenwahrscheinlichkeit in den nächsten sechs Stunden liegt bei etwa {0} Prozent. Ein Taschenschirm wäre gut.
@@ -2384,6 +2452,7 @@
 75bbf12f	Bildstabilisierung
 75bc145b	Di., 17. Nov.
 75d35f10	Start und Alltag
+75dc1a92	Seattle
 75e74a4d	In {0} morgen Tiefstwerte um {1}°, {2}° kälter als heute – etwas mehr anziehen.
 760177be	Systemmitteilungen öffnen
 7606487b	Samsung TTS bevorzugen
@@ -2412,6 +2481,7 @@
 7771e530	Kugelrunde, verspielte Schrift
 777dd7cd	Jede Berechtigung lässt sich überspringen und später in den Einstellungen aktivieren
 77918fa7	Erdbeben nahe {0} · auf Nachbeben achten
+779d9e84	St. John's
 77b3844d	Das geprüfte Installationspaket konnte nicht gespeichert werden. Bitte erneut versuchen.
 77c3a54f	Makro
 77dfba3b	Weckerlautstärke verwenden
@@ -2419,6 +2489,7 @@
 78178424	Danach　{0} · {1}
 781b99ea	Vorschau beenden
 782014fa	Grundlage: {0}
+782cd1f3	Weihnachtsmann-Tracker
 78344a66	Erscheinungsbild und Bedienung
 78372eb3	Unterbringung möglich
 78403159	Zupfen
@@ -2436,6 +2507,7 @@
 78bc192a	Hongkong
 78bdc480	Wetterdetails und Luftqualität
 78c2b264	Bei einem Erdbeben bekommst du eventuell nur eine Benachrichtigung
+78cd766f	Route planen
 78dfd181	Für {0} gilt eine Landwarnung. Vermeide unnötige Wege und bereite dich auf den Taifun vor.
 78ef1b54	thinn-khì · ExpTech-Live-Warnungen und Sicherheitshinweise
 78f5b9c1	Leichter Langarm
@@ -2459,6 +2531,7 @@
 7a327141	Durchschnittlich
 7a3ff2b9	Frontkamera spiegeln
 7a48db9f	Unbedingt
+7a588ab8	Darwin
 7a5f3013	Luftqualität AQI
 7a6b8201	Feucht
 7a746c84	Auf jedem Telefon einzeln einstellen. Samsung TTS benötigt eine installierte Offline-Stimme für traditionelles Chinesisch; Bixby ist kein öffentliches TTS.
@@ -2476,6 +2549,7 @@
 7b8e2508	Orte
 7b922f39	Anzeige: {0}
 7b92f8ce	Erinnerungen an deine Einträge
+7b9823ef	Die App startet zum Installieren neu – nur ein paar Sekunden.
 7b9d7515	Verbindet sich eigenständig mit dem öffentlichen DPIP-SSE-Endpunkt von ExpTech. Dies ist nicht die offizielle TREM-Lite-Android-App und kopiert deren AGPL-Code nicht. Prüfe vor kommerzieller oder großer öffentlicher Nutzung die API-Bedingungen.
 7ba4169d	Einen guten Tag, ganz entspannt.
 7babfe70	{0}
@@ -2488,6 +2562,7 @@
 7bfd69e8	Erneut versuchen
 7c11759b	Links
 7c16d8a7	AQI, PM2,5 und Ozon; der Begleiter trägt bei schlechter Luft eine Maske
+7c23d11e	Manila
 7c2ce6e1	◌ Staub
 7c2eedf0	Derzeit kein Taifun
 7c311a4a	Freund-Animationen
@@ -2500,6 +2575,7 @@
 7c60b727	Neue Meldung zum selben Erdbeben
 7c6df640	{0} · ca. {1} MB
 7c73f921	Gefrierender Regen
+7c7769bf	Norden oben
 7c78e87a	Nach links wischen zum Entfernen
 7c7a4b65	Migräne
 7c81bca0	OTA-Versionsinfo wird nicht über HTTPS geliefert
@@ -2507,6 +2583,7 @@
 7c8a398c	Luftdruck-Beschwerdewarnung
 7c8c379d	Schweres Gewitter mit Hagel
 7ca810d0	Amtlicher RSS derzeit nicht lesbar: {0}
+7cb307d8	Kiritimati
 7cf63195	Regen in den nächsten 6 Stunden
 7cfe8b33	Regen möglich innerhalb von {0} Std.
 7cfedfc5	Mein Chibi-Begleiter
@@ -2514,6 +2591,7 @@
 7d018f28	Keine Aufzeichnung zu diesem Beben
 7d0c7a5c	Verbindung der Live-Erdbebenüberwachung
 7d11704b	Die Wellenkreise der Wiedergabe zeigen die Zeit
+7d283ff6	Der Weihnachtsmann macht sich am Nordpol bereit
 7d308c99	Telefon an den Himmel halten oder mit dem Finger ziehen
 7d341c0a	Speicherverteilung
 7d34811a	Shulin
@@ -2536,6 +2614,7 @@
 7e1465ba	In Sternschnuppennächten ziehen auch über den klaren Nachthimmel der Wetter-Startseite ab und zu Meteore
 7e1e7e22	Protokoll kopieren
 7e448ca5	Lüften
+7e4ac5c5	Eine neue Version ist verfügbar
 7e699ac9	; heiß – ausreichend trinken
 7e77cdba	; Sonnenschutz nicht vergessen
 7e8f7dc8	EMSC-Livebeben
@@ -2567,6 +2646,7 @@
 7ff359be	Vorhersage: CWA Open Data Platform
 8006e9cf	Bequeme warme Hose
 8009de45	Kleidungsstil
+8010987a	Letzter Halt
 803d11ca	Noch {0}, damit Hinweise pünktlich ankommen
 8040b05b	Widgets
 80501d64	Straßen können rutschig sein
@@ -2612,12 +2692,14 @@
 823a07fb	Wiederholen
 8243043f	Vorab benachrichtigen
 826be2a8	Limette
+8272a537	Rentiere aufwärmen
 8275c592	Stündlich
 829639f9	Mondneujahr
 829dbaf2	Große Unterstützung für Server und Entwicklung
 82a7af14	pro Stunde
 82a87640	Termine erscheinen hier
 82baedb3	Einige Warnkategorien sind aus
+82c7cd1c	Diese Kopie stammt nicht aus Google Play. Aktualisiere sie im Play Store.
 82f4a409	Taschenschirm oder leichten Regenmantel mitnehmen; in den nächsten 6 Stunden ist Regen möglich
 82fee977	Standort {0}; Wetter aktualisiert
 8300942d	Löschen
@@ -2634,6 +2716,7 @@
 83aff03f	Erdbebenwarnungen und Wecker erscheinen direkt auf dem Sperrbildschirm
 83be0346	Sonnenuntergang in etwa {0} Std. {1} Min.; achte am Abend draußen oder beim Fahren auf das wechselnde Licht.
 83da056a	Breitengrad
+83de4464	In der Luft
 83e9ba79	Ton: stumm
 83fa72e0	{0}° schwüler als gemessen
 84017356	Temperaturspanne
@@ -2682,6 +2765,7 @@
 85f59300	Dicker Mantel und Schal; warm halten
 85ffbf0d	Taipei 101
 860a002e	Gangshan
+8621647a	San Juan
 86285cb1	Standort
 8652e21f	Einstellungen prüfen
 8679066c	Wetter für eine leichte Jacke
@@ -2707,10 +2791,12 @@
 87eec75c	App öffnen
 87f2f73c	Wird geprüft
 87feb240	Hält alles am Laufen und wachsen
+88218876	Alle Geschenke verteilt
 882a198a	{0} erwartete Intensität {1}.
 882f4d41	Philippinen
 883279b1	Update fehlgeschlagen
 883d882a	Amtlichen Bericht ansehen
+884e1e41	Chicago
 884ec700	Zuerst das Wetter in {0}.
 88588682	Gewitter: freies, hoch gelegenes Gelände und Aktivitäten im Freien meiden, amtlichen Warnungen folgen.
 8858fdfe	Erfordert deine Zustimmung; umfasst nur Taiwans Hauptinsel und die vorgelagerten Inseln und gibt sich nie als amtlicher Cell Broadcast aus.
@@ -2731,6 +2817,7 @@
 89325a08	ExpTech DPIP · inoffizielle Weiterleitung durch Dritte
 8957feb3	Geschätzte Intensität je Kreis
 895c080b	Uneingeschränkte Akkunutzung
+8970b332	Harbin
 89920500	Ab Android 16 können Pixel und Stock-Android-Telefone Widgets auf den Sperrbildschirm legen: alle thinn-khì-Widgets gehen und verbergen Privates wie oben eingestellt. Xiaomi, OPPO usw. verwalten ihren Sperrbildschirm selbst; nutze den Wetterstatus unter Insel und Live Updates.
 899811e9	, {0} ausgewählt
 8998f655	Trocken und sonnig: Bettzeug lüften
@@ -2765,6 +2852,7 @@
 8ab04287	Seewarnung
 8abb0700	Winddichte Jacke; bei Kälte mit warmer Zwischenschicht
 8aca8c7d	Maximale Auflösung erreicht
+8ad34a1f	Geh früh schlafen – er kommt erst, wenn alle schlafen.
 8ad9c8ee	Mehr
 8ae7cfcd	Heiß; viel trinken
 8af04e43	Stadt Hsinchu
@@ -2816,6 +2904,7 @@
 8c99dccb	Smarter Alltag
 8c9eff25	Warte auf gültige Daten
 8cde7e25	✚ Epizentrum
+8ce44c7c	Kalkutta
 8cecf5a5	Und nun das Wetter für heute.
 8cf13a42	Stationen: NIED · Karte: Global Map Japan (GSI)
 8cfe791e	Geminiden
@@ -2887,12 +2976,14 @@
 90193cff	Was anziehen
 902afacd	Diese Version ist bereits installiert. Bitte erneut nach Updates suchen.
 904996a1	Nur Text abrufen
+90636f72	Wellington
 90652098	Kolosseum, Rom
 90680009	Schuhe
 9069d8e9	Live-Erdbebenüberwachung läuft weiter; Fixierung gelöst
 907b6b91	Heute heiß – luftig anziehen
 908ab9cd	Neuestes gespeichertes Wetter auf der Insel zeigen
 90a2f829	Vorliebe: {0}
+90be760a	Zurück am Nordpol
 90c6abe9	Starker Staub; draußen gut schützen
 90c78f88	Push- und Datendienste
 90d75166	Geschätzter Schneefall {0} cm; auf Glätte und Unterschiede nach Höhenlage achten.
@@ -2954,6 +3045,7 @@
 93ad9fbc	Unterwegs
 93ae4bc5	Schönes Wetter
 93c14ecb	Werkzeuge
+93c5f1f9	Reykjavík
 93cc91e4	11-Tage-Vorhersage derzeit nicht verfügbar
 93ce0f17	AQI {0}; Fenster besser schließen
 93de01be	Live-Updates auf Samsung-Handys wieder in der Now Bar; kein Einfrieren mehr beim Start, beim Tabwechsel oder bei Widget-Updates
@@ -3043,6 +3135,7 @@
 97d797e2	Erlaubt: Erdbebenwarnungen können deinen Standort auch bei geschlossener App nutzen
 97ea5703	Regen möglich; Taschenschirm mitnehmen
 97ee1f8c	Ältere Berichte konnten nicht geladen werden; zum Wiederholen tippen
+97fe4f69	Port Moresby
 98066138	Empire State Building, New York
 98085b8e	Alle ausschalten
 980a2a9b	%02d:%02d · tippen, um den Weckbildschirm zu öffnen
@@ -3070,12 +3163,14 @@
 990ec594	 · Ankunft in etwa {0} s
 99397a4a	Stabil
 994a03c9	Vorhersagezeit
+995f25b8	Rio de Janeiro
 99926dc4	Vor dem Rausgehen den Regentrend prüfen
 999e598e	Öffnen
 99b18012	Jupiter
 99b879e9	{0} Stationen · {1} mit gültigen Beobachtungen
 99c09ccf	❄ Schnee- und Glättevorhersage
 99cdfc08	Zum Startbildschirm
+99e0141a	Havanna
 99e6cc7c	Gemessene Höchstintensität je Kreis
 99f67387	Übungsbenachrichtigung abbrechen
 9a0aaced	{0} Intensität {1}
@@ -3089,6 +3184,7 @@
 9a39ca99	 · Du bist hier
 9a3beb30	Möglicherweise mehr Schwebstaub
 9a3c9e08	Vibrieren beim Streicheln
+9a48d7df	Busan
 9a5446b3	nachm. 
 9a76a1de	Sturm
 9a8d29c5	Modelldaten derzeit nicht verfügbar; Satellitenbilder sind weiterhin abrufbar
@@ -3134,6 +3230,7 @@
 9c311778	Überwachungsfeld
 9c5b2a46	Etwa {0} cm Schnee liegt
 9c5f43a2	Ostchinesisches Meer
+9c5f88c5	Play Store öffnen
 9c6a810e	Küste, Häfen und Aktivitäten auf See meiden und verfolgen, ob eine Landwarnung ausgegeben wird.
 9c7d4509	Zeigt das Wetter an deinem Standort und schätzt, wann Erdbebenwellen eintreffen
 9c7dc360	Frost
@@ -3201,6 +3298,7 @@
 9f5faa41	Eingetroffen
 9f697304	Neptun
 9f6af06c	Heiter bis wolkig
+9f7c2446	Kuching
 9f834b73	Mit {0} verbinden
 9f8d2bec	Meer und Himmel
 9f988179	Die CWA-Daten sind veraltet
@@ -3218,9 +3316,11 @@
 9fe08bda	Heller Doppelton
 9fe59227	Sportlich
 9ff1c457	Stabiles Wetter
+a0029ce7	Bogotá
 a0096ff2	Streichel mich nochmal~
 a022bd27	Mitternacht
 a02eb2c9	Ja – jetzt ist es nicht kalt, aber innerhalb von 6 Stunden kühlt es ab
+a02eb66f	Es wird nicht automatisch geprüft. Tippe hier bei Bedarf auf „Nach Updates suchen".
 a0451c97	Abbrechen
 a045bfa9	Ergebnis schon vor der Aufnahme sehen
 a04cc8f7	Wird aktualisiert
@@ -3254,6 +3354,7 @@ a1dba421	Foto konnte nicht gelesen werden; bitte erneut aufnehmen
 a1ef742c	In letzter Zeit keine Warnungen empfangen.
 a2007845	Seit {0} Tagen abgelaufen
 a21ac726	{0}\nHinlegen, schützen, festhalten · {1} Meldung {2}\nIntensität und Ankunft sind Schätzungen des Telefons; folge den Behördenwarnungen
+a22435bd	Live
 a22b8a50	Aus
 a232aade	See- und Landtaifunwarnung
 a24a929e	Zum Wechseln auf eine Einheit tippen; ⇄ tauscht Quelle und Ziel. Die Umrechnung funktioniert offline.
@@ -3281,6 +3382,7 @@ a3d122af	Stationskoordinaten noch nicht verfügbar
 a3e1ec09	Häufig mobile Blitzer voraus
 a3e40c1a	{0} Termine in den nächsten 7 Tagen
 a403fc52	Zum Zoomen zusammenziehen, Stationen antippen · Wellenkreise sind eine zeitbasierte Veranschaulichung
+a4089a44	Sapporo
 a412d099	Gegen {0} Regen möglich ({1} % Wahrscheinlichkeit)
 a412d8dc	Amtliche Taifundaten aktualisieren
 a4301295	Woher die Wellen kommen
@@ -3329,6 +3431,7 @@ a5e2d063	Live-Status
 a5eefcd1	thinn-khì – Wetter mit Ruhe
 a5efd947	Beste Zeiten zum Rausgehen und Tagesindizes
 a60b6deb	Modell kann nicht angezeigt werden: {0}
+a6124282	Halifax
 a634bf72	Was anziehen
 a63764d3	Schützen
 a6478f22	Der hellste Teil der Milchstraße. Am besten fern von Stadtlicht in mondlosen Nächten.
@@ -3405,6 +3508,7 @@ a8cee9bc	Hukou
 a8d4f42e	Keine Berechtigung für exakte Wecker; der Wecker klingelt evtl. verspätet.
 a8eaea9a	Hänger-Protokoll (nur auf diesem Telefon, wird nie hochgeladen)
 a8fc7952	Rosiger Teint
+a90e411d	Helsinki
 a911c9f0	Supermärkte
 a9351af9	N
 a93d3244	Zwei weiche Töne, klar und präzise
@@ -3456,6 +3560,7 @@ ab1ec534	Benachrichtigungen nutzen den unter Einstellungen › Benachrichtigunge
 ab21845a	Nicht nötig
 ab238f37	Taschenlampe und Ersatzbatterien
 ab2712b4	Höhe
+ab2baa2a	Auf einem Dach
 ab3087bb	Ausklappen
 ab3b2f32	Abo wird beendet …
 ab3d45be	Die gewählte Sprachausgabe konnte nicht starten; kein automatischer Wechsel zu Google
@@ -3492,6 +3597,7 @@ ad0765fd	Gefühlt unter 10°; warm anziehen
 ad0b2181	Regenwahrscheinlichkeit
 ad145631	Orangenlimo
 ad2981a9	Anzeige & Bedienung
+ad3e9b87	Boston
 ad400807	Gefühlt 26°
 ad4c7166	Warnung ansehen
 ad4fc78c	Warum dieses Outfit
@@ -3508,6 +3614,7 @@ adbfb242	Lange Hose (Jeans / Baumwollhose)
 adc29ea6	Eltern
 add2d106	Keine
 addfcb6b	Ja
+ade02109	Alles aktuell
 ade46483	{0} / {1} vorbereitet
 ade6aa00	Tongluo
 adf259e7	Sprachausgabe startet nicht; kein Wechsel zu Google
@@ -3550,6 +3657,7 @@ af804cb9	Warte auf Synchronisierung
 af86af7a	In {0} könnte es stark regnen
 afa828f6	Daten nicht verfügbar
 afa8d3fa	Taoyuan
+afae3adf	Kairo
 afcad88e	Hitzeindex bis {0} ({1}); Mittag meiden, viel trinken
 afe6fef7	Rotlichtblitzer
 afee5a79	Informationen nach Beben
@@ -3635,6 +3743,7 @@ b3d02d0b	; neueste Version wird erneut geprüft
 b3d3f1c1	Erwartete Intensität {0}
 b3e56e2f	Eher warm
 b3f3d2a0	Bitte Abfragestatus prüfen
+b40f2339	Du wirst benachrichtigt, wenn es eine neue Version gibt. Google Play lädt sie, während du die App weiter nutzt.
 b415f016	Große Temperatur
 b42664f9	Aus: Dein Gebiet erscheint nicht
 b43d8505	Langarmoberteil oder leichter Strick
@@ -3655,6 +3764,7 @@ b4ccbd8f	Beim Tippen
 b4cd4e90	Xiaomi-Fokusbenachrichtigungen / Super Island
 b4cfb1c9	Ablaufdatum {0}
 b4d5081b	Großer Buddha von Baguashan
+b4fa4e01	Nicht fertig
 b50454bd	Für japanischen Text
 b50d2253	Geh an einen Ort mit freier Sicht auf den Himmel; meist dauert es einige Sekunden bis eine halbe Minute.
 b519cb30	Aufgabe löschen
@@ -3667,6 +3777,7 @@ b55374a8	Okinawa
 b566e699	Einen schönen Nachmittag.
 b5699588	Das System meldet kein unterstütztes Protokoll für Fokusbenachrichtigungen
 b569afcc	Zitrone
+b570ab32	Hanoi
 b588024b	An Schirm erinnern, wenn die 6-Stunden-Regenwahrscheinlichkeit {0} % erreicht
 b589464a	Stadt Taoyuan
 b592735d	Wahl zwischen Celsius °C und Fahrenheit °F, dazu Traditionelles Chinesisch (Hongkong)
@@ -3685,6 +3796,7 @@ b62afe25	; zum Wäschetrocknen auch die Luftfeuchte beachten
 b6559780	Ton: an
 b6690501	Bedingungen derzeit nicht erfüllt; keine Benachrichtigung
 b679d5cc	Ruisui
+b694dd6f	Guatemala-Stadt
 b6a091f1	Bedingung {0}
 b6bb76d3	Auf der Super Island angezeigte Ereignisse
 b6bd02ce	Softwareupdate
@@ -3720,6 +3832,7 @@ b8505456	Weitere Aktionen
 b8519858	Stationserkennung
 b864255e	{0} · {1} · {2} km entfernt · geschätzte Intensität hier {3}
 b867bae4	Live-Überwachung
+b86e9e25	Stockholm
 b87dc6be	Vorsicht beim Radfahren oder mit Schirm
 b899f8f9	Datenzeitpunkt anzeigen
 b8a8a155	Sanft
@@ -3741,6 +3854,7 @@ b964cc40	EEE HH:mm
 b9689146	Head-up-Display ausschalten
 b968bc15	Etwa 3 Minuten vor {0} klingelt und vibriert das Telefon und zeigt eine Benachrichtigung.
 b96e1959	Vorheriger Tag
+b972eb86	Praia
 b98055e2	Sprachhinweise an
 b988df7a	Noch kein überprüfbarer amtlicher Wahrscheinlichkeitsbereich; nicht angegeben heißt nicht 0 %.
 b9b562b8	{0} Standortdaten empfangen
@@ -3751,6 +3865,7 @@ b9ced829	Nordküste von Keelung
 b9d896e5	Sehr gut
 b9e8005a	, Schnitt {0} km/h
 b9f0eb60	Cloud-Push (Reserve)
+b9f92401	Doha
 ba074882	{0} · Nr. {1}
 ba0d94fe	Lokale Sicherheitsübung von thinn-khì
 ba1c2159	Komet NEAT
@@ -3769,6 +3884,7 @@ ba721c44	Seewarngebiete
 ba74ac3b	Cactus Ming
 ba7c0100	Hehe~
 ba819185	Bildzeit nicht angegeben
+ba9bc6ec	Start in
 baac02dc	System-Erscheinungsbild folgen  ›
 bab7282e	Minxiong
 bad1ea71	Download und Sicherheitsprüfung abgeschlossen; auf „Jetzt installieren“ tippen
@@ -3791,7 +3907,9 @@ bb58d075	Atmungsaktives Kurzarmshirt aus Baumwolle oder Funktionsshirt
 bb6615d5	Leichte Jacke
 bb664eb5	Galaktisches Zentrum
 bb6cd4eb	Live-Uhr, Datum, Wecker und Wetter
+bb7542f1	Berlin
 bb85207c	Natürlich
+bbd80022	Schlitten-Check
 bbdd345f	Marimba und Zupfinstrumente · passt sich dem Wetter an
 bbf0ce08	 und 
 bbf2c1e0	Weckerbezeichnung
@@ -3800,6 +3918,7 @@ bc0cfa9e	 · Standard
 bc112691	3 Stunden 3 hPa oder 24 Stunden 10 hPa Abfall (Taifun oder Front im Anzug)
 bc174fa3	Kälteeinbruch
 bc20de84	Diese Warnung enthält keine Kreisintensitäten; grau heißt nicht, dass es nicht bebte.
+bc20ea0a	Adelaide
 bc364449	Häufig Polizeikontrollen voraus
 bc37d9e2	Speichern fehlgeschlagen; bitte prüfen, ob genug Speicherplatz frei ist
 bc4d3ccf	Regel bearbeiten
@@ -3808,6 +3927,7 @@ bc60bf0a	Telefon ist lautlos oder auf „Nicht stören“, die Übung bleibt stu
 bc6a9292	Dialog-Einblendung
 bc6c99f1	Basiskarte © NLSC
 bc7f27a8	Amtliche CWA-Berichte · ältere von ExpTech zusammengestellt
+bc87b898	Calgary
 bc903ea3	Ausgegeben · bevorstehend, noch nicht in Kraft
 bc950d5a	Kartenschatten
 bca630f9	{0} entfernen
@@ -3822,6 +3942,7 @@ bd1ff865	Fotoverarbeitung fehlgeschlagen; bitte erneut aufnehmen
 bd356b6f	Designfarbe
 bd5700bd	, Regen möglich
 bd63dcd8	Abgewickelt von ECPay
+bd7c37a1	Nukuʻalofa
 bd7f4bae	Macau
 bd7fdd24	Alle 15 Min.
 bd803bda	Nachmittags Schauer, Schirm mitnehmen
@@ -3850,18 +3971,22 @@ be31ae6b	Bambusflöten-Walzer · 88 BPM
 be355cef	Station ab 8 gal
 be3d16cf	Leichter Regen
 be571553	Google-Play-Zahlungen sind gerade nicht verfügbar
+be6fe1ec	Accra
 be709cad	Nach diesem Update hat das System die „Vollbildbenachrichtigungen“ von thinn-khì deaktiviert. Ohne sie erscheinen Erdbebenwarnungen und Wecker bei gesperrtem Bildschirm nicht direkt.
 be71ec49	{0}
 be74674f	Höchst-, Tiefstwerte und Regen der nächsten Tage
 be83a8dd	Warnung: {0}
 be8fb4fc	thinn-khì · Test des Benachrichtigungstons
 be99bbe6	Alltag
+bea49006	Neun Rentiere
 beb44132	Creme
 bed4d5df	Aufnahme starten
+bed8ea4a	Mumbai
 bed9b476	Stärkerer Wind bis etwa {0} km/h
 bedac24f	In {0} gilt gerade {1} – schick doch eine Nachricht.
 bedf1a51	Hinlegen
 bef4bbfa	Gewitteranzeichen. Schränke Aktivitäten im Freien an offenen oder hohen Orten ein.
+bef8630b	Dhaka
 befb7802	Sa
 beff2314	Modellschätzung · nicht der amtliche Stations-AQI des Umweltministeriums
 beffbd92	{0} Wasserstandswarnungen
@@ -3904,6 +4029,7 @@ c0a3c5c5	Nur während der Nutzung: Bei geschlossener App können Erdbebenwarnung
 c0ca6877	Karte der Kreisintensitäten:
 c0e0f70c	Erstes Viertel
 c0ed0204	Wanhua
+c0f149a3	Apia
 c0fe0b60	, Tempolimit einhalten
 c11004bc	Gefärbt nach Kreisintensität der Quelle;
 c1106dd0	Schweres Gewitter
@@ -3953,8 +4079,10 @@ c344354a	Karte zurücksetzen
 c34b35dc	bitte Tempolimit einhalten
 c350e23d	Now Bar und Statusleisten-Chip
 c359ad6e	Heute tagsüber
+c3631e62	Houston
 c3732a8f	Überwachung nicht gestartet
 c390cbd0	 · Innen
+c39114c0	Madrid
 c3920f42	Ja: jetzt kühl, eine ausziehbare Jacke tragen
 c3979d99	Regenwahrscheinlichkeit 3 Std.
 c39940f8	Bist du beschäftigt?
@@ -4029,6 +4157,7 @@ c772ade1	Empfohlene Menge
 c78278e1	Abend 18–23
 c78853b4	
 c795460f	Bedeckt oder bewölkt
+c7b099cd	Lima
 c7b54214	Dieser Vorschlag beruht auf älteren Wetterdaten; vor dem Losgehen bitte aktualisieren.
 c7b7cdcc	Japan
 c7b8e852	Ja: warme Jacke mit Zwischenschicht; auch Kopf, Hals und Knöchel bedecken
@@ -4036,6 +4165,7 @@ c7bc4121	Etwas Nieselregen
 c8089f1e	Starke UV-Strahlung (Spitze etwa {0}); draußen Sonnenschutz verwenden
 c80c4294	Nächste private Aufgabe im Layout „Wetteruhr“
 c80eefa5	Anrede (optional)
+c824bf8f	Hobart
 c826c84a	Zum Anhören tippen
 c82f0542	Dicktengleiche Version der Kai-Schrift
 c83d7715	Luftdruck am Boden
@@ -4054,6 +4184,7 @@ c8b45552	Erdbebenwarnungen, Wetterwarnungen und Wecker erreichen dich pünktlich
 c8c1b776	Ausstiegserinnerung: {0}
 c8c3d725	Straßensperrung
 c8d489d7	Heute sonnig, 25°, ideal für einen Spaziergang
+c8d7dc88	Download wird vorbereitet …
 c8e748f3	Temperatur, Windgeschwindigkeit, Niederschlag, Entfernung und Luftdruck
 c8ed28fb	Hochwasser
 c8f876e5	Vor {0} Wochen
@@ -4094,6 +4225,7 @@ cae44ec2	Geschätzt aus Temperatur, gefühlter Temperatur, Wind und Regen jetzt 
 cae919f7	Von der Quelle
 caf051df	Eine sichere Nacht, pass auf dich auf.
 caf1c38b	Extrem · Rausgehen vermeiden
+caf43270	Christchurch
 caf65b67	Warme Zupftöne mit leichtem Rhythmus · passt sich dem Wetter an
 cb054c1d	Aktualisierung alle {0} Minuten, solange die App geöffnet ist
 cb0e572e	Miyako-jima
@@ -4129,6 +4261,7 @@ cc366c61	CWA-Radarbeobachtungen werden geladen …
 cc38445a	Mittlerer Radius der Sturmwinde (Beaufort 7)
 cc3f6877	Zuletzt angesehen
 cc44c281	Wecker
+cc6b7e91	Peking
 cc6bbd58	Mond
 cc70ad58	Lange Wellen aus großer Entfernung
 cc7b520f	Kurze Ärmel, morgens und abends eine leichte Jacke
@@ -4170,6 +4303,7 @@ ce0dc073	Art der Unterstützung wählen
 ce267a04	Streicher im Dreiertakt · 82 BPM
 ce26980b	Einige Zeiten nicht geladen
 ce27eaa0	Unten
+ce31025c	Kyjiw
 ce36fe93	Wetterszenen angehalten
 ce3e7d0e	Sonnenschein
 ce813752	; empfindliche Personen sollten eine Maske tragen
@@ -4210,6 +4344,7 @@ d0437548	Beleuchtung {0} %
 d047fe2f	Nationalfeiertag
 d0543df4	Chaotian-Tempel, Beigang
 d056e148	Karte anheben
+d076eead	Mitfliegen
 d07fc40d	Vorbereitet
 d088472b	Werktags
 d08bf32f	Warte auf Daten
@@ -4223,6 +4358,7 @@ d0afd86e	Während du die App nutzt, erscheinen Warnungen direkt; erlaube „Warn
 d0b1f0a7	Jacken-Erinnerung: unter 21 °C eine Jacke mitnehmen; unter 10 °C komplett warm anziehen; unter 4 °C Kopf, Hals und Gliedmaßen besonders warm halten. Fühlt es sich kälter an, wirst du früher erinnert.
 d0b25f30	Persönliche Vorlieben
 d0b8ba37	Werkzeuge suchen
+d0bffe1a	Athen
 d0e4e148	ZCOOL XiaoWei
 d1005637	Zuhause & Arbeit
 d104c32d	Datenquelle: USGS Earthquake Hazards Program
@@ -4231,6 +4367,7 @@ d12fdd48	Zu meinem Standort
 d1320446	Cache · {0}
 d132687d	{0} wird es morgen heiß – viel trinken und mittags drinnen bleiben.
 d1379f6b	{0} Interaktionen heute
+d1384780	Startet heute um {0} am Nordpol
 d14ad360	Volles Liquid Glass: Jede Karte erhält dicke Glasbrechung; erfordert ein leistungsstärkeres Telefon
 d15405ba	Modelltemperatur der Meeresoberfläche
 d15894d0	cm
@@ -4250,6 +4387,7 @@ d1ddd45d	Sprechtempo
 d1e903c2	Einzelwarnungen, Warnungsübersichten und Testbenachrichtigungen laufen über denselben Versand. Tests sind klar als inoffiziell gekennzeichnet. Fokusbenachrichtigungen und Super Island erfordern Systemberechtigung und eine Szenario-Genehmigung von Xiaomi; nicht jede Benachrichtigung erscheint garantiert auf der Insel.
 d1ed3b4e	Regen 6 Std.
 d1f12b4e	Vektorkarte © NLSC · offene Daten
+d205c2f5	Melbourne
 d20de597	Ansteigender E-Piano-Akkord
 d22aca92	Wetterfühligkeit durch Luftdruck
 d22b3ada	Stationsbeobachtungen
@@ -4312,6 +4450,7 @@ d4be77c8	thinn-khì {0} veröffentlicht
 d4bf57cd	Getrennt, warte auf erneute Verbindung
 d4e01f89	Arbeit 7–19
 d4f05c01	Seewarngebiete: {0}. Halte dich von der Küste fern und meide Aktivitäten auf See.
+d4fe93d0	Verteilte Geschenke
 d50867d6	{0} Serienbilder ausgerichtet und gestapelt
 d51bd394	Sa
 d52bed48	EEEE, d. MMMM
@@ -4332,6 +4471,7 @@ d5f0ab93	Zentrieren
 d62f010e	Porträt
 d6361754	Gefährlich
 d6555292	Nicht doch~
+d667171f	Die App bleibt während des Downloads nutzbar
 d66b7c8a	Sonne und Wolken im Wechsel
 d6842592	Schweben, Blinzeln, Regentropfen und ein Hüpfer beim Streicheln; pausiert im Energiesparmodus
 d69b2152	Region
@@ -4374,6 +4514,7 @@ d9215e61	Ankunftszeiten aus Position und Tempo geschätzt; Ansagen beachten.
 d9332d64	Töne hängen von Lautlos, Nicht stören und den Einstellungen der einzelnen Benachrichtigungskanäle ab; über Fokusbenachrichtigungen entscheidet der Gerätehersteller.
 d9445c09	Nördliche Bucht von Tokio (simuliert)
 d975ce19	Diese Farbe wählen
+d98b85e4	Folge dem Schlitten um die Welt und sieh, wann er zu dir kommt
 d98bedd1	 beobachtet
 d998e968	Fulong
 d99d3bd1	Warte auf gültige Beobachtungen
@@ -4396,7 +4537,9 @@ da3b7ad6	Öffnet beim Tippen
 da508be5	Noch {0} Min. sichtbar; anderes Wetter wählen zum Ändern
 da56da4e	Höchstwert
 da5bb809	Isobaren alle 4 hPa (1000 hPa fett), Isothermen alle 3 °C, Windfahnen in Knoten; H Hoch, L Tief. Je weiter voraus, desto unsicherer.
+da7272b5	Zurück zum Weihnachtsmann
 da79edcc	, Limit {0}
+da7ddb53	Lagos
 da9eae30	Ausschalten stellt Einstellungen wieder her
 daa2aefb	Deutliche Temperaturänderungen in den nächsten Stunden
 daa317bc	Derzeit keine Arbeits- und Schulausfälle
@@ -4433,6 +4576,7 @@ dc28f13c	Erdbebenberichte
 dc2d7375	Starke UV-Strahlung
 dc76137d	Aufrechte Pinsel-Kai
 dc95e211	Frühe Warnung
+dc98300b	Guangzhou
 dc9c7d09	Uhrgröße
 dca3d067	M 6.0 · Szenario 2015
 dcafa599	Wählt automatisch die beste Stimme auf deinem Telefon
@@ -4525,6 +4669,7 @@ e054e467	CWA-Erdbebenbericht
 e06c317e	M {0}  ·  max. Intensität {1}
 e077b58d	NW
 e0a84681	Noch kein Arbeits- oder Schulausfall angekündigt
+e0b40218	Automatisch prüfen
 e0bdf088	{0}
 e0d2a6a0	Bequeme, rutschfeste Geh- oder Sportschuhe
 e1028976	Immer ausblenden
@@ -4555,6 +4700,7 @@ e244ef7e	Leichter gefrierender Regen
 e254bd4a	Seit über 20 Sekunden nicht aktualisiert · Stationsbeobachtungen vorübergehend ungültig
 e25a8b86	Widgets auf dem Sperrbildschirm verbergen private Inhalte nach diesen Einstellungen.
 e26fae57	Noch {0} Punkte
+e27effe7	Karatschi
 e2878b68	Öffne vor dem Losgehen thinn-khì, um die Vorhersage zu aktualisieren, und prüfe die Warnungen der Zentralen Wetterbehörde (CWA).
 e2990b71	Neueste Beobachtung
 e29e8e5e	Warnungen erscheinen sofort, auch während du andere Apps nutzt
@@ -4585,6 +4731,7 @@ e42e32e9	Drei Farben
 e433d2ba	Ort wird gesucht …
 e4358bbe	Erkennt deinen Zug, den nächsten Halt, das Wetter dort und die Geschwindigkeit und stellt eine Ausstiegserinnerung.
 e46eaddb	Quelle ohne gültige Tiefe
+e48758b7	Denver
 e491253a	(weitere {0})
 e49a9dd3	Hoch · Sonnenschutz verwenden
 e49f7587	Nachmittag
@@ -4622,6 +4769,7 @@ e610c0e8	Warnton
 e6196d92	Quelle meldet offline
 e61c0ed1	Heute Nacht abspielen
 e626b35e	Art der Warnung
+e63d6c15	Dublin
 e6596216	Nicht gewährt; Standortangaben sind eventuell nicht verfügbar
 e6645030	In {0} wird es morgen sehr kalt
 e674af73	Fünf Städte; Sommerzeit wird je nach Zeitzone automatisch berücksichtigt
@@ -4652,6 +4800,7 @@ e7b9718f	Kein Regen
 e7bb070f	In 7 Tagen
 e7bf15c8	Es donnert … nimm mich in den Arm
 e7c87e24	12-Sekunden-Sicherheitsübung starten
+e7ec011d	Brisbane
 e7f51905	Katastrophen-Energiesparmodus
 e800f94e	Amtliche Karten und vollständige Seite in der App ansehen
 e8245902	Mitte
@@ -4665,6 +4814,7 @@ e8a79f9d	Warnungsdetails
 e8ab5917	{0}° kälter als die Lufttemperatur
 e8bc5ed5	Berichte
 e8d2ae92	Beobachtungen erneut abrufen
+e9159bfd	Wird installiert …
 e93dfc35	Windstill
 e9472777	Aprikosencreme
 e952264a	Verbleibend
@@ -4708,6 +4858,7 @@ eb581925	Download-Fortschritt und Installationshinweise
 eb6132ee	Allgemein · Warnungen · Töne · Info
 eb6bd6ff	Tableiste aufklappen, aktuell:
 eb828f78	Regenradar
+eb8aa555	Toronto
 eb92f930	Malaysia
 eb97c38d	Bei {0} Terminen könnte es regnen – Schirm nicht vergessen
 ebadb508	Kindertag
@@ -4755,6 +4906,7 @@ edffd4e0	Wind {0} km/h
 ee0832e9	Bestätigt
 ee0b0956	Hengchun-Halbinsel
 ee2a8d56	CWA:
+ee2f9aad	Amsterdam
 ee3055e1	Tippe auf den Freund auf dem Startbildschirm, um ihn zu streicheln: Er hüpft, Herzen steigen auf und er antwortet. Seine Laune folgt Wetter, Uhrzeit und deiner Gesellschaft.
 ee39ac11	Tiefe noch nicht angegeben.
 ee4bf4ab	Benachrichtigungen und Erinnerungen
@@ -4844,6 +4996,7 @@ f2055301	Sommer
 f2461fe4	Zeitweise starker Schneefall
 f259ae25	Wetter wird aufbereitet
 f25ad370	Gewitterwarnung
+f27385ec	Papeete
 f27cabfd	Wärmer als heute
 f286a63e	Vollständig
 f2bba934	Absturz im nativen Code
@@ -4865,6 +5018,7 @@ f34e5231	Notunterkünfte
 f356f233	Karte der Wasserstandswarnungen
 f3588e94	Gültigkeit prüfen
 f35c84ce	Daten: Open-Meteo Marine · abgerufen {0}\nGitter {1}, {2}\nSeewetter ist eine Rastermodell-Vorhersage; in Häfen, an Riffküsten und bei Gezeitenströmungen kann es deutlich abweichen. Nicht für Navigation oder Entscheidungen zur Sicherheit im Wasser.
+f375f6f0	Nairobi
 f378977b	Aktualisierung fehlgeschlagen; integrierte Liste wird weiter verwendet
 f37a4143	Kalender wird gelesen …
 f38332db	Ersatzjacke mitnehmen; später oder draußen unter 21 °C
@@ -4892,6 +5046,7 @@ f4511564	Deine Schirm-Schwelle wird in 6 Stunden nicht erreicht, prüfe aber das
 f4565d2f	Jetzt {0}°, heute Nacht sinkt es auf etwa {1}°. Nimm eine Jacke mit, wenn du spät heimkommst.
 f46895d8	Komet Machholz
 f468ebfd	Wenn
+f4691a16	Mexiko-Stadt
 f4aadbaf	Küstenmodell-Vorhersage · Meeres- und Landtemperaturen getrennt berechnet
 f4c307f3	Hitzeinformation
 f4c79d9c	Stoppuhr
@@ -4924,6 +5079,7 @@ f5e08b79	Überwiegend bewölkt mit Sonne
 f601442f	Notfallrucksack
 f6087e41	Warnung: {0}
 f621432e	Noch keine Daten zur Regenwahrscheinlichkeit
+f64cb9cb	Neu starten und installieren
 f661c852	Nächste 12 Std.
 f6754c6a	{1} gegen {0} möglich ({2} {3}%)
 f67a2e27	Du unterstützt monatlich
@@ -5017,6 +5173,7 @@ fad0b751	Gerade aktualisiert
 faecfac3	Wähle dein Design
 faefb970	Jacke mitnehmen; morgens und abends eine Schicht mehr
 faf795c5	Natural Earth 10m · © NLSC
+fafbcd0a	Washington
 faff3e7a	Temperatureinheit
 fb0464a3	Aktuelle Auswahl: {0} · {1}
 fb0e4cbc	Nur auf Widgets anwenden
@@ -5044,10 +5201,12 @@ fbeead68	Mo
 fc07c757	Gute Nacht… Zzz
 fc16996d	Marimba
 fc2930be	Test nicht gesendet: Die Benachrichtigungskategorie für Notfallwarnungen ist aus
+fc2cb806	Letzte Stationen
 fc2d218d	Stationsbeschleunigung ≥ 8 gal
 fc2dde71	Vollständige Erdbebenfrühwarnungs-Übung ausprobieren
 fc3fb6c6	Fiktives Szenario · keine echte Warnung
 fc46ea55	Lange Ärmel oder leichte Jacke
+fc4b7d83	Honolulu
 fc5c5cd5	Testbenachrichtigung konnte nicht gesendet werden; bitte prüfen, ob Benachrichtigungen aktiviert sind.
 fc81d859	Sanfte japanische runde Grotesk
 fc8d99af	Aktuelle amtliche Meldungen
@@ -5117,3 +5276,4 @@ ffb5b170	Erdbebenzentrum
 ffbda922	Feinstaub
 ffe902dd	Funktionsshirt, das Feuchtigkeit ableitet – gut zum Laufen und für Sport
 fff2d17a	Schwül
+fffea963	Das Update ist bereit

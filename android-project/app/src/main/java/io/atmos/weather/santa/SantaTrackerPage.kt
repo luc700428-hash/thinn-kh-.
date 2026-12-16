@@ -1,0 +1,523 @@
+package io.atmos.weather.santa
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.*
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CardGiftcard
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.MyLocation
+import androidx.compose.material.icons.rounded.Route
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Straighten
+import androidx.compose.material.icons.rounded.Terrain
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTransformGestures
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.DialogProperties
+import io.atmos.weather.domain.model.WeatherSnapshot
+import io.atmos.weather.ui.AppSystemBars
+import io.atmos.weather.ui.I18n
+import io.atmos.weather.ui.IOS27RoundControl
+import io.atmos.weather.ui.WorkspacePageDialog
+import io.atmos.weather.ui.appleBouncingScroll
+import io.atmos.weather.ui.locale
+import io.atmos.weather.ui.rememberAppleReduceMotion
+import kotlinx.coroutines.delay
+import java.text.NumberFormat
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import kotlin.math.abs
+import kotlin.math.roundToLong
+import io.atmos.weather.ui.AppText as Text
+
+private val Ink = Color(0xFFF5F7FF)
+private val Soft = Color(0xFFB9C3DD)
+private val Gold = Color(0xFFFFD36B)
+private val Holly = Color(0xFFE5383B)
+private val Pine = Color(0xFF2FB277)
+private val CardFill = Color.White.copy(alpha = .07f)
+private val CardEdge = Color.White.copy(alpha = .12f)
+
+/** The clock the tracker runs on: the real time, ticking once a second. */
+@Composable
+internal fun rememberSantaClock(): Instant {
+    var now by remember { mutableStateOf(Instant.now()) }
+    LaunchedEffect(Unit) { while (true) { delay(1000L - System.currentTimeMillis() % 1000L); now = Instant.now() } }
+    return now
+}
+
+/** The Christmas Eve page, a night sky of its own whatever the app's appearance. */
+@Composable
+fun SantaTrackerPage(snapshot: WeatherSnapshot?, onClose: () -> Unit) {
+    WorkspacePageDialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        AppSystemBars(true)
+        val now = rememberSantaClock()
+        val zone = remember(snapshot?.timeZoneId) { runCatching { ZoneId.of(snapshot?.timeZoneId) }.getOrNull() ?: ZoneId.systemDefault() }
+        SantaTrackerContent(now, snapshot?.city?.coordinate?.let { it.latitude to it.longitude }, snapshot?.city?.name, zone, onClose)
+    }
+}
+
+/** The whole page at one moment (also rendered by the tests at chosen times). */
+@Composable
+internal fun SantaTrackerContent(now: Instant, home: Pair<Double, Double>?, homeName: String?, zone: ZoneId, onClose: () -> Unit) {
+    val fix = SantaRoute.fix(now, zone)
+    val reduce = rememberAppleReduceMotion()
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF070C1F), Color(0xFF0E1734), Color(0xFF1A1636))))) {
+        Snowfall(Modifier.matchParentSize(), reduce)
+        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+            Box(Modifier.fillMaxWidth().heightIn(min = 58.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+                IOS27RoundControl("‹", onClose, Modifier.align(Alignment.CenterStart), fill = Color.White.copy(alpha = .12f), foreground = Ink)
+                Text("聖誕老人追蹤器", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 54.dp))
+            }
+            Box(Modifier.fillMaxSize().appleBouncingScroll().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
+                Column(Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = 16.dp).padding(top = 4.dp, bottom = 48.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    GlobeCard(now, fix, home, reduce)
+                    Headline(now, fix, zone)
+                    when (fix.phase) {
+                        SantaRoute.Phase.PREPARING -> PrepCard(now, fix)
+                        else -> { FlightStrip(now, fix, zone); Stats(fix, reduce) }
+                    }
+                    if (home != null) YourHome(now, fix, home, homeName, zone)
+                    if (fix.phase != SantaRoute.Phase.PREPARING) RecentStops(now, fix, zone)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Panel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(CardFill).border(1.dp, CardEdge, RoundedCornerShape(22.dp)).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
+}
+
+private enum class Camera { FOLLOW, GLOBE }
+
+/**
+ * The map. 「跟著飛」 works like a car navigator: close in, tilted into 3D, turned so the sleigh
+ * flies to the right, with the detailed sleigh riding in the middle. 「看全球」 shows the whole
+ * globe north up. Two fingers zoom and turn the view, one finger looks around; the button brings
+ * the camera back to Santa.
+ */
+@Composable
+private fun GlobeCard(now: Instant, fix: SantaRoute.Fix, home: Pair<Double, Double>?, reduce: Boolean) {
+    val flying = fix.phase == SantaRoute.Phase.FLYING
+    var camera by remember { mutableStateOf(if (flying) Camera.FOLLOW else Camera.GLOBE) }
+    var panLat by remember { mutableFloatStateOf(0f) }
+    var panLon by remember { mutableFloatStateOf(0f) }
+    var userZoom by remember { mutableFloatStateOf(1f) }
+    var userTurn by remember { mutableFloatStateOf(0f) }
+    val panned = abs(panLat) > .05f || abs(panLon) > .05f
+    val followZoom = 16f
+    // Which way the sleigh is heading on screen with the globe north up: the follow camera
+    // turns the map by the opposite so he always flies to the right.
+    val headingOnScreen = remember(fix.lat, fix.lon, fix.heading) {
+        val o = Ortho(fix.lat, fix.lon, 0f, 0f, 1f); val a = FloatArray(2); val b = FloatArray(2)
+        o.project(fix.lat, fix.lon, a)
+        val (la, lo) = destination(fix.lat, fix.lon, fix.heading, .5)
+        o.project(la, lo, b)
+        Math.toDegrees(kotlin.math.atan2((b[1] - a[1]).toDouble(), (b[0] - a[0]).toDouble())).toFloat()
+    }
+    val follow = camera == Camera.FOLLOW && flying
+    val spec: AnimationSpec<Float> = if (reduce) snap() else spring(.9f, 60f)
+    val zoom by animateFloatAsState((if (follow) followZoom else 1f) * userZoom, spec, label = "santa-zoom")
+    val tilt by animateFloatAsState(if (follow && !panned) 52f else 0f, spec, label = "santa-tilt")
+    // Turn the short way round.
+    val turnTarget = (if (follow) -headingOnScreen else 0f) + userTurn
+    val turnAnim = remember { Animatable(turnTarget) }
+    LaunchedEffect(turnTarget) {
+        var target = turnTarget
+        while (target - turnAnim.value > 180f) target -= 360f
+        while (target - turnAnim.value < -180f) target += 360f
+        if (reduce) turnAnim.snapTo(target) else turnAnim.animateTo(target, spring(.9f, 40f))
+    }
+    val turn = turnAnim.value
+    val clock = if (reduce) 0f else {
+        val v by rememberInfiniteTransition(label = "santa-art").animateFloat(0f, 600f, infiniteRepeatable(tween(600_000, easing = LinearEasing)), label = "santa-art-t")
+        v
+    }
+    val viewLat = (if (follow) fix.lat else fix.lat.coerceIn(-55.0, 72.0)) + panLat
+    val viewLon = fix.lon + panLon
+    // The gesture handler lives across recompositions: let it read the current view.
+    val latestTurn by rememberUpdatedState(turn)
+    val latestLat by rememberUpdatedState(viewLat)
+    val latestZoom by rememberUpdatedState(zoom)
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        BoxWithConstraints(Modifier.fillMaxWidth().height(380.dp).clip(RoundedCornerShape(26.dp)).border(1.dp, CardEdge, RoundedCornerShape(26.dp))
+            .pointerInput(Unit) {
+                detectTransformGestures { _, pan, gestureZoom, rotation ->
+                    userZoom = (userZoom * gestureZoom).coerceIn(.35f, 3f)
+                    userTurn += rotation
+                    if (pan != Offset.Zero) {
+                        // Degrees per pixel at this zoom, turned back by the map's rotation.
+                        val r = (minOf(size.width, size.height) * .43f) * latestZoom
+                        val k = (180.0 / (PI * r)).toFloat()
+                        val rad = Math.toRadians(-latestTurn.toDouble())
+                        val dx = (pan.x * cos(rad) - pan.y * sin(rad)).toFloat(); val dy = (pan.x * sin(rad) + pan.y * cos(rad)).toFloat()
+                        panLon -= dx * k / cos(Math.toRadians(latestLat.coerceIn(-80.0, 80.0))).toFloat()
+                        panLat = (panLat + dy * k).coerceIn(-150f, 150f)
+                    }
+                }
+            }) {
+            val wPx = constraints.maxWidth.toFloat(); val hPx = constraints.maxHeight.toFloat()
+            val base = minOf(wPx, hPx) * .43f
+            // Space with its stars, then a haze where the tilted map meets the sky.
+            Canvas(Modifier.matchParentSize()) {
+                drawRect(Brush.verticalGradient(listOf(Color(0xFF050A1A), Color(0xFF0B1530), Color(0xFF111B3A))))
+                for (i in 0 until 90) {
+                    val x = (i * 7919 + 13) % 1000 / 1000f; val y = (i * 104729 + 7) % 1000 / 1000f; val a = ((i * 31) % 7 + 3) / 10f
+                    drawCircle(Color.White.copy(alpha = a * .7f), 1.1f * density * a + .4f, Offset(x * size.width, y * size.height))
+                }
+            }
+            // The map is drawn larger than the card so its far edge still fills it when tilted.
+            SantaGlobe(Modifier.requiredSize(maxWidth * 2.2f, maxHeight * 2.4f).align(Alignment.Center)
+                .graphicsLayer { rotationX = tilt; cameraDistance = 9f * density * 100f },
+                now, fix, viewLat, viewLon, home, zoom, turn, base)
+            if (tilt > 1f) Box(Modifier.matchParentSize().background(Brush.verticalGradient(
+                0f to Color(0xFF0B1530).copy(alpha = (tilt / 52f) * .95f), .32f to Color(0xFF0B1530).copy(alpha = (tilt / 52f) * .25f), .5f to Color.Transparent)))
+            // Santa and his team, over the map and never tilted.
+            Canvas(Modifier.matchParentSize()) {
+                val o = Ortho(viewLat, viewLon, size.width / 2, size.height / 2, base * zoom)
+                val pt = FloatArray(2)
+                if (!o.project(fix.lat, fix.lon, pt)) return@Canvas
+                // Into the turned (and, when following, tilted about the centre) map.
+                val rad = Math.toRadians(turn.toDouble())
+                val dx = pt[0] - size.width / 2; val dy = pt[1] - size.height / 2
+                val rx = (dx * cos(rad) - dy * sin(rad)).toFloat(); val ry = (dx * sin(rad) + dy * cos(rad)).toFloat()
+                val at = Offset(size.width / 2 + rx, size.height / 2 + ry * cos(Math.toRadians(tilt.toDouble())).toFloat())
+                val pulse = (clock % 1.8f) / 1.8f
+                drawCircle(Gold.copy(alpha = (1 - pulse) * .5f), (10f + 22f * pulse) * density, at, style = androidx.compose.ui.graphics.drawscope.Stroke(1.5f * density))
+                val screenAngle = if (fix.phase == SantaRoute.Phase.FLYING && !fix.delivering) headingOnScreen + turn else 0f
+                // The team grows as the camera closes in.
+                val grow = ((zoom - 1f) / (followZoom - 1f)).coerceIn(0f, 1.25f)
+                drawSleighArt(at, .2f + .75f * grow, clock, screenAngle, fix.delivering)
+            }
+            // Status chip and camera controls.
+            Row(Modifier.align(Alignment.TopStart).padding(12.dp).clip(RoundedCornerShape(99.dp)).background(Color.Black.copy(alpha = .35f))
+                .padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(7.dp).clip(CircleShape).background(if (flying) Holly else Soft))
+                Spacer(Modifier.width(6.dp))
+                Text(when (fix.phase) { SantaRoute.Phase.FLYING -> "即時位置"; SantaRoute.Phase.PREPARING -> "北極"; else -> "已回到北極" },
+                    color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+            }
+            // Compass: shows where north is, and puts it back up when tapped.
+            Box(Modifier.align(Alignment.TopEnd).padding(12.dp).size(36.dp).clip(CircleShape).background(Color.Black.copy(alpha = .35f))
+                .clickable(onClickLabel = "朝北") { userTurn = if (follow) headingOnScreen else 0f; if (follow) camera = Camera.GLOBE },
+                contentAlignment = Alignment.Center) {
+                Canvas(Modifier.size(20.dp).graphicsLayer { rotationZ = turn }) {
+                    val c = center; val l = size.height / 2
+                    val north = androidx.compose.ui.graphics.Path().apply { moveTo(c.x, c.y - l); lineTo(c.x + l * .32f, c.y); lineTo(c.x - l * .32f, c.y); close() }
+                    val south = androidx.compose.ui.graphics.Path().apply { moveTo(c.x, c.y + l); lineTo(c.x + l * .32f, c.y); lineTo(c.x - l * .32f, c.y); close() }
+                    drawPath(north, Holly); drawPath(south, Color.White.copy(alpha = .8f))
+                }
+            }
+            if (panned || abs(userZoom - 1f) > .05f || (abs(userTurn) > 2f && !follow)) {
+                Row(Modifier.align(Alignment.BottomCenter).padding(12.dp).clip(RoundedCornerShape(99.dp)).background(Color.White.copy(alpha = .16f))
+                    .clickable { panLat = 0f; panLon = 0f; userZoom = 1f; userTurn = 0f }.padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.MyLocation, null, tint = Gold, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("回到聖誕老人身邊", color = Ink, fontSize = 14.sp)
+                }
+            }
+        }
+        if (flying) CameraSwitch(camera) { c -> camera = c; panLat = 0f; panLon = 0f; userZoom = 1f; userTurn = 0f }
+    }
+}
+
+/** 「跟著飛」 / 「看全球」 on the night page: a frosted track with a gold thumb that slides across. */
+@Composable
+private fun CameraSwitch(camera: Camera, onChoose: (Camera) -> Unit) {
+    val reduce = rememberAppleReduceMotion()
+    val x by animateFloatAsState(if (camera == Camera.FOLLOW) 0f else 1f, if (reduce) snap() else spring(.8f, 500f), label = "camera-switch")
+    BoxWithConstraints(Modifier.fillMaxWidth().height(44.dp).clip(RoundedCornerShape(99.dp)).background(CardFill).border(1.dp, CardEdge, RoundedCornerShape(99.dp)).padding(4.dp)) {
+        val half = maxWidth / 2
+        Box(Modifier.width(half).fillMaxHeight().graphicsLayer { translationX = x * half.toPx() }.clip(RoundedCornerShape(99.dp))
+            .background(Brush.horizontalGradient(listOf(Gold.copy(alpha = .30f), Holly.copy(alpha = .26f)))).border(1.dp, Gold.copy(alpha = .45f), RoundedCornerShape(99.dp)))
+        Row(Modifier.fillMaxSize()) {
+            listOf(Camera.FOLLOW to "跟著飛", Camera.GLOBE to "看全球").forEach { (c, label) ->
+                Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(99.dp)).clickable(onClickLabel = label) { onChoose(c) }, contentAlignment = Alignment.Center) {
+                    Text(label, color = if (camera == c) Ink else Soft, fontSize = 15.sp, fontWeight = if (camera == c) FontWeight.SemiBold else FontWeight.Normal)
+                }
+            }
+        }
+    }
+}
+
+private fun at(t: Instant, zone: ZoneId) = t.atZone(zone).format(DateTimeFormatter.ofPattern("HH:mm"))
+private fun clock(d: Duration): String {
+    val s = d.seconds.coerceAtLeast(0)
+    return "%02d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60)
+}
+
+@Composable
+private fun Headline(now: Instant, fix: SantaRoute.Fix, zone: ZoneId) {
+    val stops = SantaRoute.stops
+    val (title, line) = when (fix.phase) {
+        SantaRoute.Phase.PREPARING -> "聖誕老人正在北極做最後準備" to "今晚 ${at(SantaRoute.takeoff(SantaRoute.year(now)), zone)} 從北極出發"
+        SantaRoute.Phase.FLYING -> when {
+            fix.delivering -> "正在${stops[fix.lastStop].name}送禮物" to "接著飛往${stops.getOrNull(fix.lastStop + 1)?.name ?: "北極"}"
+            fix.lastStop < 0 -> "剛從北極出發" to "正飛往${stops[0].name}"
+            fix.lastStop == stops.lastIndex -> "禮物都送完了" to "正飛回北極"
+            else -> "正飛往${stops[fix.lastStop + 1].name}" to "剛離開${stops[fix.lastStop].name}"
+        }
+        else -> "禮物都送完了，聖誕快樂！" to "聖誕老人已經平安回到北極。"
+    }
+    Column(Modifier.padding(horizontal = 4.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        AnimatedContent(title, transitionSpec = {
+            (fadeIn(tween(260, 80)) + slideInVertically(spring(1f, 400f)) { it / 3 }) togetherWith fadeOut(tween(120))
+        }, label = "santa-title") { t -> Text(t, color = Ink, fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold) }
+        Text(line, color = Soft, fontSize = 15.sp, lineHeight = 21.sp)
+    }
+}
+
+/** Before take-off: the countdown and the workshop's last checks filling up as the hour nears. */
+@Composable
+private fun PrepCard(now: Instant, fix: SantaRoute.Fix) {
+    val off = fix.nextAt ?: return
+    val left = Duration.between(now, off)
+    Panel {
+        Text("距離出發", color = Soft, fontSize = 14.sp)
+        Text(clock(left), color = Gold, fontSize = 40.sp, lineHeight = 46.sp, fontWeight = FontWeight.Bold,
+            style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
+        // The day runs from midnight to take-off; each check finishes at its own point of it.
+        val day = (1 - left.seconds / (17 * 3600.0)).coerceIn(0.0, 1.0)
+        listOf("禮物打包" to .92, "路線規劃" to .70, "雪橇檢查" to .97, "馴鹿暖身" to 1.0).forEach { (name, end) ->
+            val p = (day / end).coerceIn(0.0, 1.0).toFloat()
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(22.dp).clip(CircleShape).background(if (p >= 1f) Pine else Color.White.copy(alpha = .1f)), contentAlignment = Alignment.Center) {
+                    if (p >= 1f) Icon(Icons.Rounded.Check, null, tint = Color.White, modifier = Modifier.size(14.dp))
+                }
+                Spacer(Modifier.width(10.dp))
+                Text(name, color = Ink, fontSize = 15.sp, modifier = Modifier.width(88.dp))
+                Bar(p, Modifier.weight(1f), if (p >= 1f) Pine else Gold)
+                Spacer(Modifier.width(10.dp))
+                Text("${(p * 100).toInt()}%", color = Soft, fontSize = 14.sp, modifier = Modifier.width(46.dp), textAlign = TextAlign.End)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Bar(p: Float, modifier: Modifier, color: Color) {
+    val shown by animateFloatAsState(p, spring(1f, 120f), label = "santa-bar")
+    Canvas(modifier.height(6.dp)) {
+        drawLine(Color.White.copy(alpha = .12f), Offset(size.height / 2, size.height / 2), Offset(size.width - size.height / 2, size.height / 2), size.height, StrokeCap.Round)
+        if (shown > 0f) drawLine(color, Offset(size.height / 2, size.height / 2),
+            Offset(size.height / 2 + (size.width - size.height) * shown, size.height / 2), size.height, StrokeCap.Round)
+    }
+}
+
+/** Like a flight tracker's strip: the sleigh's name, where it came from and where it is going. */
+@Composable
+private fun FlightStrip(now: Instant, fix: SantaRoute.Fix, zone: ZoneId) {
+    val stops = SantaRoute.stops
+    val from = if (fix.lastStop < 0) "北極" else stops[fix.lastStop].name
+    val to = if (fix.phase == SantaRoute.Phase.HOME) "北極" else stops.getOrNull(fix.lastStop + 1)?.name ?: "北極"
+    val arrivals = remember(SantaRoute.year(now)) { SantaRoute.arrivals(SantaRoute.year(now)) }
+    val left = if (fix.lastStop < 0) SantaRoute.takeoff(SantaRoute.year(now)) else arrivals[fix.lastStop]
+    val next = fix.nextAt
+    val p = if (next == null) 1f else ((now.epochSecond - left.epochSecond).toFloat() / (next.epochSecond - left.epochSecond).coerceAtLeast(1)).coerceIn(0f, 1f)
+    Panel {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("雪橇 1 號", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.width(8.dp))
+            Text("九隻馴鹿", color = Soft, fontSize = 14.sp, modifier = Modifier.weight(1f))
+            Box(Modifier.clip(RoundedCornerShape(99.dp)).background(Holly.copy(alpha = .2f)).padding(horizontal = 8.dp, vertical = 3.dp)) {
+                Text(if (fix.delivering) "送禮物中" else if (fix.phase == SantaRoute.Phase.HOME) "已降落" else "飛行中", color = Color(0xFFFF8A8C), fontSize = 14.sp, fontWeight = FontWeight.Medium)
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("上一站", color = Soft, fontSize = 14.sp)
+                Text(from, color = Ink, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                Text(at(left, zone), color = Soft, fontSize = 14.sp)
+            }
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
+                Text("下一站", color = Soft, fontSize = 14.sp)
+                Text(to, color = Ink, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, textAlign = TextAlign.End)
+                Text(next?.let { at(it, zone) } ?: "—", color = Soft, fontSize = 14.sp)
+            }
+        }
+        // The leg as a line with the sleigh riding on it.
+        val shown by animateFloatAsState(p, spring(1f, 90f), label = "santa-leg")
+        Canvas(Modifier.fillMaxWidth().height(26.dp)) {
+            val y = size.height / 2
+            drawLine(Color.White.copy(alpha = .14f), Offset(0f, y), Offset(size.width, y), 2.dp.toPx(), StrokeCap.Round)
+            drawLine(Gold, Offset(0f, y), Offset(size.width * shown, y), 2.dp.toPx(), StrokeCap.Round)
+            drawCircle(Gold, 4.dp.toPx(), Offset(0f, y)); drawCircle(Color.White.copy(alpha = .5f), 4.dp.toPx(), Offset(size.width, y))
+            drawSleigh(Offset((size.width * shown).coerceIn(14.dp.toPx(), size.width - 26.dp.toPx()), y + 2.dp.toPx()), 0f, .8f)
+        }
+    }
+}
+
+@Composable
+private fun Stats(fix: SantaRoute.Fix, reduce: Boolean) {
+    val nf = remember(I18n.current) { NumberFormat.getIntegerInstance(I18n.current.locale) }
+    // Numbers roll up on their own spring so the counter keeps moving between ticks.
+    val gifts by animateFloatAsState((fix.gifts / 1000.0).toFloat(), if (reduce) snap() else tween(900, easing = LinearEasing), label = "gifts")
+    val km by animateFloatAsState(fix.distanceKm.toFloat(), if (reduce) snap() else tween(900, easing = LinearEasing), label = "km")
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Stat(Icons.Rounded.CardGiftcard, Holly, "已送出禮物", nf.format((gifts * 1000.0).roundToLong()), Modifier.weight(1f))
+            Stat(Icons.Rounded.Straighten, Gold, "飛行距離", nf.format(km.roundToLong()) + " km", Modifier.weight(1f))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Stat(Icons.Rounded.Speed, Color(0xFF64B5FF), "速度", if (fix.delivering || fix.speedKmh <= 0) "0 km/h" else nf.format(fix.speedKmh.roundToLong()) + " km/h", Modifier.weight(1f))
+            Stat(Icons.Rounded.Terrain, Pine, "高度", if (fix.delivering) "在屋頂上" else nf.format(fix.altitudeM.toLong()) + " m", Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun Stat(icon: ImageVector, tint: Color, label: String, value: String, modifier: Modifier) {
+    Column(modifier.clip(RoundedCornerShape(20.dp)).background(CardFill).border(1.dp, CardEdge, RoundedCornerShape(20.dp)).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, tint = tint, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(label, color = Soft, fontSize = 14.sp, maxLines = 2)
+        }
+        Text(value, color = Ink, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, maxLines = 2,
+            style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
+    }
+}
+
+@Composable
+private fun YourHome(now: Instant, fix: SantaRoute.Fix, home: Pair<Double, Double>, homeName: String?, zone: ZoneId) {
+    val year = SantaRoute.year(now)
+    val (eta, stop) = remember(home, zone, year) { SantaRoute.arrivalFor(home.first, home.second, zone, year) }
+    val place = homeName?.takeIf { it.isNotBlank() } ?: stop ?: "你家"
+    val came = !now.isBefore(eta)
+    Panel {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(34.dp).clip(CircleShape).background(Color(0xFF0A84FF).copy(alpha = .22f)), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.Home, null, tint = Color(0xFF64B5FF), modifier = Modifier.size(19.dp))
+            }
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(if (came) "他已經來過${place}了！" else "預計 ${at(eta, zone)} 抵達${place}", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                Text(if (came) "看看床邊有沒有驚喜吧！" else "記得早點睡，他只會在大家睡著時來喔。", color = Soft, fontSize = 14.sp, lineHeight = 19.sp)
+            }
+        }
+        if (!came) {
+            Text(clock(Duration.between(now, eta)), color = Gold, fontSize = 28.sp, fontWeight = FontWeight.Bold,
+                style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
+        }
+    }
+}
+
+@Composable
+private fun RecentStops(now: Instant, fix: SantaRoute.Fix, zone: ZoneId) {
+    if (fix.lastStop < 0) return
+    val arrivals = remember(SantaRoute.year(now)) { SantaRoute.arrivals(SantaRoute.year(now)) }
+    val shown = (fix.lastStop downTo maxOf(0, fix.lastStop - 5)).toList()
+    Panel {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Route, null, tint = Gold, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text("剛剛去過的地方", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        }
+        shown.forEach { i ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(8.dp).clip(CircleShape).background(Gold))
+                Spacer(Modifier.width(10.dp))
+                Text(SantaRoute.stops[i].name, color = Ink, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                Text(at(arrivals[i], zone), color = Soft, fontSize = 14.sp)
+            }
+        }
+    }
+}
+
+/** Slow snow over the whole page; with reduced motion it rests where it is. */
+@Composable
+private fun Snowfall(modifier: Modifier, reduce: Boolean) {
+    val flakes = remember { List(46) { i -> floatArrayOf((i * 37 % 100) / 100f, (i * 61 % 100) / 100f, 1f + (i * 13 % 5) * .55f, .25f + (i * 17 % 7) * .08f) } }
+    val t = if (reduce) .3f else {
+        val v by rememberInfiniteTransition(label = "snow").animateFloat(0f, 1f, infiniteRepeatable(tween(24_000, easing = LinearEasing)), label = "snow-t")
+        v
+    }
+    Canvas(modifier) {
+        flakes.forEach { f ->
+            val y = ((f[1] + t * (0.6f + f[3])) % 1f) * size.height
+            val x = (f[0] * size.width + kotlin.math.sin((t * 6.283f * 3 + f[0] * 10).toDouble()).toFloat() * 10.dp.toPx())
+            drawCircle(Color.White.copy(alpha = f[3]), f[2].dp.toPx(), Offset(x, y))
+        }
+    }
+}
+
+/**
+ * The home page's Christmas Eve card: shown from midnight on the 24th until Santa is home, with
+ * the sleigh, where he is, and how long until he reaches you. Tapping opens the tracker.
+ */
+@Composable
+fun HomeSantaBanner(snapshot: WeatherSnapshot?, fixedNow: Instant? = null, zone: ZoneId = ZoneId.systemDefault(), onOpen: () -> Unit) {
+    var now by remember { mutableStateOf(fixedNow ?: Instant.now()) }
+    LaunchedEffect(fixedNow) { if (fixedNow == null) while (true) { delay(30_000); now = Instant.now() } }
+    if (!SantaRoute.visible(now, zone)) return
+    val fix = SantaRoute.fix(now, zone)
+    val stops = SantaRoute.stops
+    val line = when (fix.phase) {
+        SantaRoute.Phase.PREPARING -> "今晚 ${at(SantaRoute.takeoff(SantaRoute.year(now)), zone)} 從北極出發"
+        SantaRoute.Phase.FLYING -> if (fix.delivering) "正在${stops[fix.lastStop].name}送禮物" else "正飛往${stops.getOrNull(fix.lastStop + 1)?.name ?: "北極"}"
+        else -> "聖誕老人已經平安回到北極。"
+    }
+    // The sleigh glides in once when the card appears.
+    val enter = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { enter.animateTo(1f, spring(.7f, 120f)) }
+    Column {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
+        .background(Brush.linearGradient(listOf(Color(0xFF0E1734), Color(0xFF3A1430))))
+        .border(1.dp, Gold.copy(alpha = .35f), RoundedCornerShape(22.dp))
+        .clickable(onClickLabel = "聖誕老人追蹤器", onClick = onOpen).padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Canvas(Modifier.size(56.dp, 40.dp).graphicsLayer { translationX = (1f - enter.value) * -40.dp.toPx(); alpha = enter.value.coerceIn(0f, 1f) }) {
+            drawCircle(Brush.radialGradient(listOf(Gold.copy(alpha = .45f), Color.Transparent), center, size.minDimension * .8f), size.minDimension * .8f)
+            drawSleigh(Offset(size.width * .42f, size.height * .58f), -8f, 1.05f)
+        }
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text("聖誕老人追蹤器", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            Text(line, color = Soft, fontSize = 14.sp, lineHeight = 19.sp)
+        }
+        Icon(Icons.Rounded.ChevronRight, null, tint = Gold)
+    }
+    Spacer(Modifier.height(12.dp))
+    }
+}

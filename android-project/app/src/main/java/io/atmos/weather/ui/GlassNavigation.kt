@@ -160,7 +160,10 @@ fun AppGlassToolsPage(onBriefings:()->Unit,onUpdates:()->Unit,onDiagnostics:()->
     data class EntryGroup(val title:String,val entries:List<Entry>)
     // iOS Settings style: every row has its own system colour and a white filled glyph.
     val C=IOSColors
-    val groups=listOf(
+    // On Christmas Eve (from midnight until Santa is home) the tracker leads the list.
+    val santa=io.atmos.weather.santa.SantaRoute.visible(java.time.Instant.now(),java.time.ZoneId.systemDefault())
+    val groups=listOfNotNull(
+        if(santa)EntryGroup("節日限定",listOf(Entry("聖誕老人追蹤器","跟著雪橇環遊世界，看他何時到你家",Icons.Rounded.CardGiftcard,C.red,{onLife("santa")}))) else null,
         // Tools are things you use; settings live in 設定 and earthquakes in their own tab, so neither
         // is linked from here any more.
         EntryGroup("日常生活",listOf(Entry("天氣鬧鐘","重複星期、鈴聲與稍後提醒",Icons.Rounded.Alarm,C.orange,onWeatherAlarms),
