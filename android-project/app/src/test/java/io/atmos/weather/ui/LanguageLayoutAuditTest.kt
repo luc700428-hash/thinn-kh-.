@@ -61,6 +61,7 @@ class LanguageLayoutAuditTest {
     private fun audit(name:String,widthDp:Int,content:@Composable ()->Unit):List<String> {
         val density=2;val w=widthDp*density;val h=2400*density
         val c=Robolectric.buildActivity(ComponentActivity::class.java).setup();val a=c.get();val view=ComposeView(a)
+        io.atmos.weather.stillAnimations(a)
         try {
             view.setContent{ThinnAppTheme{AdaptiveWindowProvider{content()}}}
             val parent=FrameLayout(a).apply{addView(view,ViewGroup.LayoutParams(w,h))};a.setContentView(parent)

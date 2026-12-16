@@ -51,6 +51,8 @@ abstract class WeatherInformationRenderingFixture {
     protected open val windowWidth:Int=400
     protected open val windowHeight:Int=1100
     protected open val reduceTransparency:Boolean=true
+    /** Settled frames only (see stillAnimations); the layout audit keeps real motion on. */
+    protected open val stillAnimations:Boolean=true
     protected val now=Instant.parse("2026-10-28T11:33:30Z")
     protected fun resource(name:String)=javaClass.getResourceAsStream("/weather-info/$name")!!.use{it.readBytes()}
     protected fun weather()=WeatherSnapshot(SampleCities.all.first(),now,now,"test",24.0,22.0,83,35.0,1012.0,WeatherCondition.RAIN,false,null,null,
@@ -95,6 +97,7 @@ abstract class WeatherInformationRenderingFixture {
             .putBoolean("sound_enabled",false).putFloat("v4_fontscale",scale).putFloat("v4_fontweight",400f).commit()
         IOS27AppearanceMode.update(c,if(dark)"dark" else "light")
         val controller=Robolectric.buildActivity(ComponentActivity::class.java).setup();val a=controller.get();val view=ComposeView(a)
+        if(stillAnimations)io.atmos.weather.stillAnimations(a)
         var palette:ColorScheme?=null
         try {
             view.setContent{ThinnAppTheme{val current=MaterialTheme.colorScheme;SideEffect{palette=current};content()}}

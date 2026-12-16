@@ -23,6 +23,12 @@ concurrency:
   cancel-in-progress: false
 jobs:
   tablet-seismic-regression:
+    # Three machines at once, each with a third of the JVM test classes (tools/test_shard.py),
+    # so the checks take about a third as long. Lint runs on the last one.
+    strategy:
+      fail-fast: true
+      matrix:
+        shard: [0, 1, 2]
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
@@ -90,7 +96,9 @@ jobs:
             --init-script "$RUNNER_TEMP/thinn-test-memory.gradle" \
             '-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8' \
             -Pkotlin.compiler.execution.strategy=in-process \
-            :app:testDebugUnitTest :core:testDebugUnitTest
+            :app:testDebugUnitTest $(python3 android-project/tools/test_shard.py ${{ matrix.shard }} 3) \
+            $([ "${{ matrix.shard }}" = 0 ] && echo :core:testDebugUnitTest)
+          [ "${{ matrix.shard }}" = 2 ] || exit 0
           gradle --no-daemon --no-configuration-cache --console=plain \
             --project-dir android-project --max-workers=1 \
             '-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8' \
@@ -103,12 +111,12 @@ jobs:
           android-project/app/build/test-results/testDebugUnitTest - "JVM"
           android-project/app/build/reports/lint-results-release.xml
       - name: Require completed tablet and seismic results
-        run: python3 android-project/tools/verify_tablet_seismic_results.py android-project/app/build/test-results/testDebugUnitTest
+        run: python3 android-project/tools/verify_tablet_seismic_results.py android-project/app/build/test-results/testDebugUnitTest ${{ matrix.shard }} 3
       - name: Retain tablet and seismic evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: thinn-khi-tablet-seismic-regression
+          name: thinn-khi-tablet-seismic-regression-${{ matrix.shard }}
           path: |
             android-project/app/build/test-results/testDebugUnitTest/
             android-project/app/build/reports/tests/testDebugUnitTest/

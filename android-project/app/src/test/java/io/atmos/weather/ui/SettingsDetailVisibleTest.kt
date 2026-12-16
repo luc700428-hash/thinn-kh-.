@@ -35,6 +35,7 @@ import java.time.Duration
 class SettingsDetailVisibleTest {
     @Test fun settingsDetailInsideTheTabsStaysVisible() {
         val c = Robolectric.buildActivity(ComponentActivity::class.java).setup(); val a = c.get()
+        io.atmos.weather.stillAnimations(a)
         val view = ComposeView(a)
         view.setContent {
             ThinnAppTheme {

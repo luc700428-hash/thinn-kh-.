@@ -74,6 +74,7 @@ class LifePagesRenderingTest {
         val ctx = RuntimeEnvironment.getApplication()
         IOS27AppearanceMode.update(ctx, if (dark) "dark" else "light")
         val c = Robolectric.buildActivity(ComponentActivity::class.java).setup(); val a = c.get(); val view = ComposeView(a)
+        io.atmos.weather.stillAnimations(a)
         try {
             view.setContent { ThinnAppTheme { if (name == "disaster" || name == "outfit") content() else Column(Modifier.fillMaxSize().background(if (name == "home") Color(0xFF2E5C8A) else MaterialTheme.colorScheme.background)
                 .verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { content() } } }

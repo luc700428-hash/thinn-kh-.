@@ -56,6 +56,7 @@ class SeismicReportPagesRenderingTest {
                 io.atmos.weather.ui.MapPills(listOf("即時監測","地震報告","回放演練"),0,{})}},
             "report-detail" to {SeismicReportDetailPage(reports().first(),SeismicPlace("嘉義市",23.48,120.45,"test"),{},{})})) {
             val c=Robolectric.buildActivity(ComponentActivity::class.java).setup();val a=c.get();val view=ComposeView(a)
+            io.atmos.weather.stillAnimations(a)
             try {
                 view.setContent{ThinnAppTheme{content()}}
                 val parent=FrameLayout(a).apply{addView(view,ViewGroup.LayoutParams(400,1400))};a.setContentView(parent)
@@ -73,6 +74,7 @@ class SeismicReportPagesRenderingTest {
         for ((name, w, h) in listOf(Triple("monitor-phone", 411, 891), Triple("monitor-tablet", 1280, 800), Triple("monitor-phone-light", 411, 891))) {
             IOS27AppearanceMode.update(ctx, if (name.endsWith("light")) "light" else "dark")
             val c=Robolectric.buildActivity(ComponentActivity::class.java).setup();val a=c.get();val view=ComposeView(a)
+            io.atmos.weather.stillAnimations(a)
             try {
                 view.setContent{ThinnAppTheme{io.atmos.weather.ui.AdaptiveWindowProvider{SeismicLiveMapPage({}, {}, reports(), onRefreshReports = {})}}}
                 val parent=FrameLayout(a).apply{addView(view,ViewGroup.LayoutParams(w,h))};a.setContentView(parent)

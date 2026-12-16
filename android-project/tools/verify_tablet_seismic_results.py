@@ -97,7 +97,16 @@ EXPECTED['io.atmos.weather.widgets.WidgetLauncherUpdateRenderingTest']={
     'allTwentyNineWidgetsSurviveRealHostUpdatesAndExtremeResizesWithoutGhosts'
 }
 
-def verify(root):
+def verify(root, shard=None, count=None):
+    if shard is not None:
+        # This machine ran only its share of the classes (tools/test_shard.py): require those.
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('test_shard', Path(__file__).with_name('test_shard.py'))
+        module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+        mine = set(module.groups(count)[shard])
+        expected = {name: methods for name, methods in EXPECTED.items() if name in mine}
+    else:
+        expected = EXPECTED
     seen = set()
     total = 0
     reports = sorted(Path(root).rglob('TEST-*.xml'))
@@ -110,18 +119,19 @@ def verify(root):
             if any(case.find(kind) is not None for kind in ('failure', 'error', 'skipped')):
                 raise ValueError(f'Test did not pass: {key}')
             total += 1
-            if key[0] in EXPECTED:
-                if key in seen or key[1] not in EXPECTED[key[0]]:
+            if key[0] in expected:
+                if key in seen or key[1] not in expected[key[0]]:
                     raise ValueError(f'Unexpected or duplicate result: {key}')
                 seen.add(key)
-    required = {(name, method) for name, methods in EXPECTED.items() for method in methods}
-    if not required or seen != required:
+    required = {(name, method) for name, methods in expected.items() for method in methods}
+    if (not required and shard is None) or seen != required:
         raise ValueError('Missing completed tablet/seismic results: '+str(sorted(required-seen)))
     return total
 
 
 if __name__ == '__main__':
     try:
-        print(f'JVM/native regression: {verify(sys.argv[1])} passed; required tablet/seismic classes complete, none skipped.')
+        shard = (int(sys.argv[2]), int(sys.argv[3])) if len(sys.argv) > 3 else (None, None)
+        print(f'JVM/native regression: {verify(sys.argv[1], *shard)} passed; required tablet/seismic classes complete, none skipped.')
     except (ValueError, OSError, ET.ParseError) as error:
         raise SystemExit(f'Tablet/seismic evidence rejected: {error}')

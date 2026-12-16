@@ -84,6 +84,7 @@ class MarineRenderingTest {
             IOS27AppearanceMode.update(context,if(dark)"dark" else "light")
             val controller=Robolectric.buildActivity(ComponentActivity::class.java).setup()
             val activity=controller.get();val view=ComposeView(activity)
+            io.atmos.weather.stillAnimations(activity)
             val loaded=mutableListOf<Pair<String,Boolean>>()
             var closed=false
             val load:suspend (SeaPlace,Boolean)->MarineSnapshot={place,force->

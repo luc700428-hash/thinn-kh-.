@@ -70,6 +70,7 @@ class SeismicReportCardsRenderingTest {
             // The person in 嘉義市: their dot must not hide the county grade box (it rings it instead).
             SeismicUserLocation.choose(ctx,"嘉義市")
             val c=Robolectric.buildActivity(ComponentActivity::class.java).setup();val a=c.get();val view=ComposeView(a)
+            io.atmos.weather.stillAnimations(a)
             try {
                 view.setContent{ThinnAppTheme{Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).verticalScroll(rememberScrollState()).padding(16.dp)){
                     SeismicReportsPanel(reports,false,null,"中央氣象署",{},{})

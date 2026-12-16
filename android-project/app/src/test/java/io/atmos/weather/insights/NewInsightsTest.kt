@@ -96,6 +96,7 @@ class NewInsightsTest {
 
     @Test fun theThreeCardsDraw() {
         val c = Robolectric.buildActivity(ComponentActivity::class.java).setup(); val a = c.get()
+        io.atmos.weather.stillAnimations(a)
         val view = ComposeView(a)
         val cmp = WeatherCompare.Result(33.5, 29.0, 34.2, 31.0, 32.1, 26.1, 25.0)
         view.setContent {

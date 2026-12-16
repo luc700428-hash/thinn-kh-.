@@ -212,9 +212,16 @@ internal fun PermissionPromptSheet(items: List<Item>, onClose: (snooze: Boolean)
  */
 @Composable
 private fun Hero(item: Item, finished: Boolean) {
-    val t = rememberInfiniteTransition(label = "hero")
-    val wave by t.animateFloat(0f, 1f, infiniteRepeatable(tween(2400, easing = LinearEasing)), label = "wave")
-    val bob by t.animateFloat(-1f, 1f, infiniteRepeatable(tween(1600, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "bob")
+    // With 「減少動態效果」 on, the rings and sparks hold still.
+    val still = io.atmos.weather.ui.rememberAppleReduceMotion()
+    val wave: Float
+    val bob: Float
+    if (still) { wave = .2f; bob = 0f } else {
+        val t = rememberInfiniteTransition(label = "hero")
+        val w by t.animateFloat(0f, 1f, infiniteRepeatable(tween(2400, easing = LinearEasing)), label = "wave")
+        val b by t.animateFloat(-1f, 1f, infiniteRepeatable(tween(1600, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "bob")
+        wave = w; bob = b
+    }
     val bloom by animateFloatAsState(if (finished) 1f else 0f, spring(.45f, 300f), label = "bloom")
     val color by animateColorAsState(if (finished) Color(0xFF34C759) else tint(item), tween(400), label = "tint")
     Box(Modifier.size(132.dp), contentAlignment = Alignment.Center) {

@@ -51,6 +51,7 @@ class HomeCardsThemeRenderingTest {
         for (mode in listOf("light", "dark")) {
             IOS27AppearanceMode.update(ctx, mode)
             val c = Robolectric.buildActivity(ComponentActivity::class.java).setup(); val a = c.get(); val view = ComposeView(a)
+            io.atmos.weather.stillAnimations(a)
             try {
                 var contrast = 0f
                 view.setContent {

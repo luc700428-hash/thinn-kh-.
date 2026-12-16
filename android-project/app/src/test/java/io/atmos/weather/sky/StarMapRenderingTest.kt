@@ -44,6 +44,7 @@ class StarMapRenderingTest {
         val ctx = RuntimeEnvironment.getApplication()
         ctx.getSharedPreferences("thinn_settings", 0).edit().putBoolean("reduce_motion", true).commit()
         val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+        io.atmos.weather.stillAnimations(activity)
         val view = ComposeView(activity)
         view.setContent { ThinnAppTheme { StarMapPage(WeatherCity("tp", "臺北市", GeoPoint(25.03, 121.56)),
             fixedTime = java.time.Instant.parse("2026-11-27T13:30:00Z"), startView = 285f to 30f) {} } }

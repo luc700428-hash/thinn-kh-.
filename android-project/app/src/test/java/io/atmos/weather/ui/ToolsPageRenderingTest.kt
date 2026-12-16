@@ -45,6 +45,7 @@ class ToolsPageRenderingTest {
         for(dark in listOf(false,true)) {
             val controller=Robolectric.buildActivity(ComponentActivity::class.java).setup()
             val activity=controller.get()
+            io.atmos.weather.stillAnimations(activity)
             val view=ComposeView(activity)
             try {
                 view.setContent {

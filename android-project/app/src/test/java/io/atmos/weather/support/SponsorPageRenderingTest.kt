@@ -45,6 +45,7 @@ class SponsorPageRenderingTest {
 
     @Test fun pageRendersWithoutPlay() {
         val c = Robolectric.buildActivity(ComponentActivity::class.java).setup(); val a = c.get()
+        io.atmos.weather.stillAnimations(a)
         // Still frames: the breathing buddy and card entrances otherwise keep the looper busy, and on
         // the CI runner that ran the test JVM out of memory.
         a.getSharedPreferences("thinn_settings", 0).edit().putBoolean("reduce_motion", true).commit()

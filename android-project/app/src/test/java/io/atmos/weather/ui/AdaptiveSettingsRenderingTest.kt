@@ -41,6 +41,7 @@ class AdaptiveSettingsRenderingTest {
 
     private fun render(name: String, w: Int, h: Int, content: @androidx.compose.runtime.Composable () -> Unit): String {
         val c = Robolectric.buildActivity(ComponentActivity::class.java).setup(); val a = c.get()
+        io.atmos.weather.stillAnimations(a)
         val view = ComposeView(a)
         view.setContent { ThinnAppTheme { AdaptiveWindowProvider { content() } } }
         val parent = FrameLayout(a).apply { addView(view, ViewGroup.LayoutParams(w, h)) }; a.setContentView(parent)
@@ -182,6 +183,7 @@ class AdaptiveSettingsRenderingTest {
     /** Drags the page with a real touch sequence and returns the screen before and after. */
     private fun dragged(content: @androidx.compose.runtime.Composable () -> Unit): Pair<Bitmap, Bitmap> {
         val c = Robolectric.buildActivity(ComponentActivity::class.java).setup(); val a = c.get()
+        io.atmos.weather.stillAnimations(a)
         val view = ComposeView(a); view.setContent { ThinnAppTheme { content() } }
         val w = 822; val h = 1782
         val parent = FrameLayout(a).apply { addView(view, ViewGroup.LayoutParams(w, h)) }; a.setContentView(parent)

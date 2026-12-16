@@ -54,6 +54,11 @@ class PermissionPromptTest {
 
     @Test fun theSheetDraws() {
         val c = Robolectric.buildActivity(ComponentActivity::class.java).setup(); val a = c.get()
+        // The hero ripples forever; drawn still, the test takes seconds instead of minutes (and no longer runs out of memory on CI).
+        a.getSharedPreferences("thinn_settings", android.content.Context.MODE_PRIVATE).edit().putBoolean("reduce_motion", true).commit()
+        // The hero ripples forever. With animations at 0× (Android's 'animations off') Compose shows
+        // their resting frame instead of computing frames without end, which ran CI out of memory.
+        android.provider.Settings.Global.putFloat(a.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
         val view = ComposeView(a)
         view.setContent {
             ThinnAppTheme {
@@ -65,8 +70,6 @@ class PermissionPromptTest {
         val w = 411; val h = 891
         val parent = FrameLayout(a).apply { addView(view, ViewGroup.LayoutParams(w, h)) }; a.setContentView(parent)
         repeat(6) {
-            // The hero ripples forever; Robolectric keeps every finished trace section, so drop them per step.
-            org.robolectric.shadows.ShadowTrace.reset()
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(200))
             parent.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY)); parent.layout(0, 0, w, h)
         }

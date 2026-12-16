@@ -57,6 +57,7 @@ class FeatureReadabilityTest {
             .putFloat("v4_fontscale",scale).putFloat("v4_fontweight",400f).commit()
         IOS27AppearanceMode.update(ctx,if(dark)"dark" else "light")
         val c=Robolectric.buildActivity(ComponentActivity::class.java).setup();val a=c.get();val view=ComposeView(a)
+        io.atmos.weather.stillAnimations(a)
         try {view.setContent{ThinnAppTheme(content)}
             val parent=FrameLayout(a).apply{addView(view,ViewGroup.LayoutParams(400,1050))};a.setContentView(parent)
             pump(parent);check(parent)

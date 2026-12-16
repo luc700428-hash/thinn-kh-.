@@ -33,6 +33,7 @@ import java.io.File
  * text. Each position is also saved as a picture for review.
  */
 abstract class UiLayoutAuditFixture : WeatherInformationRenderingFixture() {
+    override val stillAnimations = false
     private val ctx: Application get() = RuntimeEnvironment.getApplication()
     abstract val dark: Boolean
     abstract val scale: Float
