@@ -77,4 +77,39 @@ object RainSoon {
             } finally { c.disconnect() }
         } catch (cancel: CancellationException) { throw cancel } catch (_: Exception) { null }
     }
+
+    /** What the next two hours hold, in one sentence and numbers the card can draw. */
+    data class Outlook(val slots: List<Slot>, val rainingNow: Boolean, val startsInMin: Int?, val stopsInMin: Int?, val peakMmPerHour: Double) {
+        val dry get() = !rainingNow && startsInMin == null
+        fun sentence(): String {
+            fun strength(mmh: Double) = when { mmh >= 15 -> "大雨"; mmh >= 4 -> "明顯的雨"; mmh >= 1 -> "小雨"; else -> "零星小雨" }
+            val horizon = slots.lastOrNull()?.let { java.time.Duration.between(slots.first().at, it.at).toMinutes() } ?: 0
+            return when {
+                dry -> "接下來兩小時不會下雨"
+                rainingNow && stopsInMin != null -> "正在下${strength(peakMmPerHour)}，約 ${roundTo5(stopsInMin)} 分鐘後停"
+                rainingNow -> "正在下${strength(peakMmPerHour)}，接下來兩小時都會持續"
+                stopsInMin != null -> "約 ${roundTo5(startsInMin!!)} 分鐘後開始下${strength(peakMmPerHour)}，持續約 ${roundTo5(stopsInMin - startsInMin)} 分鐘"
+                else -> "約 ${roundTo5(startsInMin!!)} 分鐘後開始下${strength(peakMmPerHour)}" + (if (horizon > 0) "，之後持續一陣子" else "")
+            }
+        }
+        private fun roundTo5(m: Int) = ((m + 2) / 5 * 5).coerceAtLeast(5)
+    }
+
+    fun outlook(slots: List<Slot>, now: Instant): Outlook? {
+        val ahead = slots.filter { !it.at.isBefore(now.minusSeconds(15 * 60)) }.sortedBy { it.at }
+        if (ahead.size < 3) return null
+        if (ahead.first().at.isAfter(now.plusSeconds(15 * 60))) return null
+        fun wet(s: Slot) = s.mm >= WET_MM
+        fun minutes(s: Slot) = ((s.at.epochSecond - now.epochSecond) / 60).toInt().coerceAtLeast(0)
+        val raining = wet(ahead.first())
+        val peak = ahead.maxOf { it.mm } * 4
+        return if (raining) {
+            val dryAgain = ahead.drop(1).firstOrNull { !wet(it) }
+            Outlook(ahead, true, null, dryAgain?.let(::minutes), peak)
+        } else {
+            val first = ahead.firstOrNull(::wet) ?: return Outlook(ahead, false, null, null, 0.0)
+            val after = ahead.dropWhile { it !== first }.drop(1).firstOrNull { !wet(it) }
+            Outlook(ahead, false, minutes(first), after?.let(::minutes), ahead.filter(::wet).maxOf { it.mm } * 4)
+        }
+    }
 }

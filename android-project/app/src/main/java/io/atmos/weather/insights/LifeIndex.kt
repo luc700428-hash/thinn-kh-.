@@ -78,6 +78,15 @@ internal object LifeIndex {
             aqi > 50 || (pop12 ?: 0) >= 60 -> Item("開窗通風", Level.FAIR, if (aqi > 50) "空氣普通" else "可能潑雨")
             else -> Item("開窗通風", Level.GOOD, "空氣良好")
         }
+        // 熱傷害: the highest heat stress of the next twelve hours (an estimate, see HeatStress).
+        HeatStress.ahead(w, now, 12).maxByOrNull { it.wbgt }?.let { peak ->
+            val v = "%.1f".format(peak.wbgt)
+            out += when (peak.level) {
+                HeatStress.Level.DANGER, HeatStress.Level.WARNING -> risk("熱傷害", Level.POOR, "熱指數最高 $v（${peak.level.word}），避開正午、多補水")
+                HeatStress.Level.CAUTION -> risk("熱傷害", Level.FAIR, "熱指數最高 $v（注意），戶外活動多喝水")
+                HeatStress.Level.LOW -> risk("熱傷害", Level.GOOD, "熱指數最高 $v，風險低")
+            }
+        }
         return out
     }
 }

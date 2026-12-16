@@ -62,8 +62,12 @@ internal fun HomeTile(
             Text(label, color = HomeInk.secondary, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.height(4.dp))
-        Text(value, color = valueColor, fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
-            overflow = TextOverflow.Ellipsis, style = TextStyle(fontFeatureSettings = "tnum"))
+        // The answer shrinks to fit (「薄長袖」 on a small phone) instead of being cut to 「薄長…」.
+        androidx.compose.foundation.text.BasicText(io.atmos.weather.ui.Temp.text(if (io.atmos.weather.ui.I18n.current == io.atmos.weather.ui.I18n.Lang.ZH_TW) value
+            else androidx.compose.runtime.remember(value, io.atmos.weather.ui.I18n.revision) { io.atmos.weather.ui.I18n.t(value) }),
+            style = androidx.compose.material3.LocalTextStyle.current.merge(color = valueColor, fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"),
+            maxLines = 1, overflow = TextOverflow.Clip,
+            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 15.sp, maxFontSize = 24.sp, stepSize = .5.sp))
         Text(caption.ifBlank { " " }, color = HomeInk.secondary, fontSize = 14.sp, lineHeight = 19.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (bottom != null) {
             Spacer(Modifier.weight(1f).heightIn(min = 8.dp))

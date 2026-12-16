@@ -53,7 +53,7 @@ class HomeEditorAndReportRenderingTest:IPadFixture() {
             HomeCardEditorContent(st)
         }}}){view,_->
             repeat(4){pump(view).recycle()}
-            // The second card's handle (「24 小時預報」).
+            // The second card's handle (「接下來 2 小時降雨」).
             val handles=nodes(view).filter{it.config.contains(SemanticsProperties.ContentDescription)&&it.config[SemanticsProperties.ContentDescription].contains("拖曳排序")}
                 .sortedBy{it.boundsInRoot.top}
             val h=handles[1].boundsInRoot;val rowGap=handles[2].boundsInRoot.top-h.top
@@ -64,7 +64,7 @@ class HomeEditorAndReportRenderingTest:IPadFixture() {
             repeat(24){i->y+=rowGap*2.1f/24;send(android.view.MotionEvent.ACTION_MOVE,y,t0+16L*(i+1))}
             send(android.view.MotionEvent.ACTION_UP,y,t0+16L*26)
             repeat(20){pump(view).recycle()}
-            assertEquals(listOf("outing","daily","radar","forecast","details","commute","key"),st.order)
+            assertEquals(listOf("outing","forecast","compare","nowcast","daily","radar","heat","details","commute","key"),st.order)
         }
     }
 

@@ -372,6 +372,7 @@
 11dcc1ab	Sperrbildschirm
 11decfec	Augen vergrößern
 11faaf89	Angenehmes Wetter
+1204a9e3	Gerade {0}, hält die nächsten zwei Stunden an
 1206a8c3	Der Wetter-Begleiter wechselt mit Tag und Nacht, schwebt, blinzelt, schaut sich um und planscht im Regen. Die Animation richtet sich nach Launcher- und Energiespareinstellungen.
 1232c018	Morgen früh 16°
 123bd4ff	Lokale PGA-Erstschätzung · Unterstufe noch offen
@@ -389,6 +390,7 @@
 12bfb22f	San Francisco
 12c56923	Tag · Sterne werden vom Sonnenlicht überstrahlt
 12d85ffa	Strömung fließt nach
+12daf28f	Hitze {0}
 12f8f53b	Thermo-Unterwäsche + Fleece- oder Strick-Zwischenschicht + warme Jacke; bei Wind und Regen eine wind- und wasserdichte Schicht dazu
 130ab457	Schneedecke und Schneeschmelze
 13114ae4	Countdown ins neue Jahr läuft
@@ -434,6 +436,7 @@
 14dc509a	Wie ist das Wetter gerade bei dir?
 14dcf21b	Ständig beobachten
 14ddf026	CWA-Berichte
+14dfe6e7	Heutiges Max. {0}° unter gestern
 14efc581	Roségold
 14fef697	Ecken
 1535074d	Medizin und Hygiene
@@ -506,6 +509,7 @@
 181364c4	Temperaturempfinden
 1819e16f	Aktiviere in den Berechtigungen „Pop-up-Fenster im Hintergrund anzeigen“ und „Auf Sperrbildschirm anzeigen“
 1827f48f	Standort folgen
+1828b52e	15-Minuten-Regenprognose gerade nicht verfügbar
 1828dd2e	Windschutz bei Wind empfohlen
 182f78f7	Erkältungsrisiko
 1843cd20	Benachrichtigungszentrale
@@ -659,6 +663,7 @@
 1f87192c	Stationsintensität 4+
 1fb5a55c	Erdbebenbericht: {0}
 1fbda2b3	Fester Blitzer voraus
+1fc6da12	Etwa wie gestern um diese Zeit
 1fcf4421	Wetterbeschreibung
 1fd07fc9	\nBuild-ID · 
 1fe10b41	Radiant noch nicht aufgegangen
@@ -1101,6 +1106,7 @@
 3695660e	Haha, kann nicht aufhören
 36a069c7	Zuhause · {0}
 36a5d6e4	Abfall innerhalb von 24 Stunden
+36ba4593	Im Schatten bleiben, anstrengende Aktivitäten draußen pausieren
 36d1d48e	Gemeinsames Panel ein/aus
 36e4f917	Überschwemmung
 36f65a68	Zu „Meine Aufgaben“ hinzugefügt; Erinnerung am {1}.{0}. um 9 Uhr.
@@ -1108,6 +1114,7 @@
 371ded2d	Möglicherweise Staub
 37283538	◌ Staubaufwirbelung
 372aca29	Zurücksetzen
+372ef87f	Vor einem Jahr
 3736fd0a	Wow! Du bist ein Superheld
 37448b4c	Kartenstil
 3746e50e	Lateinisch und andere
@@ -1291,6 +1298,7 @@
 3ef09a71	Schirm-Erinnerung ab {0}% Regen
 3efcbf72	App-Benachrichtigungen nutzen bevorzugt Fokusbenachrichtigungen / Super Island; ob sie auf der Insel erscheinen, hängt von der Systemberechtigung und von Xiaomi genehmigten Szenarien ab. Ohne Unterstützung erscheinen sie als normale Benachrichtigungen, damit du keine Warnung verpasst.
 3eff85b0	Landkreis Penghu
+3f185a75	Derzeit gibt es keinen Taifun und daher keine Trefferwahrscheinlichkeit. Bei einem Taifun steht hier die Wahrscheinlichkeit für Sturm der Stärke 7 an deinem Ort und in jedem Landkreis.
 3f1b9c76	Liest die tatsächlichen Systemberechtigungen und den Status der Hintergrundaufgaben. ENQUEUED bedeutet nur „geplant“; pünktliche Benachrichtigungen sind nicht garantiert.
 3f1d03be	Breite, Länge oder Vorhersagezeit fehlt
 3f21caa3	Festgrüße verdecken den Bildschirm nicht mehr; größeres, funkelnderes Feuerwerk, Grüße erscheinen mit Sternenglanz
@@ -1467,6 +1475,7 @@
 48200d31	Die CWA hat keine Temperatur geliefert
 4820c362	Asthma
 48249a79	{0}° kälter als gemessen
+484d7a57	Vergleiche…
 48772613	Himmelblau
 487a8d06	Ort
 487de11a	Schneewahrscheinlichkeit: von der Quelle nicht angegeben
@@ -1621,6 +1630,8 @@
 50aa64b1	Keine Daten
 50bffecc	Standort gefunden. Stadt und Bezirk werden ermittelt …
 50d471b2	Zurücksetzen
+50ef5487	Heutiges Max. vs gestern
+50f5492f	Hitzeindex bis {0}, geringes Risiko
 510dc77d	Nein
 511e00c2	{0} Orte
 5121a0d4	Landesweite Daten unvollständig; nur geladene Meldungen werden angezeigt.
@@ -1709,6 +1720,7 @@
 5576f332	Höchste Bildrate
 5585f367	In {0} gab es einst ein Erdbeben der Magnitude {1}.
 5587c53f	Systemstandard (Nicht-Samsung-Telefone)
+55aa3854	Lege Zuhause und Arbeit (oder Schule) fest, um das Wetter beider Orte nebeneinander zu sehen – mit Erinnerung 15 Minuten vor dem Losgehen.
 55abc1e8	Nach dem Unterstützen erscheint eine besondere Dankesanimation
 55c4d396	Abnehmende Sichel
 55c5de65	Herbstahorn
@@ -1844,6 +1856,7 @@
 5b321088	Benachrichtigungen zu neuen Versionen
 5b3acc39	Innen
 5b478597	Wetterdaten müssen aktualisiert werden
+5b4a90e8	Heutiges Max. {0}° über gestern
 5b5ce385	Daten aus der Open-Meteo-Vorhersage. Liegt die nächste Erinnerung außerhalb des Vorhersagezeitraums, sagt die App das klar – sie erfindet nichts.
 5b652417	Elegante Song-Schrift aus Hongkong/Taiwan
 5b722b9d	Ungültige OTA-Versionsnummer
@@ -1864,6 +1877,7 @@
 5be9ff14	Standard
 5bf26ec9	Hoch · Wetter eher stabil
 5c0509fe	Sprache · Language
+5c064467	Vergleichsdaten gerade nicht verfügbar
 5c1c507c	Singapur
 5c1cdf24	 km
 5c2312e2	Vormittag
@@ -1917,6 +1931,7 @@
 5eb050ae	Lienchiang
 5ee6be79	{0} Uhr
 5ee90407	Nur ab Magnitude M {0} benachrichtigen
+5eed1bc7	Heutiger Höchstwert %.1f (%s)
 5ef58f4b	Regenwahrscheinlichkeit 12 Std.
 5ef92431	Einmalig
 5efd5664	Erdbebenfrühwarnung.
@@ -2004,6 +2019,7 @@
 63025276	Z. B. „Fester Blitzer voraus, Limit 80 km/h“; Abschnittskontrollen melden Beginn, Ende und „Zu schnell, noch im Abschnitt“.
 630ac261	Nächstgelegene Notunterkunft
 6315cf58	Stadt Chiayi
+631bfc2a	Jetzt vs gestern um diese Zeit
 63213cb5	Luftdruck stabil
 63225eb7	{0} km vom Epizentrum
 6323711d	Radar der letzten 2 Stunden · zoomen, ziehen und abspielen
@@ -2098,8 +2114,10 @@
 67a7de48	Anzeige als: 
 67b9e8cb	Atmungsaktives, schweißableitendes Oberteil; bei langer Sonne ein leichtes Langarmshirt mit UV-Schutz dazu
 67f05ad4	Bitte Vollbildbenachrichtigungen wieder aktivieren
+67f46231	Geschätzt aus Temperatur, Feuchte, Wind und Sonne; gering < 27, Vorsicht 27–31, Warnung 31–33, Gefahr ≥ 33
 68022ee7	Alle
 6805f658	Warnungen und Stationen: öffentlicher Live-Stream von ExpTech. Erdbebenberichte: offene Daten der CWA. Diese Funktion ist eine eigenständige Umsetzung, keine offizielle App.
+680bc0ce	Mittagssonne meiden, draußen stündlich pausieren
 6813b6b3	Wiedergabe
 68170cfc	Aktualisierung fehlgeschlagen; bitte später erneut versuchen
 681c689e	Aktualisierung fehlgeschlagen: {0}
@@ -2153,6 +2171,7 @@
 6a617a50	Städte suchen
 6a810d8c	, Limit {0} km/h in diesem Abschnitt
 6a88716b	Long Cang
+6a8ef22d	15-Minuten-Regenprognose wird geladen…
 6a948097	07:00 Morgenlauf
 6a97e505	30 Min.
 6a997537	Regenfenster-Jazz
@@ -2180,6 +2199,7 @@
 6b919307	. Die Geschwindigkeit stammt vom GPS; beachte die Verkehrsschilder und achte beim Fahren auf die Straße.
 6b984db3	Derzeit nicht aktiv · nächstes Maximum um den {1}.{0}.
 6b9e51f2	Insel
+6bc74e3f	Hitzerisiko
 6be73fb8	Wird berechnet
 6be8fd9a	Magnitude
 6bef82ba	Nicht eingerichtet
@@ -2224,6 +2244,7 @@
 6de832c3	, gefühlt etwa {0} Grad
 6dffdbb8	Wird aktualisiert
 6e0104b7	Traube
+6e0add0c	Regen-Balkendiagramm
 6e0eb964	Wecker- und Wetterdetails
 6e15da3c	Nicht unterstützter CWA-Datensatz
 6e2088ea	WNW
@@ -2265,6 +2286,7 @@
 7037a148	Versions- und Update-Center geöffnet
 704db509	Mal deutlich spürbar
 706ec8c5	Liebeslied zum Sonnenaufgang
+70737df1	Geringes Hitzerisiko, alles wie gewohnt
 707e3d48	Porträt-Beauty · Haut live glätten und aufhellen; Gesicht verschlanken und Augen vergrößern beim Speichern
 70973518	Integrierte landesweite Liste
 709d8b39	Hochs und Tiefs
@@ -2306,6 +2328,7 @@
 725e1ab7	Suche nach den Warnungen zu diesem Erdbeben …
 7261139c	Halte dich warm und nimm eine Jacke mit.
 72688a49	Ansage-Sprachausgabe des Weckers
+727cfb53	{1} in etwa {0} Min.
 728033bb	Tongxiao
 729c96db	Diese landesweiten Daten enthalten keine gültigen oder bevorstehenden Warnungen.
 72aab8b3	Ton
@@ -2353,6 +2376,7 @@
 755017c9	Festhalten
 7567ef6c	Head-up-Display (gespiegelt)
 756c52f1	Foto fehlgeschlagen; bitte erneut versuchen
+758858b0	Gerade {0}, hört in etwa {1} Min. auf
 759396ce	 · Bildschirm derzeit {0} Hz
 759f78f4	Wecker- und Aufgabentitel
 75a81ff3	Bald Regen
@@ -2373,6 +2397,7 @@
 76b34bb8	App öffnen, um die stündliche Vorhersage zu synchronisieren
 76b37c1a	Fein
 76c26e25	Alishan-Waldbahn
+76cfc8e5	Gleiche Quelle
 76d066ea	Niederschlagswahrscheinlichkeit
 76d9bc84	Sanftes Glockenspiel im Wechselspiel · passt sich dem Wetter an
 76e38f0a	Diaoyu-Insel
@@ -2815,6 +2840,7 @@
 8daa6332	Uhrgröße: {0} %
 8db9a6c0	Widgets und Dynamic Island
 8dbb72cf	Erst drinnen aufwärmen, dann raus; nach dem Sport Schweiß abtrocknen, Jacke wieder anziehen und nicht in feuchter Kleidung im Wind stehen.
+8dc787ea	Regen in den nächsten 2 Stunden
 8dd53edd	Erdbebenwarnung
 8ddb657d	Gefühlt min.
 8df36ed4	Leichte Jacke für klimatisierte Räume und den Abend mitnehmen
@@ -2857,6 +2883,7 @@
 9005f44d	Etwa {0} cm Schnee in 24 Std. (Schneehöhe, nicht Regen)
 900e06fe	Mo
 90114889	Nächster Tag
+9016c5f8	Hitzeindex bis {0} (Vorsicht); draußen viel trinken
 90193cff	Was anziehen
 902afacd	Diese Version ist bereits installiert. Bitte erneut nach Updates suchen.
 904996a1	Nur Text abrufen
@@ -2891,6 +2918,7 @@
 921fc707	Wetter-Start
 9224449e	Ausgewählt
 922642ef	Tokio
+9243ee76	Schätzung
 92520881	Signaltöne und Sprache
 925cd0ac	Trockennahrung und Konserven (verzehrfertig)
 9261d7a4	Zhunan
@@ -3001,6 +3029,7 @@
 9706a5d4	Erzwingt die Darstellung mit der höchsten Bildwiederholrate des Telefons; braucht mehr Akku und wird wärmer. Aus: Das System passt automatisch an
 972d58ef	Maßgeblich sind die amtlichen Notfallwarnungen
 9732132b	Etwa {0}
+973a1659	{0}° wärmer als gestern um diese Zeit
 973d028e	Wahrzeichen von {0}:
 97494365	Minuten
 976c9f2c	Wiederholungstage, Klingelton und Schlummern
@@ -3067,6 +3096,7 @@
 9a9bbd07	Animation pausieren
 9aa2ff31	Transparenz
 9ac001d6	Zu wenig stündliche Vorhersage, um Zeiten zu vergleichen.
+9ac6c2dc	Ähnlich
 9ad1a7f9	Wetter dort derzeit nicht verfügbar.
 9ad64c9e	noch in der Abschnittskontrolle
 9afe8f4a	Aktuellen Wetterton anhören · 8 s
@@ -3345,6 +3375,7 @@ a7ccfb63	Guten Morgen – das Wetter heute in {0}
 a7d4c1d0	Lege bis zu 5 Erinnerungen nach Tag und Uhrzeit fest. Jede betrachtet nur das Wetter bis zur nächsten Erinnerung, mit Tipps zu Regen, Kleidung, Temperaturschwankungen und Unterwegssein.
 a7d6df75	Gefühlte Temperatur des Open-Meteo-Modells · Wind, Feuchte und Strahlung
 a7e61bae	Klassische Ming
+a7eabc22	Etwa wie gestern
 a7ebedfa	Regelmäßiger Fütterungsplan
 a7f987da	Textgröße
 a805ab15	Hohe Leistung
@@ -3356,10 +3387,12 @@ a831c29c	Warme handschriftliche Kai
 a83622c5	Schnitt {0} km/h, langsamer
 a837c08e	{0} {1}, Norden oben
 a83cb4d7	Im vollständigen Lautlosmodus kann Nicht stören nicht umgangen werden.
+a843e1db	Lange draußen? Viel trinken und Pausen machen
 a84e3168	thinn-khì · Live-Vorschau
 a8569f8f	Kamera kann nicht gestartet werden
 a85b667c	Zeitüberschreitung bei der Hörprobe. Prüfe, ob die Sprachausgabe installiert ist.
 a85f69a0	Dunst
+a8780c4d	Im Vergleich zu gestern und Vorjahr
 a87adac2	＋ Weitere Bedingung
 a883c63a	Miniaturlandschaften der Kreise
 a8882f73	Ist die Wetterseite geöffnet, erkennt die App anhand von Standort und Geschwindigkeit, ob du Zug oder Auto fährst; die Karte erscheint dann von selbst unter der Temperatur.
@@ -3441,6 +3474,7 @@ ac08328b	Intelligente Hinweise
 ac14908d	Keine Abfrage erschienen? In den Systemeinstellungen aktivieren
 ac398f1f	Regen {0} · Wind {1}
 ac4ec78a	Arbeit / Schule wählen
+ac53c2f0	Hitzestressindex
 ac5a1ab4	{0} (Taiwan-Zeit)
 ac66dc5f	Video wurde nicht gespeichert (Code {0})
 ac67fb01	{0} platziert · {1}
@@ -3516,6 +3550,7 @@ af804cb9	Warte auf Synchronisierung
 af86af7a	In {0} könnte es stark regnen
 afa828f6	Daten nicht verfügbar
 afa8d3fa	Taoyuan
+afcad88e	Hitzeindex bis {0} ({1}); Mittag meiden, viel trinken
 afe6fef7	Rotlichtblitzer
 afee5a79	Informationen nach Beben
 affb4395	CWA · Taifun-Zugbahn
@@ -3575,6 +3610,7 @@ b29653ea	Rückblick wird vorgeladen {0}/{1}
 b296a9bd	Dünungsperiode
 b2cf2be8	Luftmasse
 b2d1ae80	Runde
+b2d2cda7	{1} in etwa {0} Min., etwa {2} Min. lang
 b2dccd88	Ende der Abschnittskontrolle voraus
 b2dfacf7	Erst nach Bestätigung zahlen
 b2e4e0b9	Vorhersage: MET Norway · CC BY 4.0 (Reservequelle)
@@ -3787,6 +3823,7 @@ bd356b6f	Designfarbe
 bd5700bd	, Regen möglich
 bd63dcd8	Abgewickelt von ECPay
 bd7f4bae	Macau
+bd7fdd24	Alle 15 Min.
 bd803bda	Nachmittags Schauer, Schirm mitnehmen
 bd8608ba	Xinjiang
 bd884476	Noch {0} s Demo
@@ -3872,6 +3909,7 @@ c11004bc	Gefärbt nach Kreisintensität der Quelle;
 c1106dd0	Schweres Gewitter
 c1133b25	Startbildschirm
 c122cdb8	Warme Sonne
+c136e7c1	1,5 Std.
 c13f99fb	Wetterdaten werden aktualisiert
 c142c848	Abbuchung erst nach Bestätigung des Betrags in Google Play
 c14b2ea3	Zurück
@@ -3906,6 +3944,8 @@ c28be9b9	Automatisch (Region des Handys)
 c28c78e9	Termine erscheinen nur mit Ortsangabe
 c2b211e4	Telefonstandort (Kreis anhand des nächstgelegenen Zentrums geschätzt)
 c2bcdcc9	Welle (klassisch)
+c2cae6ca	Keine Regen in den nächsten zwei Stunden
+c2d43c0a	Heutiges Max. vs vor einem Jahr
 c2ec65d5	Benachrichtigungen für thinn-khì sind auf diesem Gerät aus, daher können Live-Aktivitäten und andere Erinnerungen nicht erscheinen. Bitte zuerst Benachrichtigungen aktivieren.
 c306a0bc	{0}° wärmer als gestern
 c33f18ae	Uhr
@@ -4184,6 +4224,7 @@ d0b1f0a7	Jacken-Erinnerung: unter 21 °C eine Jacke mitnehmen; unter 10 °C komp
 d0b25f30	Persönliche Vorlieben
 d0b8ba37	Werkzeuge suchen
 d0e4e148	ZCOOL XiaoWei
+d1005637	Zuhause & Arbeit
 d104c32d	Datenquelle: USGS Earthquake Hazards Program
 d10ae2f4	Sternkatalog wird geladen …
 d12fdd48	Zu meinem Standort
@@ -4359,6 +4400,7 @@ da79edcc	, Limit {0}
 da9eae30	Ausschalten stellt Einstellungen wieder her
 daa2aefb	Deutliche Temperaturänderungen in den nächsten Stunden
 daa317bc	Derzeit keine Arbeits- und Schulausfälle
+daa89a7c	{1} in etwa {0} Min., dann eine Weile
 dad5ead0	thinn-khi-Aufnahme-
 db1a74ea	Taiwan · Kaohsiung
 db22b6a5	Auf Standardmodus umgestellt
@@ -4677,6 +4719,7 @@ ec1e01aa	Kein Sonnenuntergang an diesem Tag
 ec36b8da	Die Luft ist etwas diesig
 ec43b029	Hörprobe von {0} konnte nicht starten
 ec5a7cbf	{0} Stationen seit über 20 Sekunden ohne Aktualisierung, vorübergehend als ungültig markiert
+ec693cd0	{0}° kälter als gestern um diese Zeit
 ec7353c0	Diaoyutai
 ec73cae7	Bilder im Super-Nachtmodus
 ec82eb67	Klarer Himmel (klassisch)

@@ -84,6 +84,7 @@ object WidgetSnapshotStore {
             .putInt("widget_humidity",weather.humidityPct?:-1)
             .putFloat("widget_wind",weather.windKmh?.div(3.6)?.toFloat()?:-1f)
             .putFloat("widget_uv",weather.currentUv?.toFloat()?:-1f)
+            .putFloat("widget_wbgt",io.atmos.weather.insights.HeatStress.peakToday(weather,java.time.Instant.now(),zone)?.wbgt?.toFloat()?:-1f)
             .apply {if(weather.maxTempC!=null&&weather.minTempC!=null){putInt("widget_high",weather.maxTempC.toInt());putInt("widget_low",weather.minTempC.toInt())}else{remove("widget_high");remove("widget_low")}}
             .putLong("widget_observed_time",weather.observedAt.toEpochMilli())
             .putLong("widget_time",weather.fetchedAt.toEpochMilli())

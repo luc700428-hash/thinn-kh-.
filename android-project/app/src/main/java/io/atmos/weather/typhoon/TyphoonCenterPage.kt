@@ -112,6 +112,13 @@ import androidx.compose.ui.graphics.graphicsLayer
                     }
                     Spacer(Modifier.height(6.dp))
                     Text("未來 120 小時",color=palette.onSurfaceVariant,fontSize=14.sp)
+                    // No storm and no official figures: one calm line instead of a grid of 「未提供」.
+                    val calm=fixes.isEmpty()&&timelines.isEmpty()&&officialProbability==null&&!probabilityLoading
+                    if(calm) {
+                        Spacer(Modifier.height(10.dp))
+                        Text("目前沒有颱風，所以沒有侵襲機率。有颱風時，這裡會顯示你所在地與各縣市被七級風吹到的機率。",
+                            color=palette.onSurface,fontSize=15.sp,lineHeight=21.sp)
+                    } else {
                     val currentReference=officialProbability?.cityTable?.reference(currentLon,currentLat,currentName)
                     val risks=listOf(Triple(currentReference?.name?:currentName,currentLon,currentLat),
                         Triple("南投縣",120.69,23.91),Triple("澎湖縣",119.57,23.57),
@@ -139,6 +146,7 @@ import androidx.compose.ui.graphics.graphicsLayer
                     Text(probabilityMessage,color=palette.onSurfaceVariant,fontSize=14.sp)
                     officialProbability?.sourceUpdatedAt?.let {at->
                         Text("官方發布："+Instant.ofEpochMilli(at).atZone(ZoneId.of("Asia/Taipei")).format(DateTimeFormatter.ofPattern("MM/dd HH:mm")),color=palette.onSurfaceVariant,fontSize=14.sp)
+                    }
                     }
                 }
                 warnings.filter{it.title.contains("颱風")||it.summary.contains("颱風警報")}.forEach {warning->

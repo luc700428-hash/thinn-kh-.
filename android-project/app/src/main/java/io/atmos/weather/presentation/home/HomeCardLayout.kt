@@ -52,7 +52,8 @@ import kotlin.math.roundToInt
 /** Which home cards show, and in what order. Edited like the iOS widget stack. */
 object HomeCardLayout {
     val titles = linkedMapOf(
-        "outing" to "今日概況", "forecast" to "24 小時預報", "daily" to "7 天預報", "radar" to "降雨雷達",
+        "outing" to "今日概況", "nowcast" to "接下來 2 小時降雨", "forecast" to "24 小時預報", "compare" to "跟昨天、去年比",
+        "daily" to "7 天預報", "radar" to "降雨雷達", "heat" to "熱傷害指數",
         "details" to "天氣細節與空氣品質", "commute" to "通勤天氣", "key" to "未來 6 小時重點")
     val defaultOrder = titles.keys.toList()
     /** r19 keeps the home calm: the six-hour facts overlap 今日概況, so they start hidden. */
@@ -61,7 +62,14 @@ object HomeCardLayout {
     fun order(ctx: Context): List<String> {
         val saved = runCatching { JSONArray(p(ctx).getString("home_card_order_v19", "[]")) }.getOrNull()
             ?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty().filter { it in titles }
-        return (saved + defaultOrder.filterNot { it in saved }).distinct()
+        // A card added in an update lands where it belongs (after its neighbour), not at the bottom.
+        val out = saved.toMutableList()
+        defaultOrder.forEachIndexed { i, id ->
+            if (id in out) return@forEachIndexed
+            val before = defaultOrder.take(i).lastOrNull { it in out }
+            out.add(if (before == null) 0 else out.indexOf(before) + 1, id)
+        }
+        return out.distinct()
     }
     fun hidden(ctx: Context): Set<String> =
         if (!p(ctx).contains("home_card_hidden_v19")) defaultHidden
@@ -79,7 +87,8 @@ private val cardLooks = mapOf(
     "outing" to (Icons.Rounded.WbSunny to Color(0xFFFF9F0A)), "forecast" to (Icons.Rounded.Schedule to Color(0xFF0A84FF)),
     "daily" to (Icons.Rounded.CalendarMonth to Color(0xFF5E5CE6)), "radar" to (Icons.Rounded.Radar to Color(0xFF30B0C7)),
     "details" to (Icons.Rounded.Air to Color(0xFF34C759)), "commute" to (Icons.Rounded.DirectionsCar to Color(0xFFFF375F)),
-    "key" to (Icons.Rounded.Bolt to Color(0xFFFFCC00)))
+    "key" to (Icons.Rounded.Bolt to Color(0xFFFFCC00)), "nowcast" to (Icons.Rounded.Umbrella to Color(0xFF4DA3FF)),
+    "compare" to (Icons.Rounded.History to Color(0xFFFFB35C)), "heat" to (Icons.Rounded.Thermostat to Color(0xFFFF3B30)))
 
 /**
  * Editing the home cards. Grab the handle (or press and hold a card) and drag: the card lifts,
@@ -211,11 +220,11 @@ class HomeCardEditorState(order: List<String>, hidden: Set<String>) {
 }
 
 /** Home card: both commute ends side by side, refreshed with the home weather. */
-@Composable internal fun HomeCommuteCard(revision: Any?) {
+@Composable internal fun HomeCommuteCard(revision: Any?, onSetUp: () -> Unit = {}) {
     val ctx = LocalContext.current
     val home = remember(revision) { ComfortStore.place(ctx, "home") }
     val work = remember(revision) { ComfortStore.place(ctx, "work") }
-    if (home == null || work == null) return
+    if (home == null || work == null) { CommuteInvite(onSetUp); return }
     val weather by produceState<Pair<io.atmos.weather.domain.model.WeatherSnapshot?, io.atmos.weather.domain.model.WeatherSnapshot?>>(null to null, home, work, revision) {
         suspend fun get(p: ComfortStore.Place, id: String) = (AppContainer.repository(ctx).load(p.city(id), false) as? WeatherLoadResult.Success)?.value
         value = get(home, "commute_home") to get(work, "commute_work")
@@ -239,6 +248,36 @@ class HomeCardEditorState(order: List<String>, hidden: Set<String>) {
             val pops = listOfNotNull(a, b).flatMap { it.hourly.take(4).mapNotNull { h -> h.precipitationProbabilityPct } }
             ComfortMessages.umbrella(pops.maxOrNull())?.let {
                 Spacer(Modifier.height(10.dp)); Text("雨具：$it", color = HomeInk.primary, fontSize = 15.sp)
+            }
+        }
+    }
+}
+
+/**
+ * Before home and work are set, the commute card invites rather than vanishes: what it does in one
+ * line and a button to set it up (or hide it for good from here).
+ */
+@Composable private fun CommuteInvite(onSetUp: () -> Unit) {
+    val ctx = LocalContext.current
+    io.atmos.weather.ui.ThinnAtmospherePanel(accent = Color(0xFFFF8FA3)) {
+        Column(Modifier.fillMaxWidth().padding(20.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                io.atmos.weather.ui.IOSIconTile(Icons.Rounded.DirectionsCar, Color(0xFFFF375F), 34.dp)
+                Spacer(Modifier.width(12.dp))
+                Text("通勤天氣", color = HomeInk.primary, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+            }
+            Spacer(Modifier.height(10.dp))
+            Text("設定家和公司（或學校），這裡會並排顯示兩地天氣，出門前 15 分鐘也會提醒你。", color = HomeInk.secondary, fontSize = 15.sp, lineHeight = 21.sp)
+            Spacer(Modifier.height(14.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.clip(RoundedCornerShape(50)).background(Color(0xFFFF375F)).clickable(onClickLabel = "設定通勤") { onSetUp() }
+                    .padding(horizontal = 18.dp, vertical = 10.dp)) {
+                    Text("設定家和公司", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                }
+                Text("不用了", color = HomeInk.secondary, fontSize = 15.sp,
+                    modifier = Modifier.clip(RoundedCornerShape(50)).clickable {
+                        HomeCardLayout.save(ctx, HomeCardLayout.order(ctx), HomeCardLayout.hidden(ctx) + "commute")
+                    }.padding(horizontal = 12.dp, vertical = 10.dp))
             }
         }
     }

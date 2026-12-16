@@ -16,7 +16,8 @@ class LifeIndexTest {
 
     @Test fun aCalmDryDayIsGoodForEverything() {
         val items = LifeIndex.build(weather(), now)
-        assertEquals(listOf("洗車", "晾衣", "戶外運動", "著涼風險", "防曬", "開窗通風"), items.map { it.title })
+        assertEquals(listOf("洗車", "晾衣", "戶外運動", "著涼風險", "防曬", "開窗通風", "熱傷害"), items.map { it.title })
+        assertEquals(LifeIndex.Level.GOOD, items.last().level)
         assertTrue(items.all { it.level == LifeIndex.Level.GOOD })
         assertTrue(items.first().reason.contains("兩天"))
     }

@@ -1021,7 +1021,10 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                     // Official alerts and the six-hour forecast are visible before outfit advice.
                     "outing" -> { DailyGuidanceCard(snapshot,state.stale,state.officialHazards.map{it.title}.distinct(),onLife={openWorkspaceDetail("life:$it")},
                         place=io.atmos.weather.location.LocationLabels.display(state.city.name),onInsights={insightsOpen=true}) { showLifestyleDetails=true }; Spacer(Modifier.height(15.dp)) }
-                    "commute" -> { HomeCommuteCard(snapshot.fetchedAt); if (io.atmos.weather.comfort.ComfortStore.place(context,"home")!=null && io.atmos.weather.comfort.ComfortStore.place(context,"work")!=null) Spacer(Modifier.height(15.dp)) }
+                    "nowcast" -> { HomeNowcastCard(snapshot); Spacer(Modifier.height(15.dp)) }
+                    "heat" -> { HomeHeatCard(snapshot); Spacer(Modifier.height(15.dp)) }
+                    "compare" -> { HomeCompareCard(snapshot); Spacer(Modifier.height(15.dp)) }
+                    "commute" -> { HomeCommuteCard(snapshot.fetchedAt) { openWorkspaceDetail("briefing") }; Spacer(Modifier.height(15.dp)) }
                     "forecast" -> {
                     GlassCard {
                         // Horizontally draggable curve with a synchronized selected-hour readout.

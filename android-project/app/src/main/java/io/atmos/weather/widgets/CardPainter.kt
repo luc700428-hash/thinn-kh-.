@@ -29,7 +29,7 @@ internal enum class CardKind { WEATHER, CLOCK, FORECAST, OUTING, CITY, ALERT, HO
 
 /** What the cards show beyond [OpticalWidgetData]: raw numbers in °C for colours and ranges, and the air. */
 internal data class CardData(val d: OpticalWidgetData, val tempC: Int?, val feelsC: Int?, val highC: Int?, val lowC: Int?,
-    val aqi: Int?, val pm25: Double?, val o3: Double?, val rainPct: Int?, val uv: Double?, val place: WidgetPlace) {
+    val aqi: Int?, val pm25: Double?, val o3: Double?, val rainPct: Int?, val uv: Double?, val place: WidgetPlace, val wbgt: Double? = null) {
     companion object {
         fun read(ctx: Context, d: OpticalWidgetData): CardData {
             val p = ctx.getSharedPreferences("weather_cache", Context.MODE_PRIVATE)
@@ -40,7 +40,7 @@ internal data class CardData(val d: OpticalWidgetData, val tempC: Int?, val feel
                 if (ok && p.contains("widget_high")) p.getInt("widget_high", 0) else null, if (ok && p.contains("widget_low")) p.getInt("widget_low", 0) else null,
                 int("widget_air", -1), float("widget_pm25"), float("widget_o3"), int("widget_rain", -1), float("widget_uv"),
                 // 隱私: with the place hidden (WidgetCustom.private) no name, county, map dot or landmark gives it away.
-                if (d.city == "目前位置") WidgetPlace(Double.NaN, Double.NaN, null, "目前位置") else widgetPlace(ctx))
+                if (d.city == "目前位置") WidgetPlace(Double.NaN, Double.NaN, null, "目前位置") else widgetPlace(ctx), float("widget_wbgt"))
         }
     }
 }
@@ -468,7 +468,9 @@ internal object CardPainter {
         // ── 出門小幫手 ───────────────────────────────────────────────────────
         fun outing() {
             val headline = tr(d.outlook.ifBlank { d.description() })
-            val chips = d.bring.split(" · ").map { it.trim() }.filter { it.isNotBlank() }
+            // 熱傷害 joins the chips on hot days (注意 and above), first so it is never cut off.
+            val heat = cd.wbgt?.let { io.atmos.weather.insights.HeatStress.level(it) }?.takeIf { it != io.atmos.weather.insights.HeatStress.Level.LOW }
+            val chips = listOfNotNull(heat?.let { "熱傷害${it.word}" }) + d.bring.split(" · ").map { it.trim() }.filter { it.isNotBlank() }
             if (small) {
                 place(pad, s(28f), s(14f), w - pad * 2 - s(48f))
                 character(w - s(58f), s(6f), s(52f))
@@ -513,6 +515,14 @@ internal object CardPainter {
         }
 
         fun chip(label: String, x: Float, y: Float, width: Float, size: Float) {
+            if (label.startsWith("熱傷害")) {
+                val lvl = io.atmos.weather.insights.HeatStress.Level.entries.firstOrNull { label.endsWith(it.word) } ?: io.atmos.weather.insights.HeatStress.Level.CAUTION
+                val text = tr(label)
+                val cw = min(width, ink.measure(text, size, 2) + size * 2)
+                ink.round(x, y, cw, size * 2.15f, size * 1.07f, if (c.clear) 0x59000000 else ((lvl.color.toInt() and 0xFFFFFF) or (if (c.dark) 0x55000000 else 0x33000000)))
+                ink.text(text, x + cw / 2, y + size * 1.45f, size, if (c.clear || c.dark) 0xFFFFFFFF.toInt() else 0xFF7A2E00.toInt(), 2, Paint.Align.CENTER, cw - size)
+                return
+            }
             val umbrella = label.contains("傘")
             val fg = if (umbrella) (if (c.dark) 0xFF7CC0FF.toInt() else 0xFF2F8DEB.toInt()) else (if (c.dark) 0xFFFFC266.toInt() else 0xFFE08600.toInt())
             val bg = if (umbrella) (if (c.dark) 0x402F8DEB else 0xFFDCEBFB.toInt()) else (if (c.dark) 0x40E08600 else 0xFFFCEBD3.toInt())

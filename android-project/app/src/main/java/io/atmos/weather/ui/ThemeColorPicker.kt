@@ -1,5 +1,6 @@
 package io.atmos.weather.ui
 
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -92,7 +93,7 @@ import androidx.compose.ui.unit.sp
      Box(Modifier.align(Alignment.TopEnd).padding(10.dp).height(22.dp).width(46.dp).clip(RoundedCornerShape(11.dp))
       .background(Brush.horizontalGradient(listOf(c1,c2))))
      if(chosen)Box(Modifier.align(Alignment.BottomEnd).padding(8.dp).size(26.dp).clip(RoundedCornerShape(13.dp)).background(Color.White),
-      contentAlignment=Alignment.Center){AppText("✓",color=c1,fontSize=15.sp,fontWeight=FontWeight.Bold)}
+      contentAlignment=Alignment.Center){androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.Check,null,tint=c1,modifier=Modifier.size(18.dp))}
     }
     Row(Modifier.padding(horizontal=4.dp),verticalAlignment=Alignment.CenterVertically) {
      Column(Modifier.weight(1f)) {
