@@ -1,40 +1,40 @@
 {
   "schema": 3,
-  "description": "r101: synthesised breeze, distant birds and crickets.",
+  "description": "r102: synthesised breeze and crickets.",
   "human_listening_or_wake_efficacy_verified": false,
   "assets": [
     {
       "path": "next_weather/ambience/sunny.wav",
       "scene": "sunny",
       "category": "ambience",
-      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; soft breeze in leaves, a few distant birds",
+      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; soft breeze in leaves",
       "sources": [
         "synth:sunny"
       ],
-      "sha256": "c1400233ef73e52ab839f0a06f7302978e4a682fe8cb0f369df52cbe789169cd",
+      "sha256": "8e3ae44a1370d7df5e77a0d555d2e623eefcad6d9c05f60301dc05bdb227277b",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
       "rms_dbfs": -38.0,
-      "peak_dbfs": -21.491,
+      "peak_dbfs": -20.657,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/cloudy_day.wav",
       "scene": "cloudy_day",
       "category": "ambience",
-      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; gentle wind in leaves, an occasional bird",
+      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; gentle wind in leaves",
       "sources": [
         "synth:cloudy_day"
       ],
-      "sha256": "f53bfea24121fab50d2b90197a878bb5477b5c173e2e581c8049d062f449dc4a",
+      "sha256": "78e0e287d059c4ff2274344ec43c20930a2b13b28dd0149c83a3ef35be59ee94",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
       "rms_dbfs": -38.5,
-      "peak_dbfs": -22.11,
+      "peak_dbfs": -22.84,
       "loop_jump_pcm": 0
     },
     {
@@ -45,13 +45,13 @@
       "sources": [
         "synth:clear_night"
       ],
-      "sha256": "10370d279430ba8e827b56c9704e2e3b395dc0434e9c3e71866f435a753f1c2d",
+      "sha256": "fc4b1f8651372d8000569c40bb266bdaab9083dc23471e4a217e2f8533377ffb",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
       "rms_dbfs": -39.0,
-      "peak_dbfs": -21.9,
+      "peak_dbfs": -23.204,
       "loop_jump_pcm": 0
     },
     {
@@ -62,13 +62,13 @@
       "sources": [
         "synth:cloudy_night"
       ],
-      "sha256": "6fa858e315c853197313eccc5cb590e87cec30135d060110f09ba6c85db2557f",
+      "sha256": "21e92d5f34d588df956c08ecaa486fdb594ec4f59bf1df586f05bca69539ee25",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
       "rms_dbfs": -39.5,
-      "peak_dbfs": -21.808,
+      "peak_dbfs": -22.124,
       "loop_jump_pcm": 0
     }
   ]

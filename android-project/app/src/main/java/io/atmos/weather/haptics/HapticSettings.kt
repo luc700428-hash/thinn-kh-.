@@ -18,7 +18,9 @@ data class HapticSettings(
     val rainDrops: Boolean = true,
     val thunder: Boolean = true,
     val respectSilentMode: Boolean = true,
-    val reduceInPowerSaver: Boolean = false
+    val reduceInPowerSaver: Boolean = false,
+    /** 超強震動: every event at the motor's full strength, longer and heavier. On by default (r102). */
+    val strong: Boolean = true
 ) {
     fun save(context: Context) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
@@ -33,6 +35,7 @@ data class HapticSettings(
             .putBoolean("haptic_thunder",thunder)
             .putBoolean("haptic_silent",respectSilentMode)
             .putBoolean("haptic_power_save",reduceInPowerSaver)
+            .putBoolean("haptic_strong",strong)
             .apply()
     }
     companion object {
@@ -58,7 +61,8 @@ data class HapticSettings(
                 rainDrops=p.getBoolean("haptic_rain",true),
                 thunder=p.getBoolean("haptic_thunder",true),
                 respectSilentMode=p.getBoolean("haptic_silent",true),
-                reduceInPowerSaver=p.getBoolean("haptic_power_save",false)
+                reduceInPowerSaver=p.getBoolean("haptic_power_save",false),
+                strong=p.getBoolean("haptic_strong",true)
             )
         }
     }

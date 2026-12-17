@@ -1114,6 +1114,7 @@
 345d2edb	Tone
 345ed071	Test notification
 34734b4d	Backup for when the app isn't open; free FCM topic delivery may be delayed by battery saving, being offline or the network
+347c8947	Extra-strong haptics
 347f54ed	Tomb Sweeping Day
 34b63b57	Off or not allowed
 34b898ee	To do · {0}
@@ -2607,6 +2608,7 @@
 7bbed12e	Morning dew
 7bc2c149	Events to show
 7bd53a62	Drag to reorder
+7bd5ee5d	Every touch, alarm and earthquake alert at the motor's full strength
 7bdf1511	Masks, wet wipes and hygiene items
 7bfd69e8	Retry
 7c11759b	Left
@@ -3496,6 +3498,7 @@ a6124282	Halifax
 a634bf72	What to wear
 a63764d3	Cover
 a6478f22	The brightest part of the Milky Way. Best seen far from city lights on a moonless night.
+a64ae1fc	{0} in all
 a65f7a5b	View forecast timeline
 a66e12de	I'm safe. There was just an earthquake near {0}; I'm fine here. (Sent from thinn-khì)
 a66f0d24	Hong Kong

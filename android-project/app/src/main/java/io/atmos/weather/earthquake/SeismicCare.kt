@@ -28,7 +28,8 @@ internal object SeismicCare {
             else @Suppress("DEPRECATION") (ctx.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator)
         }.getOrNull() ?: return
         // Long-short-short like an emergency alert, harder for stronger shaking; ~20 s at most.
-        val strong = rank >= 4
+        // 超強震動 (default) makes every earthquake alert full strength, not only intensity 4 and up.
+        val strong = rank >= 4 || io.atmos.weather.haptics.HapticSettings.load(ctx).strong
         val timings = longArrayOf(0, 700, 220, 260, 160, 260, 600)
         val amps = intArrayOf(0, if (strong) 255 else 200, 0, if (strong) 255 else 170, 0, if (strong) 255 else 170, 0)
         val effect = VibrationEffect.createWaveform(timings, amps, 0)

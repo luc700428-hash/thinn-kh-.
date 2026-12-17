@@ -8,8 +8,8 @@
  *   thunder - a far rumble: low noise in several rolling bursts that fade over seconds.
  *   wind    - pink noise through a slowly wandering band, swelling with gusts; leaves rustle
  *             in the gusts; a faint whistle when it is strong; sand hiss in a dust storm.
- *   birds   - a few distant birds: whistled notes, quick trills and chirps, far away in a room
- *             of trees (lowpass and a small reverb).
+ *   birds   - (kept for reference; r102 took them out of every scene: synthesised birdsong read as
+ *             "strange sounds", so fair weather is a breeze in the leaves alone)
  *   crickets- field crickets: a 4-5 kHz tone in pulse trains, several of them, near and far.
  *
  * Usage: synth_ambience <scene> <seconds> <seed> > scene.f32   (mono float32, 44.1 kHz)
@@ -76,7 +76,7 @@ static float *smooth(long n, float step, float lo, float hi) {
 /* One water bubble: a sine that rises in pitch as it decays (van den Doel's model). */
 static void bubble(float *out, long n, long at, float f0, float amp) {
     float d = .13f * f0 + .0072f * powf(f0, 1.5f);  /* damping, 1/s */
-    float rise = R(.05f, .25f) * d;                  /* how fast the pitch climbs */
+    float rise = R(.01f, .05f) * d;                  /* a slight climb: more and it "pews" like a synth */
     long len = (long)(5.f / d * SR); if (len > 6000) len = 6000;
     float ph = 0;
     for (long i = 0; i < len && at + i < n; i++) {
@@ -110,7 +110,7 @@ static void rain(float *mix, long n, float rate, float bubbles, float wash, floa
         if (rate < 10) { /* a drip in still air (fog): only the soft ring, no click */ }
         else if (U() < bright) tick(near_, n, i, a * .55f, R(.25f, .9f));   /* leaves: short, bright */
         else tick(near_, n, i, a * .45f, R(.6f, 2.2f));                     /* ground: longer, duller */
-        if (U() < bubbles) bubble(ring, n, i + (long)R(10, 60), LR(1100, 4200) * (1.15f - .4f * size), a * R(.08f, .22f));
+        if (U() < bubbles) bubble(ring, n, i + (long)R(10, 60), LR(1100, 3600) * (1.15f - .4f * size), a * R(.025f, .07f));
     }
     /* Drips from a gutter: slower, lower, each landing in a puddle. */
     if (drips > 0) for (int s = 0; s < 3; s++) {
@@ -118,7 +118,7 @@ static void rain(float *mix, long n, float rate, float bubbles, float wash, floa
         float f = R(650, 1150);
         while (1) {
             long i = (long)(tt * SR); if (i >= n) break;
-            bubble(ring, n, i, f * R(.92f, 1.08f), R(.08f, .16f));
+            bubble(ring, n, i, f * R(.92f, 1.08f), R(.03f, .06f));
             if (rate >= 10) tick(near_, n, i, R(.1f, .2f), 1.5f);
             tt += period * R(.85f, 1.15f);
         }
@@ -291,28 +291,28 @@ static void crickets(float *mix, long n, int count, float gain) {
 
 /* ---------- scenes ---------- */
 static void scene(const char *s, float *m, long n) {
-    if (!strcmp(s, "drizzle")) { rain(m, n, 180, .35f, .35f, .9f, .55f, 1); wind(m, n, .15f, .2f, 0, 0, .12f); }
-    else if (!strcmp(s, "light_rain")) { rain(m, n, 420, .35f, .55f, .6f, .5f, 1); wind(m, n, .2f, .3f, 0, 0, .12f); }
-    else if (!strcmp(s, "moderate_rain")) { rain(m, n, 1100, .32f, .9f, .4f, .5f, 1); wind(m, n, .3f, .3f, 0, 0, .15f); }
-    else if (!strcmp(s, "heavy_rain")) { rain(m, n, 2600, .3f, 1.5f, 0, .45f, 1); wind(m, n, .45f, .2f, 0, 0, .2f); }
+    if (!strcmp(s, "drizzle")) { rain(m, n, 180, .15f, .35f, .5f, .55f, 1); wind(m, n, .15f, .2f, 0, 0, .12f); }
+    else if (!strcmp(s, "light_rain")) { rain(m, n, 420, .15f, .55f, .3f, .5f, 1); wind(m, n, .2f, .3f, 0, 0, .12f); }
+    else if (!strcmp(s, "moderate_rain")) { rain(m, n, 1100, .12f, .9f, 0, .5f, 1); wind(m, n, .3f, .3f, 0, 0, .15f); }
+    else if (!strcmp(s, "heavy_rain")) { rain(m, n, 2600, .1f, 1.5f, 0, .45f, 1); wind(m, n, .45f, .2f, 0, 0, .2f); }
     else if (!strcmp(s, "thunderstorm")) {
-        rain(m, n, 1800, .3f, 1.2f, 0, .45f, 1); wind(m, n, .5f, .3f, .2f, 0, .22f);
+        rain(m, n, 1800, .1f, 1.2f, 0, .45f, 1); wind(m, n, .5f, .3f, 0, 0, .22f);
         thunder(m, n, (long)(R(1, 4) * SR), 1.6f, .8f); thunder(m, n, (long)(R(13, 17) * SR), 1.2f, .9f);
     } else if (!strcmp(s, "severe_thunderstorm")) {
-        rain(m, n, 3200, .3f, 1.8f, 0, .45f, 1); wind(m, n, .8f, .5f, .6f, 0, .35f);
+        rain(m, n, 3200, .1f, 1.8f, 0, .45f, 1); wind(m, n, .8f, .5f, 0, 0, .35f);
         thunder(m, n, (long)(R(.5f, 2) * SR), 1.8f, .55f); thunder(m, n, (long)(R(9, 11) * SR), 1.2f, .9f); thunder(m, n, (long)(R(17, 19) * SR), 1.4f, .75f);
-    } else if (!strcmp(s, "sunny")) { wind(m, n, .18f, .35f, 0, 0, .25f); birds(m, n, .9f, .065f); }
-    else if (!strcmp(s, "cloudy_day")) { wind(m, n, .3f, .3f, 0, 0, .3f); birds(m, n, .3f, .05f); }
-    else if (!strcmp(s, "clear_night")) { wind(m, n, .1f, .15f, 0, 0, .14f); crickets(m, n, 6, .036f); }
-    else if (!strcmp(s, "cloudy_night")) { wind(m, n, .25f, .3f, 0, 0, .22f); crickets(m, n, 3, .03f); }
-    else if (!strcmp(s, "fog")) { wind(m, n, .08f, .05f, 0, 0, .2f); rain(m, n, .8f, 1, 0, .2f, 0, .7f); }
-    else if (!strcmp(s, "dense_fog")) { wind(m, n, .05f, 0, 0, 0, .2f); rain(m, n, .4f, 1, 0, .1f, 0, .6f); }
-    else if (!strcmp(s, "haze")) { wind(m, n, .2f, .2f, 0, 0, .25f); birds(m, n, 0, .025f); }
+    } else if (!strcmp(s, "sunny")) { wind(m, n, .18f, .35f, 0, 0, .25f); }
+    else if (!strcmp(s, "cloudy_day")) { wind(m, n, .3f, .3f, 0, 0, .3f); }
+    else if (!strcmp(s, "clear_night")) { wind(m, n, .1f, .15f, 0, 0, .14f); crickets(m, n, 5, .026f); }
+    else if (!strcmp(s, "cloudy_night")) { wind(m, n, .25f, .3f, 0, 0, .22f); crickets(m, n, 3, .02f); }
+    else if (!strcmp(s, "fog")) { wind(m, n, .08f, .05f, 0, 0, .2f); }
+    else if (!strcmp(s, "dense_fog")) { wind(m, n, .05f, 0, 0, 0, .2f); }
+    else if (!strcmp(s, "haze")) { wind(m, n, .2f, .2f, 0, 0, .25f); }
     else if (!strncmp(s, "strike", 6)) { strike(m, n, s[6] ? (s[6] - '0') / 5.f : .5f); }
-    else if (!strcmp(s, "dust_storm")) { wind(m, n, .95f, 0, .5f, .6f, .45f); }
+    else if (!strcmp(s, "dust_storm")) { wind(m, n, .95f, 0, 0, .6f, .45f); }
     else if (!strcmp(s, "light_snow")) { wind(m, n, .12f, 0, 0, 0, .22f); }
-    else if (!strcmp(s, "moderate_snow")) { wind(m, n, .35f, 0, .15f, 0, .28f); }
-    else if (!strcmp(s, "heavy_snow")) { wind(m, n, .85f, 0, .6f, .15f, .38f); }
+    else if (!strcmp(s, "moderate_snow")) { wind(m, n, .35f, 0, 0, 0, .28f); }
+    else if (!strcmp(s, "heavy_snow")) { wind(m, n, .85f, 0, 0, .15f, .38f); }
     else { fprintf(stderr, "unknown scene %s\n", s); exit(2); }
 }
 

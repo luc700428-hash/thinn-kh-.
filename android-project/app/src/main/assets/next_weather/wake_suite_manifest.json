@@ -18,17 +18,17 @@
       "path": "next_weather/ambience/sunny.wav",
       "scene": "sunny",
       "category": "ambience",
-      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; soft breeze in leaves, a few distant birds",
+      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; soft breeze in leaves",
       "sources": [
         "synth:sunny"
       ],
-      "sha256": "c1400233ef73e52ab839f0a06f7302978e4a682fe8cb0f369df52cbe789169cd",
+      "sha256": "8e3ae44a1370d7df5e77a0d555d2e623eefcad6d9c05f60301dc05bdb227277b",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
       "rms_dbfs": -38.0,
-      "peak_dbfs": -21.491,
+      "peak_dbfs": -20.657,
       "loop_jump_pcm": 0
     },
     {
@@ -39,13 +39,13 @@
       "sources": [
         "synth:drizzle"
       ],
-      "sha256": "996764f2f64ca77bee17284e8c071fc89f810224e4bb3f6ea56d0fe886572f8b",
+      "sha256": "0e42d1069d1dbe1a821e56d1861fd320c1f25bf025f942a865cdc79c728cba94",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
       "rms_dbfs": -37.0,
-      "peak_dbfs": -16.221,
+      "peak_dbfs": -15.807,
       "loop_jump_pcm": 0
     },
     {
@@ -56,13 +56,13 @@
       "sources": [
         "synth:light_rain"
       ],
-      "sha256": "b9e7ad00a7a74e0725d4becf00b7ee11af906757a396141c787599d48fc08aca",
+      "sha256": "d02aa549720f0bdb105dcc3abb77720b0da90b1efbf0a15d4aaa38a4343975dd",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
       "rms_dbfs": -36.0,
-      "peak_dbfs": -16.923,
+      "peak_dbfs": -16.815,
       "loop_jump_pcm": 0
     },
     {
@@ -73,13 +73,13 @@
       "sources": [
         "synth:moderate_rain"
       ],
-      "sha256": "884938557ba504529f18887b972862075b335ab586aef008df671075ae589e77",
+      "sha256": "3b27e6c05293e0199e600c7d79e2e42568328607c9e7e2e7ef670293a59df17a",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
       "rms_dbfs": -35.0,
-      "peak_dbfs": -17.66,
+      "peak_dbfs": -17.227,
       "loop_jump_pcm": 0
     },
     {
@@ -90,13 +90,13 @@
       "sources": [
         "synth:heavy_rain"
       ],
-      "sha256": "efefefde8a221e79eb84be9d839e21a60b5bc5ef5b351ae5a6772cdc27f7eec1",
+      "sha256": "5c4006005d93675f77d104e8db1987a8b6cec1bd051c5469c460d5e90c1dd33a",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
       "rms_dbfs": -34.0,
-      "peak_dbfs": -18.227,
+      "peak_dbfs": -18.331,
       "loop_jump_pcm": 0
     },
     {
@@ -107,13 +107,13 @@
       "sources": [
         "synth:thunderstorm"
       ],
-      "sha256": "0a8da33cb6b60c70a5dac20cd5039038e57ad57ab7204246c220b9f454071b4e",
+      "sha256": "28901874a1ab3563a77899744f8e0fb1f5d63cf94764f0397e2078b461b56e13",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
       "rms_dbfs": -34.0,
-      "peak_dbfs": -18.64,
+      "peak_dbfs": -17.318,
       "loop_jump_pcm": 0
     },
     {
@@ -124,13 +124,13 @@
       "sources": [
         "synth:severe_thunderstorm"
       ],
-      "sha256": "72d34e364b58550dac5ebf5c0572237388cbf93677d2c22e0a862887cf9e4b69",
+      "sha256": "392a444eca39136eb0c082aad90ddb39333acd3f78d075b699af8b420efec8ea",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
       "rms_dbfs": -33.5,
-      "peak_dbfs": -18.645,
+      "peak_dbfs": -18.166,
       "loop_jump_pcm": 0
     },
     {
@@ -141,47 +141,47 @@
       "sources": [
         "synth:haze"
       ],
-      "sha256": "902005bc1496c021b483cf3828b6ad055f51e50e2411c09c8009be1fde6110ed",
+      "sha256": "c8b8fbed295870879e6d6e461fd3419ce3e38ea8ece64eb7d150264e60eaae98",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
       "rms_dbfs": -40.0,
-      "peak_dbfs": -24.643,
+      "peak_dbfs": -25.639,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/fog.wav",
       "scene": "fog",
       "category": "ambience",
-      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; still, damp air; drips from trees",
+      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; still, damp air",
       "sources": [
         "synth:fog"
       ],
-      "sha256": "c2130412159a24964cd83b662025c2a841abf738705c5d95e8fa9544938be9d7",
+      "sha256": "869f43fbee9d47bf7e5fdeefb51f3bfcd7ac15a73626eaaabaf54398d603389a",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
       "rms_dbfs": -40.0,
-      "peak_dbfs": -19.973,
+      "peak_dbfs": -26.684,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/dense_fog.wav",
       "scene": "dense_fog",
       "category": "ambience",
-      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; very still air, a rare drip",
+      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; very still air",
       "sources": [
         "synth:dense_fog"
       ],
-      "sha256": "b0d7dcfd886c14e20493b2f87df45d25e7b3509ef221df53372c454d6bac476d",
+      "sha256": "69108a3dcabca0d06467295b55712f9ca34ba0cfdc2b78bc15ce12bbcc933c9b",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
       "rms_dbfs": -40.0,
-      "peak_dbfs": -22.124,
+      "peak_dbfs": -27.904,
       "loop_jump_pcm": 0
     },
     {
@@ -192,13 +192,13 @@
       "sources": [
         "synth:dust_storm"
       ],
-      "sha256": "872abbfe79cb07739b6dcc67cae2f0fbebe282428c96170a450b0563f771f54c",
+      "sha256": "dc34fd1baaad643df0330ea4830a640ecb01e331aeb3b1a4a4567cbc385f2285",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
       "rms_dbfs": -37.0,
-      "peak_dbfs": -20.595,
+      "peak_dbfs": -20.592,
       "loop_jump_pcm": 0
     },
     {
@@ -222,34 +222,34 @@
       "path": "next_weather/ambience/moderate_snow.wav",
       "scene": "moderate_snow",
       "category": "ambience",
-      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; cold wind, a faint whistle",
+      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; cold wind",
       "sources": [
         "synth:moderate_snow"
       ],
-      "sha256": "e010a527dc4422069f3b7a3828b745b45f51b1fb5a8b4740ad04f1653ce8a003",
+      "sha256": "40ffddb20ebdbce2956ab108fcc0a1b5165e2e9a6e766fb5779d564da6db30bf",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
       "rms_dbfs": -39.5,
-      "peak_dbfs": -25.189,
+      "peak_dbfs": -25.199,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/heavy_snow.wav",
       "scene": "heavy_snow",
       "category": "ambience",
-      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; blizzard gusts with whistling",
+      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; blizzard gusts",
       "sources": [
         "synth:heavy_snow"
       ],
-      "sha256": "572d8abccd5e6362ddfe53776103f394e85a8df314dbe510dff456299c416570",
+      "sha256": "95b6f0d25644e60490ba5d86b61f6cd545f900e12fc3e38dc2f480cbdc568d61",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
       "rms_dbfs": -38.5,
-      "peak_dbfs": -24.616,
+      "peak_dbfs": -24.638,
       "loop_jump_pcm": 0
     }
   ],

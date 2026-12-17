@@ -96,7 +96,7 @@ class WeatherAlarmRingActivity : ComponentActivity() {
         val reduceMotion = getSharedPreferences("thinn_settings", Context.MODE_PRIVATE)
             .getBoolean("reduce_motion", false)
 
-        setContent {
+        setContent { io.atmos.weather.haptics.ProvideAppHaptics {
             var clock by remember {mutableStateOf(java.time.LocalTime.now())}
             LaunchedEffect(Unit) {
                 while(true) {
@@ -120,6 +120,7 @@ class WeatherAlarmRingActivity : ComponentActivity() {
                 weatherLine = alarmWeatherLine(reading)
             )
         }
+}
     }
 
     private fun close(snooze: Boolean) {

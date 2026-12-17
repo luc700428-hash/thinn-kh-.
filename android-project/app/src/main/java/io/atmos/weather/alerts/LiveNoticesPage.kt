@@ -396,7 +396,8 @@ private fun RangeLine(n: LiveNotices.Notice, now: Instant, zone: ZoneId, accent:
         Row {
             Text("${dayWord(n.startsAt, now, zone)} 開始", color = Faint, fontSize = 14.sp)
             Spacer(Modifier.weight(1f))
-            Text(listOfNotNull(LiveNotices.length(n), if (n.started(now) && end != null) LiveNotices.countdown(n, now) else null).joinToString(" · "),
+            // The countdown is already the headline above; here only how long it lasts.
+            Text(LiveNotices.length(n).orEmpty().let { if (it.isEmpty()) "" else "共 $it" },
                 color = Soft, fontSize = 14.sp)
             Spacer(Modifier.weight(1f))
             Text(end?.let { "${dayWord(it, now, zone)} 結束" } ?: "結束", color = Faint, fontSize = 14.sp)

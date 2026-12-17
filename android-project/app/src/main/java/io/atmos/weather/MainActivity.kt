@@ -79,7 +79,7 @@ class MainActivity : ComponentActivity() {
             // Speed-camera and enforcement lists: refreshed quietly on launch (≤ every 12 h).
             runCatching { io.atmos.weather.transit.SpeedCameras.refresh(app) }
         }
-        setContent {
+        setContent { io.atmos.weather.haptics.ProvideAppHaptics {
             io.atmos.weather.ui.GlassQuality.Watch()
             val vm: WeatherViewModel = viewModel(factory=WeatherViewModel.Factory(AppContainer.repository(applicationContext), applicationContext))
             // Queue runtime requests sequentially. Two simultaneous launchers may cause
@@ -143,6 +143,7 @@ class MainActivity : ComponentActivity() {
             } // Current resizable app window; no physical-tablet or pixel-ratio flag.
             } // ThinnAppTheme
         }
+}
         // Brand entry film over the already-running app. Alerts, alarms and deep links skip it.
         io.atmos.weather.ui.AppIntro.attachIfAppropriate(this,intent,savedInstanceState)
     }

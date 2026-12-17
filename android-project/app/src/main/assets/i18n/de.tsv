@@ -1114,6 +1114,7 @@
 345d2edb	Signalton
 345ed071	Testbenachrichtigung
 34734b4d	Reserve, wenn die App nicht geöffnet ist; kostenlose FCM-Themenzustellung, kann durch Energiesparen, Offline-Sein oder das Netz verzögert werden
+347c8947	Extrastarke Vibration
 347f54ed	Qingming-Fest
 34b63b57	Aus oder nicht erlaubt
 34b898ee	Offen · {0}
@@ -2607,6 +2608,7 @@
 7bbed12e	Morgentau
 7bc2c149	Anzuzeigende Ereignisse
 7bd53a62	Zum Sortieren ziehen
+7bd5ee5d	Jede Berührung, jeder Wecker und jede Erdbebenwarnung mit voller Motorstärke
 7bdf1511	Masken, Feuchttücher und Hygieneartikel
 7bfd69e8	Erneut versuchen
 7c11759b	Links
@@ -3496,6 +3498,7 @@ a6124282	Halifax
 a634bf72	Was anziehen
 a63764d3	Schützen
 a6478f22	Der hellste Teil der Milchstraße. Am besten fern von Stadtlicht in mondlosen Nächten.
+a64ae1fc	Insgesamt {0}
 a65f7a5b	Prognose-Zeitleiste
 a66e12de	Mir geht’s gut. Gerade gab es ein Erdbeben nahe {0}, hier ist alles in Ordnung. (Gesendet mit thinn-khì)
 a66f0d24	Hongkong

@@ -1325,6 +1325,10 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                 GlassTrackingSlider("觸覺強度",hapticSettings.master) {
                     hapticSettings=hapticSettings.copy(master=it,enabled=true)
                 }
+                GlassToggle("超強震動","所有回饋、鬧鐘與地震警報都用馬達最大力道",hapticSettings.strong) {
+                    hapticSettings=hapticSettings.copy(strong=it,enabled=true)
+                    if(it) hapticEngine.play(io.atmos.weather.haptics.HapticEngine.Event.ALERT,preview=true)
+                }
                 Text(if (hapticEngine.available) "裝置已支援觸覺馬達；實際強度受硬體與系統限制。"
                     else "此裝置目前未提供可用的震動馬達。",color=TextSoft,fontSize=14.sp)
                 Spacer(Modifier.height(12.dp))

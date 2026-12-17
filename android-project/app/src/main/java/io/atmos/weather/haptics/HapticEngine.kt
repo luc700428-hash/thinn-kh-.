@@ -36,6 +36,7 @@ class HapticEngine(context: Context) {
     )
 
     fun configure(value: HapticSettings) { settings = value }
+    fun reload() { settings = HapticSettings.load(app) }
 
     /** Normalised visible-drop size, used for rare rain-on-glass impacts. */
     fun rainImpact(size: Float) {
@@ -47,7 +48,9 @@ class HapticEngine(context: Context) {
         if (!prefs.enabled || !available) return
         if (!preview && event == Event.RAIN_DROP && !prefs.rainDrops) return
         if (!preview && event == Event.THUNDER && !prefs.thunder) return
-        if (prefs.respectSilentMode && audio?.ringerMode == AudioManager.RINGER_MODE_SILENT) return
+        // Like iPhone: touch feedback still works on silent; only rain and thunder effects go quiet.
+        val touch = event == Event.TAP || event == Event.DRAG || event == Event.RELEASE
+        if (prefs.respectSilentMode && audio?.ringerMode == AudioManager.RINGER_MODE_SILENT && !(prefs.strong && touch)) return
         if (prefs.reduceInPowerSaver && power?.isPowerSaveMode == true &&
             event in setOf(Event.DRAG, Event.RAIN_DROP, Event.THUNDER)) return
 
@@ -62,8 +65,9 @@ class HapticEngine(context: Context) {
             Event.ALERT -> .90f
         }
         // The common 0..100% slider scales EVERY event before the hardware waveform.
-        val force = (prefs.master.coerceIn(0f,1f) * category *
-            variation.coerceIn(0f,1f)).pow(1.25f)
+        // 超強震動: no taper; the slider maps straight onto the motor's full range.
+        val force = if (prefs.strong) (prefs.master.coerceIn(0f,1f) * maxOf(category, .8f) * (.55f + .45f * variation.coerceIn(0f,1f)))
+            else (prefs.master.coerceIn(0f,1f) * category * variation.coerceIn(0f,1f)).pow(1.25f)
         if (force < 0.003f) return
 
         val minimumInterval = when(event) {
@@ -83,7 +87,8 @@ class HapticEngine(context: Context) {
             lastGlobal = now
         }
 
-        val effect = makePrimitiveEffect(event, force) ?: makeAmplitudeFallback(event, force)
+        val effect = if (prefs.strong) (makeStrongPrimitive(event, force) ?: makeStrongWaveform(event, force))
+            else makePrimitiveEffect(event, force) ?: makeAmplitudeFallback(event, force)
         try {
             vibrator?.vibrate(effect)
         } catch (_: SecurityException) {
@@ -133,6 +138,47 @@ class HapticEngine(context: Context) {
             builder.addPrimitive(item.first, (item.second * force * 1.4f).coerceIn(0.005f,1f), delay)
         }
         return builder.compose()
+    }
+
+    /**
+     * 超強震動 with calibrated primitives: full-scale clicks and heavy thuds, stacked. Devices without
+     * THUD get CLICK in its place; devices with neither get [makeStrongWaveform].
+     */
+    private fun makeStrongPrimitive(event: Event, force: Float): VibrationEffect? {
+        val C = VibrationEffect.Composition.PRIMITIVE_CLICK
+        val T = VibrationEffect.Composition.PRIMITIVE_THUD
+        val K = VibrationEffect.Composition.PRIMITIVE_TICK
+        val R = VibrationEffect.Composition.PRIMITIVE_SLOW_RISE
+        // (primitive, scale, delay ms before it)
+        val plan: List<Triple<Int, Float, Int>> = when (event) {
+            Event.TAP -> listOf(Triple(C, 1f, 0), Triple(T, .7f, 8))
+            Event.DRAG -> listOf(Triple(C, .75f, 0))   // a firm detent, like the iPhone picker wheel at full
+            Event.RELEASE -> listOf(Triple(T, 1f, 0), Triple(C, 1f, 20))
+            Event.RAIN_DROP -> listOf(Triple(C, .8f, 0))
+            Event.THUNDER -> listOf(Triple(R, 1f, 0), Triple(T, 1f, 20), Triple(T, 1f, 90), Triple(T, .8f, 140))
+            Event.ALERT -> listOf(Triple(C, 1f, 0), Triple(T, 1f, 40), Triple(C, 1f, 90), Triple(T, 1f, 40))
+        }
+        fun build(p: List<Triple<Int, Float, Int>>): VibrationEffect? {
+            if (!supports(*p.map { it.first }.distinct().toIntArray())) return null
+            val b = VibrationEffect.startComposition()
+            p.forEach { (prim, scale, delay) -> b.addPrimitive(prim, (scale * force).coerceIn(.05f, 1f), delay) }
+            return b.compose()
+        }
+        return build(plan) ?: build(plan.map { if (it.first == T || it.first == R) Triple(C, it.second, it.third) else it })
+    }
+
+    /** 超強震動 on plain motors: full amplitude, long enough to be felt as a solid knock. */
+    private fun makeStrongWaveform(event: Event, force: Float): VibrationEffect {
+        val amp = if (amplitudeSupported) (60 + 195 * force).roundToInt().coerceIn(1, 255) else VibrationEffect.DEFAULT_AMPLITUDE
+        fun one(ms: Long) = VibrationEffect.createOneShot(ms, amp)
+        return when (event) {
+            Event.TAP -> one(24)
+            Event.DRAG -> one(14)
+            Event.RELEASE -> one(34)
+            Event.RAIN_DROP -> one(18)
+            Event.THUNDER -> VibrationEffect.createWaveform(longArrayOf(0, 160, 60, 220, 80, 140), intArrayOf(0, amp, 0, amp, 0, (amp * .8f).roundToInt().coerceAtLeast(1)), -1)
+            Event.ALERT -> VibrationEffect.createWaveform(longArrayOf(0, 90, 70, 90, 70, 180), intArrayOf(0, amp, 0, amp, 0, amp), -1)
+        }
     }
 
     private fun makeAmplitudeFallback(event: Event, force: Float): VibrationEffect {

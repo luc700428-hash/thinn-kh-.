@@ -206,8 +206,10 @@ class WeatherAlarmAudioService : Service(), TextToSpeech.OnInitListener {
             vibrator=if(Build.VERSION.SDK_INT>=31)
                 (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
                 else (getSystemService(Context.VIBRATOR_SERVICE) as Vibrator)
-            val timings=longArrayOf(0,65,135,90,360,130,410)
-            val amplitudes=intArrayOf(0,90,0,160,0,120,0)
+            // 超強震動 (default): a long, full-strength double knock you cannot sleep through.
+            val strong=io.atmos.weather.haptics.HapticSettings.load(this).strong
+            val timings=if(strong) longArrayOf(0,450,160,450,700) else longArrayOf(0,65,135,90,360,130,410)
+            val amplitudes=if(strong) intArrayOf(0,255,0,255,0) else intArrayOf(0,90,0,160,0,120,0)
             vibrator?.vibrate(VibrationEffect.createWaveform(timings,amplitudes,0))
         }
         if(alarm.weatherVoice) {

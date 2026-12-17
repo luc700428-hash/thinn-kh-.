@@ -23,16 +23,16 @@ SCENES = {
     'heavy_rain': (-34.0, 'heavy rain, dense drops and a full wash'),
     'thunderstorm': (-34.0, 'heavy rain with two distant thunder rolls'),
     'severe_thunderstorm': (-33.5, 'downpour, gusts and three thunder rolls, one nearer'),
-    'sunny': (-38.0, 'soft breeze in leaves, a few distant birds'),
-    'cloudy_day': (-38.5, 'gentle wind in leaves, an occasional bird'),
+    'sunny': (-38.0, 'soft breeze in leaves'),
+    'cloudy_day': (-38.5, 'gentle wind in leaves'),
     'clear_night': (-39.0, 'field crickets near and far, a faint breeze'),
     'cloudy_night': (-39.5, 'soft night wind, a few distant crickets'),
-    'fog': (-40.0, 'still, damp air; drips from trees'),
-    'dense_fog': (-40.0, 'very still air, a rare drip'),
+    'fog': (-40.0, 'still, damp air'),
+    'dense_fog': (-40.0, 'very still air'),
     'haze': (-40.0, 'warm muffled breeze'),
     'light_snow': (-40.0, 'hushed, muffled wind'),
-    'moderate_snow': (-39.5, 'cold wind, a faint whistle'),
-    'heavy_snow': (-38.5, 'blizzard gusts with whistling'),
+    'moderate_snow': (-39.5, 'cold wind'),
+    'heavy_snow': (-38.5, 'blizzard gusts'),
     'dust_storm': (-37.0, 'gusting wind carrying hissing sand'),
 }
 NON_RAIN = ['sunny', 'cloudy_day', 'clear_night', 'cloudy_night']
@@ -97,11 +97,10 @@ def main():
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(wav), '-c:a', 'libvorbis', '-q:a', '3', '-ar', '44100',
                             '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact',
                             str(ROOT / 'app/src/main/res/raw' / f'{name}.ogg')], check=True)
-    manifest = dict(schema=3, description='r101: original procedural synthesis (rain drops and bubbles, wind, thunder, birds, '
-                    'crickets), 24 s seamless loops; quiet background, no recordings.', human_listening_or_wake_efficacy_verified=False,
+    manifest = dict(schema=3, description='r102: original procedural synthesis (rain drops, wind, thunder, crickets), 24 s seamless loops; quiet background, no recordings.', human_listening_or_wake_efficacy_verified=False,
                     assets=records)
     (DEST / 'nature_ambience_manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
-    nonrain = dict(manifest, description='r101: synthesised breeze, distant birds and crickets.',
+    nonrain = dict(manifest, description='r102: synthesised breeze and crickets.',
                    assets=[r for r in records if r['scene'] in NON_RAIN])
     (DEST / 'non_rain_ambience_manifest.json').write_text(json.dumps(nonrain, ensure_ascii=False, indent=2) + '\n')
     suite = DEST / 'wake_suite_manifest.json'; old = json.loads(suite.read_text()); by_path = {r['path']: r for r in records}
