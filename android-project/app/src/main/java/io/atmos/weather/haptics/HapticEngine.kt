@@ -66,10 +66,13 @@ class HapticEngine(context: Context) {
         }
         // The common 0..100% slider scales EVERY event before the hardware waveform.
         // 超強震動: no taper; the slider maps straight onto the motor's full range.
-        val force = if (prefs.strong) (prefs.master.coerceIn(0f,1f) * maxOf(category, .8f) * (.55f + .45f * variation.coerceIn(0f,1f)))
+        // 超強震動: the slider is the strength, nothing tapers it; touch events always hit full scale at 100%.
+        val force = if (prefs.strong) prefs.master.coerceIn(0f,1f).pow(.5f) * (if (event == Event.RAIN_DROP) .45f + .55f * variation.coerceIn(0f,1f) else 1f)
             else (prefs.master.coerceIn(0f,1f) * category * variation.coerceIn(0f,1f)).pow(1.25f)
         if (force < 0.003f) return
 
+        // iOS ticks every detent of a picker: in 超強震動 the spacing only stops pulses from merging.
+        val strongGap = if (prefs.strong && event == Event.DRAG) 28L else null
         val minimumInterval = when(event) {
             Event.TAP -> 55L
             Event.DRAG -> 135L
@@ -81,8 +84,8 @@ class HapticEngine(context: Context) {
         val now = SystemClock.elapsedRealtime()
         synchronized(lock) {
             // Do not accumulate background queues or overwhelm a device's actuator.
-            if (now - lastPlayed[event.ordinal] < minimumInterval) return
-            if (now - lastGlobal < 36L && event != Event.ALERT) return
+            if (now - lastPlayed[event.ordinal] < (strongGap ?: minimumInterval)) return
+            if (now - lastGlobal < (if (strongGap != null) 20L else 36L) && event != Event.ALERT) return
             lastPlayed[event.ordinal] = now
             lastGlobal = now
         }
@@ -141,43 +144,43 @@ class HapticEngine(context: Context) {
     }
 
     /**
-     * 超強震動 with calibrated primitives: full-scale clicks and heavy thuds, stacked. Devices without
-     * THUD get CLICK in its place; devices with neither get [makeStrongWaveform].
+     * 超強震動, tuned like the iPhone Taptic Engine: every touch is ONE short, hard transient that
+     * stops dead, never a stack of pulses or a low THUD that rings on (that felt sluggish). Taps use
+     * the phone maker's own heavy click, the crispest full-strength pulse an X-axis motor is tuned
+     * for; detents are full-scale clicks; alerts are two or three sharp taps like iOS notifications.
      */
     private fun makeStrongPrimitive(event: Event, force: Float): VibrationEffect? {
         val C = VibrationEffect.Composition.PRIMITIVE_CLICK
-        val T = VibrationEffect.Composition.PRIMITIVE_THUD
-        val K = VibrationEffect.Composition.PRIMITIVE_TICK
-        val R = VibrationEffect.Composition.PRIMITIVE_SLOW_RISE
-        // (primitive, scale, delay ms before it)
-        val plan: List<Triple<Int, Float, Int>> = when (event) {
-            Event.TAP -> listOf(Triple(C, 1f, 0), Triple(T, .7f, 8))
-            Event.DRAG -> listOf(Triple(C, .75f, 0))   // a firm detent, like the iPhone picker wheel at full
-            Event.RELEASE -> listOf(Triple(T, 1f, 0), Triple(C, 1f, 20))
-            Event.RAIN_DROP -> listOf(Triple(C, .8f, 0))
-            Event.THUNDER -> listOf(Triple(R, 1f, 0), Triple(T, 1f, 20), Triple(T, 1f, 90), Triple(T, .8f, 140))
-            Event.ALERT -> listOf(Triple(C, 1f, 0), Triple(T, 1f, 40), Triple(C, 1f, 90), Triple(T, 1f, 40))
+        if (force >= .9f && (event == Event.TAP || event == Event.RELEASE) && heavyClickSupported)
+            return VibrationEffect.createPredefined(VibrationEffect.EFFECT_HEAVY_CLICK)
+        if (!supports(C)) return null
+        // (scale, delay ms before it)
+        val plan: List<Pair<Float, Int>> = when (event) {
+            Event.TAP, Event.RELEASE -> listOf(1f to 0)
+            Event.DRAG -> listOf(1f to 0)
+            Event.RAIN_DROP -> listOf(.8f to 0)
+            Event.THUNDER -> listOf(1f to 0, 1f to 70, .85f to 110)
+            Event.ALERT -> listOf(1f to 0, 1f to 90)
         }
-        fun build(p: List<Triple<Int, Float, Int>>): VibrationEffect? {
-            if (!supports(*p.map { it.first }.distinct().toIntArray())) return null
-            val b = VibrationEffect.startComposition()
-            p.forEach { (prim, scale, delay) -> b.addPrimitive(prim, (scale * force).coerceIn(.05f, 1f), delay) }
-            return b.compose()
-        }
-        return build(plan) ?: build(plan.map { if (it.first == T || it.first == R) Triple(C, it.second, it.third) else it })
+        val b = VibrationEffect.startComposition()
+        plan.forEach { (scale, delay) -> b.addPrimitive(C, (scale * force).coerceIn(.05f, 1f), delay) }
+        return b.compose()
     }
 
-    /** 超強震動 on plain motors: full amplitude, long enough to be felt as a solid knock. */
+    private val heavyClickSupported: Boolean by lazy {
+        vibrator?.areAllEffectsSupported(VibrationEffect.EFFECT_HEAVY_CLICK) == Vibrator.VIBRATION_EFFECT_SUPPORT_YES
+    }
+
+    /** 超強震動 on plain motors: full amplitude but only a few milliseconds, so it snaps instead of buzzing. */
     private fun makeStrongWaveform(event: Event, force: Float): VibrationEffect {
-        val amp = if (amplitudeSupported) (60 + 195 * force).roundToInt().coerceIn(1, 255) else VibrationEffect.DEFAULT_AMPLITUDE
+        val amp = if (amplitudeSupported) (255 * force).roundToInt().coerceIn(1, 255) else VibrationEffect.DEFAULT_AMPLITUDE
         fun one(ms: Long) = VibrationEffect.createOneShot(ms, amp)
         return when (event) {
-            Event.TAP -> one(24)
-            Event.DRAG -> one(14)
-            Event.RELEASE -> one(34)
-            Event.RAIN_DROP -> one(18)
-            Event.THUNDER -> VibrationEffect.createWaveform(longArrayOf(0, 160, 60, 220, 80, 140), intArrayOf(0, amp, 0, amp, 0, (amp * .8f).roundToInt().coerceAtLeast(1)), -1)
-            Event.ALERT -> VibrationEffect.createWaveform(longArrayOf(0, 90, 70, 90, 70, 180), intArrayOf(0, amp, 0, amp, 0, amp), -1)
+            Event.TAP, Event.RELEASE -> one(12)
+            Event.DRAG -> one(8)
+            Event.RAIN_DROP -> one(8)
+            Event.THUNDER -> VibrationEffect.createWaveform(longArrayOf(0, 14, 70, 14, 110, 12), intArrayOf(0, amp, 0, amp, 0, amp), -1)
+            Event.ALERT -> VibrationEffect.createWaveform(longArrayOf(0, 14, 90, 14), intArrayOf(0, amp, 0, amp), -1)
         }
     }
 
