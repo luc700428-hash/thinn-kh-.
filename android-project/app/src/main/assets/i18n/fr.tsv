@@ -535,6 +535,7 @@
 1828b52e	Prévision de pluie à 15 min indisponible
 1828dd2e	Coupe-vent conseillé par vent fort
 182f78f7	Risque de refroidissement
+183196b2	Devrait durer environ {0} min
 1843cd20	Centre de notifications
 184931b7	Kenting
 1851f625	Alertes
@@ -3694,6 +3695,7 @@ af86af7a	Fortes pluies possibles pour {0}
 afa828f6	Données indisponibles
 afa8d3fa	Taoyuan
 afae3adf	Le Caire
+afc2491e	Ne s'arrêtera pas d'ici deux heures
 afcad88e	Indice jusqu'à {0} ({1}) ; évitez midi, buvez souvent
 afe52fe7	Rafales fortes : fixez les objets extérieurs et évitez le bord de mer.
 afe6fef7	Radar de feu rouge
@@ -4435,6 +4437,7 @@ d205c2f5	Melbourne
 d20de597	Accord montant de piano électrique
 d22aca92	Gêne liée à la pression
 d22b3ada	Observations des stations
+d23e74ed	Hier
 d23f15b6	Mise à jour prête ; ouvrez l’app pour l’installer
 d24525a1	Prudence pour les personnes sensibles
 d24c3561	Mise à jour de la météo

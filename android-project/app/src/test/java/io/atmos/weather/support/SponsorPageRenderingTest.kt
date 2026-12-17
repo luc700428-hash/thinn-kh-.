@@ -41,16 +41,29 @@ class SponsorPageRenderingTest {
         assertEquals(1, Sponsor.tiers.count { it.monthly })
         assertTrue(Sponsor.tiers.all { it.productId.matches(Regex("[a-z0-9_]+")) })
         assertEquals("NT$299／月", Sponsor.price(Sponsor.tiers.first { it.monthly }))
+        // Play writes Taiwan dollars as "$100.00"; the page says NT$100.
+        assertEquals("NT$100", Sponsor.tidy(100_000_000, "TWD", "$100.00"))
+        assertEquals("NT$2,000", Sponsor.tidy(2_000_000_000, "TWD", "$2,000.00"))
+        assertEquals("HK$38.50", Sponsor.tidy(38_500_000, "HKD", "HK$38.50"))
+        assertEquals("US$3.99", Sponsor.tidy(3_990_000, "USD", "US$3.99"))
     }
 
-    @Test fun pageRendersWithoutPlay() {
+    @Test fun pageRendersWithoutPlay() = render(1f, "sponsor.png")
+
+    /** The biggest system font: the cards grow and nothing is cut off. */
+    @Test fun pageRendersWithBigFont() = render(1.6f, "sponsor-bigfont.png")
+
+    private fun render(scale: Float, name: String) {
         val c = Robolectric.buildActivity(ComponentActivity::class.java).setup(); val a = c.get()
         io.atmos.weather.stillAnimations(a)
         // Still frames: the breathing buddy and card entrances otherwise keep the looper busy, and on
         // the CI runner that ran the test JVM out of memory.
         a.getSharedPreferences("thinn_settings", 0).edit().putBoolean("reduce_motion", true).commit()
         val view = ComposeView(a)
-        view.setContent { ThinnAppTheme { SponsorPage {} } }
+        view.setContent { ThinnAppTheme {
+            val d = androidx.compose.ui.platform.LocalDensity.current
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, scale)) { SponsorPage {} }
+        } }
         val w = 822; val h = 2600
         val parent = FrameLayout(a).apply { addView(view, ViewGroup.LayoutParams(w, h)) }; a.setContentView(parent)
         repeat(4) {
@@ -58,7 +71,7 @@ class SponsorPageRenderingTest {
             parent.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY)); parent.layout(0, 0, w, h)
         }
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { parent.draw(Canvas(it)) }
-        File("build/life-pages").apply { mkdirs() }.let { File(it, "sponsor.png").outputStream().use { s -> bmp.compress(Bitmap.CompressFormat.PNG, 100, s) } }
+        File("build/life-pages").apply { mkdirs() }.let { File(it, name).outputStream().use { s -> bmp.compress(Bitmap.CompressFormat.PNG, 100, s) } }
         val text = nodes(parent).flatMap { n -> (if (n.config.contains(SemanticsProperties.Text)) n.config[SemanticsProperties.Text].map { it.text } else emptyList()) +
             (if (n.config.contains(SemanticsProperties.ContentDescription)) n.config[SemanticsProperties.ContentDescription] else emptyList()) }.joinToString("|")
         bmp.recycle(); view.disposeComposition()

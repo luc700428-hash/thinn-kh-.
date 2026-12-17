@@ -117,8 +117,19 @@ object Sponsor {
 
     private fun formatted(t: Tier, d: ProductDetails): String? =
         if (t.monthly) d.subscriptionOfferDetails?.firstOrNull { it.basePlanId == MONTHLY_PLAN && it.offerId == null }
-            ?.pricingPhases?.pricingPhaseList?.lastOrNull()?.formattedPrice?.let { "$it／月" }
-        else oneTime(d)?.formattedPrice ?: d.oneTimePurchaseOfferDetails?.formattedPrice
+            ?.pricingPhases?.pricingPhaseList?.lastOrNull()?.let { tidy(it.priceAmountMicros, it.priceCurrencyCode, it.formattedPrice) }?.let { "$it／月" }
+        else (oneTime(d) ?: d.oneTimePurchaseOfferDetails)?.let { tidy(it.priceAmountMicros, it.priceCurrencyCode, it.formattedPrice) }
+
+    /**
+     * Google Play writes Taiwan dollars as 「$100.00」, which reads like US dollars. Say NT$100 (and
+     * HK$ / RM / S$ the same way), with no ".00" on whole amounts.
+     */
+    internal fun tidy(micros: Long, currency: String, fallback: String): String {
+        val prefix = when (currency) { "TWD" -> "NT$"; "HKD" -> "HK$"; "MYR" -> "RM"; "SGD" -> "S$"; "JPY" -> "¥"; else -> return fallback }
+        val amount = micros / 1_000_000.0
+        val text = if (amount % 1.0 == 0.0) "%,d".format(amount.toLong()) else "%,.2f".format(amount)
+        return prefix + text
+    }
 
     /** The plain "buy" option of a one-time product (Play Console's purchase options), without discounts. */
     private fun oneTime(d: ProductDetails): ProductDetails.OneTimePurchaseOfferDetails? = runCatching {

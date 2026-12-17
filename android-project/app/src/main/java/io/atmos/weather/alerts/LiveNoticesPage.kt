@@ -33,6 +33,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -143,7 +144,12 @@ internal fun LiveNoticesContent(place: String?, notices: List<LiveNotices.Notice
     val mid by animateColorAsState(sky[1], tween(700), label = "live-sky-1")
     val low by animateColorAsState(sky[2], tween(700), label = "live-sky-2")
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(top, mid, low))).testTag("live-notices")) {
-        if (notices.any { it.kind == LiveNotices.Kind.RAIN || it.kind == LiveNotices.Kind.STORM }) Drizzle(Modifier.matchParentSize())
+        val wet = notices.filter { it.kind == LiveNotices.Kind.RAIN || it.kind == LiveNotices.Kind.STORM }
+        if (wet.isNotEmpty()) {
+            val storm = wet.any { it.kind == LiveNotices.Kind.STORM }
+            val peak = wet.flatMap { it.slots }.maxOfOrNull { it.mm * 4 } ?: 0.0
+            RealRain(Modifier.matchParentSize(), if (storm) .9f else (kotlin.math.ln(1 + peak) / kotlin.math.ln(31.0)).toFloat().coerceIn(.3f, 1f), storm)
+        }
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.CenterStart) {
                 io.atmos.weather.ui.IOS27RoundControl("‹", onClose, fill = Color.White.copy(alpha = .14f), foreground = Ink)
@@ -312,6 +318,12 @@ private fun RainChart(slots: List<RainSoon.Slot>, now: Instant) {
     }
 }
 
+/** 今天 / 明天 / 12/18: which day a time falls on, as seen from now. */
+private fun dayWord(t: Instant, now: Instant, zone: ZoneId): String {
+    val d = t.atZone(zone).toLocalDate(); val today = now.atZone(zone).toLocalDate()
+    return when (d) { today -> "今天"; today.plusDays(1) -> "明天"; today.minusDays(1) -> "昨天"; else -> DateTimeFormatter.ofPattern("MM/dd").format(d) }
+}
+
 /** 19:43 ──●──── 21:43, with how long it lasts and how much has passed. */
 @Composable
 private fun RangeLine(n: LiveNotices.Notice, now: Instant, zone: ZoneId, accent: Color) {
@@ -339,26 +351,53 @@ private fun RangeLine(n: LiveNotices.Notice, now: Instant, zone: ZoneId, accent:
         }
         Spacer(Modifier.height(8.dp))
         Row {
-            Text("開始", color = Faint, fontSize = 14.sp)
+            Text("${dayWord(n.startsAt, now, zone)} 開始", color = Faint, fontSize = 14.sp)
             Spacer(Modifier.weight(1f))
             Text(listOfNotNull(LiveNotices.length(n), if (n.started(now) && end != null) LiveNotices.countdown(n, now) else null).joinToString(" · "),
                 color = Soft, fontSize = 14.sp)
             Spacer(Modifier.weight(1f))
-            Text("結束", color = Faint, fontSize = 14.sp)
+            Text(end?.let { "${dayWord(it, now, zone)} 結束" } ?: "結束", color = Faint, fontSize = 14.sp)
         }
     }
 }
 
-/** Faint rain streaks drifting down the page behind the cards. Still with reduced motion. */
+/**
+ * Rain as it looks outside a window: three depths of drops (far ones fine, faint and slow; near
+ * ones long and bright), all leaning a little with the wind, at real speeds, with a light mist low
+ * on the page. A storm adds the odd double flash of lightning. Still with reduced motion.
+ */
 @Composable
-private fun Drizzle(modifier: Modifier) {
+private fun RealRain(modifier: Modifier, intensity: Float, storm: Boolean) {
     val reduce = rememberAppleReduceMotion()
-    val t = if (reduce) .3f else io.atmos.weather.ui.rememberDecorPhase(9000).value
+    // One minute of real time, so every drop falls at its own true speed.
+    val minute = if (reduce) null else io.atmos.weather.ui.rememberDecorPhase(60_000, fps = 60)
+    val drops = remember { List(260) { i -> floatArrayOf(((i * 7919) % 1000) / 1000f, ((i * 104729 + 13) % 1000) / 1000f, ((i * 31337) % 1000) / 1000f) } }
     Canvas(modifier) {
-        for (k in 0 until 36) {
-            val x = ((k * 37 + 11) % 100) / 100f * size.width
-            val y = ((((k * 53 + 7) % 100) / 100f + t) % 1f) * size.height
-            drawLine(Color.White.copy(alpha = .06f), Offset(x, y), Offset(x - 3.dp.toPx(), y + 16.dp.toPx()), 1.dp.toPx(), StrokeCap.Round)
+        val t = (minute?.value ?: .2f) * 60f
+        val count = (70 + 190 * intensity.coerceIn(0f, 1f)).toInt()
+        val lean = .16f
+        for (i in 0 until count) {
+            val (sx, sy, sv) = drops[i].let { Triple(it[0], it[1], it[2]) }
+            val layer = i % 3
+            val speed = (when (layer) { 0 -> 620f; 1 -> 900f; else -> 1300f } + 260f * sv) * density
+            val len = (when (layer) { 0 -> 9f; 1 -> 16f; else -> 26f } + 8f * sv) * density
+            val alpha = when (layer) { 0 -> .10f; 1 -> .17f; else -> .26f } * (.75f + .5f * intensity)
+            val width = when (layer) { 0 -> .7f; 1 -> 1.0f; else -> 1.5f } * density
+            val span = size.height + len
+            val y = ((sy * span + t * speed) % span) - len
+            val x = ((sx * (size.width + 80f * density) - y * lean) % (size.width + 80f * density)).let { if (it < -40f * density) it + size.width + 80f * density else it }
+            val end = Offset(x - len * lean, y + len)
+            drawLine(Brush.linearGradient(listOf(Color.White.copy(alpha = 0f), Color.White.copy(alpha = alpha)), Offset(x, y), end),
+                Offset(x, y), end, width, StrokeCap.Round)
+        }
+        // Mist where the rain meets the ground.
+        drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.White.copy(alpha = .05f + .05f * intensity)), size.height * .7f, size.height),
+            Offset(0f, size.height * .7f), Size(size.width, size.height * .3f))
+        if (storm) {
+            // A double flash every eleven seconds or so.
+            val p = t % 11f
+            val flash = when { p < .08f -> .22f; p in .16f..0.22f -> .14f; else -> 0f }
+            if (flash > 0f) drawRect(Color.White.copy(alpha = flash))
         }
     }
 }
@@ -368,27 +407,40 @@ private fun Drizzle(modifier: Modifier) {
  * the most pressing event, its statement and countdown, and how many more there are.
  */
 @Composable
-fun HomeLiveNoticesBanner(snapshot: WeatherSnapshot?, onOpen: () -> Unit) {
-    val (notices, now) = rememberLiveNotices(snapshot)
+fun HomeLiveNoticesBanner(snapshot: WeatherSnapshot?, preview: Pair<List<LiveNotices.Notice>, Instant>? = null, onOpen: () -> Unit) {
+    val live = rememberLiveNotices(if (preview != null) null else snapshot)
+    val (notices, now) = preview ?: live
     val first = notices.firstOrNull() ?: return
     val accent = accentOf(first.kind)
-    val ink = io.atmos.weather.presentation.home.HomeInk.primary
-    val soft = io.atmos.weather.presentation.home.HomeInk.secondary
+    val sky = skyOf(first.kind)
+    val reduce = rememberAppleReduceMotion()
+    val beat = if (reduce || preview != null) .4f else io.atmos.weather.ui.rememberDecorPhase(1600).value
+    val shape = RoundedCornerShape(22.dp)
     Column {
-        io.atmos.weather.ui.ThinnAtmospherePanel(accent = accent) {
-            Row(Modifier.fillMaxWidth().clickable(onClickLabel = "即時通知", onClick = onOpen)
-                .padding(horizontal = 18.dp, vertical = 14.dp).testTag("home-live-notices"), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(38.dp).clip(CircleShape).background(accent.copy(alpha = .18f)), contentAlignment = Alignment.Center) {
-                    Icon(symbolOf(first.kind), null, tint = accent, modifier = Modifier.size(21.dp))
-                }
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(listOf("即時通知", first.title).joinToString(" · ") + if (notices.size > 1) " · +${notices.size - 1}" else "",
-                        color = soft, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                    Text(LiveNotices.headline(first, now), color = ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                }
-                Icon(Icons.Rounded.ChevronRight, null, tint = soft)
+        // In the colour of what is happening, so it stands out from the calm cards around it.
+        Row(Modifier.fillMaxWidth().shadow(10.dp, shape, ambientColor = sky[1], spotColor = sky[1]).clip(shape)
+            .background(Brush.linearGradient(listOf(sky[1], sky[2]), Offset.Zero, Offset(900f, 200f)))
+            .border(1.dp, accent.copy(alpha = .55f), shape)
+            .clickable(onClickLabel = "即時通知", onClick = onOpen)
+            .padding(horizontal = 16.dp, vertical = 14.dp).testTag("home-live-notices"), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(42.dp).clip(CircleShape).background(Color.White.copy(alpha = .16f)), contentAlignment = Alignment.Center) {
+                Icon(symbolOf(first.kind), null, tint = accent, modifier = Modifier.size(23.dp))
             }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    // A live dot that breathes.
+                    Box(Modifier.size(14.dp), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size((6 + 8 * beat).dp).clip(CircleShape).background(accent.copy(alpha = (1f - beat) * .5f)))
+                        Box(Modifier.size(6.dp).clip(CircleShape).background(accent))
+                    }
+                    Spacer(Modifier.width(4.dp))
+                    Text(first.title + if (notices.size > 1) " · +${notices.size - 1}" else "",
+                        color = Color.White.copy(alpha = .85f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                }
+                Text(LiveNotices.headline(first, now), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            }
+            Icon(Icons.Rounded.ChevronRight, null, tint = Color.White.copy(alpha = .85f))
         }
         Spacer(Modifier.height(12.dp))
     }

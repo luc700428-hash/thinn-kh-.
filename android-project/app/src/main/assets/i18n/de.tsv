@@ -535,6 +535,7 @@
 1828b52e	15-Minuten-Regenprognose gerade nicht verfügbar
 1828dd2e	Windschutz bei Wind empfohlen
 182f78f7	Erkältungsrisiko
+183196b2	Dauert voraussichtlich etwa {0} Min.
 1843cd20	Benachrichtigungszentrale
 184931b7	Kenting
 1851f625	Warnungen
@@ -3694,6 +3695,7 @@ af86af7a	In {0} könnte es stark regnen
 afa828f6	Daten nicht verfügbar
 afa8d3fa	Taoyuan
 afae3adf	Kairo
+afc2491e	Hört in den nächsten zwei Stunden nicht auf
 afcad88e	Hitzeindex bis {0} ({1}); Mittag meiden, viel trinken
 afe52fe7	Starke Böen: Gegenstände im Freien sichern und die Küste meiden.
 afe6fef7	Rotlichtblitzer
@@ -4435,6 +4437,7 @@ d205c2f5	Melbourne
 d20de597	Ansteigender E-Piano-Akkord
 d22aca92	Wetterfühligkeit durch Luftdruck
 d22b3ada	Stationsbeobachtungen
+d23e74ed	Gestern
 d23f15b6	Update bereit; zum Installieren die App öffnen
 d24525a1	Empfindliche Gruppen aufgepasst
 d24c3561	Wetter wird aktualisiert

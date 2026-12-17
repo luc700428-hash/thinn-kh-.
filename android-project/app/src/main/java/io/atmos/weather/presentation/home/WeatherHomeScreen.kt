@@ -1406,8 +1406,9 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
         }
         // A page opened over the tabs has its own controls in its corners (the star map's dock, map
         // buttons, sheets): the tab bar steps aside instead of covering them, and returns on back.
-        // Settings pages are plain lists and keep the bar (it is how you leave them for another tab).
-        val detailOver=briefingOpen||tasksOpen||
+        // Settings sub-pages (主題、贊助、語言…) hide it too: its round buttons sat on top of their own
+        // content and bottom buttons. The back button or gesture brings it back.
+        val detailOver=briefingOpen||tasksOpen||settingsDetailOpen||diagnosticsOpen||pushSettingsOpen||lifestyleSettingsOpen||
             updatePageOpen||earthquakePageOpen||typhoonPageOpen||weatherAlarmOpen||marineOpen||skyOpen||starsOpen||alertsOpen||insightsOpen||
             nativeRadarOpen||lifeOpen||showLifestyleDetails
         if(!workspace.tablet) androidx.compose.animation.AnimatedVisibility(!detailOver,

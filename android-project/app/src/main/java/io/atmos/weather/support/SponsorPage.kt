@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -220,7 +221,9 @@ private fun TierCard(t: Sponsor.Tier, on: Boolean, modifier: Modifier, onClick: 
     val pick by animateFloatAsState(if (on) 1f else 0f, spring(.6f, 420f), label = "卡片選取")
     val dark = MaterialTheme.colorScheme.background.red < .5f
     val shape = RoundedCornerShape(28.dp)
-    Box(modifier.width(176.dp).height(236.dp)
+    // Grows with the system font size instead of cutting words off; the row makes every card as tall as the tallest.
+    val grow = LocalDensity.current.fontScale.coerceIn(1f, 1.6f)
+    Box(modifier.width(176.dp * grow).heightIn(min = 236.dp).fillMaxHeight()
         .graphicsLayer { val sc = .93f + .07f * pick; scaleX = sc; scaleY = sc; translationY = (1f - pick) * 6f * density }
         .testTag("sponsor-tier-${t.id}")
         .semantics(mergeDescendants = true) {
@@ -251,11 +254,11 @@ private fun TierCard(t: Sponsor.Tier, on: Boolean, modifier: Modifier, onClick: 
                     modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(Color.White).padding(horizontal = 8.dp, vertical = 1.dp))
                 Spacer(Modifier.height(6.dp))
             }
-            Text(t.title, color = Color.White, fontSize = 19.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, maxLines = 2)
-            Text(t.detail, color = Color.White.copy(alpha = .88f), fontSize = 14.sp, lineHeight = 19.sp, maxLines = 2)
+            Text(t.title, color = Color.White, fontSize = 19.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold)
+            Text(t.detail, color = Color.White.copy(alpha = .88f), fontSize = 14.sp, lineHeight = 19.sp)
             Spacer(Modifier.height(10.dp))
             Text((Sponsor.prices[t.id] ?: Sponsor.price(t)).removeSuffix("／月"), color = Color.White, fontSize = 24.sp,
-                fontWeight = FontWeight.Bold, maxLines = 1, style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
+                fontWeight = FontWeight.Bold, lineHeight = 30.sp, style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
         }
         // The check pops in at the corner of the chosen card.
         Box(Modifier.align(Alignment.TopEnd).padding(12.dp).size(28.dp)
@@ -409,7 +412,7 @@ fun SponsorPage(onBack: () -> Unit) {
                 Text("選擇支持方式", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurfaceVariant,
                     modifier = Modifier.fillMaxWidth().padding(start = 24.dp, bottom = 4.dp).iosAppear(3))
                 // The gift cards, side by side; swipe through them, tap one to choose it.
-                Row(Modifier.fillMaxWidth().horizontalScroll(cards).padding(horizontal = 20.dp, vertical = 18.dp).iosAppear(3),
+                Row(Modifier.fillMaxWidth().horizontalScroll(cards).padding(horizontal = 20.dp, vertical = 18.dp).height(IntrinsicSize.Max).iosAppear(3),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Sponsor.tiers.forEach { t ->
                         TierCard(t, t.id == tierId, Modifier) {
@@ -417,12 +420,15 @@ fun SponsorPage(onBack: () -> Unit) {
                         }
                     }
                 }
-                // Where you are in the row.
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(bottom = 22.dp)) {
-                    Sponsor.tiers.forEach { t ->
-                        val w by animateDpAsState(if (t.id == tierId) 18.dp else 6.dp, spring(.7f, 500f), label = "點")
-                        Box(Modifier.height(6.dp).width(w).clip(RoundedCornerShape(999.dp))
-                            .background(if (t.id == tierId) tint else palette.onSurfaceVariant.copy(alpha = .3f)))
+                // Where you are in the row: the long dot slides with your finger as the cards scroll.
+                val last = (Sponsor.tiers.size - 1).coerceAtLeast(1)
+                val at = if (cards.maxValue > 0) cards.value.toFloat() / cards.maxValue * last else 0f
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(bottom = 22.dp)) {
+                    Sponsor.tiers.forEachIndexed { i, t ->
+                        val near = (1f - kotlin.math.abs(i - at)).coerceIn(0f, 1f)
+                        Box(Modifier.height(6.dp).width(6.dp + 12.dp * near).clip(RoundedCornerShape(999.dp))
+                            .background(lerpColor(palette.onSurfaceVariant.copy(alpha = .3f), tierTint(t.id), near)))
                     }
                 }
                 Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).iosAppear(4)) {

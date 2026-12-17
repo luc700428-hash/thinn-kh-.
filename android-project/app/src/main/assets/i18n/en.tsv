@@ -535,6 +535,7 @@
 1828b52e	The 15-minute rain forecast is unavailable for now
 1828dd2e	Windproof layer suggested when it’s windy
 182f78f7	Chill risk
+183196b2	Expected to last about {0} min
 1843cd20	Notification centre
 184931b7	Kenting
 1851f625	Warnings
@@ -3694,6 +3695,7 @@ af86af7a	Heavy rain possible for {0}
 afa828f6	Data unavailable
 afa8d3fa	Taoyuan
 afae3adf	Cairo
+afc2491e	Won't stop within two hours
 afcad88e	Heat index up to {0} ({1}); avoid midday, drink often
 afe52fe7	Watch for strong gusts: secure outdoor items and stay away from the coast.
 afe6fef7	Red-light camera
@@ -4435,6 +4437,7 @@ d205c2f5	Melbourne
 d20de597	Rising electric piano chord
 d22aca92	Pressure discomfort
 d22b3ada	Station observations
+d23e74ed	Yesterday
 d23f15b6	Update ready; open the app to install
 d24525a1	Sensitive groups take care
 d24c3561	Updating weather

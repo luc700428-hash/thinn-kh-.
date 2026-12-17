@@ -49,6 +49,10 @@ class PhoneAppearanceRenderingTest:IPadFixture() {
    val back=nodes(view).single{it.config.contains(SemanticsProperties.ContentDescription)&&"返回" in it.config[SemanticsProperties.ContentDescription]&&it.config.contains(SemanticsActions.OnClick)}
    assertTrue(back.config[SemanticsActions.OnClick].action!!.invoke());pump(view).recycle()
    tapVisible(view,"外觀");save(view,"phone-appearance-pastel-$dark")
+   // r99: a settings sub-page hides the tab bar (its round buttons covered the page); back brings it back.
+   assertTrue(nodes(view).none{it.config.contains(SemanticsProperties.Role)&&it.config[SemanticsProperties.Role]==Role.Tab&&text(it,"天氣")})
+   val leave=nodes(view).first{it.config.contains(SemanticsProperties.ContentDescription)&&"返回" in it.config[SemanticsProperties.ContentDescription]&&it.config.contains(SemanticsActions.OnClick)}
+   assertTrue(leave.config[SemanticsActions.OnClick].action!!.invoke());pump(view).recycle();pump(view).recycle()
    tapVisible(view,"天氣")
   }}finally{store.clear()}
  }

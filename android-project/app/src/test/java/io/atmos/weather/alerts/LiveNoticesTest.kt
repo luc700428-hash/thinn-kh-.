@@ -12,6 +12,9 @@ import androidx.compose.ui.platform.ComposeView
 import io.atmos.weather.comfort.RainSoon
 import io.atmos.weather.ui.IOS27AppearanceMode
 import io.atmos.weather.ui.ThinnAppTheme
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -63,6 +66,12 @@ class LiveNoticesTest {
         assertEquals(1, extra.size); assertEquals(LiveNotices.Kind.STORM, extra[0].kind)
         assertEquals("臺南市有雷雨胞移入，請注意強降雨。", extra[0].sentence)
         assertTrue(LiveNotices.bulletins(listOf(b), "台北市", emptyList(), now).isEmpty())
+        // Official texts are tidied: no numbering, no dangling 「、」, cut at a comma when long.
+        assertEquals("東北風偏強，17日上午至18日晚上新北市、桃園市、新竹縣、苗栗縣、臺中市、彰化縣、雲林縣、嘉義縣、臺南市、屏東縣…",
+            LiveNotices.clean("一、概述：東北風偏強，17日上午至18日晚上新北市、桃園市、新竹縣、苗栗縣、臺中市、彰化縣、雲林縣、嘉義縣、臺南市、屏東縣、臺東縣、澎湖縣、。二、注意事項"))
+        assertEquals("東北風偏強，沿海有強陣風。", LiveNotices.clean("一、概述：東北風偏強，沿海有強陣風、。"))
+        val long = LiveNotices.Notice("w", LiveNotices.Kind.WIND, "陸上強風特報", "", now, now, now.plusSeconds(36 * 3600 + 34 * 60))
+        assertEquals("36 小時", LiveNotices.length(long))
         // Once over, a notice leaves the list.
         assertTrue(LiveNotices.all(null, LiveNotices.severe(listOf(storm), emptyList(), now.plusSeconds(3 * 3600)), now.plusSeconds(3 * 3600)).isEmpty())
     }
@@ -75,11 +84,15 @@ class LiveNoticesTest {
             val more = notices() + listOf(
                 LiveNotices.Notice("uv", LiveNotices.Kind.UV, "紫外線過量", "中午前後紫外線很強，避免曝曬，出門記得防曬。", now, now.plusSeconds(14 * 3600), now.plusSeconds(18 * 3600)),
                 LiveNotices.Notice("air", LiveNotices.Kind.AIR, "空氣品質不良", "敏感族群減少戶外活動，外出記得戴口罩。", now, now, null))
-            for ((name, list) in listOf("cards" to more, "calm" to emptyList())) {
+            for ((name, list) in listOf("cards" to more, "calm" to emptyList(), "banner" to emptyList())) {
                 val c = Robolectric.buildActivity(ComponentActivity::class.java).setup(); val a = c.get()
                 io.atmos.weather.stillAnimations(a)
                 val view = ComposeView(a)
-                view.setContent { ThinnAppTheme { LiveNoticesContent("臺南市安南區", list, now, zone) {} } }
+                view.setContent { ThinnAppTheme {
+                    if (name == "banner") androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.background(androidx.compose.ui.graphics.Color(0xFFD7EEF0)).padding(16.dp)) {
+                        HomeLiveNoticesBanner(null, notices() to now) {}
+                    } else LiveNoticesContent("臺南市安南區", list, now, zone) {}
+                } }
                 val w = 380; val h = 1700
                 val parent = FrameLayout(a).apply { addView(view, ViewGroup.LayoutParams(w, h)) }; a.setContentView(parent)
                 repeat(4) {

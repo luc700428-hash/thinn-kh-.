@@ -57,15 +57,21 @@ object LiveNotices {
         val o = outlook?.takeIf { !it.dry } ?: return null
         val start = if (o.rainingNow) now else now.plus(Duration.ofMinutes((o.startsInMin ?: 0).toLong()))
         val end = o.stopsInMin?.let { now.plus(Duration.ofMinutes(it.toLong())) }
-        return Notice("rain", Kind.RAIN, if (o.rainingNow) "正在下雨" else "即時降雨", o.sentence(), issuedAt, start, end, slots = o.slots)
+        // The big line already says when; the sentence says how hard and for how long.
+        val strength = when { o.peakMmPerHour >= 15 -> "大雨"; o.peakMmPerHour >= 4 -> "明顯的雨"; o.peakMmPerHour >= 1 -> "小雨"; else -> "零星小雨" }
+        val lasting = when {
+            o.stopsInMin == null -> "兩小時內不會停"
+            else -> "預計持續約 ${(((o.stopsInMin - (o.startsInMin ?: 0)) + 2) / 5 * 5).coerceAtLeast(5)} 分鐘"
+        }
+        return Notice("rain", Kind.RAIN, if (o.rainingNow) "正在下雨" else "即時降雨", "$strength，$lasting", issuedAt, start, end, slots = o.slots)
     }
 
     /** The first sentence of the official text that matches this hazard, when there is one. */
     fun officialSentence(h: CwaCountyHazard, bulletins: List<CwaBulletin>, now: Instant): String {
         val text = bulletins.filter { !it.cancelled && it.expiresAt?.isAfter(now) != false }
             .firstOrNull { b -> h.phenomenon.isNotBlank() && (h.phenomenon in b.title || h.phenomenon in b.text) }?.text
-        val sentence = text?.replace(Regex("\\s+"), "")?.split('。')?.firstOrNull { it.length >= 8 }?.take(70)
-        return sentence?.let { "$it。" } ?: when (kindOf(h.phenomenon)) {
+        val sentence = text?.let { clean(it) }
+        return sentence ?: when (kindOf(h.phenomenon)) {
             Kind.STORM -> "注意雷擊、強陣風與短時強降雨，在外請躲到室內。"
             Kind.RAIN -> "注意局部大雨與積淹水，避免前往山區與低窪地區。"
             Kind.WIND -> "注意強陣風，固定戶外物品，避免海邊活動。"
@@ -82,6 +88,23 @@ object LiveNotices {
                 h.issuedAt, h.startsAt, h.expiresAt, hazardTitle = h.title)
         }
 
+    /**
+     * The first real sentence of an official text, tidied: no 「一、概述：」 numbering, no dangling
+     * 「、」 before the full stop, and at most about sixty characters, cut at a comma.
+     */
+    fun clean(text: String): String? {
+        val flat = text.replace(Regex("\\s+"), "")
+        val first = flat.split('。').map { it.replace(Regex("^[（(]?[一二三四五六七八九十0-9]+[、.．)）][^：:，,]{0,8}[：:]"), "") }
+            .firstOrNull { it.length >= 8 } ?: return null
+        var s = first.trimEnd('、', '，', ',', '；', ' ')
+        if (s.length > 60) {
+            val cut = s.take(60).lastIndexOfAny(charArrayOf('，', '、', '；'))
+            s = (if (cut >= 20) s.take(cut) else s.take(58)).trimEnd('、', '，', '；') + "…"
+            return s
+        }
+        return "$s。"
+    }
+
     /** CWA bulletins (大雷雨即時訊息 and others) naming your county that the county hazards do not already cover. */
     fun bulletins(list: List<CwaBulletin>, county: String?, covered: List<Notice>, now: Instant): List<Notice> {
         val c = county?.replace('臺', '台')?.takeIf { it.isNotBlank() } ?: return emptyList()
@@ -89,7 +112,7 @@ object LiveNotices {
             .filterNot { b -> covered.any { n -> n.title.isNotBlank() && (n.title in b.title || b.title.contains(n.title.take(2))) } }
             .filterNot { b -> listOf("颱風", "海嘯", "地震").any { it in b.title } }
             .take(3).map { b ->
-                val first = b.text.replace(Regex("\\s+"), "").split('。').firstOrNull { it.length >= 8 }?.take(70)?.let { "$it。" } ?: "請留意中央氣象署公告。"
+                val first = clean(b.text) ?: "請留意中央氣象署公告。"
                 Notice("bulletin-${b.title}", kindOf(b.title), b.title.take(24), first, b.issuedAt, b.startsAt ?: b.issuedAt, b.expiresAt, hazardTitle = b.title)
             }
     }
@@ -173,9 +196,10 @@ object LiveNotices {
         val m = Duration.between(n.startsAt, end).toMinutes().coerceAtLeast(1)
         return when {
             m < 60 -> "$m 分鐘"
-            m % 60 == 0L -> "${m / 60} 小時"
-            m < 24 * 60 -> "${m / 60} 小時 ${m % 60} 分"
-            else -> "${m / 1440} 天"
+            m % 60 == 0L && m < 72 * 60 -> "${m / 60} 小時"
+            m < 3 * 60 -> "${m / 60} 小時 ${m % 60} 分"
+            m < 72 * 60 -> "${m / 60} 小時"
+            else -> "${(m + 720) / 1440} 天"
         }
     }
 }

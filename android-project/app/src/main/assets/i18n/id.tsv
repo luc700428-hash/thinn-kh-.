@@ -535,6 +535,7 @@
 1828b52e	Prakiraan hujan 15 menit belum tersedia
 1828dd2e	Saran lapisan tahan angin
 182f78f7	Risiko masuk angin
+183196b2	Diperkirakan berlangsung sekitar {0} menit
 1843cd20	Pusat notifikasi
 184931b7	Kenting
 1851f625	Peringatan
@@ -3694,6 +3695,7 @@ af86af7a	Mungkin hujan lebat di {0}
 afa828f6	Data tidak tersedia
 afa8d3fa	Taoyuan
 afae3adf	Kairo
+afc2491e	Tidak akan berhenti dalam dua jam
 afcad88e	Indeks panas hingga {0} ({1}); hindari siang, banyak minum
 afe52fe7	Waspadai angin kencang; ikat barang di luar dan hindari pantai.
 afe6fef7	Kamera lampu merah
@@ -4435,6 +4437,7 @@ d205c2f5	Melbourne
 d20de597	Akord piano elektrik naik
 d22aca92	Gangguan akibat tekanan udara
 d22b3ada	Pengamatan stasiun
+d23e74ed	Kemarin
 d23f15b6	Pembaruan siap; buka aplikasi untuk menginstal
 d24525a1	Kelompok sensitif perlu waspada
 d24c3561	Memperbarui cuaca

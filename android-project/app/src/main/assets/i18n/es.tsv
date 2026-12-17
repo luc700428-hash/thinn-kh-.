@@ -535,6 +535,7 @@
 1828b52e	Pronóstico de 15 min no disponible por ahora
 1828dd2e	Cortavientos si hay viento
 182f78f7	Riesgo de resfriado
+183196b2	Durará unos {0} min
 1843cd20	Centro de notificaciones
 184931b7	Kenting
 1851f625	Avisos
@@ -3694,6 +3695,7 @@ af86af7a	Puede llover fuerte en {0}
 afa828f6	Datos no disponibles
 afa8d3fa	Taoyuan
 afae3adf	El Cairo
+afc2491e	No parará en las próximas dos horas
 afcad88e	Índice hasta {0} ({1}); evita el mediodía y bebe
 afe52fe7	Rachas fuertes: asegura los objetos de exterior y evita la costa.
 afe6fef7	Radar de semáforo en rojo
@@ -4435,6 +4437,7 @@ d205c2f5	Melbourne
 d20de597	Acorde ascendente de piano eléctrico
 d22aca92	Molestias por presión
 d22b3ada	Observaciones de estaciones
+d23e74ed	Ayer
 d23f15b6	Actualización lista; abre la app para instalarla
 d24525a1	Grupos sensibles, precaución
 d24c3561	Actualizando el tiempo
