@@ -421,8 +421,16 @@ class RenderingRegressionTest {
             compose.onNodeWithText("外觀").performClick()
             frame();compose.onNodeWithText("深色").assertIsDisplayed()
             checkpoint("weather: round $iteration return")
-            // Switching the root Dock must also dismiss an open settings detail.
-            if(iteration%2==1){compose.onNodeWithContentDescription("返回").performClick();frame()}
+            // r99: a settings sub-page hides the tab bar, so leave it with back first; the bar returns.
+            compose.waitUntil(5_000) {
+                compose.mainClock.advanceTimeBy(32)
+                compose.onAllNodesWithContentDescription("天氣").fetchSemanticsNodes().isEmpty()
+            }
+            compose.onNodeWithContentDescription("返回").performClick();frame()
+            compose.waitUntil(5_000) {
+                compose.mainClock.advanceTimeBy(32)
+                compose.onAllNodesWithContentDescription("天氣").fetchSemanticsNodes().isNotEmpty()
+            }
             compose.onNodeWithContentDescription("天氣").performClick()
             frame()
             compose.waitUntil(5_000) {
