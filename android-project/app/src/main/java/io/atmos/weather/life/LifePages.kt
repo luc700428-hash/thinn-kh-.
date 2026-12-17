@@ -1,5 +1,10 @@
 package io.atmos.weather.life
 
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.border
+import androidx.compose.ui.semantics.selected
+import io.atmos.weather.ui.iosJellyPress
 import android.Manifest
 import android.content.Intent
 import android.graphics.BitmapFactory
@@ -253,20 +258,8 @@ private fun PressurePage() {
     }
     SectionTitle("提前通知", Icons.Rounded.NotificationsActive, Color(0xFFE0883A))
     if (on) NotifyBanner()
-    GlassSurface(Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Body("氣壓急降時提醒我")
-                Note("指數到「注意」以上時通知，每天最多一次；安靜時段不打擾。")
-            }
-            GlassSwitch(on, { on = it; LifeStore.setPressureAlerts(ctx, it) })
-        }
-        Spacer(Modifier.height(12.dp))
-        Note("我容易：")
-        Spacer(Modifier.height(6.dp))
-        Chips(listOf("偏頭痛", "關節痛", "舊傷痠痛", "氣喘", "頭暈", "耳鳴"), kinds) { k ->
-            kinds = if (k in kinds) kinds - k else kinds + k; LifeStore.setSensitivities(ctx, kinds)
-        }
+    PressureAlertCard(on, { on = it; LifeStore.setPressureAlerts(ctx, it) }, kinds) { k ->
+        kinds = if (k in kinds) kinds - k else kinds + k; LifeStore.setSensitivities(ctx, kinds)
     }
     SectionTitle("怎麼判斷", Icons.Rounded.Info, Color(0xFF5B8DEF))
     GlassSurface(Modifier.fillMaxWidth()) {
@@ -510,3 +503,88 @@ internal fun ReservoirRow(l: Reservoirs.Level) {
 
 // ---------------------------------------------------------------- 災難省電模式
 
+
+
+/**
+ * 提前通知 for 氣壓不適: a lit bell tile and the switch, the three rules as small pills, a preview
+ * of the notification you will get, and what you are sensitive to as icon tiles.
+ */
+@Composable
+private fun PressureAlertCard(on: Boolean, onToggle: (Boolean) -> Unit, kinds: Set<String>, onKind: (String) -> Unit) {
+    val palette = MaterialTheme.colorScheme
+    val orange = Color(0xFFE0883A)
+    val reduce = io.atmos.weather.ui.rememberAppleReduceMotion()
+    val lit by androidx.compose.animation.core.animateFloatAsState(if (on) 1f else 0f,
+        if (reduce) androidx.compose.animation.core.snap() else androidx.compose.animation.core.spring(.7f, 300f), label = "pressure-alert-lit")
+    GlassSurface(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(46.dp).clip(RoundedCornerShape(14.dp))
+                .background(Brush.linearGradient(listOf(lerpTo(palette.surfaceVariant, Color(0xFFFFB25B), lit), lerpTo(palette.surfaceVariant, Color(0xFFE0603A), lit)))),
+                contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.NotificationsActive, null, tint = lerpTo(palette.onSurfaceVariant, Color.White, lit), modifier = Modifier.size(24.dp)
+                    .graphicsLayer { rotationZ = if (reduce) 0f else (1f - lit) * -14f })
+            }
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text("氣壓急降時提醒我", color = palette.onSurface, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                Text(if (on) "已開啟，會在變化前通知你" else "關閉中", color = if (on) orange else palette.onSurfaceVariant, fontSize = 14.sp)
+            }
+            GlassSwitch(on, onToggle)
+        }
+        Spacer(Modifier.height(12.dp))
+        @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("指數到「注意」以上", "每天最多一次", "安靜時段不打擾").forEach { rule ->
+                Text(rule, color = palette.onSurfaceVariant, fontSize = 14.sp,
+                    modifier = Modifier.clip(androidx.compose.foundation.shape.CircleShape).background(palette.onSurface.copy(alpha = .06f))
+                        .padding(horizontal = 12.dp, vertical = 6.dp))
+            }
+        }
+        // What the notification will look like.
+        androidx.compose.animation.AnimatedVisibility(on, enter = androidx.compose.animation.expandVertically() + androidx.compose.animation.fadeIn(),
+            exit = androidx.compose.animation.shrinkVertically() + androidx.compose.animation.fadeOut()) {
+            Row(Modifier.padding(top = 14.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                .background(palette.onSurface.copy(alpha = .05f)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(34.dp).clip(RoundedCornerShape(9.dp)).background(Brush.linearGradient(listOf(Color(0xFF5BA8F5), Color(0xFF2F6FD6)))),
+                    contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Speed, null, tint = Color.White, modifier = Modifier.size(19.dp)) }
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("thinn-khì", color = palette.onSurfaceVariant, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                        Text("預覽", color = palette.onSurfaceVariant, fontSize = 14.sp)
+                    }
+                    Text("氣壓明顯下降", color = palette.onSurface, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Text(if (kinds.isEmpty()) "3 小時內可能降 2 hPa，容易不舒服的人提早準備。" else "3 小時內可能降 2 hPa，${kinds.take(2).joinToString("、")}容易發作，提早準備。",
+                        color = palette.onSurfaceVariant, fontSize = 14.sp, lineHeight = 19.sp)
+                }
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+        Text("我容易", color = palette.onSurfaceVariant, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.height(8.dp))
+        val options = listOf("偏頭痛" to Icons.Rounded.Psychology, "關節痛" to Icons.Rounded.AccessibilityNew, "舊傷痠痛" to Icons.Rounded.Healing,
+            "氣喘" to Icons.Rounded.Air, "頭暈" to Icons.Rounded.Autorenew, "耳鳴" to Icons.Rounded.Hearing)
+        options.chunked(3).forEach { row ->
+            Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { (label, icon) ->
+                    val chosen = label in kinds
+                    val pick by androidx.compose.animation.core.animateFloatAsState(if (chosen) 1f else 0f,
+                        if (reduce) androidx.compose.animation.core.snap() else androidx.compose.animation.core.spring(.6f, 420f), label = "sensitivity")
+                    Column(Modifier.weight(1f).iosJellyPress().clip(RoundedCornerShape(16.dp))
+                        .background(lerpTo(palette.onSurface.copy(alpha = .05f), orange.copy(alpha = .16f), pick))
+                        .border(1.dp, orange.copy(alpha = .7f * pick), RoundedCornerShape(16.dp))
+                        .clickable(role = androidx.compose.ui.semantics.Role.Checkbox, onClickLabel = label) { onKind(label) }
+                        .semantics { this.selected = chosen }
+                        .padding(vertical = 12.dp, horizontal = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(icon, null, tint = lerpTo(palette.onSurfaceVariant, orange, pick), modifier = Modifier.size(22.dp)
+                            .graphicsLayer { val k = 1f + .12f * pick; scaleX = k; scaleY = k })
+                        Spacer(Modifier.height(6.dp))
+                        Text(label, color = lerpTo(palette.onSurface, orange, pick), fontSize = 14.sp, fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1)
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun lerpTo(a: Color, b: Color, t: Float) = androidx.compose.ui.graphics.lerp(a, b, t.coerceIn(0f, 1f))

@@ -49,7 +49,12 @@ object DockHide { var count by mutableIntStateOf(0) }
  * tabs under it would hide the layer itself and leave a blank page.
  */
 @Composable
-fun MainDetailLayer(visible:Boolean,onBack:()->Unit,inset:Dp=LocalWorkspaceDetailInset.current,coversTabs:Boolean=true,content:@Composable ()->Unit) {
+/**
+ * [fullBleed]: the page paints its own sky edge to edge (即時通知, 聖誕老人追蹤器). On tablets and
+ * unfolded foldables the usual centred reading frame left bands of plain background around it.
+ */
+fun MainDetailLayer(visible:Boolean,onBack:()->Unit,inset:Dp=LocalWorkspaceDetailInset.current,coversTabs:Boolean=true,
+                    fullBleed:Boolean=false,content:@Composable ()->Unit) {
     val reduce=rememberAppleReduceMotion()
     val gesture=remember {Animatable(0f)}
     val scope=rememberCoroutineScope()
@@ -81,7 +86,9 @@ fun MainDetailLayer(visible:Boolean,onBack:()->Unit,inset:Dp=LocalWorkspaceDetai
                 // The outer background still fills the page behind its clear glass.
                 val bottom=LocalWorkspaceBottomClearance.current
                 CompositionLocalProvider(LocalWorkspaceBottomClearance provides 0.dp) {
-                    AdaptivePageFrame(Modifier.padding(bottom=bottom)){AppearSequenceScope{CompositionLocalProvider(LocalDetailPageHost provides true){content()}}}
+                    // A full-bleed page keeps the dock clearance to pad its own scrolling content.
+                    if(fullBleed) CompositionLocalProvider(LocalWorkspaceBottomClearance provides bottom){Box(Modifier.fillMaxSize()){AppearSequenceScope{CompositionLocalProvider(LocalDetailPageHost provides true){content()}}}}
+                    else AdaptivePageFrame(Modifier.padding(bottom=bottom)){AppearSequenceScope{CompositionLocalProvider(LocalDetailPageHost provides true){content()}}}
                 }
             }
         }

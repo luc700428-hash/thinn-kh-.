@@ -76,6 +76,7 @@
 03046793	Elus dia dan lihat suasana hatinya hari ini
 0308479a	Rendah {0}°
 03084ae9	Kecepatan angin saat ini sekitar {0} km/j; ekstra hati-hati saat bersepeda, di pantai, dan di tempat tinggi.
+0319d320	Mungkin hujan mulai {0}
 031dd8cb	Waktu pulang kerja
 03235592	Kartu kaca
 033b3c43	Lokasi belum ditemukan
@@ -131,6 +132,7 @@
 058acd85	Ringkasan cuaca
 058dd65e	Indeks gangguan tekanan udara; mengambil prakiraan tekanan
 05943780	Perkiraan
+05962336	Bawa payung lipat
 05b695f5	Bersepeda ke kantor nyaman
 05bcb746	Perlu izin kamera
 05d93b05	Buka Setelan
@@ -235,6 +237,7 @@
 0a5210f3	Untuk tablet dan layar lipat yang dibuka. Ponsel tetap memakai dok di bawah; jendela sempit atau pendek sementara memakai bagian bawah dan kembali ke pilihan Anda saat diperbesar.
 0a55f2d0	Festival Hantu
 0a5c82f8	Angin {0}
+0a7c226e	Teks besar: hujan di depan, kecepatan, dan kamera kecepatan
 0aa4a608	Menghubungkan atau mencoba lagi
 0aabf6c5	Tingkat
 0ab6d884	di {0}
@@ -261,6 +264,7 @@
 0b7b41be	Tepuk
 0b7be11a	Memeriksa izin sistem…
 0bb53824	Lensa ini pada ponsel ini tidak mendukung
+0bb94c49	Tampilkan kartu menyetir di halaman cuaca
 0be830e0	UV lemah
 0bedca5d	Peluang hujan: tidak disediakan sumber
 0c0c88d7	Dukungan bulanan tetap untuk pengembang
@@ -284,6 +288,7 @@
 0cdf1c15	Peta libur kerja & sekolah:
 0d073cd6	Grafit
 0d09941f	Semoga awal hari Anda tenang.
+0d09d532	Jika salah, pilih HSR atau TRA di atas layar kereta agar langsung tepat.
 0d217b42	Peringatan dini gempa diterima · sumber pihak ketiga
 0d2632c9	{0} × 10.000 kali magnitudo 4
 0d26a2cb	Rumah cuaca miniatur
@@ -452,6 +457,7 @@
 14607740	Pemotretan astro gagal; coba lagi
 1466a44c	Beralih antara perairan dekat pantai Taiwan, pantai timur, dan pulau terluar
 14671228	Jeda rekaman
+1480f134	ke akhir
 1484621d	Lebih dari 20 detik tanpa pengamatan stasiun; menunggu pembaruan
 14882746	Selamat Hari Anak!
 149af7a2	Geser jendela bidik ke kiri atau kanan untuk mengganti mode. Di mode Malam, letakkan ponsel di tripod untuk masuk mode astro otomatis (total hingga 5 menit). Potret menghaluskan dan mencerahkan kulit secara langsung, lalu merampingkan wajah dan membesarkan mata saat disimpan. Foto otomatis tersimpan ke galeri; ketuk gambar mini di kiri bawah untuk mengedit.
@@ -649,6 +655,7 @@
 1dc95bbf	Mengambil laporan gempa terbaru…
 1dd2aa49	Tempat tidak ditemukan
 1dde0482	Kedalaman {0} km
+1ddf5877	30–145 km/j, di sepanjang jalur TRA
 1de13e7d	Saat sumber tidak memiliki intensitas untuk lokasi Anda, peringatan tetap tampil dan ditandai tidak diketahui
 1df521c4	Jembatan Danjiang
 1dffc1a6	Berbeda dari prakiraan: kini menampilkan yang Anda lihat dan mengambil pengamatan serta radar terbaru. Kembali ke data resmi setelah {0}. Terima kasih!
@@ -1029,6 +1036,7 @@
 3041e6e0	Cuaca kalender
 3059ef9c	Memutar contoh…
 306b9efe	Hujan mungkin dalam 30 menit
+3075d66c	Muncul sekitar 20 detik setelah bergerak
 30767140	Memproses foto malam; tahan tetap stabil…
 3081870c	Lainnya
 308b3756	Bayangan teks
@@ -1179,6 +1187,7 @@
 376e3bb2	Waktu model saat ini
 37722ad9	Lepas pantai Budai, Chiayi
 377aa9b7	Suara suasana cuaca nonaktif
+378794c5	Cek tiap 4 jam
 3789bee1	Perlu tetap hangat
 379123d2	Hujan meteor
 3794258f	Tertinggi dalam 12 jam ke depan
@@ -1212,6 +1221,7 @@
 38b8fc97	Uji aktivitas langsung
 38c907ea	{0}
 38d1c41c	Mulai siapkan tas siaga bencana
+38d31d6f	Sedang memeriksa
 38dc60dd	batas ruas ini {0} km/jam
 38dd0e69	Berikutnya: {0}
 39280750	Festival Pertengahan Musim Gugur
@@ -1409,6 +1419,7 @@
 41abf679	Peringatan resmi seperti hujan lebat, topan, dan angin kencang
 41afb388	Kisi
 41afe5b8	Unduhan tidak dapat dimulai; coba lagi nanti
+41befaf8	Hujan 15 dan 45 menit ke depan
 41c884aa	Tampilan
 41d97e6c	Lokasi belum diketahui · pilih wilayah di setelan gempa
 41d9f07d	Bawaan ponsel, paling hemat ruang
@@ -1537,6 +1548,7 @@
 47b19e12	Kota saat ini
 47bd9748	Laporan gempa terbaru
 47dc646f	Belum ada laporan gempa. Setelah tersambung ke internet, Anda dapat memilih gempa untuk diputar ulang.
+47ea3d6d	Embusan hingga sekitar {0} km/j
 47ea93fc	Topi / syal
 47f6df24	Notifikasi laporan gempa baru
 47ff79bb	{0} tempat
@@ -1562,6 +1574,7 @@
 48ec7f7e	Rendah · nyalakan lampu
 4916f276	Kilat
 493221cc	Bawah
+493a9436	Menyetir
 49582a3b	Film
 495bee0b	Lokasi belum ditemukan.
 49696f93	Tidak disarankan
@@ -1589,6 +1602,7 @@
 4a83208f	Ladang lavender
 4a8441f3	Biarkan cuaca mengingatkan Anda otomatis
 4a98a9ce	Peringatan angin kencang darat
+4ab307b3	Kereta sedang berhenti
 4ab68604	Tetaplah di dalam ruangan yang aman jika bisa
 4ad13f45	Perkiraan kapasitas
 4ad9ea9f	3 hari
@@ -1858,6 +1872,7 @@
 57fcd798	Jaket tebal atau lapisan tengah hangat + jaket tahan angin
 581f261f	Animasi angin
 5823dfb4	Cahaya pagi (klasik)
+58357fc2	Sekarang {0}°
 584eba7e	Memberi tahu saat indeks mencapai "Perhatikan" atau lebih, maksimal sekali sehari; tidak mengganggu di jam tenang.
 58546c63	Foto yang sedang diedit
 58559c1b	Titik embun {0}° · {1}
@@ -1937,6 +1952,7 @@
 5adbb90e	Jendela peringatan, hitung mundur, dan suara; layar kunci juga menyala
 5ae07c05	Informasi gempa JMA · gempa seluruh dunia USGS
 5aeb6b1b	Tebing Qingshui
+5af96f31	Jaga tubuh tetap hangat
 5afaf82d	Kecepatan
 5b0c775e	Prakiraan tekanan udara sementara tidak tersedia; coba lagi nanti.
 5b0d61c7	Informasi gempa MetMalaysia
@@ -1993,6 +2009,7 @@
 5ced2c95	Hapus tanggal kedaluwarsa
 5cf00315	Mesin pengumuman terpilih belum terpasang; suara alarm tetap diputar seperti biasa
 5d02c38c	Langit cuaca
+5d06acab	Stasiun berikut dan progres
 5d08114c	Hujan akan reda
 5d094bc7	Lonceng jernih (klasik)
 5d0981e6	Intensitas skenario latihan (fiktif)
@@ -2041,6 +2058,7 @@
 5f4471d8	Terima kasih atas {0}-nya.
 5f52e6bc	Menyiapkan animasi…
 5f5930aa	7 hari terakhir
+5f5b05e2	reda sekitar {0}
 5f728491	Arah bulan
 5f781fbc	Kantor
 5f839adf	Kirim contoh ringkasan pagi atau malam dengan cuaca saat ini
@@ -2061,6 +2079,7 @@
 6048c33a	Setiap kotak adalah satu gempa; warna menunjukkan intensitas maks
 606c1651	Peluang hujan besok rendah; pakaian bisa dijemur di luar
 6085278f	Kecepatan angin rata-rata saat ini sekitar {0} km/j. Waspadai embusan angin dan kondisi jalan saat membawa topi atau payung atau bersepeda.
+608b641a	Yang sensitif, bersiaplah lebih awal
 60925423	Versi beta
 60aa27f0	Hijau danau
 60bd83fe	RSS resmi diperiksa; {1} pengumuman terbaru dicocokkan berdasarkan {0} (bukan daftar lengkap peringatan yang berlaku)
@@ -2208,6 +2227,7 @@
 672cf5ab	TTG
 672f8333	Hujan meteor Taurid Utara
 67481514	Terasa
+674949c7	Menunggu dijadwalkan
 675db49f	Peristiwa berlangsung diperbarui langsung di bilah status dan layar kunci, seperti hitung mundur peringatan gempa, hujan datang, dan unduhan pembaruan.
 676b7e78	Gerimis beku ringan
 676cac7e	Ketuk kabupaten/kota untuk melihat peringatan
@@ -2281,6 +2301,7 @@
 6a948097	07:00 Lari pagi
 6a97e505	30 mnt
 6a997537	Jazz jendela hujan
+6a9b6fd3	bersiap lebih awal
 6aa3be42	Pengingat peringatan cuaca
 6aadb28e	Peristiwa berlangsung tampil di chip bilah status dan layar kunci.
 6ab2a88c	Angin membuatnya terasa lebih dingin
@@ -2305,6 +2326,7 @@
 6b919307	. Kecepatan berdasarkan GPS; ikuti rambu jalan dan fokuslah ke jalan.
 6b984db3	Sedang tidak aktif · puncak berikutnya sekitar {1}/{0}
 6b9e51f2	Pulau
+6bb69f96	Ketuk batang untuk melihat jam itu
 6bc70415	Saat hujan akan turun atau ada peringatan untuk daerah Anda, waktu mulai dan selesainya muncul di sini.
 6bc74e3f	Sengatan panas
 6be73fb8	Menghitung
@@ -2500,6 +2522,7 @@
 75b3089a	Tainan
 75bbf12f	Stabilisasi
 75bc145b	Sel, 17 Nov
+75c371c3	Berhenti di {0}
 75d35f10	Beranda & kehidupan
 75dc1a92	Seattle
 75e74a4d	Suhu terendah besok untuk {0} sekitar {1}°, {2}° lebih rendah dari hari ini; ingatkan berpakaian lebih hangat.
@@ -2812,6 +2835,7 @@
 85ba2175	Kepulauan Diaoyutai (posisi ilustrasi)
 85bf0727	{0} terpasang
 85c564a4	Terakhir diperiksa {0}
+85c73cd1	Besok {0}° ~ {1}°
 85d3fd81	Air minum
 85e3c921	{0} dtk
 85f59300	Mantel tebal dan syal; jaga tetap hangat
@@ -2870,6 +2894,7 @@
 89325a08	ExpTech DPIP · relai pihak ketiga tidak resmi
 8957feb3	Perkiraan intensitas wilayah
 895c080b	Penggunaan baterai tanpa batasan
+895f4b74	Deteksi otomatis
 8970b332	Harbin
 89920500	Mulai Android 16, Pixel dan ponsel Android murni bisa menaruh widget di layar kunci: semua widget thinn-khì bisa dan menyembunyikan konten pribadi sesuai pengaturan di atas. Xiaomi, OPPO, dll. mengelola layar kuncinya sendiri; gunakan status cuaca layar kunci di Pulau dan Pembaruan Langsung.
 899811e9	, {0} dipilih
@@ -2989,6 +3014,7 @@
 8e08f2b8	Tanda air
 8e0ddd6f	Peta, {0} tempat
 8e45d4d1	Neon
+8e4f64b6	Level Waspada ke atas
 8e533b8f	Hentikan kilau teks
 8e57f3d7	Seruling hutan bambu
 8e5d1426	Tambahkan acara ke kalender untuk melihat cuacanya di sini
@@ -3150,8 +3176,10 @@
 95cde26e	Ding-dong
 95d2e49e	Sumber tidak menyediakan intensitas kabupaten/kota; warna diperkirakan di ponsel dari magnitudo, kedalaman, dan jarak;
 95eb00a9	Hehe, suasana hatiku bagus
+95f0c221	Maksimal sekali sehari
 95fab0fe	Saat ini tidak ada peringatan untuk kabupaten/kota Anda.
 961527ae	Kelembapan relatif saat ini sekitar {0}%. Minum air secukupnya saat keluar.
+961b09a9	Aktif: diberi tahu sebelum berubah
 96302cfa	Intensitas stasiun pihak ketiga 2+ · perlu tiga pembacaan berturut-turut
 9637d64b	Lintasan topan & peringatan
 963b0b66	Tambahkan lokasi pada acara kalender (mis. Museum Seni Tainan) agar muncul di sini.
@@ -3188,6 +3216,7 @@
 97b2b882	Memuat
 97c931dc	Instal sekarang
 97d797e2	Diizinkan: peringatan gempa dapat memakai lokasi Anda meski aplikasi ditutup
+97e45015	Selisih suhu pagi-malam {0}°
 97ea5703	Mungkin hujan; bawa payung lipat
 97ebd78d	tertinggi kemarin {0}°
 97ee1f8c	Gagal memuat laporan lebih lama; ketuk untuk mencoba lagi
@@ -3205,6 +3234,7 @@
 984c9b08	Model Open-Meteo menunjukkan ketebalan optik aerosol atau sinyal debu mungkin tinggi. Aerosol adalah partikel halus yang melayang di udara; ini tidak berarti sedang terjadi badai debu. Periksa stasiun Kementerian Lingkungan untuk memastikan.
 9850fce4	{0} tempat · ketuk untuk simpan dan lihat
 9864f92c	Peluang salju —
+986c1fa5	Pernah 150 km/j ke atas, atau di sepanjang jalur HSR
 98837327	Pilih template atau buat sendiri
 9899d683	Putar ulang
 98a17456	Selamat Tahun Baru Imlek · Gong Xi Fa Cai
@@ -3275,6 +3305,7 @@
 9bb821df	Kastil Osaka
 9bbc0ba9	Tanpa pengaturan, tanpa ketukan
 9bbf3925	Di kereta lihat cuaca stasiun berikutnya; saat mengemudi lihat kamera kecepatan dan cuaca di depan
+9bca9f15	HSR dan TRA: stasiun berikut, waktu tiba, cuaca sepanjang jalur
 9bdae664	Pemantauan menampilkan notifikasi tetap; penghemat baterai Android tetap dapat memutus koneksi.
 9be36aee	Memuat data model
 9bf3cc88	Intensitas minimum 1 · bawaan 3. Intensitas berbeda dengan magnitudo M.
@@ -3324,6 +3355,7 @@
 9db503b9	Jepang & Korea
 9db744da	Kabupaten/kota dalam pengumuman ini
 9dd37642	Memperbarui…
+9deec219	Bawa payung saat keluar
 9df3c16e	Arah berlawanan
 9dfa156a	Jeda unduhan
 9dfe99af	Otomatis
@@ -3428,6 +3460,8 @@ a29e2923	Aliran langsung terhubung · {0}
 a2bbc277	Konfirmasi
 a2be3435	Kering
 a2d3d566	CWA · {0} peringatan
+a2e1e1cc	Hati-hati berkendara motor dan di tempat tinggi
+a2e6d0ed	Lebih dari 1,2 km dari rel, 20–150 km/j
 a2f4bc88	Anda akan diberi tahu begitu kamera kecepatan, zona kecepatan rata-rata, atau kamera lalu lintas terdeteksi
 a322089f	Pembaruan otomatis
 a32e7b42	Ilustrasi fase bulan · dihitung untuk tempat dan waktu terpilih
@@ -3561,6 +3595,7 @@ a85b667c	Contoh suara melewati batas waktu. Periksa apakah mesin sudah terpasang
 a85f69a0	Udara kabur
 a8780c4d	Dibanding kemarin dan tahun lalu
 a87adac2	+ Tambah syarat lain
+a87d606c	Nonaktif
 a883c63a	Pemandangan miniatur kabupaten/kota
 a8882f73	Saat halaman cuaca terbuka, aplikasi memakai lokasi dan kecepatan untuk mengetahui apakah Anda naik kereta atau mengemudi, dan kartu muncul sendiri di bawah suhu.
 a88f1bee	Stasiun TREM-Net
@@ -3753,6 +3788,7 @@ b0fbba7b	{0} mnt
 b0ff3d10	Cuaca Taiwan
 b1022534	Festival Perahu Naga
 b122d1a6	Indeks UV
+b13d3a22	Bisa turun 2 hPa dalam 3 jam
 b14a86bc	Laporkan
 b150a91f	Senkaku
 b1543c31	Uji coba
@@ -3837,6 +3873,7 @@ b4cfb1c9	Kedaluwarsa {0}
 b4d5081b	Buddha Raksasa Baguashan
 b4fa4e01	Belum selesai
 b50454bd	Untuk tampilan bahasa Jepang
+b508b1a5	{0} mudah kambuh
 b50d2253	Pergilah ke tempat yang terlihat langit; biasanya butuh beberapa detik hingga setengah menit.
 b519cb30	Hapus tugas
 b51d325e	Radius badai
@@ -3856,6 +3893,7 @@ b598154b	Banqiao
 b5a7dcb7	Notifikasi laporan gempa; bukan peringatan dini
 b5b938a7	Sepatu yang menutup jari; hindari sandal jepit
 b5bb32e5	Putar contoh mesin terpilih  ▷
+b5f6647d	TRA
 b5fa6c7f	Xiaomi Super Island
 b5fdcb97	Asisten keluar
 b600718c	Alarm tepat waktu
@@ -4111,6 +4149,7 @@ c11004bc	Diwarnai menurut intensitas kabupaten/kota dari sumber;
 c1106dd0	Hujan petir hebat
 c1133b25	Layar utama
 c122cdb8	Matahari hangat
+c126d42d	Bawa jaket tambahan
 c136e7c1	1,5 jam
 c13f99fb	Memperbarui data cuaca
 c142c848	Tagihan hanya setelah Anda mengonfirmasi jumlah di Google Play
@@ -4119,6 +4158,7 @@ c15be80e	Tidak ditemukan “{0}”. Coba ejaan lain, nama Inggris, atau lintang,
 c1652e3d	Bulan · {0}
 c1674b60	Peringatan gempa: perkiraan intensitas {0} di lokasi Anda
 c16c77f1	Olahraga
+c1736de6	Hari ini {0}° ~ {1}°
 c176135f	Atasan
 c184b947	Pelepasan air waduk
 c1944b7a	Ikon cuaca animasi
@@ -4239,6 +4279,7 @@ c7b54214	Saran ini memakai data cuaca lama; perbarui sebelum berangkat.
 c7b7cdcc	Jepang
 c7b8e852	Perlu: jaket hangat dengan lapisan tengah; tutupi kepala, leher, dan pergelangan kaki
 c7bc4121	Sedikit gerimis
+c7d42b8c	Sekitar {0} menit
 c8089f1e	UV kuat (puncak sekitar {0}); gunakan perlindungan matahari di luar
 c80c4294	Tugas pribadi berikutnya di tata letak jam cuaca
 c80eefa5	Panggilan (opsional)
@@ -4294,12 +4335,14 @@ ca7319fc	Hujan
 ca88990e	Anda lebih mudah kedinginan sekitar {0}° dibanding kebanyakan orang; lapisan tambahan sudah ditambahkan
 ca923eba	Min
 ca950911	Terasa sekitar {0}°C; lengan panjang atau jaket tipis.
+caa03030	tiba sekitar {0}
 caa219d8	Tumpukan notifikasi
 caab30e9	Komposisi & bantuan
 cac37197	Pulau Orchid
 cace475b	Peringatan darurat hanya muncul saat intensitas 4+ diperkirakan di tempat Anda
 cae44ec2	Diperkirakan dari suhu, suhu terasa, angin, dan hujan saat ini dan 6 jam ke depan; peringatan bencana resmi mengikuti CWA.
 cae919f7	Dari sumber
+caebe285	Saat menyetir, cuaca jalan di depan muncul di atas halaman cuaca.
 caf051df	Semoga malam Anda aman, jaga diri baik-baik.
 caf1c38b	Ekstrem · hindari keluar
 caf43270	Christchurch
@@ -4343,6 +4386,7 @@ cc6bbd58	Bulan
 cc70ad58	Gelombang panjang yang datang dari jauh
 cc7b520f	Lengan pendek, dengan jaket tipis untuk pagi dan malam
 cc877783	Suhu
+cc8b555f	Otomatis
 cc9edb68	Lepas pantai Hualien
 cca7a385	Diaoyutai
 cca84a4f	Pengumuman CWA
@@ -4364,6 +4408,7 @@ cd6d9324	Detail cuaca
 cd6e9510	Perjalanan pulang
 cd6f1bf5	Prakiraan CWA: mendekati Taiwan, Penghu, Kinmen, dan Matsu
 cd7e2b6e	Bagikan rekaman
+cd7fb9b3	Peringatan kamera kecepatan
 cd93a581	Pengingat cuaca
 cdaf107e	Topan
 cdb4c4e8	Sekarang {0}°C · terasa {1}°C
@@ -4494,10 +4539,12 @@ d30255f7	Data kabupaten/kota CWA terkonfirmasi; {0} imbauan diterbitkan (termasu
 d32219fa	{0} {1} – {2} · hujan {3}% · {4}°
 d33174bc	Menu muncul perlahan
 d3451511	, menindak {0}
+d345c514	Besok tertinggi {0}°
 d358f0c3	Resolusi maksimum, kualitas JPEG 100
 d35e8da4	Kecepatan aliran
 d364102c	5− ke atas
 d368508f	Super Island
+d37a8023	Kemungkinan
 d39b8a69	Mungkin hujan petir atau es dan salju
 d3acd36b	Maks historis
 d3adb721	Magnitudo 7,3, kedalaman 8 kilometer. Laporan historis mencatat intensitas maksimum 7 di Nantou.
@@ -4889,7 +4936,9 @@ e7ec011d	Brisbane
 e7f51905	Mode hemat daya bencana
 e800f94e	Lihat grafik resmi dan halaman lengkap di aplikasi
 e8245902	Sedang
+e8391689	Tanpa sentuhan
 e859cc72	Gulir roda untuk memilih waktu. Notifikasi latar belakang dapat tertunda karena penghemat baterai Android, jadi menit yang tepat tidak dijamin.
+e870dd42	Senyap di jam tenang
 e8750a02	Pas
 e87a4e0c	Prakiraan 7 hari
 e8814c0f	Lokasi saat ini
@@ -5083,6 +5132,7 @@ f1ef93c4	Peringatan gempa memakai lokasi Anda meski aplikasi ditutup
 f2032956	Guncangan dahsyat
 f2055301	Musim panas
 f2461fe4	Salju lebat sesaat
+f251cb00	Saya mudah mengalami
 f259ae25	Menyiapkan informasi cuaca
 f25ad370	Waspada badai petir
 f27385ec	Papeete
@@ -5154,6 +5204,7 @@ f526fc3a	{0} sekarang {1}°, {2}
 f52a6ccc	Magnitudo belum dipastikan
 f52e22ca	Pemeriksaan persediaan dan pengingat kedaluwarsa
 f5348121	Atur ulang
+f53cbd75	Sekitar semenit setelah naik, dari lokasi dan kecepatan; atau pilih HSR atau TRA di atas
 f53f8807	Palet pilihan
 f546d5ef	Mercusuar Eluanbi
 f54e8775	Memantau gempa terdekat
@@ -5185,6 +5236,7 @@ f70bd1f9	Su'ao New
 f71a1723	Kembali ke Taiwan
 f72a55e1	Rasio emas
 f73b9e78	Merunduk, lindungi kepala, bertahan
+f7508245	Hari ini {0}° ~ {1}°, {2}
 f7749090	Jangan Ganggu
 f77951e9	No.
 f77f1856	Umumnya baik; orang yang sangat sensitif berhati-hati
@@ -5264,6 +5316,7 @@ faecfac3	Pilih tema Anda
 faefb970	Bawa jaket; tambah satu lapis pagi buta dan malam hari
 faf795c5	Natural Earth 10m · © NLSC
 fafbcd0a	Washington
+fafd8dba	Deteksi jenis kereta
 faff3e7a	Satuan suhu
 fb0464a3	Pilihan saat ini: {0} · {1}
 fb0e4cbc	Hanya terapkan ke widget
@@ -5351,6 +5404,7 @@ ff1b19be	Mobil
 ff228739	Peluk
 ff355b96	Cap Go Meh
 ff377084	Kirim kartu kabar
+ff388c10	Cukupi minum air
 ff69f923	Tercepat dalam 3 jam
 ff6cc2ad	Diputar dengan volume alarm
 ff72566c	Laut Cina Selatan

@@ -52,13 +52,29 @@ class UpdateCheckWorker(context:Context, params:WorkerParameters): CoroutineWork
             if (!context.getSharedPreferences("thinn_settings",Context.MODE_PRIVATE)
                     .getBoolean("check_updates_automatically",true)) {
                 manager.cancelUniqueWork("thinn_update_auto_check")
+                manager.cancelUniqueWork("thinn_update_auto_check_4h")
                 return
             }
-            val req=PeriodicWorkRequestBuilder<UpdateCheckWorker>(12,TimeUnit.HOURS)
-                .setInitialDelay(20,TimeUnit.MINUTES)
+            // Every four hours (it was twelve, and a new version could go a whole day unannounced),
+            // only with a network.
+            val req=PeriodicWorkRequestBuilder<UpdateCheckWorker>(4,TimeUnit.HOURS)
+                .setInitialDelay(1,TimeUnit.HOURS)
+                .setConstraints(androidx.work.Constraints.Builder().setRequiredNetworkType(androidx.work.NetworkType.CONNECTED).build())
                 .build()
             manager.enqueueUniquePeriodicWork(
-                "thinn_update_auto_check",ExistingPeriodicWorkPolicy.KEEP,req)
+                "thinn_update_auto_check_4h",ExistingPeriodicWorkPolicy.KEEP,req)
+            manager.cancelUniqueWork("thinn_update_auto_check")
+            checkSoon(context)
+        }
+
+        /** One check shortly after the app opens, so a version released today is announced today. */
+        fun checkSoon(context:Context) {
+            if (!context.getSharedPreferences("thinn_settings",Context.MODE_PRIVATE).getBoolean("check_updates_automatically",true)) return
+            val req=androidx.work.OneTimeWorkRequestBuilder<UpdateCheckWorker>()
+                .setInitialDelay(20,TimeUnit.SECONDS)
+                .setConstraints(androidx.work.Constraints.Builder().setRequiredNetworkType(androidx.work.NetworkType.CONNECTED).build())
+                .build()
+            WorkManager.getInstance(context).enqueueUniqueWork("thinn_update_check_soon",androidx.work.ExistingWorkPolicy.KEEP,req)
         }
     }
 }

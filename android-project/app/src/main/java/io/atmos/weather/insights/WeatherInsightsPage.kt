@@ -1,6 +1,19 @@
 package io.atmos.weather.insights
 
+import androidx.compose.material.icons.rounded.LocalLaundryService
+import androidx.compose.material.icons.rounded.DirectionsBus
+import androidx.compose.material.icons.rounded.DirectionsWalk
+import androidx.compose.material.icons.rounded.Air
+import androidx.compose.material.icons.rounded.Storm
+import androidx.compose.material.icons.rounded.WaterDrop
+import androidx.compose.material.icons.rounded.Thermostat
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.Icons
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -64,9 +77,18 @@ import kotlin.math.roundToInt
                 if(best==null) {
                     Text(if(windows.isEmpty())"未來的逐時預報不足，暫時無法比較時段。" else "未來 24 小時都有需要留意的天氣，建議確認最新警特報再安排。",
                         color=p.onSurfaceVariant,fontSize=15.sp,lineHeight=22.sp)
-                } else key(mode) { Column(Modifier.iosAppear()) {
+                } else key(mode) { Column(Modifier.iosAppear().fillMaxWidth().clip(RoundedCornerShape(20.dp))
+                    .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(goodColor.copy(alpha=.20f),goodColor.copy(alpha=.06f))))
+                    .padding(14.dp)) {
                     // Switching activity replays the entrance so the new answer is clearly new.
-                    Text("最推薦時段",color=p.primary,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
+                    Row(verticalAlignment=Alignment.CenterVertically) {
+                        Box(Modifier.size(26.dp).clip(RoundedCornerShape(8.dp)).background(goodColor),contentAlignment=Alignment.Center) {
+                            androidx.compose.material3.Icon(activityIcon(activity),null,tint=Color.White,modifier=Modifier.size(16.dp))
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Text("最推薦時段",color=goodColor,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
+                    }
+                    Spacer(Modifier.height(4.dp))
                     Text("${dayLabel(best.hours.first().at,now,zone)} ${hm.format(best.hours.first().at)} – ${hm.format(best.hours.last().at.plusSeconds(3600))}",
                         color=p.onSurface,fontSize=28.sp,fontWeight=FontWeight.Bold)
                     Spacer(Modifier.height(8.dp))
@@ -76,7 +98,7 @@ import kotlin.math.roundToInt
                     Spacer(Modifier.height(16.dp))
                     Text("未來 24 小時",color=p.onSurface,fontSize=16.sp,fontWeight=FontWeight.SemiBold)
                     Spacer(Modifier.height(8.dp))
-                    HourStrip(hours,best,zone)
+                    key(mode){HourStrip(hours,best,zone)}
                     Spacer(Modifier.height(6.dp))
                     Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                         Legend(goodColor,"適合");Legend(fairColor,"留意");Legend(poorColor,"避開")
@@ -130,6 +152,11 @@ import kotlin.math.roundToInt
                                         Box(Modifier.size(10.dp).clip(RoundedCornerShape(5.dp)).background(tint))
                                     }
                                     Text(item.word,color=tint,fontSize=21.sp,fontWeight=FontWeight.Bold)
+                                    // Three steps, the reached ones lit: 不建議 → 普通 → 適合.
+                                    val steps=when(item.level){LifeIndex.Level.POOR->1;LifeIndex.Level.FAIR->2;LifeIndex.Level.GOOD->3}
+                                    Row(Modifier.padding(vertical=6.dp),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                                        repeat(3){k->Box(Modifier.weight(1f).height(4.dp).clip(RoundedCornerShape(2.dp)).background(if(k<steps)tint else p.onSurface.copy(alpha=.10f)))}
+                                    }
                                     Text(item.reason,color=p.onSurfaceVariant,fontSize=14.sp,lineHeight=19.sp)
                                 }
                             }
@@ -163,19 +190,56 @@ private val goodColor=Color(0xFF34C77B)
 private val fairColor=Color(0xFFF2B33D)
 private val poorColor=Color(0xFFE5534B)
 
+/**
+ * The next 24 hours as bars: they rise in a wave when the page opens or the activity changes,
+ * the best window glows and breathes, a small "now" dot marks the first hour, and tapping a bar
+ * tells you that hour's verdict and why. Animations run in the draw phase only.
+ */
 @Composable private fun HourStrip(hours:List<HourRating>,best:OutdoorWindow?,zone:ZoneId) {
     val p=MaterialTheme.colorScheme
     val h=DateTimeFormatter.ofPattern("H").withZone(zone)
     val bestHours=best?.hours?.map{it.at}?.toSet().orEmpty()
     val shown=hours.take(24)
+    val reduce=rememberAppleReduceMotion()
+    val rise=remember{androidx.compose.animation.core.Animatable(if(reduce)1f else 0f)}
+    LaunchedEffect(Unit){rise.animateTo(1f,androidx.compose.animation.core.tween(900,easing=androidx.compose.animation.core.FastOutSlowInEasing))}
+    val glow:State<Float> = if(reduce) remember{mutableFloatStateOf(.5f)} else
+        androidx.compose.animation.core.rememberInfiniteTransition(label="best-glow").animateFloat(0f,1f,
+            androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(2200,easing=androidx.compose.animation.core.FastOutSlowInEasing),
+                androidx.compose.animation.core.RepeatMode.Reverse),label="best-glow-phase")
+    var picked by remember{mutableStateOf<Int?>(null)}
     Column(Modifier.fillMaxWidth().testTag("insights-hour-strip")) {
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(2.dp),verticalAlignment=Alignment.Bottom) {
-            shown.forEach{r->
+        Row(Modifier.fillMaxWidth().height(40.dp),horizontalArrangement=Arrangement.spacedBy(2.dp),verticalAlignment=Alignment.Bottom) {
+            shown.forEachIndexed{i,r->
                 val color=when(r.level){HourLevel.GOOD->goodColor;HourLevel.FAIR->fairColor;HourLevel.POOR->poorColor}
-                val tall by animateDpAsState(if(r.at in bestHours)28.dp else 20.dp,androidx.compose.animation.core.spring(.7f,380f),label="最佳時段柱")
-                Box(Modifier.weight(1f).iosAppear(shown.indexOf(r)/3).height(tall).clip(RoundedCornerShape(5.dp))
-                    .background(color.copy(alpha=if(r.at in bestHours)1f else .55f))
-                    .semantics{contentDescription=io.atmos.weather.ui.trd("${h.format(r.at)} 時 ${r.level.word}")})
+                val isBest=r.at in bestHours
+                val chosen=picked==i
+                val lift by androidx.compose.animation.core.animateFloatAsState(if(chosen)1f else 0f,androidx.compose.animation.core.spring(.55f,500f),label="bar-pick")
+                androidx.compose.foundation.Canvas(Modifier.weight(1f).fillMaxHeight()
+                    .clickable(onClickLabel="${h.format(r.at)} 時"){picked=if(picked==i)null else i}
+                    .semantics{contentDescription=io.atmos.weather.ui.trd("${h.format(r.at)} 時 ${r.level.word}")}) {
+                    // Each bar rises a little after the one before it: a wave from left to right.
+                    val local=((rise.value*1.6f)-i/shown.size.toFloat()*.6f).coerceIn(0f,1f)
+                    val ease=1f-(1f-local)*(1f-local)
+                    val full=size.height*(if(isBest).95f else .68f)+size.height*.05f*lift
+                    val barH=(full*ease).coerceAtLeast(2.dp.toPx())
+                    val r0=androidx.compose.ui.geometry.CornerRadius(5.dp.toPx())
+                    if(isBest) {
+                        val g=glow.value
+                        drawRoundRect(color.copy(alpha=.18f+.16f*g),androidx.compose.ui.geometry.Offset(-1.5.dp.toPx(),size.height-barH-3.dp.toPx()),
+                            androidx.compose.ui.geometry.Size(size.width+3.dp.toPx(),barH+3.dp.toPx()),androidx.compose.ui.geometry.CornerRadius(7.dp.toPx()))
+                    }
+                    drawRoundRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(color.copy(alpha=if(isBest)1f else .78f),color.copy(alpha=if(isBest).82f else .48f)),
+                        size.height-barH,size.height),androidx.compose.ui.geometry.Offset(0f,size.height-barH),androidx.compose.ui.geometry.Size(size.width,barH),r0)
+                    if(isBest) { // a highlight that slides up and down the bar
+                        val y=size.height-barH*(.25f+.6f*glow.value)
+                        drawRoundRect(Color.White.copy(alpha=.22f),androidx.compose.ui.geometry.Offset(size.width*.2f,y),
+                            androidx.compose.ui.geometry.Size(size.width*.6f,3.dp.toPx()),androidx.compose.ui.geometry.CornerRadius(2.dp.toPx()))
+                    }
+                    if(chosen)drawRoundRect(p.onSurface.copy(alpha=.9f),androidx.compose.ui.geometry.Offset(0f,size.height-barH),
+                        androidx.compose.ui.geometry.Size(size.width,barH),r0,style=androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()))
+                    if(i==0)drawCircle(p.onSurface,2.5.dp.toPx(),androidx.compose.ui.geometry.Offset(size.width/2,size.height-barH-6.dp.toPx()))
+                }
             }
         }
         // One time label per six hours, each over its six-hour block.
@@ -185,7 +249,26 @@ private val poorColor=Color(0xFFE5534B)
                     modifier=Modifier.weight(block.size.toFloat()))
             }
         }
+        androidx.compose.animation.AnimatedContent(picked?.let{shown.getOrNull(it)},label="bar-detail") { r ->
+            if(r!=null) {
+                val color=when(r.level){HourLevel.GOOD->goodColor;HourLevel.FAIR->fairColor;HourLevel.POOR->poorColor}
+                Row(Modifier.padding(top=8.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(color.copy(alpha=.12f))
+                    .padding(horizontal=12.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Text("${h.format(r.at)} 時",color=p.onSurface,fontSize=15.sp,fontWeight=FontWeight.SemiBold)
+                    Spacer(Modifier.width(8.dp))
+                    Text(r.level.word,color=color,fontSize=15.sp,fontWeight=FontWeight.SemiBold)
+                    Spacer(Modifier.width(8.dp))
+                    Text(r.reason,color=p.onSurfaceVariant,fontSize=14.sp,lineHeight=19.sp,modifier=Modifier.weight(1f))
+                }
+            } else Text("點一根柱子看那個小時",color=p.onSurfaceVariant,fontSize=14.sp,modifier=Modifier.padding(top=8.dp))
+        }
     }
+}
+
+private fun activityIcon(m:OutdoorMode)=when(m){
+    OutdoorMode.LAUNDRY->androidx.compose.material.icons.Icons.Rounded.LocalLaundryService
+    OutdoorMode.COMMUTE->androidx.compose.material.icons.Icons.Rounded.DirectionsBus
+    OutdoorMode.WALK->androidx.compose.material.icons.Icons.Rounded.DirectionsWalk
 }
 
 @Composable private fun Legend(color:Color,label:String) {
@@ -216,6 +299,15 @@ private val poorColor=Color(0xFFE5534B)
 
 private data class Tile(val label:String,val value:String,val meaning:String)
 
+private fun tileIcon(label:String)=when(label){
+    "風"->androidx.compose.material.icons.Icons.Rounded.Air to Color(0xFF5BA8F5)
+    "陣風"->androidx.compose.material.icons.Icons.Rounded.Storm to Color(0xFF7B8CF0)
+    "濕度"->androidx.compose.material.icons.Icons.Rounded.WaterDrop to Color(0xFF3FB6D9)
+    "體感"->androidx.compose.material.icons.Icons.Rounded.Thermostat to Color(0xFFF08A4B)
+    "氣壓"->androidx.compose.material.icons.Icons.Rounded.Speed to Color(0xFF9B7BEA)
+    else->androidx.compose.material.icons.Icons.Rounded.Visibility to Color(0xFF4CC38A)
+}
+
 @Composable private fun TileGrid(tiles:List<Tile>) {
     Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
         tiles.chunked(2).forEach{row->
@@ -223,7 +315,14 @@ private data class Tile(val label:String,val value:String,val meaning:String)
                 row.forEach{t->
                     GlassSurface(Modifier.weight(1f).fillMaxHeight().iosAppear(tiles.indexOf(t))) {
                         val p=MaterialTheme.colorScheme
-                        Text(t.label,color=p.onSurfaceVariant,fontSize=14.sp)
+                        val (icon,tint)=tileIcon(t.label)
+                        Row(verticalAlignment=Alignment.CenterVertically) {
+                            Box(Modifier.size(24.dp).clip(RoundedCornerShape(7.dp)).background(tint.copy(alpha=.16f)),contentAlignment=Alignment.Center) {
+                                androidx.compose.material3.Icon(icon,null,tint=tint,modifier=Modifier.size(15.dp))
+                            }
+                            Spacer(Modifier.width(7.dp))
+                            Text(t.label,color=p.onSurfaceVariant,fontSize=14.sp)
+                        }
                         Text(t.value,color=p.onSurface,fontSize=21.sp,fontWeight=FontWeight.Bold)
                         Text(t.meaning,color=p.onSurfaceVariant,fontSize=14.sp,lineHeight=18.sp)
                     }

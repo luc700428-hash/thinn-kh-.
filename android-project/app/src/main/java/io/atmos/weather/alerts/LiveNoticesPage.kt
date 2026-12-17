@@ -161,7 +161,7 @@ internal fun LiveNoticesContent(place: String?, notices: List<LiveNotices.Notice
             Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.CenterStart) {
                 io.atmos.weather.ui.IOS27RoundControl("‹", onClose, fill = Color.White.copy(alpha = .14f), foreground = Ink)
             }
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 40.dp)
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 40.dp + io.atmos.weather.ui.LocalWorkspaceBottomClearance.current)
                 .wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = 640.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 // Large title, then where.

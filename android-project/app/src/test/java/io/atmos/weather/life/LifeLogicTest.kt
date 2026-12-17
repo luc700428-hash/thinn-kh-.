@@ -43,13 +43,16 @@ class LifeLogicTest {
         assertEquals(PressurePain.Level.WARNING, PressurePain.grade(3.1, 4.0))
     }
 
-    @Test fun digestIsTwoPlainSentencesAboutRainSwingAndWarnings() {
+    @Test fun digestIsOneThoughtPerLine() {
         val wet = weather(pop = { if (it == 6) 70 else 10 })
         val text = DailyDigest.build(DailyDigest.Inputs(wet, listOf("大雨特報")), now, zone)
         assertTrue(text, text.startsWith("今天"))
         assertTrue(text, text.contains("下午 2 點起可能下雨"))
         assertTrue(text, text.contains("大雨特報"))
-        assertEquals(2, text.count { it == '。' })
+        // r104: each thought on its own line, every line a full sentence.
+        val lines = text.lines()
+        assertTrue(text, lines.size >= 3 && lines.all { it.endsWith("。") })
+        assertTrue(text, lines.any { it == "大雨特報。" })
         val quiet = DailyDigest.build(DailyDigest.Inputs(weather()), now, zone)
         assertTrue(quiet, quiet.contains("大致不會下雨") && quiet.endsWith("沒有警特報，空氣與氣壓也都平穩。"))
         val evening = DailyDigest.build(DailyDigest.Inputs(weather()), now.plusSeconds(12 * 3600L), zone)

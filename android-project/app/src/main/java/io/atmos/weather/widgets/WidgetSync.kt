@@ -1,5 +1,6 @@
 package io.atmos.weather.widgets
 
+import androidx.glance.appwidget.compose
 import android.content.Context
 import androidx.work.*
 import androidx.glance.appwidget.GlanceAppWidgetManager
@@ -43,7 +44,7 @@ object WidgetSync {
             try {
                 for(id in manager.getGlanceIds(widget.javaClass)) {
                     updateAppWidgetState(context,id){p->p[VIEW_REVISION]=(p[VIEW_REVISION]?:0L)+1L}
-                    widget.update(context,id)
+                    if(!renderOffMain(context,manager,widget,id)) widget.update(context,id)
                 }
             } catch(cancel:CancellationException){throw cancel}
             catch(error:Exception){failure=error}
@@ -52,6 +53,30 @@ object WidgetSync {
         runCatching{io.atmos.weather.notifications.LiveStatus.sync(context)}
         failure?.let{throw it}
     }
+    /**
+     * Glance runs a widget session on the main thread: drawing the widget pictures and copying
+     * their bitmaps into RemoteViews there froze the app for about a second (卡頓紀錄:
+     * Bitmap.nativeCopyAshmem under RemoteViews.addStableView). So the widget is composed here, on
+     * this worker's thread, for each of its sizes, and handed to the launcher directly. Glance's own
+     * session is only the fallback.
+     */
+    @OptIn(androidx.glance.ExperimentalGlanceApi::class)
+    private suspend fun renderOffMain(context:Context,manager:GlanceAppWidgetManager,widget:androidx.glance.appwidget.GlanceAppWidget,
+                                      id:androidx.glance.GlanceId):Boolean = try {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            val appId=manager.getAppWidgetId(id)
+            val state=androidx.glance.appwidget.state.getAppWidgetState(context,androidx.glance.state.PreferencesGlanceStateDefinition,id)
+            val sizes=manager.getAppWidgetSizes(id).distinct().take(4)
+            val views=if(sizes.isEmpty()) widget.compose(context,id,state=state)
+                else if(sizes.size==1) widget.compose(context,id,size=sizes[0],state=state)
+                else android.widget.RemoteViews(sizes.associate { s ->
+                    android.util.SizeF(s.width.value,s.height.value) to widget.compose(context,id,size=s,state=state) })
+            android.appwidget.AppWidgetManager.getInstance(context).updateAppWidget(appId,views)
+            true
+        }
+    } catch(cancel:CancellationException){throw cancel}
+    catch(error:Throwable){false}
+
     fun updateVisible(context:Context) { refreshCached(context) }
     /** Bumped by every cached-refresh request; a render in progress repeats once if it moved. */
     internal val cachedRequests=java.util.concurrent.atomic.AtomicLong(0)

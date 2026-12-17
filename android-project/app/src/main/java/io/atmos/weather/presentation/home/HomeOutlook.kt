@@ -68,7 +68,7 @@ internal object HomeOutlook {
         val t0 = days.firstOrNull { it.date == today }?.highC ?: w.maxTempC
         val t1 = days.firstOrNull { it.date == today.plusDays(1) }
         val tomorrow = t1?.highC?.let { high ->
-            val base = "明天 ${t1.lowC?.let{io.atmos.weather.ui.Temp.of(it)}}–${io.atmos.weather.ui.Temp.of(high)}°"
+            val base = t1.lowC?.let { "明天 ${io.atmos.weather.ui.Temp.span(it, high)}°" } ?: "明天最高 ${io.atmos.weather.ui.Temp.of(high)}°"
             val diff = t0?.let { high - it }
             base + when {
                 diff == null -> ""
@@ -105,7 +105,7 @@ internal object HomeOutlook {
     fun shareText(w: WeatherSnapshot, place: String, now: Instant): String {
         val o = build(w, now)
         return listOfNotNull("$place 現在 ${io.atmos.weather.ui.Temp.of(w.temperatureC)}°，${ComfortMessages.conditionWord(w.condition)}",
-            if (w.minTempC != null && w.maxTempC != null) "今天 ${io.atmos.weather.ui.Temp.of(w.minTempC)}–${io.atmos.weather.ui.Temp.of(w.maxTempC)}°" else null,
+            if (w.minTempC != null && w.maxTempC != null) "今天 ${io.atmos.weather.ui.Temp.span(w.minTempC, w.maxTempC)}°" else null,
             o.rain, o.tomorrow, "— thinn-khì").joinToString("\n")
     }
 }

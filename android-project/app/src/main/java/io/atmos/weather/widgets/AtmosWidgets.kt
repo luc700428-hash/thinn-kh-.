@@ -71,7 +71,9 @@ class WidgetRefreshAction:ActionCallback {
     val colors=if(plain)WidgetStyle.palette(look,tone.dark,WidgetGlassRenderer.palette(0).accent)
         else if(clear)WidgetGlassRenderer.palette(index,alert,glassDark)
         else IOSWidgetSky.palette(style,data.condition,data.day,WidgetGlassRenderer.palette(0).accent)
-    val density=context.resources.displayMetrics.density
+    // The background is soft glass and sky: drawn at up to 2× (scaled up by the launcher), a third of
+    // the pixels of a 3.5× screen, so building and handing it over is much lighter.
+    val density=minOf(context.resources.displayMetrics.density,2f)
     val corner=custom.corner.dp?:minOf(26f,plan.width*.15f,plan.height*.15f)
     val bitmap=remember(size,index,colors,density,tone,data.condition,data.day,prefs.getFloat("v4_opacity",.66f),prefs.getFloat("v4_edge",.65f),look){
         if(plain)WidgetStyle.background((plan.width*density).toInt(),(plan.height*density).toInt(),corner*density,look)

@@ -47,7 +47,7 @@ class CardWidgetsRenderingTest {
             listOf(0, 1, 2, 61, 3, 95).mapIndexed { i, code -> WidgetHour("${12 + i * 3}:00", "${22 + listOf(0, 3, 4, 0, -2, -3)[i]}°", "${listOf(0, 10, 30, 80, 40, 20)[i]}%", code, i < 3) },
             if (alarmAt != null) "12/16 07:00 · 晨跑" else "尚未設定鬧鐘", alarmAt, "12/16 09:30 · 牙醫回診", "", "", false, 2,
             listOf(Triple("今天", "18–26°", 2), Triple("明天", "17–22°", 61), Triple("週四", "16–21°", 3), Triple("週五", "15–23°", 0), Triple("週六", "16–24°", 0),
-                Triple("週日", "17–25°", 1)).mapIndexed { i, (l, r, c) -> WidgetDay(l, r, if (i == 1) "80%" else "", c) },
+                Triple("週日", "17–25°", 1)).mapIndexed { i, (l, r, c) -> WidgetDay(l, r, if (i == 1) "80%" else "", c, r.substringBefore("–").toInt(), r.substringAfter("–").removeSuffix("°").toInt()) },
             "15:00 前後可能下雨", "明天 17~22°，比今天涼 4°", "帶把折疊傘比較安心 · 短袖，早晚帶件薄外套", events.firstOrNull(), events)
 
     @Before fun seed() {

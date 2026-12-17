@@ -298,8 +298,8 @@ internal object CardPainter {
             val days = d.days.take(count)
             if (days.isEmpty()) return
             val rowH = (bottom - top) / days.size
-            val lows = days.mapNotNull { day -> day.range.substringBefore('–').toIntOrNull() }
-            val highs = days.mapNotNull { day -> day.range.substringAfter('–').removeSuffix("°").toIntOrNull() }
+            val lows = days.mapNotNull { day -> day.low }
+            val highs = days.mapNotNull { day -> day.high }
             val lo = (lows.minOrNull() ?: 0); val hi = max(highs.maxOrNull() ?: 1, lo + 1)
             val font = (rowH * .34f).coerceIn(10f, s(if (small) 13.5f else 15f))
             val span = right - left
@@ -310,7 +310,7 @@ internal object CardPainter {
                 ink.text(tr(day.label), left, mid + font * .36f, font, c.fg, 1, width = labelW)
                 val icon = (rowH * .8f).coerceAtMost(s(34f))
                 if (o.showGlyphs) ink.q3(q3Kind(WidgetWeatherArt.condition(day.code), true), left + labelW, mid - icon / 2f, icon)
-                val a = day.range.substringBefore('–').toIntOrNull(); val b = day.range.substringAfter('–').removeSuffix("°").toIntOrNull()
+                val a = day.low; val b = day.high
                 val x0 = left + span * (if (small) .62f else .58f); val x1 = right - font * 2.2f
                 // The chance of rain beside the icon, only where it clears the low temperature.
                 val rainX = left + labelW + icon + s(3f)
@@ -457,8 +457,8 @@ internal object CardPainter {
                 val cx = left + col * (i + .5f)
                 ink.text(tr(day.label), cx, s(32f), s(12f), c.sub, align = Paint.Align.CENTER, width = col)
                 if (o.showGlyphs) ink.q3(q3Kind(WidgetWeatherArt.condition(day.code), true), cx - s(15f), s(42f), s(30f))
-                ink.text(day.range.substringAfter('–'), cx, s(96f), s(14f), c.fg, 1, Paint.Align.CENTER)
-                ink.text(day.range.substringBefore('–') + "°", cx, s(116f), s(12f), c.sub, align = Paint.Align.CENTER)
+                ink.text(day.high?.let { "$it°" } ?: day.range, cx, s(96f), s(14f), c.fg, 1, Paint.Align.CENTER)
+                ink.text(day.low?.let { "$it°" } ?: "", cx, s(116f), s(12f), c.sub, align = Paint.Align.CENTER)
                 if (o.showRain && day.rain.isNotBlank()) ink.text(day.rain, cx, s(136f), s(11f), c.blue, 1, Paint.Align.CENTER)
             }
             if (o.showCondition) ink.text(tr(d.description()), pad, s(130f), s(13f), c.fg, 1, width = w * .4f)

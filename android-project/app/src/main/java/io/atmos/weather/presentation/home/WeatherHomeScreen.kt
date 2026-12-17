@@ -531,6 +531,16 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
     LaunchedEffect(demoCompleted) {
         if (demoCompleted) { delay(2500L); demoCompleted = false }
     }
+    // 降雨雷達 opens on the newest picture at once: shortly after launch, on Wi-Fi, the newest
+    // radar frame for Taiwan is fetched into the cache in the background.
+    LaunchedEffect(snapshot?.city?.coordinate) {
+        val c=snapshot?.city?.coordinate ?: return@LaunchedEffect
+        if(!io.atmos.weather.radar.CwaHighDefinitionRadar.covers(c.latitude,c.longitude)) return@LaunchedEffect
+        kotlinx.coroutines.delay(12_000)
+        val cm=context.getSystemService(android.net.ConnectivityManager::class.java)
+        if(cm?.isActiveNetworkMetered!=false) return@LaunchedEffect
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO){ io.atmos.weather.radar.CwaHighDefinitionRadar.prefetchLatest(context) }
+    }
     var festivalMusicOn by remember { mutableStateOf(io.atmos.weather.festival.FestivalMusic.enabled(context)) }
     var festivalToken by remember { mutableIntStateOf(0) }
     val ambientPlayback=NextWeatherAmbience(demoCondition ?: snapshot?.condition ?: if(soundPreviewActive)WeatherCondition.CLEAR else null, soundOn || demoRemaining>0 || soundPreviewActive,
@@ -1373,7 +1383,7 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
         val disasterOn=remember(lifeRevision){io.atmos.weather.life.LifeStore.disasterMode(context)}
         if(disasterOn) io.atmos.weather.life.DisasterModeScreen(snapshot,state.officialHazards.map{it.title}.distinct(),
             onOpen={openWorkspaceDetail("life:$it")},onExit={io.atmos.weather.life.LifeStore.setDisasterMode(context,false)})
-        io.atmos.weather.ui.MainDetailLayer(lifeOpen,{lifeFeature=null}) {
+        io.atmos.weather.ui.MainDetailLayer(lifeOpen,{lifeFeature=null},fullBleed=lifeShown=="live"||lifeShown=="santa") {
             io.atmos.weather.life.LifeFeaturePage(lifeShown,snapshot){lifeFeature=null}
         }
         // 設定 → 地震設定 opens the one earthquake settings page (also behind the 地震 tab's gear).

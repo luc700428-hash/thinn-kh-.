@@ -203,16 +203,16 @@ private fun ProgressBar(state: NextOtaState.Downloading) {
     val p = state.progress.coerceIn(0f, 1f)
     val reduce = rememberAppleReduceMotion()
     val shown by animateFloatAsState(p, if (reduce) snap() else spring(1f, 120f), label = "update-progress")
-    val travel = if (state.indeterminate && !reduce) {
-        val t by rememberInfiniteTransition(label = "update-unknown").animateFloat(-.3f, 1f,
+    // Read in the draw phase only: reading it here recomposed the page every frame (it stuttered).
+    val travel: State<Float> = if (state.indeterminate && !reduce)
+        rememberInfiniteTransition(label = "update-unknown").animateFloat(-.3f, 1f,
             infiniteRepeatable(tween(1400, easing = LinearEasing)), label = "update-travel")
-        t
-    } else 0f
+    else remember { mutableFloatStateOf(0f) }
     val blue = MaterialTheme.colorScheme.primary
     Canvas(Modifier.fillMaxWidth().padding(top = 2.dp).height(6.dp).clip(RoundedCornerShape(99.dp))
         .semantics { progressBarRangeInfo = if (state.indeterminate) ProgressBarRangeInfo.Indeterminate else ProgressBarRangeInfo(p, 0f..1f) }) {
         drawRoundRect(Color(0x338E8E93), cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2))
-        val start = if (state.indeterminate) travel * size.width else 0f
+        val start = if (state.indeterminate) travel.value * size.width else 0f
         val length = if (state.indeterminate) size.width * .3f else size.width * shown
         drawRoundRect(blue, Offset(start, 0f), Size(length, size.height), androidx.compose.ui.geometry.CornerRadius(size.height / 2))
     }
@@ -229,11 +229,10 @@ private fun UpdateArt(state: NextOtaState, version: String) {
     val dark = palette.background.red < .5f
     val reduce = rememberAppleReduceMotion()
     val busy = state == NextOtaState.Checking || state is NextOtaState.Downloading || state == NextOtaState.Verifying || state == NextOtaState.Installing
-    val ripple = if (busy && !reduce) {
-        val t by rememberInfiniteTransition(label = "update-rings").animateFloat(0f, 1f,
+    val ripple: State<Float> = if (busy && !reduce)
+        rememberInfiniteTransition(label = "update-rings").animateFloat(0f, 1f,
             infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "update-ring")
-        t
-    } else .35f
+    else remember { mutableFloatStateOf(.35f) }
     // The tile settles in once when the page opens.
     val enter = remember { Animatable(if (reduce) 1f else 0f) }
     LaunchedEffect(Unit) { enter.animateTo(1f, spring(.62f, 260f)) }
@@ -256,7 +255,7 @@ private fun UpdateArt(state: NextOtaState, version: String) {
             val base = 52.dp.toPx()
             drawCircle(Brush.radialGradient(listOf(glow.copy(alpha = if (dark) .34f else .24f), Color.Transparent), c, base * 2.6f), base * 2.6f, c)
             for (i in 0 until 3) {
-                val p = (ripple + i / 3f) % 1f
+                val p = (ripple.value + i / 3f) % 1f
                 drawCircle(glow.copy(alpha = (1f - p) * (if (busy) .30f else .14f)), base + p * base * 1.3f, c, style = Stroke(1.5.dp.toPx()))
             }
             if (arcAlpha > 0f) {

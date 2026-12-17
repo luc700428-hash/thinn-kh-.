@@ -76,6 +76,7 @@
 03046793	Pet it and see how it feels today
 0308479a	Low {0}°
 03084ae9	Wind speed about {0} km/h now; take extra care cycling, on the coast and on high ground.
+0319d320	Rain possible from {0}
 031dd8cb	Leave work
 03235592	Glass card
 033b3c43	Not located
@@ -131,6 +132,7 @@
 058acd85	Weather briefing
 058dd65e	Pressure discomfort index; getting the pressure forecast
 05943780	Estimated
+05962336	Bring a folding umbrella
 05b695f5	Comfortable bike commute
 05bcb746	Camera permission needed
 05d93b05	Open Settings
@@ -235,6 +237,7 @@
 0a5210f3	For tablets and unfolded foldables. Phones keep the dock at the bottom; narrow or short windows use the bottom temporarily and return to your choice when larger.
 0a55f2d0	Ghost Festival
 0a5c82f8	{0} wind
+0a7c226e	Big type: rain on the road ahead, your speed and speed cameras
 0aa4a608	Connecting or retrying
 0aabf6c5	Level
 0ab6d884	at {0}
@@ -261,6 +264,7 @@
 0b7b41be	Pat
 0b7be11a	Checking system permissions…
 0bb53824	This lens on this phone doesn't support it
+0bb94c49	Show the driving card on the weather page
 0be830e0	Low UV
 0bedca5d	Chance of precipitation: not provided by the source
 0c0c88d7	Regular monthly support for the developer
@@ -284,6 +288,7 @@
 0cdf1c15	Closure map:
 0d073cd6	Graphite
 0d09941f	Wishing you an easy start to the day.
+0d09d532	If it guesses wrong, pick HSR or TRA at the top of the train screen for an instant, exact match.
 0d217b42	Earthquake warning received · third-party source
 0d2632c9	{0} × 10,000 times magnitude 4
 0d26a2cb	Miniature weather house
@@ -452,6 +457,7 @@
 14607740	Astro shot failed; please try again
 1466a44c	Switch between Taiwan's coastal, east coast and outlying island waters
 14671228	Pause recording
+1480f134	to the end
 1484621d	No station observations for over 20 seconds; waiting for updates
 14882746	Happy Children's Day!
 149af7a2	Swipe the viewfinder left or right to switch modes. In Night mode, put the phone on a tripod to enter astro mode automatically (up to 5 minutes total). Portrait smooths and brightens skin live, and slims faces and enlarges eyes when saved. Photos save to your gallery automatically; tap the thumbnail at bottom left to edit.
@@ -649,6 +655,7 @@
 1dc95bbf	Getting the latest earthquake reports…
 1dd2aa49	No places found
 1dde0482	Depth {0} km
+1ddf5877	30–145 km/h, along a TRA line
 1de13e7d	When the source has no intensity for your location, the alert still shows and is marked unknown
 1df521c4	Danjiang Bridge
 1dffc1a6	Different from the forecast: now showing what you see, and fetching the latest observations and radar. Back to official data in {0}. Thank you!
@@ -1029,6 +1036,7 @@
 3041e6e0	Calendar weather
 3059ef9c	Playing preview…
 306b9efe	Rain possible within 30 minutes
+3075d66c	Shows about 20 seconds after the train starts moving
 30767140	Processing night shot; keep steady…
 3081870c	More
 308b3756	Text shadow
@@ -1179,6 +1187,7 @@
 376e3bb2	Current model time
 37722ad9	Off Budai, Chiayi
 377aa9b7	Weather ambience is off
+378794c5	Checks every 4 hours
 3789bee1	Keep warm
 379123d2	Meteor shower
 3794258f	Highest in the next 12 hours
@@ -1212,6 +1221,7 @@
 38b8fc97	Live Activity test
 38c907ea	{0}
 38d1c41c	Start your emergency kit
+38d31d6f	Checking
 38dc60dd	limit on this section {0} km/h
 38dd0e69	Next: {0}
 39280750	Mid-Autumn Festival
@@ -1409,6 +1419,7 @@
 41abf679	Official warnings such as heavy rain, typhoons and strong wind
 41afb388	Grid
 41afe5b8	Couldn't start the download; please try again later
+41befaf8	Rain 15 and 45 min ahead
 41c884aa	Appearance
 41d97e6c	Location unknown · choose your area in earthquake settings
 41d9f07d	Built into the phone; uses the least space
@@ -1537,6 +1548,7 @@
 47b19e12	Current city
 47bd9748	Latest earthquake report
 47dc646f	No earthquake reports yet. Once you're online you can choose an earthquake to replay.
+47ea3d6d	Gusts up to about {0} km/h
 47ea93fc	Hat / scarf
 47f6df24	New earthquake report notifications
 47ff79bb	{0} places
@@ -1562,6 +1574,7 @@
 48ec7f7e	Low · use headlights
 4916f276	Lightning
 493221cc	Bottom
+493a9436	Driving
 49582a3b	Film
 495bee0b	Not located yet.
 49696f93	Not advised
@@ -1589,6 +1602,7 @@
 4a83208f	Lavender field
 4a8441f3	Let the weather remind you automatically
 4a98a9ce	Strong wind warning (land)
+4ab307b3	Stopped at the station
 4ab68604	Stay safely indoors if you can
 4ad13f45	Expected capacity
 4ad9ea9f	3 days
@@ -1858,6 +1872,7 @@
 57fcd798	Heavy coat or warm mid-layer + windproof jacket
 581f261f	Wind animation
 5823dfb4	Morning light (classic)
+58357fc2	Now {0}°
 584eba7e	Notifies you when the index reaches Caution or higher, at most once a day; quiet hours are respected.
 58546c63	Photo being edited
 58559c1b	Dew point {0}° · {1}
@@ -1937,6 +1952,7 @@
 5adbb90e	Alert window, countdown and voice; lights up the lock screen too
 5ae07c05	JMA earthquake information · USGS worldwide earthquakes
 5aeb6b1b	Qingshui Cliff
+5af96f31	Keep warm
 5afaf82d	Speed
 5b0c775e	Pressure forecast unavailable right now; please try again later.
 5b0d61c7	MetMalaysia earthquake information
@@ -1993,6 +2009,7 @@
 5ced2c95	Clear expiry date
 5cf00315	The chosen announcement engine isn't installed; the alarm sound plays normally
 5d02c38c	Weather sky
+5d06acab	Next stop and progress
 5d08114c	Rain is stopping
 5d094bc7	Clear bell (classic)
 5d0981e6	Drill scenario intensity (fictional)
@@ -2041,6 +2058,7 @@
 5f4471d8	Thank you for the {0}.
 5f52e6bc	Preparing animation…
 5f5930aa	Past 7 days
+5f5b05e2	drying up around {0}
 5f728491	Moon direction
 5f781fbc	Work
 5f839adf	Send a sample morning or evening briefing with the current weather
@@ -2061,6 +2079,7 @@
 6048c33a	Each square is one earthquake; colour shows max intensity
 606c1651	Low chance of rain tomorrow; you can hang out the laundry
 6085278f	Average wind speed is about {0} km/h. Mind gusts and road conditions if you carry a hat or umbrella or ride a bike.
+608b641a	If you're sensitive, prepare early
 60925423	Beta
 60aa27f0	Lagoon
 60bd83fe	Official RSS checked; {1} recent announcements matched by {0} (not a complete list of active warnings)
@@ -2208,6 +2227,7 @@
 672cf5ab	ESE
 672f8333	Northern Taurids
 67481514	Felt
+674949c7	Waiting to be scheduled
 675db49f	Ongoing events update live in a status-bar chip and on the lock screen, such as earthquake warning countdowns, rain arriving and update downloads.
 676b7e78	Light freezing drizzle
 676cac7e	Tap a county to see its warnings
@@ -2281,6 +2301,7 @@
 6a948097	07:00 Morning run
 6a97e505	30 min
 6a997537	Rainy window jazz
+6a9b6fd3	prepare early
 6aa3be42	Weather warning alerts
 6aadb28e	Ongoing events appear in the status-bar chip and on the lock screen.
 6ab2a88c	Wind makes it feel colder
@@ -2305,6 +2326,7 @@
 6b919307	. Speed is from GPS; follow roadside signs and keep your eyes on the road.
 6b984db3	Not active now · next peak around {0}/{1}
 6b9e51f2	Island
+6bb69f96	Tap a bar to see that hour
 6bc70415	When rain is about to start, or the Central Weather Administration issues an alert for your county, it appears here with its start and end.
 6bc74e3f	Heat risk
 6be73fb8	Calculating
@@ -2500,6 +2522,7 @@
 75b3089a	Tainan
 75bbf12f	Stabilisation
 75bc145b	Tue, Nov 17
+75c371c3	At {0}
 75d35f10	Home & life
 75dc1a92	Seattle
 75e74a4d	Tomorrow's low for {0} is about {1}°, {2}° lower than today; a reminder to dress warmer.
@@ -2812,6 +2835,7 @@
 85ba2175	Diaoyutai Islands (indicative position)
 85bf0727	{0} installed
 85c564a4	Last checked {0}
+85c73cd1	Tomorrow {0}° ~ {1}°
 85d3fd81	Water
 85e3c921	{0} s
 85f59300	Heavy coat and scarf; keep warm
@@ -2870,6 +2894,7 @@
 89325a08	ExpTech DPIP · unofficial third-party relay
 8957feb3	Estimated county intensity
 895c080b	Unrestricted battery use
+895f4b74	Automatic detection
 8970b332	Harbin
 89920500	From Android 16, Pixel and other stock Android phones can put widgets on the lock screen: every thinn-khì widget works there and hides private content as set above. Xiaomi, OPPO and other custom systems manage their own lock screens; use the lock-screen weather status in Island and Live Updates instead.
 899811e9	, {0} selected
@@ -2989,6 +3014,7 @@
 8e08f2b8	Watermark
 8e0ddd6f	Map, {0} places
 8e45d4d1	Neon
+8e4f64b6	At the Watch level or above
 8e533b8f	Stop text shimmer
 8e57f3d7	Bamboo flute
 8e5d1426	Add events to your calendar to see their weather here
@@ -3150,8 +3176,10 @@
 95cde26e	Ding-dong
 95d2e49e	The source didn't give county intensities; colours are estimated on this phone from magnitude, depth and distance;
 95eb00a9	Hehe, I'm in a great mood
+95f0c221	At most once a day
 95fab0fe	No warnings for your county right now.
 961527ae	Relative humidity is about {0}%. Drink some water when you go out.
+961b09a9	On: you'll hear before it changes
 96302cfa	Third-party station intensity 2+ · needs three readings in a row
 9637d64b	Typhoon track & warnings
 963b0b66	Add a location to a calendar event (e.g. Tainan Art Museum) and it will appear here.
@@ -3188,6 +3216,7 @@
 97b2b882	Loading
 97c931dc	Install now
 97d797e2	Allowed: earthquake alerts can use your location even when the app is closed
+97e45015	{0}° between morning and night
 97ea5703	Rain possible; take a folding umbrella
 97ebd78d	yesterday's high {0}°
 97ee1f8c	Couldn't load earlier reports; tap to retry
@@ -3205,6 +3234,7 @@
 984c9b08	The Open-Meteo model shows aerosol optical depth or dust signals may be high. Aerosols are tiny particles suspended in the air; this doesn't mean a dust storm is happening. Check Ministry of Environment stations to confirm.
 9850fce4	{0} places · tap to save and view
 9864f92c	Chance of snow —
+986c1fa5	Reached 150 km/h or more, or runs along the HSR line
 98837327	Pick a template or build your own
 9899d683	Replay
 98a17456	Happy Lunar New Year · wishing you prosperity
@@ -3275,6 +3305,7 @@
 9bb821df	Osaka Castle
 9bbc0ba9	No setup, no tapping
 9bbf3925	On a train, see the next stop's weather; driving, see speed cameras and weather ahead
+9bca9f15	HSR and TRA: next stop, arrival time, weather along the line
 9bdae664	Monitoring shows a persistent notification; Android battery saving may still drop the connection.
 9be36aee	Loading model data
 9bf3cc88	Minimum intensity 1 · default 3. Intensity is not the same as magnitude M.
@@ -3324,6 +3355,7 @@
 9db503b9	Japanese & Korean
 9db744da	Counties in this announcement
 9dd37642	Updating…
+9deec219	Take an umbrella
 9df3c16e	Opposite direction
 9dfa156a	Pause download
 9dfe99af	Auto
@@ -3428,6 +3460,8 @@ a29e2923	Live stream connected · {0}
 a2bbc277	Confirm
 a2be3435	Dry
 a2d3d566	CWA · {0} advisories
+a2e1e1cc	Take care on two wheels and up high
+a2e6d0ed	Over 1.2 km from any railway, 20–150 km/h
 a2f4bc88	You’ll be told as soon as a speed camera, average-speed zone or traffic camera is ahead
 a322089f	Automatic updates
 a32e7b42	Moon phase illustration · calculated for the chosen place and time
@@ -3561,6 +3595,7 @@ a85b667c	Voice preview timed out. Check that the engine is installed.
 a85f69a0	Haze
 a8780c4d	Versus yesterday and last year
 a87adac2	+ Add another condition
+a87d606c	Off
 a883c63a	County miniature scenes
 a8882f73	While the weather page is open, the app uses location and speed to tell whether you're on a train or driving, and the card appears below the temperature by itself.
 a88f1bee	TREM-Net stations
@@ -3753,6 +3788,7 @@ b0fbba7b	{0} min
 b0ff3d10	Taiwan weather
 b1022534	Dragon Boat Festival
 b122d1a6	UV index
+b13d3a22	May drop 2 hPa within 3 hours
 b14a86bc	Report
 b150a91f	Senkaku
 b1543c31	Test
@@ -3837,6 +3873,7 @@ b4cfb1c9	Expires {0}
 b4d5081b	Baguashan Great Buddha
 b4fa4e01	Not finished
 b50454bd	For Japanese text
+b508b1a5	{0} may flare up
 b50d2253	Go somewhere you can see the sky; it usually takes a few seconds to half a minute.
 b519cb30	Delete task
 b51d325e	Gale radius
@@ -3856,6 +3893,7 @@ b598154b	Banqiao
 b5a7dcb7	Earthquake report notifications; not an early warning
 b5b938a7	Closed-toe shoes; avoid slippers
 b5bb32e5	Preview selected engine  ▷
+b5f6647d	TRA
 b5fa6c7f	Xiaomi Super Island
 b5fdcb97	Going-out helper
 b600718c	Exact alarms
@@ -4111,6 +4149,7 @@ c11004bc	Coloured by source county intensity;
 c1106dd0	Severe thunderstorm
 c1133b25	Home screen
 c122cdb8	Warm sun
+c126d42d	Bring an extra layer
 c136e7c1	1.5 h
 c13f99fb	Updating weather data
 c142c848	You're charged only after confirming the amount in Google Play
@@ -4119,6 +4158,7 @@ c15be80e	Nothing found for “{0}”. Try another spelling, the English name, or
 c1652e3d	Moon · {0}
 c1674b60	Earthquake alert: estimated intensity {0} at your location
 c16c77f1	Sport
+c1736de6	Today {0}° ~ {1}°
 c176135f	Top
 c184b947	Reservoir release
 c1944b7a	Animated weather icons
@@ -4239,6 +4279,7 @@ c7b54214	This advice uses older weather; refresh before you leave.
 c7b7cdcc	Japan
 c7b8e852	Yes: warm jacket with a mid-layer; cover your head, neck and ankles too
 c7bc4121	Some drizzle
+c7d42b8c	About {0} min
 c8089f1e	UV is strong (peak about {0}); use sun protection outdoors
 c80c4294	Next private task in the weather clock layout
 c80eefa5	Name (optional)
@@ -4294,12 +4335,14 @@ ca7319fc	Rain
 ca88990e	You feel the cold about {0}° more than most; an extra layer has been added
 ca923eba	Sun
 ca950911	Feels like about {0}°C; long sleeves or a light jacket.
+caa03030	arriving around {0}
 caa219d8	Notification stack
 caab30e9	Composition & guides
 cac37197	Orchid Island
 cace475b	Emergency alert pops up only when intensity 4+ is estimated where you are
 cae44ec2	Estimated from temperature, feels-like, wind and rain now and over the next 6 hours; official disaster warnings come from the CWA.
 cae919f7	From source
+caebe285	While driving, the weather for the road ahead appears at the top of the weather page.
 caf051df	Have a safe night, and take care of yourself.
 caf1c38b	Extreme · avoid going out
 caf43270	Christchurch
@@ -4343,6 +4386,7 @@ cc6bbd58	Moon
 cc70ad58	Long waves arriving from far away
 cc7b520f	Short sleeves, with a light jacket for morning and evening
 cc877783	Temperature
+cc8b555f	Automatic
 cc9edb68	Off Hualien
 cca7a385	Diaoyutai
 cca84a4f	CWA bulletins
@@ -4364,6 +4408,7 @@ cd6d9324	Weather details
 cd6e9510	Evening commute
 cd6f1bf5	CWA forecast: approaching Taiwan, Penghu, Kinmen and Matsu
 cd7e2b6e	Share recording
+cd7fb9b3	Speed camera alerts
 cd93a581	Weather alerts
 cdaf107e	Typhoon
 cdb4c4e8	Now {0}°C · feels like {1}°C
@@ -4494,10 +4539,12 @@ d30255f7	CWA county data confirmed; {0} advisories issued (including upcoming pe
 d32219fa	{0} {1} – {2} · rain {3}% · {4}°
 d33174bc	Menu fade-in
 d3451511	, catches {0}
+d345c514	Tomorrow high {0}°
 d358f0c3	Maximum resolution, JPEG quality 100
 d35e8da4	Flow speed
 d364102c	5− and up
 d368508f	Super Island
+d37a8023	Likely
 d39b8a69	Thunderstorms, ice or snow possible
 d3acd36b	Historical max
 d3adb721	Magnitude 7.3, depth 8 kilometres. The historical report gave a maximum intensity of 7 in Nantou.
@@ -4889,7 +4936,9 @@ e7ec011d	Brisbane
 e7f51905	Disaster power-saving mode
 e800f94e	View official charts and the full page in the app
 e8245902	Mid
+e8391689	No taps needed
 e859cc72	Scroll the wheels to choose a time. Background notifications may be delayed by Android's battery saving, so the exact minute isn't guaranteed.
+e870dd42	Silent during quiet hours
 e8750a02	Just right
 e87a4e0c	7-day forecast
 e8814c0f	Current location
@@ -5083,6 +5132,7 @@ f1ef93c4	Earthquake alerts use where you are, even when the app is closed
 f2032956	Violent shaking
 f2055301	Summer
 f2461fe4	Brief heavy snow
+f251cb00	I tend to get
 f259ae25	Preparing the weather
 f25ad370	Thunderstorm watch
 f27385ec	Papeete
@@ -5154,6 +5204,7 @@ f526fc3a	{0} now {1}°, {2}
 f52a6ccc	Magnitude to be confirmed
 f52e22ca	Supply checks and expiry reminders
 f5348121	Reset
+f53cbd75	About a minute after boarding, judged from location and speed; or pick HSR or TRA above
 f53f8807	Featured palettes
 f546d5ef	Eluanbi Lighthouse
 f54e8775	Watching nearby earthquakes
@@ -5185,6 +5236,7 @@ f70bd1f9	Su'ao New
 f71a1723	Back to Taiwan
 f72a55e1	Golden ratio
 f73b9e78	Drop, cover, hold on
+f7508245	Today {0}° ~ {1}°, {2}
 f7749090	Do Not Disturb
 f77951e9	No.
 f77f1856	Mostly fine; very sensitive people take care
@@ -5264,6 +5316,7 @@ faecfac3	Choose your theme
 faefb970	Take a jacket; add a layer early morning and at night
 faf795c5	Natural Earth 10m · © NLSC
 fafbcd0a	Washington
+fafd8dba	Detects the train type
 faff3e7a	Temperature unit
 fb0464a3	Current choice: {0} · {1}
 fb0e4cbc	Apply to widgets only
@@ -5351,6 +5404,7 @@ ff1b19be	Car
 ff228739	Hug
 ff355b96	Lantern Festival
 ff377084	Send a check-in card
+ff388c10	Stay hydrated
 ff69f923	Fastest 3-hour
 ff6cc2ad	Plays at alarm volume
 ff72566c	South China Sea

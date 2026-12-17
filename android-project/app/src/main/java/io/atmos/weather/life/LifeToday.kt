@@ -81,8 +81,18 @@ fun TodayDigestBlock(weather: WeatherSnapshot, gathered: LifeDigest.Context2?, c
             Spacer(Modifier.width(6.dp))
             Text("今日重點", color = soft, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
         }
-        Spacer(Modifier.height(5.dp))
-        Text(digest, color = ink, fontSize = 17.sp, lineHeight = 25.sp, fontWeight = FontWeight.Medium)
+        Spacer(Modifier.height(6.dp))
+        // One line per thought: the day first and larger, the rest as short lines with a dot.
+        val lines = digest.lines().filter { it.isNotBlank() }
+        lines.forEachIndexed { i, line ->
+            if (i == 0) Text(line, color = ink, fontSize = 17.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold)
+            else Row(Modifier.padding(top = 5.dp), verticalAlignment = Alignment.Top) {
+                Box(Modifier.padding(top = 9.dp).size(5.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                    .background(if (line.contains("特報") || line.contains("警報") || line.contains("停班") || line.contains("停課")) Color(0xFFE5554F) else seam.copy(alpha = .8f)))
+                Spacer(Modifier.width(8.dp))
+                Text(line, color = ink.copy(alpha = .92f), fontSize = 16.sp, lineHeight = 23.sp)
+            }
+        }
     }
 }
 

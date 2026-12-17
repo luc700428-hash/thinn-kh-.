@@ -101,21 +101,33 @@ object DailyDigest {
         val wet = hours.firstOrNull { (it.precipitationProbabilityPct ?: 0) >= 50 }
         val maxPop = hours.mapNotNull { it.precipitationProbabilityPct }.maxOrNull()
         val whenWord = if (evening) "明天" else "今天"
-        val first = buildString {
+        // One thought per line (今日重點 shows them as separate lines): range and feel, rain,
+        // what to wear, wind, then warnings, air, sun and pressure.
+        val lines = mutableListOf<String>()
+        lines += buildString {
             append(whenWord)
-            if (low != null && high != null) append(" ${io.atmos.weather.ui.Temp.of(low)}–${io.atmos.weather.ui.Temp.of(high)}°")
-            when {
-                wet != null -> append("，${clock(wet.at, zone)}起可能下雨，出門帶傘")
-                maxPop != null && maxPop >= 30 -> append("，降雨機率 $maxPop%，備把折傘")
-                else -> append("，大致不會下雨")
-            }
-            if (low != null && high != null && high - low >= 8) append("；早晚溫差 ${io.atmos.weather.ui.Temp.gap((high - low))}°，多帶件外套")
-            else if (low != null) {
-                val felt = low + input.comfortBiasC
-                if (felt < 16) append("；偏涼，記得保暖") else if ((high ?: low) + input.comfortBiasC >= 32) append("；炎熱，注意補水")
+            if (low != null && high != null) append(" ${io.atmos.weather.ui.Temp.span(low, high)}°")
+            if (!evening) {
+                append("，現在 ${io.atmos.weather.ui.Temp.of(w.temperatureC)}°")
+                w.feelsLikeC?.takeIf { kotlin.math.abs(it - w.temperatureC) >= 2 }?.let { append("，體感 ${io.atmos.weather.ui.Temp.of(it)}°") }
             }
             append("。")
         }
+        lines += when {
+            wet != null -> {
+                val dry = hours.dropWhile { it !== wet }.firstOrNull { (it.precipitationProbabilityPct ?: 0) < 30 }
+                "${clock(wet.at, zone)}起可能下雨" + (dry?.let { "，${clock(it.at, zone)}前後轉乾" } ?: "") + "，出門帶傘。"
+            }
+            maxPop != null && maxPop >= 30 -> "降雨機率最高 $maxPop%，備把折傘。"
+            else -> "大致不會下雨。"
+        }
+        if (low != null && high != null && high - low >= 8) lines += "早晚溫差 ${io.atmos.weather.ui.Temp.gap((high - low))}°，多帶件外套。"
+        else if (low != null) {
+            val felt = low + input.comfortBiasC
+            if (felt < 16) lines += "偏涼，記得保暖。" else if ((high ?: low) + input.comfortBiasC >= 32) lines += "炎熱，注意補水。"
+        }
+        val gust = (listOfNotNull(w.windGustKmh) + hours.mapNotNull { it.windKmh?.times(1.5) }).maxOrNull()  // gusts run about 1.5× the mean wind
+        gust?.takeIf { it >= 40 }?.let { lines += "陣風最強約 ${it.roundToInt()} km/h，騎車與高處留意。" }
         val extras = mutableListOf<String>()
         extras += input.notes
         input.closures.firstOrNull()?.let { extras += it }
@@ -123,8 +135,9 @@ object DailyDigest {
         w.usAqi?.takeIf { it > 100 }?.let { extras += "空氣品質不佳（AQI $it），敏感族群戴口罩" }
         (hours.mapNotNull { it.uvIndex } + listOfNotNull(w.currentUv)).maxOrNull()?.takeIf { it >= 8 && !evening }?.let { extras += "紫外線很強，中午避免曝曬" }
         input.pressure?.takeIf { it >= PressurePain.Level.ALERT }?.let { extras += "氣壓明顯下降，容易頭痛的人留意" }
-        val second = if (extras.isEmpty()) "沒有警特報，空氣與氣壓也都平穩。" else extras.take(3).joinToString("；") + "。"
-        return "$first$second"
+        if (extras.isEmpty()) lines += "沒有警特報，空氣與氣壓也都平穩。"
+        else extras.take(4).forEach { lines += it.trimEnd('。') + "。" }
+        return lines.joinToString("\n")
     }
 
     private fun clock(at: Instant, zone: ZoneId): String {

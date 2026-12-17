@@ -61,7 +61,7 @@ fun SettingsDiagnosticsPage(onClose:()->Unit) {
     LaunchedEffect(refreshKey) {
         workStates=withContext(Dispatchers.IO) {
             val manager=WorkManager.getInstance(ctx)
-            val names=listOf("thinn_update_auto_check") + (1..5).map{"thinn_weather_briefing_v154_$it"}
+            val names=listOf("thinn_update_auto_check_4h") + (1..5).map{"thinn_weather_briefing_v154_$it"}
             names.associateWith { name ->
                 try {
                     val jobs=manager.getWorkInfosForUniqueWork(name).get()
@@ -71,8 +71,10 @@ fun SettingsDiagnosticsPage(onClose:()->Unit) {
         }
     }
     io.atmos.weather.ui.WorkspacePageSheet(onDismissRequest=onClose,containerColor=MaterialTheme.colorScheme.background,contentColor=MaterialTheme.colorScheme.onSurface) {
-        Column(Modifier.fillMaxWidth().heightIn(max=720.dp).appleBouncingScroll().verticalScroll(rememberScrollState())
-            .padding(horizontal=20.dp).padding(bottom=30.dp), verticalArrangement=Arrangement.spacedBy(12.dp)) {
+        // The whole screen scrolls: a 720 dp cap cut the page off on tall phones, hiding the rest
+        // of the list (and the 卡頓紀錄 at its foot).
+        Column(Modifier.fillMaxSize().appleBouncingScroll().verticalScroll(rememberScrollState())
+            .padding(horizontal=20.dp).navigationBarsPadding().padding(bottom=40.dp), verticalArrangement=Arrangement.spacedBy(12.dp)) {
             Text((if(io.atmos.weather.ui.HighRefreshWindow.highRefresh(LocalContext.current))"動畫目標 166 Hz" else "更新率由系統自動調整")+" · 螢幕目前 ${displayHz?.let {"%.0f".format(it)} ?: "未取得"} Hz",color=MaterialTheme.colorScheme.onSurface,fontSize=14.sp)
             io.atmos.weather.ui.IOSSettingsHeader("設定健康檢查",onClose)
             io.atmos.weather.ui.SettingsArt(io.atmos.weather.ui.SettingsArtKind.HEALTH)
@@ -87,7 +89,8 @@ fun SettingsDiagnosticsPage(onClose:()->Unit) {
             if(disclose) io.atmos.weather.permission.BackgroundLocationDisclosureDialog(
                 onAgree={ disclose=false; askedAt=android.os.SystemClock.elapsedRealtime(); askBackground.launch(android.Manifest.permission.ACCESS_BACKGROUND_LOCATION) },
                 onDecline={ disclose=false })
-            HealthStatus("版本更新自動檢查",if(updateEnabled)"開啟 · ${workStates["thinn_update_auto_check"]?:"讀取中"}" else "已停用",updateEnabled && workStates["thinn_update_auto_check"]?.contains("ENQUEUED")==true)
+            HealthStatus("版本更新自動檢查",if(updateEnabled)"開啟 · " + when{workStates["thinn_update_auto_check_4h"]==null->"讀取中";workStates["thinn_update_auto_check_4h"]!!.contains("ENQUEUED")->"每 4 小時檢查";workStates["thinn_update_auto_check_4h"]!!.contains("RUNNING")->"正在檢查";else->"等待排程"} else "已停用",
+                updateEnabled && workStates["thinn_update_auto_check_4h"]?.let{it.contains("ENQUEUED")||it.contains("RUNNING")}==true)
             HealthStatus("地震即時 SSE 連線",if(realtime.enabled)"EEW：${realtime.eewStatus} · RTS：${realtime.rtsStatus}" else "未啟動；需在地震中心開啟前景監測",realtime.enabled && realtime.eewStatus.contains("已連線"))
             HealthStatus("記憶體配置",io.atmos.weather.ui.tr(io.atmos.weather.MemoryRelief.tier.label)+" · %.0f GB".format(io.atmos.weather.MemoryRelief.totalRamGb),true)
             Text("智慧天氣定時通知 · ${enabledSlots.size}/5 已啟用",fontSize=16.sp,fontWeight=FontWeight.SemiBold)

@@ -76,11 +76,15 @@ data class TransitMotion(val trip: RailMode.Trip?, val drive: DrivingMode.Drive?
  */
 @SuppressLint("MissingPermission")
 @Composable
-fun rememberTransitMotion(active: Boolean, saidCar: Boolean, fast: Boolean = false): TransitMotion {
+fun rememberTransitMotion(active: Boolean, saidCar: Boolean, fast: Boolean = false, forcedLine: RailMode.Line? = null): TransitMotion {
     val context = LocalContext.current.applicationContext
     var motion by remember { mutableStateOf(TransitMotion(null, null)) }
     val samples = remember { ArrayList<RailMode.Sample>() }
     val car by rememberUpdatedState(saidCar)
+    val forced by rememberUpdatedState(forcedLine)
+    // A train stopped at a station (or held at a signal) is still the same trip for five minutes.
+    var lastTrip by remember { mutableStateOf<RailMode.Trip?>(null) }
+    var lastTripAt by remember { mutableLongStateOf(0L) }
     var lastDrive by remember { mutableStateOf<DrivingMode.Drive?>(null) }
     var lastDriveAt by remember { mutableLongStateOf(0L) }
     val quick = fast || motion.drive != null
@@ -101,7 +105,10 @@ fun rememberTransitMotion(active: Boolean, saidCar: Boolean, fast: Boolean = fal
                 } ?: 0f
                 samples += RailMode.Sample(l.latitude, l.longitude, speed, l.time)
                 samples.removeAll { l.time - it.timeMs > 150_000L }
-                val trip = if (car) null else RailMode.judge(samples)
+                val judgedTrip = if (car) null else RailMode.judge(samples, forced)
+                if (judgedTrip != null) { lastTrip = judgedTrip; lastTripAt = l.time }
+                val trip = judgedTrip ?: lastTrip?.takeIf { !car && l.time - lastTripAt < 300_000L && speed * 3.6f < 25f }
+                    ?.copy(speedKmh = (speed * 3.6f).roundToInt())
                 val judged = if (trip?.confident == true) null else DrivingMode.judge(samples, car)
                 // Stopping at a red light or in a jam keeps 駕車模式 (speed 0) for three minutes.
                 if (judged != null) { lastDrive = judged; lastDriveAt = l.time }

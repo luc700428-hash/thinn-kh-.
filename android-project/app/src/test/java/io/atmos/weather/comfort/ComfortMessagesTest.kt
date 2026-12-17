@@ -17,7 +17,7 @@ class ComfortMessagesTest {
     @Test fun morningSaysWhatToWearAndWhetherToTakeAnUmbrella() {
         val t = ComfortMessages.morning(weather(pop = { if (it == 6) 70 else 10 }), now, zone, "臺北")
         assertTrue(t.title.contains("臺北"))
-        assertTrue(t.body.contains("19–26°"))
+        assertTrue(t.body, t.body.contains("19° ~ 26°"))
         assertTrue(t.body.contains("穿著："))
         assertTrue(t.body.contains("一定要帶傘"))
         assertTrue(t.body.contains("13:00 前後"))

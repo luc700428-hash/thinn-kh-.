@@ -131,17 +131,24 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
                     }
                 }
                 prepareMotion()
+                // The frame you are looking at first, on its own; then the rest three at a time.
+                var batchSize=1
                 while(isActive) {
-                    val next=RadarPlayback.loadOrder(frames.size,position).map{frames[it]}
-                        .firstOrNull{it.path !in buffered && attempted.add(it.path)}?:break
-                    val images=if(next.path.startsWith("cwa:")) {
-                        try{CwaHighDefinitionRadar.tiles(context,next,radarTiles)}
-                        catch(cancel:CancellationException){throw cancel}
-                        catch(_:Exception){emptyMap()}
-                    } else radarTiles.map{tile->async {tile to RadarRepository.image(context,next,tile)?.asImageBitmap()}}
-                        .awaitAll().mapNotNull{(tile,image)->image?.let{tile to it}}.toMap()
-                    if(images.size==radarTiles.size)buffered[next.path]=images else radarFailure=true
+                    val batch=RadarPlayback.loadOrder(frames.size,position).map{frames[it]}
+                        .filter{it.path !in buffered}.filter{attempted.add(it.path)}.take(batchSize)
+                    if(batch.isEmpty())break
+                    batch.map{next->async {
+                        next to (if(next.path.startsWith("cwa:")) {
+                            try{CwaHighDefinitionRadar.tiles(context,next,radarTiles)}
+                            catch(cancel:CancellationException){throw cancel}
+                            catch(_:Exception){emptyMap()}
+                        } else radarTiles.map{tile->async {tile to RadarRepository.image(context,next,tile)?.asImageBitmap()}}
+                            .awaitAll().mapNotNull{(tile,image)->image?.let{tile to it}}.toMap())
+                    }}.awaitAll().forEach{(next,images)->
+                        if(images.size==radarTiles.size)buffered[next.path]=images else radarFailure=true
+                    }
                     prepareMotion()
+                    batchSize=3
                 }
             }}finally{radarFetching=false}
         }

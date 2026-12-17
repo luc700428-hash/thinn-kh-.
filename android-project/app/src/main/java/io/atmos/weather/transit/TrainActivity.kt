@@ -122,7 +122,11 @@ fun TrainScreen(pip: Boolean, onExit: () -> Unit, onFloat: () -> Unit) {
     var granted by remember { mutableStateOf(ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted = it }
     LaunchedEffect(Unit) { if (!granted) ask.launch(Manifest.permission.ACCESS_FINE_LOCATION) }
-    val motion = rememberTransitMotion(granted, saidCar = false)
+    // 自動判斷, or the person says which train: judged at once and trusted.
+    val prefs = remember { ctx.getSharedPreferences("thinn_settings", 0) }
+    var choice by remember { mutableIntStateOf(prefs.getInt("rail_mode_choice", 0)) }
+    val forced = when (choice) { 1 -> RailMode.Line.HSR; 2 -> RailMode.Line.TRA; else -> null }
+    val motion = rememberTransitMotion(granted, saidCar = false, forcedLine = forced)
     val trip = motion.trip
     val train: TrainService.Train? = null
     var weather by remember { mutableStateOf<List<StationWeather?>>(emptyList()) }
@@ -149,21 +153,53 @@ fun TrainScreen(pip: Boolean, onExit: () -> Unit, onFloat: () -> Unit) {
                 contentAlignment = Alignment.Center) { Icon(Icons.Rounded.PictureInPictureAlt, io.atmos.weather.ui.trd("浮動視窗"), tint = p.onSurface) }
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            // Hero: the next stop, like the quake report's headline.
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IOSIconTile(if (trip?.line == RailMode.Line.HSR) Icons.Rounded.Train else Icons.Rounded.DirectionsRailway, if (trip?.line == RailMode.Line.HSR) IOSColors.orange else IOSColors.blue, 64.dp)
-                Spacer(Modifier.width(14.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(trip?.let { "下一站 ${it.next.name}" } ?: if (!granted) "需要精確位置" else "正在判斷你在哪一班車…", color = p.onSurface, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                    Text(trip?.let { "${it.towardLabel}" + (train?.let { tr -> " · ${tr.type} ${tr.number} 次" } ?: "") }
-                        ?: "上車後約一分鐘，依定位與速度判斷", color = p.onSurfaceVariant, fontSize = 15.sp)
+            io.atmos.weather.ui.GlassChoiceGroup(listOf("自動判斷", "高鐵", "台鐵"), choice, { choice = it; prefs.edit().putInt("rail_mode_choice", it).apply() })
+            // Hero: the next stop, how far along the way there, and when.
+            val hsr = trip?.line == RailMode.Line.HSR || (trip == null && forced == RailMode.Line.HSR)
+            val tint = if (hsr) Color(0xFFFF8A3D) else Color(0xFF3D8BFF)
+            val stopped = trip != null && (speed ?: 0) < 5 && trip.nextKm < .8
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))
+                .background(Brush.linearGradient(listOf(tint.copy(alpha = .30f), tint.copy(alpha = .10f))))
+                .padding(18.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IOSIconTile(if (hsr) Icons.Rounded.Train else Icons.Rounded.DirectionsRailway, tint, 40.dp)
+                    Spacer(Modifier.width(10.dp))
+                    Text(trip?.let { (if (it.line == RailMode.Line.HSR) "高鐵 · " else "台鐵 · ") + it.towardLabel } ?: if (hsr) "高鐵" else "火車",
+                        color = p.onSurface, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    if (trip != null && !trip.confident) Text("可能", color = p.onSurfaceVariant, fontSize = 14.sp,
+                        modifier = Modifier.clip(RoundedCornerShape(99.dp)).background(p.onSurface.copy(alpha = .08f)).padding(horizontal = 10.dp, vertical = 4.dp))
+                }
+                Spacer(Modifier.height(14.dp))
+                Text(when {
+                    !granted -> "需要精確位置"
+                    trip == null -> "正在判斷你在哪一班車…"
+                    stopped -> "停靠 ${trip.next.name}"
+                    else -> "下一站 ${trip.next.name}"
+                }, color = p.onSurface, fontSize = 32.sp, lineHeight = 38.sp, fontWeight = FontWeight.Bold)
+                Text(trip?.let { t ->
+                    val at = java.time.LocalTime.now().plusMinutes(t.nextMinutes.toLong()).format(hm)
+                    if (stopped) "列車停靠中" else "約 ${t.nextMinutes} 分鐘 · $at 前後到站"
+                } ?: if (forced != null) "開始移動後約 20 秒就會顯示" else "上車後約一分鐘，依定位與速度判斷；也可以在上方直接選高鐵或台鐵",
+                    color = p.onSurfaceVariant, fontSize = 15.sp, lineHeight = 21.sp)
+                // From the station just passed to the next one.
+                if (trip?.previous != null) {
+                    val seg = (RailMode.km(trip.previous.lat, trip.previous.lon, trip.next.lat, trip.next.lon) * 1.06).coerceAtLeast(.1)
+                    val done by androidx.compose.animation.core.animateFloatAsState((1f - (trip.nextKm / seg).toFloat()).coerceIn(0f, 1f),
+                        androidx.compose.animation.core.spring(1f, 60f), label = "rail-progress")
+                    Spacer(Modifier.height(14.dp))
+                    Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(99.dp)).background(p.onSurface.copy(alpha = .10f))) {
+                        Box(Modifier.fillMaxWidth(done).fillMaxHeight().clip(RoundedCornerShape(99.dp)).background(tint))
+                    }
+                    Row(Modifier.fillMaxWidth().padding(top = 6.dp)) {
+                        Text(trip.previous.name, color = p.onSurfaceVariant, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                        Text(trip.next.name, color = p.onSurface, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    }
                 }
             }
             if (!granted) Text("允許位置", color = p.onPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clip(RoundedCornerShape(99.dp))
                 .background(p.primary).clickable { ask.launch(Manifest.permission.ACCESS_FINE_LOCATION) }.padding(horizontal = 20.dp, vertical = 10.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                val arrive = trip?.let { TrainService.arrival(train, it.next.name)?.format(hm) }
-                listOf((speed?.toString() ?: "—") to "時速 km/h", (trip?.let { "${it.nextMinutes} 分" } ?: "—") to (if (arrive != null) "表定 $arrive 到" else "約幾分鐘到"),
+                listOf((speed?.toString() ?: "—") to "時速 km/h", (trip?.let { "${it.terminalMinutes} 分" } ?: "—") to "到終點",
                     (trip?.let { "%.1f".format(java.util.Locale.US, it.nextKm) } ?: "—") to "距下一站 km").forEach { (v, l) ->
                     Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(ThinnOpticalMaterial.surface).padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(v, color = p.onSurface, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1)

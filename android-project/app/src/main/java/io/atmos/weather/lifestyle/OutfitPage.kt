@@ -91,7 +91,7 @@ fun OutfitPage(weather: WeatherSnapshot, stale: Boolean, onOpenSettings: () -> U
             SectionTitle("為什麼這樣穿", Icons.Rounded.Thermostat, IOSColors.red)
             val rain = weather.hourly.take(6).mapNotNull { it.precipitationProbabilityPct }.maxOrNull() ?: weather.nextHourRainProbabilityPct
             InsightTiles(
-                Triple("氣溫", "${io.atmos.weather.ui.Temp.of(weather.temperatureC)}°", weather.minTempC?.let { lo -> weather.maxTempC?.let { hi -> "今天 ${io.atmos.weather.ui.Temp.of(lo)}–${io.atmos.weather.ui.Temp.of(hi)}°" } }),
+                Triple("氣溫", "${io.atmos.weather.ui.Temp.of(weather.temperatureC)}°", weather.minTempC?.let { lo -> weather.maxTempC?.let { hi -> "今天 ${io.atmos.weather.ui.Temp.span(lo, hi)}°" } }),
                 Triple("體感", "${io.atmos.weather.ui.Temp.of(feels)}°", "偏好：${preferences.comfort.label}"),
                 Triple("6 小時降雨", rain?.let { "$it%" } ?: "—", weather.windKmh?.let { "風 ${it.roundToInt()} km/h" }),
             )

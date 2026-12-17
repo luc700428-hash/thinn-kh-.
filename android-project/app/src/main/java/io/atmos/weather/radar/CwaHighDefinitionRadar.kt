@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 import java.io.File
 import java.net.URL
 import java.time.LocalDateTime
@@ -50,7 +51,6 @@ internal object CwaHighDefinitionRadar {
     const val WEST=118.0;const val EAST=124.0;const val SOUTH=20.5;const val NORTH=26.5
     private val lock=Mutex()
     private var latest:RadarTimeline?=null
-    private val sourceLock=Mutex()
     private val name=Regex("CV1_TW_3600_(\\d{12})\\.png")
     private val clock=DateTimeFormatter.ofPattern("uuuuMMddHHmm").withResolverStyle(java.time.format.ResolverStyle.STRICT)
     fun covers(latitude:Double,longitude:Double)=latitude in SOUTH..NORTH && longitude in WEST..EAST
@@ -83,10 +83,25 @@ internal object CwaHighDefinitionRadar {
         require(time==frame.time)
         return file
     }
-    private suspend fun file(context:Context,frame:RadarFrame):File=sourceLock.withLock {
+    // One lock per frame (it was one for all): three frames download side by side, so the two
+    // hours of radar arrive in about a third of the time.
+    private val fileLocks=Array(16){kotlinx.coroutines.sync.Mutex()}
+    private val downloads=kotlinx.coroutines.sync.Semaphore(3)
+    private val trimLock=Any()
+
+    /**
+     * Warms the cache with the newest frame (on an unmetered network, shortly after launch) so the
+     * radar page opens on today's picture at once.
+     */
+    suspend fun prefetchLatest(context:Context) {
+        val frame=runCatching{timeline().frames.lastOrNull()}.getOrNull()?:return
+        runCatching{file(context,frame)}
+    }
+
+    private suspend fun file(context:Context,frame:RadarFrame):File=fileLocks[(frame.path.hashCode() and Int.MAX_VALUE)%fileLocks.size].withLock {
         val file=File(context.cacheDir,"cwa-radar-hd/${filename(frame)}")
         if(file.isFile && file.length() in 100..8_000_000)return@withLock file
-        val bytes=request("https://www.cwa.gov.tw/Data/radar/${filename(frame)}",8_000_000)
+        val bytes=downloads.withPermit{request("https://www.cwa.gov.tw/Data/radar/${filename(frame)}",8_000_000)}
         val bounds=BitmapFactory.Options().apply{inJustDecodeBounds=true}
         BitmapFactory.decodeByteArray(bytes,0,bytes.size,bounds)
         require(bounds.outWidth==3600 && bounds.outHeight==3600 && bounds.outMimeType=="image/png")
@@ -94,10 +109,12 @@ internal object CwaHighDefinitionRadar {
         val pending=File.createTempFile("radar-",".part",file.parentFile)
         try{pending.writeBytes(bytes);check(pending.renameTo(file))}finally{pending.delete()}
         // Bounded immutable observation cache: ~2h retained, <32MiB total.
-        var total=0L
-        file.parentFile!!.listFiles().orEmpty().filter{it.extension=="png"}.sortedByDescending{it.name}.forEach{
-            total+=it.length()
-            if((total>32L*1024*1024 || System.currentTimeMillis()-it.lastModified()>10_800_000L)&&it!=file)it.delete()
+        synchronized(trimLock) {
+            var total=0L
+            file.parentFile!!.listFiles().orEmpty().filter{it.extension=="png"}.sortedByDescending{it.name}.forEach{
+                total+=it.length()
+                if((total>64L*1024*1024 || System.currentTimeMillis()-it.lastModified()>10_800_000L)&&it!=file)it.delete()
+            }
         }
         file
     }

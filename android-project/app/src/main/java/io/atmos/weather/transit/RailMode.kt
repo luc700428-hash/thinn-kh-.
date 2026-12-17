@@ -103,23 +103,34 @@ object RailMode {
         }
         return best
     }
-    private fun alongOf(line: List<Station>): DoubleArray {
-        val out = DoubleArray(line.size); var acc = 0.0
-        for (i in 1 until line.size) { acc += km(line[i - 1].lat, line[i - 1].lon, line[i].lat, line[i].lon); out[i] = acc }
-        return out
-    }
+    /**
+     * Each station's distance along the line, measured the same way as [project] measures the
+     * train (it was measured another way before, so near a station the next stop could be wrong).
+     */
+    private fun alongOf(line: List<Station>): DoubleArray = DoubleArray(line.size) { i -> project(line, line[i].lat, line[i].lon).alongKm }
+
+    /** Track runs longer than straight lines between stations. */
+    private const val TRACK = 1.06
+    /** Average speed between stations, starts and stops included: what an arrival estimate should use. */
+    private fun typicalKmh(line: Line) = if (line == Line.HSR) 205.0 else 72.0
 
     /**
-     * The judgement. Needs about a minute of fixes. HSR: sustained 140 km/h or more within 3 km of the
-     * high-speed line. TRA: sustained 30–140 km/h within 2 km of a railway with the movement running
-     * along it; a road can run beside the track, so TRA is marked unconfirmed until the person agrees.
+     * The judgement, from about a minute of fixes.
+     *  - Which line: 高鐵 when the ride reached high-speed-rail speeds (150 km/h+) near its line, or
+     *    kept to the high-speed line away from any TRA track; otherwise TRA. A train slowing for a
+     *    station or a curve no longer flips between the two.
+     *  - Which way and the next station: along the line, with stations measured like the train.
+     *  - When: the remaining track length at a blend of the current speed and the line's usual
+     *    average, so a train cruising at 290 or braking for a station does not swing the estimate.
+     * [forced]: the person said which train they are on: judged with relaxed speeds and trusted.
      */
-    fun judge(samples: List<Sample>): Trip? {
+    fun judge(samples: List<Sample>, forced: Line? = null): Trip? {
         val recent = samples.filter { it.speedMs.isFinite() && it.speedMs >= 0 }.sortedBy { it.timeMs }
-        if (recent.size < 4 || recent.last().timeMs - recent.first().timeMs < 45_000L) return null
+        if (recent.size < 4 || recent.last().timeMs - recent.first().timeMs < (if (forced != null) 20_000L else 45_000L)) return null
         val speeds = recent.takeLast(8).map { it.speedMs }.sorted()
         val median = speeds[speeds.size / 2]
         val kmh = median * 3.6f
+        val peakKmh = recent.maxOf { it.speedMs } * 3.6f
         val last = recent.last(); val first = recent.first()
         fun trip(line: List<Station>, kind: Line, maxOff: Double, confident: Boolean): Trip? {
             val p0 = project(line, first.lat, first.lon); val p1 = project(line, last.lat, last.lon)
@@ -133,16 +144,29 @@ object RailMode {
             val nextIndex = if (south) along.indexOfFirst { it > p1.alongKm + .4 } else along.indexOfLast { it < p1.alongKm - .4 }
             if (nextIndex < 0) return null
             val terminal = if (south) line.last() else line.first()
-            val ms = median.toDouble().coerceAtLeast(1.0)
-            fun minutes(target: Double) = (abs(target - p1.alongKm) * 1000 / ms / 60).roundToInt().coerceAtLeast(1)
+            val typical = typicalKmh(kind)
+            val now = kmh.toDouble()
+            val etaKmh = (if (now < typical * .5) typical * .8 else (now + typical) / 2).coerceAtLeast(20.0)
+            fun minutes(target: Double) = (abs(target - p1.alongKm) * TRACK / etaKmh * 60).roundToInt().coerceAtLeast(1)
             val previous = line.getOrNull(if (south) nextIndex - 1 else nextIndex + 1)
             val ahead = if (south) line.drop(nextIndex) else line.take(nextIndex + 1).reversed()
             return Trip(kind, confident, kmh.roundToInt(), line[nextIndex], minutes(along[nextIndex]), terminal,
-                minutes(if (south) along.last() else 0.0), "往${terminal.name}", previous, ahead, abs(along[nextIndex] - p1.alongKm))
+                minutes(if (south) along.last() else 0.0), "往${terminal.name}", previous, ahead, abs(along[nextIndex] - p1.alongKm) * TRACK)
         }
-        if (kmh >= 140f) return trip(hsr, Line.HSR, 3.0, true)
-        if (kmh in 30f..140f) return trip(traWest, Line.TRA, 2.0, false) ?: trip(traSea, Line.TRA, 2.0, false)
-            ?: trip(traEast, Line.TRA, 2.0, false) ?: trip(traSouth, Line.TRA, 2.5, false)
-        return null
+        fun tra(confident: Boolean, off: Double) = trip(traWest, Line.TRA, off, confident) ?: trip(traSea, Line.TRA, off, confident)
+            ?: trip(traEast, Line.TRA, off, confident) ?: trip(traSouth, Line.TRA, off * 1.25, confident)
+        return when (forced) {
+            Line.HSR -> if (kmh >= 15f) trip(hsr, Line.HSR, 4.0, true) else null
+            Line.TRA -> if (kmh >= 10f) tra(true, 3.0) else null
+            null -> {
+                val nearHsr = project(hsr, last.lat, last.lon).offKm
+                val nearTra = listOf(traWest, traSea, traEast, traSouth).minOf { project(it, last.lat, last.lon).offKm }
+                when {
+                    (peakKmh >= 150f && kmh >= 60f) || (kmh >= 60f && nearHsr <= 1.5 && nearTra > 2.5) -> trip(hsr, Line.HSR, 3.5, true)
+                    kmh in 30f..145f -> tra(false, 2.0)
+                    else -> null
+                }
+            }
+        }
     }
 }

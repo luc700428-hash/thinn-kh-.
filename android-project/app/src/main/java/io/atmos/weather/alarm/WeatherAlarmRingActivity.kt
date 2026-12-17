@@ -412,7 +412,7 @@ internal fun alarmWeatherLine(reading: AlarmWeatherReading?, now: Long = System.
         "CLEAR", "SUNNY", "MOSTLY_CLEAR" -> "晴"; "PARTLY_CLOUDY", "FAIR" -> "多雲時晴"; "CLOUDY" -> "多雲"
         "RAIN", "DRIZZLE", "HEAVY_RAIN" -> "下雨"; "THUNDERSTORM" -> "雷雨"; "FOG" -> "有霧"; "SNOW" -> "下雪"; else -> null
     }
-    val range = if (r.lowC != null && r.highC != null) " · ${io.atmos.weather.ui.Temp.of(r.lowC)}–${io.atmos.weather.ui.Temp.of(r.highC)}°" else ""
+    val range = if (r.lowC != null && r.highC != null) " · ${io.atmos.weather.ui.Temp.span(r.lowC, r.highC)}°" else ""
     val rain = r.hours.mapNotNull { it.rainChancePct }.maxOrNull()?.takeIf { it >= 40 }?.let { " · 記得帶傘" }.orEmpty()
     return listOfNotNull(r.city.takeIf { it.isNotBlank() }, "${io.atmos.weather.ui.Temp.of(r.temperatureC)}°" + (condition?.let { " $it" } ?: "")).joinToString(" · ") + range + rain
 }

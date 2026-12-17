@@ -45,6 +45,14 @@ object Temp {
     fun of(c: Double): Int = TemperatureMath.shown(c, fahrenheit)
     fun of(c: Int): Int = of(c.toDouble())
     fun of(c: Float): Int = of(c.toDouble())
+    /**
+     * A low-to-high range: "-9° ~ -7°", "3° ~ 12°". A dash between the numbers read as "--7"
+     * whenever the high was below zero, so ranges use a spaced tilde and a degree on each end.
+     * Callers add the final "°".
+     */
+    fun span(lo: Double, hi: Double): String = "${of(lo)}° ~ ${of(hi)}"
+    fun span(lo: Int, hi: Int): String = span(lo.toDouble(), hi.toDouble())
+    fun span(lo: Float, hi: Float): String = span(lo.toDouble(), hi.toDouble())
     fun gap(d: Double): Int = TemperatureMath.gap(d, fahrenheit)
     fun gap(d: Int): Int = gap(d.toDouble())
     val unit: String get() = TemperatureMath.unit(fahrenheit)

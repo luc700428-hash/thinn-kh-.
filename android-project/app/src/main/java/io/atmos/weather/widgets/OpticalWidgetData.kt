@@ -10,7 +10,7 @@ import java.time.*
 import java.time.format.DateTimeFormatter
 
 /** One forecast day for the buddy widgets: 今天 / 明天 / 週三, "18–24°", "60%" (blank when low). */
-data class WidgetDay(val label:String,val range:String,val rain:String,val code:Int?)
+data class WidgetDay(val label:String,val range:String,val rain:String,val code:Int?,val low:Int?=null,val high:Int?=null)
 data class WidgetHour(val time:String,val temperature:String,val rain:String,val code:Int?,val day:Boolean=true)
 data class OpticalWidgetData(val city:String,val temperature:String,val condition:WeatherCondition,val day:Boolean,val stamp:Long,
  val age:WidgetPresentationRules.Freshness,val rain:String,val highLow:String,val humidity:String,val wind:String,val air:String,val uv:String,
@@ -26,7 +26,8 @@ data class OpticalWidgetData(val city:String,val temperature:String,val conditio
    val today=Instant.ofEpochMilli(now).atZone(zone).toLocalDate();val a=JSONArray(raw?:"[]")
    (0 until a.length()).mapNotNull{i->val o=a.getJSONObject(i);val date=LocalDate.ofEpochDay(o.getLong("day"))
     if(date.isBefore(today))null else WidgetDay(when(date){today->"今天";today.plusDays(1)->"明天";else->week[date.dayOfWeek.value-1]},
-     "${io.atmos.weather.ui.Temp.of(o.getInt("low"))}–${io.atmos.weather.ui.Temp.of(o.getInt("high"))}°",o.optInt("rain",-1).let{if(it>=20)"$it%" else ""},o.optInt("code",-1).takeIf{it>=0})}.take(7)
+     "${io.atmos.weather.ui.Temp.span(o.getInt("low"), o.getInt("high"))}°",o.optInt("rain",-1).let{if(it>=20)"$it%" else ""},o.optInt("code",-1).takeIf{it>=0},
+     io.atmos.weather.ui.Temp.of(o.getInt("low")),io.atmos.weather.ui.Temp.of(o.getInt("high")))}.take(7)
   }.getOrDefault(emptyList())
   fun read(context:Context):OpticalWidgetData{
    val p=context.getSharedPreferences("weather_cache",Context.MODE_PRIVATE);val now=System.currentTimeMillis();val stamp=p.getLong("widget_time",0);val age=WidgetPresentationRules.freshness(minOf(stamp,p.getLong("widget_observed_time",stamp)),now)

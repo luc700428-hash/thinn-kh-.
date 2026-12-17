@@ -400,33 +400,65 @@ private fun FamilyCardV2(p: FamilyCare.Person, w: WeatherSnapshot?, concerns: Li
 @Composable
 internal fun TransitPageV2() {
     val ctx = LocalContext.current
-    val dim = MaterialTheme.colorScheme.onSurfaceVariant
+    val p = MaterialTheme.colorScheme
     var driving by remember { mutableStateOf(LifeStore.drivingCard(ctx)) }
-    LifeHero(IOSColors.blue) {
-        Text("不用設定、不用按", color = MaterialTheme.colorScheme.onSurface, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(14.dp))
-        InsightTiles(Triple("高鐵模式", "≥140 km/h", "沿高鐵線"), Triple("火車模式", "30–140", "沿台鐵各線"), Triple("駕車模式", "20–150", "離鐵路 1.2 公里外"))
-    }
-    // 駕車模式 on its own full screen, with a floating window when you switch to a map.
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Brush.verticalGradient(listOf(Color(0xFF1B1E25), Color(0xFF0E1015))))
-        .clickable(onClickLabel = "進入駕車模式") { io.atmos.weather.transit.DrivingActivity.open(ctx) }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-        IOSIconTile(Icons.Rounded.DirectionsCar, IOSColors.blue, 44.dp); Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text("進入駕車模式", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        }
-        Icon(Icons.Rounded.ChevronRight, null, tint = Color.White.copy(alpha = .7f))
-    }
-    io.atmos.weather.transit.TrainPanel()
-    listOf(Triple(Icons.Rounded.Train, IOSColors.orange, "高鐵模式" to "顯示下一站、約幾分鐘到站，以及下一站和終點的天氣。"),
-        Triple(Icons.Rounded.DirectionsRailway, IOSColors.blue, "火車模式" to "搭火車時顯示前方路段天氣"),
-        Triple(Icons.Rounded.DirectionsCar, IOSColors.green, "駕車模式" to "大字顯示前方約 15 與 45 分鐘路段會不會下雨，全程不需要點按。")).forEach { (icon, tint, t) ->
-        Row(Modifier.fillMaxWidth().frosted(18.dp).padding(14.dp), verticalAlignment = Alignment.Top) {
-            IOSIconTile(icon, tint, 34.dp); Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(t.first, color = MaterialTheme.colorScheme.onSurface, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                Text(t.second, color = dim, fontSize = 14.sp, lineHeight = 20.sp)
+    val target = remember { io.atmos.weather.transit.AlightReminder.target(ctx) }
+    // Two large doors: on a train, or driving. Each says what it shows before you open it.
+    @Composable fun Door(title: String, line: String, chips: List<String>, icon: androidx.compose.ui.graphics.vector.ImageVector,
+                         colors: List<Color>, dark: Boolean, label: String, onOpen: () -> Unit) {
+        val ink = if (dark) Color.White else p.onSurface
+        Column(Modifier.fillMaxWidth().iosJellyPress().clip(RoundedCornerShape(26.dp)).background(Brush.linearGradient(colors))
+            .clickable(onClickLabel = label, onClick = onOpen).padding(18.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(52.dp).clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = if (dark) .14f else .55f)), contentAlignment = Alignment.Center) {
+                    Icon(icon, null, tint = if (dark) Color.White else colors.last().copy(alpha = 1f), modifier = Modifier.size(30.dp))
+                }
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(title, color = ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                    Text(line, color = ink.copy(alpha = .75f), fontSize = 14.sp, lineHeight = 19.sp)
+                }
+                Icon(Icons.Rounded.ChevronRight, null, tint = ink.copy(alpha = .7f))
             }
-            if (t.first == "駕車模式") GlassSwitch(driving, { driving = it; LifeStore.setDrivingCard(ctx, it) })
+            Spacer(Modifier.height(12.dp))
+            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                chips.forEach { c ->
+                    Text(c, color = ink, fontSize = 14.sp, modifier = Modifier.clip(RoundedCornerShape(99.dp))
+                        .background(Color.White.copy(alpha = if (dark) .12f else .45f)).padding(horizontal = 10.dp, vertical = 5.dp))
+                }
+            }
+        }
+    }
+    Door("搭車中", target?.let { "下車提醒：${it.second}" } ?: "高鐵與台鐵：下一站、到站時間、沿線天氣",
+        listOf("自動判斷車種", "下一站與進度", "下車提醒", "浮動視窗"), Icons.Rounded.Train,
+        listOf(Color(0xFFFFD3A6), Color(0xFFFF9A5A)), false, "進入搭車模式") { io.atmos.weather.transit.TrainActivity.open(ctx) }
+    Door("駕車模式", "大字顯示前方路段的雨、時速與測速照相", listOf("前方 15・45 分鐘降雨", "測速提醒", "小地圖", "全程免點按"),
+        Icons.Rounded.DirectionsCar, listOf(Color(0xFF2A2F3A), Color(0xFF0E1015)), true, "進入駕車模式") { io.atmos.weather.transit.DrivingActivity.open(ctx) }
+    SectionTitle("自動辨識", Icons.Rounded.Info, IOSColors.blue)
+    GlassSurface(Modifier.fillMaxWidth()) {
+        listOf(Triple(Icons.Rounded.Train, IOSColors.orange, "高鐵" to "時速曾達 150 公里以上，或沿高鐵線行駛"),
+            Triple(Icons.Rounded.DirectionsRailway, IOSColors.blue, "台鐵" to "時速 30–145 公里，沿台鐵路線前進"),
+            Triple(Icons.Rounded.DirectionsCar, IOSColors.green, "開車" to "離鐵路 1.2 公里以上、時速 20–150 公里")).forEachIndexed { i, (icon, tint, t) ->
+            if (i > 0) Box(Modifier.padding(start = 46.dp).fillMaxWidth().height(.5.dp).background(p.onSurface.copy(alpha = .10f)))
+            Row(Modifier.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                IOSIconTile(icon, tint, 32.dp); Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(t.first, color = p.onSurface, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Text(t.second, color = p.onSurfaceVariant, fontSize = 14.sp, lineHeight = 19.sp)
+                }
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Text("判斷不對時，在「搭車中」上方直接選高鐵或台鐵，馬上準確。", color = p.onSurfaceVariant, fontSize = 14.sp, lineHeight = 19.sp)
+    }
+    GlassSurface(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("天氣頁顯示駕車卡片", color = p.onSurface, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text("開車時，天氣頁上方自動出現前方路段的天氣。", color = p.onSurfaceVariant, fontSize = 14.sp, lineHeight = 19.sp)
+            }
+            GlassSwitch(driving, { driving = it; LifeStore.setDrivingCard(ctx, it) })
         }
     }
 }

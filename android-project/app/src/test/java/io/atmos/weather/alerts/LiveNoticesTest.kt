@@ -128,4 +128,31 @@ class LiveNoticesTest {
         }
         assertTrue(File(out, "dark-cards.png").length() > 0)
     }
+
+    /** Tablets and unfolded foldables: the page fills the pane, cards stay a readable width. */
+    @Test fun thePageFitsTabletsAndFoldables() {
+        val out = File("build/live-notices").apply { mkdirs() }
+        for ((name, size) in listOf("tablet" to (1280 to 800), "fold" to (673 to 841), "tablet-portrait" to (800 to 1280))) {
+            val (w, h) = size
+            val c = Robolectric.buildActivity(ComponentActivity::class.java).setup(); val a = c.get()
+            io.atmos.weather.stillAnimations(a)
+            val view = ComposeView(a)
+            view.setContent { ThinnAppTheme {
+                androidx.compose.runtime.CompositionLocalProvider(io.atmos.weather.ui.LocalWorkspaceLayout provides
+                    io.atmos.weather.ui.WorkspaceLayout(w.toFloat(), h.toFloat(), 1f, device = if (name == "fold") io.atmos.weather.ui.DeviceKind.FOLDABLE else io.atmos.weather.ui.DeviceKind.TABLET)) {
+                    io.atmos.weather.ui.WorkspacePageDialog({}, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+                        LiveNoticesContent("苗栗縣苗栗市", notices(), now, zone) {}
+                    }
+                }
+            } }
+            val parent = FrameLayout(a).apply { addView(view, ViewGroup.LayoutParams(w, h)) }; a.setContentView(parent)
+            repeat(4) {
+                shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(300))
+                parent.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY)); parent.layout(0, 0, w, h)
+            }
+            val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { parent.draw(Canvas(it)) }
+            File(out, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            c.pause().stop().destroy()
+        }
+    }
 }

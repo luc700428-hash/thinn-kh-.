@@ -302,8 +302,11 @@ private fun PlayStoreUpdatePage(onClose: () -> Unit) {
         }
         lifecycle.addObserver(observer); onDispose { lifecycle.removeObserver(observer) }
     }
-    val outside = remember { PlayMove.installedOutsidePlay(context) }
-    val notes = remember { InstalledReleaseNotes.read(context) }
+    // Read off the main thread: parsing the notes and asking the package manager while the page
+    // slid in made it stutter.
+    val outside by produceState(false) { value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { PlayMove.installedOutsidePlay(context) } }
+    val notes by produceState(emptyList<Pair<InstalledReleaseNotes.Kind, String>>()) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { InstalledReleaseNotes.read(context) } }
     UpdateCenterContent(
         state = state,
         installed = BuildConfig.VERSION_NAME,
