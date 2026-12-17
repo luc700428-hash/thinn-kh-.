@@ -42,6 +42,7 @@
 0175b3c2	Fechar
 0176b710	Precipitação
 01851f75	Atenção a raios, rajadas fortes e pancadas de chuva; se estiver na rua, abrigue-se.
+01953f99	Usa a previsão de chuva de 15 minutos para avisar antes de começar.
 0197dce7	Cinza névoa
 01a610de	Alertas, terremotos e mapa do seu condado
 01acc89b	N.º {0}
@@ -401,6 +402,7 @@
 12589468	Proteção contra chuva
 126195a1	Ming como a dos livros
 126a85a4	Monitorando ao vivo; pare ou desafixe pela notificação
+12830bf8	Agora {0}
 128ad219	Sino claro
 128d56e4	Experimentar
 1292d915	Filme
@@ -420,6 +422,7 @@
 13230929	Calça quente e meias, com camada térmica se precisar; proteja os tornozelos do vento
 133c6efd	Toque para tocar por um minuto
 13448de7	Pôr do sol
+134cc0c4	Intervalo mínimo entre alertas
 1353d46b	UV muito forte
 135841e4	O chão pode estar escorregadio; ande com cuidado
 1359c33e	Suva
@@ -687,6 +690,7 @@
 1f66ac32	Antes de sair
 1f750838	Ainda não há chance de chuva; confira o radar e a previsão oficial antes de sair
 1f7cc83e	Notificações do sistema
+1f7fb1c7	Música de festas
 1f87192c	Intensidade na estação 4+
 1fb5a55c	Relatório de terremoto: {0}
 1fbda2b3	Radar fixo à frente
@@ -739,8 +743,10 @@
 21d973e2	Kaohsiung
 21e075fe	Atenção
 21e447c6	Ao largo do oeste de Sumatra (simulado)
+21eb4ce7	Alertas de chuva
 21ebab26	Reprodução de um terremoto histórico. Não está acontecendo agora e não é um alerta ao vivo.
 21fac0d5	Aleatório
+22141ed7	Só chuva forte
 22307f71	Istambul
 22350ce8	Nenhum push recente de terremoto
 225014f0	Tipos de alerta e sons
@@ -777,6 +783,7 @@
 2379ea84	Violeta estrelado
 237ed67c	Dubai
 238fa169	Voz da reprodução histórica
+23935a6d	Pela previsão de chuva de 15 minutos
 239f6903	Jade
 23a5ca23	Azul oceano
 23eb6682	Informação mostrada
@@ -930,6 +937,7 @@
 2b873f82	Nível alto dos rios
 2b8765da	Baixas temperaturas
 2ba2762a	Boa
+2baa0261	Qualquer chuva
 2bb1f13d	Mín 
 2bbd9357	Não é possível verificar o horário oficial de emissão
 2bd0655f	Esta dica usa dados do tempo antigos; atualize antes de sair.
@@ -1113,6 +1121,7 @@
 34ed7e1b	Correções e melhorias
 34f2e62b	Modo astro {0} / {1} · faltam cerca de {2}:{3} · não toque no celular
 34f9f390	Agasalhe-se e fique atento às condições da pista
+34fdc15f	Quando está chovendo e vai parar em 20 minutos.
 35075bdc	Temporizador
 35134805	O comunicado selecionado expirou e não aparece como alerta atual.
 35213971	Volume do alerta
@@ -1254,6 +1263,7 @@
 3b145066	Feliz solstício de inverno · não esqueça o tangyuan
 3b1e0b24	Há um alerta real agora; o simulado foi interrompido
 3b2aaafd	Cor {0}
+3b365035	Com quanta antecedência
 3b41e400	Último relatório de terremoto · compilado por terceiros
 3b56e1f6	{1}{2} a partir das {0}
 3b665ca8	Manga comprida
@@ -1561,6 +1571,7 @@
 49c9fb64	Sol, chuva, trovoada e neve
 49cfeb76	Intensidade 7
 49d6277b	Taiwan · {0}
+49f3e117	Emitido pela CWA
 4a015b5e	Digite um número válido
 4a1ab001	Emitido oficialmente: {0}
 4a20f157	Boa noite: o tempo de amanhã em {0}
@@ -1609,6 +1620,7 @@
 4c3732dc	Trovoada
 4c3c8314	Source Han Sans JP
 4c55839b	Cores: intensidade estimada pela fonte · os anéis de onda são ilustrativos, não previsões de chegada
+4c65ea69	Avisar quando a chuva estiver chegando
 4c696afc	Isóbaras a cada 4 hPa (1000 hPa em negrito), isotermas a cada 3°C, barbelas de vento em nós; H é alta pressão e L baixa pressão. Depois de "agora" é a previsão do modelo: quanto mais longe, mais incerta.
 4c8d0be1	USGS · até 2.000 km e grandes sismos no mundo
 4c8d100e	Emitido {0}
@@ -1765,6 +1777,7 @@
 5411724c	Graves e agudos alternados, suave e aquático
 541183bc	Bermuda respirável ou calça leve
 5413d7f5	Uma assinatura bem-sucedida não significa que o backend está implantado nem que há uma fonte legal de alertas em tempo real. Antes de ativar, é preciso concluir o Cloudflare Worker, o envio pelo FCM e os testes em aparelhos reais.
+5414af16	CWA {0}
 5444f069	Teatro Nacional de Taichung
 54474c32	Escala do diálogo
 546dfda6	Globo inteiro
@@ -1961,6 +1974,7 @@
 5c1cdf24	 km
 5c2312e2	manhã
 5c2ae976	Azul-marinho
+5c347fc4	A chuva para em cerca de {0} min e não volta por pelo menos meia hora.
 5c4f1662	Estação de terceiros da ExpTech {0}: {1}, confirmado repetidamente; não é um alerta oficial de terremoto
 5c527ac5	Feliz
 5c5cf429	Aplica-se às temperaturas, máximas e mínimas e sensação térmica.
@@ -1978,6 +1992,7 @@
 5ced2c95	Limpar data de vencimento
 5cf00315	O mecanismo de anúncio escolhido não está instalado; o som do alarme toca normalmente
 5d02c38c	Céu do tempo
+5d08114c	A chuva vai parar
 5d094bc7	Sino claro (clássico)
 5d0981e6	Intensidade do cenário do simulado (fictícia)
 5d1a8020	Fonte de dados de terceiros · não é um alerta governamental de desastres
@@ -2087,6 +2102,7 @@
 621e77e5	Não precisa
 62268ba5	Reduzir mapa do tufão
 6263e97e	Este aparelho tem motor háptico; a intensidade real depende do hardware e do sistema.
+6266a322	Avisar quando a chuva estiver parando
 62672307	Suo fácil
 627fb47b	O Papai Noel voltou em segurança ao Polo Norte.
 628183a9	Ainda não há dados do tempo; volte à tela inicial para atualizar.
@@ -2139,6 +2155,7 @@
 64e3649b	Média · limite {0}
 64ebe5c5	Burj Khalifa, Dubai
 650720ea	Hmm~
+650c164e	Horário silencioso
 651260e9	Três pulsos
 651c1ea1	Profundidade de {0} quilômetros.
 6520417f	ExpTech · fluxo de dados em tempo real
@@ -2228,6 +2245,7 @@
 69048731	Alertas
 6908ba37	Desastres cobertos
 693c6e93	Chuva {0}%
+694c2856	A chuva para em minutos — pode se preparar para sair.
 69682abb	, atenção à velocidade
 696942d7	Uma vibração suave ao fazer carinho no companheiro
 69728cf6	TREM-Net RTS / ExpTech EEW · transmissão de terceiros
@@ -2255,6 +2273,7 @@
 6a144121	Número
 6a47fdde	Shindo
 6a617a50	Pesquisar cidades
+6a6b71b3	Em breve {0}
 6a810d8c	, limite {0} km/h neste trecho, respeite
 6a88716b	Long Cang
 6a8ef22d	Carregando a previsão de chuva de 15 min…
@@ -2290,6 +2309,7 @@
 6be73fb8	Calculando
 6be8fd9a	Magnitude
 6bef82ba	Não configurado
+6bf5a5ce	A chuva para em cerca de {0} min
 6bfcd9af	Notificações {0}
 6c16c748	Look
 6c1e761e	Hora atual
@@ -2383,6 +2403,7 @@
 707e3d48	Beleza no retrato · suavização e clareamento da pele ao vivo; ao salvar, o rosto é afinado e os olhos aumentados
 70973518	Lista nacional integrada
 709d8b39	Altas e baixas
+70c321ae	Que chuva
 70c67874	Texto da notificação
 70cacae9	Três tons de vidro que sobem e descem
 70d751d0	Alertas EEW recebidos mais recentes
@@ -2440,6 +2461,7 @@
 739ba771	Instalado 
 73a12cd7	A atualização nacional não terminou; mostrando dados em cache. Confira os horários dos comunicados.
 73bb1f16	Dois tons de vidro, leves
+73c3b09d	Grandes variações de temperatura
 73d0535d	Central de configurações de terremotos
 73e1bdc8	Conteúdo
 73eb0302	Relógio e companheiro
@@ -2567,6 +2589,7 @@
 7ac8fd84	Usa a forma de pagamento da sua Conta do Google
 7afd5888	Relatório oficial da CWA
 7affd689	O volume do ambiente está em 0%; arraste para a direita para ativar
+7b0c07f2	Música de festas no Natal, Ano Novo, Ano Novo Lunar, Meio do Outono e Halloween
 7b47e811	Verificando atualizações
 7b4a2e99	Aplicado à tela inicial e aos widgets; volta aos dados oficiais em {0}. Obrigado!
 7b4bf99f	Custos dos alertas de terremoto, dos alertas e dos dados meteorológicos
@@ -3038,6 +3061,7 @@
 921fc707	Início do tempo
 9224449e	Selecionado
 922642ef	Tóquio
+923af7f0	Estimado a partir da previsão
 9243ee76	Estimativa
 92520881	Sons e voz
 925cd0ac	Alimentos secos e enlatados (prontos para comer)
@@ -3217,6 +3241,7 @@
 9a3c9e08	Vibrar ao fazer carinho
 9a48d7df	Busan
 9a5446b3	PM 
+9a67ca57	Encerrado
 9a76a1de	Temporal
 9a8d29c5	Dados do modelo indisponíveis agora; as imagens de satélite continuam disponíveis
 9a96b50f	Manhã na cidade
@@ -3352,6 +3377,7 @@
 9ff1c457	Tempo estável
 a0029ce7	Bogotá
 a0096ff2	Faz carinho de novo~
+a0206b0e	Soneca {0} min
 a022bd27	Meia-noite
 a02eb2c9	Sim: agora não está frio, mas vai esfriar em seis horas
 a02eb66f	Não vai verificar sozinho. Volte aqui e toque em "Verificar atualizações" quando quiser.
@@ -3612,7 +3638,9 @@ abaa7019	Pode ter chegado
 abda270a	Lembra você de levar casaco quando a noite for 7° ou mais mais fria que agora
 abf35089	NE
 ac08328b	Alertas inteligentes
+ac10d540	A chuva para em minutos
 ac14908d	A solicitação não apareceu? Ative nas configurações do sistema
+ac19fdef	Outros alertas do tempo
 ac398f1f	Chuva {0} · vento {1}
 ac4ec78a	Escolher trabalho / escola
 ac53c2f0	Índice de estresse térmico
@@ -3799,6 +3827,7 @@ b499c6c7	Baixa visibilidade
 b4a86a97	Garoa moderada
 b4af5cba	Não concedido
 b4b062ae	Sensação térmica de cerca de {0}°C; use casaco quente e camadas.
+b4b7174a	Últimas 48 horas
 b4ccbd8f	Ao tocar
 b4cd4e90	Notificações em destaque da Xiaomi / Super Island
 b4cfb1c9	Data de vencimento {0}
@@ -4385,6 +4414,7 @@ d02494f3	Regular
 d025b55f	Últimos dados de estações: {0}
 d025d2b7	Trajetória oficial
 d028900d	{0} · previsão de chuva de curto prazo verificada
+d02b31a0	Sem alertas de chuva ou do tempo nesse horário. Alertas de terremoto e avisos da CWA continuam chegando.
 d0437548	Iluminação {0}%
 d047fe2f	Dia Nacional
 d0543df4	Templo Chaotian, Beigang
@@ -4945,6 +4975,7 @@ ed31f894	Tamanho do texto
 ed358cd0	1 km
 ed39b901	Apoiar
 ed4324a4	Desativar astro
+ed4f6367	Chuva perceptível ou mais
 ed5fc53b	Um lanchinho por mês
 ed7fe585	Temperatura de hoje, o que vestir, se leva guarda-chuva, qualidade do ar e UV
 ed917ff9	Curral de pedra dos Dois Corações, Qimei

@@ -48,6 +48,28 @@ class LiveNoticesTest {
         return LiveNotices.all(rain, LiveNotices.severe(listOf(storm), emptyList(), now), now)
     }
 
+    /** 通知設定: how early and how heavy decide whether rain is announced; 「雨快停了」 only for a real stop. */
+    @Test fun rainSettingsDecideTheNotification() {
+        val light = slots(0.0, 0.0, .3, .3, .3, 0.0, 0.0, 0.0, 0.0) // 1.2 mm/h in 30 min
+        assertEquals(30, RainSoon.decide(light, now)!!.minutes)
+        assertNull(RainSoon.decide(light, now, leadMinutes = 15))           // too far ahead
+        assertNull(RainSoon.decide(light, now, minMmPerHour = 4.0))         // too light for 明顯的雨以上
+        val heavy = slots(0.0, 0.0, 1.0, 4.5, 2.0, 0.0, 0.0, 0.0, 0.0)
+        assertEquals(30, RainSoon.decide(heavy, now, 60, 15.0)!!.minutes)  // 18 mm/h at its worst: 大雨
+        // Raining now, dry in 15 minutes and staying dry: 雨快停了.
+        assertEquals(15, RainSoon.stopping(slots(.5, 0.0, 0.0, 0.0, 0.0), now))
+        assertNull(RainSoon.stopping(slots(.5, 0.0, .6, 0.0, 0.0), now))   // only a pause
+        assertNull(RainSoon.stopping(slots(.5, .5, .5, 0.0, 0.0), now))    // stops later than 20 minutes
+        // Official notices are red on the home card; our own forecast notices are not.
+        val list = notices()
+        assertTrue(LiveNotices.official(list.first { it.id.startsWith("cwa-") }))
+        assertTrue(!LiveNotices.official(list.first { it.id == "rain" }))
+        // History keeps each notice once and drops what is older than two days.
+        val merged = LiveNoticeHistory.merge(emptyList(), list, now)
+        assertEquals(2, LiveNoticeHistory.merge(merged, list, now).size)
+        assertEquals(0, LiveNoticeHistory.merge(merged, emptyList(), now.plusSeconds(3 * 86_400L)).size)
+    }
+
     @Test fun eachNoticeSaysWhenItStartsAndEnds() {
         val list = notices()
         assertEquals(listOf("cwa-大雷雨特報", "rain"), list.map { it.id }) // happening now comes first

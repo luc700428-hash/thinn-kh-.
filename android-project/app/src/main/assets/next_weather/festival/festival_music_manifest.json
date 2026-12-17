@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "next_weather/festival/christmas.wav",
+      "song": "christmas",
+      "tune": "Jingle Bells (J. L. Pierpont, 1857) and Deck the Halls (traditional Welsh)",
+      "rights": "public domain",
+      "authorship": "Synthesised and arranged for thinn-khi (tools/synth_festival_music.c); no recordings",
+      "sha256": "a5e90b726c39020d7d7005cbcf2521ce7f9c033b50a40262e8f99dfb6cb36b32",
+      "sample_rate": 22050,
+      "seconds": 60.58
+    },
+    {
+      "path": "next_weather/festival/new_year.wav",
+      "song": "new_year",
+      "tune": "Auld Lang Syne (traditional Scottish melody)",
+      "rights": "public domain",
+      "authorship": "Synthesised and arranged for thinn-khi (tools/synth_festival_music.c); no recordings",
+      "sha256": "133ac7dcc8e3338e28c4789e2d3c6d8c8ae56bad24671a248139bef984798c9d",
+      "sample_rate": 22050,
+      "seconds": 50.86
+    },
+    {
+      "path": "next_weather/festival/lunar_new_year.wav",
+      "song": "lunar_new_year",
+      "tune": "Original melody written for thinn-khi",
+      "rights": "original",
+      "authorship": "Synthesised and arranged for thinn-khi (tools/synth_festival_music.c); no recordings",
+      "sha256": "09cf23258b4aabd90c55b6676b2e6d405d76a9fec749cc6368c7d63b0d0af556",
+      "sample_rate": 22050,
+      "seconds": 25.62
+    },
+    {
+      "path": "next_weather/festival/mid_autumn.wav",
+      "song": "mid_autumn",
+      "tune": "Original melody written for thinn-khi",
+      "rights": "original",
+      "authorship": "Synthesised and arranged for thinn-khi (tools/synth_festival_music.c); no recordings",
+      "sha256": "ad756244a555120ac6c7659d3581996dcda337a83f205124b33f2f825887606c",
+      "sample_rate": 22050,
+      "seconds": 55.85
+    },
+    {
+      "path": "next_weather/festival/halloween.wav",
+      "song": "halloween",
+      "tune": "Original melody written for thinn-khi",
+      "rights": "original",
+      "authorship": "Synthesised and arranged for thinn-khi (tools/synth_festival_music.c); no recordings",
+      "sha256": "34d8f9b934e5835282bc6f21b5e49c86ddddd4dad0ac000333de31604ebcfabe",
+      "sample_rate": 22050,
+      "seconds": 39.88
+    }
+  ]
+}

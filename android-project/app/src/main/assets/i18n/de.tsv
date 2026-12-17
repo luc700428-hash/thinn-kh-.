@@ -42,6 +42,7 @@
 0175b3c2	Schließen
 0176b710	Niederschlag
 01851f75	Achtung vor Blitzen, starken Böen und Starkregen; wer draußen ist, sollte ins Haus gehen.
+01953f99	Nutzt die 15-Minuten-Regenvorhersage und warnt vor Beginn.
 0197dce7	Nebelgrau
 01a610de	Warnungen, Erdbeben und Karte deines Kreises
 01acc89b	Nr. {0}
@@ -401,6 +402,7 @@
 12589468	Regenschutz
 126195a1	Ming-Schrift wie im Buch
 126a85a4	Live-Überwachung; über die Benachrichtigung beenden oder lösen
+12830bf8	Aktiv {0}
 128ad219	Helle Glocke
 128d56e4	Ausprobieren
 1292d915	Film
@@ -420,6 +422,7 @@
 13230929	Warme Hose + Socken, bei Bedarf Thermo-Unterwäsche; Knöchel vor Wind schützen
 133c6efd	Antippen, um eine Minute abzuspielen
 13448de7	Abendrot
+134cc0c4	Mindestabstand zwischen Hinweisen
 1353d46b	UV zu stark
 135841e4	Der Boden kann rutschig sein; geh vorsichtig
 1359c33e	Suva
@@ -687,6 +690,7 @@
 1f66ac32	Vor dem Losgehen
 1f750838	Noch keine Regenwahrscheinlichkeit; vor dem Losgehen Radar und amtliche Vorhersage prüfen
 1f7cc83e	Systembenachrichtigungen
+1f7fb1c7	Festtagsmusik
 1f87192c	Stationsintensität 4+
 1fb5a55c	Erdbebenbericht: {0}
 1fbda2b3	Fester Blitzer voraus
@@ -739,8 +743,10 @@
 21d973e2	Kaohsiung
 21e075fe	Achtung
 21e447c6	Vor Westsumatra (simuliert)
+21eb4ce7	Regenhinweise
 21ebab26	Wiedergabe eines historischen Erdbebens. Es geschieht nicht jetzt und ist keine Live-Warnung.
 21fac0d5	Zufällig
+22141ed7	Nur Starkregen
 22307f71	Istanbul
 22350ce8	Keine aktuellen Erdbeben-Pushs
 225014f0	Warnungsarten und Töne
@@ -777,6 +783,7 @@
 2379ea84	Sternenviolett
 237ed67c	Dubai
 238fa169	Stimme für historische Wiedergaben
+23935a6d	Aus der 15-Minuten-Regenvorhersage
 239f6903	Jade
 23a5ca23	Ozeanblau
 23eb6682	Angezeigte Infos
@@ -930,6 +937,7 @@
 2b873f82	Hochwasser in Flüssen
 2b8765da	Tiefe Temperaturen
 2ba2762a	Gut
+2baa0261	Jeder Regen
 2bb1f13d	Tief 
 2bbd9357	Der offizielle Ausgabezeitpunkt lässt sich nicht prüfen
 2bd0655f	Dieser Vorschlag beruht auf älteren Wetterdaten; vor dem Losgehen bitte aktualisieren.
@@ -1113,6 +1121,7 @@
 34ed7e1b	Fehlerbehebungen und Verbesserungen
 34f2e62b	Astromodus {0} / {1} · noch etwa {2}:{3} · Telefon nicht berühren
 34f9f390	Warm halten und auf den Straßenzustand achten
+34fdc15f	Wenn es regnet und binnen 20 Minuten aufhört.
 35075bdc	Selbstauslöser
 35134805	Die gewählte Meldung ist abgelaufen und wird nicht als aktuelle Warnung angezeigt.
 35213971	Warnlautstärke
@@ -1254,6 +1263,7 @@
 3b145066	Frohe Wintersonnenwende · Tangyuan nicht vergessen
 3b1e0b24	Es gibt gerade eine echte Warnung; die Übung wurde beendet
 3b2aaafd	Farbe {0}
+3b365035	Wie früh
 3b41e400	Neuester Erdbebenbericht · von Dritten zusammengestellt
 3b56e1f6	{1}{2} ab {0}
 3b665ca8	Langarm
@@ -1561,6 +1571,7 @@
 49c9fb64	Sonne, Regen, Gewitter und Schnee
 49cfeb76	Intensität 7
 49d6277b	Taiwan · {0}
+49f3e117	Von der CWA herausgegeben
 4a015b5e	Bitte eine gültige Zahl eingeben
 4a1ab001	Amtlich ausgegeben: {0}
 4a20f157	Guten Abend – das Wetter morgen in {0}
@@ -1609,6 +1620,7 @@
 4c3732dc	Gewitter
 4c3c8314	Source Han Sans JP
 4c55839b	Farben: von der Quelle erwartete Intensität · Wellenkreise schematisch, keine Ankunftsprognose
+4c65ea69	Vor Regen benachrichtigen
 4c696afc	Isobaren alle 4 hPa (1000 hPa fett), Isothermen alle 3 °C, Windfahnen in Knoten; H ist Hochdruck, L Tiefdruck. Nach „jetzt“ folgt die Modellvorhersage – je weiter, desto unsicherer.
 4c8d0be1	USGS · im Umkreis von 2.000 km und große Beben weltweit
 4c8d100e	Ausgegeben {0}
@@ -1765,6 +1777,7 @@
 5411724c	Tief und hoch im Wechsel, weich und wässrig
 541183bc	Atmungsaktive Shorts oder leichte lange Hose
 5413d7f5	Ein erfolgreiches Abo bedeutet weder, dass das Backend bereitsteht, noch, dass eine rechtmäßige Echtzeit-Warnquelle vorliegt. Vor dem Aktivieren müssen Cloudflare Worker, FCM-Versand und Tests auf echten Geräten abgeschlossen sein.
+5414af16	CWA {0}
 5444f069	Nationaltheater Taichung
 54474c32	Dialog-Skalierung
 546dfda6	Ganze Welt
@@ -1961,6 +1974,7 @@
 5c1cdf24	 km
 5c2312e2	Vormittag
 5c2ae976	Marineblau
+5c347fc4	Der Regen hört in etwa {0} Min. auf und bleibt mindestens eine halbe Stunde aus.
 5c4f1662	ExpTech-Drittanbieterstation {0}: {1}, mehrfach bestätigt; keine amtliche Erdbebenwarnung
 5c527ac5	Fröhlich
 5c5cf429	Gilt für Temperaturen, Höchst- und Tiefstwerte und gefühlte Temperatur.
@@ -1978,6 +1992,7 @@
 5ced2c95	Ablaufdatum löschen
 5cf00315	Die gewählte Ansage-Sprachausgabe ist nicht installiert; der Weckton spielt normal
 5d02c38c	Wetterhimmel
+5d08114c	Regen hört bald auf
 5d094bc7	Helle Glocke (klassisch)
 5d0981e6	Intensität des Übungsszenarios (fiktiv)
 5d1a8020	Datenquelle eines Drittanbieters · keine staatliche Katastrophenwarnung
@@ -2087,6 +2102,7 @@
 621e77e5	Nicht nötig
 62268ba5	Taifunkarte verkleinern
 6263e97e	Dieses Gerät unterstützt einen Haptikmotor; die tatsächliche Stärke hängt von Hardware und System ab.
+6266a322	Benachrichtigen, wenn der Regen aufhört
 62672307	Schwitze leicht
 627fb47b	Der Weihnachtsmann ist sicher am Nordpol zurück.
 628183a9	Noch keine Wetterdaten; zum Aktualisieren zum Startbildschirm zurückkehren.
@@ -2139,6 +2155,7 @@
 64e3649b	Durchschnitt · Limit {0}
 64ebe5c5	Burj Khalifa, Dubai
 650720ea	Mmm~
+650c164e	Ruhezeiten
 651260e9	Drei Impulse
 651c1ea1	Tiefe {0} Kilometer.
 6520417f	ExpTech · Datenstrom im Sekundentakt
@@ -2228,6 +2245,7 @@
 69048731	Warnungen
 6908ba37	Gefahrenarten
 693c6e93	Regen {0}%
+694c2856	Der Regen hört gleich auf – Zeit, sich fertig zu machen.
 69682abb	, aufs Tempo achten
 696942d7	Leichtes Vibrieren beim Streicheln des Freundes im Widget
 69728cf6	TREM-Net RTS / ExpTech EEW · Drittanbieter-Stream
@@ -2255,6 +2273,7 @@
 6a144121	Zahl
 6a47fdde	Shindo
 6a617a50	Städte suchen
+6a6b71b3	Bald {0}
 6a810d8c	, Limit {0} km/h in diesem Abschnitt
 6a88716b	Long Cang
 6a8ef22d	15-Minuten-Regenprognose wird geladen…
@@ -2290,6 +2309,7 @@
 6be73fb8	Wird berechnet
 6be8fd9a	Magnitude
 6bef82ba	Nicht eingerichtet
+6bf5a5ce	Regen hört in etwa {0} Min. auf
 6bfcd9af	Benachrichtigungen {0}
 6c16c748	Outfit
 6c1e761e	Aktuelle Zeit
@@ -2383,6 +2403,7 @@
 707e3d48	Porträt-Beauty · Haut live glätten und aufhellen; Gesicht verschlanken und Augen vergrößern beim Speichern
 70973518	Integrierte landesweite Liste
 709d8b39	Hochs und Tiefs
+70c321ae	Welcher Regen
 70c67874	Benachrichtigungstext
 70cacae9	Drei auf- und absteigende Glastöne
 70d751d0	Zuletzt empfangene EEW-Warnungen
@@ -2440,6 +2461,7 @@
 739ba771	Installiert 
 73a12cd7	Landesweite Aktualisierung unvollständig; zwischengespeicherte Daten werden angezeigt. Prüfe die Meldungszeiten.
 73bb1f16	Zwei Glastöne, leicht
+73c3b09d	Große Temperaturschwankungen
 73d0535d	Erdbeben-Einstellungszentrale
 73e1bdc8	Inhalt
 73eb0302	Uhr und Begleiter
@@ -2567,6 +2589,7 @@
 7ac8fd84	Nutzt die Zahlungsmethode deines Google-Kontos
 7afd5888	Amtlicher CWA-Bericht
 7affd689	Lautstärke der Klangkulisse ist 0 %; zum Aktivieren nach rechts ziehen
+7b0c07f2	Festtagsmusik an Weihnachten, Neujahr, Mondneujahr, Mittherbst und Halloween
 7b47e811	Suche nach Updates
 7b4a2e99	Auf Startseite und Widgets angewendet; in {0} zurück zu den offiziellen Daten. Danke!
 7b4bf99f	Kosten für Erdbebenwarnungen, Wetterwarnungen und Wetterdaten
@@ -3038,6 +3061,7 @@
 921fc707	Wetter-Start
 9224449e	Ausgewählt
 922642ef	Tokio
+923af7f0	Aus der Vorhersage geschätzt
 9243ee76	Schätzung
 92520881	Signaltöne und Sprache
 925cd0ac	Trockennahrung und Konserven (verzehrfertig)
@@ -3217,6 +3241,7 @@
 9a3c9e08	Vibrieren beim Streicheln
 9a48d7df	Busan
 9a5446b3	nachm. 
+9a67ca57	Beendet
 9a76a1de	Sturm
 9a8d29c5	Modelldaten derzeit nicht verfügbar; Satellitenbilder sind weiterhin abrufbar
 9a96b50f	Stadtmorgen
@@ -3352,6 +3377,7 @@
 9ff1c457	Stabiles Wetter
 a0029ce7	Bogotá
 a0096ff2	Streichel mich nochmal~
+a0206b0e	Schlummern {0} Min.
 a022bd27	Mitternacht
 a02eb2c9	Ja – jetzt ist es nicht kalt, aber innerhalb von 6 Stunden kühlt es ab
 a02eb66f	Es wird nicht automatisch geprüft. Tippe hier bei Bedarf auf „Nach Updates suchen".
@@ -3612,7 +3638,9 @@ abaa7019	Möglicherweise schon eingetroffen
 abda270a	Erinnert an eine Jacke, wenn es heute Nacht 7° oder mehr kälter wird als jetzt
 abf35089	NO
 ac08328b	Intelligente Hinweise
+ac10d540	Regen hört in wenigen Minuten auf
 ac14908d	Keine Abfrage erschienen? In den Systemeinstellungen aktivieren
+ac19fdef	Weitere Wetterhinweise
 ac398f1f	Regen {0} · Wind {1}
 ac4ec78a	Arbeit / Schule wählen
 ac53c2f0	Hitzestressindex
@@ -3799,6 +3827,7 @@ b499c6c7	Schlechte Sicht
 b4a86a97	Mäßiger Nieselregen
 b4af5cba	Nicht erteilt
 b4b062ae	Gefühlt etwa {0} °C; warme Jacke und mehrere Schichten.
+b4b7174a	Letzte 48 Stunden
 b4ccbd8f	Beim Tippen
 b4cd4e90	Xiaomi-Fokusbenachrichtigungen / Super Island
 b4cfb1c9	Ablaufdatum {0}
@@ -4385,6 +4414,7 @@ d02494f3	Eher schlecht
 d025b55f	Neueste Stationsdaten: {0}
 d025d2b7	Offizielle Zugbahn
 d028900d	{0} · geprüfte Kurzfrist-Regenvorhersage
+d02b31a0	In dieser Zeit keine Regen- und Wetterhinweise. Erdbebenwarnungen und CWA-Warnungen kommen weiterhin.
 d0437548	Beleuchtung {0} %
 d047fe2f	Nationalfeiertag
 d0543df4	Chaotian-Tempel, Beigang
@@ -4945,6 +4975,7 @@ ed31f894	Schriftgröße
 ed358cd0	1 km
 ed39b901	Unterstützen
 ed4324a4	Astro ausschalten
+ed4f6367	Spürbarer Regen oder mehr
 ed5fc53b	Ein monatlicher Snack
 ed7fe585	Heutige Temperatur, Kleidung, ob ein Schirm nötig ist, Luftqualität und UV
 ed917ff9	Zwei-Herzen-Steinwehr, Qimei

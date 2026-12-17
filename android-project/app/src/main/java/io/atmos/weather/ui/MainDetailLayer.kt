@@ -34,6 +34,16 @@ fun androidx.compose.ui.Modifier.hiddenUnderDetail(): androidx.compose.ui.Modifi
     this.then(androidx.compose.ui.Modifier.drawWithContent { if (!DetailCover.covered) drawContent() })
 
 /**
+ * Pages that cover the screen hide the phone's floating tab bar (設定 and 搜尋 used to sit on top of
+ * their content). Any page can call [HideDock] while it is shown; the bar returns when the last leaves.
+ */
+object DockHide { var count by mutableIntStateOf(0) }
+
+@Composable fun HideDock() {
+    DisposableEffect(Unit) { DockHide.count++; onDispose { DockHide.count = (DockHide.count - 1).coerceAtLeast(0) } }
+}
+
+/**
  * Keeps an outgoing detail alive through its transition. Back gestures seek the same layer.
  * [coversTabs]: false for a layer that lives inside a tab (the settings tab's own pages): hiding the
  * tabs under it would hide the layer itself and leave a blank page.
@@ -44,6 +54,7 @@ fun MainDetailLayer(visible:Boolean,onBack:()->Unit,inset:Dp=LocalWorkspaceDetai
     val gesture=remember {Animatable(0f)}
     val scope=rememberCoroutineScope()
     LaunchedEffect(visible){if(visible)gesture.snapTo(0f)}
+    if(visible) HideDock()
     PredictiveBackHandler(enabled=visible) {events ->
         try {
             events.collect {gesture.snapTo(if(reduce)0f else it.progress.coerceIn(0f,1f))}

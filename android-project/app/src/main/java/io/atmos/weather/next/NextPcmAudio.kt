@@ -10,6 +10,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -198,11 +200,15 @@ internal class NextAmbienceController(private val context:Context) {
 
 @Composable
 fun NextWeatherAmbience(condition:WeatherCondition?,enabled:Boolean,volume:Float,
-    weatherCode:Int?=null,visibilityM:Double?=null,thunderCue:Int=0,isNight:Boolean=false,retryToken:Int=0):androidx.compose.runtime.State<AmbientPlaybackState> {
+    weatherCode:Int?=null,visibilityM:Double?=null,thunderCue:Int=0,isNight:Boolean=false,retryToken:Int=0,festivalToken:Int=0):androidx.compose.runtime.State<AmbientPlaybackState> {
     val context=LocalContext.current;val owner=LocalLifecycleOwner.current
     val controller=remember(context,owner){NextAmbienceController(context)}
     val scene=WeatherScenes.classify(condition,weatherCode,visibilityM)
-    val path=AmbientSoundPolicy.path(condition,scene,isNight)
+    // Holidays (聖誕節、跨年、春節、中秋、萬聖節): holiday music in place of the weather; checked each minute.
+    var minute by remember{androidx.compose.runtime.mutableLongStateOf(System.currentTimeMillis()/60_000)}
+    LaunchedEffect(Unit){while(true){delay(30_000);minute=System.currentTimeMillis()/60_000}}
+    val holiday=remember(minute,festivalToken){io.atmos.weather.festival.FestivalMusic.path(context,minute*60_000)}
+    val path=holiday?:AmbientSoundPolicy.path(condition,scene,isNight)
     DisposableEffect(controller,owner) {
         val listener=LifecycleEventObserver{_,event->
             if(event==Lifecycle.Event.ON_START||event==Lifecycle.Event.ON_RESUME)controller.foreground(true)
@@ -224,7 +230,7 @@ fun NextWeatherAmbience(condition:WeatherCondition?,enabled:Boolean,volume:Float
         }
     }
     LaunchedEffect(controller,thunderCue) {
-        if(thunderCue>0&&enabled&&scene in listOf(WeatherScene.THUNDERSTORM,WeatherScene.SEVERE_THUNDERSTORM))controller.thunderCue()
+        if(thunderCue>0&&enabled&&holiday==null&&scene in listOf(WeatherScene.THUNDERSTORM,WeatherScene.SEVERE_THUNDERSTORM))controller.thunderCue()
     }
     return controller.state
 }

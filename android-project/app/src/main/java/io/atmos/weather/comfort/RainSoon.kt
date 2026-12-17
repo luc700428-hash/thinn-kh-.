@@ -56,14 +56,21 @@ object RainSoon {
      * Dry now and wet within the hour → when it starts. Nothing if it is already raining, if the
      * rain is more than an hour away, or if the forecast is too old to trust.
      */
-    fun decide(slots: List<Slot>, now: Instant): Alert? {
+    /**
+     * [leadMinutes]: how far ahead you want to hear about it (即時通知 › 通知設定).
+     * [minMmPerHour]: the lightest rain worth a notification (0.8 = any rain, 4 = 明顯的雨, 15 = 大雨).
+     */
+    fun decide(slots: List<Slot>, now: Instant, leadMinutes: Int = 60, minMmPerHour: Double = WET_MM * 4): Alert? {
         val ahead = slots.filter { !it.at.isBefore(now.minusSeconds(15 * 60)) }.sortedBy { it.at }
         val current = ahead.firstOrNull() ?: return null
         if (current.at.isAfter(now.plusSeconds(15 * 60))) return null
         if (current.mm >= WET_MM) return null
         val first = ahead.drop(1).firstOrNull { it.mm >= WET_MM } ?: return null
         val minutes = ((first.at.epochSecond - now.epochSecond) / 60).toInt()
-        if (minutes > 60) return null
+        if (minutes > leadMinutes) return null
+        // Heavy enough at its worst in the first hour of it?
+        val worst = ahead.dropWhile { it !== first }.take(4).maxOf { it.mm } * 4
+        if (worst < minMmPerHour) return null
         return Alert(minutes.coerceAtLeast(0), first.mm * 4, first.chance)
     }
 
@@ -101,6 +108,17 @@ object RainSoon {
             }
         }
         private fun roundTo5(m: Int) = ((m + 2) / 5 * 5).coerceAtLeast(5)
+    }
+
+    /** Raining now and dry again within [withinMinutes]: minutes until it stops, for 「雨快停了」. */
+    fun stopping(slots: List<Slot>, now: Instant, withinMinutes: Int = 20): Int? {
+        val o = outlook(slots, now) ?: return null
+        if (!o.rainingNow) return null
+        val stop = o.stopsInMin ?: return null
+        if (stop > withinMinutes) return null
+        // Stays dry for at least half an hour afterwards, or it is only a pause.
+        val after = o.slots.filter { !it.at.isBefore(now.plusSeconds(stop * 60L)) }.take(2)
+        return stop.takeIf { after.size == 2 && after.all { it.mm < WET_MM } }
     }
 
     fun outlook(slots: List<Slot>, now: Instant): Outlook? {

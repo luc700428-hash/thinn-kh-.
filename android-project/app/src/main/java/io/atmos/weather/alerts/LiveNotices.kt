@@ -42,6 +42,10 @@ object LiveNotices {
     /** A notification asked to open the page. */
     var openRequested by mutableStateOf(false)
 
+    /** Issued by the authorities (CWA warnings, typhoon, closures), not read from the forecast by us. */
+    fun official(n: Notice): Boolean = n.kind == Kind.TYPHOON || n.kind == Kind.CLOSURE || n.hazardTitle != null ||
+        n.id.startsWith("bulletin") || n.id.startsWith("cwa-") || n.title.endsWith("特報") || "警報" in n.title
+
     fun kindOf(phenomenon: String): Kind = when {
         listOf("雷").any { it in phenomenon } -> Kind.STORM
         listOf("雨").any { it in phenomenon } -> Kind.RAIN

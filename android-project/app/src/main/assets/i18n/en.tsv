@@ -42,6 +42,7 @@
 0175b3c2	Close
 0176b710	Rainfall
 01851f75	Watch for lightning, strong gusts and bursts of heavy rain; if you're outside, get indoors.
+01953f99	Uses the 15-minute rain forecast to alert you before it starts.
 0197dce7	Mist grey
 01a610de	Warnings, earthquakes and a map of your county
 01acc89b	No. {0}
@@ -401,6 +402,7 @@
 12589468	Rain gear
 126195a1	Bookish Ming type
 126a85a4	Monitoring live; stop or unpin from the notification
+12830bf8	Now {0}
 128ad219	Clear bell
 128d56e4	Try it
 1292d915	Film
@@ -420,6 +422,7 @@
 13230929	Warm trousers and socks, with a thermal layer if needed; keep your ankles out of the wind
 133c6efd	Tap to play for one minute
 13448de7	Sunset
+134cc0c4	At least this long between alerts
 1353d46b	Strong UV
 135841e4	The ground may be slippery; walk carefully
 1359c33e	Suva
@@ -687,6 +690,7 @@
 1f66ac32	Before you go
 1f750838	No upcoming rain probability yet; check the radar and official forecast before you go
 1f7cc83e	System notifications
+1f7fb1c7	Holiday music
 1f87192c	Station intensity 4+
 1fb5a55c	Earthquake report: {0}
 1fbda2b3	Fixed speed camera ahead
@@ -739,8 +743,10 @@
 21d973e2	Kaohsiung
 21e075fe	Caution
 21e447c6	Off western Sumatra (simulated)
+21eb4ce7	Rain alerts
 21ebab26	Historical earthquake replay. This is not happening now, and it is not a live warning.
 21fac0d5	Shuffle
+22141ed7	Heavy rain only
 22307f71	Istanbul
 22350ce8	No recent earthquake pushes
 225014f0	Alert types & tones
@@ -777,6 +783,7 @@
 2379ea84	Starry violet
 237ed67c	Dubai
 238fa169	Historical replay voice
+23935a6d	From the 15-minute rain forecast
 239f6903	Jade
 23a5ca23	Ocean blue
 23eb6682	What is shown
@@ -930,6 +937,7 @@
 2b873f82	High river levels
 2b8765da	Low temperature
 2ba2762a	Good
+2baa0261	Any rain
 2bb1f13d	L 
 2bbd9357	The official issue time can’t be verified
 2bd0655f	This advice uses older weather; refresh before you leave.
@@ -1113,6 +1121,7 @@
 34ed7e1b	Bug fixes and improvements
 34f2e62b	Astro mode {0} / {1} · about {2}:{3} left · don't touch the phone
 34f9f390	Keep warm and watch road conditions
+34fdc15f	When it's raining and will stop within 20 minutes.
 35075bdc	Timer
 35134805	The selected announcement has expired and isn't shown as a current warning.
 35213971	Alert volume
@@ -1254,6 +1263,7 @@
 3b145066	Happy Winter Solstice · don't forget tangyuan
 3b1e0b24	There's a real alert now; the drill has stopped
 3b2aaafd	Color {0}
+3b365035	How early
 3b41e400	Latest earthquake report · third-party compiled
 3b56e1f6	{1}{2} from {0}
 3b665ca8	Long sleeves
@@ -1561,6 +1571,7 @@
 49c9fb64	Sunny, rainy, thunderstorm and snow
 49cfeb76	Intensity 7
 49d6277b	Taiwan · {0}
+49f3e117	Issued by the CWA
 4a015b5e	Please enter a valid number
 4a1ab001	Officially issued: {0}
 4a20f157	Good evening — tomorrow's weather in {0}
@@ -1609,6 +1620,7 @@
 4c3732dc	Thunderstorm
 4c3c8314	Source Han Sans JP
 4c55839b	Colours: source estimated intensity · wave rings are illustrative, not arrival predictions
+4c65ea69	Tell me when rain is coming
 4c696afc	Isobars every 4 hPa (1000 hPa in bold), isotherms every 3°C, wind barbs in knots; H is high pressure, L is low. Beyond "now" is the model forecast; the further out, the less certain.
 4c8d0be1	USGS · within 2,000 km and large quakes worldwide
 4c8d100e	Issued {0}
@@ -1765,6 +1777,7 @@
 5411724c	Alternating low and high, soft and watery
 541183bc	Breathable shorts or light trousers
 5413d7f5	A successful subscription doesn't mean the backend is deployed or that a lawful real-time warning source is in place. Before enabling, the Cloudflare Worker, FCM sending and real-device testing must be completed.
+5414af16	CWA {0}
 5444f069	National Taichung Theater
 54474c32	Dialog scale
 546dfda6	Whole globe
@@ -1961,6 +1974,7 @@
 5c1cdf24	 km
 5c2312e2	morning
 5c2ae976	Navy
+5c347fc4	Rain stops in about {0} min and stays dry for at least half an hour.
 5c4f1662	ExpTech third-party station {0}: {1}, confirmed repeatedly; not an official earthquake warning
 5c527ac5	Happy
 5c5cf429	Applies to temperatures, highs and lows, and feels-like.
@@ -1978,6 +1992,7 @@
 5ced2c95	Clear expiry date
 5cf00315	The chosen announcement engine isn't installed; the alarm sound plays normally
 5d02c38c	Weather sky
+5d08114c	Rain is stopping
 5d094bc7	Clear bell (classic)
 5d0981e6	Drill scenario intensity (fictional)
 5d1a8020	Third-party data source · not a government disaster alert
@@ -2087,6 +2102,7 @@
 621e77e5	Not needed
 62268ba5	Zoom out typhoon map
 6263e97e	This device supports a haptic motor; actual strength is limited by hardware and system.
+6266a322	Tell me when rain is stopping
 62672307	Sweat easily
 627fb47b	Santa is safely back at the North Pole.
 628183a9	No weather data yet; go back to the home screen to update.
@@ -2139,6 +2155,7 @@
 64e3649b	Average · limit {0}
 64ebe5c5	Burj Khalifa, Dubai
 650720ea	Mmm~
+650c164e	Quiet hours
 651260e9	Three pulses
 651c1ea1	Depth {0} kilometres.
 6520417f	ExpTech · real-time data stream
@@ -2228,6 +2245,7 @@
 69048731	Alerts
 6908ba37	Disaster types
 693c6e93	Rain {0}%
+694c2856	Rain stops within minutes — time to get ready to head out.
 69682abb	, watch your speed
 696942d7	A gentle tap from your phone when you pat the buddy on a widget
 69728cf6	TREM-Net RTS / ExpTech EEW · third-party stream
@@ -2255,6 +2273,7 @@
 6a144121	Number
 6a47fdde	Shindo
 6a617a50	Search cities
+6a6b71b3	Coming {0}
 6a810d8c	, limit on this section {0} km/h, keep to the limit
 6a88716b	Long Cang
 6a8ef22d	Loading the 15-minute rain forecast…
@@ -2290,6 +2309,7 @@
 6be73fb8	Calculating
 6be8fd9a	Magnitude
 6bef82ba	Not configured
+6bf5a5ce	Rain stops in about {0} min
 6bfcd9af	Notifications {0}
 6c16c748	Outfit
 6c1e761e	Current time
@@ -2383,6 +2403,7 @@
 707e3d48	Portrait beauty · live skin smoothing and brightening; face slimming and bigger eyes when saved
 70973518	Built-in nationwide list
 709d8b39	Highs & lows
+70c321ae	Which rain
 70c67874	Notification text
 70cacae9	Three rising and falling glass tones
 70d751d0	Most recent EEW alerts received
@@ -2440,6 +2461,7 @@
 739ba771	Installed 
 73a12cd7	Nationwide update didn't finish; showing cached data. Check announcement times.
 73bb1f16	Two glass tones, light
+73c3b09d	Big temperature swings
 73d0535d	Earthquake settings centre
 73e1bdc8	Content
 73eb0302	Clock and buddy
@@ -2567,6 +2589,7 @@
 7ac8fd84	Uses the payment method on your Google account
 7afd5888	CWA official report
 7affd689	Ambience volume is 0%; drag right to turn it on
+7b0c07f2	Plays holiday music on Christmas, New Year, Lunar New Year, Mid-Autumn and Halloween
 7b47e811	Checking for updates
 7b4a2e99	Applied to the home page and widgets; back to official data in {0}. Thank you!
 7b4bf99f	Costs of earthquake alerts, warnings and weather data
@@ -3038,6 +3061,7 @@
 921fc707	Weather home
 9224449e	Selected
 922642ef	Tokyo
+923af7f0	Estimated from the forecast
 9243ee76	Estimate
 92520881	Tones & voice
 925cd0ac	Dry food and canned goods (ready to eat)
@@ -3217,6 +3241,7 @@
 9a3c9e08	Vibrate when patted
 9a48d7df	Busan
 9a5446b3	PM 
+9a67ca57	Ended
 9a76a1de	Storm
 9a8d29c5	Model data unavailable right now; satellite imagery is still available
 9a96b50f	City morning
@@ -3352,6 +3377,7 @@
 9ff1c457	Settled weather
 a0029ce7	Bogotá
 a0096ff2	Pet me again~
+a0206b0e	Snooze {0} min
 a022bd27	Midnight
 a02eb2c9	Yes — it's not cold now, but it will cool within six hours
 a02eb66f	Won't check on its own. Come back here and tap "Check for updates" when you like.
@@ -3612,7 +3638,9 @@ abaa7019	May have arrived
 abda270a	Reminds you to take a jacket when tonight will be 7° or more colder than now
 abf35089	NE
 ac08328b	Smart alerts
+ac10d540	Rain stops within minutes
 ac14908d	No prompt appeared? Turn it on in system settings
+ac19fdef	Other weather alerts
 ac398f1f	Rain {0} · wind {1}
 ac4ec78a	Choose work / school
 ac53c2f0	Heat stress index
@@ -3799,6 +3827,7 @@ b499c6c7	Poor visibility
 b4a86a97	Moderate drizzle
 b4af5cba	Not granted
 b4b062ae	Feels like about {0}°C; wear a warm jacket and layers.
+b4b7174a	Last 48 hours
 b4ccbd8f	On tap
 b4cd4e90	Xiaomi focus notifications / Super Island
 b4cfb1c9	Expires {0}
@@ -4385,6 +4414,7 @@ d02494f3	Fair
 d025b55f	Latest station data: {0}
 d025d2b7	Official track
 d028900d	{0} · verified short-term rain forecast
+d02b31a0	No rain or weather alerts during these hours. Earthquake alerts and CWA warnings still come through.
 d0437548	Illumination {0}%
 d047fe2f	National Day
 d0543df4	Beigang Chaotian Temple
@@ -4945,6 +4975,7 @@ ed31f894	Text size
 ed358cd0	1 km
 ed39b901	Support
 ed4324a4	Turn off astro
+ed4f6367	Noticeable rain or more
 ed5fc53b	A monthly snack
 ed7fe585	Today's temperature, what to wear, whether to take an umbrella, air quality and UV
 ed917ff9	Twin Hearts Stone Weir, Qimei

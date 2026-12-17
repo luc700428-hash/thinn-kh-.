@@ -34,6 +34,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.CornerRadius
@@ -153,15 +154,16 @@ internal fun AlarmFullScreen(
     val enter = remember { androidx.compose.animation.core.Animatable(if (reduceMotion) 1f else 0f) }
     LaunchedEffect(Unit) { enter.animateTo(1f, spring(dampingRatio = .74f, stiffness = 170f)) }
     // Ambient light breathing behind the clock, like the lock-screen glow of a ringing alarm.
-    val breath = if (reduceMotion) .5f else {
-        val b by rememberInfiniteTransition(label = "鬧鐘光暈").animateFloat(0f, 1f,
+    // Read only while drawing: reading it here recomposed the whole ringing screen every frame,
+    // which (with the alarm sound starting) made the screen stutter until it was unusable.
+    val breathState = if (reduceMotion) remember { mutableFloatStateOf(.5f) } else
+        rememberInfiniteTransition(label = "鬧鐘光暈").animateFloat(0f, 1f,
             infiniteRepeatable(tween(3600, easing = AppleMotion.fluid), androidx.compose.animation.core.RepeatMode.Reverse), label = "呼吸")
-        b
-    }
     BoxWithConstraints(
         Modifier.fillMaxSize().background(Color.Black).navigationBarsPadding()
     ) {
         Canvas(Modifier.fillMaxSize()) {
+            val breath = breathState.value
             val center = Offset(size.width / 2f, size.height * .30f)
             val radius = size.minDimension * (.70f + .08f * breath)
             drawCircle(Brush.radialGradient(listOf(Color(0xFFFF9F0A).copy(alpha = .10f + .10f * breath * enter.value),
@@ -227,7 +229,8 @@ internal fun AlarmFullScreen(
             verticalArrangement = Arrangement.spacedBy(controlsGap),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            val glassLight = io.atmos.weather.ui.GlassLight.current(follow = true)
+            // A fixed light: following the tilt sensor redrew the glass on every sensor event.
+            val glassLight = io.atmos.weather.ui.GlassLight.current(follow = false)
             if (allowSnooze) {
                 val presses = remember { MutableInteractionSource() }
                 val pressed by presses.collectIsPressedAsState()
@@ -281,11 +284,9 @@ internal fun AlarmFullScreen(
                 if (reduceMotion) snap() else spring(.6f, 700f), label = "thumb stretch")
             val latestOffset by rememberUpdatedState(offset)
             val progress = (offset / maxDrag).coerceIn(0f, 1f)
-            val shimmer=if(reduceMotion) .5f else {
-                val phase by rememberInfiniteTransition(label="停止文字微光").animateFloat(-.5f,1.5f,
+            val shimmer=if(reduceMotion) remember { mutableFloatStateOf(.5f) } else
+                rememberInfiniteTransition(label="停止文字微光").animateFloat(-.5f,1.5f,
                     infiniteRepeatable(tween(2200,easing=LinearEasing)),label="停止微光位置")
-                phase
-            }
             Box(
                 Modifier.fillMaxWidth().height(trackHeight).iosAppear(2)
                     .onSizeChanged { trackWidth = it.width }
@@ -311,10 +312,16 @@ internal fun AlarmFullScreen(
                 io.atmos.weather.ui.AppText(
                     "滑動來停止",
                     fontSize = 20.sp,
-                    style=androidx.compose.ui.text.TextStyle(brush=Brush.linearGradient(
-                        listOf(Color(0xFFA2A2A7),Color.White.copy(alpha=.85f),Color(0xFFA2A2A7)),
-                        start=Offset(trackWidth*(shimmer-.3f),0f),end=Offset(trackWidth*(shimmer+.3f),0f))),
-                    modifier = Modifier.graphicsLayer { alpha = (1f - progress).coerceIn(0f, 1f) },
+                    color = Color(0xFFA2A2A7),
+                    // The sheen moves in the draw phase only: no recomposition or text layout per frame.
+                    modifier = Modifier.graphicsLayer { alpha = (1f - progress).coerceIn(0f, 1f)
+                            compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+                        .drawWithContent {
+                            drawContent()
+                            val x = size.width * shimmer.value
+                            drawRect(Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = .85f), Color.Transparent),
+                                x - size.width * .3f, x + size.width * .3f), blendMode = androidx.compose.ui.graphics.BlendMode.SrcAtop)
+                        },
                     textAlign = TextAlign.Center,
                     maxLines = 1
                 )

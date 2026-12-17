@@ -95,6 +95,12 @@ fun rememberLiveNotices(snapshot: WeatherSnapshot?, previewNow: Instant? = null,
         val forecast = snapshot?.let { LiveNotices.fromForecast(it, now, covered) }.orEmpty()
         LiveNotices.all(rain, storm + official + extra + shut + forecast, now)
     }
+    // Kept for 最近 48 小時 on the page.
+    LaunchedEffect(list.map { it.id }) {
+        if (previewNow == null && list.isNotEmpty()) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { LiveNoticeHistory.record(ctx, list, now) }
+        }
+    }
     return list to now
 }
 
@@ -111,7 +117,7 @@ fun LiveNoticesPage(snapshot: WeatherSnapshot?, onClose: () -> Unit) {
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
         io.atmos.weather.ui.AppSystemBars(true)
         val (notices, now) = rememberLiveNotices(snapshot)
-        LiveNoticesContent(snapshot?.city?.name, notices, now, zoneOf(snapshot), onClose)
+        LiveNoticesContent(snapshot?.city?.name, notices, now, zoneOf(snapshot), onClose = onClose)
     }
 }
 
@@ -138,7 +144,8 @@ private fun skyOf(k: LiveNotices.Kind?): List<Color> = when (k) {
 }
 
 @Composable
-internal fun LiveNoticesContent(place: String?, notices: List<LiveNotices.Notice>, now: Instant, zone: ZoneId, onClose: () -> Unit) {
+internal fun LiveNoticesContent(place: String?, notices: List<LiveNotices.Notice>, now: Instant, zone: ZoneId,
+                                previewOnly: Boolean = false, onClose: () -> Unit) {
     val sky = skyOf(notices.firstOrNull()?.kind)
     val top by animateColorAsState(sky[0], tween(700), label = "live-sky-0")
     val mid by animateColorAsState(sky[1], tween(700), label = "live-sky-1")
@@ -168,10 +175,40 @@ internal fun LiveNoticesContent(place: String?, notices: List<LiveNotices.Notice
                         }
                     }
                 }
+                if (notices.isNotEmpty()) Summary(notices, now)
                 if (notices.isEmpty()) CalmCard()
                 notices.forEachIndexed { i, n -> NoticeCard(n, now, zone, Modifier.iosAppear(i)) }
+                if (!previewOnly) {
+                    LiveNoticeHistorySection(notices, now, zone)
+                    LiveNoticeSettingsSection()
+                }
             }
         }
+    }
+}
+
+/** One line under the title: how many are on now, how many are coming, and how many are official. */
+@Composable
+private fun Summary(notices: List<LiveNotices.Notice>, now: Instant) {
+    val on = notices.count { it.started(now) }
+    val soon = notices.size - on
+    val official = notices.count { LiveNotices.official(it) }
+    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.padding(start = 2.dp, bottom = 2.dp)) {
+        if (on > 0) Chip("進行中 $on", Color(0xFFFF6B5E))
+        if (soon > 0) Chip("即將開始 $soon", Color(0xFFFFC94D))
+        if (official > 0) Chip("中央氣象署 $official", Color(0xFF7FE0E6))
+    }
+}
+
+@Composable
+private fun Chip(text: String, dot: Color) {
+    Row(Modifier.clip(CircleShape).background(Color.White.copy(alpha = .12f)).padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(7.dp).clip(CircleShape).background(dot))
+        Spacer(Modifier.width(6.dp))
+        Text(text, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -201,6 +238,8 @@ private fun CalmCard() {
 
 private val clock = DateTimeFormatter.ofPattern("HH:mm")
 
+internal fun liveSymbolOf(k: LiveNotices.Kind) = symbolOf(k)
+internal fun liveAccentOf(k: LiveNotices.Kind) = accentOf(k)
 private fun symbolOf(k: LiveNotices.Kind) = when (k) {
     LiveNotices.Kind.RAIN -> Icons.Rounded.Umbrella
     LiveNotices.Kind.STORM -> Icons.Rounded.Thunderstorm
@@ -239,6 +278,10 @@ internal fun NoticeCard(n: LiveNotices.Notice, now: Instant, zone: ZoneId, modif
             Text(n.title, color = Soft, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), maxLines = 1)
             Text(clock.format(n.issuedAt.atZone(zone)) + " 發布", color = Faint, fontSize = 14.sp)
         }
+        // Where it comes from: an official warning, or our own reading of the forecast.
+        Spacer(Modifier.height(6.dp))
+        Text(if (LiveNotices.official(n)) "中央氣象署發布" else if (n.kind == LiveNotices.Kind.RAIN) "依每 15 分鐘降雨預報" else "依天氣預報推估",
+            color = Faint, fontSize = 14.sp)
         Spacer(Modifier.height(10.dp))
         Box(Modifier.fillMaxWidth().height(.5.dp).background(Color.White.copy(alpha = .16f)))
         Spacer(Modifier.height(12.dp))
@@ -411,8 +454,11 @@ fun HomeLiveNoticesBanner(snapshot: WeatherSnapshot?, preview: Pair<List<LiveNot
     val live = rememberLiveNotices(if (preview != null) null else snapshot)
     val (notices, now) = preview ?: live
     val first = notices.firstOrNull() ?: return
-    val accent = accentOf(first.kind)
-    val sky = skyOf(first.kind)
+    // Official warnings (特報、颱風、停班停課) are red, like an emergency alert; our own forecast
+    // notices keep the calmer colour of what is happening, so red keeps its meaning.
+    val urgent = notices.any { LiveNotices.official(it) }
+    val accent = if (urgent) Color(0xFFFFE1DC) else accentOf(first.kind)
+    val sky = if (urgent) listOf(Color(0xFF7A1410), Color(0xFFB3261E), Color(0xFFE0483A)) else skyOf(first.kind)
     val reduce = rememberAppleReduceMotion()
     val beat = if (reduce || preview != null) .4f else io.atmos.weather.ui.rememberDecorPhase(1600).value
     val shape = RoundedCornerShape(22.dp)

@@ -42,6 +42,7 @@
 0175b3c2	Fermer
 0176b710	Précipitations
 01851f75	Attention à la foudre, aux rafales et aux averses violentes ; à l'extérieur, mettez-vous à l'abri.
+01953f99	Utilise la prévision de pluie au quart d'heure pour prévenir avant qu'elle commence.
 0197dce7	Gris brume
 01a610de	Vigilances, séismes et carte de votre comté
 01acc89b	N° {0}
@@ -401,6 +402,7 @@
 12589468	Pluie
 126195a1	Ming comme dans les livres
 126a85a4	Surveillance en cours ; arrêtez ou désépinglez depuis la notification
+12830bf8	En cours {0}
 128ad219	Clochette claire
 128d56e4	Essayer
 1292d915	Pellicule
@@ -420,6 +422,7 @@
 13230929	Pantalon chaud et chaussettes, avec un collant thermique si besoin ; protégez vos chevilles du vent
 133c6efd	Touchez pour lire pendant une minute
 13448de7	Couchant
+134cc0c4	Délai minimal entre deux alertes
 1353d46b	UV très forts
 135841e4	Le sol peut être glissant ; marche doucement
 1359c33e	Suva
@@ -687,6 +690,7 @@
 1f66ac32	Avant de sortir
 1f750838	Pas encore de probabilité de pluie à venir ; consultez le radar et la prévision officielle avant de partir
 1f7cc83e	Notifications système
+1f7fb1c7	Musique des fêtes
 1f87192c	Intensité aux stations 4+
 1fb5a55c	Rapport sismique : {0}
 1fbda2b3	Radar fixe devant
@@ -739,8 +743,10 @@
 21d973e2	Kaohsiung
 21e075fe	Attention
 21e447c6	Large ouest de Sumatra (simulé)
+21eb4ce7	Alertes pluie
 21ebab26	Relecture d’un séisme historique. Il ne se produit pas maintenant et ce n’est pas une alerte en direct.
 21fac0d5	Aléatoire
+22141ed7	Forte pluie seulement
 22307f71	Istanbul
 22350ce8	Aucun push de séisme récent
 225014f0	Types d’alerte et tonalités
@@ -777,6 +783,7 @@
 2379ea84	Violet étoilé
 237ed67c	Dubaï
 238fa169	Voix des relectures historiques
+23935a6d	D'après la prévision de pluie au quart d'heure
 239f6903	Jade
 23a5ca23	Bleu océan
 23eb6682	Informations affichées
@@ -930,6 +937,7 @@
 2b873f82	Crue des rivières
 2b8765da	Basses températures
 2ba2762a	Bon
+2baa0261	Toute pluie
 2bb1f13d	Min 
 2bbd9357	L’heure de publication officielle ne peut pas être vérifiée
 2bd0655f	Ce conseil utilise une météo ancienne ; actualisez avant de partir.
@@ -1113,6 +1121,7 @@
 34ed7e1b	Corrections et améliorations
 34f2e62b	Mode astro {0} / {1} · environ {2}:{3} restantes · ne touchez pas le téléphone
 34f9f390	Couvrez-vous et surveillez l’état des routes
+34fdc15f	Quand il pleut et que ça s'arrête dans les 20 minutes.
 35075bdc	Retardateur
 35134805	L’annonce choisie a expiré et n’est pas affichée comme alerte en cours.
 35213971	Volume des alertes
@@ -1254,6 +1263,7 @@
 3b145066	Joyeux solstice d’hiver · n’oubliez pas les tangyuan
 3b1e0b24	Une vraie alerte est en cours ; l’exercice est arrêté
 3b2aaafd	Couleur {0}
+3b365035	Combien de temps avant
 3b41e400	Dernier rapport de séisme · compilation tierce
 3b56e1f6	{1}{2} à partir de {0}
 3b665ca8	Manches longues
@@ -1561,6 +1571,7 @@
 49c9fb64	Soleil, pluie, orage et neige
 49cfeb76	Intensité 7
 49d6277b	Taïwan · {0}
+49f3e117	Émis par la CWA
 4a015b5e	Saisissez un nombre valide
 4a1ab001	Émis officiellement : {0}
 4a20f157	Bonsoir — la météo de demain à {0}
@@ -1609,6 +1620,7 @@
 4c3732dc	Orage
 4c3c8314	Source Han Sans JP
 4c55839b	Couleurs : intensité estimée par la source · cercles d’ondes illustratifs, pas une prévision d’arrivée
+4c65ea69	Me prévenir avant la pluie
 4c696afc	Isobares tous les 4 hPa (1000 hPa en gras), isothermes tous les 3 °C, barbules de vent en nœuds ; H : anticyclone, L : dépression. Au-delà de « maintenant », c’est la prévision du modèle ; plus loin, plus incertain.
 4c8d0be1	USGS · à moins de 2 000 km et grands séismes mondiaux
 4c8d100e	Émise {0}
@@ -1765,6 +1777,7 @@
 5411724c	Grave et aigu en alternance, doux comme l’eau
 541183bc	Short respirant ou pantalon léger
 5413d7f5	Un abonnement réussi ne signifie ni que le serveur est déployé ni qu’une source légale d’alertes en temps réel est disponible. Avant activation, le Cloudflare Worker, l’envoi FCM et des tests sur appareil réel doivent être réalisés.
+5414af16	CWA {0}
 5444f069	Théâtre national de Taichung
 54474c32	Zoom des boîtes de dialogue
 546dfda6	Globe entier
@@ -1961,6 +1974,7 @@
 5c1cdf24	 km
 5c2312e2	matin
 5c2ae976	Marine
+5c347fc4	La pluie s'arrête dans environ {0} min et ne reprend pas avant au moins une demi-heure.
 5c4f1662	Station tierce ExpTech {0} : {1}, confirmée à plusieurs reprises ; pas une alerte sismique officielle
 5c527ac5	Content
 5c5cf429	S'applique aux températures, aux max. et min. et au ressenti.
@@ -1978,6 +1992,7 @@
 5ced2c95	Effacer la date d’expiration
 5cf00315	Le moteur d’annonce choisi n’est pas installé ; l’alarme sonne normalement
 5d02c38c	Ciel météo
+5d08114c	La pluie va s'arrêter
 5d094bc7	Clochette claire (classique)
 5d0981e6	Intensité du scénario d’exercice (fictive)
 5d1a8020	Source de données tierce · pas une alerte gouvernementale de catastrophe
@@ -2087,6 +2102,7 @@
 621e77e5	Inutile
 62268ba5	Zoom arrière sur la carte du typhon
 6263e97e	Cet appareil prend en charge un moteur haptique ; l’intensité réelle dépend du matériel et du système.
+6266a322	Me prévenir quand la pluie s'arrête
 62672307	Transpire facilement
 627fb47b	Le Père Noël est bien rentré au pôle Nord.
 628183a9	Aucune donnée météo ; revenez à l’écran d’accueil pour actualiser.
@@ -2139,6 +2155,7 @@
 64e3649b	Moyenne · limite {0}
 64ebe5c5	Burj Khalifa, Dubaï
 650720ea	Hmm~
+650c164e	Heures calmes
 651260e9	Trois impulsions
 651c1ea1	Profondeur {0} kilomètres.
 6520417f	ExpTech · flux de données à la seconde
@@ -2228,6 +2245,7 @@
 69048731	Alertes
 6908ba37	Types de catastrophes
 693c6e93	Pluie {0}%
+694c2856	La pluie s'arrête d'ici quelques minutes : préparez-vous à sortir.
 69682abb	, attention à la vitesse
 696942d7	Une légère vibration quand vous caressez le compagnon
 69728cf6	TREM-Net RTS / ExpTech EEW · flux tiers
@@ -2255,6 +2273,7 @@
 6a144121	Nombre
 6a47fdde	Shindo
 6a617a50	Rechercher une ville
+6a6b71b3	À venir {0}
 6a810d8c	, limite {0} km/h sur ce tronçon, respectez-la
 6a88716b	Long Cang
 6a8ef22d	Chargement de la prévision de pluie à 15 min…
@@ -2290,6 +2309,7 @@
 6be73fb8	Calcul en cours
 6be8fd9a	Magnitude
 6bef82ba	Non configuré
+6bf5a5ce	La pluie s'arrête dans environ {0} min
 6bfcd9af	Notifications {0}
 6c16c748	Tenue
 6c1e761e	Heure actuelle
@@ -2383,6 +2403,7 @@
 707e3d48	Beauté portrait · lissage et éclaircissement de la peau en direct ; visage affiné et yeux agrandis à l’enregistrement
 70973518	Liste nationale intégrée
 709d8b39	Anticyclones et dépressions
+70c321ae	Quelle pluie
 70c67874	Texte de la notification
 70cacae9	Trois notes de verre montantes et descendantes
 70d751d0	Alertes EEW reçues récemment
@@ -2440,6 +2461,7 @@
 739ba771	Installée 
 73a12cd7	Mise à jour nationale incomplète ; données en cache affichées. Vérifiez l’heure des annonces.
 73bb1f16	Deux notes de verre, légères
+73c3b09d	Forts écarts de température
 73d0535d	Centre des réglages séisme
 73e1bdc8	Contenu
 73eb0302	Horloge et compagnon
@@ -2567,6 +2589,7 @@
 7ac8fd84	Utilise le moyen de paiement de votre compte Google
 7afd5888	Rapport officiel de la CWA
 7affd689	Volume d’ambiance à 0 % ; faites glisser vers la droite pour l’activer
+7b0c07f2	Musique des fêtes à Noël, au Nouvel An, au Nouvel An lunaire, à la mi-automne et à Halloween
 7b47e811	Recherche de mises à jour
 7b4a2e99	Appliqué à l'accueil et aux widgets ; retour aux données officielles dans {0}. Merci !
 7b4bf99f	Les coûts des alertes séisme, alertes météo et données météo
@@ -3038,6 +3061,7 @@
 921fc707	Accueil météo
 9224449e	Sélectionné
 922642ef	Tokyo
+923af7f0	Estimé d'après la prévision
 9243ee76	Estimation
 92520881	Tonalités et voix
 925cd0ac	Aliments secs et conserves (prêts à manger)
@@ -3217,6 +3241,7 @@
 9a3c9e08	Vibrer lors d’une caresse
 9a48d7df	Busan
 9a5446b3	Après-midi 
+9a67ca57	Terminé
 9a76a1de	Tempête
 9a8d29c5	Données du modèle numérique indisponibles pour le moment ; l’imagerie satellite reste consultable
 9a96b50f	Matin en ville
@@ -3352,6 +3377,7 @@
 9ff1c457	Temps stable
 a0029ce7	Bogota
 a0096ff2	Encore une caresse~
+a0206b0e	Répéter dans {0} min
 a022bd27	Milieu de la nuit
 a02eb2c9	Oui — il ne fait pas froid, mais il fera frais d’ici 6 h
 a02eb66f	Aucune vérification automatique. Revenez ici et touchez « Rechercher des mises à jour ».
@@ -3612,7 +3638,9 @@ abaa7019	Peut-être déjà arrivée
 abda270a	Vous rappelle de prendre une veste quand la nuit sera au moins 7° plus froide qu’actuellement
 abf35089	NE
 ac08328b	Rappels intelligents
+ac10d540	La pluie s'arrête d'ici quelques minutes
 ac14908d	Aucune demande ? Activez-le dans les réglages système
+ac19fdef	Autres alertes météo
 ac398f1f	Pluie {0} · vent {1}
 ac4ec78a	Choisir le travail / l’école
 ac53c2f0	Indice de stress thermique
@@ -3799,6 +3827,7 @@ b499c6c7	Mauvaise visibilité
 b4a86a97	Bruine modérée
 b4af5cba	Non accordé
 b4b062ae	Ressenti d’environ {0} °C ; veste chaude et plusieurs couches.
+b4b7174a	Dernières 48 heures
 b4ccbd8f	Au toucher
 b4cd4e90	Notifications ciblées / Super Island Xiaomi
 b4cfb1c9	Expire le {0}
@@ -4385,6 +4414,7 @@ d02494f3	Médiocre
 d025b55f	Dernières données de stations : {0}
 d025d2b7	Trajectoire officielle
 d028900d	{0} · prévision de pluie à court terme vérifiée
+d02b31a0	Aucune alerte pluie ou météo pendant ces heures. Les alertes séisme et avis de la CWA restent actifs.
 d0437548	Illumination {0} %
 d047fe2f	Fête nationale
 d0543df4	Temple Chaotian de Beigang
@@ -4945,6 +4975,7 @@ ed31f894	Taille du texte
 ed358cd0	1 km
 ed39b901	Soutenir
 ed4324a4	Désactiver l’astro
+ed4f6367	Pluie marquée ou plus
 ed5fc53b	Un en-cas par mois
 ed7fe585	Température du jour, tenue, parapluie ou non, qualité de l’air et UV
 ed917ff9	Pièges à poissons Double Cœur, Qimei

@@ -531,10 +531,12 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
     LaunchedEffect(demoCompleted) {
         if (demoCompleted) { delay(2500L); demoCompleted = false }
     }
+    var festivalMusicOn by remember { mutableStateOf(io.atmos.weather.festival.FestivalMusic.enabled(context)) }
+    var festivalToken by remember { mutableIntStateOf(0) }
     val ambientPlayback=NextWeatherAmbience(demoCondition ?: snapshot?.condition ?: if(soundPreviewActive)WeatherCondition.CLEAR else null, soundOn || demoRemaining>0 || soundPreviewActive,
         if(demoRemaining>0)soundVolume.coerceAtLeast(.65f) else soundVolume,
         if (demoCondition == WeatherCondition.THUNDERSTORM) 95 else if (demoCondition == WeatherCondition.RAIN) 61 else snapshot?.weatherCode,
-        snapshot?.visibilityM, thunderCue + demoThunderCue,isNight=snapshot?.isDay==false,retryToken=soundRetryToken)
+        snapshot?.visibilityM, thunderCue + demoThunderCue,isNight=snapshot?.isDay==false,retryToken=soundRetryToken,festivalToken=festivalToken)
     var nativeRadarOpen by remember {mutableStateOf((context as? android.app.Activity)?.intent?.getBooleanExtra("open_radar",false)==true)}
     var reportOpen by remember { mutableStateOf(false) }
     var details by remember { mutableStateOf<Pair<String,String>?>(null) }
@@ -1299,6 +1301,9 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                 GlassToggle("天氣環境音", "晴天、雨天、雷雨與降雪",soundOn) {
                     soundOn=it;settingsPrefs.edit().putBoolean("sound_enabled",it).apply()
                 }
+                GlassToggle("節日音樂", "聖誕節、跨年、春節、中秋與萬聖節改播節日音樂",festivalMusicOn) {
+                    festivalMusicOn=it;settingsPrefs.edit().putBoolean(io.atmos.weather.festival.FestivalMusic.SETTING,it).apply();festivalToken++
+                }
                 GlassTrackingSlider("環境音量",soundVolume) {
                     soundVolume=it
                     if(it>0)soundOn=true
@@ -1410,7 +1415,7 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
         // content and bottom buttons. The back button or gesture brings it back.
         val detailOver=briefingOpen||tasksOpen||settingsDetailOpen||diagnosticsOpen||pushSettingsOpen||lifestyleSettingsOpen||
             updatePageOpen||earthquakePageOpen||typhoonPageOpen||weatherAlarmOpen||marineOpen||skyOpen||starsOpen||alertsOpen||insightsOpen||
-            nativeRadarOpen||lifeOpen||showLifestyleDetails
+            nativeRadarOpen||lifeOpen||showLifestyleDetails||settingsOpen||locationOpen||reportOpen||details!=null||io.atmos.weather.ui.DockHide.count>0
         if(!workspace.tablet) androidx.compose.animation.AnimatedVisibility(!detailOver,
             modifier=Modifier.align(Alignment.BottomCenter),
             enter=androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220))+androidx.compose.animation.slideInVertically(androidx.compose.animation.core.spring(.86f,520f)){it/2},

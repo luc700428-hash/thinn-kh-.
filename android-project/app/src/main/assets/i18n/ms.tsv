@@ -42,6 +42,7 @@
 0175b3c2	Tutup
 0176b710	Hujan
 01851f75	Awas kilat, tiupan angin kencang dan hujan lebat sekejap; jika di luar, masuk ke dalam bangunan.
+01953f99	Berdasarkan ramalan hujan 15 minit, memberi amaran sebelum hujan bermula.
 0197dce7	Kelabu kabus
 01a610de	Amaran, gempa dan peta daerah anda
 01acc89b	No. {0}
@@ -401,6 +402,7 @@
 12589468	Kelengkapan hujan
 126195a1	Jenis Ming seperti buku
 126a85a4	Memantau secara langsung; henti atau nyahsemat daripada pemberitahuan
+12830bf8	Sedang berlaku {0}
 128ad219	Loceng jernih
 128d56e4	Cuba
 1292d915	Filem
@@ -420,6 +422,7 @@
 13230929	Seluar hangat dan stoking, dengan lapisan terma jika perlu; lindungi buku lali daripada angin
 133c6efd	Ketik untuk main selama seminit
 13448de7	Senja
+134cc0c4	Sela minimum antara makluman
 1353d46b	UV kuat
 135841e4	Tanah mungkin licin; berjalan dengan berhati-hati
 1359c33e	Suva
@@ -687,6 +690,7 @@
 1f66ac32	Sebelum keluar
 1f750838	Belum ada kebarangkalian hujan akan datang; semak radar dan ramalan rasmi sebelum bertolak
 1f7cc83e	Pemberitahuan sistem
+1f7fb1c7	Muzik perayaan
 1f87192c	Keamatan stesen 4+
 1fb5a55c	Laporan gempa bumi: {0}
 1fbda2b3	Kamera laju tetap di hadapan
@@ -739,8 +743,10 @@
 21d973e2	Kaohsiung
 21e075fe	Berhati-hati
 21e447c6	Luar pantai barat Sumatera (simulasi)
+21eb4ce7	Makluman hujan
 21ebab26	Main semula gempa bumi sejarah. Ini tidak berlaku sekarang dan bukan amaran langsung.
 21fac0d5	Rawak
+22141ed7	Hujan lebat sahaja
 22307f71	Istanbul
 22350ce8	Tiada push gempa bumi terkini
 225014f0	Jenis amaran & nada
@@ -777,6 +783,7 @@
 2379ea84	Ungu berbintang
 237ed67c	Dubai
 238fa169	Suara main semula sejarah
+23935a6d	Daripada ramalan hujan 15 minit
 239f6903	Jed
 23a5ca23	Biru lautan
 23eb6682	Maklumat dipaparkan
@@ -930,6 +937,7 @@
 2b873f82	Paras sungai tinggi
 2b8765da	Suhu rendah
 2ba2762a	Baik
+2baa0261	Sebarang hujan
 2bb1f13d	Rendah 
 2bbd9357	Masa pengumuman rasmi tidak dapat disahkan
 2bd0655f	Nasihat ini menggunakan cuaca lebih lama; muat semula sebelum bertolak.
@@ -1113,6 +1121,7 @@
 34ed7e1b	Pembetulan pepijat dan penambahbaikan
 34f2e62b	Mod astro {0} / {1} · kira-kira {2}:{3} lagi · jangan sentuh telefon
 34f9f390	Kekal hangat dan perhatikan keadaan jalan
+34fdc15f	Apabila hujan dan akan berhenti dalam 20 minit.
 35075bdc	Pemasa
 35134805	Pengumuman dipilih telah tamat tempoh dan tidak ditunjukkan sebagai amaran semasa.
 35213971	Kelantangan amaran
@@ -1254,6 +1263,7 @@
 3b145066	Selamat Hari Dongzhi · jangan lupa makan tangyuan
 3b1e0b24	Terdapat amaran sebenar sekarang; latihan dihentikan
 3b2aaafd	Warna {0}
+3b365035	Berapa awal
 3b41e400	Laporan gempa bumi terkini · dihimpun pihak ketiga
 3b56e1f6	{1}{2} mulai {0}
 3b665ca8	Lengan panjang
@@ -1561,6 +1571,7 @@
 49c9fb64	Cerah, hujan, ribut petir dan salji
 49cfeb76	Keamatan 7
 49d6277b	Taiwan · {0}
+49f3e117	Dikeluarkan oleh CWA
 4a015b5e	Sila masukkan nombor yang sah
 4a1ab001	Dikeluarkan secara rasmi: {0}
 4a20f157	Selamat malam — cuaca esok di {0}
@@ -1609,6 +1620,7 @@
 4c3732dc	Ribut petir
 4c3c8314	Source Han Sans JP
 4c55839b	Warna: anggaran keamatan sumber · gelang gelombang ialah ilustrasi, bukan ramalan ketibaan
+4c65ea69	Beritahu saya apabila hujan hampir turun
 4c696afc	Isobar setiap 4 hPa (1000 hPa tebal), isoterma setiap 3°C, bar angin dalam knot; H ialah tekanan tinggi, L ialah tekanan rendah. Selepas "sekarang" ialah ramalan model; semakin jauh, semakin kurang pasti.
 4c8d0be1	USGS · dalam 2,000 km dan gempa besar dunia
 4c8d100e	Dikeluarkan {0}
@@ -1765,6 +1777,7 @@
 5411724c	Rendah dan tinggi silih berganti, lembut seperti air
 541183bc	Seluar pendek bernafas atau seluar nipis
 5413d7f5	Langganan yang berjaya tidak bermakna bahagian belakang telah digunakan atau sumber amaran masa nyata yang sah tersedia. Sebelum mendayakan, Cloudflare Worker, penghantaran FCM dan ujian peranti sebenar mesti diselesaikan.
+5414af16	CWA {0}
 5444f069	Teater Kebangsaan Taichung
 54474c32	Skala dialog
 546dfda6	Seluruh dunia
@@ -1961,6 +1974,7 @@
 5c1cdf24	 km
 5c2312e2	pagi
 5c2ae976	Biru laut
+5c347fc4	Hujan berhenti dalam kira-kira {0} minit dan kering sekurang-kurangnya setengah jam.
 5c4f1662	Stesen pihak ketiga ExpTech {0}: {1}, disahkan berulang kali; bukan amaran gempa bumi rasmi
 5c527ac5	Gembira
 5c5cf429	Digunakan untuk suhu, suhu tertinggi dan terendah, serta suhu terasa.
@@ -1978,6 +1992,7 @@
 5ced2c95	Kosongkan tarikh tamat tempoh
 5cf00315	Enjin pengumuman dipilih belum dipasang; bunyi penggera dimainkan seperti biasa
 5d02c38c	Langit cuaca
+5d08114c	Hujan hampir berhenti
 5d094bc7	Loceng jernih (klasik)
 5d0981e6	Keamatan senario latihan (rekaan)
 5d1a8020	Sumber data pihak ketiga · bukan amaran bencana kerajaan
@@ -2087,6 +2102,7 @@
 621e77e5	Tidak perlu
 62268ba5	Zum keluar peta taufan
 6263e97e	Peranti ini menyokong motor haptik; kekuatan sebenar dihadkan oleh perkakasan dan sistem.
+6266a322	Beritahu saya apabila hujan hampir berhenti
 62672307	Mudah berpeluh
 627fb47b	Santa telah selamat kembali ke Kutub Utara.
 628183a9	Belum ada data cuaca; kembali ke skrin utama untuk mengemas kini.
@@ -2139,6 +2155,7 @@
 64e3649b	Purata · had {0}
 64ebe5c5	Burj Khalifa, Dubai
 650720ea	Mmm~
+650c164e	Waktu senyap
 651260e9	Tiga denyut
 651c1ea1	Kedalaman {0} kilometer.
 6520417f	ExpTech · strim data masa nyata
@@ -2228,6 +2245,7 @@
 69048731	Amaran
 6908ba37	Jenis bencana
 693c6e93	Hujan {0}%
+694c2856	Hujan berhenti dalam beberapa minit, boleh bersedia untuk keluar.
 69682abb	, perhatikan kelajuan
 696942d7	Telefon bergetar lembut apabila anda mengusap rakan pada widget
 69728cf6	TREM-Net RTS / ExpTech EEW · strim pihak ketiga
@@ -2255,6 +2273,7 @@
 6a144121	Nombor
 6a47fdde	Shindo
 6a617a50	Cari bandar
+6a6b71b3	Akan bermula {0}
 6a810d8c	, had bahagian ini {0} km/j, patuhi
 6a88716b	Long Cang
 6a8ef22d	Memuatkan ramalan hujan 15 minit…
@@ -2290,6 +2309,7 @@
 6be73fb8	Mengira
 6be8fd9a	Magnitud
 6bef82ba	Belum dikonfigurasi
+6bf5a5ce	Hujan berhenti dalam kira-kira {0} minit
 6bfcd9af	Pemberitahuan {0}
 6c16c748	Gaya
 6c1e761e	Masa semasa
@@ -2383,6 +2403,7 @@
 707e3d48	Kecantikan potret · pelicinan dan pencerahan kulit langsung; penipisan wajah dan pembesaran mata semasa disimpan
 70973518	Senarai seluruh negara terbina dalam
 709d8b39	Tekanan tinggi & rendah
+70c321ae	Jenis hujan
 70c67874	Teks pemberitahuan
 70cacae9	Tiga nada kaca naik turun
 70d751d0	Amaran EEW terkini yang diterima
@@ -2440,6 +2461,7 @@
 739ba771	Dipasang 
 73a12cd7	Kemas kini seluruh negara tidak selesai; menunjukkan data cache. Semak masa pengumuman.
 73bb1f16	Dua nada kaca, ringan
+73c3b09d	Perubahan suhu ketara
 73d0535d	Pusat tetapan gempa bumi
 73e1bdc8	Kandungan
 73eb0302	Jam dan rakan
@@ -2567,6 +2589,7 @@
 7ac8fd84	Menggunakan kaedah pembayaran akaun Google anda
 7afd5888	Laporan rasmi CWA
 7affd689	Kelantangan suasana 0%; seret ke kanan untuk menghidupkan
+7b0c07f2	Main muzik perayaan pada Krismas, Tahun Baru, Tahun Baru Cina, Pertengahan Musim Luruh dan Halloween
 7b47e811	Menyemak kemas kini
 7b4a2e99	Digunakan pada laman utama dan widget; kembali ke data rasmi selepas {0}. Terima kasih!
 7b4bf99f	Kos amaran gempa bumi, amaran cuaca dan data cuaca
@@ -3038,6 +3061,7 @@
 921fc707	Laman cuaca
 9224449e	Dipilih
 922642ef	Tokyo
+923af7f0	Anggaran daripada ramalan
 9243ee76	Anggaran
 92520881	Nada & suara
 925cd0ac	Makanan kering dan makanan dalam tin (sedia dimakan)
@@ -3217,6 +3241,7 @@
 9a3c9e08	Getar apabila diusap
 9a48d7df	Busan
 9a5446b3	PTG 
+9a67ca57	Tamat
 9a76a1de	Ribut
 9a8d29c5	Data model tidak tersedia sekarang; imej satelit masih tersedia
 9a96b50f	Pagi di bandar
@@ -3352,6 +3377,7 @@
 9ff1c457	Cuaca stabil
 a0029ce7	Bogotá
 a0096ff2	Usap saya lagi~
+a0206b0e	Tunda {0} min
 a022bd27	Tengah malam
 a02eb2c9	Ya — tidak sejuk sekarang, tetapi akan menyejuk dalam enam jam
 a02eb66f	Tidak akan menyemak sendiri. Kembali ke sini dan ketik "Semak kemas kini" bila perlu.
@@ -3612,7 +3638,9 @@ abaa7019	Mungkin telah tiba
 abda270a	Mengingatkan anda membawa jaket apabila malam ini 7° atau lebih sejuk daripada sekarang
 abf35089	TL
 ac08328b	Amaran pintar
+ac10d540	Hujan berhenti dalam beberapa minit
 ac14908d	Tiada gesaan muncul? Hidupkan dalam tetapan sistem
+ac19fdef	Makluman cuaca lain
 ac398f1f	Hujan {0} · angin {1}
 ac4ec78a	Pilih tempat kerja / sekolah
 ac53c2f0	Indeks tekanan haba
@@ -3799,6 +3827,7 @@ b499c6c7	Jarak penglihatan rendah
 b4a86a97	Gerimis sederhana
 b4af5cba	Belum diberi
 b4b062ae	Terasa seperti kira-kira {0}°C; pakai jaket hangat dan berlapis.
+b4b7174a	48 jam terakhir
 b4ccbd8f	Bila widget diketik
 b4cd4e90	Pemberitahuan fokus / Super Island Xiaomi
 b4cfb1c9	Tamat {0}
@@ -4385,6 +4414,7 @@ d02494f3	Sederhana
 d025b55f	Data stesen terkini: {0}
 d025d2b7	Laluan rasmi
 d028900d	{0} · ramalan hujan jangka pendek yang disahkan
+d02b31a0	Tiada makluman hujan atau cuaca dalam waktu ini. Amaran gempa bumi dan amaran CWA tetap dihantar.
 d0437548	Pencahayaan {0}%
 d047fe2f	Hari Kebangsaan
 d0543df4	Kuil Chaotian Beigang
@@ -4945,6 +4975,7 @@ ed31f894	Saiz teks
 ed358cd0	1 km
 ed39b901	Sokong
 ed4324a4	Matikan astro
+ed4f6367	Hujan ketara ke atas
 ed5fc53b	Snek bulanan
 ed7fe585	Suhu hari ini, pakaian, perlu payung atau tidak, kualiti udara dan UV
 ed917ff9	Benteng Batu Dua Hati, Qimei

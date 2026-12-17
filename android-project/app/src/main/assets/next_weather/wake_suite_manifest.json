@@ -18,244 +18,238 @@
       "path": "next_weather/ambience/sunny.wav",
       "scene": "sunny",
       "category": "ambience",
-      "authorship": "CC0 field recordings (see tools/audio_sources/SOURCES.json); soft breeze with occasional distant birds",
+      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; soft breeze in leaves, a few distant birds",
       "sources": [
-        "birds_forest",
-        "wind_leaves"
+        "synth:sunny"
       ],
-      "sha256": "f2d3ef18a06c14e93525dc0b5b9843614bbc39a882f45dcbbe937fff7cf6be76",
+      "sha256": "c1400233ef73e52ab839f0a06f7302978e4a682fe8cb0f369df52cbe789169cd",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
-      "rms_dbfs": -37.0,
-      "peak_dbfs": -19.302,
+      "rms_dbfs": -38.0,
+      "peak_dbfs": -21.491,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/drizzle.wav",
       "scene": "drizzle",
       "category": "ambience",
-      "authorship": "CC0 field recordings (see tools/audio_sources/SOURCES.json); trimmed, filtered and looped",
+      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; drizzle on leaves, eaves dripping into a puddle",
       "sources": [
-        "rain_city"
+        "synth:drizzle"
       ],
-      "sha256": "7c4b1e47fff338a1cb3b140d0e069bb407d5e074e466dda876c8ea18d87d53e9",
+      "sha256": "996764f2f64ca77bee17284e8c071fc89f810224e4bb3f6ea56d0fe886572f8b",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
-      "rms_dbfs": -36.0,
-      "peak_dbfs": -18.003,
+      "rms_dbfs": -37.0,
+      "peak_dbfs": -16.221,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/light_rain.wav",
       "scene": "light_rain",
       "category": "ambience",
-      "authorship": "CC0 field recordings (see tools/audio_sources/SOURCES.json); trimmed, filtered and looped",
+      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; light rain on leaves and ground, a few ringing drops",
       "sources": [
-        "rain_light"
+        "synth:light_rain"
       ],
-      "sha256": "2d91aa692d5b102b58b238f299e9ca13cc775885b21b32caac33ee0bff330b21",
+      "sha256": "b9e7ad00a7a74e0725d4becf00b7ee11af906757a396141c787599d48fc08aca",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
-      "rms_dbfs": -35.0,
-      "peak_dbfs": -19.099,
+      "rms_dbfs": -36.0,
+      "peak_dbfs": -16.923,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/moderate_rain.wav",
       "scene": "moderate_rain",
       "category": "ambience",
-      "authorship": "CC0 field recordings (see tools/audio_sources/SOURCES.json); trimmed, filtered and looped",
+      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; steady rain, near drops over a soft wash",
       "sources": [
-        "rain_heavy",
-        "rain_light"
+        "synth:moderate_rain"
       ],
-      "sha256": "3c5fdc726f9d05cffedb59562bc351afe4524b03cb921f8adc5f878935270fce",
+      "sha256": "884938557ba504529f18887b972862075b335ab586aef008df671075ae589e77",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
-      "rms_dbfs": -34.0,
-      "peak_dbfs": -19.188,
+      "rms_dbfs": -35.0,
+      "peak_dbfs": -17.66,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/heavy_rain.wav",
       "scene": "heavy_rain",
       "category": "ambience",
-      "authorship": "CC0 field recordings (see tools/audio_sources/SOURCES.json); trimmed, filtered and looped",
+      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; heavy rain, dense drops and a full wash",
       "sources": [
-        "rain_heavy"
+        "synth:heavy_rain"
       ],
-      "sha256": "e6df8ee05cc41d4edea64f5d4835492d7e209de6545b9ca662ead10d0ac3230e",
+      "sha256": "efefefde8a221e79eb84be9d839e21a60b5bc5ef5b351ae5a6772cdc27f7eec1",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
-      "rms_dbfs": -33.0,
-      "peak_dbfs": -19.243,
+      "rms_dbfs": -34.0,
+      "peak_dbfs": -18.227,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/thunderstorm.wav",
       "scene": "thunderstorm",
       "category": "ambience",
-      "authorship": "CC0 field recordings (see tools/audio_sources/SOURCES.json); trimmed, filtered and looped",
+      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; heavy rain with two distant thunder rolls",
       "sources": [
-        "rain_heavy",
-        "storm"
+        "synth:thunderstorm"
       ],
-      "sha256": "ec17007129d838a9994974c0377f8470e69fd49cb2853fef5676303888ff512b",
+      "sha256": "0a8da33cb6b60c70a5dac20cd5039038e57ad57ab7204246c220b9f454071b4e",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
-      "rms_dbfs": -33.0,
-      "peak_dbfs": -19.452,
+      "rms_dbfs": -34.0,
+      "peak_dbfs": -18.64,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/severe_thunderstorm.wav",
       "scene": "severe_thunderstorm",
       "category": "ambience",
-      "authorship": "CC0 field recordings (see tools/audio_sources/SOURCES.json); trimmed, filtered and looped",
+      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; downpour, gusts and three thunder rolls, one nearer",
       "sources": [
-        "rain_heavy",
-        "storm"
+        "synth:severe_thunderstorm"
       ],
-      "sha256": "83afbe01ab8706078d8ebb2f0af4bcd5631fe2f95145f96efe22e282d60a0b32",
+      "sha256": "72d34e364b58550dac5ebf5c0572237388cbf93677d2c22e0a862887cf9e4b69",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
-      "rms_dbfs": -32.5,
-      "peak_dbfs": -19.329,
+      "rms_dbfs": -33.5,
+      "peak_dbfs": -18.645,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/haze.wav",
       "scene": "haze",
       "category": "ambience",
-      "authorship": "CC0 field recordings (see tools/audio_sources/SOURCES.json); trimmed, filtered and looped",
+      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; warm muffled breeze",
       "sources": [
-        "crickets",
-        "wind_leaves"
+        "synth:haze"
       ],
-      "sha256": "e260902430ffc557c6919fbbe8dd5d6ac7d4935c63dc86599e1fe77e7e04f7cd",
+      "sha256": "902005bc1496c021b483cf3828b6ad055f51e50e2411c09c8009be1fde6110ed",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
       "rms_dbfs": -40.0,
-      "peak_dbfs": -20.626,
+      "peak_dbfs": -24.643,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/fog.wav",
       "scene": "fog",
       "category": "ambience",
-      "authorship": "CC0 field recordings (see tools/audio_sources/SOURCES.json); trimmed, filtered and looped",
+      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; still, damp air; drips from trees",
       "sources": [
-        "wind_leaves"
+        "synth:fog"
       ],
-      "sha256": "5a287c5e228e82a7eea93986775c8da28a8692497eb84e07c0052c72d1fa9f59",
+      "sha256": "c2130412159a24964cd83b662025c2a841abf738705c5d95e8fa9544938be9d7",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
       "rms_dbfs": -40.0,
-      "peak_dbfs": -20.595,
+      "peak_dbfs": -19.973,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/dense_fog.wav",
       "scene": "dense_fog",
       "category": "ambience",
-      "authorship": "CC0 field recordings (see tools/audio_sources/SOURCES.json); trimmed, filtered and looped",
+      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; very still air, a rare drip",
       "sources": [
-        "wind_leaves"
+        "synth:dense_fog"
       ],
-      "sha256": "840d3be60b3723afe8de971c7c7b52ad0216cbf6804f9d4037cfe77628795085",
+      "sha256": "b0d7dcfd886c14e20493b2f87df45d25e7b3509ef221df53372c454d6bac476d",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
       "rms_dbfs": -40.0,
-      "peak_dbfs": -20.387,
+      "peak_dbfs": -22.124,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/dust_storm.wav",
       "scene": "dust_storm",
       "category": "ambience",
-      "authorship": "CC0 field recordings (see tools/audio_sources/SOURCES.json); trimmed, filtered and looped",
+      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; gusting wind carrying hissing sand",
       "sources": [
-        "gust"
+        "synth:dust_storm"
       ],
-      "sha256": "7efe40afadeecf920565acc0b4cf66382e834ac4e5517f30f1daf626dbe2b1d5",
+      "sha256": "872abbfe79cb07739b6dcc67cae2f0fbebe282428c96170a450b0563f771f54c",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
       "rms_dbfs": -37.0,
-      "peak_dbfs": -22.003,
+      "peak_dbfs": -20.595,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/light_snow.wav",
       "scene": "light_snow",
       "category": "ambience",
-      "authorship": "CC0 field recordings (see tools/audio_sources/SOURCES.json); trimmed, filtered and looped",
+      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; hushed, muffled wind",
       "sources": [
-        "snow_wind"
+        "synth:light_snow"
       ],
-      "sha256": "42e5125aa8046b61a324747fa4fdf086d47aff955e1666d26bda87e688a947c5",
+      "sha256": "694fa7f28ddc540d9b0b85701e1657a118b43e5edd6a9cb5810dcf1ef03978b7",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
       "rms_dbfs": -40.0,
-      "peak_dbfs": -22.117,
+      "peak_dbfs": -26.661,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/moderate_snow.wav",
       "scene": "moderate_snow",
       "category": "ambience",
-      "authorship": "CC0 field recordings (see tools/audio_sources/SOURCES.json); trimmed, filtered and looped",
+      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; cold wind, a faint whistle",
       "sources": [
-        "snow_wind"
+        "synth:moderate_snow"
       ],
-      "sha256": "3bc6915c994a69b29bac64be18d7d51e00735a0b063bac2232689ce71b977ac9",
+      "sha256": "e010a527dc4422069f3b7a3828b745b45f51b1fb5a8b4740ad04f1653ce8a003",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
-      "rms_dbfs": -40.0,
-      "peak_dbfs": -22.253,
+      "rms_dbfs": -39.5,
+      "peak_dbfs": -25.189,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/heavy_snow.wav",
       "scene": "heavy_snow",
       "category": "ambience",
-      "authorship": "CC0 field recordings (see tools/audio_sources/SOURCES.json); trimmed, filtered and looped",
+      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; blizzard gusts with whistling",
       "sources": [
-        "gust",
-        "snow_wind"
+        "synth:heavy_snow"
       ],
-      "sha256": "0e53cdfde10a7d042d4ded4f78b9930a8f1f7090526e1278c8d399aa8898b4b4",
+      "sha256": "572d8abccd5e6362ddfe53776103f394e85a8df314dbe510dff456299c416570",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
-      "rms_dbfs": -39.0,
-      "peak_dbfs": -22.333,
+      "rms_dbfs": -38.5,
+      "peak_dbfs": -24.616,
       "loop_jump_pcm": 0
     }
   ],

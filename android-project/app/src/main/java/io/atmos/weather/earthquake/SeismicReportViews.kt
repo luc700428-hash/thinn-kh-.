@@ -214,6 +214,7 @@ data class SeismicOlderReports(val loading:Boolean,val failed:Boolean,val allLoa
 /** Full report page: tile and headline, key numbers, county map, intensity by county and station. */
 @Composable internal fun SeismicReportDetailPage(report:EarthquakeReport,place:SeismicPlace?,onClose:()->Unit,onReplay:(EarthquakeReport)->Unit) {
     BackHandler(onBack=onClose)
+    io.atmos.weather.ui.HideDock()
     val palette=MaterialTheme.colorScheme
     val uri=LocalUriHandler.current
     val counties=report.countyIntensity

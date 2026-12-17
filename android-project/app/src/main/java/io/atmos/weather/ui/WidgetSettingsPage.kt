@@ -258,12 +258,17 @@ private val WidgetSpring = spring<Float>(dampingRatio = .82f, stiffness = 380f)
             val hDp = 170f
             val shown = kinds[kind]
             val picture by androidx.compose.runtime.produceState<io.atmos.weather.widgets.CardPicture?>(null, card, custom, shown, wDp, agenda) {
+                // Slider drags and colour picks change these every frame: wait until they settle, then draw
+                // once (drawing a widget bitmap per frame, plus a cross-fade each time, made the page stutter).
+                if (value != null) kotlinx.coroutines.delay(180)
                 value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
                     runCatching { io.atmos.weather.widgets.cardPicture(ctx, shown, io.atmos.weather.widgets.OpticalWidgetData.read(ctx), wDp, hDp) }.getOrNull()
                 }
             }
-            AnimatedContent(picture, transitionSpec = { (fadeIn(tween(260)) + androidx.compose.animation.scaleIn(spring(.8f, 400f), .96f)) togetherWith fadeOut(tween(160)) },
-                label = "card-preview") { pic ->
+            // Cross-fades only when you pick another card; a new picture of the same card just swaps in.
+            AnimatedContent(kind to (picture != null), transitionSpec = { (fadeIn(tween(260)) + androidx.compose.animation.scaleIn(spring(.8f, 400f), .96f)) togetherWith fadeOut(tween(160)) },
+                label = "card-preview") { target ->
+                val pic = picture.takeIf { target.second }
                 Box(Modifier.size(wDp.dp, hDp.dp)) {
                     if (pic != null) {
                         androidx.compose.foundation.Image(pic.bitmap.asImageBitmap(), null, Modifier.fillMaxSize())

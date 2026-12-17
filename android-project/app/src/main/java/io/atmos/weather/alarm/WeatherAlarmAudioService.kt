@@ -87,10 +87,12 @@ class WeatherAlarmAudioService : Service(), TextToSpeech.OnInitListener {
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setPriority(NotificationCompat.PRIORITY_MAX)
-                .addAction(android.R.drawable.ic_menu_close_clear_cancel,"停止",controlIntent(ctx,alarm.id,ACTION_STOP))
-            if(alarm.snooze) b.addAction(android.R.drawable.ic_popup_reminder,
-                "${WeatherAlarmTime.validSnoozeMinutes(alarm.snoozeMinutes)} 分鐘後",
-                controlIntent(ctx,alarm.id,ACTION_SNOOZE))
+            // Snooze first, as on the ringing screen; drawn icons instead of Android's old menu glyphs.
+            if(alarm.snooze) b.addAction(NotificationCompat.Action.Builder(AlarmActionIcons.icon(ctx,AlarmActionIcons.Kind.SNOOZE),
+                "稍後 ${WeatherAlarmTime.validSnoozeMinutes(alarm.snoozeMinutes)} 分",
+                controlIntent(ctx,alarm.id,ACTION_SNOOZE)).build())
+            b.addAction(NotificationCompat.Action.Builder(AlarmActionIcons.icon(ctx,AlarmActionIcons.Kind.STOP),"停止",
+                controlIntent(ctx,alarm.id,ACTION_STOP)).build())
             val islandPreferred = XiaomiFocusBridge.shouldUseAlarmIsland(ctx)
             if (!islandPreferred) b.setFullScreenIntent(openIntent(ctx,alarm.id),true)
             b.addExtras(android.os.Bundle().apply{putString("thinn.island.primary","%02d:%02d".format(alarm.hour,alarm.minute))})

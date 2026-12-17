@@ -42,6 +42,7 @@
 0175b3c2	Đóng
 0176b710	Lượng mưa
 01851f75	Chú ý sét, gió giật mạnh và mưa lớn trong thời gian ngắn; nếu ở ngoài hãy vào trong nhà.
+01953f99	Dựa trên dự báo mưa 15 phút để báo trước khi mưa.
 0197dce7	Xám sương
 01a610de	Cảnh báo, động đất và bản đồ khu vực của bạn
 01acc89b	Số {0}
@@ -401,6 +402,7 @@
 12589468	Đồ đi mưa
 126195a1	Kiểu Minh như trong sách
 126a85a4	Đang giám sát; có thể dừng hoặc bỏ ghim từ thông báo
+12830bf8	Đang diễn ra {0}
 128ad219	Chuông trong
 128d56e4	Thử ngay
 1292d915	Phim
@@ -420,6 +422,7 @@
 13230929	Quần dài ấm + tất, cần thì thêm đồ giữ nhiệt; đừng để mắt cá chân hứng gió
 133c6efd	Nhấn để phát trong một phút
 13448de7	Hoàng hôn
+134cc0c4	Khoảng cách tối thiểu giữa hai thông báo
 1353d46b	UV quá mạnh
 135841e4	Mặt đất có thể trơn, đi chậm thôi
 1359c33e	Suva
@@ -687,6 +690,7 @@
 1f66ac32	Trước khi ra ngoài
 1f750838	Chưa có xác suất mưa sắp tới; hãy xem radar và dự báo chính thức trước khi đi
 1f7cc83e	Thông báo hệ thống
+1f7fb1c7	Nhạc ngày lễ
 1f87192c	Cường độ tại trạm từ 4
 1fb5a55c	Báo cáo động đất: {0}
 1fbda2b3	Phía trước có camera bắn tốc độ cố định
@@ -739,8 +743,10 @@
 21d973e2	Cao Hùng
 21e075fe	Lưu ý
 21e447c6	Ngoài khơi tây Sumatra (mô phỏng)
+21eb4ce7	Thông báo mưa
 21ebab26	Phát lại động đất lịch sử, không phải động đất đang xảy ra và không phải cảnh báo trực tiếp.
 21fac0d5	Ngẫu nhiên
+22141ed7	Chỉ mưa lớn
 22307f71	Istanbul
 22350ce8	Chưa có thông báo động đất gần đây
 225014f0	Loại cảnh báo & âm báo
@@ -777,6 +783,7 @@
 2379ea84	Tím bầu trời sao
 237ed67c	Dubai
 238fa169	Giọng đọc phát lại lịch sử
+23935a6d	Theo dự báo mưa 15 phút
 239f6903	Ngọc bích
 23a5ca23	Xanh biển
 23eb6682	Thông tin hiển thị
@@ -930,6 +937,7 @@
 2b873f82	Mực nước sông cao
 2b8765da	Nhiệt độ thấp
 2ba2762a	Tốt
+2baa0261	Mọi cơn mưa
 2bb1f13d	Thấp 
 2bbd9357	Không xác minh được thời gian công bố chính thức
 2bd0655f	Gợi ý này dùng thời tiết cũ, hãy làm mới trước khi đi.
@@ -1113,6 +1121,7 @@
 34ed7e1b	Sửa lỗi và cải tiến
 34f2e62b	Chế độ thiên văn {0} / {1} · còn khoảng {2}:{3} · đừng chạm vào điện thoại
 34f9f390	Chú ý giữ ấm và tình trạng mặt đường
+34fdc15f	Khi đang mưa và sẽ tạnh trong 20 phút.
 35075bdc	Hẹn giờ
 35134805	Thông báo đã chọn đã hết hiệu lực và không được hiển thị như cảnh báo hiện tại.
 35213971	Âm lượng cảnh báo
@@ -1254,6 +1263,7 @@
 3b145066	Chúc mừng Đông chí · nhớ ăn chè trôi nước
 3b1e0b24	Đang có cảnh báo thật nên đã dừng diễn tập
 3b2aaafd	Màu {0}
+3b365035	Báo trước bao lâu
 3b41e400	Báo cáo động đất mới nhất · bên thứ ba tổng hợp
 3b56e1f6	{0} bắt đầu có {1}{2}
 3b665ca8	Dài tay
@@ -1561,6 +1571,7 @@
 49c9fb64	Nắng, mưa, dông và tuyết
 49cfeb76	Cường độ 7
 49d6277b	Đài Loan · {0}
+49f3e117	Do CWA ban hành
 4a015b5e	Vui lòng nhập số hợp lệ
 4a1ab001	Ban hành chính thức: {0}
 4a20f157	Chào buổi tối — thời tiết ngày mai tại {0}
@@ -1609,6 +1620,7 @@
 4c3732dc	Dông
 4c3c8314	Source Han Sans JP
 4c55839b	Màu: cường độ dự kiến của nguồn · vòng sóng chỉ minh họa, không phải dự báo thời gian đến
+4c65ea69	Báo khi sắp mưa
 4c696afc	Đường đẳng áp mỗi 4 hPa (1000 hPa in đậm), đường đẳng nhiệt mỗi 3°C, ký hiệu gió tính bằng hải lý; H là áp cao, L là áp thấp. Kéo quá "hiện tại" là dự báo mô hình số, càng xa càng kém chắc chắn.
 4c8d0be1	USGS · trong 2.000 km và động đất lớn toàn cầu
 4c8d100e	Ban hành {0}
@@ -1765,6 +1777,7 @@
 5411724c	Trầm bổng xen kẽ, êm như nước
 541183bc	Quần short thoáng khí hoặc quần dài mỏng
 5413d7f5	Đăng ký thành công không có nghĩa máy chủ đã triển khai, cũng không có nghĩa đã có nguồn cảnh báo thời gian thực hợp pháp. Trước khi bật cần hoàn tất Cloudflare Worker, gửi FCM và kiểm thử trên máy thật.
+5414af16	CWA {0}
 5444f069	Nhà hát Quốc gia Đài Trung
 54474c32	Thu phóng hộp thoại
 546dfda6	Toàn cầu
@@ -1961,6 +1974,7 @@
 5c1cdf24	 km
 5c2312e2	buổi sáng
 5c2ae976	Xanh hải quân
+5c347fc4	Mưa tạnh sau khoảng {0} phút và không mưa lại ít nhất nửa giờ.
 5c4f1662	Trạm bên thứ ba ExpTech {0}: {1}, đã xác nhận liên tiếp; không phải cảnh báo động đất chính thức
 5c527ac5	Vui vẻ
 5c5cf429	Áp dụng cho nhiệt độ, cao nhất, thấp nhất và cảm giác như.
@@ -1978,6 +1992,7 @@
 5ced2c95	Xóa ngày hết hạn
 5cf00315	Bộ máy đọc đã chọn chưa được cài; âm báo thức vẫn phát bình thường
 5d02c38c	Bầu trời thời tiết
+5d08114c	Mưa sắp tạnh
 5d094bc7	Chuông trong (cổ điển)
 5d0981e6	Cường độ kịch bản diễn tập (giả định)
 5d1a8020	Nguồn dữ liệu bên thứ ba · không phải cảnh báo thiên tai của chính phủ
@@ -2087,6 +2102,7 @@
 621e77e5	Không cần
 62268ba5	Thu nhỏ bản đồ bão
 6263e97e	Thiết bị hỗ trợ mô-tơ rung; độ mạnh thực tế bị giới hạn bởi phần cứng và hệ thống.
+6266a322	Báo khi sắp tạnh mưa
 62672307	Dễ đổ mồ hôi
 627fb47b	Ông già Noel đã về Bắc Cực an toàn.
 628183a9	Chưa có dữ liệu thời tiết; hãy quay lại màn hình chính để cập nhật.
@@ -2139,6 +2155,7 @@
 64e3649b	Trung bình · giới hạn {0}
 64ebe5c5	Burj Khalifa, Dubai
 650720ea	Ừm~
+650c164e	Giờ yên tĩnh
 651260e9	Ba tiếng
 651c1ea1	Độ sâu {0} ki-lô-mét.
 6520417f	ExpTech · luồng dữ liệu theo giây
@@ -2228,6 +2245,7 @@
 69048731	Cảnh báo
 6908ba37	Loại thiên tai áp dụng
 693c6e93	Mưa {0}%
+694c2856	Mưa sẽ tạnh trong vài phút, có thể chuẩn bị ra ngoài.
 69682abb	, chú ý tốc độ
 696942d7	Điện thoại rung nhẹ khi bạn vuốt bạn Q trên tiện ích
 69728cf6	TREM-Net RTS / ExpTech EEW · luồng bên thứ ba
@@ -2255,6 +2273,7 @@
 6a144121	Số
 6a47fdde	Shindo
 6a617a50	Tìm thành phố
+6a6b71b3	Sắp bắt đầu {0}
 6a810d8c	, giới hạn đoạn này {0} km/h, chạy đúng tốc độ
 6a88716b	Long Cang
 6a8ef22d	Đang tải dự báo mưa 15 phút…
@@ -2290,6 +2309,7 @@
 6be73fb8	Đang tính
 6be8fd9a	Độ lớn
 6bef82ba	Chưa cấu hình
+6bf5a5ce	Mưa tạnh sau khoảng {0} phút
 6bfcd9af	Thông báo {0}
 6c16c748	Phối đồ
 6c1e761e	Giờ hiện tại
@@ -2383,6 +2403,7 @@
 707e3d48	Làm đẹp chân dung · làm mịn và trắng da trực tiếp, thon mặt và to mắt khi lưu
 70973518	Danh sách toàn Đài Loan tích hợp sẵn
 709d8b39	Áp cao, áp thấp
+70c321ae	Loại mưa cần báo
 70c67874	Nội dung thông báo
 70cacae9	Ba tiếng thủy tinh lên xuống
 70d751d0	Cảnh báo EEW nhận gần đây
@@ -2440,6 +2461,7 @@
 739ba771	Đã cài 
 73a12cd7	Cập nhật toàn quốc chưa xong; đang hiện dữ liệu bộ nhớ đệm. Hãy kiểm tra thời gian thông báo.
 73bb1f16	Hai tiếng thủy tinh, nhẹ nhàng
+73c3b09d	Chênh lệch nhiệt độ lớn
 73d0535d	Trung tâm cài đặt động đất
 73e1bdc8	Nội dung
 73eb0302	Đồng hồ và bạn đồng hành
@@ -2567,6 +2589,7 @@
 7ac8fd84	Dùng phương thức thanh toán trong tài khoản Google của bạn
 7afd5888	Báo cáo chính thức của CWA
 7affd689	Âm lượng âm nền là 0%, kéo sang phải để bật
+7b0c07f2	Phát nhạc ngày lễ vào Giáng sinh, Năm mới, Tết, Trung thu và Halloween
 7b47e811	Đang kiểm tra cập nhật
 7b4a2e99	Đã áp dụng cho trang chủ và tiện ích; sau {0} sẽ quay về dữ liệu chính thức. Cảm ơn bạn!
 7b4bf99f	Chi phí cảnh báo động đất, cảnh báo thời tiết và dữ liệu thời tiết
@@ -3038,6 +3061,7 @@
 921fc707	Trang thời tiết
 9224449e	Đã chọn
 922642ef	Tokyo
+923af7f0	Ước tính từ dự báo
 9243ee76	Ước tính
 92520881	Âm báo & giọng nói
 925cd0ac	Lương khô và đồ hộp (ăn liền không cần nấu)
@@ -3217,6 +3241,7 @@
 9a3c9e08	Rung khi vuốt ve
 9a48d7df	Busan
 9a5446b3	Chiều 
+9a67ca57	Đã kết thúc
 9a76a1de	Bão
 9a8d29c5	Tạm thời không lấy được dữ liệu mô hình số, vẫn xem được ảnh vệ tinh
 9a96b50f	Bình minh thành phố
@@ -3352,6 +3377,7 @@
 9ff1c457	Thời tiết ổn định
 a0029ce7	Bogotá
 a0096ff2	Vuốt thêm cái nữa đi~
+a0206b0e	Báo lại sau {0} phút
 a022bd27	Nửa đêm
 a02eb2c9	Cần, hiện chưa lạnh nhưng trong sáu giờ sẽ mát dần
 a02eb66f	Sẽ không tự kiểm tra. Khi cần, quay lại đây và nhấn "Kiểm tra cập nhật".
@@ -3612,7 +3638,9 @@ abaa7019	Có thể đã đến
 abda270a	Nhắc mang áo khoác khi tối nay lạnh hơn hiện tại từ 7° trở lên
 abf35089	Đông Bắc
 ac08328b	Nhắc nhở thông minh
+ac10d540	Mưa sẽ tạnh trong vài phút
 ac14908d	Không thấy hỏi quyền? Hãy bật trong cài đặt hệ thống
+ac19fdef	Thông báo thời tiết khác
 ac398f1f	Mưa {0} · gió {1}
 ac4ec78a	Chọn nơi làm việc / trường học
 ac53c2f0	Chỉ số say nắng
@@ -3799,6 +3827,7 @@ b499c6c7	Tầm nhìn kém
 b4a86a97	Mưa phùn vừa
 b4af5cba	Chưa cấp quyền
 b4b062ae	Cảm giác khoảng {0}°C; mặc áo khoác ấm và nhiều lớp.
+b4b7174a	48 giờ qua
 b4ccbd8f	Khi chạm tiện ích
 b4cd4e90	Thông báo tiêu điểm / Super Island của Xiaomi
 b4cfb1c9	Hết hạn {0}
@@ -4385,6 +4414,7 @@ d02494f3	Hơi kém
 d025b55f	Dữ liệu trạm mới nhất: {0}
 d025d2b7	Đường đi chính thức
 d028900d	{0} · dự báo mưa ngắn hạn đã kiểm chứng
+d02b31a0	Không gửi thông báo mưa và thời tiết trong khung giờ này. Cảnh báo động đất và cảnh báo của CWA vẫn được gửi.
 d0437548	Độ sáng {0}%
 d047fe2f	Quốc khánh
 d0543df4	Miếu Triều Thiên Bắc Cảng
@@ -4945,6 +4975,7 @@ ed31f894	Cỡ chữ
 ed358cd0	1 km
 ed39b901	Ủng hộ
 ed4324a4	Tắt thiên văn
+ed4f6367	Mưa rõ trở lên
 ed5fc53b	Một món ăn vặt mỗi tháng
 ed7fe585	Nhiệt độ, trang phục, có cần ô, chất lượng không khí và UV hôm nay
 ed917ff9	Kè đá Song Tâm, Thất Mỹ

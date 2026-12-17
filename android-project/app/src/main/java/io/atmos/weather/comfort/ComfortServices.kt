@@ -53,9 +53,25 @@ object ComfortStore {
     fun setQuiet(ctx: Context, fromHour: Int, toHour: Int) = p(ctx).edit().putInt("quiet_from_h", fromHour).putInt("quiet_to_h", toHour).apply()
     /** One alert of each kind per day, so nothing nags. */
     /** Rain can come and go several times a day: at most one 雨來了 every three hours. */
+    /** 即時通知 › 通知設定: how early, how heavy, how often, and whether to say when it stops. */
+    data class RainPrefs(val leadMinutes: Int = 30, val level: Int = 0, val gapHours: Int = 3, val stopAlert: Boolean = true) {
+        val minMmPerHour get() = when (level) { 2 -> 15.0; 1 -> 4.0; else -> 0.8 }
+    }
+    fun rainPrefs(ctx: Context) = p(ctx).let {
+        RainPrefs(it.getInt("rain_lead_min", 30), it.getInt("rain_level", 0), it.getInt("rain_gap_h", 3), it.getBoolean("rain_stop_alert", true))
+    }
+    fun setRainPrefs(ctx: Context, r: RainPrefs) = p(ctx).edit().putInt("rain_lead_min", r.leadMinutes).putInt("rain_level", r.level)
+        .putInt("rain_gap_h", r.gapHours).putBoolean("rain_stop_alert", r.stopAlert).apply()
+    fun claimRainStop(ctx: Context, now: Long = System.currentTimeMillis()): Boolean {
+        val last = p(ctx).getLong("rain_stop_at", 0L)
+        if (last in 1..now && now - last < 2 * 3600_000L) return false
+        p(ctx).edit().putLong("rain_stop_at", now).apply(); return true
+    }
+
     fun claimRain(ctx: Context, now: Long = System.currentTimeMillis()): Boolean {
         val last = p(ctx).getLong("rain_soon_at", 0L)
-        if (last in 1..now && now - last < 3 * 3600_000L) return false
+        val gap = rainPrefs(ctx).gapHours.coerceIn(1, 12)
+        if (last in 1..now && now - last < gap * 3600_000L) return false
         p(ctx).edit().putLong("rain_soon_at", now).putString("smart_sent_RAIN_SOON", LocalDate.now().toString()).apply(); return true
     }
 
@@ -165,7 +181,16 @@ class ComfortWorker(context: Context, params: WorkerParameters) : CoroutineWorke
                     // 雨來了 from the 15-minute forecast first; the hourly check below is the fallback.
                     if (ComfortMessages.Smart.RAIN_SOON in enabled) {
                         val slots = RainSoon.fetch(city.coordinate.latitude, city.coordinate.longitude)
-                        val alert = slots?.let { RainSoon.decide(it, now) }
+                        val prefs = ComfortStore.rainPrefs(ctx)
+                        val alert = slots?.let { RainSoon.decide(it, now, prefs.leadMinutes, prefs.minMmPerHour) }
+                        // 雨快停了: raining now and dry within twenty minutes.
+                        val stop = if (prefs.stopAlert) slots?.let { RainSoon.stopping(it, now) } else null
+                        if (alert == null && stop != null && ComfortStore.claimRainStop(ctx)) {
+                            val text = ComfortText("雨快停了", if (stop <= 5) "幾分鐘內雨就會停" else "大約 $stop 分鐘後雨停",
+                                if (stop <= 5) "雨幾分鐘內就會停，可以準備出門了。" else "大約 $stop 分鐘後雨停，之後半小時以上不會再下。")
+                            post(ctx, 39190, ThinnNotificationChannels.Type.SMART, text, XiaomiFocusBridge.Kind.WEATHER_BRIEFING, openLive = true)
+                            return Result.success()
+                        }
                         if (alert != null && ComfortStore.claimRain(ctx)) {
                             // On the lock screen and status bar as a countdown to the rain (Live Update);
                             // an ordinary notification when that cannot be shown.

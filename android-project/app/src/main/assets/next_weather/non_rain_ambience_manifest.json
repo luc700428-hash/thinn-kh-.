@@ -1,77 +1,74 @@
 {
-  "schema": 2,
-  "description": "Real CC0 forest birds, wind in leaves and cricket field recordings.",
+  "schema": 3,
+  "description": "r101: synthesised breeze, distant birds and crickets.",
   "human_listening_or_wake_efficacy_verified": false,
   "assets": [
     {
       "path": "next_weather/ambience/sunny.wav",
       "scene": "sunny",
       "category": "ambience",
-      "authorship": "CC0 field recordings (see tools/audio_sources/SOURCES.json); soft breeze with occasional distant birds",
+      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; soft breeze in leaves, a few distant birds",
       "sources": [
-        "birds_forest",
-        "wind_leaves"
+        "synth:sunny"
       ],
-      "sha256": "f2d3ef18a06c14e93525dc0b5b9843614bbc39a882f45dcbbe937fff7cf6be76",
+      "sha256": "c1400233ef73e52ab839f0a06f7302978e4a682fe8cb0f369df52cbe789169cd",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
-      "rms_dbfs": -37.0,
-      "peak_dbfs": -19.302,
+      "rms_dbfs": -38.0,
+      "peak_dbfs": -21.491,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/cloudy_day.wav",
       "scene": "cloudy_day",
       "category": "ambience",
-      "authorship": "CC0 field recordings (see tools/audio_sources/SOURCES.json); trimmed, filtered and looped",
+      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; gentle wind in leaves, an occasional bird",
       "sources": [
-        "birds_forest",
-        "wind_leaves"
+        "synth:cloudy_day"
       ],
-      "sha256": "e5600097f7a561a619fa314cf38f6b3906897bf6a4c1d689ed69412a6552b76a",
+      "sha256": "f53bfea24121fab50d2b90197a878bb5477b5c173e2e581c8049d062f449dc4a",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
-      "rms_dbfs": -38.0,
-      "peak_dbfs": -20.373,
+      "rms_dbfs": -38.5,
+      "peak_dbfs": -22.11,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/clear_night.wav",
       "scene": "clear_night",
       "category": "ambience",
-      "authorship": "CC0 field recordings (see tools/audio_sources/SOURCES.json); trimmed, filtered and looped",
+      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; field crickets near and far, a faint breeze",
       "sources": [
-        "crickets"
+        "synth:clear_night"
       ],
-      "sha256": "32c976c0fd6a3632cdc9a04b10c90d03ed2edec928a43b3f6cfb978bb8cba7ca",
+      "sha256": "10370d279430ba8e827b56c9704e2e3b395dc0434e9c3e71866f435a753f1c2d",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
       "rms_dbfs": -39.0,
-      "peak_dbfs": -20.496,
+      "peak_dbfs": -21.9,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/cloudy_night.wav",
       "scene": "cloudy_night",
       "category": "ambience",
-      "authorship": "CC0 field recordings (see tools/audio_sources/SOURCES.json); trimmed, filtered and looped",
+      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; soft night wind, a few distant crickets",
       "sources": [
-        "crickets",
-        "wind_leaves"
+        "synth:cloudy_night"
       ],
-      "sha256": "b2a6ea2e7f5182bac28046fa287afaf2a2bbaaba7fdda919475a915c7b334db4",
+      "sha256": "6fa858e315c853197313eccc5cb590e87cec30135d060110f09ba6c85db2557f",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
-      "rms_dbfs": -40.0,
-      "peak_dbfs": -20.657,
+      "rms_dbfs": -39.5,
+      "peak_dbfs": -21.808,
       "loop_jump_pcm": 0
     }
   ]
