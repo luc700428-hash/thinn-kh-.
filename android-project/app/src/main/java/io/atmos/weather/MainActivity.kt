@@ -150,6 +150,11 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         io.atmos.weather.ui.DecorFrames.updateFor(this)
         // A widget set to 「立即更新」 opens the app with this extra: refresh, then forget it.
+        // A rain notification opens 即時通知.
+        if (intent?.getBooleanExtra("open_live", false) == true) {
+            intent?.removeExtra("open_live")
+            io.atmos.weather.alerts.LiveNotices.openRequested = true
+        }
         if (intent?.getBooleanExtra("widget_refresh", false) == true) {
             intent?.removeExtra("widget_refresh")
             runCatching { io.atmos.weather.widgets.WidgetSync.request(this) }

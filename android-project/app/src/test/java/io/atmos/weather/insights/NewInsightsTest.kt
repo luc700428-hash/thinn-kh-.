@@ -20,9 +20,9 @@ import androidx.compose.ui.unit.dp
 import io.atmos.weather.comfort.RainSoon
 import io.atmos.weather.domain.model.*
 import io.atmos.weather.presentation.home.HomeCardLayout
-import io.atmos.weather.presentation.home.HomeCompareCard
-import io.atmos.weather.presentation.home.HomeHeatCard
-import io.atmos.weather.presentation.home.HomeNowcastCard
+import io.atmos.weather.presentation.home.HomeInk
+import io.atmos.weather.presentation.home.TodayNext
+import io.atmos.weather.presentation.home.rememberTodayExtras
 import io.atmos.weather.ui.ThinnAppTheme
 import org.junit.Assert.*
 import org.junit.Test
@@ -91,24 +91,27 @@ class NewInsightsTest {
         val p = RuntimeEnvironment.getApplication().getSharedPreferences("thinn_settings", 0)
         p.edit().putString("home_card_order_v19", """["radar","outing","forecast","daily","details","commute","key"]""").commit()
         val order = HomeCardLayout.order(RuntimeEnvironment.getApplication())
-        assertEquals(listOf("radar", "heat", "outing", "nowcast", "forecast", "compare", "daily", "details", "commute", "key"), order)
+        assertEquals(listOf("radar", "outing", "forecast", "daily", "details", "commute", "key"), order)
     }
 
     @Test fun theThreeCardsDraw() {
         val c = Robolectric.buildActivity(ComponentActivity::class.java).setup(); val a = c.get()
-        io.atmos.weather.stillAnimations(a)
+        // Real motion: these cards have no endless animations, and their bars rise once.
         val view = ComposeView(a)
         val cmp = WeatherCompare.Result(33.5, 29.0, 34.2, 31.0, 32.1, 26.1, 25.0)
         view.setContent {
             ThinnAppTheme {
                 Column(Modifier.fillMaxSize().background(Color(0xFF3C6E9E)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    HomeNowcastCard(hot(), preview = slots(0.0, 0.0, .5, 1.6, 4.2, 1.0, .2, 0.0, 0.0))
-                    HomeHeatCard(hot())
-                    HomeCompareCard(hot(), preview = cmp)
+                    // 接下來 in 今日概況 with rain due, a hot day and the comparison folded in…
+                    val wet = rememberTodayExtras(hot(), slots(0.0, 0.0, .5, 1.6, 4.2, 1.0, .2, 0.0, 0.0), cmp)
+                    TodayNext(hot(), wet, HomeInk.primary, HomeInk.secondary) {}
+                    // …and a dry, mild evening: nothing extra but the comparison.
+                    val dry = rememberTodayExtras(hot(22.0, 60, 0.0), slots(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), cmp)
+                    TodayNext(hot(22.0, 60, 0.0), dry, HomeInk.primary, HomeInk.secondary) {}
                 }
             }
         }
-        val w = 411; val h = 1500
+        val w = 411; val h = 1300
         val parent = FrameLayout(a).apply { addView(view, ViewGroup.LayoutParams(w, h)) }; a.setContentView(parent)
         repeat(8) {
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(300))

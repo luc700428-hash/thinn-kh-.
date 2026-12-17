@@ -154,7 +154,8 @@ internal class NextAmbienceController(private val context:Context) {
             track?.pause();incomingTrack?.pause();abandon();refreshStatus();return@withLock
         }
         if(!forceRestart&&scene==next&&track!=null) {failed=false;track?.volume(level*duck);foreground(active);return@withLock}
-        val incoming=NextLoopTrack.open(context,next,AudioAttributes.USAGE_MEDIA)
+        // Reading and decoding the loop is file work: off the main thread, or launch would wait for it.
+        val incoming=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO){NextLoopTrack.open(context,next,AudioAttributes.USAGE_MEDIA)}
         if(incoming==null){failed=true;track?.pause();refreshStatus();return@withLock}
         failed=false;incomingTrack=incoming;val old=track
         if(active&&acquire())incoming.start(0f)

@@ -66,6 +66,7 @@ object LifeFeatures {
         "snap" to "天空浮水印相機", "closure" to "停班停課速查", "water" to "水庫與水情警戒", "kit" to "防災包清單",
         "shelter" to "避難收容處所", "disaster" to "災難省電模式", "transit" to "火車、高鐵與駕車模式", "buddy" to "我的 Q 版夥伴",
         "santa" to "聖誕老人追蹤器",
+        "live" to "即時通知",
     )
     fun title(id: String) = titles[id] ?: "生活工具"
 }
@@ -74,6 +75,7 @@ object LifeFeatures {
 fun LifeFeaturePage(id: String, snapshot: WeatherSnapshot?, onClose: () -> Unit) {
     // Christmas Eve has a night sky of its own.
     if (id == "santa") { io.atmos.weather.santa.SantaTrackerPage(snapshot, onClose); return }
+    if (id == "live") { io.atmos.weather.alerts.LiveNoticesPage(snapshot, onClose); return }
     LifePage(LifeFeatures.title(id), onClose) { LifeFeatureContent(id, snapshot, onClose) }
 }
 

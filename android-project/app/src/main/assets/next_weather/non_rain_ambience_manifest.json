@@ -12,13 +12,13 @@
         "birds_forest",
         "wind_leaves"
       ],
-      "sha256": "69d7cddd4e1c8289040bf58f12fb138aab2141a7816de94a7b78e05037f8c82f",
+      "sha256": "f2d3ef18a06c14e93525dc0b5b9843614bbc39a882f45dcbbe937fff7cf6be76",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
-      "rms_dbfs": -31.502,
-      "peak_dbfs": -12.108,
+      "rms_dbfs": -37.0,
+      "peak_dbfs": -19.302,
       "loop_jump_pcm": 0
     },
     {
@@ -30,13 +30,13 @@
         "birds_forest",
         "wind_leaves"
       ],
-      "sha256": "4072c56c2714185362b8222eb19ab621266c4f35094c6416683ad65fd094fecd",
+      "sha256": "e5600097f7a561a619fa314cf38f6b3906897bf6a4c1d689ed69412a6552b76a",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
-      "rms_dbfs": -29.505,
-      "peak_dbfs": -12.0,
+      "rms_dbfs": -38.0,
+      "peak_dbfs": -20.373,
       "loop_jump_pcm": 0
     },
     {
@@ -47,13 +47,13 @@
       "sources": [
         "crickets"
       ],
-      "sha256": "8d57a63fdcc11e7b5b1e16c9d14b9b1a7d54dcbeba87433e5d6f88cfcf028dec",
+      "sha256": "32c976c0fd6a3632cdc9a04b10c90d03ed2edec928a43b3f6cfb978bb8cba7ca",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
-      "rms_dbfs": -31.0,
-      "peak_dbfs": -13.002,
+      "rms_dbfs": -39.0,
+      "peak_dbfs": -20.496,
       "loop_jump_pcm": 0
     },
     {
@@ -65,13 +65,13 @@
         "crickets",
         "wind_leaves"
       ],
-      "sha256": "e20a74697951da565120b7756a5266c1e59be877d516c2592a8f596ef2101a18",
+      "sha256": "b2a6ea2e7f5182bac28046fa287afaf2a2bbaaba7fdda919475a915c7b334db4",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
-      "rms_dbfs": -31.5,
-      "peak_dbfs": -12.321,
+      "rms_dbfs": -40.0,
+      "peak_dbfs": -20.657,
       "loop_jump_pcm": 0
     }
   ]

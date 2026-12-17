@@ -11,6 +11,11 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.ui.unit.Dp
+import kotlinx.coroutines.flow.first
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,6 +47,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -204,61 +210,145 @@ private fun tierTint(id: String): Color = when (id) {
     else -> Color(0xFF30B0C7)
 }
 
-/** iOS plan picker: one row per way of supporting; the chosen row gets a check that springs in. */
+/**
+ * One way of supporting, as a gift card: its colour, an illustration in a lit glass circle, what
+ * it is, and the price. The chosen card stands forward, glows in its colour and wears a check.
+ */
 @Composable
-private fun TierPicker(selected: String, onSelect: (Sponsor.Tier) -> Unit) {
+private fun TierCard(t: Sponsor.Tier, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val tint = tierTint(t.id)
+    val pick by animateFloatAsState(if (on) 1f else 0f, spring(.6f, 420f), label = "卡片選取")
+    val dark = MaterialTheme.colorScheme.background.red < .5f
+    val shape = RoundedCornerShape(28.dp)
+    Box(modifier.width(176.dp).height(236.dp)
+        .graphicsLayer { val sc = .93f + .07f * pick; scaleX = sc; scaleY = sc; translationY = (1f - pick) * 6f * density }
+        .testTag("sponsor-tier-${t.id}")
+        .semantics(mergeDescendants = true) {
+            selectedState = on
+            contentDescription = io.atmos.weather.ui.trd("${t.title}，${Sponsor.prices[t.id] ?: Sponsor.price(t)}，${t.detail}")
+        }) {
+        // The glow behind the chosen card, in its own colour.
+        Canvas(Modifier.matchParentSize().graphicsLayer { alpha = pick }) {
+            val c = Offset(size.width / 2, size.height * .55f); val r = size.height * .56f
+            drawCircle(Brush.radialGradient(listOf(tint.copy(alpha = .42f), tint.copy(alpha = .12f), Color.Transparent), c, r), r, c)
+        }
+        Column(Modifier.matchParentSize().iosJellyPress().clip(shape)
+            .background(Brush.linearGradient(listOf(lerpColor(tint, Color.White, if (dark) .05f else .30f), tint, lerpColor(tint, Color.Black, .22f)),
+                Offset.Zero, Offset(400f, 700f)))
+            .border(if (on) 2.dp else 1.dp, Color.White.copy(alpha = if (on) .85f else .25f), shape)
+            .clickable(role = Role.RadioButton, onClick = onClick)
+            .padding(16.dp)) {
+            // Illustration: the tier's symbol in a glass circle with a soft light above it.
+            Box(Modifier.size(64.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.matchParentSize().clip(RoundedCornerShape(999.dp)).background(Color.White.copy(alpha = .22f)))
+                Box(Modifier.size(50.dp).clip(RoundedCornerShape(999.dp))
+                    .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = .55f), Color.White.copy(alpha = .18f)))))
+                Icon(tierIcon(t.id), null, tint = Color.White, modifier = Modifier.size(30.dp))
+            }
+            Spacer(Modifier.weight(1f))
+            if (t.monthly) {
+                Text("每月", color = tint, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                    modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(Color.White).padding(horizontal = 8.dp, vertical = 1.dp))
+                Spacer(Modifier.height(6.dp))
+            }
+            Text(t.title, color = Color.White, fontSize = 19.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, maxLines = 2)
+            Text(t.detail, color = Color.White.copy(alpha = .88f), fontSize = 14.sp, lineHeight = 19.sp, maxLines = 2)
+            Spacer(Modifier.height(10.dp))
+            Text((Sponsor.prices[t.id] ?: Sponsor.price(t)).removeSuffix("／月"), color = Color.White, fontSize = 24.sp,
+                fontWeight = FontWeight.Bold, maxLines = 1, style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
+        }
+        // The check pops in at the corner of the chosen card.
+        Box(Modifier.align(Alignment.TopEnd).padding(12.dp).size(28.dp)
+            .graphicsLayer { val sc = pick.coerceIn(0f, 1.2f); scaleX = sc; scaleY = sc; alpha = pick.coerceIn(0f, 1f) }
+            .clip(RoundedCornerShape(999.dp)).background(Color.White), contentAlignment = Alignment.Center) {
+            Icon(Icons.Rounded.Check, null, tint = tint, modifier = Modifier.size(18.dp))
+        }
+    }
+}
+
+private fun lerpColor(a: Color, b: Color, f: Float) = androidx.compose.ui.graphics.lerp(a, b, f)
+
+/** What a gift pays for: three lit symbols side by side, each with two short lines. */
+@Composable
+private fun UsesRow() {
     val palette = MaterialTheme.colorScheme
-    val light = palette.background.red > .5f
-    IOSV25SettingsGroup {
-        Sponsor.tiers.forEachIndexed { i, t ->
-            val on = t.id == selected
-            val pick by animateFloatAsState(if (on) 1f else 0f, spring(.55f, 520f), label = "選取")
-            Column {
-                Row(Modifier.fillMaxWidth().iosJellyPress().testTag("sponsor-tier-${t.id}")
-                    .background(Rose.copy(alpha = .07f * pick))
-                    .semantics(mergeDescendants = true) {
-                        selectedState = on
-                        contentDescription = io.atmos.weather.ui.trd("${t.title}，${Sponsor.prices[t.id] ?: Sponsor.price(t)}，${t.detail}")
-                    }
-                    .clickable(role = Role.RadioButton) { onSelect(t) }
-                    .padding(horizontal = 15.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-                    io.atmos.weather.ui.IOSIconTile(tierIcon(t.id), tierTint(t.id), 32.dp)
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(t.title, color = palette.onSurface, fontSize = 17.sp, lineHeight = 22.sp,
-                                fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1,
-                                modifier = Modifier.weight(1f, fill = false))
-                            if (t.monthly) {
-                                Spacer(Modifier.width(6.dp))
-                                // Rose ink on a pale rose capsule, readable in both appearances.
-                                Text("每月", color = if (light) Color(0xFFC2185B) else Color(0xFFFF8FA8), fontSize = 14.sp,
-                                    fontWeight = FontWeight.SemiBold, maxLines = 1,
-                                    modifier = Modifier.clip(RoundedCornerShape(999.dp)).background(Rose.copy(alpha = if (light) .12f else .22f))
-                                        .padding(horizontal = 7.dp, vertical = 1.dp))
-                            }
-                        }
-                        Text(t.detail, color = palette.onSurfaceVariant, fontSize = 14.sp, lineHeight = 19.sp, maxLines = 1)
-                    }
-                    Spacer(Modifier.width(8.dp))
-                    Text((Sponsor.prices[t.id] ?: Sponsor.price(t)).removeSuffix("／月"), color = if (on) palette.onSurface else palette.onSurfaceVariant, fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold, maxLines = 1)
-                    Spacer(Modifier.width(10.dp))
-                    // Empty ring when not chosen; a filled rose check that pops in when chosen.
-                    Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
-                        Box(Modifier.matchParentSize().clip(RoundedCornerShape(999.dp))
-                            .background(palette.onSurfaceVariant.copy(alpha = .35f * (1f - pick))))
-                        Box(Modifier.size(20.dp).clip(RoundedCornerShape(999.dp)).background(palette.surface.copy(alpha = 1f - pick)))
-                        Box(Modifier.matchParentSize().graphicsLayer { val sc = pick.coerceIn(0f, 1.2f); scaleX = sc; scaleY = sc }
-                            .clip(RoundedCornerShape(999.dp)).background(Rose), contentAlignment = Alignment.Center) {
-                            Icon(Icons.Rounded.Check, null, Modifier.size(16.dp), tint = Color.White)
-                        }
-                    }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        listOf(Triple(Icons.Rounded.NotificationsActive, Color(0xFFFF9500), "即時推播" to "地震速報與特報"),
+            Triple(Icons.Rounded.AutoAwesome, Color(0xFF5E5CE6), "持續更新" to "新功能與動畫"),
+            Triple(Icons.Rounded.Block, Color(0xFF34C759), "沒有廣告" to "畫面只給天氣")).forEach { (icon, tint, words) ->
+            Column(Modifier.weight(1f).clip(RoundedCornerShape(22.dp)).background(palette.surface.copy(alpha = .82f))
+                .semantics(mergeDescendants = true) {}.padding(horizontal = 10.dp, vertical = 14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(Modifier.size(40.dp).clip(RoundedCornerShape(999.dp)).background(tint.copy(alpha = .16f)), contentAlignment = Alignment.Center) {
+                    Icon(icon, null, tint = tint, modifier = Modifier.size(22.dp))
                 }
-                if (i < Sponsor.tiers.lastIndex) Box(Modifier.padding(start = 59.dp).fillMaxWidth().height(.5.dp)
-                    .background(if (light) ThinnDesignTokens.separatorLight else ThinnDesignTokens.separatorDark))
+                Spacer(Modifier.height(8.dp))
+                Text(words.first, color = palette.onSurface, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, lineHeight = 19.sp)
+                Text(words.second, color = palette.onSurfaceVariant, fontSize = 14.sp, textAlign = TextAlign.Center, lineHeight = 19.sp)
             }
         }
+    }
+}
+
+/**
+ * The hero: a dawn sky in the chosen gift's colour, slow sun rays turning behind the buddy, two
+ * clouds drifting and a few sparkles. Rests when motion is reduced.
+ */
+@Composable
+private fun SponsorSky(tint: Color, hop: Int) {
+    val reduce = rememberAppleReduceMotion()
+    val turn = if (reduce) null else io.atmos.weather.ui.rememberDecorPhase(40_000)
+    val drift = if (reduce) null else io.atmos.weather.ui.rememberDecorPhase(26_000)
+    val dark = MaterialTheme.colorScheme.background.red < .5f
+    Box(Modifier.fillMaxWidth().height(300.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.matchParentSize()) {
+            val c = Offset(size.width / 2, size.height * .48f)
+            // The glow of the sky, tinted by the chosen card.
+            // Kept inside the hero, so it fades out before the top edge instead of being cut off there.
+            val glowR = minOf(size.width * .62f, c.y)
+            drawCircle(Brush.radialGradient(listOf(tint.copy(alpha = if (dark) .45f else .38f), Coral.copy(alpha = .14f), Color.Transparent), c, glowR), glowR, c)
+            // Sun rays, turning slowly.
+            val a = (turn?.value ?: .1f) * 360f
+            rotate(a, c) {
+                for (k in 0 until 16) {
+                    rotate(k * 22.5f, c) {
+                        drawLine(Brush.verticalGradient(listOf(Color.White.copy(alpha = if (dark) .14f else .5f), Color.Transparent), c.y - size.height * .48f, c.y - 70f * density),
+                            Offset(c.x, c.y - 74f * density), Offset(c.x, c.y - size.height * .46f), (if (k % 2 == 0) 10f else 5f) * density,
+                            androidx.compose.ui.graphics.StrokeCap.Round)
+                    }
+                }
+            }
+            // Two soft clouds drifting across.
+            val d = drift?.value ?: .3f
+            // A soft, puffy cloud: a rounded base and three domes merged into one outline,
+            // lit from above, with a faint shadow under it.
+            fun cloud(x: Float, y: Float, s: Float, alpha: Float) {
+                val u = s * density
+                fun circle(cx: Float, cy: Float, r: Float) = androidx.compose.ui.graphics.Path().apply {
+                    addOval(androidx.compose.ui.geometry.Rect(Offset(x + cx * u, y + cy * u), r * u))
+                }
+                val shape = androidx.compose.ui.graphics.Path().apply {
+                    addRoundRect(androidx.compose.ui.geometry.RoundRect(x, y - 2f * u, x + 92f * u, y + 22f * u, 12f * u, 12f * u))
+                }
+                listOf(circle(24f, 2f, 17f), circle(48f, -8f, 23f), circle(72f, 4f, 15f)).forEach {
+                    shape.op(shape, it, androidx.compose.ui.graphics.PathOperation.Union)
+                }
+                translate(0f, 4f * u) { drawPath(shape, Color(0xFF6E7FA0).copy(alpha = alpha * .18f)) }
+                drawPath(shape, Brush.verticalGradient(listOf(Color.White.copy(alpha = alpha), Color(0xFFEAF1FB).copy(alpha = alpha * .9f)),
+                    y - 31f * u, y + 22f * u))
+            }
+            cloud(((d * 1.3f + .05f) % 1.3f - .2f) * size.width, size.height * .22f, 1f, if (dark) .14f else .92f)
+            cloud(((d + .6f) % 1.3f - .25f) * size.width, size.height * .76f, .72f, if (dark) .10f else .8f)
+            // Sparkles that twinkle with the clouds' clock.
+            for (k in 0 until 9) {
+                val x = ((k * 37 + 11) % 100) / 100f * size.width; val y = ((k * 53 + 7) % 100) / 100f * size.height * .9f
+                val tw = (sin(((d * 9f + k * .37f) * 2 * PI)).toFloat() + 1f) / 2f
+                val r = (2f + 2f * tw) * density
+                val col = Color.White.copy(alpha = .35f + .55f * tw)
+                drawLine(col, Offset(x - r * 2, y), Offset(x + r * 2, y), 1.2f * density); drawLine(col, Offset(x, y - r * 2), Offset(x, y + r * 2), 1.2f * density)
+            }
+        }
+        SponsorBuddy(176.dp, hearts = true, hop = hop)
     }
 }
 
@@ -278,86 +368,111 @@ fun SponsorPage(onBack: () -> Unit) {
     var celebrating by remember { mutableStateOf<Sponsor.Tier?>(null) }
     LaunchedEffect(outcome) { if (outcome == Sponsor.Outcome.Thanked) celebrating = Sponsor.thankedTier ?: tier }
     androidx.activity.compose.BackHandler(onBack = { if (celebrating != null) celebrating = null else onBack() })
-    Box(Modifier.fillMaxSize()) {
-    Column(Modifier.fillMaxSize().background(palette.background).statusBarsPadding().navigationBarsPadding().testTag("sponsor-page")) {
-        IOSSettingsHeader("贊助", onBack)
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally) {
-            Spacer(Modifier.height(8.dp))
-            Box(Modifier.iosAppear(0)) { SponsorBuddy(168.dp, hearts = true, hop = hop) }
-            Text("支持 thinn-khì", color = palette.onSurface, fontSize = 28.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.iosAppear(1).padding(top = 4.dp))
-            Text("沒有廣告，所有功能都免費。\n如果它陪你躲過一場雨、早一步知道地震，\n歡迎請它喝杯咖啡。",
-                color = palette.onSurfaceVariant, fontSize = 16.sp, lineHeight = 24.sp, textAlign = TextAlign.Center,
-                modifier = Modifier.iosAppear(2).padding(top = 8.dp, bottom = 20.dp))
-            AnimatedVisibility(thanked, enter = scaleIn(spring(.55f, 380f), initialScale = .85f) + fadeIn(),
-                exit = scaleOut(targetScale = .9f) + fadeOut()) {
-                Row(Modifier.fillMaxWidth().padding(bottom = 16.dp).clip(RoundedCornerShape(16.dp))
-                    .background(Rose.copy(alpha = .14f)).padding(14.dp).testTag("sponsor-thanks"),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Favorite, null, tint = Rose, modifier = Modifier.size(22.dp))
-                    Spacer(Modifier.width(10.dp))
-                    Text("謝謝你的贊助！收據會由 Google Play 寄到你的信箱。",
-                        color = palette.onSurface, fontSize = 15.sp, lineHeight = 21.sp, modifier = Modifier.weight(1f))
+    // The whole page takes on the chosen gift's colour.
+    val tint by animateColorAsState(tierTint(tier.id), tween(500), label = "贊助色")
+    val dark = palette.background.red < .5f
+    val cards = rememberScrollState()
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    // Bring the chosen card into the middle of the row.
+    LaunchedEffect(tierId) {
+        // The row is measured on the first frame; until then there is nothing to centre in.
+        androidx.compose.runtime.snapshotFlow { cards.viewportSize }.first { it > 0 }
+        val i = Sponsor.tiers.indexOfFirst { it.id == tierId }.coerceAtLeast(0)
+        val step = with(density) { (176.dp + 12.dp).toPx() }
+        val target = (step * i - (cards.viewportSize - with(density) { 176.dp.toPx() }) / 2f + with(density) { 20.dp.toPx() }).toInt().coerceIn(0, cards.maxValue.coerceAtLeast(0))
+        cards.animateScrollTo(target, spring(.9f, 200f))
+    }
+    Box(Modifier.fillMaxSize().background(palette.background).testTag("sponsor-page")) {
+        Box(Modifier.fillMaxWidth().height(520.dp).background(Brush.verticalGradient(listOf(lerpColor(tint, palette.background, if (dark) .62f else .55f), palette.background))))
+        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+            Box(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.CenterStart) {
+                io.atmos.weather.ui.IOS27RoundControl("‹", onBack, fill = palette.surface.copy(alpha = .8f))
+            }
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(Modifier.iosAppear(0).padding(top = 0.dp)) { SponsorSky(tint, hop) }
+                Text("支持 thinn-khì", color = palette.onSurface, fontSize = 30.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.iosAppear(1))
+                Text("沒有廣告，所有功能都免費。\n如果它陪你躲過一場雨、早一步知道地震，\n歡迎請它喝杯咖啡。",
+                    color = palette.onSurfaceVariant, fontSize = 16.sp, lineHeight = 24.sp, textAlign = TextAlign.Center,
+                    modifier = Modifier.iosAppear(2).padding(horizontal = 28.dp).padding(top = 8.dp, bottom = 18.dp))
+                AnimatedVisibility(thanked, enter = scaleIn(spring(.55f, 380f), initialScale = .85f) + fadeIn(),
+                    exit = scaleOut(targetScale = .9f) + fadeOut()) {
+                    Row(Modifier.padding(horizontal = 16.dp).fillMaxWidth().padding(bottom = 16.dp).clip(RoundedCornerShape(18.dp))
+                        .background(Rose.copy(alpha = .14f)).padding(14.dp).testTag("sponsor-thanks"),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Favorite, null, tint = Rose, modifier = Modifier.size(22.dp))
+                        Spacer(Modifier.width(10.dp))
+                        Text("謝謝你的贊助！收據會由 Google Play 寄到你的信箱。",
+                            color = palette.onSurface, fontSize = 15.sp, lineHeight = 21.sp, modifier = Modifier.weight(1f))
+                    }
+                }
+                Text("選擇支持方式", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth().padding(start = 24.dp, bottom = 4.dp).iosAppear(3))
+                // The gift cards, side by side; swipe through them, tap one to choose it.
+                Row(Modifier.fillMaxWidth().horizontalScroll(cards).padding(horizontal = 20.dp, vertical = 18.dp).iosAppear(3),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Sponsor.tiers.forEach { t ->
+                        TierCard(t, t.id == tierId, Modifier) {
+                            if (t.id != tierId) { tierId = t.id; feedback?.play(io.atmos.weather.haptics.HapticEngine.Event.TAP) }
+                        }
+                    }
+                }
+                // Where you are in the row.
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(bottom = 22.dp)) {
+                    Sponsor.tiers.forEach { t ->
+                        val w by animateDpAsState(if (t.id == tierId) 18.dp else 6.dp, spring(.7f, 500f), label = "點")
+                        Box(Modifier.height(6.dp).width(w).clip(RoundedCornerShape(999.dp))
+                            .background(if (t.id == tierId) tint else palette.onSurfaceVariant.copy(alpha = .3f)))
+                    }
+                }
+                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).iosAppear(4)) {
+                    Text("你的贊助會用在", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 8.dp, bottom = 10.dp))
+                    UsesRow()
+                    Spacer(Modifier.height(20.dp))
+                    IOSV25SettingsGroup {
+                        io.atmos.weather.ui.SettingsDisclosure("付款與隱私") {
+                            InfoRow(Icons.Rounded.Lock, Color(0xFF007AFF), "由 Google Play 處理", "使用你 Google 帳戶的付款方式", false)
+                            InfoRow(Icons.Rounded.Payments, Color(0xFF30B0C7), "確認後才付款", "在 Google Play 視窗確認金額後才會扣款", false)
+                            InfoRow(Icons.Rounded.Autorenew, Rose, "每月方案可隨時取消", "在 Google Play「付款和訂閱」中管理", false)
+                            InfoRow(Icons.Rounded.Favorite, Rose, "App 不會取得付款資料", "thinn-khì 看不到你的卡號或帳戶", true)
+                        }
+                    }
+                    Text("贊助是自由的心意，不會解鎖額外功能。",
+                        color = palette.onSurfaceVariant, fontSize = 14.sp, textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 150.dp))
                 }
             }
-            Column(Modifier.fillMaxWidth().iosAppear(3)) {
-                Text("你的贊助會用在", fontSize = 14.sp, color = palette.onSurfaceVariant, modifier = Modifier.padding(start = 16.dp, bottom = 8.dp))
-                IOSV25SettingsGroup {
-                    InfoRow(Icons.Rounded.NotificationsActive, Color(0xFFFF9500), "推播與資料服務", "地震速報、特報與天氣資料的費用", false)
-                    InfoRow(Icons.Rounded.AutoAwesome, Color(0xFF5E5CE6), "新功能與每次更新", "讓小工具、動畫與提醒越來越好", false)
-                    InfoRow(Icons.Rounded.Block, Color(0xFF34C759), "保持沒有廣告", "畫面只留給天氣與你", true)
-                }
-            }
-            Spacer(Modifier.height(20.dp))
-            Column(Modifier.fillMaxWidth().iosAppear(4)) {
-                Text("選擇支持方式", fontSize = 14.sp, color = palette.onSurfaceVariant, modifier = Modifier.padding(start = 16.dp, bottom = 8.dp))
-                TierPicker(tier.id) { t ->
-                    if (t.id != tierId) { tierId = t.id; feedback?.play(io.atmos.weather.haptics.HapticEngine.Event.TAP) }
-                }
-            }
-            Spacer(Modifier.height(16.dp))
-            Box(Modifier.iosAppear(5)) {
-                val owned = tier.monthly && Sponsor.subscribed
-                val ready = Sponsor.status == Sponsor.Status.READY && Sponsor.available(tier) && !owned
-                val label = when {
-                    owned -> "你已是每月贊助者"
-                    Sponsor.status == Sponsor.Status.CONNECTING -> "正在連線 Google Play"
-                    !ready -> "Google Play 付款暫時無法使用"
-                    else -> "以 ${Sponsor.prices[tier.id] ?: Sponsor.price(tier)} 贊助"
-                }
-                SponsorButton(ready, label) {
-                    feedback?.play(io.atmos.weather.haptics.HapticEngine.Event.TAP)
-                    val activity = ctx.findActivity()
-                    if (activity == null || !Sponsor.buy(activity, tier)) Sponsor.outcome = Sponsor.Outcome.Failed("Google Play 目前無法完成付款，請稍後再試。")
-                }
-            }
+        }
+        // The button stays at the bottom on a soft veil, with any message from Google Play above it.
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+            .background(Brush.verticalGradient(listOf(Color.Transparent, palette.background.copy(alpha = .92f), palette.background)))
+            .navigationBarsPadding().padding(horizontal = 20.dp).padding(top = 28.dp, bottom = 14.dp)) {
             when (outcome) {
                 is Sponsor.Outcome.Failed -> Text(outcome.message, color = Color(0xFFFF3B30), fontSize = 14.sp,
-                    textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp))
+                    textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp))
                 Sponsor.Outcome.Pending -> Text("付款處理中，完成後 Google Play 會通知你。", color = palette.onSurfaceVariant, fontSize = 14.sp,
-                    textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp))
+                    textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp))
                 else -> Unit
             }
-            Spacer(Modifier.height(24.dp))
-            Column(Modifier.fillMaxWidth().iosAppear(6)) {
-                Text("付款說明", fontSize = 14.sp, color = palette.onSurfaceVariant, modifier = Modifier.padding(start = 16.dp, bottom = 8.dp))
-                IOSV25SettingsGroup {
-                    InfoRow(Icons.Rounded.Lock, Color(0xFF007AFF), "由 Google Play 處理", "使用你 Google 帳戶的付款方式", false)
-                    InfoRow(Icons.Rounded.Payments, Color(0xFF30B0C7), "確認後才付款", "在 Google Play 視窗確認金額後才會扣款", false)
-                    InfoRow(Icons.Rounded.Autorenew, Rose, "每月方案可隨時取消", "在 Google Play「付款和訂閱」中管理", false)
-                    InfoRow(Icons.Rounded.Favorite, Rose, "App 不會取得付款資料", "thinn-khì 看不到你的卡號或帳戶", true)
-                }
+            val owned = tier.monthly && Sponsor.subscribed
+            val ready = Sponsor.status == Sponsor.Status.READY && Sponsor.available(tier) && !owned
+            val label = when {
+                owned -> "你已是每月贊助者"
+                Sponsor.status == Sponsor.Status.CONNECTING -> "正在連線 Google Play"
+                !ready -> "Google Play 付款暫時無法使用"
+                else -> "以 ${Sponsor.prices[tier.id] ?: Sponsor.price(tier)} 贊助"
             }
-            Text("贊助是自由的心意，不會解鎖額外功能。",
-                color = palette.onSurfaceVariant, fontSize = 14.sp, textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 12.dp, bottom = 120.dp))
+            SponsorButton(ready, label) {
+                feedback?.play(io.atmos.weather.haptics.HapticEngine.Event.TAP)
+                val activity = ctx.findActivity()
+                if (activity == null || !Sponsor.buy(activity, tier)) Sponsor.outcome = Sponsor.Outcome.Failed("Google Play 目前無法完成付款，請稍後再試。")
+            }
         }
-    }
-    androidx.compose.animation.AnimatedVisibility(celebrating != null, enter = fadeIn(tween(220)), exit = fadeOut(tween(260))) {
-        val shownTier = remember { celebrating } ?: celebrating
-        shownTier?.let { SponsorCelebration(it) { celebrating = null } }
-    }
+        androidx.compose.animation.AnimatedVisibility(celebrating != null, enter = fadeIn(tween(220)), exit = fadeOut(tween(260))) {
+            val shownTier = remember { celebrating } ?: celebrating
+            shownTier?.let { SponsorCelebration(it) { celebrating = null } }
+        }
     }
 }
 

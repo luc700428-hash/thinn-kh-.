@@ -167,7 +167,15 @@ class ComfortWorker(context: Context, params: WorkerParameters) : CoroutineWorke
                         val slots = RainSoon.fetch(city.coordinate.latitude, city.coordinate.longitude)
                         val alert = slots?.let { RainSoon.decide(it, now) }
                         if (alert != null && ComfortStore.claimRain(ctx)) {
-                            post(ctx, 39100 + ComfortMessages.Smart.RAIN_SOON.ordinal, ThinnNotificationChannels.Type.SMART, alert.text(), XiaomiFocusBridge.Kind.WEATHER_BRIEFING)
+                            // On the lock screen and status bar as a countdown to the rain (Live Update);
+                            // an ordinary notification when that cannot be shown.
+                            val outlook = slots.let { RainSoon.outlook(it, now) }
+                            val start = now.plusSeconds(alert.minutes * 60L).toEpochMilli()
+                            val end = outlook?.stopsInMin?.let { now.plusSeconds(it * 60L).toEpochMilli() }
+                            val text = alert.text()
+                            val live = runCatching { io.atmos.weather.notifications.IslandEventPublisher.publishRainSoon(ctx, text.title, text.body,
+                                city.name, start, end) }.getOrDefault(false)
+                            if (!live) post(ctx, 39100 + ComfortMessages.Smart.RAIN_SOON.ordinal, ThinnNotificationChannels.Type.SMART, text, XiaomiFocusBridge.Kind.WEATHER_BRIEFING, openLive = true)
                             return Result.success()
                         }
                     }
@@ -197,10 +205,10 @@ class ComfortWorker(context: Context, params: WorkerParameters) : CoroutineWorke
         is WeatherLoadResult.Failure -> null
     }
     companion object {
-        fun post(ctx: Context, id: Int, type: ThinnNotificationChannels.Type, text: ComfortText, kind: XiaomiFocusBridge.Kind): Boolean {
+        fun post(ctx: Context, id: Int, type: ThinnNotificationChannels.Type, text: ComfortText, kind: XiaomiFocusBridge.Kind, openLive: Boolean = false): Boolean {
             ThinnNotificationChannels.ensure(ctx)
             val open = PendingIntent.getActivity(ctx, id, Intent(ctx, MainActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP).apply { if (openLive) putExtra("open_live", true) },
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             // iOS-style grouping: one stack per kind, a short title and summary, the details expanded.
             val n = NotificationCompat.Builder(ctx, ThinnNotificationChannels.channelId(ctx, type))

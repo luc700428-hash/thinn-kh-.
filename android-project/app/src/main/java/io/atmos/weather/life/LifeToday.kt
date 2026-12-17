@@ -61,12 +61,12 @@ object LifeToday {
 /** 今日重點: the two sentences, under a small lit label with a seam in the card's accent. */
 @Composable
 fun TodayDigestBlock(weather: WeatherSnapshot, gathered: LifeDigest.Context2?, countyWarnings: List<String>,
-                     ink: Color, soft: Color, tile: Color, accent: Color) {
+                     ink: Color, soft: Color, tile: Color, accent: Color, notes: List<String> = emptyList()) {
     val ctx = LocalContext.current
     val revision by LifeStore.changes.collectAsState()
-    val digest = remember(weather, gathered, revision, countyWarnings) {
+    val digest = remember(weather, gathered, revision, countyWarnings, notes) {
         DailyDigest.build(DailyDigest.Inputs(weather, gathered?.warnings ?: countyWarnings, gathered?.pressure?.level,
-            gathered?.closures ?: emptyList(), LifeStore.comfortBias(ctx)))
+            gathered?.closures ?: emptyList(), LifeStore.comfortBias(ctx), notes))
     }
     val warn = (gathered?.warnings ?: countyWarnings).isNotEmpty() || !gathered?.closures.isNullOrEmpty()
     val seam = if (warn) Color(0xFFE5554F) else accent

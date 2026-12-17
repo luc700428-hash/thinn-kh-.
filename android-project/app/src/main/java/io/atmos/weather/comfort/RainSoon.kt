@@ -67,7 +67,15 @@ object RainSoon {
         return Alert(minutes.coerceAtLeast(0), first.mm * 4, first.chance)
     }
 
-    suspend fun fetch(lat: Double, lon: Double): List<Slot>? = withContext(Dispatchers.IO) {
+    private var cached: Triple<String, Long, List<Slot>>? = null
+    /** The home card, 今日概況 and 即時通知 ask at once: one download serves them for five minutes. */
+    suspend fun fetch(lat: Double, lon: Double): List<Slot>? {
+        val key = "%.2f,%.2f".format(java.util.Locale.US, lat, lon)
+        cached?.let { (k, at, slots) -> if (k == key && System.currentTimeMillis() - at < 5 * 60_000L) return slots }
+        return download(lat, lon)?.also { cached = Triple(key, System.currentTimeMillis(), it) }
+    }
+
+    private suspend fun download(lat: Double, lon: Double): List<Slot>? = withContext(Dispatchers.IO) {
         try {
             val c = URL(url(lat, lon)).openConnection() as HttpURLConnection
             c.connectTimeout = 8000; c.readTimeout = 10000

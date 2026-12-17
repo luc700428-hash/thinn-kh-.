@@ -21,7 +21,9 @@ import java.time.ZoneId
 object WeatherConsistency {
     private const val BLEND_HOURS = 6.0
 
-    fun align(w: WeatherSnapshot): WeatherSnapshot {
+    fun align(input: WeatherSnapshot): WeatherSnapshot {
+        // Stations keep reporting the day's last UV reading after dark; at night it is 0.
+        val w = if (!input.isDay && (input.currentUv ?: 0.0) > 0.0) input.copy(currentUv = 0.0) else input
         val now = maxOf(w.observedAt, w.forecastReferenceAt ?: w.observedAt)
         val hours = w.hourly.sortedBy { it.at }
         if (hours.isEmpty()) return withTodayRange(w)

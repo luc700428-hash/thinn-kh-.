@@ -84,6 +84,8 @@ object DailyDigest {
         val pressure: PressurePain.Level? = null,
         val closures: List<String> = emptyList(),
         val comfortBiasC: Double = 0.0,
+        /** Rain due within two hours, real heat, a big change from yesterday: said first. */
+        val notes: List<String> = emptyList(),
     )
 
     fun build(input: Inputs, now: Instant = Instant.now(), zone: ZoneId = ZoneId.of("Asia/Taipei")): String {
@@ -115,6 +117,7 @@ object DailyDigest {
             append("。")
         }
         val extras = mutableListOf<String>()
+        extras += input.notes
         input.closures.firstOrNull()?.let { extras += it }
         input.warnings.take(2).forEach { extras += it }
         w.usAqi?.takeIf { it > 100 }?.let { extras += "空氣品質不佳（AQI $it），敏感族群戴口罩" }

@@ -19,12 +19,12 @@ class CitiesRadarBuddy(unittest.TestCase):
     self.assertEqual((1,2,44100),(w.getnchannels(),w.getsampwidth(),w.getframerate()))
     data=array.array('h',w.readframes(w.getnframes()))
    rms=math.sqrt(sum(x*x for x in data)/len(data))/32768
-   # The remaster deliberately lowers the former -22 dBFS bed to -27.5..-31.5.
-   self.assertTrue(.02<rms<.05);self.assertTrue(max(abs(x) for x in data)/32768<.30)
+   # r97: softened again after people found it too loud: a quiet bed around -37..-40 dBFS.
+   self.assertTrue(.009<rms<.025);self.assertTrue(max(abs(x) for x in data)/32768<.30)
    self.assertEqual(data[0],data[-1]);self.assertLessEqual(abs((data[1]-data[0])-(data[-1]-data[-2])),1)
    # Midrange motion is present, rather than an almost inaudible low-frequency drone.
    derivative=math.sqrt(sum((b-a)**2 for a,b in zip(data,data[1:]))/(len(data)-1))/32768
-   self.assertGreater(derivative,.0008)
+   self.assertGreater(derivative/rms,.03)
    self.assertLess(derivative/rms,.55)
  def test_header_pull_refresh_and_shared_earthquake_dock_are_wired(self):
   h=(SRC/'presentation/home/WeatherHomeScreen.kt').read_text()

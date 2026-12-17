@@ -419,12 +419,18 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
 
     // Open-Meteo air-quality and forecast visibility are fetched in OpenMeteoProvider.
     // No account, extra API key, or duplicate network request is needed.
-    var soundOn by remember { mutableStateOf(settingsPrefs.getBoolean("sound_enabled",true)) }
-    var soundVolume by remember {mutableFloatStateOf(settingsPrefs.getFloat("sound_volume",.50f).takeIf{it.isFinite()}?.coerceIn(0f,1f)?:.5f)}
+    // r97: the weather sounds start off. People found them too loud, so everyone is switched off
+    // once; anyone who wants them turns them back on in 設定, at a gentler default volume.
+    var soundOn by remember { mutableStateOf(run {
+        if(!settingsPrefs.getBoolean("sound_quiet_reset_r97",false))
+            settingsPrefs.edit().putBoolean("sound_enabled",false).putFloat("sound_volume",.30f).putBoolean("sound_quiet_reset_r97",true).commit()
+        settingsPrefs.getBoolean("sound_enabled",false)
+    }) }
+    var soundVolume by remember {mutableFloatStateOf(settingsPrefs.getFloat("sound_volume",.30f).takeIf{it.isFinite()}?.coerceIn(0f,1f)?:.3f)}
     var soundPreviewActive by remember {mutableStateOf(false)}
     var soundRetryToken by remember {mutableIntStateOf(0)}
     LaunchedEffect(soundPreviewActive){if(soundPreviewActive){delay(8_000);soundPreviewActive=false}}
-    LaunchedEffect(settingsPrefs){if(!settingsPrefs.contains("sound_enabled"))settingsPrefs.edit().putBoolean("sound_enabled",true).apply()}
+
     var refreshMinutes by remember { mutableIntStateOf(settingsPrefs.getInt("refresh_minutes", 30).coerceIn(5,120)) }
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(lifecycleOwner, refreshMinutes) {
@@ -586,6 +592,11 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
             "radar"->nativeRadarOpen=true;"advanced"->{advancedCategory=category?:"聲音";settingsOpen=true}
             else->if(name.startsWith("life:")){lifeShown=name.removePrefix("life:");lifeFeature=lifeShown}
         }
+    }
+    // 即時通知: its hazard cards open the official warning page; a rain notification opens the page itself.
+    SideEffect { io.atmos.weather.alerts.LiveNotices.openHazard={title->openWorkspaceDetail("alerts");alertTitle=title} }
+    LaunchedEffect(io.atmos.weather.alerts.LiveNotices.openRequested) {
+        if(io.atmos.weather.alerts.LiveNotices.openRequested){io.atmos.weather.alerts.LiveNotices.openRequested=false;openWorkspaceDetail("life:live")}
     }
     fun navigateWorkspace(requested:Int) {
         val leaving=marineOpen||skyOpen||starsOpen||alertsOpen||insightsOpen||typhoonPageOpen||earthquakePageOpen||
@@ -958,29 +969,8 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                 // 避免出現「中央氣象署特報 1 則所在地相關公告」與
                 // 「資料來源：官方 RSS 最新公告……」等額外說明文字。
 
-                // Active CWA county hazards are independent of the Taiwan-bound typhoon tile.
-                state.officialHazards.forEach { hazard ->
-                    Column(Modifier.fillMaxWidth()
-                        .weatherCollisionSurface(20.dp).clip(RoundedCornerShape(20.dp))
-                        .background(WeatherCardPalettes.alert.brush)
-                        .border(1.dp,Color(0xFFFFBCAC).copy(alpha=.72f),RoundedCornerShape(20.dp))
-                        .clickable {alertTitle=hazard.title;alertUrl=null;alertsOpen=true}
-                        .padding(16.dp)) {
-                        Text("中央氣象署 · ${hazard.title}",color=Color.White,
-                            fontSize=18.sp,fontWeight=FontWeight.Bold)
-                        Spacer(Modifier.height(6.dp))
-                        val end = hazard.expiresAt.atZone(java.time.ZoneId.of("Asia/Taipei"))
-                        val starts = hazard.startsAt.atZone(java.time.ZoneId.of("Asia/Taipei"))
-                        if(java.time.Instant.now().isBefore(hazard.startsAt))Text(
-                            "預告 · ${starts.format(java.time.format.DateTimeFormatter.ofPattern("MM/dd HH:mm"))} 起生效",
-                            color=Color.White,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
-                        Text("${hazard.county} · 有效至 ${end.format(java.time.format.DateTimeFormatter.ofPattern("MM/dd HH:mm"))}",
-                            color=Color.White.copy(alpha=.9f),fontSize=14.sp)
-                        Text("在 App 內查看警戒區域與防護建議 ›",
-                            color=Color(0xFFFFD5D0),fontSize=14.sp)
-                    }
-                    Spacer(Modifier.height(12.dp))
-                }
+                // 即時通知: rain on its way and the county hazards, each with its start and end, in one card.
+                io.atmos.weather.alerts.HomeLiveNoticesBanner(snapshot) { openWorkspaceDetail("life:live") }
                 // RSS is a recent official notice, not a proven still-active CAP warning.
                 val recentCwaNotices=state.cwaWarnings.filter { notice ->
                     val age=java.time.Instant.now().epochSecond-notice.issuedAt.epochSecond
@@ -1023,9 +1013,6 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                     // Official alerts and the six-hour forecast are visible before outfit advice.
                     "outing" -> { DailyGuidanceCard(snapshot,state.stale,state.officialHazards.map{it.title}.distinct(),onLife={openWorkspaceDetail("life:$it")},
                         place=io.atmos.weather.location.LocationLabels.display(state.city.name),onInsights={insightsOpen=true}) { showLifestyleDetails=true }; Spacer(Modifier.height(15.dp)) }
-                    "nowcast" -> { HomeNowcastCard(snapshot); Spacer(Modifier.height(15.dp)) }
-                    "heat" -> { HomeHeatCard(snapshot); Spacer(Modifier.height(15.dp)) }
-                    "compare" -> { HomeCompareCard(snapshot); Spacer(Modifier.height(15.dp)) }
                     "commute" -> { HomeCommuteCard(snapshot.fetchedAt) { openWorkspaceDetail("briefing") }; Spacer(Modifier.height(15.dp)) }
                     "forecast" -> {
                     GlassCard {
@@ -1895,6 +1882,8 @@ internal fun DailyGuidanceCard(weather:WeatherSnapshot,stale:Boolean,countyWarni
     // 今日重點 and 氣壓不適 live here, in the card's own ink, once the data is fresh.
     val fresh=!stale&&LifestyleAdvisor.isFresh(weather)
     val gathered=io.atmos.weather.life.LifeToday.rememberGathered(weather,countyWarnings)
+    // The minute rain forecast, heat stress and the comparison with yesterday live in this card.
+    val extras=rememberTodayExtras(weather)
     val accent=io.atmos.weather.life.todayAccent(weather,warningTone||countyWarnings.isNotEmpty())
     io.atmos.weather.ui.ThinnAtmospherePanel(Modifier.testTag("home-today"),accent=accent) {
         // The earthquake-report seam: one colour along the top edge says what kind of day it is.
@@ -1911,9 +1900,10 @@ internal fun DailyGuidanceCard(weather:WeatherSnapshot,stale:Boolean,countyWarni
             if(fresh) { io.atmos.weather.life.TodayHeroStrip(weather,ink,soft,HomeInk.tile); Spacer(Modifier.height(10.dp)) }
             // 接下來 (the old separate card): when rain comes or goes, tomorrow against today,
             // the best hour to go out and the next sunrise or sunset.
-            if(!stale) { TodayNext(weather,ink,soft,onInsights); Spacer(Modifier.height(12.dp)) }
+            if(!stale) { TodayNext(weather,extras,ink,soft,onInsights); Spacer(Modifier.height(12.dp)) }
             if(fresh&&localWarning==null) {
-                io.atmos.weather.life.TodayDigestBlock(weather,gathered,countyWarnings,ink,soft,HomeInk.tile,accent)
+                io.atmos.weather.life.TodayDigestBlock(weather,gathered,countyWarnings,ink,soft,HomeInk.tile,accent,
+                    listOfNotNull(extras.rainSoonSentence,extras.heatSentence,extras.compareSentence))
             } else {
             Text(when {
                 landHere -> "${localWarning?.name ?: "颱風"}：所在地已列入陸上警戒"
@@ -1980,17 +1970,13 @@ internal fun DailyGuidanceCard(weather:WeatherSnapshot,stale:Boolean,countyWarni
 
 /** What happens next, folded into 今日概況: two plain lines and two tiles, then the way to the details. */
 @Composable
-private fun TodayNext(weather:WeatherSnapshot,ink:Color,soft:Color,onInsights:()->Unit) {
+internal fun TodayNext(weather:WeatherSnapshot,extras:TodayExtras,ink:Color,soft:Color,onInsights:()->Unit) {
     val now=remember(weather.fetchedAt){java.time.Instant.now()}
     val outlook=remember(weather,now){HomeOutlook.build(weather,now)}
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(HomeInk.tile).padding(horizontal=14.dp,vertical=12.dp)) {
         Text("接下來",color=soft,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
         Spacer(Modifier.height(6.dp))
-        Row(verticalAlignment=Alignment.Top) {
-            Icon(Icons.Rounded.Umbrella,null,Modifier.padding(top=2.dp).size(18.dp),tint=Color(0xFF4F95E0))
-            Spacer(Modifier.width(8.dp))
-            Text(outlook.rain,color=ink,fontSize=17.sp,lineHeight=24.sp,fontWeight=FontWeight.SemiBold)
-        }
+        TodayRainLine(outlook.rain,extras,ink,soft)
         outlook.tomorrow?.let {
             Spacer(Modifier.height(4.dp))
             Row(verticalAlignment=Alignment.Top) {
@@ -1999,6 +1985,7 @@ private fun TodayNext(weather:WeatherSnapshot,ink:Color,soft:Color,onInsights:()
                 Text(it,color=ink,fontSize=15.sp,lineHeight=22.sp)
             }
         }
+        TodayExtraRows(extras,ink,soft)
         val tiles=outlook.tiles.filter{it.label=="最佳出門"||it.label=="日出"||it.label=="日落"}
         if(tiles.isNotEmpty()) {
             Spacer(Modifier.height(10.dp))

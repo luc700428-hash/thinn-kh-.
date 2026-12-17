@@ -16,7 +16,8 @@ class NaturalAmbience(unittest.TestCase):
     data=array.array('h',w.readframes(w.getnframes()))
    rms=math.sqrt(sum(x*x for x in data)/len(data))/32768
    self.assertAlmostEqual(a['rms_dbfs'],20*math.log10(rms),delta=.02)
-   self.assertTrue(-32.1<20*math.log10(rms)<-24.9)
+   # r97: softened after people found it too loud; a quiet background, not a soundtrack.
+   self.assertTrue(-40.5<20*math.log10(rms)<-31.9)
    self.assertLess(max(abs(x) for x in data)/32768,.30)
    self.assertLess(abs(sum(data)/len(data)/32768),.0002)
    self.assertEqual(data[0],data[-1]);self.assertEqual(data[1]-data[0],data[-1]-data[-2])

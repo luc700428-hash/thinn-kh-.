@@ -201,6 +201,8 @@ class WeatherViewModel(
                 mutableState.update { it.copy(
                     officialHazards=official.hazards, officialHazardsStatus=official.detail,
                     cwaWarnings=result.warnings, cwaCheckStatus=result.detail) }
+                // 即時通知 lists the same hazards with their start and end.
+                if(official.checkSucceeded) io.atmos.weather.alerts.LiveNotices.hazards=official.hazards
                 // The widgets show the same county warnings while they are in effect.
                 if(official.checkSucceeded) io.atmos.weather.widgets.WidgetEvent.warnings(context,
                     official.hazards.map{h->Triple(h.title,h.startsAt,h.expiresAt)})

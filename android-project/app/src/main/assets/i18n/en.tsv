@@ -41,6 +41,7 @@
 016b8538	Zoom out
 0175b3c2	Close
 0176b710	Rainfall
+01851f75	Watch for lightning, strong gusts and bursts of heavy rain; if you're outside, get indoors.
 0197dce7	Mist grey
 01a610de	Warnings, earthquakes and a map of your county
 01acc89b	No. {0}
@@ -49,6 +50,7 @@
 01c7e2bc	Philippine Sea
 01f7810e	Peaks today
 021a2b75	☁  Global radar · observed
+02262e8a	avoid the midday sun
 0233fe7b	Visibility may be reduced
 0236c8eb	Data source: {0} · post-earthquake records, not warnings.
 023a72b3	Zen Maru Gothic
@@ -318,9 +320,13 @@
 0ed13f1a	Yes: heavy coat and full warmth; don't forget a hat, scarf and gloves
 0ed6ee13	1 hr
 0edfd531	Find planets, bright stars, constellations or meteor showers
+0ef97aa9	Very high UV
 0efda91d	Back to my location
+0f01c937	Expect local heavy rain and flooding; stay away from mountains and low-lying areas.
 0f02bbb4	 · magnitude {0}
 0f1e60bf	Manage it in Google Play under Payments & subscriptions
+0f22dfd2	Avoid the midday sun, rest every hour if working outdoors, and drink plenty.
+0f26993a	Snow or ice possible
 0f2b813d	News
 0f300433	Earthquake early warning · {0}
 0f3fa7f9	Super supporter
@@ -387,6 +393,7 @@
 1204a9e3	{0} now, lasting the next two hours
 1206a8c3	The weather buddy changes with day and night, floating, blinking, looking around and splashing in the rain. Animation follows your launcher and battery settings.
 1232c018	16° tomorrow morning
+1235f950	stay somewhere cool indoors
 123bd4ff	Initial local PGA estimate · sub-level to be confirmed
 124aeaa3	{0} days after the peak
 12506dd4	{0} hPa
@@ -438,6 +445,7 @@
 142e318f	No tone
 143b01a9	No flood or debris flow warnings
 1449af58	Back to Taiwan
+14560a0c	Live alerts
 14607740	Astro shot failed; please try again
 1466a44c	Switch between Taiwan's coastal, east coast and outlying island waters
 14671228	Pause recording
@@ -608,6 +616,7 @@
 1c183635	Location permission
 1c1a48b0	Miaoli County
 1c2f4d14	Up to {0}% chance of rain
+1c41a7a8	{0} days
 1c4531e7	Checking for V25 test updates…
 1c487ec8	Brief heavy rain
 1c5f9f1e	Toucheng
@@ -647,6 +656,7 @@
 1e1e9fb9	%02d:%02d alarm ringing
 1e227dff	Historical replay · not live
 1e262e8b	Shown separately from the direction waves come from
+1e28709f	Poor visibility: drive slower and turn on your fog lights.
 1e29d47d	Dark
 1e31007e	Bottom
 1e3fa986	Pressure is dropping noticeably. Migraines, joints or old injuries may be uncomfortable; have your usual medicine ready.
@@ -699,6 +709,7 @@
 20e053bd	Jinlun
 20e3a1f4	Station 200 gal or more
 20ed9079	Intermediate
+20f34c93	Payment and privacy
 210bbe08	Land warning areas
 211499e7	Uranus
 2115712a	View on Google Play
@@ -866,6 +877,7 @@
 29188eac	City
 2919499e	Up to {0} hPa drop in 3 hours, {1} hPa in 24 hours
 291a9053	APK download incomplete; please continue downloading
+291dc81f	Sensitive groups should limit time outdoors and wear a mask.
 29381fa6	Test not sent: notification permission or system state changed
 2948e831	{0}   weather now
 294aa47d	Timer
@@ -1469,6 +1481,7 @@
 44fab4b3	Weather
 4526672b	Start {0}:00　End {1}:00
 4535bd3a	Weather, warnings and earthquake alerts, right when you need them.
+453aff39	this day last year {0}°
 4543d88e	Energy
 455064e8	\nFastest drop around {0}:00
 4553769e	Alert entrance animation
@@ -1501,6 +1514,7 @@
 46ffe46f	Official data is updating and newer announcements are included; check the original text for areas.
 470eabbf	Smoother right after the app starts, no more stutter
 470f7116	Here is past alert data. Practise drop, cover and hold on.
+4710da82	The screen is for weather
 4720e269	Swell height
 4724f67d	Moon phases, sun and moon directions, sunrise, sunset, moonrise and moonset
 4728a3a9	Locating…
@@ -1572,9 +1586,11 @@
 4b1083b7	Very muggy
 4b455bb8	\nAbroad: {0}
 4b4ff0bb	Latest CWA forecast · tap a typhoon to see its timeline
+4b58069a	Regular updates
 4b5fd3f9	N Seoul Tower, Seoul
 4b65bd7b	No warm jacket needed; a breathable sun-protective layer for sunshine
 4b758d9c	Songshan
+4b796daa	Roads may be icy: take care driving and walking.
 4b8525c9	thinn-khì · focus notification test
 4baf51ad	Stop recording
 4bb10d9c	Fonts & reading
@@ -1586,6 +1602,7 @@
 4c060d83	East Gate
 4c061a8e	Distance flown
 4c185bb2	Radar service unavailable right now; the map still works and you can retry
+4c231f06	Cold weather: dress warmly and look after older people and young children.
 4c2c02d1	Rain unlikely in the next 12 hours
 4c303181	Set expiry date
 4c3732dc	Thunderstorm
@@ -1597,6 +1614,7 @@
 4c9d3195	High {0}°
 4cac5e8c	A clearer Milky Way, Galactic Center tracking, and a playback of how tonight's sky really moves
 4cae25fa	Say “passed” and the zone average afterwards
+4cb74784	drink plenty of water
 4cf2579e	Remember rain gear
 4d06ad98	View {0}
 4d0e6928	{0} s after the quake
@@ -1784,6 +1802,7 @@
 56575ac7	Sensitive groups: limit long time outdoors
 5662883c	Dot and beam
 5696436c	Rain likely within the hour
+56a1c8a5	Heat stress: warning
 56af933d	Dust possible; sensitive groups should limit time outdoors.
 56b26f8b	Number font
 56c73f27	Remember to drink water before you go
@@ -1874,6 +1893,7 @@
 59dd1e73	Choose from gallery
 59e9f811	No voice — only chimes, countdown beeps and a soft knock when over the limit.
 59ee9b5a	The highest chance of rain in the next six hours is about {0} percent. Take an umbrella and leave some slack in your plans.
+59f92c89	Ongoing
 5a09ed37	Chinese
 5a154755	Not specified
 5a1f3165	Thick trousers with a thermal layer
@@ -1893,6 +1913,7 @@
 5a96763a	Timer: {0} min {1} s left
 5aa62417	Vancouver
 5aa9c53e	No moonrise this day
+5aaaa01b	starts {0}
 5abffe65	Hours shown
 5ac0f135	My places
 5acddc5f	Nouméa
@@ -1951,6 +1972,7 @@
 5cc204f6	Capacity
 5ce4e16d	Clear
 5ce8821c	Strength {0}
+5cecf07c	ends {0}
 5cecfaa6	Hours
 5ced2c95	Clear expiry date
 5cf00315	The chosen announcement engine isn't installed; the alarm sound plays normally
@@ -2262,6 +2284,7 @@
 6b919307	. Speed is from GPS; follow roadside signs and keep your eyes on the road.
 6b984db3	Not active now · next peak around {0}/{1}
 6b9e51f2	Island
+6bc70415	When rain is about to start, or the Central Weather Administration issues an alert for your county, it appears here with its start and end.
 6bc74e3f	Heat risk
 6be73fb8	Calculating
 6be8fd9a	Magnitude
@@ -2331,6 +2354,7 @@
 6ee3f299	4 frames
 6ee52721	Add family member
 6ee5a1d0	Couldn’t send — make sure notifications are on.
+6ee90d79	Your county is under warning: avoid going out unless needed and secure windows and balcony items.
 6ef217d3	Zhuifen
 6efcff4b	Font weight
 6f0ddae5	Almost done.
@@ -2404,6 +2428,7 @@
 72cc3db4	Nantou
 72d421ef	{0} counties have announced closures
 72d932a4	Saturn
+72e844ed	End not known yet
 730e56a0	Your marked {0}
 732919d8	Weather preview: Open-Meteo · Township names and coordinates: GeoNames (CC BY 4.0) · Landmarks: OpenStreetMap (ODbL) · Administrative names: National Land Surveying and Mapping Center
 734bf08a	Heavy coat and windproof outer layer; bring a hat, scarf and gloves
@@ -2666,6 +2691,7 @@
 8116316b	Off Keelung
 811a325e	Estimated {0}
 8148a9f8	Waiting for stations
+8158c7bb	rain in {0}
 816fee13	Diagonal
 81708ef6	Moderate air
 8172088b	The weather that matters most right now
@@ -2765,6 +2791,7 @@
 85f59300	Heavy coat and scarf; keep warm
 85ffbf0d	Taipei 101
 860a002e	Gangshan
+8617cffe	No ads
 8621647a	San Juan
 86285cb1	Location
 8652e21f	Settings health check
@@ -2995,6 +3022,7 @@
 914a8cfb	Ethereal · glass pulse · 104 BPM
 91658bb3	Below
 9180d560	Today {0}–{1}°
+918807e1	{0} h {1} min
 91900eff	OTA package name doesn't match
 919ace0c	Next alarm
 91b83cd0	Sync
@@ -3134,6 +3162,7 @@
 97c931dc	Install now
 97d797e2	Allowed: earthquake alerts can use your location even when the app is closed
 97ea5703	Rain possible; take a folding umbrella
+97ebd78d	yesterday's high {0}°
 97ee1f8c	Couldn't load earlier reports; tap to retry
 97fe4f69	Port Moresby
 98066138	Empire State Building, New York
@@ -3158,6 +3187,7 @@
 98ceb029	The update is ready to install.
 98dcf482	Can alerts pop up?
 98dd5394	CWA 921 historical data · local scenario drill
+98ebed1b	starts in {0}
 98fa7028	Driving mode
 98fcaac7	Live updates on Samsung phones appear in the Now Bar again
 990ec594	 · arrives in about {0} s
@@ -3224,6 +3254,7 @@
 9c11a1a4	No release notes for this version yet; see the release page.
 9c126b17	Preparing the Taiwan vector map…
 9c149ad5	ExpTech earthquake reports · no personal key needed
+9c17d4d0	Heat stress: caution
 9c1ca38a	Evening cool-down alert
 9c1dbb30	CWA HTTP {0}
 9c30851a	Replay finished
@@ -3254,6 +3285,7 @@
 9d64b06d	High
 9d651617	Locally felt earthquake
 9d6af222	Off Tamsui
+9d6b123f	Heat: avoid long hours in the sun and drink plenty of water.
 9d6c3767	This is offline cached data; the advice below may be out of date.
 9d744721	Navigate to {0}
 9d8f33fe	Get under a sturdy table and protect your head and neck
@@ -3283,6 +3315,7 @@
 9e8b29a0	{0} km from you
 9e913db2	Save clothing preferences
 9ea944b3	Below 4°C, take special care in the cold
+9eadbd7c	ends in {0}
 9ebf20f2	Widget text size
 9ec247c3	Thunder
 9ee97aaf	Source Han Sans SC
@@ -3430,6 +3463,7 @@ a5e27508	CWA apparent-temperature formula · nearby station temperature, humidit
 a5e2d063	Live status
 a5eefcd1	thinn-khì peace-of-mind weather
 a5efd947	Best times to go out & daily indices
+a601ef1e	New features and animation
 a60b6deb	Couldn’t show the model: {0}
 a6124282	Halifax
 a634bf72	What to wear
@@ -3546,6 +3580,7 @@ aac376b6	Twilight · bright stars appear first
 aac3ed7f	New features and every update
 aacf3bc3	Speed limit unknown
 aadd6bd5	Ma Shan Zheng
+aade421e	See warning areas and safety advice
 aae98ee3	Severe thunderstorm alert
 aaf14003	Station intensity 4+
 ab001aba	Next 120 hours · CWA reference points for major cities / outlying islands
@@ -3618,6 +3653,7 @@ ade02109	You're up to date
 ade46483	{0} / {1} items ready
 ade6aa00	Tongluo
 adf259e7	Engine could not start; did not switch to Google
+ae025d9e	Happening now
 ae09729e	The forecast doesn't fully cover the time until the next scheduled reminder; periods without data are not guessed.
 ae13c97e	This update includes improvements and bug fixes:
 ae2607b2	Taichung City
@@ -3659,6 +3695,7 @@ afa828f6	Data unavailable
 afa8d3fa	Taoyuan
 afae3adf	Cairo
 afcad88e	Heat index up to {0} ({1}); avoid midday, drink often
+afe52fe7	Watch for strong gusts: secure outdoor items and stay away from the coast.
 afe6fef7	Red-light camera
 afee5a79	Showing information after earthquakes
 affb4395	CWA · typhoon track
@@ -3885,6 +3922,7 @@ ba74ac3b	Cactus Ming
 ba7c0100	Hehe~
 ba819185	Image time not provided
 ba9bc6ec	Takeoff in
+baa5aada	Live alerts
 baac02dc	Follow system appearance  ›
 bab7282e	Minxiong
 bad1ea71	Download and security check done; tap Install now
@@ -3940,6 +3978,7 @@ bcee4404	Taiwan earthquake notifications
 bcfddbc3	Reported · change
 bd1ff865	Photo processing failed; please shoot again
 bd356b6f	Theme colour
+bd4f2a88	from {0}
 bd5700bd	, rain possible
 bd63dcd8	Processed by ECPay
 bd7c37a1	Nuku'alofa
@@ -3951,6 +3990,7 @@ bd884476	{0} s left in demo
 bd8ea76a	5 Lower
 bd8f188e	Round, readable Japanese type
 bd928673	Keep weather and earthquake alerts free
+bd9a1429	Heat stress: danger
 bd9b4bac	Moonrise
 bd9c1517	Victoria Harbour skyline, Hong Kong
 bd9d3eeb	CWA has issued a sea typhoon warning
@@ -3991,6 +4031,7 @@ befb7802	Sat
 beff2314	Model estimate · not an official Ministry of Environment station AQI
 beffbd92	{0} water warnings
 bf155c6b	Area you chose (landmark centre shown)
+bf211913	take breaks
 bf28cb5f	1. Turn off gas and power; don't light any flames\n2. Put on shoes; watch for broken glass\n3. Open doors to secure an exit; check on family and pets\n4. Stay away from windows, signs and high walls; watch for aftershocks\n5. Check earthquake reports and official information
 bf2cff1c	Warning updates
 bf303cf6	Cancel the monthly plan any time
@@ -4005,6 +4046,7 @@ bf8383fd	Indigo
 bfa0c188	Live
 bfaee349	Search for a city or town
 bfbddcec	; {0}% chance of rain, take a folding umbrella
+bfc20ee7	No live alerts right now
 bfd5bb2a	Can't slide? Tap here to stop the alarm
 bfdb3a08	Storage {0}%, {1}
 bfe2e3a7	OTA version info format is not compatible
@@ -4139,6 +4181,7 @@ c6775f61	Peach
 c67c5754	Trains and scheduled times: MOTC TDX. Follow station and on-board announcements for actual arrivals.
 c67d5672	Scheduled {0}
 c68ccf0c	Saved places · {0}/30
+c6a4cf96	When rain and alerts start and end
 c6b5dabb	Issued
 c6deb984	Magazine
 c6e31d76	Off the Kii Peninsula (simulated)
@@ -4378,6 +4421,7 @@ d18a4877	Saturation
 d193e4a7	In about {0} h
 d196b2dc	Time span
 d19a600a	When the trip starts
+d1a2db1d	Poor air quality
 d1aaa2df	{0}×
 d1b5a671	Weather icons
 d1c29a03	Update download failed
@@ -4462,6 +4506,7 @@ d55aa53c	Planets
 d56057ba	Heat: stay hydrated
 d574cba2	thinn-khì notification sound: {0}. You can adjust or mute it in your phone's notification settings.
 d580b3b0	Share a sky photo
+d5815972	Follow the Central Weather Administration's notices.
 d5a2baa7	Live monitoring is off
 d5bc7c4c	Rain is possible; remember your umbrella
 d5c72ad3	Taiwan stations and epicentre map; pinch to zoom and tap stations
@@ -4481,6 +4526,7 @@ d6cddab4	Selected — tap Preview
 d6cea866	Offline
 d6cf71ae	APK source not trusted
 d6d43013	{0} h
+d6d43ac9	End
 d70b0eda	Last updated {0}
 d7253c6d	Gallery
 d7257ed6	Vertical
@@ -4631,6 +4677,7 @@ de97b400	Select
 deaffb49	Turn on to see stations shaking live
 deb46bd5	Malaysia · MetMalaysia and EMSC live quakes
 debc2d9e	You reported “{1}” at {0}
+dec14891	UV is very strong around midday: stay out of the sun and wear sunscreen.
 dec5a98c	Dark
 dee77ff9	{1}% chance of rain around {0}
 def46ade	Page 2 · Taiwan live monitoring map
@@ -4668,6 +4715,7 @@ e0506408	Any more?
 e054e467	CWA earthquake report
 e06c317e	M {0}  ·  max intensity {1}
 e077b58d	NW
+e07b31d5	Typhoon {0}: sea warning
 e0a84681	No work or school closure announced yet
 e0b40218	Check automatically
 e0bdf088	{0}
@@ -4700,6 +4748,7 @@ e244ef7e	Light freezing rain
 e254bd4a	Not updated for over 20 seconds · station observation temporarily unavailable
 e25a8b86	Widgets on the lock screen hide private details as set here.
 e26fae57	{0} items to go
+e272e0ad	See the full notice
 e27effe7	Karachi
 e2878b68	Before you head out, open thinn-khì to refresh the forecast and check any warnings from the Central Weather Administration.
 e2990b71	Latest observation
@@ -4922,6 +4971,7 @@ eeb57d13	Replay
 eebc5eea	Forecasts can change. If official warnings are issued, follow the latest announcement.
 eec5d294	Probability of gale-force winds (Beaufort 7) · {0}: {1}
 eed5cde4	Loading county vector map…
+eed764fa	Quake and weather alerts
 eeee66a0	Downloading…
 ef191e4f	No particular need for an umbrella in the current six-hour forecast, but keep an eye on the weather
 ef2ce0b2	The modelled US AQI is about {0}. This is not the official Ministry of Environment AQI. Sensitive groups may want to adjust outdoor activities.
@@ -4929,6 +4979,7 @@ ef33e4fb	Some imagery is incomplete; view the loaded times or reload
 ef3a216f	Taitung
 ef59ac6b	Only while a warning is in effect or rain is close
 ef5b8f25	{0} closures
+ef62e839	Typhoon {0}: land warning
 ef634de5	Westbound
 ef6f5e24	Air quality is a model estimate, not the official Ministry of Environment AQI.
 ef875eb5	In %.1f days
@@ -4981,6 +5032,7 @@ f16c95d0	Southern Taiwan Strait
 f1780524	Pinned notification (Live Updates from Android 16)
 f17a0d2a	{0}-day forecast
 f17b14da	Weather alerts
+f17f841a	Stay away from beaches, harbours and the sea, and watch for a land warning.
 f1839113	Play
 f184a3f0	Partly cloudy · Taipei
 f1a2b414	Refresh
@@ -5100,6 +5152,7 @@ f7749090	Do Not Disturb
 f77951e9	No.
 f77f1856	Mostly fine; very sensitive people take care
 f7895408	Aa Sunny 26°
+f7907fb6	issued {0} {1}
 f7a5d640	Typhoon status
 f7a80286	Make widgets, animations and alerts even better
 f7a86529	Big Ben, London

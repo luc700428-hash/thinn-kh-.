@@ -52,8 +52,9 @@ import kotlin.math.roundToInt
 /** Which home cards show, and in what order. Edited like the iOS widget stack. */
 object HomeCardLayout {
     val titles = linkedMapOf(
-        "outing" to "今日概況", "nowcast" to "接下來 2 小時降雨", "forecast" to "24 小時預報", "compare" to "跟昨天、去年比",
-        "daily" to "7 天預報", "radar" to "降雨雷達", "heat" to "熱傷害指數",
+        // The minute rain forecast, heat stress and the comparison with yesterday are part of
+        // 今日概況 (接下來 and 今日重點), not cards of their own.
+        "outing" to "今日概況", "forecast" to "24 小時預報", "daily" to "7 天預報", "radar" to "降雨雷達",
         "details" to "天氣細節與空氣品質", "commute" to "通勤天氣", "key" to "未來 6 小時重點")
     val defaultOrder = titles.keys.toList()
     /** r19 keeps the home calm: the six-hour facts overlap 今日概況, so they start hidden. */

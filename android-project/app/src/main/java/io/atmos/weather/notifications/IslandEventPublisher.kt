@@ -58,6 +58,34 @@ object IslandEventPublisher {
             XiaomiFocusBridge.Kind.VERIFIED_MINUTE_RAIN)
     }
 
+    /**
+     * 快下雨: the minute rain forecast as a Live Update. The status-bar chip counts down to the
+     * start; it goes away by itself when the rain is due to stop (or after two hours). Tapping it
+     * opens 即時通知.
+     */
+    fun publishRainSoon(ctx: Context, title: String, body: String, locality: String, startsAtMillis: Long, endsAtMillis: Long?): Boolean {
+        val now = System.currentTimeMillis()
+        if (startsAtMillis <= now) return false
+        ThinnNotificationChannels.ensure(ctx)
+        val id = 650302
+        val open = PendingIntent.getActivity(ctx, id, Intent(ctx, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("open_live", true),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val until = (endsAtMillis ?: (startsAtMillis + 2 * 3600_000L)) - now
+        val message = NotificationCompat.Builder(ctx,
+            ThinnNotificationChannels.channelId(ctx, ThinnNotificationChannels.Type.SMART))
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle(io.atmos.weather.ui.I18n.t(title))
+            .setContentText(io.atmos.weather.ui.I18n.t(body))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(io.atmos.weather.ui.I18n.t(body)))
+            .setContentIntent(open)
+            .setTimeoutAfter(until.coerceIn(60_000L, 3 * 3600_000L))
+            .setOnlyAlertOnce(true).setAutoCancel(true)
+            .let { LiveUpdates.promote(it, null, startsAtMillis, SurfacePreferences.Group.RAIN, ctx) }
+            .build()
+        return WeatherNotificationDispatcher.post(ctx, id, message, title, locality, XiaomiFocusBridge.Kind.VERIFIED_MINUTE_RAIN)
+    }
+
     /** Connect only to a real timer state owner. Timer scheduling is outside this module. */
     fun publishRunningTimer(ctx: Context, remainingSeconds: Long): Boolean {
         if (remainingSeconds !in 1L..86_400L) return false
