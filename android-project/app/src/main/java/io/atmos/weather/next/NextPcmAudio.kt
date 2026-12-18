@@ -151,7 +151,9 @@ internal class NextAmbienceController(private val context:Context) {
     suspend fun configure(next:String?,on:Boolean,volume:Float,forceRestart:Boolean=false)=lock.withLock {
         if(closed)return@withLock
         enabled=on;requested=next
-        level=volume.takeIf{it.isFinite()}?.coerceIn(0f,1f)?:.5f
+        // Loudness follows the ear, not the slider: squared, and 100% is about half the track's
+        // full scale (−7 dB). At 100% on a phone at full media volume it used to be far too loud.
+        level=(volume.takeIf{it.isFinite()}?.coerceIn(0f,1f)?:.5f).let{it*it*.45f}
         if(!on||next==null||level<=0) {
             track?.pause();incomingTrack?.pause();abandon();refreshStatus();return@withLock
         }

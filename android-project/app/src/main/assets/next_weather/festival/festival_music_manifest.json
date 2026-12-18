@@ -7,7 +7,7 @@
       "tune": "Jingle Bells (J. L. Pierpont, 1857) and Deck the Halls (traditional Welsh)",
       "rights": "public domain",
       "authorship": "Synthesised and arranged for thinn-khi (tools/synth_festival_music.c); no recordings",
-      "sha256": "a5e90b726c39020d7d7005cbcf2521ce7f9c033b50a40262e8f99dfb6cb36b32",
+      "sha256": "57639b50a250396f608f72765995f9b743566d9b856c709f29c4377ead0b9337",
       "sample_rate": 22050,
       "seconds": 60.58
     },
@@ -17,7 +17,7 @@
       "tune": "Auld Lang Syne (traditional Scottish melody)",
       "rights": "public domain",
       "authorship": "Synthesised and arranged for thinn-khi (tools/synth_festival_music.c); no recordings",
-      "sha256": "133ac7dcc8e3338e28c4789e2d3c6d8c8ae56bad24671a248139bef984798c9d",
+      "sha256": "98d540b2dc56048e14799b4a03e0ed8ba4c7fc0948f104d0304aa2ab06834cdc",
       "sample_rate": 22050,
       "seconds": 50.86
     },
@@ -27,7 +27,7 @@
       "tune": "Original melody written for thinn-khi",
       "rights": "original",
       "authorship": "Synthesised and arranged for thinn-khi (tools/synth_festival_music.c); no recordings",
-      "sha256": "09cf23258b4aabd90c55b6676b2e6d405d76a9fec749cc6368c7d63b0d0af556",
+      "sha256": "7041dce5e71b72b8b1989c3b738b45a8b88e1e96e19aacf610b5388bb54c548c",
       "sample_rate": 22050,
       "seconds": 25.62
     },
@@ -37,7 +37,7 @@
       "tune": "Original melody written for thinn-khi",
       "rights": "original",
       "authorship": "Synthesised and arranged for thinn-khi (tools/synth_festival_music.c); no recordings",
-      "sha256": "ad756244a555120ac6c7659d3581996dcda337a83f205124b33f2f825887606c",
+      "sha256": "68ad04422391fbfb7d6d2c625ff047f99883f36b841849b6be4e227213372fce",
       "sample_rate": 22050,
       "seconds": 55.85
     },
@@ -47,7 +47,7 @@
       "tune": "Original melody written for thinn-khi",
       "rights": "original",
       "authorship": "Synthesised and arranged for thinn-khi (tools/synth_festival_music.c); no recordings",
-      "sha256": "34d8f9b934e5835282bc6f21b5e49c86ddddd4dad0ac000333de31604ebcfabe",
+      "sha256": "ec441eb1e0d81f33e4730c18bb2f14ce6e37cacaebba69a611f026f693d7ba0c",
       "sample_rate": 22050,
       "seconds": 39.88
     }

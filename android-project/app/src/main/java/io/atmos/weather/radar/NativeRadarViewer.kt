@@ -29,6 +29,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import io.atmos.weather.ui.*
 import io.atmos.weather.ui.AppText as Text
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import java.time.Instant
@@ -88,10 +89,21 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
     var baseFailure by remember{mutableStateOf(false)};var radarFailure by remember{mutableStateOf(false)}
     var motionPending by remember{mutableIntStateOf(0)}
     var tileRetry by remember{mutableIntStateOf(0)}
+    // A coarse map of the whole view, kept while zooming: there is always a map underneath, and a
+    // zoom never shows an empty dark screen while the sharp tiles arrive.
+    var overview by remember{mutableStateOf<Map<RadarTile,ImageBitmap>>(emptyMap())}
+    val overviewTiles by remember(cameraState,size,density){derivedStateOf{
+        RadarProjection.tiles(camera,size.width.toFloat(),size.height.toFloat(),density,(camera.zoom.toInt()-1).coerceIn(2,RadarTilePolicy.BASE_MAX_ZOOM))}}
+    LaunchedEffect(overviewTiles) {
+        supervisorScope {overviewTiles.filter{it !in overview}.map{tile->launch {
+            RadarRepository.image(context,null,tile)?.asImageBitmap()?.let{image->overview=(overview+(tile to image)).entries.toList().takeLast(64).associate{it.key to it.value}}
+        }}.joinAll()}
+    }
     LaunchedEffect(baseTiles,tileRetry) {
         baseFetching=true
         try {
-            delay(40)
+            // Wait for the pinch to settle instead of fetching every in-between zoom level.
+            delay(220)
             supervisorScope {baseTiles.map {tile->launch {
                 RadarRepository.image(context,null,tile)?.asImageBitmap()?.let {image->base=RadarTileWindow.merge(base,tile,image)}
             }}.joinAll()}
@@ -99,10 +111,20 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
             if(!baseFailure)base=base.filterKeys{it in baseTiles}
         } finally{baseFetching=false}
     }
-    // Cursor changes NEVER launch tile requests. Buffer every observation for the viewport once.
-    LaunchedEffect(radarTiles,frames,tileRetry,lifecycle,reduce) {
-        if(radarTiles.isEmpty()||frames.isEmpty())return@LaunchedEffect
-        if(bufferedViewport!=radarTiles){buffered.clear();motions.clear();bufferedViewport=radarTiles}
+    // The viewport the echoes are loaded for settles 250 ms after a pinch or pan ends, so a
+    // gesture does not restart the downloads on every frame.
+    var settledTiles by remember{mutableStateOf<List<RadarTile>>(emptyList())}
+    LaunchedEffect(Unit) {
+        snapshotFlow{radarTiles}.collectLatest{tiles->if(settledTiles.isNotEmpty())delay(250);settledTiles=tiles}
+    }
+    fun complete(path:String)=buffered[path]?.keys?.containsAll(settledTiles)==true
+    // Cursor changes NEVER launch tile requests. Each observation keeps the tiles it already has:
+    // after a zoom or pan only the missing ones are fetched (it used to drop all of them and start
+    // over, so playback never became ready again), and the old ones stay on screen meanwhile.
+    LaunchedEffect(settledTiles,frames,tileRetry,lifecycle,reduce) {
+        val want=settledTiles
+        if(want.isEmpty()||frames.isEmpty())return@LaunchedEffect
+        if(bufferedViewport!=want){motions.clear();bufferedViewport=want}
         val paths=frames.map{it.path}.toSet()
         buffered.keys.toList().filter{it !in paths}.forEach{buffered.remove(it)}
         motions.keys.toList().filter{it.first !in paths||it.second !in paths}.forEach{motions.remove(it)}
@@ -115,8 +137,8 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
                     if(reduce)return
                     frames.zipWithNext().forEach{(a,b)->
                         val key=a.path to b.path
-                        val first=buffered[a.path];val second=buffered[b.path]
-                        if(first!=null&&second!=null&&RadarPlayback.canInterpolate(a,b)&&flowAttempted.add(key)) {
+                        if(complete(a.path)&&complete(b.path)&&RadarPlayback.canInterpolate(a,b)&&flowAttempted.add(key)) {
+                            val first=buffered[a.path]!!.filterKeys{it in want};val second=buffered[b.path]!!.filterKeys{it in want}
                             motionPending++
                             launch {
                                 try {
@@ -135,17 +157,19 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
                 var batchSize=1
                 while(isActive) {
                     val batch=RadarPlayback.loadOrder(frames.size,position).map{frames[it]}
-                        .filter{it.path !in buffered}.filter{attempted.add(it.path)}.take(batchSize)
+                        .filter{!complete(it.path)}.filter{attempted.add(it.path)}.take(batchSize)
                     if(batch.isEmpty())break
                     batch.map{next->async {
-                        next to (if(next.path.startsWith("cwa:")) {
-                            try{CwaHighDefinitionRadar.tiles(context,next,radarTiles)}
+                        val missing=want.filter{it !in buffered[next.path].orEmpty()}
+                        Triple(next,missing,if(next.path.startsWith("cwa:")) {
+                            try{CwaHighDefinitionRadar.tiles(context,next,missing)}
                             catch(cancel:CancellationException){throw cancel}
                             catch(_:Exception){emptyMap()}
-                        } else radarTiles.map{tile->async {tile to RadarRepository.image(context,next,tile)?.asImageBitmap()}}
+                        } else missing.map{tile->async {tile to RadarRepository.image(context,next,tile)?.asImageBitmap()}}
                             .awaitAll().mapNotNull{(tile,image)->image?.let{tile to it}}.toMap())
-                    }}.awaitAll().forEach{(next,images)->
-                        if(images.size==radarTiles.size)buffered[next.path]=images else radarFailure=true
+                    }}.awaitAll().forEach{(next,missing,images)->
+                        if(images.size==missing.size)buffered[next.path]=buffered[next.path].orEmpty().filterKeys{it in want}+images
+                        else radarFailure=true
                     }
                     prepareMotion()
                     batchSize=3
@@ -153,9 +177,11 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
             }}finally{radarFetching=false}
         }
     }
-    val readyCount=frames.count{it.path in buffered}
-    val animationReady=frames.isNotEmpty()&&readyCount==frames.size&&motionPending==0&&bufferedViewport==radarTiles
-    val canScrub=animationReady||(!radarFetching&&readyCount>0&&bufferedViewport==radarTiles)
+    val readyCount=frames.count{complete(it.path)}
+    // Ready as soon as every observation covers the view: motion fields smooth the playback when
+    // they are done, and until then the frames cross-fade.
+    val animationReady=frames.isNotEmpty()&&readyCount==frames.size
+    val canScrub=frames.any{it.path in buffered}
     fun selectLoaded(target:Float):Float=if(animationReady)target.coerceIn(0f,frames.lastIndex.coerceAtLeast(0).toFloat())
         else frames.indices.filter{frames[it].path in buffered}.minByOrNull{abs(it-target)}?.toFloat()?:position
     val ready by rememberUpdatedState(animationReady)
@@ -205,7 +231,7 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
                     camera=camera.zoomAt(bounded,centroid.x,centroid.y,size.width.toFloat(),size.height.toFloat(),density).pan(pan.x,pan.y,density)
                 }
             }) {
-                drawRadarLayers(camera,density,base,emptyMap(),opacity,dark)
+                drawRadarLayers(camera,density,overview.filterKeys{o->base.keys.none{it.z==o.z&&it.x==o.x&&it.y==o.y}}+base,emptyMap(),opacity,dark)
                 sceneAt(position)?.let{painter.draw(this,camera,density,it,opacity)}
                 val world=camera.world(density)
                 val dx=((RadarProjection.x(longitude)-RadarProjection.x(camera.longitude)+1.5)%1-.5)*world
@@ -229,7 +255,7 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
                 }
             })
             val note=when {
-                !animationReady&&radarFetching->if(motionPending>0&&readyCount==frames.size)"準備連續動畫…" else "預載回放 $readyCount/${frames.size}"
+                !animationReady&&radarFetching->"預載回放 $readyCount/${frames.size}"
                 baseFetching->"載入底圖…"
                 tileFailure&&!fetching->"部分時段未載入"
                 outsideCwa->"超出臺灣範圍，可切換全球雷達"

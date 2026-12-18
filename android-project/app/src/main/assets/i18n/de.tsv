@@ -118,6 +118,7 @@
 04fe9787	Vollbild-Wecker einrichten
 05171005	Johannesburg
 051d7408	Einstellungen für Vollbildbenachrichtigungen lassen sich nicht öffnen
+0522158d	Morgen nachmittags evtl. Regen, Schirm mitnehmen.
 05346846	Morgengitarre
 05392204	Volltonfarbe
 0540ded9	Dieses Update bringt eine neue Orte-Seite, einfacheres Bearbeiten der Startseite und Wettermeldungen sowie Fehlerbehebungen:
@@ -158,6 +159,7 @@
 06c1fb29	In der Galerie gespeichert · unten links zum Bearbeiten tippen
 06cfb9e7	Polizeifahrzeug
 06e23c48	Sonstiges
+06e38711	Wetterwecker, Meine Aufgaben, Kalender und Familienwetter sind neu gestaltet; Luftqualität und Luftdruck erscheinen als Anzeigen, und Heute im Überblick ist vollständiger
 06e555f3	Vorlesen
 06f505db	Zurück zu den Einstellungen
 06faa562	Bequeme Hose
@@ -562,6 +564,7 @@
 18b6d810	Nur bei nahendem Regen oder aktiver Warnung
 18b826c4	Erdbebenwarnung · Meldung {0}
 18c04c08	Die Übersetzungen verwenden die vor Ort üblichen Fachbegriffe. Wenn etwas holprig klingt, gib uns gern Bescheid. Amtliche Originaltexte wie CWA-Warnungen werden im Original angezeigt.
+190aed9a	Nachmittags evtl. Regen, Schirm mitnehmen.
 190d48ff	Mäßige Brise
 191986b9	Pro
 19261145	Regenmenge
@@ -689,6 +692,7 @@
 1ee29f9a	Matsu
 1ee362b4	Zu meinen Orten hinzufügen
 1ee8b5a0	Hier:
+1efe8033	Mit einem Tipp eine Grußkarte über LINE senden
 1f1592aa	Etwa {0} pro Stunde
 1f24b033	Diese Kopie von thinn-khì wurde nicht über Google Play installiert. Öffne die Play-Store-Seite, dann kommen künftige Updates ohne Neuinstallation über Google Play.
 1f56155c	Temperatur in den nächsten 6 Stunden
@@ -931,6 +935,7 @@
 2ad45a64	Milchglas
 2adf34cd	Daxi-Brücke
 2aeeea8a	Bereich vergrößern
+2af9fd1e	Später
 2b007be7	Kristall (klassisch)
 2b15de51	Wetterwecker
 2b1b2b55	Vorlagen mit einem Tipp
@@ -974,6 +979,7 @@
 2cf80b68	Landkreis Chiayi
 2cff7336	Leuchtturm Dongyin
 2d0239b4	Mittlere Windgeschwindigkeit
+2d1cb040	Nachmittags 34°: ans Trinken erinnern
 2d31584f	Fiktives mittleres Erdbeben, etwa 1 Minute, ideal zum täglichen Üben
 2d5f93ca	Dünung aus: {0}
 2d6b4c40	Ball spielen
@@ -1002,6 +1008,7 @@
 2e7efcc1	Aufnahme fehlgeschlagen
 2e801e27	Höchste Schneewahrscheinlichkeit: {0} %
 2e8deaaa	Bewölkungsvorhersage
+2e90d9ec	Beim Klingeln sagt eine Stimme Temperatur und Regen an; Wiederholungstage wählbar.
 2ea6c2e2	{0}× Geschwindigkeit
 2ea8a19b	Warte auf Synchronisierung
 2eaee054	Himmel mit dem Finger ziehen; mit zwei Fingern zoomen
@@ -1025,6 +1032,7 @@
 2fb3d65a	; ab {0} Regen möglich – Schirm mitnehmen
 2fc4205e	Mehr erfahren …
 2fd1c75e	Dichter Nebel
+2fd477c7	Morgen mittags evtl. Regen, Schirm mitnehmen.
 30097ac1	Sternkarte flüssiger und sparsamer; die Milchstraße wird bei ruhigem Handy nicht neu berechnet
 30119f25	Kontrollturm des Flughafens Taoyuan
 301ce729	Nach deiner Meldung zeigen Startbildschirm, Wetteranimation und Widgets eine Stunde lang das Wetter, das du siehst, und die neuesten Beobachtungen werden erneut abgerufen.
@@ -1035,6 +1043,7 @@
 303892ae	Liest deinen Kalender nur, ändert ihn nie
 3041e6e0	Kalenderwetter
 3059ef9c	Wird abgespielt …
+30629775	Warnt bei Starkregen, Sturm, Kälteeinbruch oder Hitze
 306b9efe	Regen innerhalb von 30 Minuten möglich
 3075d66c	Erscheint etwa 20 s nach der Abfahrt
 30767140	Nachtaufnahme wird verarbeitet; bitte ruhig halten …
@@ -1042,6 +1051,7 @@
 308b3756	Textschatten
 30a7f745	Sport im Freien
 30a9a7bd	 · Stationsstruktur noch zu bestätigen
+30ba78f7	Die App ist rundum optimiert: Sie läuft effizienter und der Download ist kleiner
 30bf79bf	Fahrmodus · {0} km/h
 30d8880c	Lokal geschätzte Ankunft
 30df89ec	Bitte wähle mindestens einen Tag
@@ -1112,9 +1122,11 @@
 33d50472	Gyroskop
 33ef4781	Leichte winddichte Jacke mitnehmen; im Fahrtwind wird es kühler
 33f9da09	Drachen- und Tigerpagoden, Lotusteich
+33fc8fd0	Mittags evtl. Regen, Schirm mitnehmen.
 33fdae7f	Region
 3409f3e2	Vatertag
 3433835e	Jetzt Vorschau
+34360fa4	Mäßige Luft (AQI {0})
 3444c188	Systemstandard (evtl. Google TTS)
 3448d0d7	Fokus
 3455c96a	In etwa {0} km
@@ -1126,6 +1138,7 @@
 347f54ed	Qingming-Fest
 34b63b57	Aus oder nicht erlaubt
 34b898ee	Offen · {0}
+34bf0a57	Alle 20 Mitteilungstöne sind neu gemacht, in verlustfreiem Stereo; die Lautstärke der Umgebungsklänge ist neu abgestimmt und nicht mehr schrill
 34c4cdea	Ätherisch
 34ed7e1b	Fehlerbehebungen und Verbesserungen
 34f2e62b	Astromodus {0} / {1} · noch etwa {2}:{3} · Telefon nicht berühren
@@ -1140,6 +1153,7 @@
 35445d37	{0} · aktualisiert {1}
 3557f9dd	Alishan-Bahn und heilige Bäume
 355cc7b8	Sonnenschutz-Hinweise ab mittlerem UV
+3560b346	Regen-, Schnee-, Gewitter- und Himmelsanimationen laufen mit der höchsten Bildwiederholrate des Displays und wirken flüssiger
 356fd746	Alles Gute zum Vatertag · danke, Papa
 35701580	Tropische Wirbelstürme
 3584791e	Speichern und teilen
@@ -1315,6 +1329,7 @@
 3d27591f	Vorhersage 
 3d2a9bb7	Intelligente geplante Wetterbenachrichtigungen · {0}/5 aktiv
 3d3f922f	Keine Werbung, alle Funktionen kostenlos.\nWenn sie dir geholfen hat, dem Regen auszuweichen oder ein Erdbeben einen Moment früher zu erfahren,\nfreut sie sich über einen Kaffee.
+3d4c049b	Alle Weckertöne sind neu komponiert und arrangiert, in hochwertigem Stereo, mit eigenem Arrangement für Sonne, Regen und Schnee
 3d4fe796	Nach dem Update hat das System „Vollbild-Benachrichtigungen“ deaktiviert, daher leuchten Erdbebenwarnungen und Wecker bei gesperrtem Bildschirm nicht auf. Zum erneuten Aktivieren tippen.
 3d52ded1	Frühestens in
 3d52dfc9	„{0}“ gemeldet
@@ -1545,6 +1560,7 @@
 47352d93	Wecker bearbeiten
 47829240	Besser lesbar auf hellem Hintergrund
 47a049af	Auf Glätte achten; Schneeketten und Sperrungen prüfen.
+47a8241e	So sieht es danach aus
 47b19e12	Aktuelle Stadt
 47bd9748	Neuester Erdbebenbericht
 47dc646f	Noch keine Erdbebenberichte. Sobald du online bist, kannst du ein Erdbeben zur Wiedergabe wählen.
@@ -1569,6 +1585,7 @@
 48bf546c	Aktualisiert
 48cbd1ee	Die Vektorkarte kann gerade nicht gezeichnet werden; Warngebiete und Meldungen unten bleiben lesbar.
 48d2f6f1	Noch keine Benachrichtigungen
+48d624a6	Zhongshan · Kaum Regen
 48e1e9de	Fröhlich!
 48ebae35	Bei starkem Luftdruckabfall erinnern
 48ec7f7e	Gering · Licht einschalten
@@ -1578,6 +1595,7 @@
 49582a3b	Analogfilm
 495bee0b	Standort noch nicht ermittelt.
 49696f93	Nicht empfohlen
+496b943e	Keine Warnungen, Luftdruck stabil.
 49792f73	Farbe der Temperaturkurve
 4979ea54	Dies ist ein vereinfachtes Modell, keine amtliche Vorhersage.
 499912c4	Uhren und Countdowns in Widgets aktualisiert der Launcher; Aufklappen, Animation und Anzeige der Super Island verwaltet das Xiaomi-System. Datenaktualisierungen unterliegen weiter den Hintergrundbeschränkungen.
@@ -1665,12 +1683,14 @@
 4e0a5c89	Orte und Pendeln
 4e0e1532	Fortschrittsband
 4e2883d8	Xiluo-Brücke
+4e2f9f9b	Wecker und Losgeh-Erinnerungen für Termine
 4e3194e3	Dieses Gerät hat keinen nutzbaren Beschleunigungssensor
 4e36f635	Feucht; trocknet langsam
 4e44ac5d	Chengdu
 4e5720e6	In {0} gegen {1} Uhr {2} % Regenwahrscheinlichkeit – Schirm nicht vergessen.
 4e5c6120	Halloween
 4e5cbdcd	Hervorragend
+4e5dec98	fühlt sich schwül an
 4e6749ae	Demo vorzeitig beenden
 4e7db582	Erdbebenwarnung empfangen · Achtung, starke Erschütterungen
 4e8f8631	Füllstände der Talsperren, Warnungen vor Überschwemmung und Murenabgang
@@ -1798,6 +1818,7 @@
 546dfda6	Ganze Welt
 548183cd	Wahrscheinlichkeit gefrierender Regen
 54aa418f	Start, Pause, Runden und Zurücksetzen
+54aef31a	μg/m³
 54af9cf7	Klaviermelodie · 14 Wetter-Arrangements
 54b25dd9	Außerhalb des Radars
 54b687a4	Richtung {0}
@@ -1830,6 +1851,7 @@
 564c82c0	Hat gerade {0} verlassen
 56575ac7	Empfindliche Gruppen: lange Aktivitäten im Freien meiden
 5662883c	Punkt mit Strahl
+5672fb1d	Vollständiger Weckbildschirm auch gesperrt
 5696436c	Regen in der nächsten Stunde wahrscheinlich
 56a1c8a5	Hitzebelastung: Warnung
 56af933d	Möglicher Staub; Empfindliche sollten weniger draußen sein.
@@ -1846,6 +1868,7 @@
 56fe890c	thinn-khì unterstützen
 57188db4	10-Sekunden-Wetterdemo beendet
 5729a6e8	Serienaufnahme beenden
+57421ebc	Sonnenschutz auftragen
 574dae42	Umfasst Berg-, Küsten-, Yilan-, Hualien–Taitung- und Südverbindungsstrecke. Straßen verlaufen oft dicht an den Gleisen, daher fragen wir zuerst, ob du im Zug sitzt; fährst du Auto, tippe auf „Ich fahre Auto“.
 5758df89	Talsperren: nutzbarer Speicher ÷ nutzbare Kapazität (Wasserbehörde, Wirtschaftsministerium, stündlich); Warnungen: NCDR.
 575b38b2	thinn-khì sieht weder deine Kartennummer noch dein Konto
@@ -1881,6 +1904,7 @@
 585c5147	Klingelt
 5868a05b	Deutlich spürbar
 586a2e63	Verteilt
+58773d9f	Morgen früh 8° kälter: zieh mehr an
 587e1219	Wiedergabe pausieren
 588a79c5	Die Erdbebenüberwachung im Hintergrund wird nicht durch Energiesparfunktionen unterbrochen
 58917cfa	Die Bildwiederholrate ist nicht gleich den tatsächlich gerenderten FPS; Energiesparen, Temperaturbegrenzung und Telefoneinstellungen haben das letzte Wort.
@@ -1893,6 +1917,7 @@
 58c3eb8f	Diese Version ist bereits installiert. Bitte erneut nach Updates suchen.
 58ca24e5	Wetter anzeigen
 58cae29a	UV: {0}
+58ce5fab	Oma
 58cebeb3	Yingge
 58dc9793	22–7 Uhr
 58e9541f	Zu fester Zeit
@@ -1924,6 +1949,7 @@
 59e9f811	Keine Stimme – nur Töne, Countdown-Pieptöne und ein leises Klopfen bei zu hohem Tempo.
 59ee9b5a	Die höchste Regenwahrscheinlichkeit in den nächsten sechs Stunden liegt bei etwa {0} Prozent. Nimm einen Schirm mit und plane etwas Puffer ein.
 59f92c89	Andauernd
+5a07fed3	Ausblenden
 5a09ed37	Chinesisch
 5a154755	Nicht angegeben
 5a1f3165	Dicke Hose mit Thermo-Unterwäsche
@@ -1954,6 +1980,7 @@
 5aeb6b1b	Qingshui-Klippe
 5af96f31	Zieh dich warm an
 5afaf82d	Tempo
+5afd8d34	Mitteilungen erlauben, um den Weckbildschirm zu sehen
 5b0c775e	Luftdruckprognose derzeit nicht verfügbar; bitte später erneut versuchen.
 5b0d61c7	MetMalaysia-Bebeninfo
 5b0e3dff	jf-openhuninn
@@ -2105,6 +2132,7 @@
 617d9ec2	Kälte und Hitze
 61817f9c	Qingming · Gedenken an die Ahnen
 6183f557	{0} melden
+6199be10	Xinyi · 60 % Regen, Schirm mitnehmen
 61a25e84	Taifunverlauf und amtliche Zugbahn
 61a34c5f	Körnung
 61bae9e2	Der gewählte Ort liegt außerhalb des CWA-Radarbilds; öffne unten das Radar in der App.
@@ -2161,6 +2189,7 @@
 63f5cbe2	Xiaomi / Redmi / POCO
 63fd4139	Katastrophenschutz und Wasser
 63fe661f	Uhr, Datum und die nächsten Stunden
+6403f1bc	Heute Nachmittag
 64350ddc	Intensität {0}+
 647967f0	Guangfu
 647bcf7e	Widget-Wetter jetzt aktualisieren
@@ -2321,6 +2350,7 @@
 6b3e5933	CWA-Warnungen und -Hinweise
 6b579250	Altes Minnan-Haus
 6b58b135	Klar
+6b626bc0	Damit der Wecker sicher klingelt
 6b7226fc	Hinlegen · Schützen · Festhalten
 6b8b1a3c	An
 6b919307	. Die Geschwindigkeit stammt vom GPS; beachte die Verkehrsschilder und achte beim Fahren auf die Straße.
@@ -2354,6 +2384,7 @@
 6cbe1420	Paris
 6cbf188d	Draußen wird Staub aufgewirbelt; auf die Luftqualität achten
 6ccfb143	Standort erlauben
+6cd5b3fb	Mama
 6ce37000	Erinnerung: morgen kälter
 6cf47d4e	 · Erschütterungen evtl. schon da
 6d26c1ab	Bitte zuerst Benachrichtigungen in den Telefoneinstellungen aktivieren und dann die Update-Erinnerung planen.
@@ -2511,6 +2542,7 @@
 74e46f6e	UV-Index etwa {0}
 74ec10dd	CWA · {0} zugehörige Hinweise
 74f699c5	Wetter-Begleiter  21°
+74fe3b91	Vollbild-Wecker
 750b6da1	Automatisch passt die Farbe je Widget an den aktuellen Himmel an; Milchglas und Einfarbig gelten für alle Widgets.
 755017c9	Festhalten
 7567ef6c	Head-up-Display (gespiegelt)
@@ -2526,6 +2558,7 @@
 75d35f10	Start und Alltag
 75dc1a92	Seattle
 75e74a4d	In {0} morgen Tiefstwerte um {1}°, {2}° kälter als heute – etwas mehr anziehen.
+75ef3810	Pünktlich klingeln
 760177be	Systemmitteilungen öffnen
 7606487b	Samsung TTS bevorzugen
 761dcbac	Wettermodelle schätzen trübe Luft und geringe Sicht. Prüfe die gemessene Luftqualität des Umweltministeriums und die CWA-Warnungen. Dies ist keine amtliche Staubsturmmeldung.
@@ -2565,6 +2598,7 @@
 78344a66	Erscheinungsbild und Bedienung
 78372eb3	Unterbringung möglich
 78403159	Zupfen
+7843625d	UV bis {0}
 7845c108	Erinnerung fürs Rausgehen
 785a7a20	Leuchtend
 7867acda	Datum
@@ -2593,6 +2627,7 @@
 7965ae6b	Der AQI liegt bei etwa {0} ({1}, Modellschätzung). Empfindliche Personen sollten weniger draußen sein, eine Maske tragen und die Fenster schließen.
 796674b6	Erdbebenwarnung erhalten
 7985045b	Tsunami
+799ef867	Papa
 79a626f2	Aus
 79a68973	Richtet sich nach Launcher, Energiesparen und „Bewegung reduzieren“
 79aa1bf9	Gelbes Meer
@@ -2634,6 +2669,7 @@
 7bd5ee5d	Jede Berührung, jeder Wecker und jede Erdbebenwarnung mit voller Motorstärke
 7bdf1511	Masken, Feuchttücher und Hygieneartikel
 7bfd69e8	Erneut versuchen
+7c0b9557	Kundenpräsentation
 7c11759b	Links
 7c16d8a7	AQI, PM2,5 und Ozon; der Begleiter trägt bei schlechter Luft eine Maske
 7c23d11e	Manila
@@ -2666,10 +2702,12 @@
 7d0c7a5c	Verbindung der Live-Erdbebenüberwachung
 7d11704b	Die Wellenkreise der Wiedergabe zeigen die Zeit
 7d283ff6	Der Weihnachtsmann macht sich am Nordpol bereit
+7d2868e7	Familie und ihren Ort hinzufügen
 7d308c99	Telefon an den Himmel halten oder mit dem Finger ziehen
 7d341c0a	Speicherverteilung
 7d34811a	Shulin
 7d4a8f08	Die Warndaten der CWA sind veraltet
+7d5ade6d	Erledigt
 7d812fcd	8K nimmt mit der vom Telefon bereitgestellten Bildrate auf
 7d8cd1ab	Bestimme zuerst deinen Standort oder füge auf dem Startbildschirm eine Stadt hinzu.
 7d930bef	Später einrichten
@@ -2797,6 +2835,7 @@
 84017356	Temperaturspanne
 84018731	Warnleitung
 8407c96d	{1} in {0} m
+84080250	Beispiel
 840a3059	Die höchste historische Intensität dieses Kreises betrug {0} auf der alten Skala; an deinem genauen Ort kann sie abweichen.
 841e7928	Gewässer um Penghu
 841f86ba	Örtlich spürbar
@@ -2861,6 +2900,7 @@
 8774147f	Eigener Betrag
 877d5b6e	Notunterkünfte
 8793ab13	Notfallwarnung in 5 Sekunden testen
+879508d1	Direkt anzeigen
 879a9624	Berge und Meer von Taroko
 879c30b3	+6 Stunden
 87d819b1	{0} könnte bei dir {1}{2} einsetzen. Nimm einen Schirm mit, wenn du rausgehst, und hol draußen hängende Wäsche herein.
@@ -2912,6 +2952,7 @@
 8a0b9f83	An das Android-Installationsprogramm übergeben; bitte die Systembestätigung abschließen.
 8a0d7037	Schwindel
 8a18697b	Bitte wähle deinen Standort
+8a1bcda1	Morgens evtl. Regen, Schirm mitnehmen.
 8a205d39	Nur Notfälle
 8a20eddc	Warte auf GPS-Signal …
 8a34836a	Xinying
@@ -2927,6 +2968,7 @@
 8a9486f9	Radar wurde nicht vollständig geladen; erneut versuchen oder unten das interaktive Radar öffnen.
 8a94d1ff	Lebhafte Grotesk im Marker-Stil
 8a9b4237	{0} in der Nähe
+8a9c3f60	trink genug
 8ab04287	Seewarnung
 8abb0700	Winddichte Jacke; bei Kälte mit warmer Zwischenschicht
 8aca8c7d	Maximale Auflösung erreicht
@@ -2934,6 +2976,7 @@
 8ad9c8ee	Mehr
 8ae7cfcd	Heiß; viel trinken
 8af04e43	Stadt Hsinchu
+8af60a8d	Aufgabe notieren, Datum und Uhrzeit wählen – du wirst erinnert.
 8af64193	Empfindliche Gruppen sollten Aktivitäten im Freien einschränken
 8af6b9d5	Unbedingt Schirm mitnehmen
 8afb85d2	Ming-Schrift für vereinfachtes Chinesisch
@@ -2981,6 +3024,8 @@
 8c95be16	Zentraler Brunnen, Chiayi
 8c99dccb	Smarter Alltag
 8c9eff25	Warte auf gültige Daten
+8cb5b456	Klingelt in {0} Std. {1} Min.
+8cc07a7b	Wetter am Ort und zur Zeit jedes Termins
 8cde7e25	✚ Epizentrum
 8ce44c7c	Kalkutta
 8cecf5a5	Und nun das Wetter für heute.
@@ -3046,6 +3091,7 @@
 8f79a32b	Zitter, zitter …
 8f83ba82	Passt die Kleidung an Temperatur, gefühlte Temperatur, Wind und Regen jetzt und in den nächsten 6 Stunden an. Wird auf dem Telefon erstellt; kein zusätzlicher Dienst nötig.
 8fd56d52	Ausgeschlafen!
+8fd5cf68	Abends evtl. Regen, Schirm mitnehmen.
 8fe264af	Himmels-Wasserzeichen-Kamera
 8ffb81a0	Taipeh
 9005f44d	Etwa {0} cm Schnee in 24 Std. (Schneehöhe, nicht Regen)
@@ -3131,6 +3177,7 @@
 93ce0f17	AQI {0}; Fenster besser schließen
 93de01be	Live-Updates auf Samsung-Handys wieder in der Now Bar; kein Einfrieren mehr beim Start, beim Tabwechsel oder bei Widget-Updates
 93f3aa13	Hochgeschwindigkeitszug (THSR)
+93fd377f	Morgen abends evtl. Regen, Schirm mitnehmen.
 9400f55c	Nächster Termin
 9406bc98	Es wird ermittelt, in welchem Zug du sitzt …
 94117dc7	Sonnenaufgang {0}
@@ -3148,6 +3195,7 @@
 94b6882a	Unterstützung ist eine freiwillige Geste und schaltet keine Zusatzfunktionen frei.
 94bb113a	Größe
 94cf3d3b	Prüft, ob Lichter und Tiefen ausgefressen sind
+94da300b	Liest die nächsten 7 Tage, ändert nichts
 94de23a7	Lautstärke ist null
 94e03d98	Pfau
 94e0901a	Wettergruß senden
@@ -3168,6 +3216,7 @@
 9578201d	Gewässer um Matsu
 958bac14	Blauer Pfeil
 95aa4c59	Empfohlen
+95b4b1c6	Anzeigen
 95b8bb9d	Innerhalb von {0} Min.
 95bc0b0d	Jetzt · 
 95c3ac41	Tiefstwert
@@ -3181,6 +3230,7 @@
 961527ae	Relative Luftfeuchtigkeit derzeit etwa {0} %. Unterwegs ausreichend trinken.
 961b09a9	An: Hinweis vor der Änderung
 96302cfa	Intensität an Drittanbieterstationen 2+ · drei aufeinanderfolgende Messungen nötig
+963335b6	Morgen früh evtl. Regen, Schirm mitnehmen.
 9637d64b	Taifunverlauf und Warnungen
 963b0b66	Füge Terminen im Kalender einen Ort hinzu (z. B. „Kunstmuseum Tainan“), dann erscheinen sie hier.
 96436f21	Cache und Ablaufstatus beibehalten
@@ -3195,6 +3245,7 @@
 96a4e0fa	UV stark – Sonnenschutz, Hut und Wasser mitnehmen.
 96a534ce	Mehrere
 96a6c0bf	Die amtlichen Daten enthalten für diesen Zeitpunkt keine Zugrichtung
+96aa0591	Starkregenwarnung: draußen vorsichtig
 96ae41f6	Strömungsgeschwindigkeit {0}
 96d34a74	Anhand von Standort und Geschwindigkeit des Telefons; Ankunftszeiten sind geschätzt, maßgeblich sind die Durchsagen am Bahnhof und im Zug.
 96e0b0e1	Tainan
@@ -3306,6 +3357,7 @@
 9bbc0ba9	Nichts einstellen, nichts antippen
 9bbf3925	Im Zug das Wetter am nächsten Halt, am Steuer Blitzer und Wetter voraus
 9bca9f15	HSR und TRA: nächster Halt, Ankunft, Wetter entlang der Strecke
+9bcc695c	Noch kein Wecker
 9bdae664	Während der Überwachung wird eine dauerhafte Benachrichtigung angezeigt; der Android-Energiesparmodus kann die Verbindung trotzdem trennen.
 9be36aee	Modelldaten laden
 9bf3cc88	Mindestens Intensität 1 · Standard 3. Intensität ist nicht dasselbe wie Magnitude M.
@@ -3322,6 +3374,7 @@
 9c5f43a2	Ostchinesisches Meer
 9c5f88c5	Play Store öffnen
 9c6a810e	Küste, Häfen und Aktivitäten auf See meiden und verfolgen, ob eine Landwarnung ausgegeben wird.
+9c7693f3	Dieses Update erneuert alle Wecker- und Mitteilungstöne und macht Animationen und das Regenradar flüssiger:
 9c7d4509	Zeigt das Wetter an deinem Standort und schätzt, wann Erdbebenwellen eintreffen
 9c7dc360	Frost
 9c837c43	Marker
@@ -3352,6 +3405,7 @@
 9d97652c	Pegelwarnung
 9da8c4af	Zur Sicherheit
 9dad02ce	Keine passenden Orte. Versuche den vollständigen Kreis- und Gemeindenamen, Englisch oder Koordinaten.
+9db27e95	Klingelt in {0} Min.
 9db503b9	Japanisch und Koreanisch
 9db744da	Kreise und Städte in dieser Meldung
 9dd37642	Wird aktualisiert …
@@ -3441,6 +3495,7 @@ a166e46d	Regen kann gegen {0} einsetzen, Wahrscheinlichkeit {1} %. Nimm beim Rau
 a172952c	So
 a17b18ee	Bei deiner Familie ist das Wetter überall stabil
 a1af9e97	Kaum Luftdruckänderung – Kopf- und Gelenkbeschwerden unwahrscheinlich.
+a1b2c23b	Sagt beim Aufwachen das heutige Wetter an
 a1b2e2b9	Vollständige Bekanntmachungen und Warngebiete in der App lesen
 a1b52598	Notrufe 119 und 110
 a1d23bf5	Alle 22 Kreise und Städte geprüft
@@ -3459,6 +3514,7 @@ a276669e	Natural Earth · NLSC
 a29e2923	Live-Stream verbunden · {0}
 a2bbc277	Bestätigen
 a2be3435	Trocken
+a2d06449	Familienessen
 a2d3d566	CWA · {0} Hinweise
 a2e1e1cc	Vorsicht auf dem Zweirad und in der Höhe
 a2e6d0ed	Über 1,2 km von Gleisen, 20–150 km/h
@@ -3483,6 +3539,7 @@ a412d099	Gegen {0} Regen möglich ({1} % Wahrscheinlichkeit)
 a412d8dc	Amtliche Taifundaten aktualisieren
 a4301295	Woher die Wellen kommen
 a453b785	Warnung Meldung {0}
+a465aff6	Mittagssonne meiden
 a46c2a2d	Katastrophen-Energiesparmodus beenden
 a4705644	Lange Ärmel und eine leicht ausziehbare Jacke
 a4713e37	Aussteigen: {0}
@@ -3568,6 +3625,7 @@ a7972080	⚠ Starkregenwarnung: Norden
 a7980f0a	Amtlicher RSS nicht lesbar: {0}
 a7a6b5b1	Erwartete Intensität an deinem Standort
 a7adb55f	{0} Uhr {1}
+a7b19f13	nachmittags
 a7b3ebdc	Düne
 a7b97508	Aktuellen Standort verwenden
 a7be6558	Deutlicher Regen – Abstand halten
@@ -3628,6 +3686,7 @@ a9deeb03	Häufig Polizeipräsenz
 a9e015c3	, Straßennetz © OpenStreetMap
 a9e102c8	Volltonfarben für stärkeren Textkontrast
 a9e7c64a	Tianzhong
+a9ebe236	Exakte Wecker einschalten, damit nichts verspätet
 aa008b7d	Suche Warnungen…
 aa119d20	Kohlenmonoxid CO
 aa1de838	Sonnenempfindlich
@@ -3679,6 +3738,7 @@ ac08328b	Intelligente Hinweise
 ac10d540	Regen hört in wenigen Minuten auf
 ac14908d	Keine Abfrage erschienen? In den Systemeinstellungen aktivieren
 ac19fdef	Weitere Wetterhinweise
+ac27424f	Weckbildschirm auch über anderen Apps zeigen
 ac398f1f	Regen {0} · Wind {1}
 ac4ec78a	Arbeit / Schule wählen
 ac53c2f0	Hitzestressindex
@@ -3698,6 +3758,7 @@ ad00c241	Morgen
 ad0765fd	Gefühlt unter 10°; warm anziehen
 ad0b2181	Regenwahrscheinlichkeit
 ad145631	Orangenlimo
+ad18728b	Dieses Update erneuert alle Wecker- und Mitteilungstöne, und die Wetteranimationen unterstützen jetzt hohe Bildwiederholraten:
 ad2981a9	Anzeige & Bedienung
 ad3e9b87	Boston
 ad400807	Gefühlt 26°
@@ -3741,6 +3802,7 @@ aeb73ce0	{0} · Meldung {1}
 aebfb9dc	{0}: Dein Standort liegt im Landwarnbereich
 aece71ee	Benachrichtigen, wenn mein Kreis etwas bekannt gibt
 aed596b1	Fahrmodus beenden
+aed9c196	trockene Luft
 aedbfc38	E-Piano-Triole, weich
 aeec45cc	Anleitung zur Akku-Richtlinie öffnen
 aefbb60f	Nur gültigen Wetter-Cache anhängen; echte Beschriftungen und Aktionen beibehalten
@@ -3919,6 +3981,7 @@ b748017f	Für Stromausfall oder fehlendes Netz
 b751ebb5	Von dir gestellte Wecker. Der Ton wird vom Android-Weckerdienst abgespielt.
 b76368de	Kartenansicht
 b76c7f42	Beliebte Orte
+b7711e4f	Zahnarzt
 b7a3f581	Angezeigte Stunden: {0}
 b7ad8af5	Schirm
 b7aeac11	{0} {1} Std. {2} Min.
@@ -3960,6 +4023,7 @@ b93efaf9	Erdbebenübung
 b9419329	Bewegung dieses Telefons · live
 b9562be0	Nächster Halt {0}
 b964cc40	EEE HH:mm
+b967a893	Nächste Stunden
 b9689146	Head-up-Display ausschalten
 b968bc15	Etwa 3 Minuten vor {0} klingelt und vibriert das Telefon und zeigt eine Benachrichtigung.
 b96e1959	Vorheriger Tag
@@ -4058,6 +4122,7 @@ bd7f4bae	Macau
 bd7fdd24	Alle 15 Min.
 bd803bda	Nachmittags Schauer, Schirm mitnehmen
 bd8608ba	Xinjiang
+bd870fac	Gute Luft (AQI {0})
 bd884476	Noch {0} s Demo
 bd8ea76a	5 schwach
 bd8f188e	Runde, gut lesbare japanische Schrift
@@ -4139,6 +4204,7 @@ c06e83c1	Di
 c07776ce	Miaoli
 c084d1d3	Aktuelles Wetter auf Wecker- und Timer-Inseln zeigen
 c091db3c	Sanftes Klavier mit klarem Beat · passt sich dem Wetter an
+c09334e4	Aufwachen und das Wetter kennen
 c0a3c5c5	Nur während der Nutzung: Bei geschlossener App können Erdbebenwarnungen nicht von deinem Standort aus schätzen
 c0ca6877	Karte der Kreisintensitäten:
 c0e0f70c	Erstes Viertel
@@ -4222,6 +4288,7 @@ c4bb1ef2	Stark unzureichend
 c4ca36a0	Outfit-Checkliste
 c4d27076	Heute Nacht
 c4e0d452	Entlang der THSR-Strecke
+c4e95ba9	Die Liste ist leer
 c5052ef9	Zum Aktualisieren der Beobachtungen nach unten ziehen
 c51136c8	Regen innerhalb von 5 Minuten erwartet
 c51ce6a3	Rund um Taiwan
@@ -4323,6 +4390,7 @@ c999011d	Zerbrochene Brücke von Longteng
 c99cf143	Städte, Orte, Sehenswürdigkeiten oder Koordinaten suchen
 c9aafb50	Klein
 c9abc2ff	Hagelwahrscheinlichkeit
+c9b43cd1	Weckzeiten und Wiederholungen bleiben auf diesem Telefon.
 c9bb8042	Sprachansage der Warnungen
 c9e5891e	Benachrichtigt, nachdem die CWA einen Bericht veröffentlicht; keine Frühwarnung
 c9f5dfc8	Wettergruß für {0}
@@ -4331,8 +4399,10 @@ ca410067	Himmel ziehen oder rechts tippen zum Zentrieren.
 ca4356f3	Einige Kreise liegen im Landwarnbereich; vor dem Rausgehen die Bekanntmachungen der CWA und der Kommunen prüfen.
 ca45f632	Schlafen legen
 ca4f28c5	Widget- und Hintergrundaktualisierungen plant Android; Widgets übernehmen die neuesten Wetterdaten, tatsächliche Aktualisierungen können durch Energiesparen verzögert werden.
+ca4fb2a0	Nach Zoomen oder Verschieben lädt das Regenradar nur den neuen Bereich und lässt sich sofort vor- und zurückspielen; Satellitenbilder laufen langsamer
 ca7319fc	Regen
 ca88990e	Du frierst etwa {0}° leichter als die meisten; der Vorschlag enthält automatisch eine Schicht mehr
+ca89ee76	Regen-, Schnee-, Gewitter- und Himmelsanimationen laufen mit der höchsten Bildwiederholrate des Displays; die App ist rundum optimiert und läuft effizienter
 ca923eba	So
 ca950911	Gefühlt etwa {0} °C; lange Ärmel oder leichte Jacke.
 caa03030	Ankunft gegen {0}
@@ -4450,6 +4520,7 @@ cf5bd29b	Die amtliche Zugbahn lässt sich derzeit nicht aktualisieren; erneut ve
 cf6b112b	Kein Monduntergang an diesem Tag
 cf791117	Für Aufnahmen ist die Mikrofonberechtigung nötig
 cf7c3ed7	+3 Stunden
+cf814502	Als offen markieren
 cfbd9a0f	Milchstraße · Richtung Schütze
 cfc3ea12	Weniger rausgehen, draußen Maske tragen
 cfd3d0ea	Innerhalb von 6 Stunden wird es gegen {0} kühler, Temperatur oder gefühlt etwa {1} °C; Jacke für den Rückweg mitnehmen.
@@ -4590,6 +4661,7 @@ d56057ba	Hitze: viel trinken
 d574cba2	Benachrichtigungston von thinn-khì: {0}. Du kannst ihn in den Benachrichtigungseinstellungen des Telefons anpassen oder stummschalten.
 d580b3b0	Himmelsfoto teilen
 d5815972	Hinweise des Wetterdienstes beachten.
+d5a081a4	Weckerbenachrichtigungen
 d5a2baa7	Live-Überwachung aus
 d5bc7c4c	Regen möglich; Schirm nicht vergessen
 d5c72ad3	Stations- und Epizentrumskarte Taiwans; zum Zoomen zusammenziehen, Stationen antippen
@@ -4715,6 +4787,7 @@ dcbdac2e	Der Bildschirm gehört nur dem Wetter und dir
 dcbdb5ca	Warme Jacke, die sich drinnen und draußen anpassen lässt
 dcdba250	Ältere Erdbebenberichte werden geladen …
 dce6031d	Kristall
+dce98503	Überfällig
 dd007f6c	Auto: nach Leistung des Telefons gewählt, wird bei Rucklern automatisch reduziert
 dd1b105f	JMA-Erdbebeninfo · USGS
 dd1c37b3	Akzentfarbe (Temperaturkurve)
@@ -4742,6 +4815,7 @@ ddc2b355	Lässt die Taschenlampe bis zu 30 Sekunden blinken, wenn bei dir Intens
 ddd408a6	Zwischengespeicherte Ebenen werden angezeigt
 ddd676d0	Sagt bei Wiedergaben an und stellt klar, dass es ein vergangenes Ereignis ist
 ddd7fc68	Standortbestimmung unvollständig
+ddda3497	So sieht es danach aus
 dde5f1bd	Zieh diese Karte sanft nach links und rechts und spüre das Zurückfedern und den Glanz auf dem Glas.
 dde843f5	Hoch 
 de07a678	Warm halten
@@ -4789,6 +4863,7 @@ dfe7c5f6	Zeit oder Werte der Wetterdaten wirken fehlerhaft; nicht als neueste Be
 dfef0815	Aus Laufzeittabellen geschätzt
 dffcfca1	Koralle
 e01fac07	Bindung Lv.{0}
+e028e0e1	Frühmorgens evtl. Regen, Schirm mitnehmen.
 e0362b61	Tsunami möglich; achte auf amtliche Informationen vor Ort
 e036de51	Zeit fürs Bett
 e039b9b5	Normal
@@ -4806,6 +4881,7 @@ e0d2a6a0	Bequeme, rutschfeste Geh- oder Sportschuhe
 e1028976	Immer ausblenden
 e1054345	Live-Wetter
 e10ea750	Gelee-Zurückfedern vertikal
+e11a6972	Als erledigt markieren
 e11e4938	Kälte- und hitzeempfindlich: dünne Schichten zum An- und Ausziehen.
 e12711aa	Wenn aus, wird stattdessen ein Wettersymbol angezeigt
 e14453c8	Wird geladen …
@@ -5157,11 +5233,13 @@ f34e5231	Notunterkünfte
 f356f233	Karte der Wasserstandswarnungen
 f3588e94	Gültigkeit prüfen
 f35c84ce	Daten: Open-Meteo Marine · abgerufen {0}\nGitter {1}, {2}\nSeewetter ist eine Rastermodell-Vorhersage; in Häfen, an Riffküsten und bei Gezeitenströmungen kann es deutlich abweichen. Nicht für Navigation oder Entscheidungen zur Sicherheit im Wasser.
+f364c6a1	Wetteransage beim Wecken
 f375f6f0	Nairobi
 f378977b	Aktualisierung fehlgeschlagen; integrierte Liste wird weiter verwendet
 f37a4143	Kalender wird gelesen …
 f38332db	Ersatzjacke mitnehmen; später oder draußen unter 21 °C
 f38fc01e	Wetterinfos direkt ins Video eingebrannt
+f39342ab	Alle 20 Mitteilungstöne sind neu gemacht, in verlustfreiem Stereo
 f39ac87e	Hintergrund der Bild-Widgets
 f3a23691	Nächste Meldung
 f3a3fc18	Vergleicht {0} anhand von Regenwahrscheinlichkeit, gefühlter Temperatur, Wind und UV der Vorhersage; relative Empfehlungen, keine Sicherheitsgarantie.
@@ -5216,6 +5294,7 @@ f5994900	{0} m/s
 f5ba4e84	Tief
 f5d603ff	Unbekannter Ort
 f5e08b79	Überwiegend bewölkt mit Sonne
+f5f4a5ec	Erinnerung an
 f601442f	Notfallrucksack
 f6087e41	Warnung: {0}
 f621432e	Noch keine Daten zur Regenwahrscheinlichkeit
@@ -5266,6 +5345,7 @@ f878442b	Das Modell liefert derzeit keine verlässliche eigene Schneewahrscheinl
 f881b5c1	Noch keine Meldung
 f898e6a4	Taschenschirm für alle Fälle mitnehmen; laut Vorhersage ist Regen möglich
 f8b4675d	Noch keine Ansage
+f8ba4480	Banqiao · Abends kühler, Jacke mitnehmen
 f8dab5b8	Ebenen
 f8e7ef06	Alle Notunterkünfte
 f8f124b0	Wecker und Timer
@@ -5276,6 +5356,7 @@ f8fe1918	Heute kühl – warm halten
 f93362ca	{0}° wärmer als heute
 f9366cd5	Hinlegen, schützen, festhalten! Das Epizentrum liegt in der Gemeinde Jiji, Landkreis Nantou, 23,85 Grad Nord, 120,82 Grad Ost.
 f9387377	Kernposition
+f9443751	Alle offenen
 f949f4fe	Erdbebenmonitor
 f94e40ed	Standort: {0}; Benachrichtigungen: {1}
 f951f5f0	Benachrichtigungstöne und Hintergrundhinweise
@@ -5303,6 +5384,7 @@ fa15bcdb	Standard · 44,1 kHz 128 kbit/s
 fa19f841	OTA-Versionsinfo zu groß
 fa2335a5	Warme Jacke
 fa618bf2	Daten werden alle 20 Minuten geprüft; amtliche Vorhersagen aktualisieren sich bei Veröffentlichung. Vorhergesagte Zugbahnen sind unsicher; maßgeblich für Warnungen ist die CWA.
+fa674538	Die Liste bleibt auf diesem Telefon.
 fa6e54ce	Download fehlgeschlagen; bitte Netzwerk prüfen und erneut versuchen
 fa865c76	, {0}° wärmer als heute
 fa95fcfc	Amtliche Taifunwarnung ausgegeben · zum Ansehen tippen
@@ -5341,6 +5423,7 @@ fbbe1df1	Alle Zeiten in taiwanischer Zeit
 fbdaa6c1	Zu den App-Berechtigungen
 fbddf31b	Noch keine offizielle Wahrscheinlichkeit
 fbeead68	Mo
+fc0018f6	Morgen sehr früh evtl. Regen, Schirm mitnehmen.
 fc07c757	Gute Nacht… Zzz
 fc16996d	Marimba
 fc2930be	Test nicht gesendet: Die Benachrichtigungskategorie für Notfallwarnungen ist aus
@@ -5370,6 +5453,7 @@ fd5c0bdb	Glanz
 fd60bd0b	Vorschau: {0}
 fd6157e4	Die nächsten 6 Stunden
 fd73ff42	Intensität {0} bei dir
+fd76470f	Daten bleiben auf deinem Telefon.
 fd7b9d32	Deine Software ist auf dem neuesten Stand.
 fd8e77f9	spürbare Erdbeben
 fd9a8f81	Leichte Lage mit UV-Schutz; keine stickige dicke Jacke

@@ -166,21 +166,22 @@ import kotlin.math.roundToInt
                 }
             }
             GlassSurface(Modifier.testTag("insights-air")) {
-                Row(verticalAlignment=Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("空氣品質",color=p.onSurface,fontSize=18.sp,fontWeight=FontWeight.Bold)
-                        Text("模式估算 · 非環境部官方測站 AQI",color=p.onSurfaceVariant,fontSize=14.sp)
-                    }
-                    val aqi=weather.usAqi
-                    Column(horizontalAlignment=Alignment.End) {
-                        Text(aqi?.toString()?:"—",color=p.onSurface,fontSize=28.sp,fontWeight=FontWeight.Bold)
-                        Text(aqi?.let{aqiWord(it)}?:"未提供",color=aqi?.let{aqiColor(it)}?:p.onSurfaceVariant,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
+                val aqi=weather.usAqi
+                Text("空氣品質",color=p.onSurface,fontSize=18.sp,fontWeight=FontWeight.Bold)
+                Text("模式估算 · 非環境部官方測站 AQI",color=p.onSurfaceVariant,fontSize=14.sp)
+                Spacer(Modifier.height(8.dp))
+                AqiGauge(aqi)
+                Spacer(Modifier.height(10.dp))
+                // Each pollutant as a small tile with a bar against its own guideline levels.
+                listOf(Triple("PM₂.₅",weather.pm25,floatArrayOf(15f,35f,55f)),Triple("PM₁₀",weather.pm10,floatArrayOf(45f,100f,150f)),
+                    Triple("臭氧 O₃",weather.ozone,floatArrayOf(100f,160f,240f)),Triple("二氧化氮 NO₂",weather.nitrogenDioxide,floatArrayOf(25f,100f,200f)),
+                    Triple("二氧化硫 SO₂",weather.sulfurDioxide,floatArrayOf(40f,75f,185f)),Triple("一氧化碳 CO",weather.carbonMonoxide,floatArrayOf(4000f,9000f,12000f)),
+                    Triple("揚塵",weather.airborneDust,floatArrayOf(50f,100f,200f))).chunked(2).forEach{row->
+                    Row(Modifier.fillMaxWidth().padding(top=8.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                        row.forEach{(label,value,limits)->PollutantTile(label,value,limits,Modifier.weight(1f))}
+                        if(row.size==1)Spacer(Modifier.weight(1f))
                     }
                 }
-                Spacer(Modifier.height(10.dp))
-                Pollutant("PM₂.₅",weather.pm25);Pollutant("PM₁₀",weather.pm10);Pollutant("臭氧 O₃",weather.ozone)
-                Pollutant("二氧化氮 NO₂",weather.nitrogenDioxide);Pollutant("二氧化硫 SO₂",weather.sulfurDioxide)
-                Pollutant("一氧化碳 CO",weather.carbonMonoxide);Pollutant("揚塵",weather.airborneDust)
             }
         }
     }
@@ -333,13 +334,57 @@ private fun tileIcon(label:String)=when(label){
     }
 }
 
-@Composable private fun Pollutant(label:String,value:Double?) {
+/** AQI on a half dial: coloured bands 0–300, a needle that swings to the value, the number in the middle. */
+@Composable private fun AqiGauge(aqi:Int?) {
     val p=MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth().padding(vertical=6.dp)) {
-        Text(label,color=p.onSurfaceVariant,fontSize=15.sp,modifier=Modifier.weight(1f))
-        Text(number(value,"μg/m³"),color=p.onSurface,fontSize=15.sp,fontWeight=FontWeight.SemiBold)
+    val reduce=rememberAppleReduceMotion()
+    val target=((aqi?:0).coerceIn(0,300))/300f
+    val swing=remember{androidx.compose.animation.core.Animatable(if(reduce)target else 0f)}
+    LaunchedEffect(target){swing.animateTo(target,if(reduce)androidx.compose.animation.core.snap() else androidx.compose.animation.core.spring(.55f,60f))}
+    val bands=listOf(50 to Color(0xFF34C77B),100 to Color(0xFFF2C94C),150 to Color(0xFFF2994A),200 to Color(0xFFE5534B),300 to Color(0xFF9B51E0))
+    Box(Modifier.fillMaxWidth().height(150.dp),contentAlignment=Alignment.BottomCenter) {
+        androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(150.dp)) {
+            val stroke=16.dp.toPx();val r=minOf(size.width/2,size.height)-stroke
+            val c=androidx.compose.ui.geometry.Offset(size.width/2,size.height-6.dp.toPx())
+            val tl=androidx.compose.ui.geometry.Offset(c.x-r,c.y-r);val sz=androidx.compose.ui.geometry.Size(r*2,r*2)
+            var start=0
+            bands.forEach{(end,color)->
+                drawArc(color.copy(alpha=if(aqi!=null&&aqi in (start+1)..end)1f else .35f),180f+start/300f*180f+1f,(end-start)/300f*180f-2f,false,tl,sz,
+                    style=androidx.compose.ui.graphics.drawscope.Stroke(stroke,cap=androidx.compose.ui.graphics.StrokeCap.Round))
+                start=end
+            }
+            if(aqi!=null) {
+                val a=Math.toRadians((180.0+swing.value*180.0))
+                val tip=androidx.compose.ui.geometry.Offset(c.x+(r*kotlin.math.cos(a)).toFloat(),c.y+(r*kotlin.math.sin(a)).toFloat())
+                drawCircle(Color.White,stroke*.62f,tip);drawCircle(aqiColor(aqi),stroke*.42f,tip)
+            }
+        }
+        Column(horizontalAlignment=Alignment.CenterHorizontally,modifier=Modifier.padding(bottom=6.dp)) {
+            Text(aqi?.toString()?:"—",color=p.onSurface,fontSize=44.sp,fontWeight=FontWeight.Bold)
+            Text(aqi?.let{aqiWord(it)}?:"未提供",color=aqi?.let{aqiColor(it)}?:p.onSurfaceVariant,fontSize=16.sp,fontWeight=FontWeight.SemiBold)
+        }
     }
 }
+
+@Composable private fun PollutantTile(label:String,value:Double?,limits:FloatArray,modifier:Modifier) {
+    val p=MaterialTheme.colorScheme
+    val v=value?.takeIf{it.isFinite()}?.toFloat()
+    val color=when{v==null->p.onSurfaceVariant;v<=limits[0]->Color(0xFF34C77B);v<=limits[1]->Color(0xFFE0A526);v<=limits[2]->Color(0xFFF2994A);else->Color(0xFFE5534B)}
+    val fill by androidx.compose.animation.core.animateFloatAsState(((v?:0f)/limits[2]).coerceIn(0f,1f),androidx.compose.animation.core.tween(700),label="pollutant")
+    Column(modifier.clip(RoundedCornerShape(16.dp)).background(p.onSurface.copy(alpha=.04f)).padding(12.dp)) {
+        Text(label,color=p.onSurfaceVariant,fontSize=14.sp,maxLines=1)
+        Row(verticalAlignment=Alignment.Bottom) {
+            Text(v?.let{String.format(Locale.TAIWAN,if(it>=100)"%.0f" else "%.1f",it)}?:"—",color=p.onSurface,fontSize=20.sp,fontWeight=FontWeight.Bold)
+            Spacer(Modifier.width(4.dp))
+            Text("μg/m³",color=p.onSurfaceVariant,fontSize=14.sp,modifier=Modifier.padding(bottom=2.dp))
+        }
+        Spacer(Modifier.height(6.dp))
+        Box(Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp)).background(p.onSurface.copy(alpha=.08f))) {
+            Box(Modifier.fillMaxWidth(fill).fillMaxHeight().clip(RoundedCornerShape(3.dp)).background(color))
+        }
+    }
+}
+
 
 private fun dayLabel(at:Instant,now:Instant,zone:ZoneId):String {
     val d=at.atZone(zone).toLocalDate();val today=now.atZone(zone).toLocalDate()

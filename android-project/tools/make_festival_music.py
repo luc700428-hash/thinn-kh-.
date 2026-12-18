@@ -30,7 +30,7 @@ def main():
         for song, (tune, rights) in SONGS.items():
             x = np.frombuffer(subprocess.run([str(exe), song], check=True, capture_output=True).stdout, '<f4').astype(np.float64)
             x -= x.mean()
-            x *= 10 ** (-24 / 20) / np.sqrt(np.mean(x ** 2))
+            x *= 10 ** (-33 / 20) / np.sqrt(np.mean(x ** 2))  # as quiet as the weather ambience
             x = .5 * np.tanh(x / .5)
             fade = np.ones_like(x); k = int(.02 * SR); fade[:k] = np.linspace(0, 1, k); fade[-k:] = np.linspace(1, 0, k)
             pcm = np.round(x * fade * 32767).astype('<i2')

@@ -99,7 +99,18 @@ internal fun CalendarPageV2() {
             }.padding(vertical = 10.dp))
         }
     }
-    if (!allowed) { Note("只讀取未來 7 天的行程，資料只留在手機上。"); return }
+    if (!allowed) {
+        // What it will look like: a sample day, so the permission has a clear reason.
+        SectionTitle("開啟後會像這樣", Icons.Rounded.Event, IOSColors.red, "範例")
+        SamplePreview(listOf(
+            Triple("09:30", "客戶簡報" to "信義區 · 降雨 60%，記得帶傘", Triple(Icons.Rounded.Umbrella, Color(0xFF0A84FF), "22°")),
+            Triple("14:00", "看牙醫" to "中山區 · 不太會下雨", Triple(Icons.Rounded.WbSunny, Color(0xFFFF9F0A), "26°")),
+            Triple("19:00", "家庭聚餐" to "板橋 · 晚上轉涼，帶件外套", Triple(Icons.Rounded.NightsStay, Color(0xFF5E5CE6), "18°"))))
+        HowItWorks(listOf(Icons.Rounded.EventAvailable to "只讀取未來 7 天的行程，不會修改", Icons.Rounded.Place to "依行程地點查當時的天氣",
+            Icons.Rounded.Alarm to "可為行程設鬧鐘與出門前提醒"))
+        Note("資料只留在手機上。")
+        return
+    }
     // How early the alarm rings before an event.
     var lead by remember { mutableIntStateOf(LifeStore.calendarAlarmLead(ctx)) }
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -331,6 +342,15 @@ internal fun FamilyPageV2() {
         }
     }
     if (people.isNotEmpty()) NotifyBanner()
+    if (people.isEmpty()) {
+        SectionTitle("加入後會像這樣", Icons.Rounded.Favorite, IOSColors.pink, "範例")
+        SamplePreview(listOf(
+            Triple("媽媽", "高雄市" to "下午高溫 34°，提醒多喝水", Triple(Icons.Rounded.WbSunny, Color(0xFFFF9F0A), "34°")),
+            Triple("爸爸", "花蓮縣" to "豪雨特報，出門小心", Triple(Icons.Rounded.Thunderstorm, Color(0xFFFF453A), "21°")),
+            Triple("阿嬤", "南投縣" to "明早驟降 8°，記得加衣", Triple(Icons.Rounded.AcUnit, Color(0xFF64D2FF), "12°"))), avatars = true)
+        HowItWorks(listOf(Icons.Rounded.PersonAdd to "加入家人與他們所在的地方", Icons.Rounded.NotificationsActive to "豪雨、強風、驟降或高溫時通知你",
+            Icons.Rounded.Send to "一鍵把關心小卡傳到 LINE"))
+    }
     people.forEach { p -> FamilyCardV2(p, weather[p.id], worries[p.id].orEmpty(), loading = !weather.containsKey(p.id)) {
         people = people.filter { it.id != p.id }; LifeStore.setFamily(ctx, people)
     } }
@@ -459,6 +479,51 @@ internal fun TransitPageV2() {
                 Text("開車時，天氣頁上方自動出現前方路段的天氣。", color = p.onSurfaceVariant, fontSize = 14.sp, lineHeight = 19.sp)
             }
             GlassSwitch(driving, { driving = it; LifeStore.setDrivingCard(ctx, it) })
+        }
+    }
+}
+
+
+/** A sample list for an empty page: three rows, each with a leading label, two lines and a weather chip. */
+@Composable
+internal fun SamplePreview(rows: List<Triple<String, Pair<String, String>, Triple<androidx.compose.ui.graphics.vector.ImageVector, Color, String>>>, avatars: Boolean = false) {
+    val p = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(p.surface).padding(vertical = 4.dp)) {
+        rows.forEachIndexed { i, (lead, text, chip) ->
+            if (i > 0) Box(Modifier.padding(start = 76.dp).fillMaxWidth().height(.5.dp).background(p.onSurface.copy(alpha = .08f)))
+            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (avatars) Box(Modifier.size(46.dp).clip(RoundedCornerShape(99.dp)).background(Brush.linearGradient(listOf(chip.second.copy(alpha = .35f), chip.second.copy(alpha = .15f)))),
+                    contentAlignment = Alignment.Center) { Text(lead.take(1), color = p.onSurface, fontSize = 19.sp, fontWeight = FontWeight.Bold) }
+                else Text(lead, color = p.onSurface, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(52.dp))
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(if (avatars) lead + " · " + text.first else text.first, color = p.onSurface, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    Text(text.second, color = p.onSurfaceVariant, fontSize = 14.sp, lineHeight = 19.sp)
+                }
+                Row(Modifier.clip(RoundedCornerShape(99.dp)).background(chip.second.copy(alpha = .14f)).padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Icon(chip.first, null, tint = chip.second, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(4.dp))
+                    Text(chip.third, color = p.onSurface, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+    }
+}
+
+/** Three numbered steps with icons: how a feature works, before it has anything to show. */
+@Composable
+internal fun HowItWorks(steps: List<Pair<androidx.compose.ui.graphics.vector.ImageVector, String>>) {
+    val p = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(p.surface).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        steps.forEachIndexed { i, (icon, text) ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(p.primary.copy(alpha = .12f)), contentAlignment = Alignment.Center) {
+                    Icon(icon, null, tint = p.primary, modifier = Modifier.size(19.dp))
+                }
+                Spacer(Modifier.width(12.dp))
+                Text("${i + 1}", color = p.primary, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(16.dp))
+                Text(text, color = p.onSurface, fontSize = 15.sp, lineHeight = 21.sp, modifier = Modifier.weight(1f))
+            }
         }
     }
 }

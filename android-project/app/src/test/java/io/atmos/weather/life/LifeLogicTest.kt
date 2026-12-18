@@ -47,14 +47,16 @@ class LifeLogicTest {
         val wet = weather(pop = { if (it == 6) 70 else 10 })
         val text = DailyDigest.build(DailyDigest.Inputs(wet, listOf("大雨特報")), now, zone)
         assertTrue(text, text.startsWith("今天"))
-        assertTrue(text, text.contains("下午 2 點起可能下雨"))
+        // r105: the part of the day only; the exact hour is in 接下來.
+        assertTrue(text, text.contains("午後可能下雨，出門帶傘。") && !text.contains("2 點"))
         assertTrue(text, text.contains("大雨特報"))
         // r104: each thought on its own line, every line a full sentence.
         val lines = text.lines()
         assertTrue(text, lines.size >= 3 && lines.all { it.endsWith("。") })
         assertTrue(text, lines.any { it == "大雨特報。" })
         val quiet = DailyDigest.build(DailyDigest.Inputs(weather()), now, zone)
-        assertTrue(quiet, quiet.contains("大致不會下雨") && quiet.endsWith("沒有警特報，空氣與氣壓也都平穩。"))
+        // r105: the quiet day still says the air and the sun, each on its own line.
+        assertTrue(quiet, quiet.contains("大致不會下雨") && quiet.lines().contains("空氣良好（AQI 40）。") && quiet.lines().any { it.startsWith("紫外線最高") })
         val evening = DailyDigest.build(DailyDigest.Inputs(weather()), now.plusSeconds(12 * 3600L), zone)
         assertTrue(evening, evening.startsWith("明天"))
     }

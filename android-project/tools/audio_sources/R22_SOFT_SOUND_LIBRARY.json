@@ -2,125 +2,173 @@
  "rings": {
   "thinn_ring_bright_1": {
    "title": "晨露",
-   "bytes": 139414,
-   "sha256": "5ee1bc68d7a37add135f5407cfc120ce829f8bfac184ca1bd971a5f072a3918f"
+   "bytes": 356585,
+   "sha256": "e681f48c733dd348acc4cbd637a7ec3ad97a34215e1fb2b778c8c7ec06f1c686",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_ring_bright_2": {
    "title": "晴光",
-   "bytes": 132681,
-   "sha256": "002f2090ebde16f32a4f3f790503c453e11eac353874086298e2926a971edbd1"
+   "bytes": 336411,
+   "sha256": "bbccf7f7f0fe00cd4550365bb6f393fd91d52ae6f3c9f16523388d6288bc04b8",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_ring_bright_3": {
    "title": "水晶",
-   "bytes": 143286,
-   "sha256": "330e69281550055ba2a84947a73aca2ccd7033c3be26738d571307df57be68bc"
+   "bytes": 378352,
+   "sha256": "aac0d8c6d46315b2ddeaf5869b43c8bdbf6dbe0a9f9131acf61a12fa236e33e1",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_ring_bright_4": {
    "title": "雷達",
-   "bytes": 128371,
-   "sha256": "995aea22fcc621a877a2388a01ed5137f4825fb7094ce070d791de2862021703"
+   "bytes": 339004,
+   "sha256": "d2d51880b3005b16c222dfc5fa909484f689880cbbcf477cebd81125354590f3",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_ring_warm_1": {
    "title": "日出鋼琴",
-   "bytes": 168145,
-   "sha256": "68897c60699ee56051bd852afdff9e080e204480c27491038e92d5fc57c308b6"
+   "bytes": 403178,
+   "sha256": "32810c06b1f8b320b6f3d8b455e7e22169ffcf6632f8bbe75a6de1f0cc563b87",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_ring_warm_2": {
    "title": "木屋拇指琴",
-   "bytes": 146507,
-   "sha256": "5df57e730e79c1af8334f02a982336f289640ded76447b1c850bd9ab69803f8d"
+   "bytes": 357147,
+   "sha256": "b7625088014798f909dd9d46d0018ad2cced269889debb91b9a30f047f726f7c",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_ring_warm_3": {
    "title": "午後吉他",
-   "bytes": 162238,
-   "sha256": "b500bd635e299763efafaaaefe4aeb09b6f7bacdf1cabec05670f7a3945d95c2"
+   "bytes": 464322,
+   "sha256": "dd76762013797230f33d37137b76ebd004f3c9aee4c7f0f13d708e5f667e89d5",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_ring_warm_4": {
    "title": "森林晨光",
-   "bytes": 148057,
-   "sha256": "8788181aefdec34f66b4db0a2a6acfcf53e70807ffe86a9ac3fe2317ca50d3a9"
+   "bytes": 367810,
+   "sha256": "a293632d11b83f0e5402facdadcbbb0ef23d2500e4667e7eb854b6ffe0063ca7",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_ring_modern_1": {
    "title": "極光",
-   "bytes": 136179,
-   "sha256": "97e4807700b5184c6d0cf4e4ced6a075aa4d132179c5672ff1253c1edeec11d0"
+   "bytes": 374306,
+   "sha256": "52d245caa20921e3314fc214761d84849699f5c0f74fa935c1c5054522d9c711",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_ring_modern_2": {
    "title": "霓虹城市",
-   "bytes": 132171,
-   "sha256": "92d53092387404ac116b50dc1f70408e9a18979d4f14d4677d80c11b5937b950"
+   "bytes": 366847,
+   "sha256": "89dcec5a3a6b63640b83623a4baeb2c36ff8d3e77eb16ddbd662434b33ea0bf9",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_ring_modern_3": {
    "title": "脈衝",
-   "bytes": 128525,
-   "sha256": "eea7ee206cfc29ac7eaad5c84079e50d8e3d62684be18033f8cef77331b96500"
+   "bytes": 361271,
+   "sha256": "c22c5b9fef072d64a7502ce7aaa7a8bdf94a547faa67dec3ae9e11bc67ca1c2c",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_ring_modern_4": {
    "title": "星際",
-   "bytes": 103037,
-   "sha256": "4706573c24396ac4d149b6bc41522f81c179b4ebc946dc571d1481870a2bd9f0"
+   "bytes": 466205,
+   "sha256": "41462e330a0186d0ba33f5578be8639619d11c934cab14ca1e1d02b6d7616710",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   }
  },
  "tones": {
   "thinn_tone_bright_1": {
    "title": "清鈴",
-   "bytes": 9267,
-   "sha256": "f03ccfe3f5fe748cb5161a2a9fa96d3e90453f0dad74e5e29de7344c7dc49142"
+   "bytes": 93700,
+   "sha256": "b70bc0c8a3276e778d32664347bd87e5bbeac19892b8843abdd98cc15f68822c",
+   "format": "flac 48000 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_tone_bright_2": {
    "title": "水滴",
-   "bytes": 11528,
-   "sha256": "32b75bfdb599971ee2f20d01e224f5d0fcfa58c9f5c4d89da3d70ca3887a203a"
+   "bytes": 91453,
+   "sha256": "cd8b55aa7878904a95d4490c18e0e6b945e862e744be6a4d3a60fc58554ac951",
+   "format": "flac 48000 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_tone_bright_3": {
    "title": "晨光",
-   "bytes": 9402,
-   "sha256": "bea8937b3925ff6910200a39ba8346a18553a76b899527e2a8d0d8ac1eeb2e41"
+   "bytes": 118012,
+   "sha256": "ee8c711a1b17f4dd5dbfeef2e5f420aec7de1dc720b798abff4949671fed5063",
+   "format": "flac 48000 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_tone_bright_4": {
    "title": "漣漪",
-   "bytes": 10086,
-   "sha256": "cfb3314c55709d9f1a9e0399313a814e62579a5d01234de7ad4b7f6b118a34c9"
+   "bytes": 100003,
+   "sha256": "b6c17a280d002d2cf12d6ff38f13afd04ffa7385295f6da55f85c1b750ad5fb4",
+   "format": "flac 48000 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_tone_warm_1": {
    "title": "木鈴",
-   "bytes": 9766,
-   "sha256": "066854214999c72aa1e04f5fc083604ce57f8669a675349971288bbfec9c4716"
+   "bytes": 116287,
+   "sha256": "0ed4c779db208d8d31d62dfb75db38aa93464efe0fb9e4dd2833a4598cb2cdc2",
+   "format": "flac 48000 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_tone_warm_2": {
    "title": "琴音",
-   "bytes": 10256,
-   "sha256": "cf44708dd603b81acb329ba2da8e17b1ee7db89958b705861e66d36e2d83d1f5"
+   "bytes": 117738,
+   "sha256": "923a5c2d50f14453f17768d01df889f20cfb5cdf66f89ee351d2b8da4dfc551f",
+   "format": "flac 48000 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_tone_warm_3": {
    "title": "撥弦",
-   "bytes": 12197,
-   "sha256": "a1a801fcd59dc124029058560c693629b91065f4dbdb5202fad08d542e55f76c"
+   "bytes": 139173,
+   "sha256": "7fe1a099986137512ff6de9856819740895e4d335e4dbf08e16618a03a444689",
+   "format": "flac 48000 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_tone_warm_4": {
    "title": "微風",
-   "bytes": 9685,
-   "sha256": "243e2efb2df7093c264197af01485e5306f2dbdac054884f0b314dfb3c12ec74"
+   "bytes": 117554,
+   "sha256": "144dfe24e959af7ad44959a80a5af850831150a40995f6f806ca56d9f24754b1",
+   "format": "flac 48000 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_tone_modern_1": {
    "title": "光點",
-   "bytes": 10444,
-   "sha256": "c771d1a5dc4bf6d0406c9cd776e695b18ca9a29ac20b30d508d7ff7cd4865a77"
+   "bytes": 143095,
+   "sha256": "5a6833be4e43131d5d5e4cb2b92c7341ee87ebe8d068008ceb637b966a3ccae2",
+   "format": "flac 48000 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_tone_modern_2": {
    "title": "脈衝",
-   "bytes": 9134,
-   "sha256": "e28f12aeb0d90584bc2096198715a76171c71d2020a8283e9ff30fc247746129"
+   "bytes": 108105,
+   "sha256": "5a2f24d904d8fa50fcb41f7453bca6111106092d899fad83555ac34a678dc72d",
+   "format": "flac 48000 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_tone_modern_3": {
    "title": "霓虹",
-   "bytes": 11834,
-   "sha256": "f30575f8d0793c828a5ba79f46cf7b8fb9f9af9fe391cc8a65332f37b16cf6e2"
+   "bytes": 129861,
+   "sha256": "5c7d77a3c394637010c447055dff19457247cca1f27e99636f9b659f27d6d623",
+   "format": "flac 48000 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_tone_modern_4": {
    "title": "星環",
-   "bytes": 9794,
-   "sha256": "76f6dd0bc8c1e1f6a73043bd52bc7d885dd9c9ba83c53b3b829f8e9406f78d54"
+   "bytes": 188295,
+   "sha256": "d5d08e6fe72f05ef25b22bb15f1110b8d18a27222e3e108f887825b99fee00c3",
+   "format": "flac 48000 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   }
  },
  "quake": {
@@ -188,415 +236,579 @@
  "alarms": {
   "thinn_alarm_dawn": {
    "title": "dawn",
-   "bytes": 172845,
-   "sha256": "7591398877ebca3f894892bc75fac6ca4978e68ebb53230d37037e5eeb6641ff"
+   "bytes": 508408,
+   "sha256": "1795d833f1365bb23b462bdd32145266677a0b4313f6ecffbd628cbf42abe1d4",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_dawn_clear": {
    "title": "dawn_clear",
-   "bytes": 173515,
-   "sha256": "a761199cce4bd3fde799deea3449508930c2904d8cc58c55f688fdd4903335ba"
+   "bytes": 504786,
+   "sha256": "39e0b56fa8f85b8815fa305e03c169bda31b21795fe00c583890a6c98ec369ee",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_dawn_rain": {
    "title": "dawn_rain",
-   "bytes": 187840,
-   "sha256": "1acf14b9030051bd0549b5a12904a68d95edb252517d0ada9ba50c349dc5bcc5"
+   "bytes": 493304,
+   "sha256": "84bf656e30afd63c209f05f4f4770c9486eb3310586d9449aa0b7d4a1ccc487c",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_daybreak": {
    "title": "daybreak",
-   "bytes": 154617,
-   "sha256": "ce8fbce56f9eb4a9edb59ae6b4a6c5c39e5e8fd8e04bddccda85569868b00e5c"
+   "bytes": 441350,
+   "sha256": "3db2305a685674780294209777f6b6b98ecdd9eb9a54ff16462526003c7e35fd",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_daybreak_clear": {
    "title": "daybreak_clear",
-   "bytes": 155052,
-   "sha256": "115994db6c3e3c3b33f3a511f4c1fd033217f872202d4c3de6b15c11075b7402"
+   "bytes": 444485,
+   "sha256": "80ba45c468c6b37fcca96368ea6c8e2af320bf89d3efa9905f4725265951f94d",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_daybreak_rain": {
    "title": "daybreak_rain",
-   "bytes": 168300,
-   "sha256": "1b03301f040fa398070284ee3c2c0f996833c5d5efab30a38ed4f21aa28d6668"
+   "bytes": 425680,
+   "sha256": "99bf2fd88649910c7176caff9aa8c6a9c6521587c0ddfb81b48d2596b04fe477",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_daybreak_snow": {
    "title": "daybreak_snow",
-   "bytes": 170377,
-   "sha256": "510c5a535095d87e610db99b5ef0e57c5a01bc186578448a8104af2a9452d6ac"
+   "bytes": 436867,
+   "sha256": "fc689ed789d2637d0a3f5159f1d34c49005f0494eb6f0654ca746a844814d68a",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_rain": {
    "title": "rain",
-   "bytes": 173816,
-   "sha256": "45035b8c4d43b4925be5c826487882d6a00ad2dc35c797558a0a5b69ef9a31f0"
+   "bytes": 378911,
+   "sha256": "a087929ec542461fcdd7ba3897b0e345db2d27c003c557025d0d95d7cd6df7d6",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_rain_clear": {
    "title": "rain_clear",
-   "bytes": 176805,
-   "sha256": "88b5cea436ccaa8f2169cc46ad9e608e6f751b592637ce3aedc1d038a927e569"
+   "bytes": 383936,
+   "sha256": "8a0d1eb2caeed3898d8e90932952446bfdb56f80248f804561728b0a7a03dfb6",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_rain_rain": {
    "title": "rain_rain",
-   "bytes": 189956,
-   "sha256": "ac0d59fdf4095fbaed80fb9929d3eb01808bba525ae6f16c5f25c0caf25ab5eb"
+   "bytes": 351654,
+   "sha256": "3fbbd03b6f66a9d9f7dc1e31feee696d202797ae4499eed354185433dd514e34",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_wood": {
    "title": "wood",
-   "bytes": 144241,
-   "sha256": "edf13caa9bd9999b8fc3c929d71c1f7ea2fb5494d58ca8db1d85be00ffe8ecec"
+   "bytes": 319068,
+   "sha256": "8685b00b001b6f5b7b634fa78a6ea29cd26f0a8d56d396f788f67c261c2268b2",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_wood_clear": {
    "title": "wood_clear",
-   "bytes": 144614,
-   "sha256": "56ec3ab3904e0eef0e93e6c39d77ee4e7dce4bf2c2fb95e037cf15a6bc6caf48"
+   "bytes": 325480,
+   "sha256": "ae9aef63cf98029780f0e58006b9c4ad9000dcceefdb705ec6e22827617319da",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_wood_rain": {
    "title": "wood_rain",
-   "bytes": 156898,
-   "sha256": "d75beab532e7d1187b89ba288bfd69ca7334c221d8bbd2815f8d1ffed9e2a4f8"
+   "bytes": 328140,
+   "sha256": "3fdb1f01b6f9290bd06286db51bb2d4c38ac278b332c8cf38f262621a88e5b4d",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_water": {
    "title": "water",
-   "bytes": 155391,
-   "sha256": "f5a808f0f4da3d1268b642c85ace7ca89fa0e0f74f2498d2d49052563e1f8517"
+   "bytes": 428137,
+   "sha256": "e99d39ec650b9bd2f2b017c720594f432b8a7abc75d506c3ea26576e4a0d6662",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_water_clear": {
    "title": "water_clear",
-   "bytes": 155703,
-   "sha256": "8e1f2875ca1c1871142c8afd756b0c10b20271794ee849f2860fcfb24be2bec2"
+   "bytes": 425066,
+   "sha256": "d74b84d1ce1efbf700e9129655444778b7bdd70f9c012d7122853ce3a6a739f5",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_water_rain": {
    "title": "water_rain",
-   "bytes": 170522,
-   "sha256": "ce6af95b5a846b21f86ccb4e5f7e3f927c7db0c76d3e9f84bcb020e5e9ad5707"
+   "bytes": 415858,
+   "sha256": "f9de8f00d98b14df131cec5bd4806b3eae61a37b2c708c2f0124460609dd457e",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_fire": {
    "title": "fire",
-   "bytes": 147267,
-   "sha256": "b8ae00c125db5d8bed804d99387451557ed11d0f25b0d9b7aec5ebe29e800f17"
+   "bytes": 297233,
+   "sha256": "ec474310f7c84755727f2ef4c07f66c5c5ce02cdd53d6ad35d77debeb23a8380",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_fire_clear": {
    "title": "fire_clear",
-   "bytes": 147018,
-   "sha256": "eeea12f880210e8d4381351b828f8f54ddc2a89d1d2b80662ef225ce261bb04c"
+   "bytes": 297403,
+   "sha256": "2c2c359503902f65a9f515548e035a8443f020907257e453d5616f7fa029992b",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_fire_rain": {
    "title": "fire_rain",
-   "bytes": 156788,
-   "sha256": "f55ea24557577f7cba7f7b3b0397757078e2bf84530fb5818bb8677ecf1d62a1"
+   "bytes": 301264,
+   "sha256": "12b0af07cbca17635287b62a768c779886753314496209ca1587c68ffb9bf01d",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_metal": {
    "title": "metal",
-   "bytes": 152798,
-   "sha256": "6b277d486e817693529ae48a94158c571742bd77482124d9758e132022ea9b9f"
+   "bytes": 347885,
+   "sha256": "e29bf71bd32cf69b5bb97af593bd3a9b643ccedda6fa793b0b356d7cc77b6567",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_metal_clear": {
    "title": "metal_clear",
-   "bytes": 154102,
-   "sha256": "b53dc02a269bc0ce1a399405c49345030cc144405c0df9cc21fcb1cc3c033ad3"
+   "bytes": 351906,
+   "sha256": "3832e140cc084dbebd651c8fb1685e63ca7e52090f67279d613a1b7e5d89a8e3",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_metal_rain": {
    "title": "metal_rain",
-   "bytes": 165595,
-   "sha256": "0fd7f96fde58c680d632422ba7b139f5cf2eb950dbe9aa9264757f0805317ca3"
+   "bytes": 329265,
+   "sha256": "089b1517867b67d631dbf19012eae4e0dcec9b47d06fa5ebc8395633a3f54c2b",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_citypop": {
    "title": "citypop",
-   "bytes": 131822,
-   "sha256": "49e74cc8597bb5bf6da72ef284f67f32596814158cfcfba4160033868e1b7b3c"
+   "bytes": 348183,
+   "sha256": "f15e267049d65caccb9eaa4583b58ce83f14b4d6705de49d3d7c541c3a9a0237",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_citypop_clear": {
    "title": "citypop_clear",
-   "bytes": 132747,
-   "sha256": "867f1cb1b1865248e14b2acd9210d16d8c56ac38c56c68f72d90f3cb78d57a40"
+   "bytes": 353381,
+   "sha256": "d9b50ef12e2aba55bbb226beaed3f94a3f2eebebb43966cc26aa6d74c407fb44",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_citypop_rain": {
    "title": "citypop_rain",
-   "bytes": 144640,
-   "sha256": "940d097d965681821ce06c02b851a91121254a48d9350887cb9652606bba5251"
+   "bytes": 331806,
+   "sha256": "735a83283002285d6921a7e48df1f1c4bbabf44b462602ead5fd1cccd277ee82",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_citypop_snow": {
    "title": "citypop_snow",
-   "bytes": 145035,
-   "sha256": "8e4064b167459287caaea6a59fb55a8766ce2e0e9622318c95734403049cbcce"
+   "bytes": 370810,
+   "sha256": "ec8c319a3e7ca3b89d0c209cca41e154f8a38079fd7c9a1ced1f3f26929a2419",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_flute": {
    "title": "flute",
-   "bytes": 153223,
-   "sha256": "dbc7efe4a1ed961a2e14093a70051a9b5b682878f38a29523276a28efe4bcbe0"
+   "bytes": 281770,
+   "sha256": "f71f532a34f117e3c94547a49f92280dce8afa2aade935760d9e12b96f9d088b",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_flute_clear": {
    "title": "flute_clear",
-   "bytes": 153987,
-   "sha256": "38faff6424d0f61bbd0eadec7081ee428c995077ddaabd00233da40bfe54f084"
+   "bytes": 285446,
+   "sha256": "23a1dcf1486d31087d946e14520176b5f4c9a8d783a9ab5140bb28afb9fa05c6",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_flute_rain": {
    "title": "flute_rain",
-   "bytes": 171972,
-   "sha256": "43a37efb67a24db60b3f268906fc5805ffda6f167fb11abd76508a4526a4b5cd"
+   "bytes": 285103,
+   "sha256": "66d55808b1b45679418f8ae0119daa559ae2f2ee40f5318f8ada0b6895224b2e",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_flute_snow": {
    "title": "flute_snow",
-   "bytes": 169595,
-   "sha256": "05ab995796e5158f27b34506c7f43757e59c0633f8c06bac4a5cd41b8a5f3b12"
+   "bytes": 315372,
+   "sha256": "3db984aba8158c49b387ba8ae95c14833de3c5d8f0f7327ced350beee8bebcc2",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_futurepop": {
    "title": "futurepop",
-   "bytes": 128408,
-   "sha256": "9630bb9173123bd55aa69169fda155fa1ec1e6a664096d46d2e9bbb43a70f91d"
+   "bytes": 321083,
+   "sha256": "8733fb444a4439865847fda893b4d1add4da34a81b19aec2c11f95f57ba54613",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_futurepop_clear": {
    "title": "futurepop_clear",
-   "bytes": 128760,
-   "sha256": "e998a19cd984644c1f924dfa33c83a3552a347152b29133b0e485aed053ed19f"
+   "bytes": 323639,
+   "sha256": "39a5107be824588f9eb49d03af3d44fb00d33d514f984da08981ace85a59d29c",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_futurepop_rain": {
    "title": "futurepop_rain",
-   "bytes": 140773,
-   "sha256": "9882f3873aa98f3ce1e44b90a129036ba7fda6eb3783b6252c5bf9bff27ae5dc"
+   "bytes": 296015,
+   "sha256": "055d75fd439f1690d814cd31d37e212b6d73047fbece221cc8dfd6ae1905ad52",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_futurepop_snow": {
    "title": "futurepop_snow",
-   "bytes": 140837,
-   "sha256": "79ecb330daabc915b8f5ac5163b1e1e7e08d74a1558efaa80c41b09a386671fa"
+   "bytes": 332292,
+   "sha256": "5415d9476fee93fa4e1407e5873d1a593c6bd6555d446ebeb889b04a5badc43d",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_groove": {
    "title": "groove",
-   "bytes": 135984,
-   "sha256": "19ed45ba5902bff0fd281bf0602c034811aeb79037fa8f40f3793a2483abcc8d"
+   "bytes": 312988,
+   "sha256": "acf3dc6ca393b4ebb499ab38c7299ee0578056e51c0bc8832637f53c759eca16",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_groove_clear": {
    "title": "groove_clear",
-   "bytes": 137026,
-   "sha256": "76f8afe7f196e62342f4e6743d4355d7680ddcc2eb681440a3da7df369cc171d"
+   "bytes": 317766,
+   "sha256": "fe54c72a98457162b0aa72589be3eb74c5d0f6bb63a4a3483fb91e036f776e29",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_groove_rain": {
    "title": "groove_rain",
-   "bytes": 150593,
-   "sha256": "c16c477eaae4ae81b4cb3eded45ee9f84ff25442628d3beb48c1f25d603e232b"
+   "bytes": 291547,
+   "sha256": "44f87347db602a7fac652221d5184aecf511e72d36913dca7dc6b94ec8b09b39",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_groove_snow": {
    "title": "groove_snow",
-   "bytes": 149791,
-   "sha256": "4e4e03b212f010f861a4ae89f54bbc2c2b437935ee03049820f5c0b8fd9fe6d5"
+   "bytes": 329329,
+   "sha256": "60027388c6b6c7e428c4560de0cc3bb26288b9c2eaa1bea44f24e6c8a37e8e12",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_guitar": {
    "title": "guitar",
-   "bytes": 158689,
-   "sha256": "bfaac2aabd42bbd98d7a37dc6b0c6d53925017828f0180c92f794a5796d705c5"
+   "bytes": 386761,
+   "sha256": "62c60d7888578f3199c1e45ff5820ba75df7a71293a0daf820ce64726024acd6",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_guitar_clear": {
    "title": "guitar_clear",
-   "bytes": 159264,
-   "sha256": "2a9917d7e37c735dff79b1c6c7de4cd264976cf6e47814f85e13e358f47084a6"
+   "bytes": 370544,
+   "sha256": "0587d5d192e7b507f0feea6ebe377f9db774e5764c18c7e980c4bafcac46e1bb",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_guitar_rain": {
    "title": "guitar_rain",
-   "bytes": 171123,
-   "sha256": "bbcb6a0a1b73ead5b896f913282cbc34dbb26d0f670b28bcb63c04a637ac23e7"
+   "bytes": 376470,
+   "sha256": "45115c6b873d6a6774b56de2fe5ef4271bf444515bf142d2b11239a400092333",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_guitar_snow": {
    "title": "guitar_snow",
-   "bytes": 174734,
-   "sha256": "5dbe75b4cb8d6153c4b4e43a314f28ea5182f7128bd323e150ebd3a96c59c577"
+   "bytes": 408937,
+   "sha256": "dd457db91d13dfef9930eea8e5fbec797c578a548dc40d6613d5e51e190701a8",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_indiepop": {
    "title": "indiepop",
-   "bytes": 132529,
-   "sha256": "f6f218a769d7572de907ee5024a7eadb0b97dbd0cae5c7cdaa9c5f07f0d070eb"
+   "bytes": 296328,
+   "sha256": "3b27035a8f0af025281c93e3574f3b0dd9f30a75316b51eba4780cedac32cb4e",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_indiepop_clear": {
    "title": "indiepop_clear",
-   "bytes": 132757,
-   "sha256": "66bfca3a06a7deb3faff0c6df5f94afb5b5df44bf2d30465a89c4be532b2237c"
+   "bytes": 298134,
+   "sha256": "8804bcb177fcec88f1cbefc27a3ef983316360af0112b0cf16dacca828929622",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_indiepop_rain": {
    "title": "indiepop_rain",
-   "bytes": 147225,
-   "sha256": "0e07be2e7565cc14cd107d20c83131e97020dd41865552436f1a99ca983bee9f"
+   "bytes": 294752,
+   "sha256": "6401fb66bf2b74e7cf7be0797f7546edf0d1fe80894858f3eb8c0f947284d62d",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_indiepop_snow": {
    "title": "indiepop_snow",
-   "bytes": 146544,
-   "sha256": "50191051a4666ffa3228c2ca1b3546fd76ad93aaf7bdb301b3b097fd5ee96d7f"
+   "bytes": 320845,
+   "sha256": "c936e4b3e1fb0c45e4ac92390bf2170347f85cab499033fe22d6524317ed4640",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_kalimba": {
    "title": "kalimba",
-   "bytes": 146649,
-   "sha256": "3d878edfd09bd570bf8b759914fd5aac50aebc8d5e29df5be10eacb1aadf7d5b"
+   "bytes": 242359,
+   "sha256": "87b285d0d28e3cca7af092d8a06eeef36a5d7edb2c1aee1884cfb9e9069b401b",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_kalimba_clear": {
    "title": "kalimba_clear",
-   "bytes": 145919,
-   "sha256": "8da1fa31cd6b45dc4ab7be860404d7f82b3f549030b7ef7f0b9b701dcd4e05f4"
+   "bytes": 241716,
+   "sha256": "50bfa15c52f3b03a19dfaf0051f00dcb2407be9fc02a80a4715b2fa268d0cf6d",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_kalimba_rain": {
    "title": "kalimba_rain",
-   "bytes": 161046,
-   "sha256": "fc9f1843cd1476e4b176c9edc2e9d2cf8fa97c6a093f48191bcef5e8fe8ed0e8"
+   "bytes": 240408,
+   "sha256": "79034cab34e7f8d00e201764db605b02f858945e58adbcb51aff092005509d03",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_kalimba_snow": {
    "title": "kalimba_snow",
-   "bytes": 163324,
-   "sha256": "3ba2b28bb22e058c906db809b3c72f148d3a102aef277a7fc9bbd8dce486392c"
+   "bytes": 278170,
+   "sha256": "f609cb653923423453e51ba8520c5304331806dfe14fc86a7b54618ccf8c0d71",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_musicbox": {
    "title": "musicbox",
-   "bytes": 85928,
-   "sha256": "c7c45e37c36266d451849ea3689e769ca823f9430d6e460406c51c5e338dcec7"
+   "bytes": 275769,
+   "sha256": "a9d9476f89bf85d77ca7dd1a51eb32dace6de40eda0d48401ceaad2071e5e230",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_musicbox_clear": {
    "title": "musicbox_clear",
-   "bytes": 89726,
-   "sha256": "985e36e8c3f015cdef87e57e542f1fd32600219a7c4ea958f153e9adf9771f6d"
+   "bytes": 310786,
+   "sha256": "116ec2230c3df06757c6761bd6a5ed192f0c4593fc0183e4909505682afa56e6",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_musicbox_rain": {
    "title": "musicbox_rain",
-   "bytes": 170444,
-   "sha256": "2b6ece4912553cfb0967af010d52445c3938a67deb3e8ed81d756d60f0279ac4"
+   "bytes": 283052,
+   "sha256": "6464cc6821fadab2fee2c02a7078d2c2838898bf760ba31fb1aaf585f415c0d6",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_musicbox_snow": {
    "title": "musicbox_snow",
-   "bytes": 99949,
-   "sha256": "5d3242b3e5d396ce9a79102570d041858b8890b2ead3afef21c2c5018e30e3b0"
+   "bytes": 348155,
+   "sha256": "0d9781431ea72994a7ef9b0d60b1f1bd85e6ff104b8da378b2976facfb43b09e",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_rhodes": {
    "title": "rhodes",
-   "bytes": 162862,
-   "sha256": "cdfd6da1f7abbfcac9a9312cc09db3647b26d6c6c0291443e2039d8576b1fc9b"
+   "bytes": 358085,
+   "sha256": "e619b60c74116c6858bf029724f922d5e9317b59d46c494ad66b2a74d99dc208",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_rhodes_clear": {
    "title": "rhodes_clear",
-   "bytes": 162687,
-   "sha256": "471539b32aa15b66c9397b895e189798003a8990f163d903869b3e6823981cfc"
+   "bytes": 372449,
+   "sha256": "b5b4a8462f851c9e3f660ec3b33c43fa39a10ea7d44a04d07e0c1d056a2a1c38",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_rhodes_rain": {
    "title": "rhodes_rain",
-   "bytes": 177349,
-   "sha256": "efcfe9257d81061e8c336127dca7655776f94c41496e3c212880ed52fc257d5c"
+   "bytes": 426214,
+   "sha256": "2070e7a62d4705ad8f63a09d09050f3d6aa3dae233c35b4325a2993b14a0bc75",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_rhodes_snow": {
    "title": "rhodes_snow",
-   "bytes": 179684,
-   "sha256": "d64931f78fad0154230507ae578d867bce7b6b13d2c4d4d8cdcee834f189b895"
+   "bytes": 484095,
+   "sha256": "e7bba8ee723ad1a9d7fb12f32a736f360fd37d77fb741d0709c1a724aab2815c",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_rnb": {
    "title": "rnb",
-   "bytes": 148778,
-   "sha256": "535e94e5bc607a984a9a4feb044e8cf35d02d0b319b7ab7d95ee88825e55925f"
+   "bytes": 409072,
+   "sha256": "a49a28e981fc208c8f5586d3601f1032070a1d078b0c2727a8dc761a37b1c52a",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_rnb_clear": {
    "title": "rnb_clear",
-   "bytes": 148605,
-   "sha256": "497bd044ad8c6bd834a26eae9ec933b47e7dad71cb6be2e759d1127d13b20146"
+   "bytes": 411823,
+   "sha256": "0008b9b5055231e46b26cd4aaee5f65da6aeb8826234c7ef988200fbf224c5a2",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_rnb_rain": {
    "title": "rnb_rain",
-   "bytes": 164726,
-   "sha256": "9e27cea19cf34184b7ac154db74356822c968099c1cb3922fdadd5236ec2164d"
+   "bytes": 369573,
+   "sha256": "6dc178a9a68ce115ff25d0f5eaae12a9d51bf9e50453638f0b655849bc73ae15",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_rnb_snow": {
    "title": "rnb_snow",
-   "bytes": 164141,
-   "sha256": "80804faf46e3f71c52bb1d8ec9749e2441ac7258be68ce4213920c14ad8c0c94"
+   "bytes": 435179,
+   "sha256": "d933224701ae5fd563a46881fcc6fe2a5df9b0164c8f951ae5dc456e94816699",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_strings": {
    "title": "strings",
-   "bytes": 124321,
-   "sha256": "a3b772ea47b9fe9d5019b8ecc19aec445024e80af316e8303ac6c07bdda65240"
+   "bytes": 349193,
+   "sha256": "41331bda72a5fe1f7b0ad121aad0281c055213a7cee1b138c319728b4256384e",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_strings_clear": {
    "title": "strings_clear",
-   "bytes": 126781,
-   "sha256": "40512bfd18fac7a8030851692ce7602c017e8155bbc93a027d60a5d0b7cd56b3"
+   "bytes": 352086,
+   "sha256": "cd5fbb4226acdcbae806d21232e51c7ecb2097a0177ea2018b55f1467fe79261",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_strings_rain": {
    "title": "strings_rain",
-   "bytes": 195771,
-   "sha256": "374bdba53e122ad45ce44a27e506a6d99e9c3ca7e1b0aab90467ee49c7c9b747"
+   "bytes": 343090,
+   "sha256": "f1359267e5b11662f28ea9186f8a7227abf2991c305e1ea645490f62bdb9a0f5",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_strings_snow": {
    "title": "strings_snow",
-   "bytes": 137256,
-   "sha256": "6cc99759c65df25c483ee24050010c6bb07d911eb9f503c6e9487a5fa3747640"
+   "bytes": 358793,
+   "sha256": "62354b27499bef17f232675e2c95c9ae294494e9ced352d43b75f56e065a0844",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_synth": {
    "title": "synth",
-   "bytes": 142887,
-   "sha256": "fe996013138a693a22f0a54e1151ec2395c50ca5820a94870aaa823f5c6e81b0"
+   "bytes": 460592,
+   "sha256": "d2eac130d308228ecf1467a0d4b3f58b86d5038af615d221cd8803fb84bde54d",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_synth_clear": {
    "title": "synth_clear",
-   "bytes": 143983,
-   "sha256": "b0ba59cdf0872f9011b3512c2058a32a117317fb4f5a0c8bbf15216a2c4f7308"
+   "bytes": 466780,
+   "sha256": "2961af3883c44b417bd38d9efb3be67250defc9f88bff85e37572e868fdabf76",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_synth_rain": {
    "title": "synth_rain",
-   "bytes": 154979,
-   "sha256": "5d0510d2bc1be2453d0a583bdcfee6fcc741f3d204d7dd2ef74d86ba5f1e86ba"
+   "bytes": 452030,
+   "sha256": "b9533bda4ad570a0bcdba54687c075d7f0908fdb1f2093f818a43d1d6db6c19d",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_synth_snow": {
    "title": "synth_snow",
-   "bytes": 157534,
-   "sha256": "764aefd5c8f7fe75d4eaac28728ac2dc46b56c37f69e3551e1d6b2a7b984e1a3"
+   "bytes": 463409,
+   "sha256": "26345df2959ec64802dd0f774a7d53ffa06510db7fbe6144c69668add341f658",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_tropical": {
    "title": "tropical",
-   "bytes": 130561,
-   "sha256": "af110bbf2ee739185d3259c9fa9df8787b565273b5d0ab37ab5444bf9baeb0e8"
+   "bytes": 327201,
+   "sha256": "1757c288d46ca0e0a4d19751b1c376bb2f104c5dd9a9f788d2b65cdc20c5bdfd",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_tropical_clear": {
    "title": "tropical_clear",
-   "bytes": 130297,
-   "sha256": "b2043e9b4b454917b2bc11cbd917e93295321059a2696333367184488e2d16c2"
+   "bytes": 338765,
+   "sha256": "1e78ba8c4819dcd88604b7c440f552b7f4765c60d3ab71b393a8301884911f90",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_tropical_rain": {
    "title": "tropical_rain",
-   "bytes": 143811,
-   "sha256": "c7d94d94c675c9d822c46eab2533a8af0c5b24fba233b79ed9fee963bd5d49e1"
+   "bytes": 308754,
+   "sha256": "8367e07b0a09f3b6b7678514a02f253d15664482d8b76f3fb912b034cfd910f6",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_alarm_tropical_snow": {
    "title": "tropical_snow",
-   "bytes": 144589,
-   "sha256": "9c503bae36cc6c4e76d0ebd074d51d3841fdc0fd28b5e7e8b56c0f55b3494dd9"
+   "bytes": 348321,
+   "sha256": "502e0b2cafaee85d6b37ef157c43c8a217c1d086e6eec53b0ae71f5d05fa0f9b",
+   "format": "ogg 44100 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   }
  },
  "classic": {
   "thinn_notify_clear_bell": {
    "title": "clear_bell",
-   "bytes": 9311,
-   "sha256": "16772f97e0e0eba564f6971dac23698a7c2098f36314c43cc2be5a5f67fd7d79"
+   "bytes": 117399,
+   "sha256": "9b40467ab5b4d52b333809318001afc8ce2ee40cc17a854c2b0c3deeb5ffb474",
+   "format": "flac 48000 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_notify_crystal": {
    "title": "crystal",
-   "bytes": 8326,
-   "sha256": "ee6325ab291228b229029b4757f3522869a5e3a4cdac517f509a6b928e430aa8"
+   "bytes": 106002,
+   "sha256": "a6523f5fe4971b3416bd1cd02696194396c69084ae51498496fde53747199d6f",
+   "format": "flac 48000 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_notify_morning": {
    "title": "morning",
-   "bytes": 8577,
-   "sha256": "ac8eacb271d571f3dde0b40396396b500e37cc49308592c3031786421c76b9a4"
+   "bytes": 90273,
+   "sha256": "4c4b74d09cb185b9e11cce4e751f17d3efe6620a2163ad240d366811e3456e7c",
+   "format": "flac 48000 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_notify_raindrop": {
    "title": "raindrop",
-   "bytes": 8655,
-   "sha256": "4855896f463b5901fe4ca883c08bcb5c90b374f025d42a945b772c37bea114d1"
+   "bytes": 77539,
+   "sha256": "1b620f90267bd80e70701298a42edc4be6bf65de68c886f1d5fb42530a13f28c",
+   "format": "flac 48000 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_notify_starlight": {
    "title": "starlight",
-   "bytes": 9707,
-   "sha256": "41d4b0a4f8d13a9d27e4cd571c56c4f8c3ac8a995fe5d379201b788dbae3269d"
+   "bytes": 115942,
+   "sha256": "2e9855ce92df9693152261e630525f05ff953f77c3403b635febd184ba4f1109",
+   "format": "flac 48000 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_notify_breeze": {
    "title": "breeze",
-   "bytes": 8796,
-   "sha256": "a20ddd02395f74e6e90526bc7ea7e2d0b1d7b583593f4d7507e95c82ca20a339"
+   "bytes": 163777,
+   "sha256": "5e27b49c82bb866e3e1885cf3cdcadb627b6af0929a2be41c1a15bcfe1ffac77",
+   "format": "flac 48000 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_notify_clear_sky": {
    "title": "clear_sky",
-   "bytes": 8794,
-   "sha256": "459872c54915dd6271a730fa7ba30b887abfea776d9c6094faabfdf93267ffa8"
+   "bytes": 131753,
+   "sha256": "0b4b125a6bf4ef9877f8311caaccc0f6e869d36aee1e3f099b1986becaa7ec0e",
+   "format": "flac 48000 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   },
   "thinn_notify_ripple": {
    "title": "ripple",
-   "bytes": 8687,
-   "sha256": "ae45919d42ee57d22cb1e67ca5858f633b22574aae8f9d45f1579a6dcf9f51bc"
+   "bytes": 92335,
+   "sha256": "7b4f5fa19db246e061d5da29530972431f9e813be4f107ee1b002ebcec62f529",
+   "format": "flac 48000 Hz stereo",
+   "source": "tools/make_tones.py + tools/synth_tones.c (r106, original)"
   }
  },
  "cues": {

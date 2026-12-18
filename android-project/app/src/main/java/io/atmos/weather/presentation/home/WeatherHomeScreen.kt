@@ -426,7 +426,7 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
             settingsPrefs.edit().putBoolean("sound_enabled",false).putFloat("sound_volume",.30f).putBoolean("sound_quiet_reset_r97",true).commit()
         settingsPrefs.getBoolean("sound_enabled",false)
     }) }
-    var soundVolume by remember {mutableFloatStateOf(settingsPrefs.getFloat("sound_volume",.30f).takeIf{it.isFinite()}?.coerceIn(0f,1f)?:.3f)}
+    var soundVolume by remember {mutableFloatStateOf(settingsPrefs.getFloat("sound_volume",.5f).takeIf{it.isFinite()}?.coerceIn(0f,1f)?:.5f)}
     var soundPreviewActive by remember {mutableStateOf(false)}
     var soundRetryToken by remember {mutableIntStateOf(0)}
     LaunchedEffect(soundPreviewActive){if(soundPreviewActive){delay(8_000);soundPreviewActive=false}}
@@ -558,7 +558,9 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
     // Keep the animation value as State. Reading it in this parent would recompose the
     // complete forecast screen every frame (including scrolling and lists).
     val motionState: State<Float> = if(reducedMotion||!weatherSceneActive) rememberUpdatedState(0f)
-        else io.atmos.weather.ui.rememberDecorPhase((18000 - appearance.liquidMotion * 13000).toInt())
+        else io.atmos.weather.ui.rememberDecorPhase((18000 - appearance.liquidMotion * 13000).toInt(), fps = io.atmos.weather.ui.DecorFrames.PARTICLES)
+    // The weather sky moves continuously: ask the display for its top rate while it is on screen.
+    io.atmos.weather.ui.HighRateMotion(!reducedMotion && weatherSceneActive && appearance.liquidMotion > .001f)
     // At most a handful of impacts are sampled, tied to actual particle wraps.
     // Screen weather audio and haptic effects stop when this lifecycle stops.
     LaunchedEffect(lifecycleOwner, snapshot?.condition, heavyRain,
@@ -1761,6 +1763,7 @@ private fun AtmosphereCanvas(condition:WeatherCondition, isNight:Boolean, phase:
 @Composable
 private fun ContinuousRain(heavy: Boolean, modifier: Modifier = Modifier) {
     val frameNanos = remember { mutableLongStateOf(System.nanoTime()) }
+    io.atmos.weather.ui.HighRateMotion()
     LaunchedEffect(Unit) {
         while (isActive) {
             frameNanos.longValue = io.atmos.weather.ui.awaitDecorFrame(frameNanos.longValue, io.atmos.weather.ui.DecorFrames.PARTICLES)
@@ -1835,6 +1838,7 @@ private fun ContinuousRain(heavy: Boolean, modifier: Modifier = Modifier) {
 @Composable
 private fun ContinuousSnow(modifier:Modifier=Modifier) {
     val frame = remember { mutableLongStateOf(System.nanoTime()) }
+    io.atmos.weather.ui.HighRateMotion()
     val entered = remember { System.nanoTime() }
     LaunchedEffect(Unit) {
         while(isActive) frame.longValue=io.atmos.weather.ui.awaitDecorFrame(frame.longValue,io.atmos.weather.ui.DecorFrames.PARTICLES)
@@ -1994,10 +1998,12 @@ internal fun TodayNext(weather:WeatherSnapshot,extras:TodayExtras,ink:Color,soft
     val now=remember(weather.fetchedAt){java.time.Instant.now()}
     val outlook=remember(weather,now){HomeOutlook.build(weather,now)}
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(HomeInk.tile).padding(horizontal=14.dp,vertical=12.dp)) {
-        Text("接下來",color=soft,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
+        // 接下來 is the timeline (rain by the hour, tomorrow, sunrise and sunset); 今日重點 above says
+        // how to get ready. After 18:00 今日重點 is already about tomorrow, so tomorrow is not repeated here.
+        Text("接下來幾小時",color=soft,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
         Spacer(Modifier.height(6.dp))
         TodayRainLine(outlook.rain,extras,ink,soft)
-        outlook.tomorrow?.let {
+        outlook.tomorrow?.takeIf{now.atZone(weather.timeZoneId?.let{z->runCatching{java.time.ZoneId.of(z)}.getOrNull()}?:java.time.ZoneId.of("Asia/Taipei")).hour<18}?.let {
             Spacer(Modifier.height(4.dp))
             Row(verticalAlignment=Alignment.Top) {
                 Icon(Icons.Rounded.CalendarMonth,null,Modifier.padding(top=2.dp).size(18.dp),tint=Color(0xFF9B7FE6))

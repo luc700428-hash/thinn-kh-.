@@ -327,7 +327,7 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
     LaunchedEffect(playing, total, reduce, allLoaded) {
         if (!playing || reduce || total < 2) return@LaunchedEffect
         while (isActive) {
-            delay(if (index >= total - 1) 1400L else stepMs(index >= frames.size).toLong())
+            delay(if (index >= total - 1) 2000L else stepMs(index >= frames.size).toLong())
             val next = if (index >= total - 1) 0 else index + 1
             var waited = 0
             while ((!ready(next) || (index.toLong() shl 32 or next.toLong()) !in morphs) && waited < 2000) { delay(50); waited += 50 }
@@ -594,7 +594,8 @@ private fun layerIcon(layer: SatelliteLayer) = when (layer) {
 }
 
 /** How long one picture lasts while playing: observations every 10 minutes, forecast steps every 6 hours. */
-private fun stepMs(forecast: Boolean) = if (forecast) 760 else 520
+// r105: about one observation a second (it raced through at two a second), like the rain radar.
+private fun stepMs(forecast: Boolean) = if (forecast) 1300 else 1100
 
 /** Sub-steps between two times. */
 private const val MORPH = 16

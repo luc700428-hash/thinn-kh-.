@@ -113,11 +113,10 @@ object DailyDigest {
             }
             append("。")
         }
+        // 今日重點 says how to get ready; the exact times live in 接下來 (rain by the hour, sunrise,
+        // sunset), so the two cards never repeat each other.
         lines += when {
-            wet != null -> {
-                val dry = hours.dropWhile { it !== wet }.firstOrNull { (it.precipitationProbabilityPct ?: 0) < 30 }
-                "${clock(wet.at, zone)}起可能下雨" + (dry?.let { "，${clock(it.at, zone)}前後轉乾" } ?: "") + "，出門帶傘。"
-            }
+            wet != null -> "${partOfDay(wet.at, zone, evening)}可能下雨，出門帶傘。"
             maxPop != null && maxPop >= 30 -> "降雨機率最高 $maxPop%，備把折傘。"
             else -> "大致不會下雨。"
         }
@@ -132,12 +131,29 @@ object DailyDigest {
         extras += input.notes
         input.closures.firstOrNull()?.let { extras += it }
         input.warnings.take(2).forEach { extras += it }
-        w.usAqi?.takeIf { it > 100 }?.let { extras += "空氣品質不佳（AQI $it），敏感族群戴口罩" }
-        (hours.mapNotNull { it.uvIndex } + listOfNotNull(w.currentUv)).maxOrNull()?.takeIf { it >= 8 && !evening }?.let { extras += "紫外線很強，中午避免曝曬" }
         input.pressure?.takeIf { it >= PressurePain.Level.ALERT }?.let { extras += "氣壓明顯下降，容易頭痛的人留意" }
-        if (extras.isEmpty()) lines += "沒有警特報，空氣與氣壓也都平穩。"
-        else extras.take(4).forEach { lines += it.trimEnd('。') + "。" }
+        extras.take(4).forEach { lines += it.trimEnd('。') + "。" }
+        // The day at a glance, always: air, sun and UV, and how damp it feels.
+        w.usAqi?.let { a ->
+            lines += when {
+                a > 100 -> "空氣品質不佳（AQI $a），敏感族群戴口罩。"
+                a > 50 -> "空氣普通（AQI $a）。"
+                else -> "空氣良好（AQI $a）。"
+            }
+        }
+        if (!evening) (hours.mapNotNull { it.uvIndex } + listOfNotNull(w.currentUv)).maxOrNull()?.let { uv ->
+            val u = uv.roundToInt()
+            lines += when { u >= 8 -> "紫外線最高 $u，中午避免曝曬。"; u >= 6 -> "紫外線最高 $u，外出擦防曬。"; u >= 3 -> "紫外線最高 $u。"; else -> null } ?: return@let
+        }
+        w.humidityPct?.let { h -> if (h >= 85) lines += "濕度 $h%，體感悶濕。" else if (h <= 40) lines += "濕度 $h%，空氣乾燥，記得補水。" }
+        if (extras.isEmpty() && input.pressure != null && input.pressure < PressurePain.Level.ALERT) lines += "沒有警特報，氣壓也平穩。"
         return lines.joinToString("\n")
+    }
+
+    /** "今天下午" / "明天早上": the part of the day, without the clock time. */
+    private fun partOfDay(at: Instant, zone: ZoneId, evening: Boolean): String {
+        val h = at.atZone(zone).hour
+        return (if (evening) "明天" else "") + when (h) { in 0..5 -> "凌晨"; in 6..10 -> "早上"; 11, 12 -> "中午"; in 13..17 -> "午後"; else -> "晚上" }
     }
 
     private fun clock(at: Instant, zone: ZoneId): String {

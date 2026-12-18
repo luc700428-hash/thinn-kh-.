@@ -6,7 +6,7 @@ if [[ -f ./gradlew ]]; then
 elif command -v gradle >/dev/null 2>&1; then
   build_gradle=(gradle)
 else
-  echo '需要 Gradle 8.13、JDK 17 與 Android SDK 36；也可使用 GitHub Actions 的 build-apk.yml。' >&2
+  echo '需要 Gradle 9.1、JDK 17 與 Android SDK 36；也可使用 GitHub Actions 的 build-apk.yml。' >&2
   exit 1
 fi
 if [[ -z "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}" ]]; then

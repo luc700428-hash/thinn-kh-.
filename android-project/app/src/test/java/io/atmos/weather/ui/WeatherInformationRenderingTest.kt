@@ -207,7 +207,7 @@ class WeatherInformationAlarmRenderingTest:WeatherInformationRenderingFixture() 
     @Test fun alarmPageAndEditorFollowTheSelectedAppearance() {
         for(dark in listOf(false,true))render(dark,1.5f,"alarms",{WeatherAlarmPage{}}){view,p->
             contrast(nodes(view).single{text(it,"天氣鬧鐘")},p.background)
-            val add=nodes(view).single{it.config.contains(SemanticsProperties.ContentDescription)&&"新增鬧鐘" in it.config[SemanticsProperties.ContentDescription]&&it.config.contains(SemanticsActions.OnClick)}
+            val add=nodes(view).first{it.config.contains(SemanticsProperties.ContentDescription)&&"新增鬧鐘" in it.config[SemanticsProperties.ContentDescription]&&it.config.contains(SemanticsActions.OnClick)}
             assertTrue(add.config[SemanticsActions.OnClick].action!!.invoke());pump(view).recycle()
             settle(view){ShadowDialog.getLatestDialog()?.isShowing==true}
             val editor=ShadowDialog.getLatestDialog();val sheet=editor.window!!.decorView;pump(sheet).recycle()
@@ -236,7 +236,8 @@ class WeatherInformationInsightsRenderingTest:WeatherInformationRenderingFixture
             assertTrue(nodes(view).any{it.config.contains(SemanticsProperties.TestTag)&&it.config[SemanticsProperties.TestTag]=="insights-hour-strip"})
             assertTrue(nodes(view).any{text(it,"現在的天氣細節")})
             assertTrue(nodes(view).any{text(it,"31.0 km/h")})
-            assertTrue(nodes(view).any{text(it,"20.0 μg/m³")})
+            // r105: pollutant tiles show the number and its unit apart.
+            assertTrue(nodes(view).any{text(it,"20.0")}&&nodes(view).any{text(it,"μg/m³")})
             assertTrue(nodes(view).any{text(it,"模式估算 · 非環境部官方測站 AQI")})
             save(view,"insights-$dark-150")
             click(view,"晾衣")

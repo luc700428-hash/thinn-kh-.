@@ -85,6 +85,8 @@ private val surfaceIds=AtomicInteger(1)
         if(active&&lightningEvent>0&&style.thunder&&!reduce)particles.strike(world.surfaces.values,world.width,world.height,lightningEvent)
     }
     val film=AppIntro.playing.value
+    // Falling rain, splashes and gusts are drawn at the panel's top rate (120 Hz and above).
+    HighRateMotion(active&&started&&!reduce&&!film&&(style.active||strongWind))
     LaunchedEffect(style,windKmh,strongWind,started,reduce,active,film) {
         if(!active||!started || reduce || film) {world.clearAir();particles.clearAir();frame.longValue++;return@LaunchedEffect}
         var last=withFrameNanos {it}

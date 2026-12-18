@@ -17,36 +17,60 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 
 /**
- * Frame budget for decoration. Ambient motion (the sky's drift, glows, rain and snow, pulsing
- * rings) does not need the panel's 120–166 Hz: drawn at 30–45 frames a second it looks the same,
- * while every full-screen layer and glass card above it is redrawn a quarter as often. Touch,
- * scrolling and transitions are untouched and still run at the display's own rate.
+ * Frame budget for decoration. Weather motion (rain, snow, lightning, meteors, fireworks and the
+ * drifting sky) runs at the panel's own top rate — 90, 120, 144 or 165 Hz — so it moves as
+ * smoothly as scrolling; while it plays the window asks the display for that rate
+ * ([HighRateMotion]). Battery saver and low-memory phones fall back to 60.
  */
 object DecorFrames {
     /**
-     * Rain, snow and other moving particles: the panel's own rate (60, 90, 120, 144, 165 Hz…) so
-     * water moves as smoothly as scrolling does; 60 on low-memory phones and 30 in battery saver.
-     * Physics runs on real elapsed time, so the speed is the same at every rate.
+     * Rain, snow and other moving particles: the panel's top rate. Physics runs on real elapsed
+     * time, so the speed is the same at every rate.
      */
     @Volatile var PARTICLES = 60
         private set
 
-    /** Reads the display's refresh rate and the power state; called when the app comes forward. */
-    fun updateFor(activity: android.app.Activity) {
-        val hz = runCatching { (if (android.os.Build.VERSION.SDK_INT >= 30) activity.display else @Suppress("DEPRECATION") activity.windowManager.defaultDisplay)?.refreshRate }
-            .getOrNull()?.takeIf { it.isFinite() && it >= 30f } ?: 60f
-        val power = activity.getSystemService(android.os.PowerManager::class.java)
-        val low = activity.getSystemService(android.app.ActivityManager::class.java)?.isLowRamDevice == true
-        PARTICLES = when {
-            power?.isPowerSaveMode == true -> 30
-            low -> minOf(60, kotlin.math.round(hz).toInt())
-            // Capped at 60: at 120 Hz the falling rain repainted the whole weather page (and the
-            // glass Dock sampling it) twice as often for motion the eye cannot tell apart.
-            else -> kotlin.math.round(hz).toInt().coerceIn(30, 60)
-        }
+    /** Slow glows, breathing light, drifting sky: 60 frames a second (30 in battery saver). */
+    @Volatile var AMBIENT = 60
+        private set
+
+    /** True when weather motion may ask the display for its top refresh rate. */
+    @Volatile var HIGH_RATE = true
+        private set
+
+    /** The highest refresh rate the display offers at its current resolution. */
+    fun topRate(display: android.view.Display?): Float {
+        val active = runCatching { display?.mode }.getOrNull()
+        val top = runCatching { display?.supportedModes?.filter { active == null ||
+            (it.physicalWidth == active.physicalWidth && it.physicalHeight == active.physicalHeight) }?.maxOfOrNull { it.refreshRate } }.getOrNull()
+        return (top ?: display?.refreshRate)?.takeIf { it.isFinite() && it >= 30f } ?: 60f
     }
-    /** Slow glows, breathing light, drifting sky. */
-    const val AMBIENT = 30
+
+    /** Reads the display's refresh rates and the power state; called when the app comes forward. */
+    fun updateFor(activity: android.app.Activity) {
+        val display = runCatching { if (android.os.Build.VERSION.SDK_INT >= 30) activity.display else @Suppress("DEPRECATION") activity.windowManager.defaultDisplay }.getOrNull()
+        val hz = kotlin.math.round(topRate(display)).toInt()
+        val saver = activity.getSystemService(android.os.PowerManager::class.java)?.isPowerSaveMode == true
+        val low = activity.getSystemService(android.app.ActivityManager::class.java)?.isLowRamDevice == true
+        PARTICLES = if (saver || low) minOf(60, hz) else hz.coerceIn(30, 240)
+        AMBIENT = if (saver) 30 else minOf(60, hz)
+        HIGH_RATE = !saver && !low && hz > 60
+    }
+}
+
+/**
+ * While this is in the composition (and [active]), the window asks the display for its top refresh
+ * rate, so weather motion is drawn at 120 Hz and above instead of the 60 Hz that adaptive refresh
+ * drops to when nothing is touched. Removed again when the motion stops or the page closes.
+ */
+@Composable
+fun HighRateMotion(active: Boolean = true) {
+    val view = androidx.compose.ui.platform.LocalView.current
+    DisposableEffect(view, active) {
+        if (!active || !DecorFrames.HIGH_RATE) return@DisposableEffect onDispose { }
+        HighRefreshWindow.motion(view, true)
+        onDispose { HighRefreshWindow.motion(view, false) }
+    }
 }
 
 /** Waits for the next display frame that is at least 1/[fps] after [last] (frame time in ns). */

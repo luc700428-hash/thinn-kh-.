@@ -414,7 +414,8 @@ private fun RangeLine(n: LiveNotices.Notice, now: Instant, zone: ZoneId, accent:
 private fun RealRain(modifier: Modifier, intensity: Float, storm: Boolean) {
     val reduce = rememberAppleReduceMotion()
     // One minute of real time, so every drop falls at its own true speed.
-    val minute = if (reduce) null else io.atmos.weather.ui.rememberDecorPhase(60_000, fps = 60)
+    val minute = if (reduce) null else io.atmos.weather.ui.rememberDecorPhase(60_000, fps = io.atmos.weather.ui.DecorFrames.PARTICLES)
+    io.atmos.weather.ui.HighRateMotion(!reduce)
     val drops = remember { List(260) { i -> floatArrayOf(((i * 7919) % 1000) / 1000f, ((i * 104729 + 13) % 1000) / 1000f, ((i * 31337) % 1000) / 1000f) } }
     Canvas(modifier) {
         val t = (minute?.value ?: .2f) * 60f

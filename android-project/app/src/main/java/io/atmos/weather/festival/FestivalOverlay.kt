@@ -193,6 +193,7 @@ fun FestivalBackdrop() {
     val scene = remember(density, light) { FestivalScene(density, light) }
     val shows = remember { HashMap<Long, List<Fireworks.Shell>>() }
     val clock = remember { mutableLongStateOf(FestivalDirector.now(System.currentTimeMillis())) }
+    io.atmos.weather.ui.HighRateMotion()
     LaunchedEffect(light) {
         var frameAt = 0L
         while (true) { frameAt = io.atmos.weather.ui.awaitDecorFrame(frameAt, io.atmos.weather.ui.DecorFrames.PARTICLES); clock.longValue = FestivalDirector.now(System.currentTimeMillis()) }

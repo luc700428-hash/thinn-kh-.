@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Resource shrinking (release): notification channels and earthquake alerts play their sounds
+     through android.resource://…/raw/<name> addresses built at run time, which the shrinker cannot
+     see. Keep every sound. This file itself is not packaged. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@raw/*" />

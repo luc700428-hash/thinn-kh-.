@@ -43,6 +43,7 @@ internal fun WeatherSurfaceOverlay(kind: WeatherSurface.Kind, windKmh: Float, mo
         animationSpec=tween(1900), label="sand surface")
     // A single lifecycle-aware frame clock; no per-particle coroutines.
     var clock by remember { mutableFloatStateOf(WeatherSurface.time()) }
+    io.atmos.weather.ui.HighRateMotion(kind != WeatherSurface.Kind.NONE)
     LaunchedEffect(kind) {
         var last = 0L
         while (kind != WeatherSurface.Kind.NONE || rain > .01f || snow > .01f || sand > .01f) {

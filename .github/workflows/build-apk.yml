@@ -44,10 +44,10 @@ jobs:
           packages: ''
       - name: Android API 36 and tools
         run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
-      - name: Gradle 8.13
+      - name: Gradle 9.1.0
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.13'
+          gradle-version: '9.1.0'
       - name: Source and delivery contracts
         run: python3 -m unittest discover -s android-project/tools/tests -p 'test_*.py'
       - name: Restore Robolectric Android runtimes
@@ -141,10 +141,10 @@ jobs:
           packages: ''
       - name: Android API 36 and tools
         run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
-      - name: Gradle 8.13
+      - name: Gradle 9.1.0
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.13'
+          gradle-version: '9.1.0'
       - name: Compile fixture APKs before starting the emulator
         timeout-minutes: 12
         run: >-
@@ -258,10 +258,10 @@ jobs:
           packages: ''
       - name: Android API 36 and tools
         run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
-      - name: Gradle 8.13
+      - name: Gradle 9.1.0
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.13'
+          gradle-version: '9.1.0'
       - name: Node 22
         uses: actions/setup-node@v4
         with:
@@ -516,6 +516,8 @@ jobs:
           }
           keytool -list -v -keystore "$RUNNER_TEMP/thinn-release.jks" -alias "$APK_KEY_ALIAS" -storepass "$APK_KEYSTORE_PASSWORD" | grep -E 'SHA1:|SHA256:' > upload-key-fingerprints.txt
           sha256sum thinn-khi-play.aab > thinn-khi-play.aab.sha256
+          # Kept with the release so freeze logs pasted from the app can be mapped back to names.
+          cp android-project/app/build/outputs/mapping/release/mapping.txt r8-mapping.txt
           # The move-to-Play APK for people who installed from GitHub: the same release build, signed
           # with the same key, so their app updates in place once more and Google Play takes over.
           input=android-project/app/build/outputs/apk/release/app-release-unsigned.apk
@@ -610,6 +612,8 @@ jobs:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: io.atmos.weather
           releaseFiles: thinn-khi-play.aab
+          # R8 renames the app's code: Play uses this to show readable crash and ANR reports.
+          mappingFile: android-project/app/build/outputs/mapping/release/mapping.txt
           track: alpha
           status: completed
           whatsNewDirectory: play-whatsnew
@@ -653,7 +657,7 @@ jobs:
             echo '::error::Release tag already exists. Refusing duplicate or overwrite.'
             exit 1
           fi
-          gh release create "v$version" thinn-khi-play.aab thinn-khi-play.aab.sha256 upload-key-fingerprints.txt embedded-build-source-proof.json \
+          gh release create "v$version" thinn-khi-play.aab thinn-khi-play.aab.sha256 upload-key-fingerprints.txt embedded-build-source-proof.json r8-mapping.txt \
             thinn-khi.apk thinn-khi.apk.sha256 ota.json \
             --target "$GITHUB_SHA" --title "$release_title" \
             --notes-file "$notes_file" --latest

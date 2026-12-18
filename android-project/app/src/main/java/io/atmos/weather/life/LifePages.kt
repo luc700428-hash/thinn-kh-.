@@ -224,7 +224,7 @@ private fun PressurePage() {
     val color = o?.let { pressureColor(it.level) } ?: MaterialTheme.colorScheme.onSurfaceVariant
     LifeHero(color) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            LevelTile(o?.level?.label ?: "—", color, 84.dp, small = "氣壓不適")
+            BarometerDial(o?.level, color)
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 Text(city?.name ?: "目前位置", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp, maxLines = 1)
@@ -588,3 +588,42 @@ private fun PressureAlertCard(on: Boolean, onToggle: (Boolean) -> Unit, kinds: S
 }
 
 private fun lerpTo(a: Color, b: Color, t: Float) = androidx.compose.ui.graphics.lerp(a, b, t.coerceIn(0f, 1f))
+
+
+/**
+ * The 氣壓不適 level as a barometer: four coloured bands from 平穩 to 警戒 around the dial, a needle
+ * that swings to today's level (with a small settle), and the level's name in the middle.
+ */
+@Composable
+private fun BarometerDial(level: PressurePain.Level?, color: Color) {
+    val p = MaterialTheme.colorScheme
+    val reduce = io.atmos.weather.ui.rememberAppleReduceMotion()
+    val levels = PressurePain.Level.entries
+    val target = level?.let { (it.ordinal + .5f) / levels.size } ?: 0f
+    val needle = remember { androidx.compose.animation.core.Animatable(if (reduce) target else 0f) }
+    LaunchedEffect(target) { needle.animateTo(target, if (reduce) androidx.compose.animation.core.snap() else androidx.compose.animation.core.spring(.45f, 70f)) }
+    Box(Modifier.size(104.dp), contentAlignment = Alignment.Center) {
+        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+            val stroke = 9.dp.toPx(); val r = size.minDimension / 2 - stroke / 2
+            val tl = androidx.compose.ui.geometry.Offset(center.x - r, center.y - r); val sz = androidx.compose.ui.geometry.Size(r * 2, r * 2)
+            // The dial face: a soft disc in the level's colour.
+            drawCircle(Brush.radialGradient(listOf(color.copy(alpha = .28f), color.copy(alpha = .06f)), center, r), r - stroke / 2)
+            val sweep = 270f; val start = 135f; val gap = 4f
+            levels.forEachIndexed { i, l ->
+                drawArc(pressureColor(l).copy(alpha = if (l == level) 1f else .35f), start + sweep * i / levels.size + gap / 2, sweep / levels.size - gap,
+                    false, tl, sz, style = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+            }
+            if (level != null) {
+                val a = Math.toRadians((start + sweep * needle.value).toDouble())
+                val len = r - stroke * 1.4f
+                val tip = androidx.compose.ui.geometry.Offset(center.x + (len * kotlin.math.cos(a)).toFloat(), center.y + (len * kotlin.math.sin(a)).toFloat())
+                drawLine(color, center, tip, 3.dp.toPx(), androidx.compose.ui.graphics.StrokeCap.Round)
+                drawCircle(Color.White, 5.dp.toPx(), center); drawCircle(color, 3.dp.toPx(), center)
+            }
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(top = 62.dp)) {
+            Text(level?.label ?: "—", color = color, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            Text("氣壓不適", color = p.onSurfaceVariant, fontSize = 14.sp, maxLines = 1)
+        }
+    }
+}

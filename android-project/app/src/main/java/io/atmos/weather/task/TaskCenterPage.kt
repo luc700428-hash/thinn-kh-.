@@ -56,47 +56,60 @@ fun TaskCenterPage(onClose:()->Unit) {
             }
         Column(Modifier.weight(1f)
             .appleBouncingScroll().verticalScroll(rememberScrollState())
-            .padding(horizontal=16.dp).padding(top=6.dp,bottom=32.dp)) {
-            Text("本機私人清單 · 可安排日期、時間與提醒",color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=15.sp)
-            Spacer(Modifier.height(17.dp))
+            .padding(horizontal=16.dp).padding(top=6.dp,bottom=32.dp).widthIn(max=640.dp).align(Alignment.CenterHorizontally),
+            verticalArrangement=Arrangement.spacedBy(12.dp)) {
             if(error.isNotBlank())Text(error,color=ThinnDesignTokens.critical)
+            val now=System.currentTimeMillis()
+            val today=LocalDate.now()
+            fun dayOf(t:ThinnTask)=LocalDate.of(t.year,t.month,t.day)
+            val open=tasks.filter{!it.completed}.sortedBy{it.dueMillis()}
+            val overdue=open.filter{it.dueMillis()<now}
+            val todays=open.filter{it.dueMillis()>=now&&dayOf(it)==today}
+            val tomorrow=open.filter{dayOf(it)==today.plusDays(1)}
+            val later=open.filter{dayOf(it)>today.plusDays(1)}
+            val done=tasks.filter{it.completed}.sortedByDescending{it.dueMillis()}
+            // Four tiles, like smart lists: what is late, today, everything open, done.
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                TaskTile("今天",todays.size,Icons.Rounded.Today,Color(0xFF0A84FF),Modifier.weight(1f))
+                TaskTile("逾期",overdue.size,Icons.Rounded.Schedule,Color(0xFFFF453A),Modifier.weight(1f))
+            }
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                TaskTile("全部待辦",open.size,Icons.Rounded.Inbox,Color(0xFF636366),Modifier.weight(1f))
+                TaskTile("已完成",done.size,Icons.Rounded.CheckCircle,Color(0xFF30D158),Modifier.weight(1f))
+            }
             if(tasks.isEmpty()) {
-                GlassSurface(Modifier.fillMaxWidth().iosAppearNext()) {
-                    Text("還沒有事項",fontSize=21.sp,fontWeight=FontWeight.SemiBold,color=MaterialTheme.colorScheme.onSurface)
-                    Text("點選右上角的 ＋，新增你的第一個事項。",fontSize=16.sp,
-                        color=MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.height(13.dp))
+                Column(Modifier.fillMaxWidth().iosAppearNext().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surface).padding(22.dp),
+                    horizontalAlignment=Alignment.CenterHorizontally) {
+                    Box(Modifier.size(64.dp).clip(RoundedCornerShape(20.dp)).background(Brush.linearGradient(listOf(Color(0xFF5AC8FA),Color(0xFF0A84FF)))),
+                        contentAlignment=Alignment.Center){Icon(Icons.Rounded.Checklist,null,tint=Color.White,modifier=Modifier.size(34.dp))}
+                    Spacer(Modifier.height(12.dp))
+                    Text("清單是空的",fontSize=20.sp,fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.onSurface)
+                    Text("記下要做的事，設好日期和時間，到時會提醒你。",fontSize=15.sp,color=MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign=androidx.compose.ui.text.style.TextAlign.Center)
+                    Spacer(Modifier.height(14.dp))
                     GlassButton(onClick={editing=null;editingOpen=true},modifier=Modifier.fillMaxWidth()) {
                         Icon(Icons.Rounded.Add,null,tint=MaterialTheme.colorScheme.onPrimary)
                         Spacer(Modifier.width(6.dp));Text("新增事項",color=MaterialTheme.colorScheme.onPrimary)
                     }
                 }
-            } else {
-                val pending=tasks.count{!it.completed}
-                ThinnSection("待完成 · $pending") {
-                    tasks.sortedWith(compareBy<ThinnTask> {it.completed}.thenBy {it.dueMillis()}).forEachIndexed {i,task->
-                        Row(Modifier.fillMaxWidth().heightIn(min=76.dp)
-                            .clickable{editing=task;editingOpen=true}.padding(13.dp),
-                            verticalAlignment=Alignment.CenterVertically) {
-                            GlassSwitch(task.completed,onCheckedChange={checked->
-                                persist(tasks.map{if(it.id==task.id)it.copy(completed=checked)else it})
-                            })
-                            Spacer(Modifier.width(9.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(task.title,color=if(task.completed) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                                    fontSize=16.sp,fontWeight=FontWeight.SemiBold)
-                                Text(task.displayDate(),color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=16.sp)
-                                if(task.note.isNotBlank())Text(task.note,color=MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontSize=14.sp,maxLines=2)
-                            }
-                            Icon(Icons.Rounded.Edit,io.atmos.weather.ui.trd("編輯 ${task.title}"),tint=ThinnDesignTokens.accent,
-                                modifier=Modifier.size(20.dp))
-                        }
-                        if(i<tasks.lastIndex) GlassDivider(color=MaterialTheme.colorScheme.onSurface.copy(alpha=.13f))
-                    }
+            }
+            fun toggle(task:ThinnTask,checked:Boolean)=persist(tasks.map{if(it.id==task.id)it.copy(completed=checked)else it})
+            listOf(Triple("逾期",Color(0xFFFF453A),overdue),Triple("今天",Color(0xFF0A84FF),todays),
+                Triple("明天",Color(0xFFFF9F0A),tomorrow),Triple("之後",Color(0xFF8E8E93),later)).forEach{(title,tint,items)->
+                if(items.isNotEmpty()) TaskGroup(title,tint,items,now,{editing=it;editingOpen=true},::toggle)
+            }
+            var showDone by remember{mutableStateOf(false)}
+            if(done.isNotEmpty()) {
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable{showDone=!showDone}.padding(horizontal=6.dp,vertical=8.dp),
+                    verticalAlignment=Alignment.CenterVertically) {
+                    Text("已完成 ${done.size}",color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=16.sp,fontWeight=FontWeight.SemiBold,modifier=Modifier.weight(1f))
+                    Text(if(showDone)"隱藏" else "顯示",color=ThinnDesignTokens.accent,fontSize=15.sp)
+                }
+                androidx.compose.animation.AnimatedVisibility(showDone) {
+                    TaskGroup(null,Color(0xFF30D158),done,now,{editing=it;editingOpen=true},::toggle)
                 }
             }
-            Spacer(Modifier.height(20.dp))
+            Text("清單只保存在這支手機。",color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=14.sp,modifier=Modifier.padding(start=4.dp))
         }
         }
     }
@@ -145,4 +158,50 @@ private fun TaskEditor(existing:ThinnTask?,persistenceError:String,onDismiss:()-
 }
 @Composable private fun TaskEditorRow(label:String,value:String,onClick:()->Unit){
  Row(Modifier.fillMaxWidth().heightIn(min=52.dp).clickable(onClick=onClick).padding(16.dp),verticalAlignment=Alignment.CenterVertically){Text(label,color=MaterialTheme.colorScheme.onSurface,fontSize=17.sp,modifier=Modifier.weight(1f));Text(value,color=MaterialTheme.colorScheme.primary,fontSize=16.sp);Spacer(Modifier.width(9.dp));io.atmos.weather.ui.SettingsChevron()}
+}
+
+
+@Composable private fun TaskTile(label:String,count:Int,icon:androidx.compose.ui.graphics.vector.ImageVector,tint:Color,modifier:Modifier) {
+    Column(modifier.clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surface).padding(14.dp)) {
+        Row(verticalAlignment=Alignment.CenterVertically) {
+            Box(Modifier.size(32.dp).clip(RoundedCornerShape(99.dp)).background(tint),contentAlignment=Alignment.Center){Icon(icon,null,tint=Color.White,modifier=Modifier.size(19.dp))}
+            Spacer(Modifier.weight(1f))
+            Text("$count",color=MaterialTheme.colorScheme.onSurface,fontSize=26.sp,fontWeight=FontWeight.Bold)
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(label,color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=15.sp,fontWeight=FontWeight.SemiBold)
+    }
+}
+
+/** A titled group of items: round check, title (struck through when done), time and bell. */
+@Composable private fun TaskGroup(title:String?,tint:Color,items:List<ThinnTask>,now:Long,onOpen:(ThinnTask)->Unit,onCheck:(ThinnTask,Boolean)->Unit) {
+    val p=MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth()) {
+        if(title!=null) Text(title,color=tint,fontSize=20.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(start=4.dp,bottom=6.dp))
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.surface)) {
+            items.forEachIndexed{i,task->
+                if(i>0)Box(Modifier.padding(start=52.dp).fillMaxWidth().height(.5.dp).background(p.onSurface.copy(alpha=.1f)))
+                Row(Modifier.fillMaxWidth().clickable(onClickLabel="編輯 ${task.title}"){onOpen(task)}.padding(horizontal=14.dp,vertical=12.dp),
+                    verticalAlignment=Alignment.Top) {
+                    val fill by androidx.compose.animation.core.animateFloatAsState(if(task.completed)1f else 0f,androidx.compose.animation.core.spring(.6f,500f),label="check")
+                    Box(Modifier.padding(top=1.dp).size(24.dp).clip(RoundedCornerShape(99.dp))
+                        .border(2.dp,if(task.completed)tint else p.onSurfaceVariant.copy(alpha=.5f),RoundedCornerShape(99.dp))
+                        .clickable(onClickLabel=if(task.completed)"標為未完成" else "標為完成"){onCheck(task,!task.completed)},contentAlignment=Alignment.Center) {
+                        Box(Modifier.size(16.dp*fill).clip(RoundedCornerShape(99.dp)).background(tint))
+                    }
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(task.title,color=if(task.completed)p.onSurfaceVariant else p.onSurface,fontSize=17.sp,
+                            textDecoration=if(task.completed)androidx.compose.ui.text.style.TextDecoration.LineThrough else null)
+                        if(task.note.isNotBlank())Text(task.note,color=p.onSurfaceVariant,fontSize=14.sp,maxLines=2)
+                        Row(verticalAlignment=Alignment.CenterVertically,modifier=Modifier.padding(top=2.dp)) {
+                            val late=!task.completed&&task.dueMillis()<now
+                            Text("%d/%d %02d:%02d".format(task.month,task.day,task.hour,task.minute),color=if(late)Color(0xFFFF453A) else p.onSurfaceVariant,fontSize=14.sp)
+                            if(task.notify&&!task.completed){Spacer(Modifier.width(6.dp));Icon(Icons.Rounded.NotificationsActive,io.atmos.weather.ui.trd("會提醒"),tint=p.onSurfaceVariant,modifier=Modifier.size(15.dp))}
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

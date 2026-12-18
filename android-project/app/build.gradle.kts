@@ -52,11 +52,12 @@ android {
     }
     buildFeatures { compose = true; buildConfig = true }
     buildTypes {
-        // Release builds go through R8: Compose and the other libraries are optimised and trimmed,
-        // which makes scrolling, animation and start-up markedly smoother. The app's own classes
-        // are kept whole and nothing is renamed, so reflection and stack traces behave as before.
+        // Release builds go through R8 in full: the app and its libraries are optimised, inlined,
+        // trimmed and renamed (proguard-rules.pro keeps only what is loaded by name), and unused
+        // resources are dropped. Stack traces are mapped back with the mapping file.
         getByName("release") {
             isMinifyEnabled = true
+            isShrinkResources = true
             // Released through Google Play only: Play delivers updates, so the in-app APK updater,
             // its install permission and its download service exist only in debug builds
             // (src/debug/AndroidManifest.xml).

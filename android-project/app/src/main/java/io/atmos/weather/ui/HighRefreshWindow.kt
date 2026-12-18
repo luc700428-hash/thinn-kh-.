@@ -58,8 +58,15 @@ internal object HighRefreshWindow {
         // Visit new children without resending the vote to every existing view.
         if(view is ViewGroup)for(i in 0 until view.childCount)requestViews(view.getChildAt(i))
     }
+    /** Weather animations on screen (rain, snow, sky…): while any play, the window runs at the top rate. */
+    private var motionVotes=0
+    fun motion(view:View,on:Boolean) {
+        motionVotes=(motionVotes+if(on)1 else -1).coerceAtLeast(0)
+        val window=(view.parent as? DialogWindowProvider)?.window?:view.context.activity()?.window
+        runCatching{apply(window,view)}
+    }
     fun apply(window:Window?,view:View) {
-        if(!highRefresh(view.context)) {
+        if(!highRefresh(view.context)&&motionVotes==0) {
             window?.let {
                 val params=it.attributes
                 if(update(params,RefreshRatePolicy.Mode(0,0,0,0f)))it.attributes=params

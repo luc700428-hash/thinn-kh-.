@@ -50,4 +50,19 @@ class HighRefreshWindowTest {
             if(Build.VERSION.SDK_INT>=35)assertTrue(child.requestedFrameRate.isNaN()||child.requestedFrameRate<=0f)
         } finally{controller.pause().stop().destroy()}
     }
+
+    @Test fun weatherMotionRaisesTheRateOnlyWhileItPlays() {
+        val controller=Robolectric.buildActivity(Activity::class.java).setup()
+        try {
+            val activity=controller.get();val root=FrameLayout(activity);val child=TextView(activity)
+            root.addView(child);activity.setContentView(root)
+            HighRefreshWindow.setHighRefresh(activity,false);HighRefreshWindow.apply(activity.window,root)
+            HighRefreshWindow.motion(root,true)
+            assertTrue(activity.window.attributes.preferredRefreshRate>0f)
+            if(Build.VERSION.SDK_INT>=35)assertEquals(166f,child.requestedFrameRate,0f)
+            HighRefreshWindow.motion(root,false)
+            assertEquals(0f,activity.window.attributes.preferredRefreshRate,0f)
+            assertEquals(0,activity.window.attributes.preferredDisplayModeId)
+        } finally{controller.pause().stop().destroy()}
+    }
 }

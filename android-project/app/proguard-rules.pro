@@ -1,11 +1,32 @@
 # thinn-khì release rules.
-# Every class of the app stays as written (JSON models, services, widgets, receivers, WorkManager
-# workers saved by class name, enums saved by name): R8 optimises, trims and renames the libraries
-# only. Renaming libraries is what Google Play's DEX code optimization requirement asks for (at least
-# 25% obfuscation); each library ships its own keep rules for what it loads by name. Crash and freeze
-# logs stay readable because the app's own class and method names are unchanged.
--keep class io.atmos.weather.** { *; }
+# R8 optimises, inlines, trims and renames the whole app, its own code included (Google Play's DEX
+# code optimization check flags package-wide "keep everything" rules). Only what Android or a
+# library finds by name is kept below; Android components in the manifest are kept automatically.
+# The mapping file goes to Google Play with each bundle (and into the GitHub release), so crash and
+# freeze reports can be turned back into readable names.
 -keepattributes Signature,InnerClasses,EnclosingMethod,*Annotation*,SourceFile,LineNumberTable
+
+# Retrofit + Gson: JSON keys are the field names (or @SerializedName) of these response models.
+-keep class io.atmos.weather.data.remote.OpenMeteoResponse { <fields>; <init>(...); }
+-keep class io.atmos.weather.data.remote.CurrentDto { <fields>; <init>(...); }
+-keep class io.atmos.weather.data.remote.HourlyDto { <fields>; <init>(...); }
+-keep class io.atmos.weather.data.remote.DailyDto { <fields>; <init>(...); }
+-keep class io.atmos.weather.data.remote.GeoSearchResponse { <fields>; <init>(...); }
+-keep class io.atmos.weather.data.remote.GeoResult { <fields>; <init>(...); }
+-keep class io.atmos.weather.data.remote.AirQualityResponse { <fields>; <init>(...); }
+-keep class io.atmos.weather.data.remote.AirQualityCurrent { <fields>; <init>(...); }
+-keep,allowobfuscation,allowshrinking interface io.atmos.weather.data.remote.*Api
+
+# WorkManager saves each scheduled job with its worker's class name; jobs queued by an earlier
+# version must still find their worker after an update.
+-keep class * extends androidx.work.ListenableWorker {
+    public <init>(android.content.Context, androidx.work.WorkerParameters);
+}
+
+# Home screen widgets: widget taps carry the ActionCallback class name inside the launcher, and
+# Glance remembers which widget class belongs to which receiver by name.
+-keep class * implements androidx.glance.appwidget.action.ActionCallback { <init>(); }
+-keepnames class * extends androidx.glance.appwidget.GlanceAppWidget
 
 # Filament calls back into its Java classes from native code.
 -keep class com.google.android.filament.** { *; }

@@ -38,6 +38,7 @@ val TkCardWeatherClock=compositionLocalOf<State<Float>> {stillClock}
         val observer=LifecycleEventObserver {_,_->started=lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)}
         lifecycle.addObserver(observer);onDispose {lifecycle.removeObserver(observer)}
     }
+    HighRateMotion(enabled && started)
     LaunchedEffect(enabled,started) {
         if(enabled && started) {
             var last=withFrameNanos {it}
