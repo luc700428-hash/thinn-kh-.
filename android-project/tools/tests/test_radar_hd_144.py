@@ -7,7 +7,7 @@ class RadarHd144(unittest.TestCase):
   s=(SRC/'radar/NativeRadarViewer.kt').read_text();policy=(SRC/'radar/RadarProjection.kt').read_text()
   self.assertIn('RadarTilePolicy.BASE_MAX_ZOOM',s);self.assertIn('LaunchedEffect(baseTiles,tileRetry)',s)
   # r105: loads for the viewport once a gesture settles, keeping tiles already fetched.
-  self.assertIn('LaunchedEffect(settledTiles,frames,tileRetry,lifecycle,reduce)',s);self.assertIn('snapshotFlow{radarTiles}',s)
+  self.assertIn('LaunchedEffect(settledTiles,frames,tileRetry,seekRetry,lifecycle,reduce)',s);self.assertIn('snapshotFlow{radarTiles}',s)
   self.assertNotIn('LaunchedEffect(radarTiles,frame?.path',s)
   self.assertIn('RADAR_PIXELS=512',policy);self.assertIn('RADAR_MAX_ZOOM=7',policy)
   self.assertIn('/2/0_1.png',policy);self.assertIn('hd-raw-512',policy)

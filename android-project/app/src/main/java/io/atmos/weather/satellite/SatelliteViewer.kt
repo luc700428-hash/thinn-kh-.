@@ -276,7 +276,7 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
         }
         if (built != null) { morphs[key] = built; if (morphs.size > 16) morphs.keys.firstOrNull { it != key }?.let { morphs.remove(it) } }
     }
-    LaunchedEffect(index, total, overlay, stepOverlays.size) { buildMorph(index, index + 1); if (index + 1 >= total) buildMorph(index, 0) }
+    LaunchedEffect(index, total, overlay, stepOverlays.size) { buildMorph(index, index + 1); if (index + 1 >= total) buildMorph(index, 0); if (!playing && index > 0) buildMorph(index, index - 1) }
     // The camera is read only while drawing and in effects, so a drag redraws the map and nothing else.
     fun currentView() = if (size.width > 0 && pxPerKm > 0) viewport(centerLon, centerLat, pxPerKm, size) else null
     // Tiles for a wide margin around the view (about three screens across): dragging within it needs
@@ -367,17 +367,49 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
     val fade = remember { androidx.compose.animation.core.Animatable(1f) }
     var fromIndex by remember { mutableIntStateOf(index) }
     var shownIndex by remember { mutableIntStateOf(index) }
+    // Builds a morph for a scrub in the background, one at a time; a finished one is kept for later.
+    val morphScope = rememberCoroutineScope()
+    var scrubBuild by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    // Whether the change under way is drawn as a morph. Decided once when it starts, so the drawing
+    // never switches from a dissolve to a morph halfway through (that was a visible jump).
+    var useMorph by remember { mutableStateOf(true) }
     LaunchedEffect(index) {
         if (index == shownIndex) return@LaunchedEffect
-        fromIndex = shownIndex; shownIndex = index
-        if (!playing && !reduce) buildMorph(fromIndex, index)
-        if (reduce) { fade.snapTo(1f); return@LaunchedEffect }
-        // Playing: each picture dissolves into the next over the whole step, linearly, so the clouds
-        // flow like video instead of jumping frame by frame. Scrubbing: a quick soft fade.
+        if (reduce) { fromIndex = shownIndex; shownIndex = index; fade.snapTo(1f); return@LaunchedEffect }
+        // r115: every change of time is ONE linked animation from the picture on screen to the new
+        // one: the clouds and rain change shape, isobars and wind move, highs and lows glide along
+        // their tracks. Never the new picture first and then a jump back (the old flash).
+        // A change cut short before halfway starts again from where it came from (closer to what
+        // is on screen than its target).
+        val start = if (fade.value < .5f && fromIndex != shownIndex) fromIndex else shownIndex
+        useMorph = false
         fade.snapTo(0f)
+        fromIndex = start; shownIndex = index
+        val a = start; val b = index
+        val key = a.toLong() shl 32 or b.toLong()
+        if (!playing && a != b && key !in morphs) {
+            // Scrubbing: the knob moves at once while the old picture stays; the morph for this
+            // jump is built off the main thread. If it is not ready in 0.6 s the change is a soft
+            // dissolve instead (playback always has its morph ready before it moves on).
+            kotlinx.coroutines.withTimeoutOrNull(600) {
+                scrubBuild?.join()
+                if (key !in morphs) morphScope.launch { buildMorph(a, b) }.also { scrubBuild = it }.join()
+            }
+        }
+        useMorph = key in morphs
+        // Playing: the change lasts the whole step, at an even pace, so the clouds flow like video.
+        // Scrubbing: the same linked change, eased, over 0.7 s.
         fade.animateTo(1f, if (playing) androidx.compose.animation.core.tween(stepMs(index >= frames.size), easing = androidx.compose.animation.core.LinearEasing)
-            else androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+            else androidx.compose.animation.core.tween(700, easing = androidx.compose.animation.core.FastOutSlowInEasing))
     }
+    // The frame where the time has changed but the fade above has not started yet: show the old
+    // picture (as the start of the new change), not the new one at full strength for a frame.
+    val pending = index != shownIndex
+    val fromNow = if (!pending) fromIndex
+        else if (androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { fade.value } < .5f && fromIndex != shownIndex) fromIndex else shownIndex
+    // Reads the states themselves (not `pending`), so a draw block or derived state kept across
+    // recompositions always sees the current values.
+    fun blend() = if (index != shownIndex) 0f else fade.value
     var sheet by remember { mutableStateOf(false) }
     val forecastNow = index >= frames.size && step != null
     // The map is drawn for the view the camera had when it last came to rest. While a finger moves
@@ -441,7 +473,7 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
     }
     fun overlayAt(i: Int) = if (i < frames.size) overlay else stepOverlays[i - frames.size]
     val shownOverlay = overlayAt(index)
-    val fromOverlay = if (fromIndex != index && fromIndex in 0 until total) overlayAt(fromIndex) else null
+    val fromOverlay = if (fromNow != index && fromNow in 0 until total) overlayAt(fromNow) else null
     fun DrawScope.fieldLines(o: FieldOverlay) {
         val v = drawnView() ?: return
         if (layers and SatelliteLayer.ISOTHERMS.bit != 0) drawContours(v, o.isothermLines, textPaint, isotherm = true)
@@ -466,23 +498,23 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
             Box(Modifier.fillMaxSize().then(follow)) {
                 // Each layer is its own drawing, so a cross-fade only changes a layer's alpha and the
                 // contours are not redrawn when the time changes, nor the pictures when a layer does.
-                if (forecastNow || (fromIndex >= frames.size && fromIndex != index)) Canvas(Modifier.fillMaxSize()) {
+                if (forecastNow || (fromNow >= frames.size && fromNow != index)) Canvas(Modifier.fillMaxSize()) {
                     val v = drawnView() ?: return@Canvas
                     landBake?.let { placeBaked(it, v) }
                 }
-                val morph = if (fromIndex != index) morphs[fromIndex.toLong() shl 32 or index.toLong()] else null
+                val morph = if (fromNow != index && (pending || useMorph)) morphs[fromNow.toLong() shl 32 or index.toLong()] else null
                 val morphPics = morph?.pictures
                 if (morphPics != null) Canvas(Modifier.fillMaxSize()) {
                     // The forecast clouds and rain themselves change shape between the two times.
                     val v = drawnView() ?: return@Canvas
-                    val pos = fade.value * MORPH; val k = pos.toInt().coerceIn(0, MORPH); val f = pos - k
+                    val pos = blend() * MORPH; val k = pos.toInt().coerceIn(0, MORPH); val f = pos - k
                     drawForecast(v, morphPics[k], 1f)
                     if (f > .01f && k < MORPH) drawForecast(v, morphPics[k + 1], f)
                 } else {
                     Canvas(Modifier.fillMaxSize()) {
-                        if (fromIndex != index && fromIndex in 0 until total) picture(fromIndex)
+                        if (fromNow != index && fromNow in 0 until total) picture(fromNow)
                     }
-                    Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = if (fromIndex != index && fromIndex in 0 until total) fade.value else 1f }) {
+                    Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = if (fromNow != index && fromNow in 0 until total) blend() else 1f }) {
                         @Suppress("UNUSED_EXPRESSION") revision
                         picture(index)
                     }
@@ -494,7 +526,7 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
                 val morphLines = morph?.lines
                 if (morphLines != null) {
                     // Redrawn only when the blend reaches the next sub-step (MORPH per change of time).
-                    val sub by remember(morphLines) { derivedStateOf { (fade.value * MORPH).roundToInt().coerceIn(0, MORPH) } }
+                    val sub by remember(morphLines) { derivedStateOf { (blend() * MORPH).roundToInt().coerceIn(0, MORPH) } }
                     Canvas(Modifier.fillMaxSize()) {
                         val o = morphLines[sub]
                         fieldLines(o)
@@ -502,14 +534,14 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
                     }
                 } else {
                 // Contours and wind barbs of the two times dissolve into each other with the clouds.
-                if (fromOverlay != null && fromOverlay !== shownOverlay) Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = 1f - fade.value }) { fieldLines(fromOverlay) }
-                Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = if (fromOverlay != null && fromOverlay !== shownOverlay) fade.value else 1f }) { shownOverlay?.let { fieldLines(it) } }
+                if (fromOverlay != null && fromOverlay !== shownOverlay) Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = 1f - blend() }) { fieldLines(fromOverlay) }
+                Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = if (fromOverlay != null && fromOverlay !== shownOverlay) blend() else 1f }) { shownOverlay?.let { fieldLines(it) } }
                 // Highs and lows glide along their tracks from one time to the next.
                 if (layers and SatelliteLayer.CENTERS.bit != 0) Canvas(Modifier.fillMaxSize()) {
                     val v = drawnView() ?: return@Canvas
                     val to = shownOverlay?.centers ?: return@Canvas
                     val from = if (fromOverlay != null && fromOverlay !== shownOverlay) fromOverlay.centers else null
-                    drawCenters(v, glideCenters(from, to, fade.value), textPaint)
+                    drawCenters(v, glideCenters(from, to, blend()), textPaint)
                 }
                 }
             }
@@ -593,9 +625,10 @@ private fun layerIcon(layer: SatelliteLayer) = when (layer) {
     SatelliteLayer.RAIN -> Icons.Rounded.WaterDrop; SatelliteLayer.GRID -> Icons.Rounded.GridOn; SatelliteLayer.COAST -> Icons.Rounded.Map
 }
 
-/** How long one picture lasts while playing: observations every 10 minutes, forecast steps every 6 hours. */
+/** How long one picture lasts while playing: observations every 10 minutes, forecast steps every 6 hours.
+ * r114: slower (was 1100 and 1300 ms), asked for on 2026-12-18. */
 // r105: about one observation a second (it raced through at two a second), like the rain radar.
-private fun stepMs(forecast: Boolean) = if (forecast) 1300 else 1100
+private fun stepMs(forecast: Boolean) = if (forecast) 2000 else 1600
 
 /** Sub-steps between two times. */
 private const val MORPH = 16

@@ -89,6 +89,8 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
     var baseFailure by remember{mutableStateOf(false)};var radarFailure by remember{mutableStateOf(false)}
     var motionPending by remember{mutableIntStateOf(0)}
     var tileRetry by remember{mutableIntStateOf(0)}
+    // Asks the loader to try again for a time the user moved to that is not loaded yet (or failed).
+    var seekRetry by remember{mutableIntStateOf(0)}
     // A coarse map of the whole view, kept while zooming: there is always a map underneath, and a
     // zoom never shows an empty dark screen while the sharp tiles arrive.
     var overview by remember{mutableStateOf<Map<RadarTile,ImageBitmap>>(emptyMap())}
@@ -121,7 +123,7 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
     // Cursor changes NEVER launch tile requests. Each observation keeps the tiles it already has:
     // after a zoom or pan only the missing ones are fetched (it used to drop all of them and start
     // over, so playback never became ready again), and the old ones stay on screen meanwhile.
-    LaunchedEffect(settledTiles,frames,tileRetry,lifecycle,reduce) {
+    LaunchedEffect(settledTiles,frames,tileRetry,seekRetry,lifecycle,reduce) {
         val want=settledTiles
         if(want.isEmpty()||frames.isEmpty())return@LaunchedEffect
         if(bufferedViewport!=want){motions.clear();bufferedViewport=want}
@@ -181,10 +183,20 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
     // Ready as soon as every observation covers the view: motion fields smooth the playback when
     // they are done, and until then the frames cross-fade.
     val animationReady=frames.isNotEmpty()&&readyCount==frames.size
-    val canScrub=frames.any{it.path in buffered}
-    fun selectLoaded(target:Float):Float=if(animationReady)target.coerceIn(0f,frames.lastIndex.coerceAtLeast(0).toFloat())
-        else frames.indices.filter{frames[it].path in buffered}.minByOrNull{abs(it-target)}?.toFloat()?:position
     val ready by rememberUpdatedState(animationReady)
+    // r114: the time bar and the step buttons go to ANY time, loaded or not. They used to jump back to
+    // the nearest loaded picture, so while the older pictures were still loading (or one had failed)
+    // the knob would not go back past the newest ones. The picture under the knob is fetched first;
+    // until it arrives the map keeps the last picture and the title says it is loading.
+    fun seekTo(target:Float) {
+        playing=false
+        if(frames.isEmpty())return
+        val whole=!ready||reduce
+        val p=(if(whole)target.roundToInt().toFloat() else target).coerceIn(0f,frames.lastIndex.toFloat())
+        position=p
+        val wanted=RadarPlayback.sample(p,frames.size).let{listOf(it.lower,it.upper)}.distinct()
+        if(wanted.any{!complete(frames[it].path)}&&!radarFetching)seekRetry++
+    }
     LaunchedEffect(playing,frames,lifecycle,reduce) {
         if(playing&&!reduce&&frames.size>1)lifecycle.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             var previous=0L;var endHold=0L
@@ -219,7 +231,9 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
     var sheet by remember{mutableStateOf(false)}
     val timeFormat=remember{DateTimeFormatter.ofPattern("MM/dd HH:mm").withZone(ZoneId.of("Asia/Taipei"))}
     val timeText by remember(reduce){derivedStateOf{
-        sceneAt(position)?.let{"觀測 "+timeFormat.format(Instant.ofEpochSecond(it.first.time+((it.second.time-it.first.time)*it.fraction).roundToLong()))}?:status
+        val chosen=frames.getOrNull(position.roundToInt())
+        if(chosen!=null&&chosen.path !in buffered)"觀測 "+timeFormat.format(Instant.ofEpochSecond(chosen.time))+" · 載入中"
+        else sceneAt(position)?.let{"觀測 "+timeFormat.format(Instant.ofEpochSecond(it.first.time+((it.second.time-it.first.time)*it.fraction).roundToLong()))}?:status
     }}
     val atLatest by remember{derivedStateOf{frames.isNotEmpty()&&position>=frames.lastIndex}}
     val outsideCwa by remember{derivedStateOf{cwa&&!CwaHighDefinitionRadar.covers(camera.latitude,camera.longitude)}}
@@ -257,7 +271,7 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
             val note=when {
                 !animationReady&&radarFetching->"預載回放 $readyCount/${frames.size}"
                 baseFetching->"載入底圖…"
-                tileFailure&&!fetching->"部分時段未載入"
+                tileFailure&&!fetching->"部分時段未載入，拖到該時段會再試一次"
                 outsideCwa->"超出臺灣範圍，可切換全球雷達"
                 pastNativeLimit->"已達最高解析度"
                 else->null
@@ -271,10 +285,10 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
         }
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(bottom=io.atmos.weather.ui.workspaceBottomPadding(0.dp)).padding(horizontal=12.dp,vertical=10.dp),horizontalAlignment=Alignment.CenterHorizontally) {
             io.atmos.weather.ui.MapTimelineCard(playing,(animationReady||playing)&&frames.size>1&&!reduce,{if(!playing&&position>=frames.lastIndex)position=0f;playing=!playing},
-                timeline={m->io.atmos.weather.ui.MapTimeline(position,frames.size,frames.size,{playing=false;position=selectLoaded(if(reduce)it.roundToInt().toFloat() else it)},m,snap=false,enabled=canScrub&&frames.size>1)}) {
-                io.atmos.weather.ui.MapChip("前一張",false,Modifier.weight(1f),enabled=canScrub){playing=false;position=RadarPlayback.step(position,-1,frames.indices.filter{frames[it].path in buffered})}
-                io.atmos.weather.ui.MapChip("最新",atLatest,Modifier.weight(1f),enabled=canScrub){playing=false;position=selectLoaded(frames.lastIndex.toFloat())}
-                io.atmos.weather.ui.MapChip("後一張",false,Modifier.weight(1f),enabled=canScrub){playing=false;position=RadarPlayback.step(position,1,frames.indices.filter{frames[it].path in buffered})}
+                timeline={m->io.atmos.weather.ui.MapTimeline(position,frames.size,frames.size,{seekTo(it)},m,snap=false,enabled=frames.size>1)}) {
+                io.atmos.weather.ui.MapChip("前一張",false,Modifier.weight(1f),enabled=frames.size>1){seekTo(RadarPlayback.step(position,-1,frames.indices.toList()))}
+                io.atmos.weather.ui.MapChip("最新",atLatest,Modifier.weight(1f),enabled=frames.isNotEmpty()){seekTo(frames.lastIndex.toFloat())}
+                io.atmos.weather.ui.MapChip("後一張",false,Modifier.weight(1f),enabled=frames.size>1){seekTo(RadarPlayback.step(position,1,frames.indices.toList()))}
                 io.atmos.weather.ui.MapChip("重新讀取",false,Modifier.weight(1f)){attempt++;tileRetry++}
             }
         }

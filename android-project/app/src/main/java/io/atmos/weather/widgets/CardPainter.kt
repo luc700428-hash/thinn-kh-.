@@ -233,16 +233,35 @@ internal object CardPainter {
             buddy = CardSpot((x + (side - sized) / 2f).coerceIn(0f, max(0f, w - sized)), (y + side - sized).coerceIn(0f, max(0f, h - sized)), sized, sized)
         }
 
+        /**
+         * r116: the Q character in the card's top-right corner, held to its right and top edges. It
+         * never reaches left of [minLeft] (where the words end), even at a larger 角色大小, so no
+         * word is ever under it; with too little room it gets smaller, or is left out.
+         */
+        fun cornerCharacter(top: Float, side: Float, minLeft: Float, kind: Q3Resources.Kind = buddyKind) {
+            if (!buddyOn) return
+            val right = w - s(10f)
+            val sized = min(side * o.buddyScale, min(right - minLeft, h - top - s(6f)))
+            if (sized < 22f) return
+            buddyKind = kind
+            buddy = CardSpot(right - sized, top, sized, sized)
+        }
+
+        /** Where the words drawn so far end on the right (r116, so the corner character keeps clear of them). */
+        var wordsRight = 0f
+
         /** Place name + arrow, or (with something in effect) the warning badge in its place. */
         fun place(x: Float, baseline: Float, size: Float, maxW: Float) {
             if (d.events.isNotEmpty()) {
                 val bh = size * 1.5f
                 badge = CardSpot(x - 2f, baseline - size * 1.12f, maxW + 2f, bh, size * .86f)
+                wordsRight = max(wordsRight, x + maxW)
                 return
             }
             if (!o.showCity) return
             val tw = ink.text(fitPlace(size, maxW - size), x, baseline, size, c.fg, 2, width = maxW - size)
             ink.arrow(x + tw + size * .35f, baseline - size * .72f, size * .5f, c.fg)
+            wordsRight = max(wordsRight, x + tw + size)
         }
 
         /**
@@ -256,17 +275,22 @@ internal object CardPainter {
         fun hero(x: Float, top: Float, size: Float): Float {
             val baseline = top + size * .86f
             val tw = ink.text(d.temperature, x - size * .04f, baseline, size, c.fg, number = true)
-            cd.feelsC?.takeIf { o.showFeels }?.let { f -> ink.text(tr("體感") + " " + deg(f), x + tw + size * .14f, top + size * .3f, size * .25f, c.fg, 1) }
+            wordsRight = max(wordsRight, x - size * .04f + tw)
+            cd.feelsC?.takeIf { o.showFeels }?.let { f ->
+                val fx = x + tw + size * .14f
+                wordsRight = max(wordsRight, fx + ink.text(tr("體感") + " " + deg(f), fx, top + size * .3f, size * .25f, c.fg, 1))
+            }
             val pillY = baseline + size * .16f
             ink.pill(x + size * .06f, pillY, size * .44f, size * .12f, cd.tempC?.let { CardTheme.temperatureColor(it.toDouble()) } ?: c.track)
             return pillY + size * .12f
         }
 
-        fun hours(left: Float, right: Float, top: Float, rowH: Float, count: Int) {
+        fun hours(left: Float, right: Float, top: Float, rowH: Float, count: Int, iconShare: Float = .52f) {
             val hours = d.hours.take(count)
             if (hours.isEmpty()) { ink.text(tr("等待同步"), left, top + rowH * .55f, rowH * .2f, c.sub); return }
             val col = (right - left) / hours.size
-            val icon = min(rowH * .52f, col * .8f)
+            // The icon runs from 22% of the row; at most 58% keeps it above the temperature (from about 83%).
+            val icon = min(rowH * iconShare.coerceAtMost(.58f), col * .8f)
             hours.forEachIndexed { i, hr ->
                 val cx = left + col * (i + .5f)
                 val label = if (i == 0 && d.hours.size > 1) tr("現在") else hr.time
@@ -574,20 +598,29 @@ internal object CardPainter {
                 })
                 ink.cv.restoreToCount(layer)
             }
-            place(pad + s(2f), s(30f), s(15f), if (small) w - pad * 2 - s(50f) else w * .42f)
+            place(pad + s(2f), s(30f), s(15f), if (small) w - pad * 2 - s(4f) else w * .42f)
             if (small) {
-                ink.text(d.temperature, s(14f), s(76f), s(42f), c.fg, number = true)
-                time = CardSpot(pad, s(84f), w * .6f, s(18f), s(12f), c.sub)
-                character(w - s(60f), s(34f), s(52f))
+                // r116: the place (or warning) runs across the top; the character sits in the top-right
+                // corner just under it, beside the temperature and time, never over them.
+                val tw = ink.text(d.temperature, s(14f), s(76f), s(42f), c.fg, number = true)
+                val buddyTop = s(38f); val side = s(58f)
+                val timeW = (w - s(10f) - side - s(6f) - pad).coerceIn(s(60f), w * .6f)
+                time = CardSpot(pad, s(84f), timeW, s(18f), s(12f), c.sub)
+                wordsRight = max(s(14f) + tw, pad + timeW)
+                cornerCharacter(buddyTop, side, wordsRight + s(6f))
                 return
             }
             hero(pad, s(36f), s(48f))
-            ink.text(listOf(if (o.showCondition) tr(d.description()) else "", range(cd)).filter { it.isNotBlank() }.joinToString(" · "),
-                s(18f), s(122f), s(13f), c.fg, 1, width = w * .4f)
+            val info = listOf(if (o.showCondition) tr(d.description()) else "", range(cd)).filter { it.isNotBlank() }.joinToString(" · ")
+            // r116: the condition and range are never cut short: a long line first gets a little smaller,
+            // then may run on over the (faded) skyline, which the character no longer stands on.
+            val infoSize = if (ink.measure(info, s(13f), 1) <= w * .4f) s(13f) else s(11.5f)
+            ink.text(info, s(18f), s(122f), infoSize, c.fg, 1, width = if (ink.measure(info, infoSize, 1) <= w * .4f) w * .4f else w - s(18f) - pad)
             time = CardSpot(s(18f), s(130f), w * .38f, s(18f), s(12f), c.sub)
-            // The Q character stands on the ground between the two landmarks.
-            val side = s(56f)
-            character(scene.left + scene.width() * .45f - side / 2f, scene.top + scene.height() * .9f - side * .96f, side)
+            // r116: the Q character keeps watch from the top-right corner, a little larger than before
+            // (it used to stand on the ground among the landmarks, over the skyline). It sits level with
+            // the place and the temperature, so it only has to keep clear of those words.
+            cornerCharacter(s(10f), s(68f), wordsRight + s(10f))
             if (large) hours(pad, w - pad, h - s(72f), s(64f), min(o.hours, ((w - pad * 2) / s(48f)).toInt().coerceAtLeast(3)))
         }
 
@@ -705,19 +738,26 @@ internal object CardPainter {
         // ── 逐時 ────────────────────────────────────────────────────────────
         fun hourly() {
             if (small) {
-                place(pad, s(28f), s(14f), w - pad * 2 - s(46f))
-                ink.text(d.temperature, s(14f), s(70f), s(38f), c.fg, number = true)
-                character(w - s(54f), s(8f), s(46f))
-                hours(s(8f), w - s(8f), h - s(76f), s(68f), 3)
+                place(pad, s(28f), s(14f), w - pad * 2 - s(54f))
+                wordsRight = max(wordsRight, s(14f) + ink.text(d.temperature, s(14f), s(70f), s(38f), c.fg, number = true))
+                // r117: a little larger (46 → 52), held to the top-right corner, clear of the words.
+                cornerCharacter(s(6f), s(52f), wordsRight + s(6f))
+                hours(s(8f), w - s(8f), h - s(76f), s(68f), 3, iconShare = .58f)
                 return
             }
             place(pad + s(2f), s(30f), s(15f), w * .5f)
             ink.text(d.temperature, pad, s(74f), s(40f), c.fg, number = true)
             val tw = ink.measure(d.temperature, s(40f), number = true)
-            cd.feelsC?.takeIf { o.showFeels }?.let { ink.text(tr("體感") + " " + deg(it), pad + tw + s(8f), s(56f), s(12f), c.fg, 1) }
+            wordsRight = max(wordsRight, pad + tw)
+            cd.feelsC?.takeIf { o.showFeels }?.let {
+                wordsRight = max(wordsRight, pad + tw + s(8f) + ink.text(tr("體感") + " " + deg(it), pad + tw + s(8f), s(56f), s(12f), c.fg, 1))
+            }
             val line = o.note.ifBlank { if (o.showCondition) tr(d.description()) else "" }
-            ink.text(line, pad + tw + s(8f), s(74f), s(12f), c.sub, width = w - pad - tw - s(8f) - s(76f))
-            character(w - s(70f), s(10f), s(58f))
+            // r117: the line gets more room than before (it is cut with … only past it); the character
+            // then takes what is left in the corner, up to a little larger than before (58 → 66),
+            // never less than its old size.
+            wordsRight = max(wordsRight, pad + tw + s(8f) + ink.text(line, pad + tw + s(8f), s(74f), s(12f), c.sub, width = w - pad - tw - s(8f) - s(60f)))
+            cornerCharacter(s(8f), s(66f), wordsRight + s(8f))
             val hours = d.hours.take(min(o.hours, ((w - pad * 2) / s(46f)).toInt().coerceAtLeast(3)))
             if (hours.size < 2) { hours(pad, w - pad, h - s(70f), s(64f), 6); return }
             val left = pad; val right = w - pad
@@ -725,9 +765,15 @@ internal object CardPainter {
             val rowTop = s(88f)
             val bottom = h - s(10f)
             // Times on top, the icon, then a temperature curve whose dots carry the numbers.
-            val icon = s(if (large) 34f else 24f)
+            // r117: larger weather icons (24 → 34, large cards 34 → 44). They take the room the card
+            // has: never wider than 80% of a column (no touching the next hour), and never so tall that
+            // the curve has under 10 units to rise and fall or a number above a dot reaches an icon.
+            // A very short card keeps the old size, as before.
+            val curveFloor = bottom - s(if (large) 40f else 6f)
+            val icon = min(s(if (large) 44f else 34f), min(col * .8f, curveFloor - s(10f) - rowTop - s(16f) - s(20f)))
+                .coerceAtLeast(min(s(if (large) 34f else 24f), col * .8f))
             val curveTop = rowTop + s(16f) + icon + s(20f)
-            val curveBottom = max(curveTop, bottom - s(if (large) 40f else 6f))
+            val curveBottom = max(curveTop, curveFloor)
             val temps = hours.map { it.temperature.filter { ch -> ch.isDigit() || ch == '-' }.toIntOrNull() }
             val lo = temps.filterNotNull().minOrNull() ?: 0; val hi = max(temps.filterNotNull().maxOrNull() ?: 1, lo + 1)
             fun yOf(t: Int) = curveBottom - (t - lo).toFloat() / (hi - lo) * (curveBottom - curveTop)

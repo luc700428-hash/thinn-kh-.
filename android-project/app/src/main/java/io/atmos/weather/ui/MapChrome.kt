@@ -246,10 +246,13 @@ object MapChrome {
     if (total <= 0) { Box(modifier); return }
     val shown by animateFloatAsState(value, if (snap) spring(.9f, 600f) else spring(1f, 10_000f), label = "thumb")
     fun at(x: Float, w: Int): Float { val v = (x / w).coerceIn(0f, 1f) * (total - 1); return if (snap) v.roundToInt().toFloat() else v }
+    // The gesture handlers live as long as the bar; they must call the CURRENT onSeek, not the one
+    // from when the bar first appeared (that one saw an older state of the page).
+    val seek by androidx.compose.runtime.rememberUpdatedState(onSeek)
     Canvas(modifier.pointerInput(total, enabled) {
-        if (enabled) detectTapGestures { onSeek(at(it.x, size.width)) }
+        if (enabled) detectTapGestures { seek(at(it.x, size.width)) }
     }.pointerInput(total, enabled) {
-        if (enabled) detectHorizontalDragGestures { change, _ -> onSeek(at(change.position.x, size.width)) }
+        if (enabled) detectHorizontalDragGestures(onDragStart = { seek(at(it.x, size.width)) }) { change, _ -> change.consume(); seek(at(change.position.x, size.width)) }
     }) {
         val mid = size.height / 2; val h = 6.dp.toPx()
         fun x(i: Float) = if (total <= 1) 0f else i / (total - 1) * size.width

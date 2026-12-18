@@ -12,7 +12,8 @@ internal data class RadarSample(val lower:Int,val upper:Int,val fraction:Float) 
 }
 
 internal object RadarPlayback {
-    const val MILLIS_PER_OBSERVATION=1100.0
+    // r114: slower (was 1100), asked for on 2026-12-18.
+    const val MILLIS_PER_OBSERVATION=1600.0
     const val MAX_SOURCE_TILES=4
     /** Phones with plenty of memory hold more, smaller-on-screen tiles: sharper close-ups. */
     const val MAX_SOURCE_TILES_LARGE=9
