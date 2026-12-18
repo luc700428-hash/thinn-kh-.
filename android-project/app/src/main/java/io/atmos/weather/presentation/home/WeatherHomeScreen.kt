@@ -558,8 +558,10 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
     // Keep the animation value as State. Reading it in this parent would recompose the
     // complete forecast screen every frame (including scrolling and lists).
     val motionState: State<Float> = if(reducedMotion||!weatherSceneActive) rememberUpdatedState(0f)
-        else io.atmos.weather.ui.rememberDecorPhase((18000 - appearance.liquidMotion * 13000).toInt(), fps = io.atmos.weather.ui.DecorFrames.PARTICLES)
-    // The weather sky moves continuously: ask the display for its top rate while it is on screen.
+        // The sky drifts over 5–18 seconds: 30 frames a second look the same as 120 and cost a quarter
+        // of the redraws of the full-screen sky and every glass card sampling it.
+        else io.atmos.weather.ui.rememberDecorPhase((18000 - appearance.liquidMotion * 13000).toInt())
+    // Only when 最高更新率 is on does the sky ask the display for its top rate.
     io.atmos.weather.ui.HighRateMotion(!reducedMotion && weatherSceneActive && appearance.liquidMotion > .001f)
     // At most a handful of impacts are sampled, tied to actual particle wraps.
     // Screen weather audio and haptic effects stop when this lifecycle stops.
@@ -758,7 +760,8 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                         lightningBolt, snapshot?.windKmh ?: 0.0, snapshot?.weatherCode, snapshot?.visibilityM)
                     }
                     // New Year fireworks burst in the sky behind the cards, so they never cover what you are using.
-                    io.atmos.weather.festival.FestivalBackdrop()
+                    // Not while a page covers the home screen: nobody sees it, and it would still draw every frame.
+                    if(weatherSceneActive)io.atmos.weather.festival.FestivalBackdrop()
                     // Keep location, temperature, cards, loading and errors above
                     // the background, independently of whether weather data loads.
                     io.atmos.weather.ui.WeatherRefreshContainer(state.loading,{

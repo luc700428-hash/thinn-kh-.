@@ -62,7 +62,8 @@ class Build(unittest.TestCase):
         self.assertRegex(root, r'com\.android\.application"\) version "9\.')
         self.assertIn('gradle-9.', (ROOT / 'gradle/wrapper/gradle-wrapper.properties').read_text())
         rules = (ROOT / 'app/proguard-rules.pro').read_text()
-        self.assertNotIn('-keep class io.atmos.weather.** { *; }', rules)
+        # r108: the app's own code is kept whole again (see test_r108_release_keeps_app_code.py).
+        self.assertIn('-keep class io.atmos.weather.** { *; }', rules)
         self.assertIn('androidx.work.ListenableWorker', rules)
         # WorkManager's Room database is created through its no-argument constructor: without this
         # rule the release build crashes at launch inside androidx.startup's InitializationProvider.
@@ -78,16 +79,22 @@ class Build(unittest.TestCase):
         self.assertNotIn("gradle-version: '8.", ci)
 
 
+class MainThread(unittest.TestCase):
+    def test_firebase_first_use_is_off_the_main_thread(self):
+        # FirebaseAuth.getInstance() took about a second on first use and froze the radar screen.
+        gateway = (JAVA / 'earthquake/CwaOfficialGateway.kt').read_text()
+        self.assertRegex(gateway, r'fun readProxy\(context:Context,dataset:String\):JSONObject = kotlinx\.coroutines\.withContext\(kotlinx\.coroutines\.Dispatchers\.IO\)')
+
+
 class HighRefresh(unittest.TestCase):
-    def test_weather_motion_runs_at_the_panel_rate(self):
+    def test_weather_motion_reaches_the_panel_rate_only_by_choice(self):
+        # r107: the top rate for weather motion made the whole app lose frames; it is opt-in now.
         frames = (JAVA / 'ui/DecorFrames.kt').read_text()
-        self.assertNotIn('coerceIn(30, 60)', frames)
         self.assertIn('fun HighRateMotion', frames)
+        self.assertIn('preferTop && !saver && !lowRam && topHz > 60', frames)
         for path in ('ui/RainCollisionScene.kt', 'presentation/home/WeatherHomeScreen.kt', 'alerts/LiveNoticesPage.kt',
                      'presentation/home/WeatherSurface.kt', 'festival/FestivalOverlay.kt'):
             self.assertIn('HighRateMotion(', (JAVA / path).read_text(), path)
-        self.assertNotIn('fps = 60)', (JAVA / 'alerts/LiveNoticesPage.kt').read_text())
-
 
 if __name__ == '__main__':
     unittest.main()

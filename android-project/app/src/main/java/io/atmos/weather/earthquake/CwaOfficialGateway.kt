@@ -24,7 +24,10 @@ object CwaOfficialGateway {
         }
         return readProxy(context,dataset)
     }
-    private suspend fun readProxy(context:Context,dataset:String):JSONObject {
+    // Firebase starts up slowly the first time (FirebaseAuth reads and verifies a file inside the
+    // APK), and the radar and home screens call this from the main thread: run it in the background
+    // so the screen does not freeze for a second.
+    private suspend fun readProxy(context:Context,dataset:String):JSONObject = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         check(SeismicPushRegistration.init(context)) { "尚未設定 Firebase 後端，無法使用官方 API 代理" }
         val auth=FirebaseAuth.getInstance()
         if(auth.currentUser==null) suspendCancellableCoroutine<Unit> { cont ->
@@ -44,7 +47,7 @@ object CwaOfficialGateway {
             "官方資料來源驗證失敗"
         }
         val raw=data["payload"] as? String ?: error("官方資料內容不存在")
-        return JSONObject(raw)
+        JSONObject(raw)
     }
     /** Public trial endpoint for CWA typhoon tracks only. */
     private suspend fun readPublicTyphoon():JSONObject = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {

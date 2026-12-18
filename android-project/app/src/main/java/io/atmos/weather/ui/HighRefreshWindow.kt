@@ -35,7 +35,7 @@ import androidx.compose.ui.window.*
 internal object HighRefreshWindow {
     @Volatile private var high:Boolean?=null
     fun highRefresh(ctx:Context):Boolean = high ?: ctx.getSharedPreferences("thinn_settings",0).getBoolean(PREF,false).also { high=it }
-    fun setHighRefresh(ctx:Context,on:Boolean) { high=on; ctx.getSharedPreferences("thinn_settings",0).edit().putBoolean(PREF,on).apply() }
+    fun setHighRefresh(ctx:Context,on:Boolean) { high=on; DecorFrames.preferTopRate(on); ctx.getSharedPreferences("thinn_settings",0).edit().putBoolean(PREF,on).apply() }
     const val PREF="high_refresh_rate"
     private fun clear(view:View) {
         if(Build.VERSION.SDK_INT<35)return

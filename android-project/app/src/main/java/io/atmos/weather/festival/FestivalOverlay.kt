@@ -95,7 +95,10 @@ fun FestivalOverlay(host: Boolean) {
     fun showShells(show: FestivalCalendar.Show) = shows.getOrPut(show.seed) { Fireworks.show(show.seed, show.seconds, if (light) .55f else 1f) }
     val clock = remember { mutableLongStateOf(FestivalDirector.now(System.currentTimeMillis())) }
 
-    LaunchedEffect(reduce, light) {
+    val top by remember { derivedStateOf { FestivalDirector.layers.lastOrNull() === token } }
+    // Every open page has its own festival layer but only the topmost draws. A covered layer only
+    // keeps time (twice a second, for the host's sound cues) instead of waking every display frame.
+    LaunchedEffect(reduce, light, top) {
         var last = FestivalDirector.now(System.currentTimeMillis())
         fun step() {
             val now = FestivalDirector.now(System.currentTimeMillis())
@@ -106,11 +109,10 @@ fun FestivalOverlay(host: Boolean) {
         }
         var frameAt = 0L
         while (true) {
-            if (reduce) { delay(500); step() } else { frameAt = io.atmos.weather.ui.awaitDecorFrame(frameAt, io.atmos.weather.ui.DecorFrames.PARTICLES); step() }
+            if (reduce || !top) { delay(500); step() } else { frameAt = io.atmos.weather.ui.awaitDecorFrame(frameAt, io.atmos.weather.ui.DecorFrames.PARTICLES); step() }
         }
     }
 
-    val top by remember { derivedStateOf { FestivalDirector.layers.lastOrNull() === token } }
     if (!top) return
 
     Box(Modifier.fillMaxSize()) {

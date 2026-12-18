@@ -18,238 +18,308 @@
       "path": "next_weather/ambience/sunny.wav",
       "scene": "sunny",
       "category": "ambience",
-      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; soft breeze in leaves",
+      "authorship": "CC0 field recordings (tools/audio_sources/SOURCES.json); trimmed, gently filtered and looped by tools/make_recorded_ambience.py; soft, lowered birdsong only, no background noise",
       "sources": [
-        "synth:sunny"
+        "birds_forest"
       ],
-      "sha256": "8e3ae44a1370d7df5e77a0d555d2e623eefcad6d9c05f60301dc05bdb227277b",
+      "license": "CC0-1.0",
+      "credits": [
+        "Morning Forest with Birds by RyanKingArt (https://freesound.org/people/RyanKingArt/sounds/844605/)"
+      ],
+      "sha256": "ce9b11d38d326c7cefc9c46398fe65d0b5631c985843cb8f121a0b19d824cdde",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
-      "rms_dbfs": -38.0,
-      "peak_dbfs": -20.657,
+      "rms_dbfs": -39.5,
+      "peak_dbfs": -15.934,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/drizzle.wav",
       "scene": "drizzle",
       "category": "ambience",
-      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; drizzle on leaves, eaves dripping into a puddle",
+      "authorship": "CC0 field recordings (tools/audio_sources/SOURCES.json); trimmed, gently filtered and looped by tools/make_recorded_ambience.py; soft drizzle",
       "sources": [
-        "synth:drizzle"
+        "rain_light",
+        "rain_city"
       ],
-      "sha256": "0e42d1069d1dbe1a821e56d1861fd320c1f25bf025f942a865cdc79c728cba94",
+      "license": "CC0-1.0",
+      "credits": [
+        "Rain light 2 (rural) by jmbphilmes (https://freesound.org/people/jmbphilmes/sounds/200273/)",
+        "AMB_M_City_Rain_Light.wav by conleec (https://freesound.org/people/conleec/sounds/171980/)"
+      ],
+      "sha256": "53fe959530af809dd027f7df5256a2bb682135e3a0984e591498849395af56f2",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
-      "rms_dbfs": -37.0,
-      "peak_dbfs": -15.807,
+      "rms_dbfs": -37.5,
+      "peak_dbfs": -17.233,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/light_rain.wav",
       "scene": "light_rain",
       "category": "ambience",
-      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; light rain on leaves and ground, a few ringing drops",
+      "authorship": "CC0 field recordings (tools/audio_sources/SOURCES.json); trimmed, gently filtered and looped by tools/make_recorded_ambience.py; light rain on a rural roof and leaves",
       "sources": [
-        "synth:light_rain"
+        "rain_light"
       ],
-      "sha256": "d02aa549720f0bdb105dcc3abb77720b0da90b1efbf0a15d4aaa38a4343975dd",
+      "license": "CC0-1.0",
+      "credits": [
+        "Rain light 2 (rural) by jmbphilmes (https://freesound.org/people/jmbphilmes/sounds/200273/)"
+      ],
+      "sha256": "42313150613907e88a208f16cc5d3209dea1c5e999ab4a5c1c2d29925126b0ba",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
       "rms_dbfs": -36.0,
-      "peak_dbfs": -16.815,
+      "peak_dbfs": -15.444,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/moderate_rain.wav",
       "scene": "moderate_rain",
       "category": "ambience",
-      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; steady rain, near drops over a soft wash",
+      "authorship": "CC0 field recordings (tools/audio_sources/SOURCES.json); trimmed, gently filtered and looped by tools/make_recorded_ambience.py; steady rain, light and heavy rain blended",
       "sources": [
-        "synth:moderate_rain"
+        "rain_light",
+        "rain_heavy"
       ],
-      "sha256": "3b27e6c05293e0199e600c7d79e2e42568328607c9e7e2e7ef670293a59df17a",
+      "license": "CC0-1.0",
+      "credits": [
+        "Rain light 2 (rural) by jmbphilmes (https://freesound.org/people/jmbphilmes/sounds/200273/)",
+        "Rain heavy 2 (rural) by jmbphilmes (https://freesound.org/people/jmbphilmes/sounds/200272/)"
+      ],
+      "sha256": "9905b2a32fb1a73fbb58790966bdda9a8461689be132cfeb436ddd416d552ad4",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
       "rms_dbfs": -35.0,
-      "peak_dbfs": -17.227,
+      "peak_dbfs": -16.017,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/heavy_rain.wav",
       "scene": "heavy_rain",
       "category": "ambience",
-      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; heavy rain, dense drops and a full wash",
+      "authorship": "CC0 field recordings (tools/audio_sources/SOURCES.json); trimmed, gently filtered and looped by tools/make_recorded_ambience.py; heavy rain on a rural roof",
       "sources": [
-        "synth:heavy_rain"
+        "rain_heavy"
       ],
-      "sha256": "5c4006005d93675f77d104e8db1987a8b6cec1bd051c5469c460d5e90c1dd33a",
+      "license": "CC0-1.0",
+      "credits": [
+        "Rain heavy 2 (rural) by jmbphilmes (https://freesound.org/people/jmbphilmes/sounds/200272/)"
+      ],
+      "sha256": "0d6e602faaa530079e701fcfc8f82e69ee040ae358c56d52aba4dd18dcdf1f5e",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
       "rms_dbfs": -34.0,
-      "peak_dbfs": -18.331,
+      "peak_dbfs": -12.604,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/thunderstorm.wav",
       "scene": "thunderstorm",
       "category": "ambience",
-      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; heavy rain with two distant thunder rolls",
+      "authorship": "CC0 field recordings (tools/audio_sources/SOURCES.json); trimmed, gently filtered and looped by tools/make_recorded_ambience.py; rain with distant thunder",
       "sources": [
-        "synth:thunderstorm"
+        "storm"
       ],
-      "sha256": "28901874a1ab3563a77899744f8e0fb1f5d63cf94764f0397e2078b461b56e13",
+      "license": "CC0-1.0",
+      "credits": [
+        "Rain and distant thunder 1 by vilmuhametshin (https://freesound.org/people/vilmuhametshin/sounds/577846/)"
+      ],
+      "sha256": "3cbc803d4ba719f055ed8de305d49ce0cd2ebbf6f8c4009dd2a1c76f074c0ae5",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
-      "rms_dbfs": -34.0,
-      "peak_dbfs": -17.318,
+      "rms_dbfs": -34.5,
+      "peak_dbfs": -17.609,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/severe_thunderstorm.wav",
       "scene": "severe_thunderstorm",
       "category": "ambience",
-      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; downpour, gusts and three thunder rolls, one nearer",
+      "authorship": "CC0 field recordings (tools/audio_sources/SOURCES.json); trimmed, gently filtered and looped by tools/make_recorded_ambience.py; storm with heavy rain",
       "sources": [
-        "synth:severe_thunderstorm"
+        "storm",
+        "rain_heavy"
       ],
-      "sha256": "392a444eca39136eb0c082aad90ddb39333acd3f78d075b699af8b420efec8ea",
+      "license": "CC0-1.0",
+      "credits": [
+        "Rain and distant thunder 1 by vilmuhametshin (https://freesound.org/people/vilmuhametshin/sounds/577846/)",
+        "Rain heavy 2 (rural) by jmbphilmes (https://freesound.org/people/jmbphilmes/sounds/200272/)"
+      ],
+      "sha256": "bfaf6301876e57a0efd688ff37dcfc7e582bd371426964ca313e8932172f255b",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
       "rms_dbfs": -33.5,
-      "peak_dbfs": -18.166,
+      "peak_dbfs": -16.252,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/haze.wav",
       "scene": "haze",
       "category": "ambience",
-      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; warm muffled breeze",
+      "authorship": "CC0 field recordings (tools/audio_sources/SOURCES.json); trimmed, gently filtered and looped by tools/make_recorded_ambience.py; quiet, muffled breeze",
       "sources": [
-        "synth:haze"
+        "snow_wind",
+        "wind_leaves"
       ],
-      "sha256": "c8b8fbed295870879e6d6e461fd3419ce3e38ea8ece64eb7d150264e60eaae98",
+      "license": "CC0-1.0",
+      "credits": [
+        "forest light wind through bare trees winter by kyles (https://freesound.org/people/kyles/sounds/637566/)",
+        "Geophonia: Dance of wind and leaves by JuanCMartinez96 (https://freesound.org/people/JuanCMartinez96/sounds/686565/)"
+      ],
+      "sha256": "f696b9284e83320803d5dbccf4aa067fb47af16272752eb44809291bcb3d3849",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
       "rms_dbfs": -40.0,
-      "peak_dbfs": -25.639,
+      "peak_dbfs": -16.58,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/fog.wav",
       "scene": "fog",
       "category": "ambience",
-      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; still, damp air",
+      "authorship": "CC0 field recordings (tools/audio_sources/SOURCES.json); trimmed, gently filtered and looped by tools/make_recorded_ambience.py; still air, faint wind",
       "sources": [
-        "synth:fog"
+        "snow_wind"
       ],
-      "sha256": "869f43fbee9d47bf7e5fdeefb51f3bfcd7ac15a73626eaaabaf54398d603389a",
+      "license": "CC0-1.0",
+      "credits": [
+        "forest light wind through bare trees winter by kyles (https://freesound.org/people/kyles/sounds/637566/)"
+      ],
+      "sha256": "0e10d6e7cfaef5c0250c6c439e41ed66e4267472098d59def8a10227c121e6a4",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
       "rms_dbfs": -40.0,
-      "peak_dbfs": -26.684,
+      "peak_dbfs": -17.946,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/dense_fog.wav",
       "scene": "dense_fog",
       "category": "ambience",
-      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; very still air",
+      "authorship": "CC0 field recordings (tools/audio_sources/SOURCES.json); trimmed, gently filtered and looped by tools/make_recorded_ambience.py; very still air, distant wind",
       "sources": [
-        "synth:dense_fog"
+        "gust"
       ],
-      "sha256": "69108a3dcabca0d06467295b55712f9ca34ba0cfdc2b78bc15ce12bbcc933c9b",
+      "license": "CC0-1.0",
+      "credits": [
+        "windy winter day, wind in trees, from distance by lwdickens (https://freesound.org/people/lwdickens/sounds/259968/)"
+      ],
+      "sha256": "6f3e44c049a47e35faf90b1cec827e159a01c020958bdc8b342e2e0e5cc3bd4e",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
-      "rms_dbfs": -40.0,
-      "peak_dbfs": -27.904,
+      "rms_dbfs": -40.3,
+      "peak_dbfs": -26.325,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/dust_storm.wav",
       "scene": "dust_storm",
       "category": "ambience",
-      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; gusting wind carrying hissing sand",
+      "authorship": "CC0 field recordings (tools/audio_sources/SOURCES.json); trimmed, gently filtered and looped by tools/make_recorded_ambience.py; strong dry wind",
       "sources": [
-        "synth:dust_storm"
+        "gust",
+        "wind_leaves"
       ],
-      "sha256": "dc34fd1baaad643df0330ea4830a640ecb01e331aeb3b1a4a4567cbc385f2285",
+      "license": "CC0-1.0",
+      "credits": [
+        "windy winter day, wind in trees, from distance by lwdickens (https://freesound.org/people/lwdickens/sounds/259968/)",
+        "Geophonia: Dance of wind and leaves by JuanCMartinez96 (https://freesound.org/people/JuanCMartinez96/sounds/686565/)"
+      ],
+      "sha256": "34767e55f41385e7055a6b518d4061349fb8b88edb69a90a7be57cea99f5e435",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
-      "rms_dbfs": -37.0,
-      "peak_dbfs": -20.592,
+      "rms_dbfs": -35.503,
+      "peak_dbfs": -11.491,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/light_snow.wav",
       "scene": "light_snow",
       "category": "ambience",
-      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; hushed, muffled wind",
+      "authorship": "CC0 field recordings (tools/audio_sources/SOURCES.json); trimmed, gently filtered and looped by tools/make_recorded_ambience.py; light wind through bare winter trees",
       "sources": [
-        "synth:light_snow"
+        "snow_wind"
       ],
-      "sha256": "694fa7f28ddc540d9b0b85701e1657a118b43e5edd6a9cb5810dcf1ef03978b7",
+      "license": "CC0-1.0",
+      "credits": [
+        "forest light wind through bare trees winter by kyles (https://freesound.org/people/kyles/sounds/637566/)"
+      ],
+      "sha256": "177c98921dbb254604429211d347202bf814b1c5426b35067eac93faac046b01",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
-      "rms_dbfs": -40.0,
-      "peak_dbfs": -26.661,
+      "rms_dbfs": -39.5,
+      "peak_dbfs": -17.078,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/moderate_snow.wav",
       "scene": "moderate_snow",
       "category": "ambience",
-      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; cold wind",
+      "authorship": "CC0 field recordings (tools/audio_sources/SOURCES.json); trimmed, gently filtered and looped by tools/make_recorded_ambience.py; winter wind in trees",
       "sources": [
-        "synth:moderate_snow"
+        "snow_wind",
+        "gust"
       ],
-      "sha256": "40ffddb20ebdbce2956ab108fcc0a1b5165e2e9a6e766fb5779d564da6db30bf",
+      "license": "CC0-1.0",
+      "credits": [
+        "forest light wind through bare trees winter by kyles (https://freesound.org/people/kyles/sounds/637566/)",
+        "windy winter day, wind in trees, from distance by lwdickens (https://freesound.org/people/lwdickens/sounds/259968/)"
+      ],
+      "sha256": "acfcb619f6396110110a5b0a8da55cbfc42c38b580be92da36717f0940920272",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
-      "rms_dbfs": -39.5,
-      "peak_dbfs": -25.199,
+      "rms_dbfs": -38.5,
+      "peak_dbfs": -17.185,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/heavy_snow.wav",
       "scene": "heavy_snow",
       "category": "ambience",
-      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; blizzard gusts",
+      "authorship": "CC0 field recordings (tools/audio_sources/SOURCES.json); trimmed, gently filtered and looped by tools/make_recorded_ambience.py; windy winter day",
       "sources": [
-        "synth:heavy_snow"
+        "gust",
+        "snow_wind"
       ],
-      "sha256": "95b6f0d25644e60490ba5d86b61f6cd545f900e12fc3e38dc2f480cbdc568d61",
+      "license": "CC0-1.0",
+      "credits": [
+        "windy winter day, wind in trees, from distance by lwdickens (https://freesound.org/people/lwdickens/sounds/259968/)",
+        "forest light wind through bare trees winter by kyles (https://freesound.org/people/kyles/sounds/637566/)"
+      ],
+      "sha256": "b446c09edd081e24df8885b063b7b34ed17bd21cf288d6594121512cfa3e84ab",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
-      "rms_dbfs": -38.5,
-      "peak_dbfs": -24.638,
+      "rms_dbfs": -37.0,
+      "peak_dbfs": -20.373,
       "loop_jump_pcm": 0
     }
   ],

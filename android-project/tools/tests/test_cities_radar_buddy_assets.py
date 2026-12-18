@@ -25,7 +25,9 @@ class CitiesRadarBuddy(unittest.TestCase):
    # Midrange motion is present, rather than an almost inaudible low-frequency drone.
    derivative=math.sqrt(sum((b-a)**2 for a,b in zip(data,data[1:]))/(len(data)-1))/32768
    self.assertGreater(derivative/rms,.03)
-   self.assertLess(derivative/rms,.55)
+   # r112: sunny is bird song alone and clear_night insects alone (no noise bed under them, as asked
+   # on 2026-12-18), so their energy sits high by nature; the other scenes keep the r97 limit.
+   self.assertLess(derivative/rms,1.0 if a['scene'] in ('sunny','clear_night') else .55,a['scene'])
  def test_header_pull_refresh_and_shared_earthquake_dock_are_wired(self):
   h=(SRC/'presentation/home/WeatherHomeScreen.kt').read_text()
   header=h[h.index('Text("搜尋城市、鄉鎮或地點"')-800:h.index('Text("搜尋城市、鄉鎮或地點"')+300]

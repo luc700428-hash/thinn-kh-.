@@ -1,12 +1,16 @@
 # thinn-khì release rules.
-# R8 optimises, inlines, trims and renames the whole app, its own code included (Google Play's DEX
-# code optimization check flags package-wide "keep everything" rules). Only what Android or a
-# library finds by name is kept below; Android components in the manifest are kept automatically.
-# The mapping file goes to Google Play with each bundle (and into the GitHub release), so crash and
-# freeze reports can be turned back into readable names.
+# The app's own classes stay as written; R8 optimises, trims and renames the libraries only (that is
+# what Google Play's DEX code optimization check measures, and each library ships its own rules).
+# r106 let R8 optimise and rename the app's own code too. That release build broke behaviour that
+# the debug build and every test kept working: it crashed at launch (WorkManager, below), and then
+# the add buttons of 天氣鬧鐘, 我的事項 and 家人天氣關懷 stopped opening their editors and the rain
+# radar would not play. Debug builds and the emulator tests never run through R8, so nothing caught
+# it. Keeping the app's code whole is how every release before r106 shipped.
+-keep class io.atmos.weather.** { *; }
 -keepattributes Signature,InnerClasses,EnclosingMethod,*Annotation*,SourceFile,LineNumberTable
 
-# Retrofit + Gson: JSON keys are the field names (or @SerializedName) of these response models.
+# Retrofit + Gson: JSON keys are the field names (or @SerializedName) of these response models
+# (already kept by the rule above; listed so they stay kept if that rule is ever narrowed).
 -keep class io.atmos.weather.data.remote.OpenMeteoResponse { <fields>; <init>(...); }
 -keep class io.atmos.weather.data.remote.CurrentDto { <fields>; <init>(...); }
 -keep class io.atmos.weather.data.remote.HourlyDto { <fields>; <init>(...); }

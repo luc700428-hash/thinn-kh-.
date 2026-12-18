@@ -1,74 +1,94 @@
 {
-  "schema": 3,
-  "description": "r102: synthesised breeze and crickets.",
+  "schema": 4,
   "human_listening_or_wake_efficacy_verified": false,
+  "description": "r109: real CC0 breeze, wind and crickets.",
   "assets": [
     {
       "path": "next_weather/ambience/sunny.wav",
       "scene": "sunny",
       "category": "ambience",
-      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; soft breeze in leaves",
+      "authorship": "CC0 field recordings (tools/audio_sources/SOURCES.json); trimmed, gently filtered and looped by tools/make_recorded_ambience.py; soft, lowered birdsong only, no background noise",
       "sources": [
-        "synth:sunny"
+        "birds_forest"
       ],
-      "sha256": "8e3ae44a1370d7df5e77a0d555d2e623eefcad6d9c05f60301dc05bdb227277b",
+      "license": "CC0-1.0",
+      "credits": [
+        "Morning Forest with Birds by RyanKingArt (https://freesound.org/people/RyanKingArt/sounds/844605/)"
+      ],
+      "sha256": "ce9b11d38d326c7cefc9c46398fe65d0b5631c985843cb8f121a0b19d824cdde",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
-      "rms_dbfs": -38.0,
-      "peak_dbfs": -20.657,
+      "rms_dbfs": -39.5,
+      "peak_dbfs": -15.934,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/cloudy_day.wav",
       "scene": "cloudy_day",
       "category": "ambience",
-      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; gentle wind in leaves",
+      "authorship": "CC0 field recordings (tools/audio_sources/SOURCES.json); trimmed, gently filtered and looped by tools/make_recorded_ambience.py; gentle wind in trees",
       "sources": [
-        "synth:cloudy_day"
+        "gust",
+        "wind_leaves"
       ],
-      "sha256": "78e0e287d059c4ff2274344ec43c20930a2b13b28dd0149c83a3ef35be59ee94",
+      "license": "CC0-1.0",
+      "credits": [
+        "windy winter day, wind in trees, from distance by lwdickens (https://freesound.org/people/lwdickens/sounds/259968/)",
+        "Geophonia: Dance of wind and leaves by JuanCMartinez96 (https://freesound.org/people/JuanCMartinez96/sounds/686565/)"
+      ],
+      "sha256": "22cd33ac871b4850e0b09e8624f8a167a058b7dd1eddfffa75544403ef213272",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
       "rms_dbfs": -38.5,
-      "peak_dbfs": -22.84,
+      "peak_dbfs": -13.612,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/clear_night.wav",
       "scene": "clear_night",
       "category": "ambience",
-      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; field crickets near and far, a faint breeze",
+      "authorship": "CC0 field recordings (tools/audio_sources/SOURCES.json); trimmed, gently filtered and looped by tools/make_recorded_ambience.py; insects at night only, no wind or surf under them",
       "sources": [
-        "synth:clear_night"
+        "crickets"
       ],
-      "sha256": "fc4b1f8651372d8000569c40bb266bdaab9083dc23471e4a217e2f8533377ffb",
+      "license": "CC0-1.0",
+      "credits": [
+        "Crickets during the night, close to the beach by felix.blume (https://freesound.org/people/felix.blume/sounds/479041/)"
+      ],
+      "sha256": "36f8aeb78034ae7c7b6b5da98a74293e215699cff595d80c93d5f003ca75199c",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
       "rms_dbfs": -39.0,
-      "peak_dbfs": -23.204,
+      "peak_dbfs": -24.125,
       "loop_jump_pcm": 0
     },
     {
       "path": "next_weather/ambience/cloudy_night.wav",
       "scene": "cloudy_night",
       "category": "ambience",
-      "authorship": "Original procedural synthesis (tools/synth_ambience.c); no recordings or samples; soft night wind, a few distant crickets",
+      "authorship": "CC0 field recordings (tools/audio_sources/SOURCES.json); trimmed, gently filtered and looped by tools/make_recorded_ambience.py; soft night wind, faint crickets",
       "sources": [
-        "synth:cloudy_night"
+        "snow_wind",
+        "crickets"
       ],
-      "sha256": "21e92d5f34d588df956c08ecaa486fdb594ec4f59bf1df586f05bca69539ee25",
+      "license": "CC0-1.0",
+      "credits": [
+        "forest light wind through bare trees winter by kyles (https://freesound.org/people/kyles/sounds/637566/)",
+        "Crickets during the night, close to the beach by felix.blume (https://freesound.org/people/felix.blume/sounds/479041/)"
+      ],
+      "sha256": "e44c403c87c4980559bb09f810ca1f6db5262d07dc08626388a05a965468f5e1",
       "sample_rate": 44100,
       "channels": 1,
       "frames": 1058400,
       "seconds": 24,
       "rms_dbfs": -39.5,
-      "peak_dbfs": -22.124,
+      "peak_dbfs": -17.821,
       "loop_jump_pcm": 0
     }
   ]

@@ -52,9 +52,9 @@ android {
     }
     buildFeatures { compose = true; buildConfig = true }
     buildTypes {
-        // Release builds go through R8 in full: the app and its libraries are optimised, inlined,
-        // trimmed and renamed (proguard-rules.pro keeps only what is loaded by name), and unused
-        // resources are dropped. Stack traces are mapped back with the mapping file.
+        // Release builds go through R8: the libraries are optimised, trimmed and renamed, the app's
+        // own classes are kept whole (proguard-rules.pro explains why), and unused resources are
+        // dropped. Stack traces are mapped back with the mapping file.
         getByName("release") {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -95,6 +95,11 @@ android {
         }
     }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
+    // Notification channels, MediaPlayer and AudioTrack play sounds straight out of the APK through a
+    // file descriptor, which only works for files stored uncompressed. Android's built-in
+    // no-compress list covers .ogg, .mp3 and .wav but not .flac: r106's FLAC notification tones
+    // were zipped, could not be opened, and every notification went silent.
+    androidResources { noCompress.add("flac") }
 }
 
 composeCompiler {
