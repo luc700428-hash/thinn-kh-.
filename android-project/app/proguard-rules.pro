@@ -23,6 +23,12 @@
     public <init>(android.content.Context, androidx.work.WorkerParameters);
 }
 
+# Room (WorkManager keeps its job list in a Room database) builds each database by loading the
+# generated <Name>_Impl class by name and calling its no-argument constructor. Room's own rule keeps
+# only the class, so R8 full optimisation dropped the constructor and the release build crashed at
+# launch (NoSuchMethodException: androidx.work.impl.WorkDatabase_Impl.<init>).
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+
 # Home screen widgets: widget taps carry the ActionCallback class name inside the launcher, and
 # Glance remembers which widget class belongs to which receiver by name.
 -keep class * implements androidx.glance.appwidget.action.ActionCallback { <init>(); }

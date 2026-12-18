@@ -64,6 +64,9 @@ class Build(unittest.TestCase):
         rules = (ROOT / 'app/proguard-rules.pro').read_text()
         self.assertNotIn('-keep class io.atmos.weather.** { *; }', rules)
         self.assertIn('androidx.work.ListenableWorker', rules)
+        # WorkManager's Room database is created through its no-argument constructor: without this
+        # rule the release build crashes at launch inside androidx.startup's InitializationProvider.
+        self.assertIn('-keep class * extends androidx.room.RoomDatabase { <init>(); }', rules)
         self.assertIn('ActionCallback', rules)
         app = (ROOT / 'app/build.gradle.kts').read_text()
         self.assertIn('isMinifyEnabled = true', app)
