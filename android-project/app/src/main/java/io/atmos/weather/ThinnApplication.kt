@@ -8,6 +8,8 @@ import io.atmos.weather.ui.HighRefreshWindow
 class ThinnApplication:Application() {
     override fun onCreate() {
         super.onCreate()
+        // r118: the crash recorder starts first, so a crash anywhere below is recorded with its details.
+        CrashDiagnostics.install(this)
         MemoryRelief.init(this)
         night=resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK
         // Each settings file starts loading from disk on its own thread as soon as it is first
@@ -16,7 +18,6 @@ class ThinnApplication:Application() {
         // Code shared with the iPhone app reads settings and bundled files through this.
         io.atmos.weather.core.AndroidApp.init(this)
         io.atmos.weather.ui.Temp.onUnitChanged = { io.atmos.weather.widgets.WidgetSync.refreshCached(this) }
-        CrashDiagnostics.install(this)
         MainThreadWatch.start(this)
         io.atmos.weather.ui.AppThemeColors.initialize(this)
         io.atmos.weather.ui.I18n.init(this)

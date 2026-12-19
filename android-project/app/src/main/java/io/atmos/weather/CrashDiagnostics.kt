@@ -14,11 +14,18 @@ object CrashDiagnostics {
         val app=ctx.applicationContext
         val previous=Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread,error ->
+            // r118: a crash used to leave only Android's one-word record ("crash") when saving the
+            // details itself failed, e.g. when the phone was out of memory. Now any failure while
+            // saving falls back to a short record (the error and its first lines), so there is
+            // always something to copy from 設定 › 診斷.
+            val now=System.currentTimeMillis()
+            fun save(text:String)=app.getSharedPreferences("thinn_crash_diagnostics",Context.MODE_PRIVATE).edit()
+                .putString("last_java_crash",text).putLong("last_java_crash_at",now).commit()
             try {
-                val scrubbed=redact(buildLabel()+"\n"+Log.getStackTraceString(error))
-                app.getSharedPreferences("thinn_crash_diagnostics",Context.MODE_PRIVATE).edit()
-                    .putString("last_java_crash",scrubbed).putLong("last_java_crash_at",System.currentTimeMillis()).commit()
-            } catch (_:Exception) { }
+                save(redact(buildLabel()+"\n執行緒：${thread.name} · 時間：${java.time.Instant.ofEpochMilli(now)}\n"+Log.getStackTraceString(error)))
+            } catch (_:Throwable) {
+                try { save(redact(buildLabel()+"\n"+error+"\n"+error.stackTrace.take(12).joinToString("\n") { "\tat $it" })) } catch (_:Throwable) { }
+            }
             if(previous!=null) previous.uncaughtException(thread,error)
             else android.os.Process.killProcess(android.os.Process.myPid())
         }
@@ -65,9 +72,14 @@ object CrashDiagnostics {
         .getString("last_graphics_failure",null)
     fun last(ctx:Context):String? {
         val prefs=ctx.getSharedPreferences("thinn_crash_diagnostics",Context.MODE_PRIVATE)
-        val java=prefs.getString("last_java_crash",null)
+        val saved=prefs.getString("last_java_crash",null)
         val exit=prefs.getString("last_process_exit",null)
-        val delta=prefs.getLong("last_process_exit_at",0L)-prefs.getLong("last_java_crash_at",0L)
-        return if(java!=null && delta<=10_000L) java else exit ?: java
+        val javaAt=prefs.getLong("last_java_crash_at",0L)
+        val delta=prefs.getLong("last_process_exit_at",0L)-javaAt
+        if(saved!=null && delta<=10_000L) return saved
+        if(exit==null) return saved
+        // r118: Android's record alone says only "crash"; the last error the app itself saved is added
+        // under it, with its time, so the copy always carries an error and where it happened.
+        return if(saved==null) exit else exit+"\n\n較早一次 App 自己記下的錯誤（${java.time.Instant.ofEpochMilli(javaAt)}）：\n"+saved
     }
 }
