@@ -63,7 +63,9 @@ object LiveNotices {
     /** 即時降雨 from the minute forecast, or null when the next two hours stay dry. */
     fun rain(outlook: RainSoon.Outlook?, issuedAt: Instant, now: Instant): Notice? {
         val o = outlook?.takeIf { !it.dry } ?: return null
-        val start = if (o.rainingNow) now else now.plus(Duration.ofMinutes((o.startsInMin ?: 0).toLong()))
+        // r125: rain that is falling started before this reading. Stamped exactly "now", the card
+        // read 「1 分鐘後開始下雨」 under 「正在下雨」 whenever the page's clock was a moment behind.
+        val start = if (o.rainingNow) now.minusSeconds(15 * 60) else now.plus(Duration.ofMinutes((o.startsInMin ?: 0).toLong()))
         val end = o.stopsInMin?.let { now.plus(Duration.ofMinutes(it.toLong())) }
         // The big line already says when; the sentence says how hard and for how long.
         val strength = when { o.peakMmPerHour >= 15 -> "大雨"; o.peakMmPerHour >= 4 -> "明顯的雨"; o.peakMmPerHour >= 1 -> "小雨"; else -> "零星小雨" }

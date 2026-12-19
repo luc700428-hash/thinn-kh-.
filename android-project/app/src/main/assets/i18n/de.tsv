@@ -93,6 +93,7 @@
 03c86e52	Shuffle im Sechsertakt · 102 BPM
 03c9a1b6	Tiefen
 03ed15e1	Zur festgelegten Zeit wird das Wetter geprüft; Benachrichtigung nur, wenn alle Bedingungen erfüllt sind.
+03fb12d4	Meldet sich, wenn es regnet und in {0} Minuten aufhört.
 040b9ca7	Pause
 040ca4f2	Aktualisieren
 0421b3ce	Ankunft in etwa {0} Minuten. Bitte zum Aussteigen bereitmachen und an dein Gepäck denken.
@@ -2568,6 +2569,7 @@
 760177be	Systemmitteilungen öffnen
 7606487b	Samsung TTS bevorzugen
 761dcbac	Wettermodelle schätzen trübe Luft und geringe Sicht. Prüfe die gemessene Luftqualität des Umweltministeriums und die CWA-Warnungen. Dies ist keine amtliche Staubsturmmeldung.
+76440da0	Wie früh vor dem Ende
 764d3b1a	Streicheln, antippen oder lange drücken zum Kuscheln
 76668d14	{0} markiert
 7669b4a0	Ungültiges APK-Fingerabdruckformat
@@ -2640,6 +2642,7 @@
 79c40a26	Yilan
 79cddf65	Dieser Launcher kann nicht aus der App hinzufügen. Startbildschirm lange drücken › Widgets › thinn-khì.
 79d29eaa	Orte, die du suchst und auswählst, erscheinen hier.
+79e7647b	Ruhezeit beginnt
 7a0f74dd	Nicht festgelegt
 7a327141	Durchschnittlich
 7a3ff2b9	Frontkamera spiegeln
@@ -2755,6 +2758,7 @@
 7f45081e	Einige Telefone von Xiaomi / OPPO / vivo u. a. beschränken Hintergrundaktualisierungen. Für zuverlässigere Hinweise in den App-Einstellungen die Akku-Richtlinie bei Bedarf auf „Keine Einschränkungen“ setzen. Der Akkuverbrauch kann steigen.
 7f63baa0	Kühler als heute
 7f8acd74	Beim Öffnen der App automatisch überwachen
+7fa1341c	Ruhezeit endet
 7fbdddcd	NNO
 7fc20de5	Stadt
 7fc8aee0	{1} % Regenwahrscheinlichkeit innerhalb von {0}
@@ -4270,6 +4274,7 @@ c2d43c0a	Heutiges Max. vs vor einem Jahr
 c2ec65d5	Benachrichtigungen für thinn-khì sind auf diesem Gerät aus, daher können Live-Aktivitäten und andere Erinnerungen nicht erscheinen. Bitte zuerst Benachrichtigungen aktivieren.
 c306a0bc	{0}° wärmer als gestern
 c33f18ae	Uhr
+c33fe600	Sterne
 c344354a	Karte zurücksetzen
 c34b35dc	bitte Tempolimit einhalten
 c350e23d	Now Bar und Statusleisten-Chip
@@ -4381,6 +4386,7 @@ c8abafc2	Standort: Immer erlauben
 c8b45552	Erdbebenwarnungen, Wetterwarnungen und Wecker erreichen dich pünktlich.
 c8c1b776	Ausstiegserinnerung: {0}
 c8c3d725	Straßensperrung
+c8d260f6	Regentropfen
 c8d489d7	Heute sonnig, 25°, ideal für einen Spaziergang
 c8d7dc88	Download wird vorbereitet …
 c8e748f3	Temperatur, Windgeschwindigkeit, Niederschlag, Entfernung und Luftdruck

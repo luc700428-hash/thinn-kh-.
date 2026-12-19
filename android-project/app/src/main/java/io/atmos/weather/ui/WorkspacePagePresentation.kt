@@ -26,7 +26,9 @@ internal val LocalDetailPageHost=androidx.compose.runtime.staticCompositionLocal
 
 /** Feature pages stay inside the workspace; editors and emergency alerts stay modal. */
 @Composable internal fun WorkspacePageDialog(onDismissRequest:()->Unit,
-    properties:DialogProperties=DialogProperties(),adaptiveContentWidth:Dp?=960.dp,content:@Composable ()->Unit) {
+    properties:DialogProperties=DialogProperties(),adaptiveContentWidth:Dp?=960.dp,
+    /** r125: the page draws behind the status bar itself (full screen) and pads its own content. */
+    edgeToEdge:Boolean=false,content:@Composable ()->Unit) {
     val hosted=LocalDetailPageHost.current
     if(LocalWorkspaceLayout.current.tablet||hosted) {
         if(!hosted)BackHandler{onDismissRequest()}
@@ -35,7 +37,7 @@ internal val LocalDetailPageHost=androidx.compose.runtime.staticCompositionLocal
             // On a phone the page is full screen now: keep it clear of the status bar (consumed, so a
             // page that pads for it itself is not pushed down twice).
             Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
-                .then(if(LocalWorkspaceLayout.current.tablet)Modifier else Modifier.statusBarsPadding())){content()}
+                .then(if(LocalWorkspaceLayout.current.tablet||edgeToEdge)Modifier else Modifier.statusBarsPadding())){content()}
         }
     } else ThinnDialog(onDismissRequest,properties,adaptiveContentWidth,content)
 }

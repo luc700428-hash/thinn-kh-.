@@ -142,6 +142,48 @@ private fun ChoiceRow(title: String, options: List<String>, chosen: Int, enabled
 }
 
 /**
+ * r123: a time setting showing its value; a tap opens the shared wheel (the same drums as the
+ * alarm) to change it.
+ */
+@Composable
+private fun WheelRow(title: String, value: String, enabled: Boolean = true, tag: String, onOpen: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(enabled = enabled, onClickLabel = title) { onOpen() }
+        .padding(horizontal = 14.dp, vertical = 13.dp).testTag(tag), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, color = if (enabled) Ink else Faint, fontSize = 16.sp, modifier = Modifier.weight(1f))
+        Text(value, color = if (enabled) Soft else Faint, fontSize = 16.sp)
+        Spacer(Modifier.width(6.dp))
+        Text("›", color = Faint, fontSize = 20.sp)
+    }
+}
+
+/** How a length of time reads: 「25 分鐘」, or 「3 小時」 from an hour up. */
+internal fun minutesLabel(m: Int): String = if (m >= 60 && m % 60 == 0) "${m / 60} 小時" else "$m 分鐘"
+
+/** One wheel of lengths of time, in the shared form sheet. */
+@Composable
+private fun MinutesSheet(title: String, values: List<Int>, value: Int, onDismiss: () -> Unit, onDone: (Int) -> Unit) {
+    var index by remember { mutableIntStateOf(values.indexOf(value).takeIf { it >= 0 } ?: values.indices.minBy { kotlin.math.abs(values[it] - value) }) }
+    io.atmos.weather.ui.IOSFormSheet(title, onDismiss = onDismiss, onDone = { onDone(values[index]) }) {
+        io.atmos.weather.ui.IOSWheelRow {
+            io.atmos.weather.ui.IOSDrumColumn(index, values.size, { index = it }, Modifier.weight(1f), title, wrap = false,
+                display = { minutesLabel(values[it]) })
+        }
+    }
+}
+
+/** A clock time on the alarm's hour:minute wheel, in the shared form sheet. */
+@Composable
+private fun ClockSheet(title: String, time: java.time.LocalTime, onDismiss: () -> Unit, onDone: (java.time.LocalTime) -> Unit) {
+    var hour by remember { mutableIntStateOf(time.hour) }
+    var minute by remember { mutableIntStateOf(time.minute) }
+    io.atmos.weather.ui.IOSFormSheet(title, onDismiss = onDismiss, onDone = { onDone(java.time.LocalTime.of(hour, minute)) }) {
+        io.atmos.weather.ui.IOSClockDrums(hour, minute, { hour = it }, { minute = it })
+    }
+}
+
+private fun clock(t: java.time.LocalTime) = "%02d:%02d".format(t.hour, t.minute)
+
+/**
  * 通知設定 at the foot of 即時通知: whether, how early, how heavy and how often rain is announced,
  * the 「雨快停了」 notice, the other weather notices, and the quiet hours.
  */
@@ -150,28 +192,27 @@ internal fun LiveNoticeSettingsSection() {
     val ctx = LocalContext.current
     var smart by remember { mutableStateOf(ComfortStore.smart(ctx)) }
     var rain by remember { mutableStateOf(ComfortStore.rainPrefs(ctx)) }
-    var quiet by remember { mutableStateOf(ComfortStore.quiet(ctx).let { it.first.hour to it.second.hour }) }
+    var quiet by remember { mutableStateOf(ComfortStore.quiet(ctx)) }
+    var editing by remember { mutableStateOf<String?>(null) }
     fun setSmart(s: ComfortMessages.Smart, on: Boolean) { ComfortStore.setSmart(ctx, s, on); smart = ComfortStore.smart(ctx) }
     fun setRain(r: ComfortRain) { rain = r; ComfortStore.setRainPrefs(ctx, r) }
     val rainOn = ComfortMessages.Smart.RAIN_SOON in smart
-    val leads = listOf(15, 30, 60)
-    val gaps = listOf(1, 3, 6)
+    // r123: every time here is set on the same wheel: 1–60 minutes (the gap also 2–12 hours).
+    val minutes = (1..60).toList()
+    val gaps = (1..60).toList() + (2..12).map { it * 60 }
     Group("降雨通知") {
         SwitchRow(androidx.compose.material.icons.Icons.Rounded.Umbrella, Color(0xFF2F7BF5), "快下雨時通知我",
             "依每 15 分鐘的降雨預報，在雨開始前提醒。", rainOn, "live-setting-rain") { setSmart(ComfortMessages.Smart.RAIN_SOON, it) }
         Hair()
-        ChoiceRow("提前多久", leads.map { "$it 分鐘" }, leads.indexOf(rain.leadMinutes).coerceAtLeast(0), rainOn, "live-setting-lead") {
-            setRain(rain.copy(leadMinutes = leads[it]))
-        }
+        WheelRow("提前多久", minutesLabel(rain.leadMinutes), rainOn, "live-setting-lead") { editing = "lead" }
         ChoiceRow("哪種雨要通知", listOf("任何雨", "明顯的雨以上", "只有大雨"), rain.level, rainOn, "live-setting-level") {
             setRain(rain.copy(level = it))
         }
-        ChoiceRow("兩次通知至少相隔", gaps.map { "$it 小時" }, gaps.indexOf(rain.gapHours).coerceAtLeast(1), rainOn, "live-setting-gap") {
-            setRain(rain.copy(gapHours = gaps[it]))
-        }
+        WheelRow("兩次通知至少相隔", minutesLabel(rain.gapMinutes), rainOn, "live-setting-gap") { editing = "gap" }
         Hair()
         SwitchRow(androidx.compose.material.icons.Icons.Rounded.WbSunny, Color(0xFFFF9F0A), "雨快停時通知我",
-            "正在下雨、20 分鐘內會停時提醒。", rain.stopAlert, "live-setting-stop") { setRain(rain.copy(stopAlert = it)) }
+            "正在下雨、${rain.stopMinutes} 分鐘內會停時提醒。", rain.stopAlert, "live-setting-stop") { setRain(rain.copy(stopAlert = it)) }
+        WheelRow("雨停前多久提醒", minutesLabel(rain.stopMinutes), rain.stopAlert, "live-setting-stop-minutes") { editing = "stop" }
     }
     Group("其他天氣通知") {
         SwitchRow(androidx.compose.material.icons.Icons.Rounded.Masks, Color(0xFF8E5CF7), "空氣品質不良", null,
@@ -184,16 +225,22 @@ internal fun LiveNoticeSettingsSection() {
             ComfortMessages.Smart.TEMP_SWING in smart, "live-setting-swing") { setSmart(ComfortMessages.Smart.TEMP_SWING, it) }
     }
     Group("勿擾時段") {
-        val froms = listOf(21, 22, 23, 0)
-        val tos = listOf(6, 7, 8, 9)
-        ChoiceRow("開始", froms.map { "%02d:00".format(it) }, froms.indexOf(quiet.first).coerceAtLeast(1), true, "live-setting-quiet-from") {
-            quiet = froms[it] to quiet.second; ComfortStore.setQuiet(ctx, quiet.first, quiet.second)
-        }
-        ChoiceRow("結束", tos.map { "%02d:00".format(it) }, tos.indexOf(quiet.second).coerceAtLeast(1), true, "live-setting-quiet-to") {
-            quiet = quiet.first to tos[it]; ComfortStore.setQuiet(ctx, quiet.first, quiet.second)
-        }
+        WheelRow("開始", clock(quiet.first), tag = "live-setting-quiet-from") { editing = "quiet-from" }
+        Hair()
+        WheelRow("結束", clock(quiet.second), tag = "live-setting-quiet-to") { editing = "quiet-to" }
         Text("這段時間不會發出降雨與天氣通知。地震速報與中央氣象署特報不受影響。", color = Faint, fontSize = 14.sp, lineHeight = 19.sp,
             modifier = Modifier.padding(horizontal = 14.dp).padding(bottom = 10.dp))
+    }
+    when (editing) {
+        "lead" -> MinutesSheet("提前多久", minutes, rain.leadMinutes, { editing = null }) { setRain(rain.copy(leadMinutes = it)); editing = null }
+        "stop" -> MinutesSheet("雨停前多久提醒", minutes, rain.stopMinutes, { editing = null }) { setRain(rain.copy(stopMinutes = it)); editing = null }
+        "gap" -> MinutesSheet("兩次通知至少相隔", gaps, rain.gapMinutes, { editing = null }) { setRain(rain.copy(gapMinutes = it)); editing = null }
+        "quiet-from" -> ClockSheet("勿擾開始", quiet.first, { editing = null }) {
+            quiet = it to quiet.second; ComfortStore.setQuiet(ctx, quiet.first, quiet.second); editing = null
+        }
+        "quiet-to" -> ClockSheet("勿擾結束", quiet.second, { editing = null }) {
+            quiet = quiet.first to it; ComfortStore.setQuiet(ctx, quiet.first, quiet.second); editing = null
+        }
     }
     // Changes take effect at the next check, which runs every fifteen minutes.
     LaunchedEffect(smart) { runCatching { ComfortScheduler.reschedule(ctx) } }

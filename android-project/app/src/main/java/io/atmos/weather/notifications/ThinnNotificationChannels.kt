@@ -63,6 +63,9 @@ object ThinnNotificationChannels {
 
     fun channelId(context: Context, type: Type): String {
         val id = selectedToneId(context)
+        // r124: a new version pops up on screen (heads-up). Android never raises the importance of
+        // a channel that already exists, so updates move to a new channel made with HIGH.
+        if (type == Type.UPDATES) return "thinn_updates_high_v4_$id"
         // Preserve V11.2 channels, including any Android-level sound/mute preferences.
         if (id == LEGACY_TONE) when (type) {
             Type.WARNINGS -> return "thinn_cwa_clear_bell_v2"
@@ -91,13 +94,19 @@ object ThinnNotificationChannels {
     fun ensure(context: Context) {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val chosen = selectedTone(context)
+        // r124: the old quiet update channels (they could not pop up) are removed.
+        runCatching {
+            manager.notificationChannels.map { it.id }
+                .filter { it == "thinn_release_clear_bell_v2" || it.startsWith("thinn_updates_tone_v3_") }
+                .forEach { manager.deleteNotificationChannel(it) }
+        }
         val attributes = AudioAttributes.Builder()
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
             .setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
             .build()
         listOf(
             Triple(Type.WARNINGS, "天氣警特報", NotificationManager.IMPORTANCE_HIGH),
-            Triple(Type.UPDATES, "版本更新", NotificationManager.IMPORTANCE_DEFAULT),
+            Triple(Type.UPDATES, "版本更新", NotificationManager.IMPORTANCE_HIGH),
             Triple(Type.DEMO, "通知測試", NotificationManager.IMPORTANCE_DEFAULT),
             Triple(Type.EARTHQUAKES, "地震報告（非預警）", NotificationManager.IMPORTANCE_DEFAULT),
             Triple(Type.BRIEFINGS, "每日天氣早晚報", NotificationManager.IMPORTANCE_DEFAULT),

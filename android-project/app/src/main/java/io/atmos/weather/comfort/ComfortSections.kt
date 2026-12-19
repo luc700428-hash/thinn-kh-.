@@ -134,7 +134,7 @@ private fun hm(h: Int, m: Int) = "%02d:%02d".format(h, m)
             }
             Divider()
             Row2(Icons.Rounded.DoNotDisturbOn, Color(0xFF5856D6), "安靜時段", "這段時間不發智慧提醒（早晚報與速報不受影響）") {
-                TimeChip("${quiet.first.hour}:00–${quiet.second.hour}:00") { editing = "quiet" }
+                TimeChip("%02d:%02d–%02d:%02d".format(quiet.first.hour, quiet.first.minute, quiet.second.hour, quiet.second.minute)) { editing = "quiet" }
             }
         } }
 
@@ -186,6 +186,8 @@ private fun hm(h: Int, m: Int) = "%02d:%02d".format(h, m)
     editing?.let { which ->
         var h by remember(which) { mutableIntStateOf(when (which) { "morning" -> morning.hour; "evening" -> evening.hour; "out" -> commute.outHour; "back" -> commute.backHour; else -> quiet.first.hour }) }
         var m by remember(which) { mutableIntStateOf(when (which) { "morning" -> morning.minute; "evening" -> evening.minute; "out" -> commute.outMinute; "back" -> commute.backMinute; else -> quiet.second.hour }) }
+        var qm by remember(which) { mutableIntStateOf(quiet.first.minute) }
+        var qtm by remember(which) { mutableIntStateOf(quiet.second.minute) }
         val title = when (which) { "morning" -> "早報時間"; "evening" -> "晚報時間"; "out" -> "上班出門時間"; "back" -> "下班出門時間"; else -> "安靜時段" }
         io.atmos.weather.ui.IOSFormSheet(title, onDismiss = { editing = null }, onDone = {
             when (which) {
@@ -193,15 +195,16 @@ private fun hm(h: Int, m: Int) = "%02d:%02d".format(h, m)
                 "evening" -> { evening = evening.copy(hour = h, minute = m); ComfortStore.setEvening(ctx, evening) }
                 "out" -> { commute = commute.copy(outHour = h, outMinute = m); ComfortStore.setCommute(ctx, commute) }
                 "back" -> { commute = commute.copy(backHour = h, backMinute = m); ComfortStore.setCommute(ctx, commute) }
-                else -> { ComfortStore.setQuiet(ctx, h, m.coerceIn(0, 23)); quiet = ComfortStore.quiet(ctx) }
+                else -> { ComfortStore.setQuiet(ctx, java.time.LocalTime.of(h, qm), java.time.LocalTime.of(m, qtm)); quiet = ComfortStore.quiet(ctx) }
             }
             editing = null
         }) {
             if (which == "quiet") {
-                // Hours only: start on the left, end on the right.
-                Text("開始 ${h}:00　結束 ${m}:00", color = MaterialTheme.colorScheme.onSurface, fontSize = 17.sp)
-                io.atmos.weather.ui.IOSClockDrums(h, m.coerceIn(0, 23), { h = it }, { m = it.coerceIn(0, 23) })
-                Text("右側滾輪代表結束的整點（0–23）。", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
+                // r123: start and end each on the alarm's hour:minute wheel (h, qm = start; m, qtm = end).
+                Text("開始", color = MaterialTheme.colorScheme.onSurface, fontSize = 17.sp)
+                io.atmos.weather.ui.IOSClockDrums(h, qm, { h = it }, { qm = it })
+                Text("結束", color = MaterialTheme.colorScheme.onSurface, fontSize = 17.sp)
+                io.atmos.weather.ui.IOSClockDrums(m, qtm, { m = it }, { qtm = it })
             } else io.atmos.weather.ui.IOSClockDrums(h, m, { h = it }, { m = it })
         }
     }

@@ -93,6 +93,7 @@
 03c86e52	Ayunan enam rentak · 102 BPM
 03c9a1b6	Bayang
 03ed15e1	Menyemak cuaca pada masa ditetapkan dan memberitahu hanya jika semua syarat dipenuhi.
+03fb12d4	Memberitahu apabila hujan akan berhenti dalam {0} minit.
 040b9ca7	Jeda
 040ca4f2	Muat semula
 0421b3ce	Tiba dalam kira-kira {0} minit. Bersedia untuk turun dan jangan lupa barang anda.
@@ -2568,6 +2569,7 @@
 760177be	Buka tetapan pemberitahuan sistem
 7606487b	Utamakan Samsung TTS
 761dcbac	Model cuaca menganggarkan udara berjerebu dan jarak penglihatan rendah. Semak kualiti udara terukur Kementerian Alam Sekitar dan amaran CWA. Ini bukan notis ribut debu rasmi.
+76440da0	Berapa lama sebelum berhenti
 764d3b1a	Usap, ketik, atau tekan lama untuk memeluk
 76668d14	{0} ditanda
 7669b4a0	Format cap jari APK tidak sah
@@ -2640,6 +2642,7 @@
 79c40a26	Yilan
 79cddf65	Pelancar ini tidak boleh menambah dari aplikasi. Tekan lama skrin utama › Widget › thinn-khì.
 79d29eaa	Tempat yang anda cari dan pilih ditambah di sini.
+79e7647b	Mula waktu senyap
 7a0f74dd	Belum ditetapkan
 7a327141	Biasa
 7a3ff2b9	Cermin kamera hadapan
@@ -2755,6 +2758,7 @@
 7f45081e	Sesetengah telefon Xiaomi / OPPO / vivo mengehadkan kemas kini latar belakang. Untuk amaran yang lebih boleh dipercayai, pergi ke tetapan aplikasi dan tetapkan dasar bateri kepada "Tiada sekatan" jika perlu. Penggunaan bateri mungkin meningkat.
 7f63baa0	Lebih sejuk dari hari ini
 7f8acd74	Pantau secara automatik apabila aplikasi dibuka
+7fa1341c	Tamat waktu senyap
 7fbdddcd	UUT
 7fc20de5	Bandar
 7fc8aee0	{1}% peluang hujan dalam {0}
@@ -4270,6 +4274,7 @@ c2d43c0a	Tertinggi hari ini vs tahun lalu
 c2ec65d5	Pemberitahuan untuk thinn-khì dimatikan pada peranti ini, jadi aktiviti langsung dan peringatan lain tidak dapat dipaparkan. Sila hidupkan pemberitahuan dahulu.
 c306a0bc	{0}° lebih panas daripada semalam
 c33f18ae	Jam
+c33fe600	Bintang
 c344354a	Set semula peta
 c34b35dc	sila patuhi had laju
 c350e23d	Now Bar dan cip bar status
@@ -4381,6 +4386,7 @@ c8abafc2	Lokasi: Benarkan sepanjang masa
 c8b45552	Amaran gempa, amaran cuaca dan penggera akan sampai tepat pada masanya.
 c8c1b776	Peringatan turun: {0}
 c8c3d725	Penutupan jalan
+c8d260f6	Titisan hujan
 c8d489d7	Cerah hari ini, 25°, hari yang baik untuk berjalan-jalan
 c8d7dc88	Menyediakan muat turun…
 c8e748f3	Suhu, kelajuan angin, hujan, jarak dan tekanan

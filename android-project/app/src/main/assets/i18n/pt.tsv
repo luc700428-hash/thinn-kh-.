@@ -93,6 +93,7 @@
 03c86e52	Swing em seis tempos · 102 BPM
 03c9a1b6	Sombras
 03ed15e1	No horário definido, o tempo é verificado e só há aviso se todas as condições forem atendidas.
+03fb12d4	Avisa quando está chovendo e vai parar em {0} minutos.
 040b9ca7	Pausar
 040ca4f2	Atualizar
 0421b3ce	Chegada em cerca de {0} minutos. Prepare-se para desembarcar e não esqueça seus pertences.
@@ -2568,6 +2569,7 @@
 760177be	Abrir ajustes de notificações
 7606487b	Preferir Samsung TTS
 761dcbac	Os modelos estimam ar turvo e baixa visibilidade. Confira a qualidade do ar medida pelo Ministério do Meio Ambiente e os alertas da CWA. Não é um aviso oficial de tempestade de poeira.
+76440da0	Quanto tempo antes de parar
 764d3b1a	Faça carinho, toque ou toque e segure para abraçar
 76668d14	{0} marcado
 7669b4a0	Formato de impressão digital do APK inválido
@@ -2640,6 +2642,7 @@
 79c40a26	Yilan
 79cddf65	Este launcher não permite adicionar pelo app. Toque e segure a tela inicial › Widgets › thinn-khì.
 79d29eaa	Os lugares que você pesquisar e escolher aparecem aqui.
+79e7647b	Início do não perturbe
 7a0f74dd	Não definido
 7a327141	Normal
 7a3ff2b9	Espelhar câmera frontal
@@ -2755,6 +2758,7 @@
 7f45081e	Alguns celulares Xiaomi / OPPO / vivo, entre outros, restringem atualizações em segundo plano. Para alertas mais confiáveis, vá às configurações do app e mude a política de bateria para "Sem restrições" se precisar. O consumo de bateria pode aumentar.
 7f63baa0	Mais frio que hoje
 7f8acd74	Monitorar automaticamente ao abrir o app
+7fa1341c	Fim do não perturbe
 7fbdddcd	NNE
 7fc20de5	Cidade
 7fc8aee0	{1}% de chance de chuva em {0}
@@ -4270,6 +4274,7 @@ c2d43c0a	Máx. de hoje vs há um ano
 c2ec65d5	As notificações do thinn-khì estão desativadas neste aparelho, então atividades ao vivo e outros lembretes não podem aparecer. Ative as notificações primeiro.
 c306a0bc	{0}° a mais que ontem
 c33f18ae	Relógio
+c33fe600	Estrelas
 c344354a	Redefinir mapa
 c34b35dc	respeite o limite
 c350e23d	Now Bar e chip da barra de status
@@ -4381,6 +4386,7 @@ c8abafc2	Localização: permitir sempre
 c8b45552	Alertas de terremoto, avisos e alarmes chegarão na hora.
 c8c1b776	Aviso de desembarque: {0}
 c8c3d725	Estrada interditada
+c8d260f6	Gota de chuva
 c8d489d7	Hoje está ensolarado, 25°, um bom dia para passear
 c8d7dc88	Preparando o download…
 c8e748f3	Temperatura, vento, precipitação, distância e pressão

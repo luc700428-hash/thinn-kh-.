@@ -128,6 +128,37 @@ internal object CwaHighDefinitionRadar {
             } catch(cancel:CancellationException){throw cancel}
             catch(e:Exception){source.delete();throw e}
         }
+    /** r124: at most this many tiles for the sharp still picture (about 30 MB). */
+    const val MAX_DETAIL_TILES=30
+
+    /**
+     * Tiles for the still picture at the screen's own sharpness: each 512-pixel tile drawn no
+     * larger than 512 screen pixels, so nothing is stretched. Up to [MAX_ZOOM], and coarser only
+     * when the screen would need more than [MAX_DETAIL_TILES].
+     */
+    fun detailTiles(camera:RadarCamera,width:Float,height:Float,density:Float):List<RadarTile> {
+        if(width<=0f||height<=0f||density<=0f)return emptyList()
+        var z=ceil(camera.zoom+log2((density/2f).toDouble().coerceAtLeast(.25))).toInt().coerceIn(2,MAX_ZOOM)
+        while(z>=2) {
+            val tiles=RadarProjection.tiles(camera,width,height,density,z).filter{it.z==z}
+            if(tiles.isNotEmpty()&&tiles.distinctBy{Triple(it.z,it.x,it.y)}.size<=MAX_DETAIL_TILES)return tiles
+            z--
+        }
+        return emptyList()
+    }
+
+    /** The sharp still picture's tiles for one observation. */
+    suspend fun detail(context:Context,frame:RadarFrame,tiles:List<RadarTile>):Map<RadarTile,ImageBitmap> =
+        withContext(Dispatchers.IO) {
+            require(tiles.distinctBy{Triple(it.z,it.x,it.y)}.size<=MAX_DETAIL_TILES && tiles.all{RadarTilePolicy.valid(it,MAX_ZOOM)})
+            val source=file(context,frame)
+            try {
+                val job=currentCoroutineContext()[Job]
+                decode(source,tiles){job?.ensureActive()}.mapValues{it.value.asImageBitmap()}
+            } catch(cancel:CancellationException){throw cancel}
+            catch(e:Exception){source.delete();throw e}
+        }
+
     internal fun decode(source:File,tiles:List<RadarTile>,checkActive:()->Unit={}):Map<RadarTile,Bitmap> =
         AndroidCwaRadarRegions(source).use{decode(it,tiles,checkActive)}
 

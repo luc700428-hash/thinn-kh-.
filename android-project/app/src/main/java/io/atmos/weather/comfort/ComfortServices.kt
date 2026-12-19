@@ -48,20 +48,27 @@ object ComfortStore {
     private val defaultOn = setOf(ComfortMessages.Smart.RAIN_SOON, ComfortMessages.Smart.AIR_BAD)
     fun smart(ctx: Context): Set<ComfortMessages.Smart> = ComfortMessages.Smart.entries.filter { p(ctx).getBoolean("smart_${it.name}", it in defaultOn) }.toSet()
     fun setSmart(ctx: Context, s: ComfortMessages.Smart, on: Boolean) { p(ctx).edit().putBoolean("smart_${s.name}", on).apply(); ComfortScheduler.reschedule(ctx) }
-    fun quiet(ctx: Context): Pair<LocalTime, LocalTime> =
-        LocalTime.of(p(ctx).getInt("quiet_from_h", 22), 0) to LocalTime.of(p(ctx).getInt("quiet_to_h", 7), 0)
-    fun setQuiet(ctx: Context, fromHour: Int, toHour: Int) = p(ctx).edit().putInt("quiet_from_h", fromHour).putInt("quiet_to_h", toHour).apply()
+    // r123: quiet hours to the minute (set on the same hour:minute wheel as the alarm).
+    fun quiet(ctx: Context): Pair<LocalTime, LocalTime> = p(ctx).let {
+        LocalTime.of(it.getInt("quiet_from_h", 22).coerceIn(0, 23), it.getInt("quiet_from_m", 0).coerceIn(0, 59)) to
+            LocalTime.of(it.getInt("quiet_to_h", 7).coerceIn(0, 23), it.getInt("quiet_to_m", 0).coerceIn(0, 59))
+    }
+    fun setQuiet(ctx: Context, fromHour: Int, toHour: Int) = setQuiet(ctx, LocalTime.of(fromHour.coerceIn(0, 23), 0), LocalTime.of(toHour.coerceIn(0, 23), 0))
+    fun setQuiet(ctx: Context, from: LocalTime, to: LocalTime) = p(ctx).edit().putInt("quiet_from_h", from.hour).putInt("quiet_from_m", from.minute)
+        .putInt("quiet_to_h", to.hour).putInt("quiet_to_m", to.minute).apply()
     /** One alert of each kind per day, so nothing nags. */
     /** Rain can come and go several times a day: at most one 雨來了 every three hours. */
     /** 即時通知 › 通知設定: how early, how heavy, how often, and whether to say when it stops. */
-    data class RainPrefs(val leadMinutes: Int = 30, val level: Int = 0, val gapHours: Int = 3, val stopAlert: Boolean = true) {
+    /** r123: every time is set on a wheel: [leadMinutes] and [stopMinutes] 1–60, [gapMinutes] 1–60 minutes or 2–12 hours. */
+    data class RainPrefs(val leadMinutes: Int = 30, val level: Int = 0, val gapMinutes: Int = 180, val stopAlert: Boolean = true, val stopMinutes: Int = 20) {
         val minMmPerHour get() = when (level) { 2 -> 15.0; 1 -> 4.0; else -> 0.8 }
     }
     fun rainPrefs(ctx: Context) = p(ctx).let {
-        RainPrefs(it.getInt("rain_lead_min", 30), it.getInt("rain_level", 0), it.getInt("rain_gap_h", 3), it.getBoolean("rain_stop_alert", true))
+        RainPrefs(it.getInt("rain_lead_min", 30).coerceIn(1, 60), it.getInt("rain_level", 0), it.getInt("rain_gap_min", it.getInt("rain_gap_h", 3) * 60).coerceIn(1, 720),
+            it.getBoolean("rain_stop_alert", true), it.getInt("rain_stop_min", 20).coerceIn(1, 60))
     }
     fun setRainPrefs(ctx: Context, r: RainPrefs) = p(ctx).edit().putInt("rain_lead_min", r.leadMinutes).putInt("rain_level", r.level)
-        .putInt("rain_gap_h", r.gapHours).putBoolean("rain_stop_alert", r.stopAlert).apply()
+        .putInt("rain_gap_min", r.gapMinutes).putBoolean("rain_stop_alert", r.stopAlert).putInt("rain_stop_min", r.stopMinutes).apply()
     fun claimRainStop(ctx: Context, now: Long = System.currentTimeMillis()): Boolean {
         val last = p(ctx).getLong("rain_stop_at", 0L)
         if (last in 1..now && now - last < 2 * 3600_000L) return false
@@ -70,8 +77,8 @@ object ComfortStore {
 
     fun claimRain(ctx: Context, now: Long = System.currentTimeMillis()): Boolean {
         val last = p(ctx).getLong("rain_soon_at", 0L)
-        val gap = rainPrefs(ctx).gapHours.coerceIn(1, 12)
-        if (last in 1..now && now - last < gap * 3600_000L) return false
+        val gap = rainPrefs(ctx).gapMinutes.coerceIn(1, 720)
+        if (last in 1..now && now - last < gap * 60_000L) return false
         p(ctx).edit().putLong("rain_soon_at", now).putString("smart_sent_RAIN_SOON", LocalDate.now().toString()).apply(); return true
     }
 
@@ -222,7 +229,7 @@ class ComfortWorker(context: Context, params: WorkerParameters) : CoroutineWorke
                             return Result.success()
                         }
                         // 雨快停了: raining now and dry within twenty minutes.
-                        val stop = if (prefs.stopAlert) slots?.let { RainSoon.stopping(it, now) } else null
+                        val stop = if (prefs.stopAlert) slots?.let { RainSoon.stopping(it, now, prefs.stopMinutes) } else null
                         if (alert == null && stop != null && ComfortStore.claimRainStop(ctx)) {
                             val text = ComfortText("雨快停了", if (stop <= 5) "幾分鐘內雨就會停" else "大約 $stop 分鐘後雨停",
                                 if (stop <= 5) "雨幾分鐘內就會停，可以準備出門了。" else "大約 $stop 分鐘後雨停，之後半小時以上不會再下。")

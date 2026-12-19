@@ -93,6 +93,7 @@
 03c86e52	Balancement à six temps · 102 BPM
 03c9a1b6	Ombres
 03ed15e1	Vérifie la météo à l’heure prévue et ne prévient que si toutes les conditions sont remplies.
+03fb12d4	Vous prévient quand il pleut et que la pluie s'arrêtera dans {0} minutes.
 040b9ca7	Pause
 040ca4f2	Actualiser
 0421b3ce	Arrivée dans environ {0} minutes. Préparez-vous à descendre et n’oubliez pas vos affaires.
@@ -2568,6 +2569,7 @@
 760177be	Ouvrir les réglages de notification
 7606487b	Privilégier Samsung TTS
 761dcbac	Les modèles estiment un air trouble et une faible visibilité. Consultez la qualité de l’air mesurée par le ministère de l’Environnement et les alertes de la CWA. Ce n’est pas un avis officiel de tempête de poussière.
+76440da0	Combien de temps avant la fin
 764d3b1a	Caressez-le, touchez-le ou appuyez longuement pour un câlin
 76668d14	{0} marqué
 7669b4a0	Format d'empreinte APK invalide
@@ -2640,6 +2642,7 @@
 79c40a26	Yilan
 79cddf65	Ce lanceur ne permet pas l’ajout depuis l’app. Appui long sur l’écran d’accueil › Widgets › thinn-khì.
 79d29eaa	Les lieux que vous recherchez et choisissez sont ajoutés ici.
+79e7647b	Début du mode silencieux
 7a0f74dd	Non défini
 7a327141	Normal
 7a3ff2b9	Effet miroir caméra avant
@@ -2755,6 +2758,7 @@
 7f45081e	Certains téléphones Xiaomi / OPPO / vivo limitent les mises à jour en arrière-plan. Pour des rappels plus fiables, réglez si besoin la batterie de l’app sur « Aucune restriction » dans ses paramètres. La consommation peut augmenter.
 7f63baa0	Plus frais qu’aujourd’hui
 7f8acd74	Surveiller automatiquement à l’ouverture de l’app
+7fa1341c	Fin du mode silencieux
 7fbdddcd	NNE
 7fc20de5	Ville
 7fc8aee0	{1} % de risque de pluie d’ici {0}
@@ -4270,6 +4274,7 @@ c2d43c0a	Max. aujourd'hui vs il y a un an
 c2ec65d5	Les notifications de thinn-khì sont désactivées sur cet appareil ; activités en direct et rappels ne peuvent pas s’afficher. Activez d’abord les notifications.
 c306a0bc	{0}° de plus qu'hier
 c33f18ae	Horloge
+c33fe600	Étoiles
 c344354a	Réinitialiser la carte
 c34b35dc	respectez la limitation
 c350e23d	Now Bar et puce de la barre d’état
@@ -4381,6 +4386,7 @@ c8abafc2	Position : toujours autoriser
 c8b45552	Alertes séisme, avertissements et alarmes vous parviendront à temps.
 c8c1b776	Rappel de descente : {0}
 c8c3d725	Routes fermées
+c8d260f6	Goutte de pluie
 c8d489d7	Ensoleillé aujourd’hui, 25°, idéal pour une promenade
 c8d7dc88	Préparation du téléchargement…
 c8e748f3	Température, vent, précipitations, distance et pression

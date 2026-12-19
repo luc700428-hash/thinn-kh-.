@@ -25,7 +25,9 @@ internal object RadarMapStyle {
 }
 
 internal fun DrawScope.drawRadarLayers(camera:RadarCamera,density:Float,
-    base:Map<RadarTile,ImageBitmap>,echoes:Map<RadarTile,ImageBitmap>,opacity:Float,dark:Boolean) {
+    base:Map<RadarTile,ImageBitmap>,echoes:Map<RadarTile,ImageBitmap>,opacity:Float,dark:Boolean,
+    /** r124: echo tiles drawn about one to one (the sharp still picture) are filtered, not blocky. */
+    smooth:Boolean=false) {
     val world=camera.world(density)
     fun paint(images:Map<RadarTile,ImageBitmap>,alpha:Float,filter:ColorFilter?,sampling:FilterQuality) {
         images.entries.sortedBy{it.key.z}.forEach {(tile,img)->
@@ -41,6 +43,6 @@ internal fun DrawScope.drawRadarLayers(camera:RadarCamera,density:Float,
     clipRect {
         paint(base,1f,RadarMapStyle.baseFilter(dark),FilterQuality.Low)
         // Beyond native coverage, retain the source cells rather than smear them.
-        paint(echoes,opacity.coerceIn(0f,1f),null,if(camera.zoom>RadarTilePolicy.RADAR_MAX_ZOOM)FilterQuality.None else FilterQuality.Low)
+        paint(echoes,opacity.coerceIn(0f,1f),null,if(camera.zoom>RadarTilePolicy.RADAR_MAX_ZOOM&&!smooth)FilterQuality.None else FilterQuality.Low)
     }
 }

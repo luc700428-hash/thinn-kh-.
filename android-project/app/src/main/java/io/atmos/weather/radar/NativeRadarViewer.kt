@@ -179,6 +179,11 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
             }}finally{radarFetching=false}
         }
     }
+    // r124: a picture that failed to load is tried again by itself (it used to stay missing until
+    // 重新讀取, and the play button waited for it forever).
+    LaunchedEffect(radarFailure,radarFetching) {
+        if(radarFailure&&!radarFetching){delay(6_000);seekRetry++}
+    }
     val readyCount=frames.count{complete(it.path)}
     // Ready as soon as every observation covers the view: motion fields smooth the playback when
     // they are done, and until then the frames cross-fade.
@@ -207,6 +212,18 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
                         endHold+=elapsed
                         if(endHold>=700_000_000L){position=0f;endHold=0}
                     } else {position=RadarPlayback.advance(position,elapsed,frames.size);endHold=0}
+                } else {
+                    // r124: play at once, over the pictures that have arrived (one step per picture,
+                    // round and round); the rest join in as they load.
+                    endHold+=elapsed
+                    if(endHold>=(RadarPlayback.MILLIS_PER_OBSERVATION*1_000_000).toLong()) {
+                        endHold=0
+                        val loaded=frames.indices.filter{complete(frames[it].path)}
+                        if(loaded.isNotEmpty()) {
+                            val now=position.roundToInt()
+                            position=(loaded.firstOrNull{it>now}?:loaded.first()).toFloat()
+                        }
+                    }
                 }
             }
         }
@@ -223,6 +240,29 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
         if(prepared!=null)memory.scene=prepared
         return prepared?:memory.scene
     }
+    // r124: the picture you stop on is redrawn from the source at the screen's own sharpness. The
+    // pictures kept for playback are few and coarse (memory), so zoomed in they were stretched and
+    // looked blurry; when the time bar rests on one picture, its own tiles at full detail replace it.
+    val detailWanted by remember(cameraState,size,density,cwa){derivedStateOf{
+        if(!cwa)emptyList() else CwaHighDefinitionRadar.detailTiles(camera,size.width.toFloat(),size.height.toFloat(),density)}}
+    val stillFrame by remember{derivedStateOf{
+        if(playing)null else frames.getOrNull(position.roundToInt())?.takeIf{abs(position-position.roundToInt())<.01f}}}
+    var detail by remember(cwa){mutableStateOf<Pair<String,Map<RadarTile,ImageBitmap>>?>(null)}
+    LaunchedEffect(stillFrame,detailWanted,tileRetry) {
+        val frame=stillFrame?:return@LaunchedEffect
+        val want=detailWanted
+        if(want.isEmpty())return@LaunchedEffect
+        delay(250)
+        val have=detail?.takeIf{it.first==frame.path}?.second.orEmpty().filterKeys{it in want}
+        val missing=want.filter{it !in have}
+        if(missing.isEmpty()){detail=frame.path to have;return@LaunchedEffect}
+        val images=try{CwaHighDefinitionRadar.detail(context,frame,missing)}
+            catch(cancel:CancellationException){throw cancel}catch(_:Exception){emptyMap()}
+        detail=frame.path to (have+images)
+    }
+    val sharp by remember{derivedStateOf{
+        val frame=stillFrame;val d=detail;val want=detailWanted
+        if(frame==null||d==null||d.first!=frame.path||want.isEmpty()||!d.second.keys.containsAll(want))null else d.second.filterKeys{it in want}}}
     val painter=remember{RadarTemporalPainter()}
     val fetching=baseFetching||radarFetching
     val tileFailure=baseFailure||radarFailure
@@ -246,7 +286,9 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
                 }
             }) {
                 drawRadarLayers(camera,density,overview.filterKeys{o->base.keys.none{it.z==o.z&&it.x==o.x&&it.y==o.y}}+base,emptyMap(),opacity,dark)
-                sceneAt(position)?.let{painter.draw(this,camera,density,it,opacity)}
+                val crisp=sharp
+                if(crisp!=null)drawRadarLayers(camera,density,emptyMap(),crisp,opacity,dark,smooth=true)
+                else sceneAt(position)?.let{painter.draw(this,camera,density,it,opacity)}
                 val world=camera.world(density)
                 val dx=((RadarProjection.x(longitude)-RadarProjection.x(camera.longitude)+1.5)%1-.5)*world
                 val point=Offset((size.width/2+dx).toFloat(),(size.height/2+(RadarProjection.y(latitude)-RadarProjection.y(camera.latitude))*world).toFloat())
@@ -284,7 +326,7 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
             io.atmos.weather.ui.MapRoundButton(Icons.Rounded.MyLocation,"回到選擇地點",{camera=if(cwa&&!CwaHighDefinitionRadar.covers(latitude,longitude))RadarCamera() else RadarCamera(latitude,longitude,6.5).normalized()})
         }
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(bottom=io.atmos.weather.ui.workspaceBottomPadding(0.dp)).padding(horizontal=12.dp,vertical=10.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-            io.atmos.weather.ui.MapTimelineCard(playing,(animationReady||playing)&&frames.size>1&&!reduce,{if(!playing&&position>=frames.lastIndex)position=0f;playing=!playing},
+            io.atmos.weather.ui.MapTimelineCard(playing,frames.size>1&&!reduce,{if(!playing&&position>=frames.lastIndex)position=0f;playing=!playing},
                 timeline={m->io.atmos.weather.ui.MapTimeline(position,frames.size,frames.size,{seekTo(it)},m,snap=false,enabled=frames.size>1)}) {
                 io.atmos.weather.ui.MapChip("前一張",false,Modifier.weight(1f),enabled=frames.size>1){seekTo(RadarPlayback.step(position,-1,frames.indices.toList()))}
                 io.atmos.weather.ui.MapChip("最新",atLatest,Modifier.weight(1f),enabled=frames.isNotEmpty()){seekTo(frames.lastIndex.toFloat())}

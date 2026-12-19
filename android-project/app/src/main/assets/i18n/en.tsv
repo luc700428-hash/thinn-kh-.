@@ -93,6 +93,7 @@
 03c86e52	Six-beat swing · 102 BPM
 03c9a1b6	Shadows
 03ed15e1	Checks the weather at the set time and notifies only if all conditions are met.
+03fb12d4	Tells you while it rains, when it will stop within {0} minutes.
 040b9ca7	Pause
 040ca4f2	Refresh
 0421b3ce	Arriving in about {0} minutes. Get ready to alight and remember your belongings.
@@ -2568,6 +2569,7 @@
 760177be	Open system notification settings
 7606487b	Prefer Samsung TTS
 761dcbac	Weather models estimate hazy air and low visibility. Check measured air quality from the Ministry of Environment and CWA warnings. This is not an official dust storm notice.
+76440da0	How early before it stops
 764d3b1a	Pet it, tap it, or long-press for a hug
 76668d14	Marked {0}
 7669b4a0	Invalid APK fingerprint format
@@ -2640,6 +2642,7 @@
 79c40a26	Yilan
 79cddf65	This launcher can’t add widgets from the app. Long-press the home screen › Widgets › thinn-khì.
 79d29eaa	Places you search for and choose are added here.
+79e7647b	Quiet hours start
 7a0f74dd	Not set
 7a327141	Typical
 7a3ff2b9	Mirror front camera
@@ -2755,6 +2758,7 @@
 7f45081e	Some Xiaomi / OPPO / vivo phones restrict background updates. For more reliable alerts, go to app settings and set the battery policy to "No restrictions" if needed. Battery use may increase.
 7f63baa0	Cooler than today
 7f8acd74	Monitor automatically when the app opens
+7fa1341c	Quiet hours end
 7fbdddcd	NNE
 7fc20de5	City
 7fc8aee0	{1}% chance of rain within {0}
@@ -4270,6 +4274,7 @@ c2d43c0a	Today's high vs a year ago
 c2ec65d5	Notifications for thinn-khì are off on this device, so live activities and other reminders can't show. Please turn on notifications first.
 c306a0bc	{0}° warmer than yesterday
 c33f18ae	Clock
+c33fe600	Stars
 c344354a	Reset map
 c34b35dc	please keep to the limit
 c350e23d	Now Bar and status-bar chip
@@ -4381,6 +4386,7 @@ c8abafc2	Location: Allow all the time
 c8b45552	Earthquake alerts, warnings and alarms will reach you on time.
 c8c1b776	Alight reminder: {0}
 c8c3d725	Road closures
+c8d260f6	Raindrop
 c8d489d7	Sunny today, 25°, a good day for a walk
 c8d7dc88	Preparing the download…
 c8e748f3	Temperature, wind speed, rainfall, distance and pressure

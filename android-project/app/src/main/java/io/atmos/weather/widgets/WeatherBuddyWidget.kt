@@ -176,18 +176,25 @@ internal fun bullRemote(context:Context,d:OpticalWidgetData,motion:Boolean):Remo
 /**
  * A tap on the buddy in a widget: a pat. A light tap is felt at once, every widget redraws with the
  * buddy hopping and answering, and a few seconds later it settles back.
+ *
+ * The broadcast must end within a few milliseconds. Before r126 it read the settings on the main
+ * thread and then held the broadcast open across two full redraws of all eight widgets plus the
+ * 3.4 s reaction; a slow redraw pushed it past Android's limit and the app was reported as not
+ * responding. Now the pat itself runs off the main thread, both redraws go to WorkManager, and the
+ * broadcast is finished as soon as the pat is recorded (at most a few seconds, never a redraw).
  */
 class BuddyPetReceiver:android.content.BroadcastReceiver(){
     override fun onReceive(context:Context,intent:android.content.Intent){
-        val line=runCatching{BuddyMood.pet(context)}.getOrNull()?:return
-        BuddyMood.startReaction(context,line)
-        runCatching{feel(context)}
+        val app=context.applicationContext
         val pending=goAsync()
-        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob()+kotlinx.coroutines.Dispatchers.IO).launch {
             try {
-                runCatching{WidgetSync.refreshAll(context)}
-                kotlinx.coroutines.delay(BuddyMood.REACTION_MS+200L)
-                runCatching{WidgetSync.refreshAll(context)}
+                kotlinx.coroutines.withTimeoutOrNull(PAT_BUDGET_MS) {
+                    val line=runCatching{BuddyMood.pet(app)}.getOrNull()?:return@withTimeoutOrNull
+                    runCatching{BuddyMood.startReaction(app,line)}
+                    runCatching{feel(app)}
+                    runCatching{BuddyPetRedraw.schedule(app)}
+                }
             } finally {pending.finish()}
         }
     }
@@ -202,5 +209,37 @@ class BuddyPetReceiver:android.content.BroadcastReceiver(){
             .compose().takeIf{vibrator.areAllPrimitivesSupported(android.os.VibrationEffect.Composition.PRIMITIVE_CLICK,
                 android.os.VibrationEffect.Composition.PRIMITIVE_QUICK_RISE)}
             ?:android.os.VibrationEffect.createPredefined(android.os.VibrationEffect.EFFECT_CLICK))
+    }
+    companion object {
+        /** The broadcast is never held longer than this, whatever the disk or WorkManager does. */
+        const val PAT_BUDGET_MS=4_000L
+    }
+}
+
+/**
+ * The two widget redraws a pat needs: one now (the buddy hops and answers) and one after the
+ * reaction ends (it settles back). Both run in WorkManager, not in the tap's broadcast.
+ * Taps in quick succession share one redraw now, and each tap pushes the settle redraw back.
+ */
+object BuddyPetRedraw {
+    internal const val NOW="thinn-buddy-pet-now"
+    internal const val SETTLE="thinn-buddy-pet-settle"
+    fun schedule(context:Context){
+        val work=androidx.work.WorkManager.getInstance(context)
+        work.enqueueUniqueWork(NOW,androidx.work.ExistingWorkPolicy.KEEP,
+            androidx.work.OneTimeWorkRequestBuilder<BuddyPetRedrawWorker>().build())
+        work.enqueueUniqueWork(SETTLE,androidx.work.ExistingWorkPolicy.REPLACE,
+            androidx.work.OneTimeWorkRequestBuilder<BuddyPetRedrawWorker>()
+                .setInitialDelay(BuddyMood.REACTION_MS+200L,java.util.concurrent.TimeUnit.MILLISECONDS).build())
+    }
+}
+
+class BuddyPetRedrawWorker(context:Context,params:androidx.work.WorkerParameters):androidx.work.CoroutineWorker(context,params){
+    override suspend fun doWork():androidx.work.ListenableWorker.Result {
+        return try {
+            WidgetSync.refreshAll(applicationContext)
+            androidx.work.ListenableWorker.Result.success()
+        } catch(cancel:kotlinx.coroutines.CancellationException){throw cancel}
+        catch(_:Exception){androidx.work.ListenableWorker.Result.success()}
     }
 }

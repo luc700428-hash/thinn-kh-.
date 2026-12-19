@@ -115,11 +115,13 @@ fun rememberLiveNotices(snapshot: WeatherSnapshot?, previewNow: Instant? = null,
  */
 @Composable
 fun LiveNoticesPage(snapshot: WeatherSnapshot?, onClose: () -> Unit) {
+    // r125: full screen, behind the status and navigation bars, over the weather page's own sky.
     io.atmos.weather.ui.WorkspacePageDialog(onDismissRequest = onClose,
-        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
-        io.atmos.weather.ui.AppSystemBars(true)
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+        edgeToEdge = true) {
+        io.atmos.weather.ui.AppSystemBars(true, transparentNavigation = true)
         val (notices, now) = rememberLiveNotices(snapshot)
-        LiveNoticesContent(snapshot?.city?.name, notices, now, zoneOf(snapshot), onClose = onClose)
+        LiveNoticesContent(snapshot?.city?.name, notices, now, zoneOf(snapshot), scene = snapshot, onClose = onClose)
     }
 }
 
@@ -147,7 +149,15 @@ private fun skyOf(k: LiveNotices.Kind?): List<Color> = when (k) {
 
 @Composable
 internal fun LiveNoticesContent(place: String?, notices: List<LiveNotices.Notice>, now: Instant, zone: ZoneId,
-                                previewOnly: Boolean = false, onClose: () -> Unit) {
+                                previewOnly: Boolean = false, scene: WeatherSnapshot? = null, onClose: () -> Unit) {
+    // r125: with the weather at hand, the page stands on the weather page's own sky and animation
+    // (the same scene as the home page); without it (previews), its own colour and rain as before.
+    if (scene != null) {
+        io.atmos.weather.presentation.home.WeatherSceneBackground(scene, Modifier.testTag("live-notices")) {
+            LiveNoticesBody(place, notices, now, zone, previewOnly, onClose)
+        }
+        return
+    }
     val sky = skyOf(notices.firstOrNull()?.kind)
     val top by animateColorAsState(sky[0], tween(700), label = "live-sky-0")
     val mid by animateColorAsState(sky[1], tween(700), label = "live-sky-1")
@@ -159,6 +169,12 @@ internal fun LiveNoticesContent(place: String?, notices: List<LiveNotices.Notice
             val peak = wet.flatMap { it.slots }.maxOfOrNull { it.mm * 4 } ?: 0.0
             RealRain(Modifier.matchParentSize(), if (storm) .9f else (kotlin.math.ln(1 + peak) / kotlin.math.ln(31.0)).toFloat().coerceIn(.3f, 1f), storm)
         }
+        LiveNoticesBody(place, notices, now, zone, previewOnly, onClose)
+    }
+}
+
+@Composable
+private fun LiveNoticesBody(place: String?, notices: List<LiveNotices.Notice>, now: Instant, zone: ZoneId, previewOnly: Boolean, onClose: () -> Unit) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.CenterStart) {
                 io.atmos.weather.ui.IOS27RoundControl("‹", onClose, fill = Color.White.copy(alpha = .14f), foreground = Ink)
@@ -186,7 +202,6 @@ internal fun LiveNoticesContent(place: String?, notices: List<LiveNotices.Notice
                 }
             }
         }
-    }
 }
 
 /** One line under the title: how many are on now, how many are coming, and how many are official. */

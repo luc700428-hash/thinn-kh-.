@@ -39,7 +39,9 @@ class UpdateCheckWorker(context:Context, params:WorkerParameters): CoroutineWork
         val message=NotificationCompat.Builder(ctx,ThinnNotificationChannels.channelId(ctx, ThinnNotificationChannels.Type.UPDATES))
             .setSmallIcon(android.R.drawable.stat_sys_download_done)
             .setContentTitle(io.atmos.weather.ui.I18n.t(title)).setContentText(io.atmos.weather.ui.I18n.t(detail)).setStyle(NotificationCompat.BigTextStyle().bigText(io.atmos.weather.ui.I18n.t(detail)))
-            .setAutoCancel(true).setContentIntent(go).setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setAutoCancel(true).setContentIntent(go).setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
+            // r124: pops up on screen like other important notices (Android 7 and older read this).
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
             .build()
         if (WeatherNotificationDispatcher.post(ctx,752,message,title,detail,XiaomiFocusBridge.Kind.APP_UPDATE)) {
             store.edit().putString("last_update_notified",version).apply()
@@ -53,17 +55,19 @@ class UpdateCheckWorker(context:Context, params:WorkerParameters): CoroutineWork
                     .getBoolean("check_updates_automatically",true)) {
                 manager.cancelUniqueWork("thinn_update_auto_check")
                 manager.cancelUniqueWork("thinn_update_auto_check_4h")
+                manager.cancelUniqueWork("thinn_update_auto_check_1h")
                 return
             }
-            // Every four hours (it was twelve, and a new version could go a whole day unannounced),
-            // only with a network.
-            val req=PeriodicWorkRequestBuilder<UpdateCheckWorker>(4,TimeUnit.HOURS)
-                .setInitialDelay(1,TimeUnit.HOURS)
+            // r124: every hour (it was four, and a version published in the morning could stay
+            // unannounced until the afternoon), only with a network.
+            val req=PeriodicWorkRequestBuilder<UpdateCheckWorker>(1,TimeUnit.HOURS)
+                .setInitialDelay(15,TimeUnit.MINUTES)
                 .setConstraints(androidx.work.Constraints.Builder().setRequiredNetworkType(androidx.work.NetworkType.CONNECTED).build())
                 .build()
             manager.enqueueUniquePeriodicWork(
-                "thinn_update_auto_check_4h",ExistingPeriodicWorkPolicy.KEEP,req)
+                "thinn_update_auto_check_1h",ExistingPeriodicWorkPolicy.KEEP,req)
             manager.cancelUniqueWork("thinn_update_auto_check")
+            manager.cancelUniqueWork("thinn_update_auto_check_4h")
             checkSoon(context)
         }
 

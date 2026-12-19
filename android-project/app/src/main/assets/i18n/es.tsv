@@ -93,6 +93,7 @@
 03c86e52	Swing de seis tiempos · 102 BPM
 03c9a1b6	Sombras
 03ed15e1	A la hora indicada se comprueba el tiempo y solo se avisa si se cumplen todas las condiciones.
+03fb12d4	Te avisa cuando llueve y parará en {0} minutos.
 040b9ca7	Pausa
 040ca4f2	Actualizar
 0421b3ce	Llegada en unos {0} minutos. Prepárate para bajar y no olvides tus pertenencias.
@@ -2568,6 +2569,7 @@
 760177be	Abrir ajustes de notificaciones
 7606487b	Preferir Samsung TTS
 761dcbac	Los modelos meteorológicos estiman aire turbio y baja visibilidad. Consulta la calidad del aire medida por el Ministerio de Medio Ambiente y los avisos de la CWA. No es un aviso oficial de tormenta de polvo.
+76440da0	Cuánto antes de que pare
 764d3b1a	Acarícialo, tócalo o mantén pulsado para abrazarlo
 76668d14	{0} marcado
 7669b4a0	Formato de huella del APK no válido
@@ -2640,6 +2642,7 @@
 79c40a26	Yilan
 79cddf65	Este launcher no permite añadir desde la app. Mantén pulsada la pantalla de inicio › Widgets › thinn-khì.
 79d29eaa	Los lugares que busques y elijas se añadirán aquí.
+79e7647b	Inicio de no molestar
 7a0f74dd	Sin configurar
 7a327141	Normal
 7a3ff2b9	Reflejar cámara frontal
@@ -2755,6 +2758,7 @@
 7f45081e	Algunos teléfonos Xiaomi / OPPO / vivo, entre otros, restringen las actualizaciones en segundo plano. Para alertas más fiables, ve a los ajustes de la app y cambia la política de batería a «Sin restricciones» si hace falta. El consumo de batería puede aumentar.
 7f63baa0	Más fresco que hoy
 7f8acd74	Monitorear automáticamente al abrir la app
+7fa1341c	Fin de no molestar
 7fbdddcd	NNE
 7fc20de5	Ciudad
 7fc8aee0	{1}% de probabilidad de lluvia en {0}
@@ -4270,6 +4274,7 @@ c2d43c0a	Máx. de hoy vs hace un año
 c2ec65d5	Las notificaciones de thinn-khì están desactivadas en este dispositivo, así que no se pueden mostrar actividades en vivo ni otros recordatorios. Activa primero las notificaciones.
 c306a0bc	{0}° más que ayer
 c33f18ae	Reloj
+c33fe600	Estrellas
 c344354a	Restablecer mapa
 c34b35dc	respeta el límite
 c350e23d	Now Bar y chip de la barra de estado
@@ -4381,6 +4386,7 @@ c8abafc2	Ubicación: permitir siempre
 c8b45552	Las alertas de sismo, avisos y alarmas te llegarán a tiempo.
 c8c1b776	Aviso de bajada: {0}
 c8c3d725	Carretera cortada
+c8d260f6	Gota de lluvia
 c8d489d7	Hoy está soleado, 25°, un buen día para pasear
 c8d7dc88	Preparando la descarga…
 c8e748f3	Temperatura, viento, precipitación, distancia y presión

@@ -93,6 +93,7 @@
 03c86e52	Ayunan enam ketuk · 102 BPM
 03c9a1b6	Bayangan
 03ed15e1	Memeriksa cuaca pada waktunya dan hanya memberi tahu jika semua syarat terpenuhi.
+03fb12d4	Memberi tahu saat hujan akan berhenti dalam {0} menit.
 040b9ca7	Jeda
 040ca4f2	Muat ulang
 0421b3ce	Tiba sekitar {0} menit lagi. Bersiaplah turun dan jangan lupa barang bawaan Anda.
@@ -2568,6 +2569,7 @@
 760177be	Buka pengaturan notifikasi sistem
 7606487b	Utamakan Samsung TTS
 761dcbac	Model cuaca memperkirakan udara keruh dan jarak pandang rendah. Periksa kualitas udara terukur Kementerian Lingkungan dan peringatan CWA. Ini bukan pemberitahuan resmi badai debu.
+76440da0	Berapa lama sebelum berhenti
 764d3b1a	Elus, ketuk, atau tekan lama untuk memeluk
 76668d14	{0} ditandai
 7669b4a0	Format sidik jari APK tidak valid
@@ -2640,6 +2642,7 @@
 79c40a26	Yilan
 79cddf65	Peluncur ini tidak bisa menambah dari aplikasi. Tekan lama layar utama › Widget › thinn-khì.
 79d29eaa	Tempat yang Anda cari dan pilih akan ditambahkan di sini.
+79e7647b	Mulai jam tenang
 7a0f74dd	Belum diatur
 7a327141	Biasa
 7a3ff2b9	Cermin kamera depan
@@ -2755,6 +2758,7 @@
 7f45081e	Beberapa ponsel Xiaomi / OPPO / vivo membatasi pembaruan latar belakang. Agar pengingat lebih andal, buka setelan aplikasi dan ubah kebijakan baterai menjadi "Tanpa batasan" bila perlu. Pemakaian baterai dapat meningkat.
 7f63baa0	Lebih dingin dari hari ini
 7f8acd74	Pantau otomatis saat aplikasi dibuka
+7fa1341c	Selesai jam tenang
 7fbdddcd	UTL
 7fc20de5	Kota
 7fc8aee0	Peluang hujan dalam {0} {1}%
@@ -4270,6 +4274,7 @@ c2d43c0a	Tertinggi hari ini vs tahun lalu
 c2ec65d5	Notifikasi thinn-khì dinonaktifkan di perangkat ini, jadi aktivitas langsung dan pengingat lainnya tidak dapat tampil. Aktifkan notifikasi terlebih dahulu.
 c306a0bc	{0}° lebih hangat dari kemarin
 c33f18ae	Jam
+c33fe600	Bintang
 c344354a	Atur ulang peta
 c34b35dc	harap patuhi batas kecepatan
 c350e23d	Now Bar dan chip bilah status
@@ -4381,6 +4386,7 @@ c8abafc2	Lokasi: Izinkan sepanjang waktu
 c8b45552	Peringatan gempa, peringatan cuaca, dan alarm akan sampai tepat waktu.
 c8c1b776	Pengingat turun: {0}
 c8c3d725	Penutupan jalan
+c8d260f6	Tetes hujan
 c8d489d7	Hari ini cerah, 25°, cocok untuk jalan-jalan
 c8d7dc88	Menyiapkan unduhan…
 c8e748f3	Suhu, kecepatan angin, curah hujan, jarak, dan tekanan

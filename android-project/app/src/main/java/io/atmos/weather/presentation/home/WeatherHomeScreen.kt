@@ -1201,60 +1201,10 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                         "通知" -> {
                 Text("天氣警特報提醒",color=White,fontSize=17.sp)
                 Spacer(Modifier.height(13.dp))
-                var selectedNotificationTone by remember { mutableStateOf(ThinnNotificationChannels.selectedToneId(context)) }
                 Text("通知音 · 20 款任選",color=White,fontSize=19.sp,fontWeight=FontWeight.SemiBold)
                 Spacer(Modifier.height(9.dp))
-                var toneStyle by remember { mutableStateOf(ThinnNotificationChannels.tone(selectedNotificationTone).style) }
-                io.atmos.weather.ui.GlassChoiceGroup(ThinnNotificationChannels.styles.map{it.second},
-                    ThinnNotificationChannels.styles.indexOfFirst{it.first==toneStyle},{toneStyle=ThinnNotificationChannels.styles[it].first})
-                Spacer(Modifier.height(9.dp))
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
-                    .background(White.copy(alpha=.075f))
-                    .border(1.dp,White.copy(alpha=.13f),RoundedCornerShape(22.dp))
-                    .padding(vertical=4.dp)) {
-                    androidx.compose.runtime.key(toneStyle) {
-                    ThinnNotificationChannels.tones.filter{it.style==toneStyle}.forEachIndexed { toneIndex, tone ->
-                        val selected = selectedNotificationTone == tone.id
-                        Row(Modifier.fillMaxWidth().iosAppear(toneIndex)
-                            .clickable {
-                                hapticEngine.play(HapticEngine.Event.TAP)
-                                selectedNotificationTone = tone.id
-                                ThinnNotificationChannels.select(context, tone.id)
-                            }
-                            .padding(start=9.dp,end=9.dp,top=4.dp,bottom=4.dp),
-                            verticalAlignment=Alignment.CenterVertically) {
-                            Box(Modifier.size(22.dp).clip(CircleShape)
-                                .border(1.4.dp,if(selected) brandColor(0xFFA6E0CF) else TextSoft,CircleShape)
-                                .background(if(selected) brandColor(0xFF328D74) else Color.Transparent),
-                                contentAlignment=Alignment.Center) {
-                                if(selected) Box(Modifier.size(9.dp).background(White,CircleShape))
-                            }
-                            Column(Modifier.weight(1f)) {
-                                Text(tone.title,color=White,fontSize=16.sp,fontWeight=if(selected) FontWeight.SemiBold else FontWeight.Normal)
-                                Text(tone.description,color=TextSoft,fontSize=14.sp)
-                            }
-                            Box(Modifier.size(45.dp).clip(CircleShape)
-                                .background(White.copy(alpha=.15f))
-                                .clickable {
-                                    hapticEngine.play(HapticEngine.Event.TAP)
-                                    ThinnNotificationChannels.playPreview(context,tone.id)
-                                },contentAlignment=Alignment.Center) {
-                                Text("▶",color=MaterialTheme.colorScheme.primary,fontSize=18.sp)
-                            }
-                        }
-                    }
-                    }
-                }
-                Spacer(Modifier.height(9.dp))
-                Text("目前使用：${ThinnNotificationChannels.tone(selectedNotificationTone).title} · 更換後的新通知生效",color=White,fontSize=14.sp)
-                OutlinedButton(onClick={
-                    hapticEngine.play(HapticEngine.Event.TAP)
-                    previewScope.launch {
-                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                            ThinnNotificationChannels.sendTest(context)
-                        }
-                    }
-                },modifier=Modifier.fillMaxWidth()) { Text("使用所選音效發送測試通知",color=White,fontSize=14.sp) }
+                // r124: the sound picker in the app's current glass style (segments, glass card, check marks).
+                io.atmos.weather.ui.NotificationTonePicker(White,TextSoft)
 
                 if (XiaomiFocusBridge.isXiaomi()) {
                     Spacer(Modifier.height(10.dp))
@@ -1658,6 +1608,39 @@ private fun TemperatureCurve(hours: List<HourlyWeather>, modifier: Modifier=Modi
     }
 }
 
+
+/**
+ * r125: the weather page's own sky for another full-screen page (即時通知): the same sky colours,
+ * clouds, sun or stars, and the same falling rain, snow and lightning for this place's weather now,
+ * so the two pages look like one. A soft dark veil keeps white text readable on a pale sky.
+ */
+@Composable
+internal fun WeatherSceneBackground(snapshot: WeatherSnapshot, modifier: Modifier = Modifier, veil: Float = .30f,
+                                    content: @Composable BoxScope.() -> Unit) {
+    val isNight = !snapshot.isDay
+    val scene = WeatherScenes.classify(snapshot.condition, snapshot.weatherCode, snapshot.visibilityM)
+    val stormy = scene in setOf(io.atmos.weather.next.WeatherScene.THUNDERSTORM, io.atmos.weather.next.WeatherScene.SEVERE_THUNDERSTORM)
+    val rainy = snapshot.condition in setOf(WeatherCondition.RAIN, WeatherCondition.THUNDERSTORM, WeatherCondition.FREEZING_RAIN, WeatherCondition.HAIL)
+    val heavyRain = snapshot.weatherCode in setOf(65, 67, 82, 95, 96, 99)
+    val hazy = (snapshot.aerosolOpticalDepth ?: 0.0) >= .45 || snapshot.condition in setOf(WeatherCondition.HAZE, WeatherCondition.DUST, WeatherCondition.DUST_STORM)
+    val hour = runCatching { java.time.ZonedDateTime.now(ZoneId.of(snapshot.timeZoneId ?: "Asia/Taipei")).hour }.getOrDefault(12)
+    val sky = WeatherSkyPalette.create(WeatherDayPhase.resolve(!isNight, hour), if (isNight) 1f else 0f,
+        if (stormy) 1f else if (rainy) .65f else if (hazy) .4f else 0f)
+    val style = WeatherPhysicsStyle.forScene(scene)
+    val reduced = io.atmos.weather.ui.rememberAppleReduceMotion()
+    val motion: State<Float> = if (reduced) rememberUpdatedState(0f) else io.atmos.weather.ui.rememberDecorPhase(12000)
+    val wind = maxOf(snapshot.windKmh ?: 0.0, (snapshot.windGustKmh ?: 0.0) * .72).takeIf { it.isFinite() }?.toFloat() ?: 0f
+    val signedWind = wind * (-kotlin.math.sin(Math.toRadians((snapshot.windDirectionDeg ?: 270).toDouble()))).toFloat().let { if (kotlin.math.abs(it) < .22f) 1f else it }
+    io.atmos.weather.ui.RainCollisionScene(style.rain, signedWind, modifier.fillMaxSize(), style = style,
+        strongWind = (snapshot.windKmh ?: 0.0) >= 39.0 || (snapshot.windGustKmh ?: 0.0) >= 50.0, lightBackdrop = !sky.dark, active = !reduced) {
+        Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(sky.top, sky.middle, sky.bottom))))
+        SkyEffects(snapshot.condition, isNight, heavyRain, hazy, if (reduced) 0f else 1f, motion, 0f, 0,
+            snapshot.windKmh ?: 0.0, snapshot.weatherCode, snapshot.visibilityM)
+        if (veil > 0f) Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(
+            Color.Black.copy(alpha = veil * .8f), Color.Black.copy(alpha = veil), Color.Black.copy(alpha = veil * 1.2f)))))
+        content()
+    }
+}
 
 /** Only the isolated sky layer observes frame-by-frame animation state. */
 @Composable

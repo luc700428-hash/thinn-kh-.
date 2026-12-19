@@ -93,6 +93,7 @@
 03c86e52	Nhịp sáu lệch · 102 BPM
 03c9a1b6	Vùng tối
 03ed15e1	Kiểm tra thời tiết khi đến giờ, chỉ thông báo khi thỏa mãn tất cả điều kiện.
+03fb12d4	Báo khi đang mưa và sẽ tạnh trong {0} phút.
 040b9ca7	Tạm dừng
 040ca4f2	Làm mới
 0421b3ce	Khoảng {0} phút nữa đến ga, hãy chuẩn bị xuống tàu và nhớ mang theo đồ đạc.
@@ -2568,6 +2569,7 @@
 760177be	Mở cài đặt thông báo hệ thống
 7606487b	Ưu tiên Samsung TTS
 761dcbac	Mô hình khí tượng ước tính không khí mờ đục và tầm nhìn thấp. Hãy xem chất lượng không khí đo thực tế của Bộ Môi trường và cảnh báo của CWA. Đây không phải thông báo bão bụi chính thức.
+76440da0	Báo trước khi tạnh bao lâu
 764d3b1a	Vuốt ve, nhấn một cái hoặc nhấn giữ để ôm
 76668d14	Đã đánh dấu {0}
 7669b4a0	Định dạng dấu vân tay APK không hợp lệ
@@ -2640,6 +2642,7 @@
 79c40a26	Nghi Lan
 79cddf65	Trình khởi chạy này không cho thêm từ ứng dụng. Nhấn giữ màn hình chính › Tiện ích › thinn-khì.
 79d29eaa	Địa điểm bạn tìm và chọn sẽ được thêm vào đây.
+79e7647b	Bắt đầu giờ yên lặng
 7a0f74dd	Chưa đặt
 7a327141	Bình thường
 7a3ff2b9	Lật ảnh camera trước
@@ -2755,6 +2758,7 @@
 7f45081e	Một số điện thoại Xiaomi / OPPO / vivo hạn chế cập nhật nền. Để tăng độ tin cậy của nhắc nhở, hãy vào cài đặt ứng dụng và đổi chính sách pin thành "Không hạn chế" nếu cần. Mức dùng pin có thể tăng.
 7f63baa0	Mát hơn hôm nay
 7f8acd74	Tự giám sát khi mở ứng dụng
+7fa1341c	Kết thúc giờ yên lặng
 7fbdddcd	Bắc Đông Bắc
 7fc20de5	Thành phố
 7fc8aee0	Xác suất mưa trong {0}: {1}%
@@ -4270,6 +4274,7 @@ c2d43c0a	Cao nhất hôm nay vs năm ngoái
 c2ec65d5	Thiết bị này đang tắt thông báo của thinn-khì nên hoạt động trực tiếp và các nhắc nhở khác không hiện được. Hãy bật thông báo trước.
 c306a0bc	Cao hơn hôm qua {0}°
 c33f18ae	Đồng hồ
+c33fe600	Đốm sao
 c344354a	Đặt lại bản đồ
 c34b35dc	hãy chạy đúng tốc độ cho phép
 c350e23d	Now Bar và chip thanh trạng thái
@@ -4381,6 +4386,7 @@ c8abafc2	Vị trí: Luôn cho phép
 c8b45552	Cảnh báo động đất, cảnh báo thời tiết và báo thức sẽ đến đúng lúc.
 c8c1b776	Nhắc xuống ga: {0}
 c8c3d725	Đường bị phong tỏa
+c8d260f6	Giọt mưa
 c8d489d7	Hôm nay trời nắng, 25°, rất hợp đi dạo
 c8d7dc88	Đang chuẩn bị tải…
 c8e748f3	Nhiệt độ, tốc độ gió, lượng mưa, khoảng cách và khí áp
