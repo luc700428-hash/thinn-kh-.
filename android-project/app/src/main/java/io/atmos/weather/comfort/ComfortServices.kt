@@ -232,7 +232,7 @@ class ComfortWorker(context: Context, params: WorkerParameters) : CoroutineWorke
                         if (alert != null && ComfortStore.claimRain(ctx)) {
                             // On the lock screen and status bar as a countdown to the rain (Live Update);
                             // an ordinary notification when that cannot be shown.
-                            val outlook = slots.let { RainSoon.outlook(it, now) }
+                            val outlook = slots?.let { RainSoon.outlook(it, now) }
                             val start = now.plusSeconds(alert.minutes * 60L).toEpochMilli()
                             val end = outlook?.stopsInMin?.let { now.plusSeconds(it * 60L).toEpochMilli() }
                             val text = alert.text()
