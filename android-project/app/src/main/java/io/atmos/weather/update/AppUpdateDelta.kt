@@ -22,9 +22,17 @@ object AppUpdateDelta {
         if(start<0) return null
         val block=notes.substring(start+MARKER.length)
             .substringBefore("<!-- END_THINN_INCREMENTAL_CHANGES -->").substringBefore("\n---").substringBefore("<!-- PREVIOUS_")
-        return block.lineSequence().map { it.trim() }
-            .filter { it.startsWith("- ") }.map { it.removePrefix("- ").replace("**", "") }
-            .filter(String::isNotBlank).toList()
+        // r127: a bullet broken after "，" goes on in indented lines; they belong to that bullet.
+        val items=mutableListOf<String>()
+        var inBullet=false
+        for(raw in block.lineSequence()) {
+            val line=raw.trim()
+            if(line.startsWith("- ")){items+=line.removePrefix("- ").replace("**","");inBullet=true}
+            else if(inBullet&&line.isNotEmpty()&&raw.first().isWhitespace()&&!line.startsWith("#"))
+                items[items.lastIndex]=items.last()+line.replace("**","")
+            else inBullet=false
+        }
+        return items.filter(String::isNotBlank)
     }
 
     internal fun displayNotes(notes:String):String {

@@ -1,6 +1,7 @@
 plugins {
     id("org.jetbrains.kotlin.multiplatform")
-    id("com.android.library")
+    // AGP 9: the Android target of a multiplatform module comes from the Android-KMP library plugin.
+    id("com.android.kotlin.multiplatform.library")
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.compose")
 }
@@ -10,7 +11,16 @@ plugins {
 // pieces live in androidMain / iosMain behind small expect/actual bridges.
 kotlin {
     compilerOptions { freeCompilerArgs.add("-Xexpect-actual-classes") }
-    androidTarget { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
+    // Replaces androidTarget {} and the separate android {} block (AGP 9). Host tests are opt-in
+    // with this plugin; they live in src/androidHostTest (was src/androidUnitTest) and run with
+    // :core:testAndroidHostTest (was :core:testDebugUnitTest).
+    androidLibrary {
+        namespace = "io.atmos.weather.core"
+        compileSdk = 36
+        minSdk = 31
+        compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
+        withHostTest { isReturnDefaultValues = true }
+    }
     listOf(iosArm64(), iosSimulatorArm64(), iosX64()).forEach {
         it.binaries.framework { baseName = "ThinnShared"; isStatic = true }
     }
@@ -22,16 +32,7 @@ kotlin {
             implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
         }
         commonTest.dependencies { implementation(kotlin("test")) }
+        // Android host tests run on JUnit 4, as the old unit tests did.
+        getByName("androidHostTest").dependencies { implementation(kotlin("test-junit")) }
     }
-}
-
-android {
-    namespace = "io.atmos.weather.core"
-    compileSdk = 36
-    defaultConfig { minSdk = 31 }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-    testOptions { unitTests.isReturnDefaultValues = true }
 }

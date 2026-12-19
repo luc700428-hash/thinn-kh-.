@@ -1,6 +1,6 @@
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
+    // AGP 9 built-in Kotlin compiles the app's Kotlin; only the Compose compiler plugin is applied.
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
@@ -70,7 +70,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = "17" }
     testOptions {
         // Each device UI test runs in its own process, so the graphics buffers one test creates are
         // released before the next starts. On the SwiftShader CI emulator they otherwise piled up
@@ -100,6 +99,11 @@ android {
     // no-compress list covers .ogg, .mp3 and .wav but not .flac: r106's FLAC notification tones
     // were zipped, could not be opened, and every notification went silent.
     androidResources { noCompress.add("flac") }
+}
+
+// AGP 9 built-in Kotlin: compiler options live in kotlin {} (kotlinOptions inside android {} is gone).
+kotlin {
+    compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
 }
 
 composeCompiler {

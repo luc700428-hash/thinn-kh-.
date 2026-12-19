@@ -64,4 +64,18 @@ class RadarPlaybackTest {
         assertFalse(RadarPlayback.canInterpolate(a,RadarFrame(3000,"b")))
         assertFalse(RadarPlayback.canInterpolate(a,RadarFrame(400,"b")))
     }
+    @Test fun aMissingPictureIsCrossedWithAFadeNotAJump() {
+        val loaded=listOf(0,1,4,5)
+        assertEquals(RadarSample(1,1,0f),RadarPlayback.bridge(1f,loaded))
+        assertEquals(RadarSample(1,4,.5f),RadarPlayback.bridge(2.5f,loaded))
+        assertEquals(RadarSample(5,5,0f),RadarPlayback.bridge(5f,loaded))
+        assertEquals(RadarSample(0,0,0f),RadarPlayback.bridge(-1f,loaded))
+        assertNull(RadarPlayback.bridge(1f,emptyList()))
+        // Three missing pictures take as long as one step.
+        val step=(RadarPlayback.MILLIS_PER_OBSERVATION*1_000_000/20).toLong()
+        var p=1f;repeat(20){p=RadarPlayback.advanceBridged(p,step,6,loaded)}
+        assertEquals(4f,p,.01f)
+        var q=0f;repeat(20){q=RadarPlayback.advanceBridged(q,step,6,(0..5).toList())}
+        assertEquals(1f,q,.01f)
+    }
 }

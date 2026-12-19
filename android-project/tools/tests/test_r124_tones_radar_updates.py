@@ -16,7 +16,7 @@ class SoundPickerRadarAndUpdates(unittest.TestCase):
  def test_radar_plays_without_waiting_for_every_picture(self):
   r=(SRC/'radar/NativeRadarViewer.kt').read_text()
   self.assertIn('io.atmos.weather.ui.MapTimelineCard(playing,frames.size>1&&!reduce,',r)
-  self.assertIn('val loaded=frames.indices.filter{complete(frames[it].path)}',r)
+  self.assertIn('frames.indices.filter{complete(frames[it].path)}',r)
   self.assertIn('if(radarFailure&&!radarFetching){delay(6_000);seekRetry++}',r)
  def test_the_still_picture_is_drawn_sharp(self):
   r=(SRC/'radar/NativeRadarViewer.kt').read_text()

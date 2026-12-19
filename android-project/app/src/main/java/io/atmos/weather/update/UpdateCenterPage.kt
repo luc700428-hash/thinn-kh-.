@@ -303,6 +303,8 @@ private fun ReleaseNotesCard(notes: List<Pair<InstalledReleaseNotes.Kind, String
                         Spacer(Modifier.width(10.dp))
                         Text(line, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
                     }
+                    // An empty line in the notes (after "。") is an empty line on screen.
+                    InstalledReleaseNotes.Kind.GAP -> Spacer(Modifier.height(8.dp))
                     InstalledReleaseNotes.Kind.BULLET -> Row(Modifier.padding(start = 4.dp)) {
                         Box(Modifier.padding(top = 9.dp, end = 10.dp).size(5.dp).clip(CircleShape).background(palette.primary.copy(alpha = .7f)))
                         Text(line, fontSize = 15.sp, lineHeight = 21.sp, color = palette.onSurface)

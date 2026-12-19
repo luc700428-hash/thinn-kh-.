@@ -334,16 +334,32 @@ private fun PlayStoreUpdatePage(onClose: () -> Unit) {
 
 /** The release notes shipped inside this version (assets/current_release_notes.md), parsed for display. */
 internal object InstalledReleaseNotes {
-    enum class Kind { LEAD, SECTION, BULLET }
+    enum class Kind { LEAD, SECTION, BULLET, GAP }
+    /**
+     * r127 layout (asked by the owner): the notes break the line after every "，" and leave an
+     * empty line after "。". Empty lines are kept as GAP (they used to be dropped), and a bullet
+     * that goes on in indented lines stays one bullet with its line breaks.
+     */
     fun parse(text: String): List<Pair<Kind, String>> {
         val body = text.substringAfter("<!-- THINN_INCREMENTAL_CHANGES -->", "").substringBefore("<!-- END_THINN_INCREMENTAL_CHANGES -->")
-        return body.lines().map { it.trim() }.filter { it.isNotEmpty() }.map { line ->
+        val out = mutableListOf<Pair<Kind, String>>()
+        for (raw in body.lines()) {
+            val line = raw.trim()
             when {
-                line.startsWith("### ") -> Kind.SECTION to line.removePrefix("### ").trim()
-                line.startsWith("- ") -> Kind.BULLET to line.removePrefix("- ").trim()
-                else -> Kind.LEAD to line
+                line.isEmpty() -> if (out.isNotEmpty()) out += Kind.GAP to ""
+                line.startsWith("### ") -> {
+                    // A section title has its own space above it.
+                    while (out.lastOrNull()?.first == Kind.GAP) out.removeAt(out.lastIndex)
+                    out += Kind.SECTION to line.removePrefix("### ").trim()
+                }
+                line.startsWith("- ") -> out += Kind.BULLET to line.removePrefix("- ").trim()
+                raw.first().isWhitespace() && out.lastOrNull()?.first == Kind.BULLET ->
+                    out[out.lastIndex] = Kind.BULLET to out.last().second + "\n" + line
+                else -> out += Kind.LEAD to line
             }
         }
+        while (out.lastOrNull()?.first == Kind.GAP) out.removeAt(out.lastIndex)
+        return out
     }
     fun read(ctx: android.content.Context): List<Pair<Kind, String>> =
         runCatching { parse(ctx.assets.open("current_release_notes.md").bufferedReader().use { it.readText() }) }.getOrDefault(emptyList())

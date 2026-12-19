@@ -37,6 +37,31 @@ internal object RadarPlayback {
         val delta=elapsedNanos.coerceIn(0,100_000_000L)/1_000_000.0/MILLIS_PER_OBSERVATION
         return (position+delta).toFloat().coerceIn(0f,(count-1).toFloat())
     }
+    /** r127: the last picture fades into the first when the loop starts again (it used to cut). */
+    const val WRAP_MILLIS=800.0
+    /**
+     * r127: the two loaded pictures around a position and how far between them it is. Used only when
+     * a picture could not be loaded: playback then cross-fades across the gap instead of jumping.
+     * [loaded] is sorted.
+     */
+    fun bridge(position:Float,loaded:List<Int>):RadarSample? {
+        if(loaded.isEmpty())return null
+        val p=position.takeIf{it.isFinite()}?:0f
+        val lower=loaded.lastOrNull{it<=p+.0001f}?:return RadarSample(loaded.first(),loaded.first(),0f)
+        val upper=loaded.firstOrNull{it>=p-.0001f}?:return RadarSample(lower,lower,0f)
+        if(upper<=lower)return RadarSample(lower,lower,0f)
+        return RadarSample(lower,upper,((p-lower)/(upper-lower)).coerceIn(0f,1f))
+    }
+    /** Like [advance], but a gap of missing pictures takes as long as one step, not one per picture. */
+    fun advanceBridged(position:Float,elapsedNanos:Long,count:Int,loaded:List<Int>):Float {
+        if(count<=1)return 0f
+        val p=position.takeIf{it.isFinite()}?:0f
+        val lower=loaded.lastOrNull{it<=p+.0001f}
+        val next=lower?.let{l->loaded.firstOrNull{it>l}}
+        val span=if(lower==null||next==null)1 else next-lower
+        val delta=elapsedNanos.coerceIn(0,100_000_000L)/1_000_000.0/MILLIS_PER_OBSERVATION*span
+        return (position+delta).toFloat().coerceIn(0f,(count-1).toFloat())
+    }
     fun loadOrder(count:Int,position:Float):List<Int> {
         val s=sample(position,count)
         return (listOf(s.lower,s.upper)+(0 until count).sortedBy{abs(it-position)})

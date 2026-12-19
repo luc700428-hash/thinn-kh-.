@@ -19,10 +19,24 @@ def validate_concise_notes(text: str) -> None:
     if text.count(start)!=1 or text.count(end)!=1:
         raise ValueError("Concise release notes require one current changes block")
     body=text.split(start,1)[1].split(end,1)[0]
-    lines=[line.strip() for line in body.splitlines() if line.strip()]
-    # Notes: an optional one-line lead ending in "：", "### " section titles, and 1–6 bullets.
-    if lines and not lines[0].startswith(("- ","### ")) and lines[0].endswith("：") and len(lines[0])<=40:
-        lines=lines[1:]
+    raw=[line for line in body.splitlines() if line.strip()]
+    lines=[line.strip() for line in raw]
+    # Notes: an optional short lead before the first section, "### " section titles, and 1–6
+    # bullets. r127 layout (asked by the owner): a line breaks after every "，" and a paragraph
+    # ends at "。", so the lead is a few short lines that each end in "，", "。" or "：", and a
+    # bullet carries on in indented lines.
+    lead=0
+    while lead<len(lines) and lead<12 and not lines[lead].startswith(("- ","### ")) \
+            and lines[lead].endswith(("，","。","：")) and len(lines[lead])<=40:
+        lead+=1
+    raw=raw[lead:];lines=lines[lead:]
+    kept=[]
+    for original,line in zip(raw,lines):
+        if original[:1].isspace() and kept and kept[-1].startswith("- ") and not line.startswith(("- ","### ")):
+            if len(line)>90:raise ValueError("Release notes must have 1–6 short user-facing bullets, at most 88 characters each")
+            continue
+        kept.append(line)
+    lines=kept
     bullets=[line for line in lines if line.startswith("- ")]
     headings=[line for line in lines if line.startswith("### ")]
     if not 1<=len(bullets)<=6 or len(headings)>5 or any(len(line)>90 for line in bullets) \

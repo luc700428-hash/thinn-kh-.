@@ -97,7 +97,7 @@ jobs:
             '-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8' \
             -Pkotlin.compiler.execution.strategy=in-process \
             :app:testDebugUnitTest $(python3 android-project/tools/test_shard.py ${{ matrix.shard }} 3) \
-            $([ "${{ matrix.shard }}" = 0 ] && echo :core:testDebugUnitTest)
+            $([ "${{ matrix.shard }}" = 0 ] && echo :core:testAndroidHostTest)
           [ "${{ matrix.shard }}" = 2 ] || exit 0
           gradle --no-daemon --no-configuration-cache --console=plain \
             --project-dir android-project --max-workers=1 \
@@ -595,10 +595,17 @@ jobs:
           notes=open('android-project/app/src/main/assets/current_release_notes.md',encoding='utf-8').read()
           body=notes.split('<!-- THINN_INCREMENTAL_CHANGES -->',1)[1].split('<!-- END_THINN_INCREMENTAL_CHANGES -->',1)[0]
           out=[]
-          for line in (l.strip() for l in body.splitlines()):
-              if not line: continue
-              if line.startswith('### '): out+=['',line[4:].strip()]
+          # r127 layout: a line breaks after every "，" and an empty line follows "。", so empty
+          # lines are kept and a bullet's indented lines stay under it.
+          for raw in body.splitlines():
+              line=raw.strip()
+              if not line:
+                  if out: out.append('')
+              elif line.startswith('### '):
+                  if out and out[-1]!='': out.append('')
+                  out.append(line[4:].strip())
               elif line.startswith('- '): out.append('• '+line[2:].strip())
+              elif raw[:1].isspace() and out and out[-1].startswith(('• ','  ')): out.append('  '+line)
               else: out.append(line)
           text='\n'.join(out).strip()
           while len(text)>500 and '\n' in text: text=text.rsplit('\n',1)[0].rstrip()

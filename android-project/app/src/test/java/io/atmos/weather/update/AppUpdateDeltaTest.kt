@@ -24,4 +24,20 @@ class AppUpdateDeltaTest {
         val shown=AppUpdateDelta.describe("25.0.299",ReleaseInfo("25.0.300","","https://example.com/app.apk","a".repeat(64)))
         assertTrue(shown.contains("尚未提供更新說明"));assertFalse(shown.contains("iOS"))
     }
+    @Test fun notesBreakAfterCommasAndLeaveAnEmptyLineAfterFullStops() {
+        val notes="<!-- THINN_INCREMENTAL_CHANGES -->\n我們重新打造了底層架構，\n讓日常操作更加流暢、可靠。\n\n\n註：\n完成後，\n一切將回歸最流暢的表現。\n\n### 改進\n- 通知音恢復正常，\n  選單換上新的玻璃樣式\n- 雷達平順輪播\n<!-- END_THINN_INCREMENTAL_CHANGES -->"
+        val parsed=InstalledReleaseNotes.parse(notes)
+        assertEquals(listOf(
+            InstalledReleaseNotes.Kind.LEAD to "我們重新打造了底層架構，",
+            InstalledReleaseNotes.Kind.LEAD to "讓日常操作更加流暢、可靠。",
+            InstalledReleaseNotes.Kind.GAP to "",
+            InstalledReleaseNotes.Kind.GAP to "",
+            InstalledReleaseNotes.Kind.LEAD to "註：",
+            InstalledReleaseNotes.Kind.LEAD to "完成後，",
+            InstalledReleaseNotes.Kind.LEAD to "一切將回歸最流暢的表現。",
+            InstalledReleaseNotes.Kind.SECTION to "改進",
+            InstalledReleaseNotes.Kind.BULLET to "通知音恢復正常，\n選單換上新的玻璃樣式",
+            InstalledReleaseNotes.Kind.BULLET to "雷達平順輪播"),parsed)
+        assertEquals(listOf("通知音恢復正常，選單換上新的玻璃樣式","雷達平順輪播"),AppUpdateDelta.changes(notes))
+    }
 }
