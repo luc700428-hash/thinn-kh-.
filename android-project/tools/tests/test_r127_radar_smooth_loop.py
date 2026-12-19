@@ -7,11 +7,11 @@ class RadarLoadsEverythingThenPlaysSmoothly(unittest.TestCase):
   self.v=(SRC/'radar/NativeRadarViewer.kt').read_text()
   self.loop=self.v.split('    LaunchedEffect(playing,frames,lifecycle,reduce) {',1)[1].split('    // The playback position changes every display frame',1)[0]
  def test_playback_waits_for_every_picture(self):
-  self.assertIn('if(!ready&&!fullPass)return@withFrameNanos',self.loop)
-  self.assertIn('if(batch.isEmpty()){fullPass=true;break}',self.v)
-  self.assertIn('bufferedViewport=want;fullPass=false}',self.v)
+  self.assertIn('if(!ready&&failedRounds<3)return@withFrameNanos',self.loop)
+  self.assertIn('failedRounds=if(frames.all{complete(it.path)})0 else failedRounds+1',self.v)
+  self.assertIn('bufferedViewport=want;fullPass=false;failedRounds=0}',self.v)
   self.assertIn('"載入全部後開始播放 "',self.v)
-  self.assertIn('batchSize=6',self.v)
+  self.assertIn('batchSize=3',self.v)
  def test_no_picture_by_picture_stepping(self):
   self.assertNotIn('loaded.firstOrNull{it>now}',self.v)
   self.assertIn('RadarPlayback.advanceBridged(position,elapsed,frames.size,loaded)',self.loop)
@@ -44,7 +44,7 @@ class StaysOnAgp9AndR8(unittest.TestCase):
   r=(SRC.parents[6]/'app/proguard-rules.pro').read_text()
   # BuddyPetRedrawWorker (r126) is created by WorkManager from its saved class name.
   self.assertIn('-keep class * extends androidx.work.ListenableWorker {\n    public <init>(android.content.Context, androidx.work.WorkerParameters);',r)
-  self.assertIn('-keep class io.atmos.weather.** { *; }',r)
+  # r129: the app is renamed by R8; the worker keeps its name and constructor through the rule above.
   w=(SRC/'widgets/WeatherBuddyWidget.kt').read_text()
   self.assertIn('class BuddyPetRedrawWorker(context:Context,params:androidx.work.WorkerParameters):androidx.work.CoroutineWorker(context,params)',w)
  def test_agp9_defaults_are_not_opted_out(self):
@@ -80,7 +80,13 @@ class ReleaseNotesLayout(unittest.TestCase):
   self.notes=(root/'app/src/main/assets/current_release_notes.md').read_text()
   self.body=self.notes.split('<!-- THINN_INCREMENTAL_CHANGES -->',1)[1].split('<!-- END_THINN_INCREMENTAL_CHANGES -->',1)[0]
  def test_owner_text_is_kept_with_its_breaks(self):
-  self.assertIn('我們重新打造了底層架構，\n提升整體效能與回應速度，\n讓日常操作更加流暢、可靠。\n\n\n註：\n首次啟動時，\n系統會在背景為全新架構進行最佳化，\n過程約需 30 分鐘。\n期間操作回應可能略有起伏，\n完成後，\n一切將回歸最流暢的表現。\n',self.body)
+  # r130 (LUC, 2026-12-19): the note goes last, and "。" is followed by an empty line there too.
+  self.assertTrue(self.body.lstrip('\n').startswith('我們重新打造了底層架構，\n提升整體效能與回應速度，\n讓日常操作更加流暢、可靠。\n\n### '))
+  self.assertTrue(self.body.rstrip('\n').endswith('註：\n首次啟動時，\n系統會在背景為全新架構進行最佳化，\n過程約需 30 分鐘。\n\n期間操作回應可能略有起伏，\n完成後，\n一切將回歸最流暢的表現。'))
+ def test_every_full_stop_is_followed_by_an_empty_line(self):
+  lines=self.body.strip('\n').splitlines()
+  for i,line in enumerate(lines[:-1]):
+   if line.rstrip().endswith('。'): self.assertEqual('',lines[i+1].strip(),line)
  def test_every_comma_ends_its_line(self):
   for line in self.body.splitlines():
    self.assertNotIn('，',line.rstrip()[:-1],line)
@@ -96,6 +102,6 @@ class ReleaseNotesLayout(unittest.TestCase):
   import create_ota_manifest as m
   m.validate_concise_notes(self.notes)
   with self.assertRaises(ValueError):
-   m.validate_concise_notes(self.notes.replace('\n註：\n','\n工程細節\n',1))
+   m.validate_concise_notes(self.notes.replace('\n讓日常操作更加流暢、可靠。\n','\n工程細節\n',1))
   w=(SRC.parents[6].parent/'.github/workflows/build-apk.yml').read_text()
   self.assertIn("elif raw[:1].isspace() and out and out[-1].startswith(('• ','  ')): out.append('  '+line)",w)

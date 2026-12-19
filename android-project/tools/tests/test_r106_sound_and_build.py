@@ -62,8 +62,8 @@ class Build(unittest.TestCase):
         self.assertRegex(root, r'com\.android\.application"\) version "9\.')
         self.assertIn('gradle-9.', (ROOT / 'gradle/wrapper/gradle-wrapper.properties').read_text())
         rules = (ROOT / 'app/proguard-rules.pro').read_text()
-        # r108: the app's own code is kept whole again (see test_r108_release_keeps_app_code.py).
-        self.assertIn('-keep class io.atmos.weather.** { *; }', rules)
+        # r129: the app's own code is renamed and trimmed by R8 (see test_r108_release_keeps_app_code.py).
+        self.assertNotIn('-keep class io.atmos.weather.** { *; }', rules)
         self.assertIn('androidx.work.ListenableWorker', rules)
         # WorkManager's Room database is created through its no-argument constructor: without this
         # rule the release build crashes at launch inside androidx.startup's InitializationProvider.

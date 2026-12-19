@@ -75,7 +75,11 @@ fun AppleGlassCard(
         // Very soft shadow; no black hard edge.
         .shadow(16.dp, shape, ambientColor = Color.Black.copy(alpha = .05f),
             spotColor = Color.Black.copy(alpha = .04f))
-        .clip(shape).thinnBackdrop(opaque,radius)) {
+        .clip(shape).thinnBackdrop(opaque,radius)
+        // r130: the rim belongs to the whole card. It used to sit on the content column, so a card
+        // stretched taller than its text (a row of equal-height cards) showed its tinted backing
+        // below a smaller outlined card.
+        .border(BorderStroke(.75.dp, rim), shape)) {
         if (!opaque && backdrop != null) {
             Box(Modifier.matchParentSize().blur(blurSigma), content = backdrop)
         }
@@ -86,8 +90,7 @@ fun AppleGlassCard(
             else if (opaque) Brush.linearGradient(listOf(brandColor(0xFF1B1D1C), brandColor(0xFF1B1D1C)))
             else Brush.linearGradient(listOf(glassTint(brandColor(0x82373D3B),opaque,.36f), glassTint(brandColor(0x991B1D1C),opaque,.44f)))
         ))
-        Column(Modifier.fillMaxWidth().border(BorderStroke(.75.dp, rim), shape)
-            .padding(contentPadding), content = content)
+        Column(Modifier.fillMaxWidth().padding(contentPadding), content = content)
     }
 }
 

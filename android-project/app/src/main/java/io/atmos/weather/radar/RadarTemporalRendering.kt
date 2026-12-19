@@ -47,8 +47,13 @@ internal class RadarTemporalPainter {
         }
         try {
             // Add only inside this isolated transparent layer: opacity and rain colours stay stable.
-            paint(scene.lower,scene.motion?.forward,fraction,1f-fraction,false)
-            paint(scene.upper,scene.motion?.backward,1f-fraction,fraction,true)
+            // r130: the rain moves the whole way (progress), but the two pictures are mixed only in
+            // a short stretch (blend), so most of the time one clean picture is on screen instead of
+            // two half-transparent ones. Without a motion field there is nothing to move: the picture
+            // holds, then fades into the next near the end of the step.
+            val blend=RadarPlayback.blend(fraction,scene.motion!=null)
+            paint(scene.lower,scene.motion?.forward,fraction,1f-blend,false)
+            paint(scene.upper,scene.motion?.backward,1f-fraction,blend,true)
         } finally{canvas.restoreToCount(checkpoint)}
     }
 }

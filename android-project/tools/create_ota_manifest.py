@@ -37,6 +37,12 @@ def validate_concise_notes(text: str) -> None:
             continue
         kept.append(line)
     lines=kept
+    # r130: an optional short note at the very end (after the sections), in the same layout.
+    tail=0
+    while tail<len(lines) and tail<12 and not lines[-1-tail].startswith(("- ","### ")) \
+            and lines[-1-tail].endswith(("，","。","：")) and len(lines[-1-tail])<=40:
+        tail+=1
+    lines=lines[:len(lines)-tail]
     bullets=[line for line in lines if line.startswith("- ")]
     headings=[line for line in lines if line.startswith("### ")]
     if not 1<=len(bullets)<=6 or len(headings)>5 or any(len(line)>90 for line in bullets) \

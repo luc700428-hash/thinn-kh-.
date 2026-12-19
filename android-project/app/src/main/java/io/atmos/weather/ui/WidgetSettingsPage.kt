@@ -309,13 +309,14 @@ private val WidgetSpring = spring<Float>(dampingRatio = .82f, stiffness = 380f)
 /** One widget to add: a small picture of it, its name, and the 加入 button. */
 @Composable private fun WidgetAddCard(w: BuddyWidgetKind, canPin: Boolean, onAdd: () -> Unit) {
     val palette = MaterialTheme.colorScheme
-    val (icon, colors) = when (w.receiver.simpleName) {
-        "WeatherBuddyWidgetReceiver" -> Icons.Rounded.WbSunny to listOf(Color(0xFF4A90E2), Color(0xFF8CC8F5))
-        "BuddyClockWidgetReceiver" -> Icons.Rounded.Schedule to listOf(Color(0xFF5856D6), Color(0xFF9D9BF5))
-        "BuddyForecastWidgetReceiver" -> Icons.Rounded.CalendarMonth to listOf(Color(0xFF34C759), Color(0xFF8EE3A8))
-        "BuddyOutingWidgetReceiver" -> Icons.Rounded.Umbrella to listOf(Color(0xFF0FA3B1), Color(0xFF7FD6E3))
-        "ThinnCityWidgetReceiver" -> Icons.Rounded.LocationCity to listOf(Color(0xFFFF9F0A), Color(0xFFFFD08A))
-        "ThinnHourlyWidgetReceiver" -> Icons.Rounded.ShowChart to listOf(Color(0xFF2F7BF5), Color(0xFF7FD4FF))
+    // r129: compared by class, not by class name, so R8 renaming can never change the picture.
+    val (icon, colors) = when (w.receiver) {
+        io.atmos.weather.widgets.WeatherBuddyWidgetReceiver::class.java -> Icons.Rounded.WbSunny to listOf(Color(0xFF4A90E2), Color(0xFF8CC8F5))
+        io.atmos.weather.widgets.BuddyClockWidgetReceiver::class.java -> Icons.Rounded.Schedule to listOf(Color(0xFF5856D6), Color(0xFF9D9BF5))
+        io.atmos.weather.widgets.BuddyForecastWidgetReceiver::class.java -> Icons.Rounded.CalendarMonth to listOf(Color(0xFF34C759), Color(0xFF8EE3A8))
+        io.atmos.weather.widgets.BuddyOutingWidgetReceiver::class.java -> Icons.Rounded.Umbrella to listOf(Color(0xFF0FA3B1), Color(0xFF7FD6E3))
+        io.atmos.weather.widgets.ThinnCityWidgetReceiver::class.java -> Icons.Rounded.LocationCity to listOf(Color(0xFFFF9F0A), Color(0xFFFFD08A))
+        io.atmos.weather.widgets.ThinnHourlyWidgetReceiver::class.java -> Icons.Rounded.ShowChart to listOf(Color(0xFF2F7BF5), Color(0xFF7FD4FF))
         else -> Icons.Rounded.Warning to listOf(Color(0xFFFF453A), Color(0xFFFF9F0A))
     }
     Column(Modifier.width(150.dp).clip(RoundedCornerShape(22.dp)).background(palette.surface).border(.6.dp, palette.outlineVariant.copy(alpha = .5f), RoundedCornerShape(22.dp))

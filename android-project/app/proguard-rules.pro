@@ -1,16 +1,30 @@
 # thinn-khì release rules.
-# The app's own classes stay as written; R8 optimises, trims and renames the libraries only (that is
-# what Google Play's DEX code optimization check measures, and each library ships its own rules).
-# r106 let R8 optimise and rename the app's own code too. That release build broke behaviour that
-# the debug build and every test kept working: it crashed at launch (WorkManager, below), and then
-# the add buttons of 天氣鬧鐘, 我的事項 and 家人天氣關懷 stopped opening their editors and the rain
-# radar would not play. Debug builds and the emulator tests never run through R8, so nothing caught
-# it. Keeping the app's code whole is how every release before r106 shipped.
--keep class io.atmos.weather.** { *; }
+# r130: R8 shrinks, renames and optimises ALL of the app's own code (Google Play's DEX code
+# optimization check rated the app low with 0% obfuscation while r108 kept the whole app). There is
+# no package-wide keep and no package left unoptimised. Android finds manifest components
+# (activities, services, receivers, widget receivers, the Application class) by name and AGP keeps
+# those automatically; everything else that is found by name, by reflection or from saved data is
+# listed below, each for its reason. The mapping file goes to Google Play and into each GitHub
+# release, so crash and freeze reports can be turned back into readable names.
+#
+# Checked in the app's code for r130 (and guarded by tools/tests/test_r108_release_keeps_app_code.py):
+# no Class.forName / getDeclaredField / getMethod on the app's own classes, no comparison of class
+# names (the widget settings page compared names until r129), no JavascriptInterface, no
+# Parcelable or Serializable app classes, no Gson outside the network models below, no kotlin-reflect,
+# no resource lookup by name (sounds are kept by res/raw/keep.xml and played by resource id).
 -keepattributes Signature,InnerClasses,EnclosingMethod,*Annotation*,SourceFile,LineNumberTable
+# Stack traces keep line numbers (mapped back with the mapping file) without the real file names.
+-renamesourcefileattribute SourceFile
 
-# Retrofit + Gson: JSON keys are the field names (or @SerializedName) of these response models
-# (already kept by the rule above; listed so they stay kept if that rule is ever narrowed).
+# Saved settings and caches store enum constants by name and read them back with valueOf() /
+# entries (alerts, regions, rules, reports, weather conditions). valueOf() finds the constants
+# through values(): keep both for the app's enums.
+-keepclassmembers enum io.atmos.weather.** {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+
+# Retrofit + Gson: JSON keys are the field names (or @SerializedName) of these response models.
 -keep class io.atmos.weather.data.remote.OpenMeteoResponse { <fields>; <init>(...); }
 -keep class io.atmos.weather.data.remote.CurrentDto { <fields>; <init>(...); }
 -keep class io.atmos.weather.data.remote.HourlyDto { <fields>; <init>(...); }
@@ -20,6 +34,10 @@
 -keep class io.atmos.weather.data.remote.AirQualityResponse { <fields>; <init>(...); }
 -keep class io.atmos.weather.data.remote.AirQualityCurrent { <fields>; <init>(...); }
 -keep,allowobfuscation,allowshrinking interface io.atmos.weather.data.remote.*Api
+# Gson fills these models by field name (or @SerializedName); never rename or drop such a field.
+-keepclassmembers,allowobfuscation class * {
+    @com.google.gson.annotations.SerializedName <fields>;
+}
 
 # WorkManager saves each scheduled job with its worker's class name; jobs queued by an earlier
 # version must still find their worker after an update.

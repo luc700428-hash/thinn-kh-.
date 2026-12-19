@@ -143,21 +143,30 @@ import kotlin.math.roundToInt
                 Text("生活指數",color=p.onSurface,fontSize=21.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(top=6.dp))
                 Column(Modifier.testTag("insights-life"),verticalArrangement=Arrangement.spacedBy(10.dp)) {
                     life.chunked(2).forEachIndexed{rowIndex,row->
-                        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                        // r130: every card is the same size. The row used to stretch its cards to the
+                        // taller one (IntrinsicSize.Min + fillMaxHeight), but a glass card's border
+                        // and content only wrap their text while its tinted backing fills the stretched
+                        // size, so a bare plate showed under the shorter card, and rows with a two-line
+                        // reason stood taller than the rest. Now each line has a fixed number of lines:
+                        // one for the title and the word, exactly two for the reason.
+                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                             row.forEachIndexed{i,item->
                                 val tint=when(item.level){LifeIndex.Level.GOOD->goodColor;LifeIndex.Level.FAIR->fairColor;LifeIndex.Level.POOR->poorColor}
-                                GlassSurface(Modifier.weight(1f).fillMaxHeight().iosAppear(rowIndex*2+i)) {
+                                GlassSurface(Modifier.weight(1f).iosAppear(rowIndex*2+i)) {
                                     Row(verticalAlignment=Alignment.CenterVertically) {
-                                        Text(item.title,color=p.onSurfaceVariant,fontSize=14.sp,modifier=Modifier.weight(1f))
+                                        Text(item.title,color=p.onSurfaceVariant,fontSize=14.sp,maxLines=1,
+                                            overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis,modifier=Modifier.weight(1f))
                                         Box(Modifier.size(10.dp).clip(RoundedCornerShape(5.dp)).background(tint))
                                     }
-                                    Text(item.word,color=tint,fontSize=21.sp,fontWeight=FontWeight.Bold)
+                                    Text(item.word,color=tint,fontSize=21.sp,fontWeight=FontWeight.Bold,maxLines=1,
+                                        overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                                     // Three steps, the reached ones lit: 不建議 → 普通 → 適合.
                                     val steps=when(item.level){LifeIndex.Level.POOR->1;LifeIndex.Level.FAIR->2;LifeIndex.Level.GOOD->3}
                                     Row(Modifier.padding(vertical=6.dp),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
                                         repeat(3){k->Box(Modifier.weight(1f).height(4.dp).clip(RoundedCornerShape(2.dp)).background(if(k<steps)tint else p.onSurface.copy(alpha=.10f)))}
                                     }
-                                    Text(item.reason,color=p.onSurfaceVariant,fontSize=14.sp,lineHeight=19.sp)
+                                    Text(item.reason,color=p.onSurfaceVariant,fontSize=14.sp,lineHeight=19.sp,minLines=2,maxLines=2,
+                                        overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                                 }
                             }
                             if(row.size==1)Spacer(Modifier.weight(1f))

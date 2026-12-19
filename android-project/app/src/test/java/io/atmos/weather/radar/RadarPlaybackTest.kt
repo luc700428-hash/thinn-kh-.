@@ -78,4 +78,24 @@ class RadarPlaybackTest {
         var q=0f;repeat(20){q=RadarPlayback.advanceBridged(q,step,6,(0..5).toList())}
         assertEquals(1f,q,.01f)
     }
+    @Test fun twoPicturesAreMixedOnlyBriefly() {
+        assertEquals(0f,RadarPlayback.blend(.2f,true),0f);assertEquals(1f,RadarPlayback.blend(.8f,true),0f)
+        assertEquals(.5f,RadarPlayback.blend(.5f,true),.001f)
+        assertEquals(0f,RadarPlayback.blend(.5f,false),0f);assertEquals(1f,RadarPlayback.blend(1f,false),0f)
+        var last=0f
+        for(i in 0..100){val b=RadarPlayback.blend(i/100f,false);assertTrue(b>=last);last=b}
+    }
+    @Test fun rainThatChangesShapeStillMovesWithTheSystem() {
+        // Two cells 128 samples apart move 12 samples east; the second one also halves in strength,
+        // so it matches poorly on its own and must take the system's motion, not stand still.
+        val w=256;val h=128
+        fun field(shift:Int,weak:Float)=RadarMotionField.Field(w,h,FloatArray(w*h){i->
+            val x=i%w;val y=i/w
+            when{y in 40..80&&x in 20+shift..60+shift->1f;y in 40..80&&x in 150+shift..190+shift->weak;else->0f}})
+        val (dx,dy)=RadarMotionField.dense(field(0,1f),field(12,.5f))
+        val columns=w/(RadarMotionField.SAMPLES/RadarMotionField.MESH)+1
+        val second=7*columns+21   // a vector inside the weakening cell (x=168, y=56)
+        assertEquals(12f,dx[second],3f);assertEquals(0f,dy[second],1f)
+        assertEquals(12f,dx[7*columns+5],3f)
+    }
 }

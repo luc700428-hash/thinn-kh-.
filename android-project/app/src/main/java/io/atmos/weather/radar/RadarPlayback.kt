@@ -37,6 +37,16 @@ internal object RadarPlayback {
         val delta=elapsedNanos.coerceIn(0,100_000_000L)/1_000_000.0/MILLIS_PER_OBSERVATION
         return (position+delta).toFloat().coerceIn(0f,(count-1).toFloat())
     }
+    /**
+     * r130: how much of the next picture shows at [fraction] of a step. With motion the two are
+     * mixed only in the middle (0.3 to 0.7); without, only in the last 40%. Smooth at both ends.
+     */
+    fun blend(fraction:Float,moving:Boolean):Float {
+        val f=fraction.takeIf{it.isFinite()}?.coerceIn(0f,1f)?:0f
+        val (from,to)=if(moving) .3f to .7f else .6f to 1f
+        val t=((f-from)/(to-from)).coerceIn(0f,1f)
+        return t*t*(3f-2f*t)
+    }
     /** r127: the last picture fades into the first when the loop starts again (it used to cut). */
     const val WRAP_MILLIS=800.0
     /**

@@ -141,18 +141,30 @@ internal class ForecastPictures(val cloud: ImageBitmap, val rain: ImageBitmap) {
             val w = (cols - 1) * F + 1; val h = (rows - 1) * F + 1
             val c = WeatherField.refine(step.cloud, F); val r = WeatherField.refine(step.rain, F)
             val cp = IntArray(w * h); val rp = IntArray(w * h)
+            // r130: the model area ends inside the map. Its last few percent fade out, so the clouds
+            // and rain no longer stop at a hard straight edge.
+            val feather = (maxOf(w, h) * .05f).coerceAtLeast(1f)
             for (y in 0 until h) for (x in 0 until w) {
                 val gy = ((rows - 1) * F - y)
                 val cc = c[gy][x]; val rr = r[gy][x]
+                val edge = edgeFade(minOf(minOf(x, w - 1 - x), minOf(y, h - 1 - y)) / feather)
                 if (cc.isFinite() && cc > 5f) {
                     val a = ((cc - 5f) / 95f).coerceIn(0f, 1f)
-                    cp[y * w + x] = (((a * a * .62f + a * .2f) * 255).toInt().coerceIn(0, 230) shl 24) or 0xF2F5FA
+                    cp[y * w + x] = (((a * a * .62f + a * .2f) * 255 * edge).toInt().coerceIn(0, 230) shl 24) or 0xF2F5FA
                 }
-                if (rr.isFinite() && rr >= .3f) rp[y * w + x] = rainColour(rr)
+                // r130: light rain fades in (0.1 to 0.5 mm) instead of switching on at 0.3 mm, so
+                // the rain area has soft edges, not the model grid's square blocks.
+                if (rr.isFinite() && rr >= .1f) {
+                    val colour = rainColour(rr.coerceAtLeast(.3f))
+                    val ramp = edgeFade((rr - .1f) / .4f)
+                    rp[y * w + x] = (((colour ushr 24) * ramp * edge).toInt().coerceIn(0, 255) shl 24) or (colour and 0xFFFFFF)
+                }
             }
             fun image(px: IntArray) = android.graphics.Bitmap.createBitmap(px, w, h, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
             return ForecastPictures(image(cp), image(rp))
         }
+        /** 0 to 1, eased at both ends. */
+        internal fun edgeFade(t: Float): Float { val x = t.coerceIn(0f, 1f); return x * x * (3f - 2f * x) }
         /** Radar-like scale for rain per 6 hours. */
         fun rainColour(mm: Float): Int {
             val stops = listOf(.3f to 0x6A9AD8FF.toInt(), 2f to 0x9A3DA2FF.toInt(), 8f to 0xB43DC36A.toInt(),
@@ -454,11 +466,10 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
             translationY = ((centerLat - drawnLat) * 111.2 * pxPerKm).toFloat()
         }
     }
-    fun DrawScope.drawForecast(v: TyphoonViewport, pic: ForecastPictures, alpha: Float) {
+    fun DrawScope.drawForecastImage(v: TyphoonViewport, image: ImageBitmap, alpha: Float, mode: androidx.compose.ui.graphics.BlendMode) {
         val (x0, y0) = v.project(WeatherField.WEST, WeatherField.NORTH); val (x1, y1) = v.project(WeatherField.EAST, WeatherField.SOUTH)
-        val dst = IntOffset(x0.roundToInt(), y0.roundToInt()); val dsz = IntSize((x1 - x0).roundToInt(), (y1 - y0).roundToInt())
-        if (layers and SatelliteLayer.CLOUD.bit != 0) drawImage(pic.cloud, dstOffset = dst, dstSize = dsz, alpha = alpha, filterQuality = androidx.compose.ui.graphics.FilterQuality.High)
-        if (layers and SatelliteLayer.RAIN.bit != 0) drawImage(pic.rain, dstOffset = dst, dstSize = dsz, alpha = alpha, filterQuality = androidx.compose.ui.graphics.FilterQuality.High)
+        drawImage(image, dstOffset = IntOffset(x0.roundToInt(), y0.roundToInt()), dstSize = IntSize((x1 - x0).roundToInt(), (y1 - y0).roundToInt()),
+            alpha = alpha, blendMode = mode, filterQuality = androidx.compose.ui.graphics.FilterQuality.High)
     }
     fun DrawScope.picture(i: Int) {
         val v = drawnView() ?: return
@@ -504,14 +515,28 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
                 }
                 val morph = if (fromNow != index && (pending || useMorph)) morphs[fromNow.toLong() shl 32 or index.toLong()] else null
                 val morphPics = morph?.pictures
-                if (morphPics != null) Canvas(Modifier.fillMaxSize()) {
+                if (morphPics != null) {
                     // The forecast clouds and rain themselves change shape between the two times.
-                    val v = drawnView() ?: return@Canvas
-                    val pos = blend() * MORPH; val k = pos.toInt().coerceIn(0, MORPH); val f = pos - k
-                    drawForecast(v, morphPics[k], 1f)
-                    if (f > .01f && k < MORPH) drawForecast(v, morphPics[k + 1], f)
+                    // r130: each in-between picture is mixed with the next as (1 - f)·A + f·B in a
+                    // layer of its own. r128 drew A fully and B on top at f: the clouds grew more
+                    // solid through each sub-step and dropped back at the next, 16 times per change
+                    // of time, which was the flicker over the same forecast hour.
+                    for (bit in listOf(SatelliteLayer.CLOUD.bit, SatelliteLayer.RAIN.bit)) if (layers and bit != 0)
+                        Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }) {
+                            val v = drawnView() ?: return@Canvas
+                            val pos = blend() * MORPH; val k = pos.toInt().coerceIn(0, MORPH); val f = (pos - k).coerceIn(0f, 1f)
+                            fun pick(p: ForecastPictures) = if (bit == SatelliteLayer.CLOUD.bit) p.cloud else p.rain
+                            val mixing = f > .001f && k < MORPH
+                            drawForecastImage(v, pick(morphPics[k]), if (mixing) 1f - f else 1f, androidx.compose.ui.graphics.BlendMode.SrcOver)
+                            if (mixing) drawForecastImage(v, pick(morphPics[k + 1]), f, androidx.compose.ui.graphics.BlendMode.Plus)
+                        }
                 } else {
-                    Canvas(Modifier.fillMaxSize()) {
+                    // r130: when a forecast is involved (its clouds are see-through), the old picture
+                    // fades out while the new one fades in. Keeping the old one solid underneath made
+                    // the first forecast hours show the satellite photo through the forecast clouds,
+                    // and the photo then vanished at once at the next step.
+                    val crossing = fromNow != index && fromNow in 0 until total && (fromNow >= frames.size || index >= frames.size)
+                    Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = if (crossing) 1f - blend() else 1f }) {
                         if (fromNow != index && fromNow in 0 until total) picture(fromNow)
                     }
                     Canvas(Modifier.fillMaxSize().graphicsLayer { alpha = if (fromNow != index && fromNow in 0 until total) blend() else 1f }) {

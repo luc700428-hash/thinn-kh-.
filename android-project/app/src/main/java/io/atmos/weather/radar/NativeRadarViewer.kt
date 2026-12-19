@@ -91,6 +91,10 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
     // r127: every picture for this view has been tried once (playback waits for this, not for a
     // retry of one picture that failed).
     var fullPass by remember(cwa){mutableStateOf(false)}
+    // r130: how many full passes ended with pictures still missing. Playback waits for every
+    // picture; only after three passes (about ten seconds of retries) does it play without the
+    // ones that will not load.
+    var failedRounds by remember(cwa){mutableIntStateOf(0)}
     var tileRetry by remember{mutableIntStateOf(0)}
     // Asks the loader to try again for a time the user moved to that is not loaded yet (or failed).
     var seekRetry by remember{mutableIntStateOf(0)}
@@ -129,14 +133,15 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
     LaunchedEffect(settledTiles,frames,tileRetry,seekRetry,lifecycle,reduce) {
         val want=settledTiles
         if(want.isEmpty()||frames.isEmpty())return@LaunchedEffect
-        if(bufferedViewport!=want){motions.clear();bufferedViewport=want;fullPass=false}
+        if(bufferedViewport!=want){motions.clear();bufferedViewport=want;fullPass=false;failedRounds=0}
         val paths=frames.map{it.path}.toSet()
         buffered.keys.toList().filter{it !in paths}.forEach{buffered.remove(it)}
         motions.keys.toList().filter{it.first !in paths||it.second !in paths}.forEach{motions.remove(it)}
         lifecycle.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             radarFetching=true;radarFailure=false
             val attempted=mutableSetOf<String>();val flowAttempted=motions.keys.toMutableSet()
-            val flowGate=Semaphore(1)
+            // r131: two pairs of pictures are worked out side by side (each on its own core).
+            val flowGate=Semaphore(2)
             try {supervisorScope {
                 fun prepareMotion() {
                     if(reduce)return
@@ -163,7 +168,11 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
                 while(isActive) {
                     val batch=RadarPlayback.loadOrder(frames.size,position).map{frames[it]}
                         .filter{!complete(it.path)}.filter{attempted.add(it.path)}.take(batchSize)
-                    if(batch.isEmpty()){fullPass=true;break}
+                    if(batch.isEmpty()){
+                        fullPass=true
+                        failedRounds=if(frames.all{complete(it.path)})0 else failedRounds+1
+                        break
+                    }
                     batch.map{next->async {
                         val missing=want.filter{it !in buffered[next.path].orEmpty()}
                         Triple(next,missing,if(next.path.startsWith("cwa:")) {
@@ -177,8 +186,9 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
                         else radarFailure=true
                     }
                     prepareMotion()
-                    // r127: the rest come all together (six at a time) so playback can start sooner.
-                    batchSize=6
+                    // r130: three at a time again. r127's six at once made more pictures fail
+                    // (each is a 3600-pixel PNG to fetch and cut), which r127 then played around.
+                    batchSize=3
                 }
             }}finally{radarFetching=false}
         }
@@ -186,7 +196,7 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
     // r124: a picture that failed to load is tried again by itself (it used to stay missing until
     // 重新讀取, and the play button waited for it forever).
     LaunchedEffect(radarFailure,radarFetching) {
-        if(radarFailure&&!radarFetching){delay(6_000);seekRetry++}
+        if(radarFailure&&!radarFetching){delay(3_000);seekRetry++}
     }
     val readyCount=frames.count{complete(it.path)}
     // Ready as soon as every observation covers the view: motion fields smooth the playback when
@@ -226,7 +236,14 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
                 }
                 // Everything is fetched at once first; until then the picture holds and the note
                 // says 預載回放 n/N.
-                if(!ready&&!fullPass)return@withFrameNanos
+                // r130: r127 started as soon as every picture had been TRIED once, so with several
+                // still missing it played the few that had arrived, jumping across the time bar and
+                // cross-fading pictures an hour apart (the grey see-through frames). Now it waits for
+                // all of them, and gives up on the missing ones only after three failed passes.
+                if(!ready&&failedRounds<3)return@withFrameNanos
+                // r131: and until the motion between every pair is worked out, so the first loop
+                // already moves the rain instead of fading pictures into each other.
+                if(motionPending>0&&failedRounds<3)return@withFrameNanos
                 val loaded=if(ready)frames.indices.toList() else frames.indices.filter{complete(frames[it].path)}
                 if(loaded.size<2)return@withFrameNanos
                 if(position<loaded.first())position=loaded.first().toFloat()
@@ -287,7 +304,7 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
     val timeFormat=remember{DateTimeFormatter.ofPattern("MM/dd HH:mm").withZone(ZoneId.of("Asia/Taipei"))}
     val timeText by remember(reduce){derivedStateOf{
         val chosen=frames.getOrNull(position.roundToInt())
-        if(chosen!=null&&chosen.path !in buffered)"觀測 "+timeFormat.format(Instant.ofEpochSecond(chosen.time))+" · 載入中"
+        if(!playing&&chosen!=null&&chosen.path !in buffered)"觀測 "+timeFormat.format(Instant.ofEpochSecond(chosen.time))+" · 載入中"
         else sceneAt(position,label=true)?.let{"觀測 "+timeFormat.format(Instant.ofEpochSecond(it.first.time+((it.second.time-it.first.time)*it.fraction).roundToLong()))}?:status
     }}
     val atLatest by remember{derivedStateOf{frames.isNotEmpty()&&position>=frames.lastIndex}}
@@ -326,7 +343,9 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
                 }
             })
             val note=when {
-                !animationReady&&radarFetching&&!fullPass->(if(playing)"載入全部後開始播放 " else "預載回放 ")+"$readyCount/${frames.size}"
+                !animationReady&&failedRounds<3&&(radarFetching||playing)->(if(playing)"載入全部後開始播放 " else "預載回放 ")+"$readyCount/${frames.size}"
+                playing&&motionPending>0->"正在計算雨區移動…"
+                !animationReady&&playing->"部分時段無法載入，播放時略過"
                 baseFetching->"載入底圖…"
                 tileFailure&&!fetching->"部分時段未載入，拖到該時段會再試一次"
                 outsideCwa->"超出臺灣範圍，可切換全球雷達"
