@@ -66,7 +66,7 @@ class StaysOnAgp9AndR8(unittest.TestCase):
   self.assertNotIn('id("com.android.library")',c)
   self.assertNotIn('androidTarget',c)
   self.assertNotIn('\nandroid {',c)
-  self.assertIn('withHostTest { isReturnDefaultValues = true }',c)
+  self.assertIn('withHostTest {}',c)
   self.assertTrue((root/'core/src/androidHostTest/kotlin/io/atmos/weather/core/CrcJvmTest.kt').is_file())
   self.assertFalse((root/'core/src/androidUnitTest').exists())
   w=(root.parent/'.github/workflows/build-apk.yml').read_text()
