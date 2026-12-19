@@ -30,6 +30,10 @@ object LiveNotices {
         val hazardTitle: String? = null,
         /** The 15-minute rain amounts, for the precipitation chart. */
         val slots: List<RainSoon.Slot> = emptyList(),
+        /** r120: a nearby rain gauge measured this rain (so the card does not say it is only a forecast). */
+        val measured: Boolean = false,
+        /** r121: a band of rain the gauges watched move this way (第一波、第二波…). */
+        val approaching: Boolean = false,
     ) {
         fun started(now: Instant) = !now.isBefore(startsAt)
         fun over(now: Instant) = endsAt?.let { !now.isBefore(it) } ?: false
@@ -64,11 +68,25 @@ object LiveNotices {
         // The big line already says when; the sentence says how hard and for how long.
         val strength = when { o.peakMmPerHour >= 15 -> "大雨"; o.peakMmPerHour >= 4 -> "明顯的雨"; o.peakMmPerHour >= 1 -> "小雨"; else -> "零星小雨" }
         val lasting = when {
+            o.waveLed -> "雨帶正朝你這裡移動"
+            o.stopUnknown -> "預報還看不出什麼時候停"
             o.stopsInMin == null -> "兩小時內不會停"
             else -> "預計持續約 ${(((o.stopsInMin - (o.startsInMin ?: 0)) + 2) / 5 * 5).coerceAtLeast(5)} 分鐘"
         }
-        return Notice("rain", Kind.RAIN, if (o.rainingNow) "正在下雨" else "即時降雨", "$strength，$lasting", issuedAt, start, end, slots = o.slots)
+        // r121: with more bands on the way, this first lot of rain is 第一波.
+        val title = (if (o.rainingNow) "正在下雨" else "即時降雨") + if (o.laterWaves.any { it.first == 2 }) " · 第一波" else ""
+        return Notice("rain", Kind.RAIN, title, "$strength，$lasting", issuedAt, start, end, slots = o.slots,
+            measured = o.rainingNow && o.observed?.raining == true, approaching = o.waveLed)
     }
+
+    /** r121: one card for each further band of rain on its way (第二波、第三波…), each with its own times. */
+    fun waves(outlook: RainSoon.Outlook?, issuedAt: Instant, now: Instant): List<Notice> =
+        outlook?.laterWaves.orEmpty().map { (n, a) ->
+            val strength = when { a.mmPerHour >= 15 -> "大雨"; a.mmPerHour >= 4 -> "明顯的雨"; a.mmPerHour >= 1 -> "小雨"; else -> "零星小雨" }
+            Notice("rain-wave-$n", Kind.RAIN, "即時降雨 · ${RainSoon.waveName(n)}", "$strength，雨帶正朝你這裡移動", issuedAt,
+                now.plus(Duration.ofMinutes(a.minutes.toLong())), a.untilMinutes?.let { now.plus(Duration.ofMinutes(it.toLong())) },
+                approaching = true)
+        }
 
     /** The first sentence of the official text that matches this hazard, when there is one. */
     fun officialSentence(h: CwaCountyHazard, bulletins: List<CwaBulletin>, now: Instant): String {

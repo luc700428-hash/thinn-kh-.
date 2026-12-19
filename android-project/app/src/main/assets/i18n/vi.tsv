@@ -23,6 +23,7 @@
 00d3a19b	Gió rất mạnh
 00db1d24	Nội dung thời tiết theo giờ
 00de488e	Chưa có dữ liệu
+00e0f490	Đang {0}; dự báo chưa cho biết khi nào tạnh
 00e98f89	Thu gọn bảng
 00ec8582	Ít thay đổi
 00f84777	Chỉ các giờ này trong ngày: {0}:00 đến {1}:00
@@ -489,6 +490,7 @@
 15e2e1e2	Báo cáo động đất công khai (không cần mã)
 15ee9754	Màu chủ đề
 15f50eca	Ánh sáng ban ngày
+15f6da6d	Đợt thứ tư
 15f75888	Thành phố Đài Nam
 15f7eadf	Đếm ngược đến khi rung và cường độ dự kiến
 1629d811	Cường độ ước tính tại vị trí của bạn: {0}.
@@ -1174,6 +1176,7 @@
 3648edb5	Đã bật hết!
 364bec1c	Bạn có thể chọn ảnh từ thư viện, chuyển sang ghi âm hoặc cho phép camera trong cài đặt hệ thống.
 36688e96	Thời gian lớp gốc là thời gian tổng hợp radar; phần giữa chỉ là chuyển tiếp hoạt ảnh, không phải quan trắc mới hay dự báo. Vùng trống cũng có thể do thiếu dữ liệu.
+36926919	Đo được mưa ở trạm đo mưa gần đây, sau đó theo dự báo mưa 15 phút
 3695660e	Haha không dừng được
 36a069c7	Nhà · {0}
 36a5d6e4	Giảm trong 24 giờ
@@ -1421,6 +1424,7 @@
 40e6e38e	Chưa cho phép báo thức toàn màn hình; màn hình khóa có thể chỉ hiện thông báo.
 40ebdd4e	Đang bay về Bắc Cực
 41105b5d	Vào đoạn đo tốc độ trung bình, dài {0}, giới hạn {1} km/h
+4122a0ca	Dự báo chưa cho biết khi nào tạnh
 41293266	Tuyết
 412c0b2c	Sao
 412f34d7	Tùy chọn
@@ -1894,6 +1898,7 @@
 57f6ceda	Cảnh báo đã bị hủy
 57fcd798	Áo khoác dày hoặc lớp giữa ấm + áo chắn gió
 581f261f	Hoạt ảnh trường gió
+5823b398	Đợt thứ ba mưa đến sau khoảng {0} phút
 5823dfb4	Ánh sáng ban mai (cổ điển)
 58357fc2	Hiện tại {0}°
 584eba7e	Thông báo khi chỉ số từ "Lưu ý" trở lên, tối đa mỗi ngày một lần; không làm phiền trong giờ yên lặng.
@@ -2019,6 +2024,7 @@
 5c2312e2	buổi sáng
 5c2ae976	Xanh hải quân
 5c347fc4	Mưa tạnh sau khoảng {0} phút và không mưa lại ít nhất nửa giờ.
+5c354e91	Đợt thứ nhất mưa đến sau khoảng {0} phút
 5c4f1662	Trạm bên thứ ba ExpTech {0}: {1}, đã xác nhận liên tiếp; không phải cảnh báo động đất chính thức
 5c527ac5	Vui vẻ
 5c5cf429	Áp dụng cho nhiệt độ, cao nhất, thấp nhất và cảm giác như.
@@ -2640,6 +2646,7 @@
 7a48db9f	Cần thiết
 7a588ab8	Darwin
 7a5f3013	Chất lượng không khí AQI
+7a681f2a	Đợt thứ năm
 7a6b8201	Ẩm
 7a746c84	Thiết lập riêng trên từng điện thoại. Samsung TTS cần cài giọng ngoại tuyến tiếng Trung phồn thể; Bixby không phải TTS công khai.
 7a9d375c	CWA · {0}
@@ -2908,6 +2915,7 @@
 87eec75c	Mở ứng dụng
 87f2f73c	Đang kiểm tra
 87feb240	Duy trì vận hành và phát triển
+880f0d12	Đợt thứ hai mưa đến sau khoảng {0} phút
 88218876	Đã phát hết quà
 882a198a	{0} cường độ dự kiến {1}.
 882f4d41	Philippines
@@ -2976,6 +2984,7 @@
 8ad9c8ee	Nhiều
 8ae7cfcd	Hơi nóng; uống nhiều nước
 8af04e43	Thành phố Tân Trúc
+8af07bd8	Đợt mưa thứ nhất đến sau khoảng {0} phút, {1}
 8af60a8d	Ghi việc cần làm, đặt ngày giờ, đến lúc sẽ nhắc bạn.
 8af64193	Nhóm nhạy cảm có thể giảm hoạt động ngoài trời
 8af6b9d5	Nhất định phải mang ô
@@ -3516,6 +3525,7 @@ a2bbc277	Xác nhận
 a2be3435	Khô
 a2d06449	Bữa tối gia đình
 a2d3d566	CWA · {0} cảnh báo
+a2dbc308	Đợt thứ ba
 a2e1e1cc	Cẩn thận khi đi xe máy và ở trên cao
 a2e6d0ed	Cách đường sắt trên 1,2 km, 20–150 km/h
 a2f4bc88	Sẽ báo ngay khi phát hiện camera tốc độ, đoạn đo tốc độ trung bình hoặc camera giao thông
@@ -3605,6 +3615,7 @@ a6cddeb0	Áo ngắn tay thoáng khí; chống nắng và uống nước
 a6e1f1cd	Cho phép
 a701a91c	Cập nhật trực tiếp trên thanh trạng thái
 a70db7f6	{0} · mất kết nối, sẽ thử lại
+a7120c35	Một dải mưa đang di chuyển về phía bạn
 a712cc96	Tải lại trang chính thức
 a7137b14	Vùng biển đông bắc Đài Loan
 a7149ad5	Báo cáo động đất mới nhất
@@ -3947,6 +3958,7 @@ b55374a8	Okinawa
 b566e699	Chúc bạn buổi chiều suôn sẻ.
 b5699588	Hệ thống không báo giao thức thông báo tiêu điểm được hỗ trợ
 b569afcc	Chanh vàng
+b5706932	Đợt thứ tư mưa đến sau khoảng {0} phút
 b570ab32	Hà Nội
 b588024b	Nhắc mang ô khi xác suất mưa sáu giờ tới đạt {0}%
 b589464a	Thành phố Đào Viên
@@ -4205,6 +4217,7 @@ c07776ce	Miêu Lật
 c084d1d3	Hiện thời tiết hiện tại trên đảo báo thức và hẹn giờ
 c091db3c	Piano nhẹ với nhịp rõ · theo thời tiết
 c09334e4	Thức dậy là biết thời tiết hôm nay
+c0952f11	Đợt thứ năm mưa đến sau khoảng {0} phút
 c0a3c5c5	Chỉ khi dùng ứng dụng: khi đóng, cảnh báo động đất không thể ước tính theo vị trí hiện tại
 c0ca6877	Bản đồ cường độ theo huyện/thành phố:
 c0e0f70c	Trăng thượng huyền
@@ -4428,6 +4441,7 @@ cb550690	Trong giới hạn
 cb6c8ce7	Có thể có mưa rào
 cb6e063a	Thành phố neon
 cb73d6e5	Xác suất tuyết kỳ dự báo tiếp theo {0}%
+cb7599db	Các trạm đo mưa gần đây cho thấy một dải mưa đang đến: nơi bạn đang ở có thể bắt đầu {1} {0}. Nhớ mang ô và thu quần áo phơi ngoài trời.
 cb78e208	Chỉ số UV khoảng {0}. Hoạt động ngoài trời lâu nên chuẩn bị mũ và đồ chống nắng.
 cb9802d7	Ước tính theo mô hình chuẩn Hoa Kỳ, không phải AQI chính thức của Bộ Môi trường Đài Loan
 cb9999bc	Chưa phải cảnh báo bão chính thức trên biển / đất liền
@@ -4616,6 +4630,7 @@ d35e8da4	Tốc độ dòng chảy
 d364102c	5− trở lên
 d368508f	Super Island
 d37a8023	Có thể
+d3972b79	Các trạm đo mưa gần đây cho thấy một dải mưa đang di chuyển về phía bạn
 d39b8a69	Có thể có dông hoặc băng tuyết
 d3acd36b	Lớn nhất lịch sử
 d3adb721	Độ lớn 7,3, độ sâu 8 ki-lô-mét. Báo cáo lịch sử ghi nhận cường độ lớn nhất tại Nam Đầu là 7.
@@ -4857,6 +4872,7 @@ dfc0878d	Hôm nay ra ngoài nhớ mang đồ đi mưa
 dfc4b381	Nghỉ làm nghỉ học
 dfc9bfaf	UV {0}; ra ngoài bôi kem chống nắng
 dfd30466	Chú ý an toàn khi có dông
+dfd38c82	Đợt thứ nhất
 dfd59cef	thinn-khì thu thập dữ liệu vị trí của bạn ngay cả khi ứng dụng đã đóng hoặc không được sử dụng, để:
 dfdbab05	Về trang phục, nên mang áo khoác và giữ ấm vào sáng sớm và buổi tối.
 dfe7c5f6	Thời gian hoặc giá trị dữ liệu thời tiết bất thường; không coi là quan trắc mới nhất
@@ -5156,6 +5172,7 @@ efb7ad6d	Định vị thành công
 efbfcb7e	15 phút
 efc11133	Xoay điện thoại theo mũi tên vàng để tìm.
 efc163d9	Khả kiến
+efc5605a	Đợt thứ hai
 efca50d7	Phiên bản hiện tại
 efca8b47	Mưa rào
 efcd818e	Đường cảnh báo chưa kết nối, đang thử
@@ -5207,6 +5224,7 @@ f1e9a5f9	Có chân
 f1ef93c4	Cảnh báo động đất dùng vị trí hiện tại kể cả khi ứng dụng đã đóng
 f2032956	Rung lắc dữ dội
 f2055301	Mùa hè
+f208d3d7	Dải mưa đến {0}; có thể bắt đầu {1}
 f2461fe4	Tuyết lớn thoáng qua
 f251cb00	Tôi dễ bị
 f259ae25	Đang tổng hợp thông tin thời tiết
@@ -5318,6 +5336,7 @@ f73b9e78	Nằm xuống, che chắn, bám chặt
 f7508245	Hôm nay {0}° ~ {1}°, {2}
 f7749090	Không làm phiền
 f77951e9	Số hiệu
+f779fc90	Một dải mưa đang đến: {1} bắt đầu sau khoảng {0} phút
 f77f1856	Khá tốt; người rất nhạy cảm nên lưu ý
 f7895408	Aa Nắng 26°
 f7907fb6	phát hành {0} {1}

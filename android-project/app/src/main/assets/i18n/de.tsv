@@ -23,6 +23,7 @@
 00d3a19b	Sehr windig
 00db1d24	Inhalt Wetter stündlich
 00de488e	Keine Daten
+00e0f490	Gerade {0}; die Vorhersage zeigt noch nicht, wann er aufhört
 00e98f89	Bereich verkleinern
 00ec8582	Kaum Veränderung
 00f84777	Nur diese Stunden: {0} bis {1} Uhr
@@ -489,6 +490,7 @@
 15e2e1e2	Öffentliche Erdbebenberichte (ohne Schlüssel)
 15ee9754	Designfarbe
 15f50eca	Tageslicht
+15f6da6d	Vierte Welle
 15f75888	Stadt Tainan
 15f7eadf	Countdown bis zum Beben und erwartete Intensität
 1629d811	Geschätzte Intensität an Ihrem Standort: {0}.
@@ -1174,6 +1176,7 @@
 3648edb5	Alles eingeschaltet!
 364bec1c	Du kannst ein Foto aus der Galerie wählen, stattdessen Audio aufnehmen oder die Kamera in den Systemeinstellungen erlauben.
 36688e96	Die Ebenenzeiten sind Radar-Kompositzeiten; Bilder dazwischen sind nur Animation, keine neuen Beobachtungen oder Vorhersagen. Leere Bereiche können fehlende Daten bedeuten.
+36926919	Regen an einer nahen Messstation gemessen, danach aus der 15-Minuten-Regenvorhersage
 3695660e	Haha, kann nicht aufhören
 36a069c7	Zuhause · {0}
 36a5d6e4	Abfall innerhalb von 24 Stunden
@@ -1421,6 +1424,7 @@
 40e6e38e	Vollbild-Wecker noch nicht erlaubt; auf dem Sperrbildschirm erscheint evtl. nur eine Benachrichtigung.
 40ebdd4e	Auf dem Heimweg zum Nordpol
 41105b5d	Abschnittskontrolle, {0} lang, Limit {1}
+4122a0ca	Die Vorhersage zeigt noch nicht, wann er aufhört
 41293266	Schnee
 412c0b2c	Stern
 412f34d7	Optionen
@@ -1894,6 +1898,7 @@
 57f6ceda	Warnung aufgehoben
 57fcd798	Dicke Jacke oder warme Zwischenschicht + winddichte Jacke
 581f261f	Windanimation
+5823b398	Dritte Welle in etwa {0} Min.
 5823dfb4	Morgenlicht (klassisch)
 58357fc2	Jetzt {0}°
 584eba7e	Benachrichtigt, sobald der Index „Achtung“ oder höher erreicht, höchstens einmal täglich; keine Störung während der Ruhezeiten.
@@ -2019,6 +2024,7 @@
 5c2312e2	Vormittag
 5c2ae976	Marineblau
 5c347fc4	Der Regen hört in etwa {0} Min. auf und bleibt mindestens eine halbe Stunde aus.
+5c354e91	Erste Welle in etwa {0} Min.
 5c4f1662	ExpTech-Drittanbieterstation {0}: {1}, mehrfach bestätigt; keine amtliche Erdbebenwarnung
 5c527ac5	Fröhlich
 5c5cf429	Gilt für Temperaturen, Höchst- und Tiefstwerte und gefühlte Temperatur.
@@ -2640,6 +2646,7 @@
 7a48db9f	Unbedingt
 7a588ab8	Darwin
 7a5f3013	Luftqualität AQI
+7a681f2a	Fünfte Welle
 7a6b8201	Feucht
 7a746c84	Auf jedem Telefon einzeln einstellen. Samsung TTS benötigt eine installierte Offline-Stimme für traditionelles Chinesisch; Bixby ist kein öffentliches TTS.
 7a9d375c	CWA · {0}
@@ -2908,6 +2915,7 @@
 87eec75c	App öffnen
 87f2f73c	Wird geprüft
 87feb240	Hält alles am Laufen und wachsen
+880f0d12	Zweite Welle in etwa {0} Min.
 88218876	Alle Geschenke verteilt
 882a198a	{0} erwartete Intensität {1}.
 882f4d41	Philippinen
@@ -2976,6 +2984,7 @@
 8ad9c8ee	Mehr
 8ae7cfcd	Heiß; viel trinken
 8af04e43	Stadt Hsinchu
+8af07bd8	Erste Welle in etwa {0} Min., mit {1}
 8af60a8d	Aufgabe notieren, Datum und Uhrzeit wählen – du wirst erinnert.
 8af64193	Empfindliche Gruppen sollten Aktivitäten im Freien einschränken
 8af6b9d5	Unbedingt Schirm mitnehmen
@@ -3516,6 +3525,7 @@ a2bbc277	Bestätigen
 a2be3435	Trocken
 a2d06449	Familienessen
 a2d3d566	CWA · {0} Hinweise
+a2dbc308	Dritte Welle
 a2e1e1cc	Vorsicht auf dem Zweirad und in der Höhe
 a2e6d0ed	Über 1,2 km von Gleisen, 20–150 km/h
 a2f4bc88	Sofortiger Hinweis bei Blitzern, Abschnittskontrollen oder Verkehrskameras
@@ -3605,6 +3615,7 @@ a6cddeb0	Atmungsaktive kurze Ärmel; Sonnenschutz und genug trinken
 a6e1f1cd	Erlauben
 a701a91c	Live-Updates in der Statusleiste
 a70db7f6	{0} · getrennt, neuer Versuch
+a7120c35	Ein Regenband zieht auf dich zu
 a712cc96	Amtliche Seite neu laden
 a7137b14	Gewässer nordöstlich von Taiwan
 a7149ad5	Neueste Erdbebenberichte
@@ -3947,6 +3958,7 @@ b55374a8	Okinawa
 b566e699	Einen schönen Nachmittag.
 b5699588	Das System meldet kein unterstütztes Protokoll für Fokusbenachrichtigungen
 b569afcc	Zitrone
+b5706932	Vierte Welle in etwa {0} Min.
 b570ab32	Hanoi
 b588024b	An Schirm erinnern, wenn die 6-Stunden-Regenwahrscheinlichkeit {0} % erreicht
 b589464a	Stadt Taoyuan
@@ -4205,6 +4217,7 @@ c07776ce	Miaoli
 c084d1d3	Aktuelles Wetter auf Wecker- und Timer-Inseln zeigen
 c091db3c	Sanftes Klavier mit klarem Beat · passt sich dem Wetter an
 c09334e4	Aufwachen und das Wetter kennen
+c0952f11	Fünfte Welle in etwa {0} Min.
 c0a3c5c5	Nur während der Nutzung: Bei geschlossener App können Erdbebenwarnungen nicht von deinem Standort aus schätzen
 c0ca6877	Karte der Kreisintensitäten:
 c0e0f70c	Erstes Viertel
@@ -4428,6 +4441,7 @@ cb550690	Im Limit
 cb6c8ce7	Schauer möglich
 cb6e063a	Neonstadt
 cb73d6e5	{0} % Schneewahrscheinlichkeit im nächsten Vorhersagezeitraum
+cb7599db	Nahe Regenmesser zeigen ein Regenband, das auf dich zuzieht: {0} kann bei dir {1} einsetzen. Nimm einen Schirm mit und hol die Wäsche rein.
 cb78e208	UV-Index etwa {0}. Für lange Aktivitäten im Freien Hut und Sonnenschutz bereithalten.
 cb9802d7	Geschätzt nach dem US-Standardmodell; nicht der amtliche AQI des taiwanischen Umweltministeriums
 cb9999bc	Noch keine amtliche Taifunwarnung für See / Land
@@ -4616,6 +4630,7 @@ d35e8da4	Strömungsgeschwindigkeit
 d364102c	ab 5−
 d368508f	Super Island
 d37a8023	Vermutlich
+d3972b79	Nahe Regenmesser zeigen ein Regenband, das auf dich zuzieht
 d39b8a69	Gewitter oder Eis und Schnee möglich
 d3acd36b	Historisches Maximum
 d3adb721	Magnitude 7,3, Tiefe 8 Kilometer. Der historische Bericht nennt eine maximale Intensität von 7 in Nantou.
@@ -4857,6 +4872,7 @@ dfc0878d	Heute beim Rausgehen Regenschutz mitnehmen
 dfc4b381	Arbeits- und Schulausfall
 dfc9bfaf	UV {0}; draußen Sonnencreme verwenden
 dfd30466	Bei Gewitter auf Sicherheit achten
+dfd38c82	Erste Welle
 dfd59cef	thinn-khì erfasst deine Standortdaten auch, wenn die App geschlossen ist oder nicht verwendet wird, um:
 dfdbab05	Zur Kleidung: Nimm eine Jacke mit und halte dich morgens und abends warm.
 dfe7c5f6	Zeit oder Werte der Wetterdaten wirken fehlerhaft; nicht als neueste Beobachtung gewertet
@@ -5156,6 +5172,7 @@ efb7ad6d	Standort ermittelt
 efbfcb7e	15 Min.
 efc11133	Folge mit dem Telefon dem gelben Pfeil, um es zu finden.
 efc163d9	Sichtbar
+efc5605a	Zweite Welle
 efca50d7	Aktuelle Version
 efca8b47	Schauer
 efcd818e	Warnleitung nicht verbunden; Versuch läuft
@@ -5207,6 +5224,7 @@ f1e9a5f9	Serif
 f1ef93c4	Erdbebenwarnungen nutzen deinen Standort auch bei geschlossener App
 f2032956	Heftige Erschütterungen
 f2055301	Sommer
+f208d3d7	{0} erreicht dich ein Regenband; {1} möglich
 f2461fe4	Zeitweise starker Schneefall
 f251cb00	Ich neige zu
 f259ae25	Wetter wird aufbereitet
@@ -5318,6 +5336,7 @@ f73b9e78	Hinlegen, schützen, festhalten
 f7508245	Heute {0}° ~ {1}°, {2}
 f7749090	Nicht stören
 f77951e9	Nr.
+f779fc90	Ein Regenband zieht auf dich zu: {1} in etwa {0} Min.
 f77f1856	Größtenteils gut; besonders Empfindliche aufpassen
 f7895408	Aa Sonnig 26°
 f7907fb6	ausgegeben {0} {1}

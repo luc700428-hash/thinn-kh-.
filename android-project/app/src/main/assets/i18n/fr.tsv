@@ -23,6 +23,7 @@
 00d3a19b	Très venteux
 00db1d24	Contenu météo horaire
 00de488e	Pas de données
+00e0f490	{0} en ce moment ; la prévision ne dit pas encore quand elle s'arrêtera
 00e98f89	Réduire le panneau
 00ec8582	Peu de changement
 00f84777	Seulement ces heures : {0} h à {1} h
@@ -489,6 +490,7 @@
 15e2e1e2	Rapports de séisme publics (sans clé)
 15ee9754	Couleur du thème
 15f50eca	Lumière du jour
+15f6da6d	Quatrième vague
 15f75888	Ville de Tainan
 15f7eadf	Compte à rebours avant les secousses et intensité prévue
 1629d811	Intensité estimée à votre position : {0}.
@@ -1174,6 +1176,7 @@
 3648edb5	Tout est activé !
 364bec1c	Vous pouvez choisir une photo dans la galerie, enregistrer de l’audio à la place ou autoriser l’appareil photo dans les réglages système.
 36688e96	Les heures des calques sont celles des composites radar ; les images intermédiaires sont de simples transitions, pas de nouvelles observations ni des prévisions. Les zones vides peuvent aussi signifier un manque de données.
+36926919	Pluie mesurée par un pluviomètre proche, puis prévision de pluie par 15 minutes
 3695660e	Haha, impossible d’arrêter
 36a069c7	Domicile · {0}
 36a5d6e4	Baisse sur 24 h
@@ -1421,6 +1424,7 @@
 40e6e38e	Alarmes plein écran non autorisées ; l’écran verrouillé n’affichera peut-être qu’une notification.
 40ebdd4e	Retour vers le pôle Nord
 41105b5d	Entrée dans un tronçon, {0}, limite {1}
+4122a0ca	La prévision ne dit pas encore quand elle s'arrêtera
 41293266	Neige
 412c0b2c	Étoile
 412f34d7	Options
@@ -1894,6 +1898,7 @@
 57f6ceda	Alerte annulée
 57fcd798	Veste épaisse ou couche intermédiaire chaude + coupe-vent
 581f261f	Animation du vent
+5823b398	Troisième vague de pluie dans environ {0} min
 5823dfb4	Lumière du matin (classique)
 58357fc2	Actuellement {0}°
 584eba7e	Vous prévient quand l’indice atteint « Attention » ou plus, au plus une fois par jour ; les heures calmes sont respectées.
@@ -2019,6 +2024,7 @@
 5c2312e2	matin
 5c2ae976	Marine
 5c347fc4	La pluie s'arrête dans environ {0} min et ne reprend pas avant au moins une demi-heure.
+5c354e91	Première vague de pluie dans environ {0} min
 5c4f1662	Station tierce ExpTech {0} : {1}, confirmée à plusieurs reprises ; pas une alerte sismique officielle
 5c527ac5	Content
 5c5cf429	S'applique aux températures, aux max. et min. et au ressenti.
@@ -2640,6 +2646,7 @@
 7a48db9f	Indispensable
 7a588ab8	Darwin
 7a5f3013	Qualité de l’air IQA
+7a681f2a	Cinquième vague
 7a6b8201	Humide
 7a746c84	À régler sur chaque téléphone. Samsung TTS nécessite une voix hors ligne en chinois traditionnel ; Bixby n’est pas un TTS public.
 7a9d375c	CWA · {0}
@@ -2908,6 +2915,7 @@
 87eec75c	Ouvrir l’app
 87f2f73c	Vérification
 87feb240	Pour continuer à faire vivre l’app
+880f0d12	Deuxième vague de pluie dans environ {0} min
 88218876	Tous les cadeaux sont livrés
 882a198a	{0} intensité estimée {1}.
 882f4d41	Philippines
@@ -2976,6 +2984,7 @@
 8ad9c8ee	Beaucoup
 8ae7cfcd	Chaud ; buvez beaucoup
 8af04e43	Ville de Hsinchu
+8af07bd8	Première vague de pluie dans environ {0} min, avec {1}
 8af60a8d	Notez la tâche, fixez date et heure : vous serez prévenu.
 8af64193	Les personnes sensibles peuvent limiter les activités extérieures
 8af6b9d5	Parapluie indispensable
@@ -3516,6 +3525,7 @@ a2bbc277	Confirmer
 a2be3435	Sec
 a2d06449	Dîner en famille
 a2d3d566	CWA · {0} avis
+a2dbc308	Troisième vague
 a2e1e1cc	Prudence à deux-roues et en hauteur
 a2e6d0ed	À plus de 1,2 km d'une voie ferrée, 20 à 150 km/h
 a2f4bc88	Alerte immédiate dès qu’un radar, un tronçon ou une caméra de contrôle est détecté
@@ -3605,6 +3615,7 @@ a6cddeb0	Manches courtes respirantes ; protégez-vous du soleil et hydratez-vous
 a6e1f1cd	Autoriser
 a701a91c	Live Updates de la barre d’état
 a70db7f6	{0} · déconnecté, nouvel essai
+a7120c35	Une bande de pluie se dirige vers vous
 a712cc96	Recharger la page officielle
 a7137b14	Eaux du nord-est de Taïwan
 a7149ad5	Derniers rapports de séisme
@@ -3947,6 +3958,7 @@ b55374a8	Okinawa
 b566e699	Bon après-midi à vous.
 b5699588	Le système n’a signalé aucun protocole de notification ciblée compatible
 b569afcc	Citron
+b5706932	Quatrième vague de pluie dans environ {0} min
 b570ab32	Hanoï
 b588024b	Me rappeler le parapluie quand la pluie sur 6 h atteint {0} %
 b589464a	Ville de Taoyuan
@@ -4205,6 +4217,7 @@ c07776ce	Miaoli
 c084d1d3	Afficher la météo actuelle sur les îles d’alarme et de minuteur
 c091db3c	Piano doux au rythme marqué · s’adapte à la météo
 c09334e4	Réveillez-vous en connaissant la météo
+c0952f11	Cinquième vague de pluie dans environ {0} min
 c0a3c5c5	Seulement pendant l'utilisation : app fermée, les alertes séisme ne peuvent pas estimer depuis votre position
 c0ca6877	Carte des intensités par comté :
 c0e0f70c	Premier quartier
@@ -4428,6 +4441,7 @@ cb550690	Dans la limite
 cb6c8ce7	Averses possibles
 cb6e063a	Ville néon
 cb73d6e5	{0} % de risque de neige sur la prochaine période
+cb7599db	Des pluviomètres proches montrent une bande de pluie qui arrive : {1} possible chez vous {0}. Prenez un parapluie et rentrez le linge.
 cb78e208	Indice UV d’environ {0}. Pour une longue activité en extérieur, prévoyez chapeau et protection solaire.
 cb9802d7	Estimé avec le modèle de référence américain ; pas l’IQA officiel du ministère de l’Environnement de Taïwan
 cb9999bc	Pas encore une alerte typhon officielle en mer / à terre
@@ -4616,6 +4630,7 @@ d35e8da4	Vitesse d’écoulement
 d364102c	5− et plus
 d368508f	Super Island
 d37a8023	Probable
+d3972b79	Des pluviomètres proches montrent une bande de pluie qui se dirige vers vous
 d39b8a69	Orages, glace ou neige possibles
 d3acd36b	Max. historique
 d3adb721	Magnitude 7,3, profondeur 8 kilomètres. Le rapport historique indique une intensité maximale de 7 à Nantou.
@@ -4857,6 +4872,7 @@ dfc0878d	Prenez de quoi vous protéger de la pluie aujourd’hui
 dfc4b381	Fermetures bureaux et écoles
 dfc9bfaf	UV {0} ; mettez de la crème solaire dehors
 dfd30466	Restez prudent pendant les orages
+dfd38c82	Première vague
 dfd59cef	thinn-khì collecte vos données de localisation même lorsque l'app est fermée ou inutilisée, pour :
 dfdbab05	Côté tenue, prenez une veste et couvrez-vous le matin et le soir.
 dfe7c5f6	Heure ou valeurs météo anormales ; non retenues comme dernière observation
@@ -5156,6 +5172,7 @@ efb7ad6d	Position trouvée
 efbfcb7e	15 min
 efc11133	Suivez la flèche jaune avec le téléphone pour la trouver.
 efc163d9	Visible
+efc5605a	Deuxième vague
 efca50d7	Version actuelle
 efca8b47	Averses
 efcd818e	Ligne d’alerte non connectée ; tentative en cours
@@ -5207,6 +5224,7 @@ f1e9a5f9	Serif
 f1ef93c4	Les alertes séisme utilisent votre position, même app fermée
 f2032956	Secousses violentes
 f2055301	Été
+f208d3d7	Une bande de pluie arrive {0} ; {1} possible
 f2461fe4	Forte neige passagère
 f251cb00	Je suis sujet à
 f259ae25	Préparation des informations météo
@@ -5318,6 +5336,7 @@ f73b9e78	Baissez-vous, abritez-vous, agrippez-vous
 f7508245	Aujourd’hui {0}° ~ {1}°, {2}
 f7749090	Ne pas déranger
 f77951e9	N°
+f779fc90	Une bande de pluie se dirige vers vous : {1} dans environ {0} min
 f77f1856	Plutôt bon ; prudence pour les personnes très sensibles
 f7895408	Aa Ensoleillé 26°
 f7907fb6	émis le {0} à {1}

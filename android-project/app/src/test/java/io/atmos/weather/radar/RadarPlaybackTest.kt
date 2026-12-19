@@ -22,7 +22,9 @@ class RadarPlaybackTest {
         for(rate in listOf(60,90,120,144)) {
             var position=0f
             repeat(rate){position=RadarPlayback.advance(position,1_000_000_000L/rate,13)}
-            assertEquals("Refresh rate must not change weather playback speed",(1000.0/1100).toFloat(),position,.001f)
+            // r119: one second of frames moves by 1000 ms / MILLIS_PER_OBSERVATION at every refresh rate
+            // (the speed itself was slowed in r114 and is checked by its own constant).
+            assertEquals("Refresh rate must not change weather playback speed",(1000.0/RadarPlayback.MILLIS_PER_OBSERVATION).toFloat(),position,.001f)
         }
         assertTrue(RadarPlayback.advance(0f,10_000_000_000L,13)<.1f)
         assertEquals(12f,RadarPlayback.advance(12f,100_000_000,13),0f)

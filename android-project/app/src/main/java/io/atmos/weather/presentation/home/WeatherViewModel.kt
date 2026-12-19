@@ -71,7 +71,12 @@ class WeatherViewModel(
     private val repository: WeatherDataRepository,
     private val context: Context,
     /** Off only for UI tests, so a real warning issued that day cannot change the fixture scene. */
-    private val liveWarnings: Boolean = true
+    private val liveWarnings: Boolean = true,
+    /**
+     * r120: check the 15-minute forecast and the nearest rain gauges, and show rain on the sky when
+     * it is raining now. Off in tests (the default here), on in the app (see [Factory]).
+     */
+    private val liveRain: Boolean = false
 ) : ViewModel() {
     private val prefs = context.getSharedPreferences("atmos_settings", Context.MODE_PRIVATE)
     private val startCity = run {
@@ -90,6 +95,7 @@ class WeatherViewModel(
     private val mutableState = MutableStateFlow(WeatherUiState(city = normalizedStartCity, savedCities=SavedCityStore.all(context)))
     val uiState: StateFlow<WeatherUiState> = mutableState.asStateFlow()
     private var requestJob: Job? = null
+    private var rainJob: Job? = null
     private var searchJob: Job? = null
     private var warningJob: Job? = null
     /** All GPS statuses are rendered both on the home screen and in the location sheet. */
@@ -265,6 +271,7 @@ class WeatherViewModel(
                     if(mutableState.value.city.id == city.id) {
                         if(WidgetSnapshotStore.publish(context,shown))WidgetSync.updateVisible(context)
                     }
+                    if (report == null) checkRainNow(city, shown)
                 }
                 is WeatherLoadResult.Failure -> {
                     mutableState.update { it.copy(loading=false,error=result.cause) }
@@ -275,12 +282,38 @@ class WeatherViewModel(
             }
         }
     }
+    /**
+     * r120: it is raining now (by the nearest rain gauges, or the 15-minute forecast) while the sky
+     * still says 陰: the sky, its animation and the widgets show the rain too, the same answer the
+     * 即時降雨 card and the home page's rain line give. A report from the person still wins.
+     */
+    private fun checkRainNow(city: WeatherCity, shown: WeatherSnapshot) {
+        if (!liveRain) return
+        rainJob?.cancel()
+        rainJob = viewModelScope.launch {
+            val outlook = try {
+                withTimeoutOrNull(15_000L) {
+                    io.atmos.weather.comfort.RainNow.outlook(city.coordinate.latitude, city.coordinate.longitude)
+                }
+            } catch (cancel: CancellationException) { throw cancel } catch (_: Exception) { null }
+            val wet = io.atmos.weather.comfort.RainNow.applyTo(shown, outlook)
+            if (wet === shown) return@launch
+            val state = mutableState.value
+            // Only onto the very snapshot it was checked for, and never over a report made since.
+            if (state.city.id != city.id || state.weather !== shown || state.report != null) return@launch
+            mutableState.update { it.copy(weather = wet, scene = sceneFor(wet)) }
+            if (WidgetSnapshotStore.publish(context, wet)) WidgetSync.updateVisible(context)
+        }
+    }
+
     class Factory(private val repository: WeatherDataRepository, private val context: Context,
-                  private val liveWarnings: Boolean = true) : ViewModelProvider.Factory {
+                  private val liveWarnings: Boolean = true,
+                  private val liveRain: Boolean = liveWarnings) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T: ViewModel> create(modelClass: Class<T>): T {
             require(modelClass.isAssignableFrom(WeatherViewModel::class.java))
-            return WeatherViewModel(repository, context.applicationContext, liveWarnings) as T
+            if (liveRain) { io.atmos.weather.comfort.RainNow.useGauges = true; io.atmos.weather.comfort.RainGauges.attach(context) }
+            return WeatherViewModel(repository, context.applicationContext, liveWarnings, liveRain) as T
         }
     }
 }

@@ -23,6 +23,7 @@
 00d3a19b	Sangat berangin
 00db1d24	Kandungan cuaca setiap jam
 00de488e	Tiada data
+00e0f490	{0} sekarang; ramalan belum dapat menunjukkan bila ia berhenti
 00e98f89	Kecilkan panel
 00ec8582	Sedikit perubahan
 00f84777	Hanya jam ini: {0}:00 hingga {1}:00
@@ -489,6 +490,7 @@
 15e2e1e2	Laporan gempa bumi awam (tiada kunci diperlukan)
 15ee9754	Warna tema
 15f50eca	Cahaya siang
+15f6da6d	Gelombang keempat
 15f75888	Bandar Tainan
 15f7eadf	Kira detik sehingga gegaran tiba dan intensiti dijangka
 1629d811	Anggaran keamatan di lokasi anda: {0}.
@@ -1174,6 +1176,7 @@
 3648edb5	Semua sudah dihidupkan!
 364bec1c	Anda boleh memilih foto daripada galeri, merakam audio sebaliknya, atau membenarkan kamera dalam tetapan sistem.
 36688e96	Masa lapisan ialah masa komposit radar; bingkai di antaranya hanya animasi, bukan cerapan atau ramalan baharu. Kawasan kosong mungkin bermakna data tiada.
+36926919	Hujan diukur di tolok hujan berhampiran, kemudian ramalan hujan setiap 15 minit
 3695660e	Haha tak boleh berhenti
 36a069c7	Rumah · {0}
 36a5d6e4	Penurunan dalam 24 jam
@@ -1421,6 +1424,7 @@
 40e6e38e	Penggera skrin penuh belum dibenarkan; skrin kunci mungkin hanya menunjukkan pemberitahuan.
 40ebdd4e	Terbang pulang ke Kutub Utara
 41105b5d	Memasuki zon purata laju, sepanjang {0}, had {1}
+4122a0ca	Ramalan belum dapat menunjukkan bila ia berhenti
 41293266	Salji
 412c0b2c	Bintang
 412f34d7	Pilihan
@@ -1894,6 +1898,7 @@
 57f6ceda	Amaran dibatalkan
 57fcd798	Kot tebal atau lapisan tengah hangat + jaket kalis angin
 581f261f	Animasi angin
+5823b398	Gelombang ketiga hujan kira-kira {0} minit lagi
 5823dfb4	Cahaya pagi (klasik)
 58357fc2	Kini {0}°
 584eba7e	Memberitahu anda apabila indeks mencapai Berhati-hati atau lebih, paling banyak sekali sehari; waktu senyap dihormati.
@@ -2019,6 +2024,7 @@
 5c2312e2	pagi
 5c2ae976	Biru laut
 5c347fc4	Hujan berhenti dalam kira-kira {0} minit dan kering sekurang-kurangnya setengah jam.
+5c354e91	Gelombang pertama hujan kira-kira {0} minit lagi
 5c4f1662	Stesen pihak ketiga ExpTech {0}: {1}, disahkan berulang kali; bukan amaran gempa bumi rasmi
 5c527ac5	Gembira
 5c5cf429	Digunakan untuk suhu, suhu tertinggi dan terendah, serta suhu terasa.
@@ -2640,6 +2646,7 @@
 7a48db9f	Penting
 7a588ab8	Darwin
 7a5f3013	Kualiti udara AQI
+7a681f2a	Gelombang kelima
 7a6b8201	Lembap
 7a746c84	Ditetapkan berasingan pada setiap telefon. Samsung TTS memerlukan suara luar talian Cina Tradisional dipasang; Bixby bukan TTS awam.
 7a9d375c	CWA · {0}
@@ -2908,6 +2915,7 @@
 87eec75c	Buka apl
 87f2f73c	Menyemak
 87feb240	Memastikan ia terus berjalan dan berkembang
+880f0d12	Gelombang kedua hujan kira-kira {0} minit lagi
 88218876	Semua hadiah telah dihantar
 882a198a	{0} anggaran keamatan {1}.
 882f4d41	Filipina
@@ -2976,6 +2984,7 @@
 8ad9c8ee	Lagi
 8ae7cfcd	Panas; minum banyak air
 8af04e43	Bandar Hsinchu
+8af07bd8	Gelombang pertama hujan kira-kira {0} minit lagi, {1}
 8af60a8d	Catat tugasan, tetapkan tarikh dan masa, anda akan diingatkan.
 8af64193	Golongan sensitif boleh mengurangkan aktiviti luar
 8af6b9d5	Mesti bawa payung
@@ -3516,6 +3525,7 @@ a2bbc277	Sahkan
 a2be3435	Kering
 a2d06449	Makan malam keluarga
 a2d3d566	CWA · {0} amaran
+a2dbc308	Gelombang ketiga
 a2e1e1cc	Berhati-hati menunggang motosikal dan di tempat tinggi
 a2e6d0ed	Lebih 1.2 km dari landasan, 20–150 km/j
 a2f4bc88	Anda akan dimaklumkan sebaik sahaja kamera laju, zon purata laju atau kamera trafik dikesan
@@ -3605,6 +3615,7 @@ a6cddeb0	Lengan pendek yang bernafas; gunakan perlindungan matahari dan minum ai
 a6e1f1cd	Benarkan
 a701a91c	Live Updates bar status
 a70db7f6	{0} · terputus, cuba semula
+a7120c35	Jalur hujan sedang bergerak ke arah anda
 a712cc96	Muat semula halaman rasmi
 a7137b14	Perairan timur laut Taiwan
 a7149ad5	Laporan gempa bumi terkini
@@ -3947,6 +3958,7 @@ b55374a8	Okinawa
 b566e699	Selamat petang.
 b5699588	Sistem tidak melaporkan protokol pemberitahuan fokus yang disokong
 b569afcc	Lemon
+b5706932	Gelombang keempat hujan kira-kira {0} minit lagi
 b570ab32	Hanoi
 b588024b	Ingatkan saya membawa payung apabila peluang hujan enam jam mencapai {0}%
 b589464a	Bandar Taoyuan
@@ -4205,6 +4217,7 @@ c07776ce	Miaoli
 c084d1d3	Papar cuaca semasa pada island penggera dan pemasa
 c091db3c	Piano lembut dengan rentak jelas · ikut cuaca
 c09334e4	Bangun dan terus tahu cuaca hari ini
+c0952f11	Gelombang kelima hujan kira-kira {0} minit lagi
 c0a3c5c5	Hanya semasa guna apl: apabila ditutup, amaran gempa tidak boleh menganggar dari lokasi anda
 c0ca6877	Peta keamatan daerah:
 c0e0f70c	Suku pertama
@@ -4428,6 +4441,7 @@ cb550690	Dalam had
 cb6c8ce7	Hujan lebat sekejap mungkin
 cb6e063a	Bandar neon
 cb73d6e5	{0}% peluang salji dalam tempoh ramalan seterusnya
+cb7599db	Tolok hujan berhampiran menunjukkan jalur hujan menghampiri: {1} mungkin bermula di tempat anda {0}. Bawa payung dan angkat pakaian di ampaian.
 cb78e208	Indeks UV kira-kira {0}. Untuk aktiviti luar yang lama, bawa topi dan perlindungan matahari.
 cb9802d7	Dianggarkan dengan model standard AS; bukan AQI rasmi Kementerian Alam Sekitar Taiwan
 cb9999bc	Belum lagi amaran taufan laut / darat rasmi
@@ -4616,6 +4630,7 @@ d35e8da4	Kelajuan aliran
 d364102c	5− ke atas
 d368508f	Super Island
 d37a8023	Mungkin
+d3972b79	Tolok hujan berhampiran menunjukkan jalur hujan bergerak ke arah anda
 d39b8a69	Ribut petir, ais atau salji mungkin
 d3acd36b	Maks sejarah
 d3adb721	Magnitud 7.3, kedalaman 8 kilometer. Laporan sejarah mencatatkan keamatan maksimum 7 di Nantou.
@@ -4857,6 +4872,7 @@ dfc0878d	Bawa kelengkapan hujan apabila keluar hari ini
 dfc4b381	Penutupan kerja & sekolah
 dfc9bfaf	UV {0}; pakai pelindung matahari di luar
 dfd30466	Kekal selamat semasa ribut petir
+dfd38c82	Gelombang pertama
 dfd59cef	thinn-khì mengumpul data lokasi anda walaupun apl ditutup atau tidak digunakan, untuk:
 dfdbab05	Untuk pakaian, bawa jaket dan kekal hangat pada waktu pagi dan malam.
 dfe7c5f6	Masa atau nilai data cuaca kelihatan salah; tidak dianggap cerapan terkini
@@ -5156,6 +5172,7 @@ efb7ad6d	Lokasi ditemui
 efbfcb7e	15 min
 efc11133	Ikut anak panah kuning dengan telefon untuk mencarinya.
 efc163d9	Boleh nampak
+efc5605a	Gelombang kedua
 efca50d7	Versi semasa
 efca8b47	Hujan lebat sekejap
 efcd818e	Talian amaran tidak disambungkan; sedang mencuba
@@ -5207,6 +5224,7 @@ f1e9a5f9	Serif
 f1ef93c4	Amaran gempa guna lokasi anda walaupun apl ditutup
 f2032956	Gegaran dahsyat
 f2055301	Musim panas
+f208d3d7	Jalur hujan tiba {0}; {1} mungkin bermula
 f2461fe4	Salji lebat sekejap
 f251cb00	Saya mudah alami
 f259ae25	Menyediakan maklumat cuaca
@@ -5318,6 +5336,7 @@ f73b9e78	Tunduk, lindung, bertahan
 f7508245	Hari ini {0}° ~ {1}°, {2}
 f7749090	Jangan Ganggu
 f77951e9	No.
+f779fc90	Jalur hujan menghampiri: {1} bermula kira-kira {0} minit lagi
 f77f1856	Secara umum baik; individu sangat sensitif berhati-hati
 f7895408	Aa Cerah 26°
 f7907fb6	dikeluarkan {0} {1}

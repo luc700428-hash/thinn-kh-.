@@ -68,11 +68,13 @@ fun rememberLiveNotices(snapshot: WeatherSnapshot?, previewNow: Instant? = null,
     var now by remember { mutableStateOf(previewNow ?: Instant.now()) }
     LaunchedEffect(previewNow) { if (previewNow == null) while (true) { delay(30_000); now = Instant.now() } }
     val point = snapshot?.city?.coordinate
-    val rain by produceState<LiveNotices.Notice?>(null, point, snapshot?.fetchedAt) {
+    val rain by produceState<Pair<LiveNotices.Notice?, List<LiveNotices.Notice>>>(null to emptyList(), point, snapshot?.fetchedAt) {
         if (point == null) return@produceState
         val fetched = previewNow ?: Instant.now()
-        val slots = previewRain ?: RainSoon.fetch(point.latitude, point.longitude)
-        value = slots?.let { LiveNotices.rain(RainSoon.outlook(it, fetched), fetched, fetched) }
+        // r120: the same blend of forecast and rain gauges the home page and the sky use.
+        val outlook = if (previewRain != null) RainSoon.outlook(previewRain, fetched)
+            else io.atmos.weather.comfort.RainNow.outlook(point.latitude, point.longitude, fetched)
+        value = LiveNotices.rain(outlook, fetched, fetched) to LiveNotices.waves(outlook, fetched, fetched)
     }
     val bulletins by produceState(previewBulletins ?: emptyList(), point) {
         if (previewBulletins == null && point != null) value = runCatching { CwaBulletins.fetch().bulletins }.getOrDefault(emptyList())
@@ -93,7 +95,7 @@ fun rememberLiveNotices(snapshot: WeatherSnapshot?, previewNow: Instant? = null,
         val shut = LiveNotices.closures(closures, now, zone)
         val covered = (official + extra + storm).map { it.kind }.toSet()
         val forecast = snapshot?.let { LiveNotices.fromForecast(it, now, covered) }.orEmpty()
-        LiveNotices.all(rain, storm + official + extra + shut + forecast, now)
+        LiveNotices.all(rain.first, rain.second + storm + official + extra + shut + forecast, now)
     }
     // Kept for 最近 48 小時 on the page.
     LaunchedEffect(list.map { it.id }) {
@@ -280,7 +282,7 @@ internal fun NoticeCard(n: LiveNotices.Notice, now: Instant, zone: ZoneId, modif
         }
         // Where it comes from: an official warning, or our own reading of the forecast.
         Spacer(Modifier.height(6.dp))
-        Text(if (LiveNotices.official(n)) "中央氣象署發布" else if (n.kind == LiveNotices.Kind.RAIN) "依每 15 分鐘降雨預報" else "依天氣預報推估",
+        Text(if (LiveNotices.official(n)) "中央氣象署發布" else if (n.kind == LiveNotices.Kind.RAIN && n.approaching) "附近雨量站測到雨帶正朝你這裡移動" else if (n.kind == LiveNotices.Kind.RAIN && n.measured) "附近雨量站測到雨，之後依每 15 分鐘降雨預報" else if (n.kind == LiveNotices.Kind.RAIN) "依每 15 分鐘降雨預報" else "依天氣預報推估",
             color = Faint, fontSize = 14.sp)
         Spacer(Modifier.height(10.dp))
         Box(Modifier.fillMaxWidth().height(.5.dp).background(Color.White.copy(alpha = .16f)))

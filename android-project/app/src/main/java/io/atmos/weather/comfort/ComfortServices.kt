@@ -75,6 +75,20 @@ object ComfortStore {
         p(ctx).edit().putLong("rain_soon_at", now).putString("smart_sent_RAIN_SOON", LocalDate.now().toString()).apply(); return true
     }
 
+    /**
+     * r121: each band of rain the gauges see coming (第一波、第二波…) gets its own notice, once:
+     * a band counts as already told when one arriving within 20 minutes of it was. It also counts
+     * as the 「雨來了」 for the person's gap setting, so the forecast does not repeat it.
+     */
+    fun claimRainWave(ctx: Context, arrivesAt: Long, now: Long = System.currentTimeMillis()): Boolean {
+        val told = p(ctx).getString("rain_waves", "").orEmpty().split(',').mapNotNull { it.toLongOrNull() }
+            .filter { now - it < 6 * 3600_000L }
+        if (told.any { kotlin.math.abs(it - arrivesAt) < 20 * 60_000L }) return false
+        p(ctx).edit().putString("rain_waves", (told + arrivesAt).takeLast(12).joinToString(","))
+            .putLong("rain_soon_at", now).putString("smart_sent_RAIN_SOON", LocalDate.now().toString()).apply()
+        return true
+    }
+
     fun claimSmart(ctx: Context, s: ComfortMessages.Smart, day: LocalDate): Boolean {
         val key = "smart_sent_${s.name}"
         if (p(ctx).getString(key, "") == day.toString()) return false
@@ -182,7 +196,31 @@ class ComfortWorker(context: Context, params: WorkerParameters) : CoroutineWorke
                     if (ComfortMessages.Smart.RAIN_SOON in enabled) {
                         val slots = RainSoon.fetch(city.coordinate.latitude, city.coordinate.longitude)
                         val prefs = ComfortStore.rainPrefs(ctx)
-                        val alert = slots?.let { RainSoon.decide(it, now, prefs.leadMinutes, prefs.minMmPerHour) }
+                        // r121: read the rain gauges when rain is possible: the forecast shows any, or
+                        // the gauges saw rain within 80 km in the last hour (dry days skip the file).
+                        RainGauges.attach(ctx)
+                        val lat = city.coordinate.latitude; val lon = city.coordinate.longitude
+                        val possible = slots?.any { it.mm > 0 || (it.chance ?: 0) >= 10 } == true ||
+                            w.nextHours.take(3).any { (it.precipitationProbabilityPct ?: 0) >= 20 } || RainGauges.recentlyWetNear(lat, lon, now)
+                        val reading = if (possible) RainGauges.read(lat, lon, now) else RainGauges.Reading(null, emptyList())
+                        // r120: rain measured at this place is not "coming", it is here.
+                        val measured = reading.observed?.raining == true
+                        val alert = if (measured) null else slots?.let { RainSoon.decide(it, now, prefs.leadMinutes, prefs.minMmPerHour) }
+                        // r121: a band of rain moving this way, told the same time ahead the person chose.
+                        val waves = reading.waves
+                        val numbered = waves.size >= 2 || measured
+                        val wave = waves.firstOrNull { it.minutes <= prefs.leadMinutes && it.mmPerHour >= prefs.minMmPerHour }
+                            ?.takeIf { alert == null || it.minutes <= alert.minutes }
+                        if (wave != null && ComfortStore.claimRainWave(ctx, now.plusSeconds(wave.minutes * 60L).toEpochMilli())) {
+                            val n = wave.wave + if (measured) 1 else 0
+                            val text = RainSoon.Alert(wave.minutes, wave.mmPerHour, null).bandText(if (numbered) RainSoon.waveName(n) else null)
+                            val start = now.plusSeconds(wave.minutes * 60L).toEpochMilli()
+                            val end = wave.untilMinutes?.let { now.plusSeconds(it * 60L).toEpochMilli() }
+                            val live = runCatching { io.atmos.weather.notifications.IslandEventPublisher.publishRainSoon(ctx, text.title, text.body,
+                                city.name, start, end) }.getOrDefault(false)
+                            if (!live) post(ctx, 39150 + n.coerceAtMost(9), ThinnNotificationChannels.Type.SMART, text, XiaomiFocusBridge.Kind.WEATHER_BRIEFING, openLive = true)
+                            return Result.success()
+                        }
                         // 雨快停了: raining now and dry within twenty minutes.
                         val stop = if (prefs.stopAlert) slots?.let { RainSoon.stopping(it, now) } else null
                         if (alert == null && stop != null && ComfortStore.claimRainStop(ctx)) {

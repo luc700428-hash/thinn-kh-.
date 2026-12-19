@@ -19,6 +19,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalContext
@@ -54,6 +55,10 @@ import kotlin.math.abs
 @RunWith(AndroidJUnit4::class)
 class RenderingRegressionTest {
     @get:Rule val compose=createComposeRule()
+    companion object {
+        /** Set once PixelCopy has kept timing out on this emulator; see captureSettled(). */
+        @Volatile private var pixelCopyBroken=false
+    }
     private val context get()=InstrumentationRegistry.getInstrumentation().targetContext
 
     @Before fun prepare() {
@@ -529,19 +534,46 @@ class RenderingRegressionTest {
     /**
      * PixelCopy on a busy CI emulator sometimes times out (result 2) while the window is still
      * producing its frame. Wait for the next frame and try again before calling it a failure.
+     *
+     * r119: on the SwiftShader/ANGLE emulator the host renderer can lose a colour buffer
+     * ("Failed to find ColorBuffer"). After that the window never hands PixelCopy another frame,
+     * so every later capture times out however long we wait. The same Compose drawing code is
+     * then drawn into a software bitmap instead, so the checks still read real painted pixels,
+     * only without the broken emulator GPU in between. Any other capture error still fails.
      */
     private fun androidx.compose.ui.test.SemanticsNodeInteraction.captureSettled():androidx.compose.ui.graphics.ImageBitmap {
-        var last:Throwable?=null
-        repeat(5) {attempt ->
+        if(pixelCopyBroken)return softwareCapture()
+        repeat(3) {attempt ->
             try {return captureToImage()}
             catch(error:Throwable) {
                 if(error.javaClass.simpleName!="PixelCopyException")throw error
-                last=error
+                checkpoint("PixelCopy failed (attempt ${attempt+1}): ${error.message}")
                 compose.mainClock.advanceTimeByFrame();compose.waitForIdle()
                 Thread.sleep(300L*(attempt+1))
             }
         }
-        throw last!!
+        pixelCopyBroken=true
+        checkpoint("PixelCopy keeps timing out; drawing the window in software from now on")
+        return softwareCapture()
+    }
+    private fun androidx.compose.ui.test.SemanticsNodeInteraction.softwareCapture():androidx.compose.ui.graphics.ImageBitmap {
+        compose.waitForIdle()
+        val bounds=fetchSemanticsNode().boundsInWindow
+        var image:Bitmap?=null
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val activity=androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
+                .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED).first()
+            val root=activity.window.decorView
+            val whole=Bitmap.createBitmap(root.width.coerceAtLeast(1),root.height.coerceAtLeast(1),Bitmap.Config.ARGB_8888)
+            root.draw(android.graphics.Canvas(whole))
+            val left=bounds.left.toInt().coerceIn(0,whole.width-1)
+            val top=bounds.top.toInt().coerceIn(0,whole.height-1)
+            val width=bounds.width.toInt().coerceIn(1,whole.width-left)
+            val height=bounds.height.toInt().coerceIn(1,whole.height-top)
+            image=Bitmap.createBitmap(whole,left,top,width,height)
+            if(image!==whole)whole.recycle()
+        }
+        return image!!.asImageBitmap()
     }
     private fun assertPaintedText(text:String) {
         val node=compose.onNodeWithText(text).assertIsDisplayed()

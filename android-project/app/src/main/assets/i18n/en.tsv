@@ -23,6 +23,7 @@
 00d3a19b	Very windy
 00db1d24	Hourly weather content
 00de488e	No data
+00e0f490	{0} now; the forecast cannot tell yet when it stops
 00e98f89	Collapse panel
 00ec8582	Little change
 00f84777	Only these hours of the day: {0}:00 to {1}:00
@@ -489,6 +490,7 @@
 15e2e1e2	Public earthquake reports (no key needed)
 15ee9754	Theme colour
 15f50eca	Daylight
+15f6da6d	Fourth wave
 15f75888	Tainan City
 15f7eadf	Countdown to shaking and expected intensity
 1629d811	Estimated intensity at your location: {0}.
@@ -1174,6 +1176,7 @@
 3648edb5	All set!
 364bec1c	You can pick a photo from the gallery, record audio instead, or allow the camera in system settings.
 36688e96	Layer times are radar composite times; frames in between are animation only, not new observations or forecasts. Blank areas may mean missing data.
+36926919	Rain measured at a nearby gauge, then the 15-minute rain forecast
 3695660e	Haha, can’t stop
 36a069c7	Home · {0}
 36a5d6e4	Drop within 24 hours
@@ -1421,6 +1424,7 @@
 40e6e38e	Full-screen alarms aren't allowed yet; the lock screen may only show a notification.
 40ebdd4e	Flying home to the North Pole
 41105b5d	Entering average-speed zone, {0} long, limit {1}
+4122a0ca	The forecast cannot tell yet when it stops
 41293266	Snow
 412c0b2c	Star
 412f34d7	Options
@@ -1894,6 +1898,7 @@
 57f6ceda	Alert cancelled
 57fcd798	Heavy coat or warm mid-layer + windproof jacket
 581f261f	Wind animation
+5823b398	Third rain band in about {0} min
 5823dfb4	Morning light (classic)
 58357fc2	Now {0}°
 584eba7e	Notifies you when the index reaches Caution or higher, at most once a day; quiet hours are respected.
@@ -2019,6 +2024,7 @@
 5c2312e2	morning
 5c2ae976	Navy
 5c347fc4	Rain stops in about {0} min and stays dry for at least half an hour.
+5c354e91	First rain band in about {0} min
 5c4f1662	ExpTech third-party station {0}: {1}, confirmed repeatedly; not an official earthquake warning
 5c527ac5	Happy
 5c5cf429	Applies to temperatures, highs and lows, and feels-like.
@@ -2640,6 +2646,7 @@
 7a48db9f	Essential
 7a588ab8	Darwin
 7a5f3013	Air quality AQI
+7a681f2a	Fifth wave
 7a6b8201	Humid
 7a746c84	Set separately on each phone. Samsung TTS needs an offline Traditional Chinese voice installed; Bixby is not a public TTS.
 7a9d375c	CWA · {0}
@@ -2908,6 +2915,7 @@
 87eec75c	Open the app
 87f2f73c	Checking
 87feb240	Keeps it running and growing
+880f0d12	Second rain band in about {0} min
 88218876	All gifts delivered
 882a198a	{0} estimated intensity {1}.
 882f4d41	Philippines
@@ -2976,6 +2984,7 @@
 8ad9c8ee	More
 8ae7cfcd	Hot; drink plenty of water
 8af04e43	Hsinchu City
+8af07bd8	First rain band in about {0} min, bringing {1}
 8af60a8d	Write down what to do, set a date and time, and you'll be reminded.
 8af64193	Sensitive groups may want to limit outdoor activity
 8af6b9d5	Definitely take an umbrella
@@ -3516,6 +3525,7 @@ a2bbc277	Confirm
 a2be3435	Dry
 a2d06449	Family dinner
 a2d3d566	CWA · {0} advisories
+a2dbc308	Third wave
 a2e1e1cc	Take care on two wheels and up high
 a2e6d0ed	Over 1.2 km from any railway, 20–150 km/h
 a2f4bc88	You’ll be told as soon as a speed camera, average-speed zone or traffic camera is ahead
@@ -3605,6 +3615,7 @@ a6cddeb0	Breathable short sleeves; use sun protection and drink water
 a6e1f1cd	Allow
 a701a91c	Status bar Live Updates
 a70db7f6	{0} · disconnected, retrying soon
+a7120c35	A rain band is moving your way
 a712cc96	Reload official page
 a7137b14	Northeastern Taiwan waters
 a7149ad5	Latest earthquake reports
@@ -3947,6 +3958,7 @@ b55374a8	Okinawa
 b566e699	Have a good afternoon.
 b5699588	The system reported no supported focus notification protocol
 b569afcc	Lemon
+b5706932	Fourth rain band in about {0} min
 b570ab32	Hanoi
 b588024b	Remind me to take an umbrella when the six-hour chance of rain reaches {0}%
 b589464a	Taoyuan City
@@ -4205,6 +4217,7 @@ c07776ce	Miaoli
 c084d1d3	Show the current weather on alarm and timer islands
 c091db3c	Soft piano with a clear beat · adapts to weather
 c09334e4	Wake up knowing today's weather
+c0952f11	Fifth rain band in about {0} min
 c0a3c5c5	Only while using the app: when it is closed, earthquake alerts can't estimate from where you are
 c0ca6877	County intensity map:
 c0e0f70c	First quarter
@@ -4428,6 +4441,7 @@ cb550690	Within limit
 cb6c8ce7	Showers possible
 cb6e063a	Neon city
 cb73d6e5	{0}% chance of snow in the next forecast period
+cb7599db	Nearby rain gauges show a rain band moving your way: {1} may start where you are {0}. Take an umbrella if you go out, and bring in any washing.
 cb78e208	UV index about {0}. For long outdoor activities, bring a hat and sun protection.
 cb9802d7	Estimated with the US standard model; not Taiwan's official Ministry of Environment AQI
 cb9999bc	Not yet an official sea / land typhoon warning
@@ -4616,6 +4630,7 @@ d35e8da4	Flow speed
 d364102c	5− and up
 d368508f	Super Island
 d37a8023	Likely
+d3972b79	Nearby rain gauges show a rain band moving your way
 d39b8a69	Thunderstorms, ice or snow possible
 d3acd36b	Historical max
 d3adb721	Magnitude 7.3, depth 8 kilometres. The historical report gave a maximum intensity of 7 in Nantou.
@@ -4857,6 +4872,7 @@ dfc0878d	Take rain gear when you go out today
 dfc4b381	Work & school closures
 dfc9bfaf	UV {0}; wear sunscreen outdoors
 dfd30466	Stay safe during thunderstorms
+dfd38c82	First wave
 dfd59cef	thinn-khì collects your location data even when the app is closed or not in use, to:
 dfdbab05	For clothing, bring a jacket and keep warm in the morning and evening.
 dfe7c5f6	Weather data time or values look wrong; not treated as the latest observation
@@ -5156,6 +5172,7 @@ efb7ad6d	Location found
 efbfcb7e	15 min
 efc11133	Follow the yellow arrow with your phone to find it.
 efc163d9	Visible
+efc5605a	Second wave
 efca50d7	Current version
 efca8b47	Showers
 efcd818e	Alert line not connected; trying
@@ -5207,6 +5224,7 @@ f1e9a5f9	Serif
 f1ef93c4	Earthquake alerts use where you are, even when the app is closed
 f2032956	Violent shaking
 f2055301	Summer
+f208d3d7	A rain band reaches you {0}; {1} may start
 f2461fe4	Brief heavy snow
 f251cb00	I tend to get
 f259ae25	Preparing the weather
@@ -5318,6 +5336,7 @@ f73b9e78	Drop, cover, hold on
 f7508245	Today {0}° ~ {1}°, {2}
 f7749090	Do Not Disturb
 f77951e9	No.
+f779fc90	A rain band is moving your way: {1} starting in about {0} min
 f77f1856	Mostly fine; very sensitive people take care
 f7895408	Aa Sunny 26°
 f7907fb6	issued {0} {1}

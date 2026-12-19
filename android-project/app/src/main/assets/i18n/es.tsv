@@ -23,6 +23,7 @@
 00d3a19b	Mucho viento
 00db1d24	Contenido del tiempo por horas
 00de488e	Sin datos
+00e0f490	{0} ahora; el pronóstico aún no indica cuándo parará
 00e98f89	Contraer panel
 00ec8582	Poco cambio
 00f84777	Solo estas horas: de {0} a {1}
@@ -489,6 +490,7 @@
 15e2e1e2	Informes sísmicos públicos (sin clave)
 15ee9754	Color del tema
 15f50eca	Luz de día
+15f6da6d	Cuarta ola
 15f75888	Ciudad de Tainan
 15f7eadf	Cuenta atrás hasta el temblor e intensidad prevista
 1629d811	Intensidad estimada en tu ubicación: {0}.
@@ -1174,6 +1176,7 @@
 3648edb5	¡Todo listo!
 364bec1c	Puedes elegir una foto de la galería, grabar audio o permitir la cámara en los ajustes del sistema.
 36688e96	Las horas de las capas son las del compuesto de radar; los fotogramas intermedios son solo animación, no nuevas observaciones ni pronósticos. Las zonas en blanco pueden indicar falta de datos.
+36926919	Lluvia medida en un pluviómetro cercano y luego el pronóstico de lluvia cada 15 minutos
 3695660e	Jaja, no puedo parar
 36a069c7	Casa · {0}
 36a5d6e4	Bajada en 24 horas
@@ -1421,6 +1424,7 @@
 40e6e38e	Aún no se permiten alarmas a pantalla completa; la pantalla de bloqueo podría mostrar solo una notificación.
 40ebdd4e	Volviendo al Polo Norte
 41105b5d	Entrando en tramo, {0}, límite {1}
+4122a0ca	El pronóstico aún no indica cuándo parará
 41293266	Nieve
 412c0b2c	Estrella
 412f34d7	Opciones
@@ -1894,6 +1898,7 @@
 57f6ceda	Alerta cancelada
 57fcd798	Abrigo grueso o capa intermedia de abrigo + chaqueta cortavientos
 581f261f	Animación del viento
+5823b398	Tercera ola de lluvia en unos {0} min
 5823dfb4	Luz matinal (clásico)
 58357fc2	Ahora {0}°
 584eba7e	Avisa cuando el índice llega a «Atención» o más, como máximo una vez al día; no molesta en las horas de silencio.
@@ -2019,6 +2024,7 @@
 5c2312e2	mañana
 5c2ae976	Azul marino
 5c347fc4	Deja de llover en unos {0} min y no vuelve al menos en media hora.
+5c354e91	Primera ola de lluvia en unos {0} min
 5c4f1662	Estación de terceros de ExpTech {0}: {1}, confirmado repetidamente; no es una alerta sísmica oficial
 5c527ac5	Feliz
 5c5cf429	Se aplica a las temperaturas, máximas y mínimas y sensación térmica.
@@ -2640,6 +2646,7 @@
 7a48db9f	Imprescindible
 7a588ab8	Darwin
 7a5f3013	Calidad del aire AQI
+7a681f2a	Quinta ola
 7a6b8201	Húmedo
 7a746c84	Se configura por separado en cada teléfono. Samsung TTS necesita tener instalada una voz sin conexión en chino tradicional; Bixby no es un TTS público.
 7a9d375c	CWA · {0}
@@ -2908,6 +2915,7 @@
 87eec75c	Abrir la app
 87f2f73c	Comprobando
 87feb240	Lo mantiene en marcha y creciendo
+880f0d12	Segunda ola de lluvia en unos {0} min
 88218876	Todos los regalos entregados
 882a198a	{0}: intensidad estimada {1}.
 882f4d41	Filipinas
@@ -2976,6 +2984,7 @@
 8ad9c8ee	Más
 8ae7cfcd	Calor; bebe mucha agua
 8af04e43	Ciudad de Hsinchu
+8af07bd8	Primera ola de lluvia en unos {0} min, con {1}
 8af60a8d	Anota la tarea, pon fecha y hora y te avisaremos.
 8af64193	Las personas sensibles pueden limitar las actividades al aire libre
 8af6b9d5	Lleva paraguas sin falta
@@ -3516,6 +3525,7 @@ a2bbc277	Confirmar
 a2be3435	Seco
 a2d06449	Cena familiar
 a2d3d566	CWA · {0} avisos
+a2dbc308	Tercera ola
 a2e1e1cc	Cuidado en moto o bici y en alturas
 a2e6d0ed	A más de 1,2 km de vías, 20–150 km/h
 a2f4bc88	Aviso inmediato al detectar radares, tramos de velocidad media o cámaras de tráfico
@@ -3605,6 +3615,7 @@ a6cddeb0	Manga corta transpirable; protégete del sol y bebe agua
 a6e1f1cd	Permitir
 a701a91c	Actualizaciones en vivo en la barra de estado
 a70db7f6	{0} · desconectado, reintentando
+a7120c35	Una banda de lluvia se acerca a ti
 a712cc96	Recargar página oficial
 a7137b14	Aguas del noreste de Taiwán
 a7149ad5	Últimos informes sísmicos
@@ -3947,6 +3958,7 @@ b55374a8	Okinawa
 b566e699	Que tengas buena tarde.
 b5699588	El sistema no informó de ningún protocolo de notificación destacada compatible
 b569afcc	Limón
+b5706932	Cuarta ola de lluvia en unos {0} min
 b570ab32	Hanói
 b588024b	Avisarme de llevar paraguas cuando la probabilidad de lluvia en seis horas llegue al {0}%
 b589464a	Ciudad de Taoyuan
@@ -4205,6 +4217,7 @@ c07776ce	Miaoli
 c084d1d3	Mostrar el tiempo actual en las islas de alarma y temporizador
 c091db3c	Piano suave con ritmo marcado · se adapta al tiempo
 c09334e4	Despierta sabiendo el tiempo de hoy
+c0952f11	Quinta ola de lluvia en unos {0} min
 c0a3c5c5	Solo al usar la app: cerrada, las alertas de sismo no pueden estimar desde tu ubicación
 c0ca6877	Mapa de intensidad por condado:
 c0e0f70c	Cuarto creciente
@@ -4428,6 +4441,7 @@ cb550690	Dentro del límite
 cb6c8ce7	Posibles chubascos
 cb6e063a	Ciudad de neón
 cb73d6e5	{0}% de probabilidad de nieve en el próximo periodo de pronóstico
+cb7599db	Pluviómetros cercanos muestran una banda de lluvia que se acerca: puede empezar {1} donde estás {0}. Lleva paraguas y recoge la ropa tendida.
 cb78e208	Índice UV de unos {0}. Para actividades largas al aire libre, lleva sombrero y protector solar.
 cb9802d7	Estimado con el modelo estándar de EE. UU.; no es el AQI oficial del Ministerio de Medio Ambiente de Taiwán
 cb9999bc	Aún no hay aviso oficial de tifón marítimo / terrestre
@@ -4616,6 +4630,7 @@ d35e8da4	Velocidad de flujo
 d364102c	5− o más
 d368508f	Super Island
 d37a8023	Probable
+d3972b79	Pluviómetros cercanos muestran una banda de lluvia que se acerca a ti
 d39b8a69	Posibles tormentas, hielo o nieve
 d3acd36b	Máx. histórico
 d3adb721	Magnitud 7,3, profundidad 8 kilómetros. El informe histórico registró una intensidad máxima de 7 en Nantou.
@@ -4857,6 +4872,7 @@ dfc0878d	Hoy lleva protección para la lluvia al salir
 dfc4b381	Suspensión de trabajo y clases
 dfc9bfaf	UV {0}; usa protector solar al salir
 dfd30466	Ten cuidado durante las tormentas
+dfd38c82	Primera ola
 dfd59cef	thinn-khì recopila tus datos de ubicación incluso cuando la app está cerrada o no se usa, para:
 dfdbab05	En cuanto a la ropa, lleva una chaqueta y abrígate por la mañana y por la noche.
 dfe7c5f6	La hora o los valores de los datos meteorológicos parecen erróneos; no se tratan como la observación más reciente
@@ -5156,6 +5172,7 @@ efb7ad6d	Ubicación encontrada
 efbfcb7e	15 min
 efc11133	Sigue la flecha amarilla con el teléfono para encontrarlo.
 efc163d9	Visible
+efc5605a	Segunda ola
 efca50d7	Versión actual
 efca8b47	Chubascos
 efcd818e	Línea de alertas no conectada; intentando
@@ -5207,6 +5224,7 @@ f1e9a5f9	Serif
 f1ef93c4	Las alertas de sismo usan tu ubicación aunque la app esté cerrada
 f2032956	Movimiento violento
 f2055301	Verano
+f208d3d7	Una banda de lluvia llega {0}; puede empezar {1}
 f2461fe4	Nevada intensa breve
 f251cb00	Suelo tener
 f259ae25	Preparando el tiempo
@@ -5318,6 +5336,7 @@ f73b9e78	Agáchate, cúbrete y sujétate
 f7508245	Hoy {0}° ~ {1}°, {2}
 f7749090	No molestar
 f77951e9	N.º
+f779fc90	Una banda de lluvia se acerca: {1} en unos {0} min
 f77f1856	Bastante bien; precaución para personas muy sensibles
 f7895408	Aa Soleado 26°
 f7907fb6	emitido {0} {1}

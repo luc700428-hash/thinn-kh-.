@@ -103,9 +103,9 @@ internal fun rememberTodayExtras(snapshot: WeatherSnapshot, rainPreview: List<Ra
             ?.takeIf { it.level >= HeatStress.Level.CAUTION }
     }
     val rain by produceState<RainSoon.Outlook?>(null, point, snapshot.fetchedAt) {
-        val slots = rainPreview ?: RainSoon.fetch(point.latitude, point.longitude)
-        val at = rainPreview?.firstOrNull()?.at ?: Instant.now()
-        value = slots?.let { RainSoon.outlook(it, at) }
+        // r120: the same blend of forecast and rain gauges as the 即時降雨 card and the sky.
+        value = if (rainPreview != null) RainSoon.outlook(rainPreview, rainPreview.firstOrNull()?.at ?: Instant.now())
+            else io.atmos.weather.comfort.RainNow.outlook(point.latitude, point.longitude)
     }
     val compare by produceState<WeatherCompare.Result?>(comparePreview, point, snapshot.fetchedAt) {
         if (comparePreview == null) value = WeatherCompare.load(ctx, point.latitude, point.longitude, zone)
