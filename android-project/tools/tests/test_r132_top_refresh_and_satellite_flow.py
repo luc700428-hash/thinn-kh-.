@@ -28,7 +28,7 @@ class TopRefreshRate(unittest.TestCase):
         h = code(src('ui/HighRefreshWindow.kt'))
         self.assertIn('getBoolean(PREF,true)', h)
         self.assertIn('const val PREF="high_refresh_rate_v2"', h)
-        self.assertIn('requestViews(view,chosen?.hz?:topHz(view))', h)
+        self.assertIn('requestViews(view,chosen?.hz?:RefreshRatePolicy.FALLBACK_HZ)', h)
         self.assertNotIn('TARGET_HZ', h)
 
     def test_all_animation_runs_at_the_top_rate(self):
