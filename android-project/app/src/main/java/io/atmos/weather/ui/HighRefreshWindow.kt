@@ -102,7 +102,7 @@ internal object HighRefreshWindow {
         if(root!==window?.decorView&&root.isAttachedToWindow&&popupParams!=null&&update(popupParams,chosen)) {
             runCatching{(view.context.getSystemService(Context.WINDOW_SERVICE) as WindowManager).updateViewLayout(root,popupParams)}
         }
-        requestViews(view,chosen?.hz?:topHz(view))
+        requestViews(view,chosen?.hz?:RefreshRatePolicy.FALLBACK_HZ)
     }
     /** SurfaceView renderers vote separately; use the same target as every app window. */
     fun bindSurface(view:SurfaceView) {
