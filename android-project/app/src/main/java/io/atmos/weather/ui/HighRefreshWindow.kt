@@ -27,38 +27,50 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.*
 
 /**
- * Display refresh. By default the system chooses (adaptive refresh: high while touching or
- * scrolling, low when still), which keeps the GPU cool. Forcing the panel's top rate on every view
- * made phones render every decorative frame at 120–166 Hz; under load they fell below 30 FPS with
- * the GPU saturated. 高更新率 in 外觀 brings the old maximum-rate behaviour back for people who want it.
+ * Display refresh. r132: every window of the app (activity, full-screen pages, sheets, popups and
+ * SurfaceViews) asks the display for its highest refresh rate at the current resolution, and on
+ * Android 15+ every view votes for that rate too, so animation, scrolling, the radar and the
+ * satellite pictures run at 120/144/165 Hz wherever the panel offers it. 高更新率 in 外觀 is on by
+ * default (a new setting key, so an old "off" from the r107 default does not carry over); the map
+ * pages ask for the top rate even when it is off.
  */
 internal object HighRefreshWindow {
     @Volatile private var high:Boolean?=null
-    fun highRefresh(ctx:Context):Boolean = high ?: ctx.getSharedPreferences("thinn_settings",0).getBoolean(PREF,false).also { high=it }
+    fun highRefresh(ctx:Context):Boolean = high ?: ctx.getSharedPreferences("thinn_settings",0).getBoolean(PREF,true).also { high=it }
     fun setHighRefresh(ctx:Context,on:Boolean) { high=on; DecorFrames.preferTopRate(on); ctx.getSharedPreferences("thinn_settings",0).edit().putBoolean(PREF,on).apply() }
-    const val PREF="high_refresh_rate"
+    const val PREF="high_refresh_rate_v2"
     private fun clear(view:View) {
         if(Build.VERSION.SDK_INT<35)return
         if(viewVotes.remove(view)!=null)view.setRequestedFrameRate(View.REQUESTED_FRAME_RATE_CATEGORY_DEFAULT)
         if(view is ViewGroup)for(i in 0 until view.childCount)clear(view.getChildAt(i))
     }
     private fun update(params:WindowManager.LayoutParams,chosen:RefreshRatePolicy.Mode?):Boolean {
-        val hz=chosen?.hz?:RefreshRatePolicy.TARGET_HZ;val mode=chosen?.id?:0
+        val hz=chosen?.hz?:RefreshRatePolicy.FALLBACK_HZ;val mode=chosen?.id?:0
         if(params.preferredRefreshRate==hz&&params.preferredDisplayModeId==mode)return false
         params.preferredRefreshRate=hz;params.preferredDisplayModeId=mode;return true
     }
     private val viewVotes=java.util.WeakHashMap<View,Float>()
-    private fun requestViews(view:View) {
+    private fun requestViews(view:View,hz:Float) {
         if(Build.VERSION.SDK_INT<35)return
-        if(viewVotes[view]!=RefreshRatePolicy.TARGET_HZ) {
-            viewVotes[view]=RefreshRatePolicy.TARGET_HZ
-            view.setRequestedFrameRate(RefreshRatePolicy.TARGET_HZ)
+        if(viewVotes[view]!=hz) {
+            viewVotes[view]=hz
+            view.setRequestedFrameRate(hz)
         }
         // Layout may add a SurfaceView or dialog child after the first vote.
         // Visit new children without resending the vote to every existing view.
-        if(view is ViewGroup)for(i in 0 until view.childCount)requestViews(view.getChildAt(i))
+        if(view is ViewGroup)for(i in 0 until view.childCount)requestViews(view.getChildAt(i),hz)
     }
-    /** Weather animations on screen (rain, snow, sky…): while any play, the window runs at the top rate. */
+    /** The display's highest mode at its current resolution (what every window asks for). */
+    fun topMode(view:View):RefreshRatePolicy.Mode? {
+        val display=view.display?:return null
+        @Suppress("DEPRECATION")
+        val active=display.mode?:return null
+        return RefreshRatePolicy.choose(display.supportedModes.map {
+            RefreshRatePolicy.Mode(it.modeId,it.physicalWidth,it.physicalHeight,it.refreshRate)
+        },active.physicalWidth,active.physicalHeight)
+    }
+    fun topHz(view:View):Float = topMode(view)?.hz ?: view.display?.refreshRate?.takeIf{it.isFinite()&&it>0} ?: RefreshRatePolicy.FALLBACK_HZ
+    /** Pages that must always run at the top rate (radar, satellite, weather motion) while shown. */
     private var motionVotes=0
     fun motion(view:View,on:Boolean) {
         motionVotes=(motionVotes+if(on)1 else -1).coerceAtLeast(0)
@@ -75,12 +87,7 @@ internal object HighRefreshWindow {
             clear(view)
             return
         }
-        val display=view.display
-        @Suppress("DEPRECATION")
-        val active=display?.mode
-        val chosen=if(active!=null)RefreshRatePolicy.choose(display.supportedModes.map {
-            RefreshRatePolicy.Mode(it.modeId,it.physicalWidth,it.physicalHeight,it.refreshRate)
-        },active.physicalWidth,active.physicalHeight) else null
+        val chosen=topMode(view)
         window?.let {
             val params=it.attributes
             if(update(params,chosen))it.attributes=params
@@ -95,13 +102,13 @@ internal object HighRefreshWindow {
         if(root!==window?.decorView&&root.isAttachedToWindow&&popupParams!=null&&update(popupParams,chosen)) {
             runCatching{(view.context.getSystemService(Context.WINDOW_SERVICE) as WindowManager).updateViewLayout(root,popupParams)}
         }
-        requestViews(view)
+        requestViews(view,chosen?.hz?:topHz(view))
     }
     /** SurfaceView renderers vote separately; use the same target as every app window. */
     fun bindSurface(view:SurfaceView) {
         view.holder.addCallback(object:SurfaceHolder.Callback {
             private fun request(holder:SurfaceHolder) {
-                if(holder.surface.isValid&&highRefresh(view.context))runCatching{holder.surface.setFrameRate(RefreshRatePolicy.TARGET_HZ,
+                if(holder.surface.isValid&&(highRefresh(view.context)||motionVotes>0))runCatching{holder.surface.setFrameRate(topHz(view),
                     Surface.FRAME_RATE_COMPATIBILITY_DEFAULT,Surface.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS)}
                 apply(view.context.activity()?.window,view)
             }

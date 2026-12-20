@@ -100,20 +100,27 @@ internal object CwaHighDefinitionRadar {
 
     private suspend fun file(context:Context,frame:RadarFrame):File=fileLocks[(frame.path.hashCode() and Int.MAX_VALUE)%fileLocks.size].withLock {
         val file=File(context.cacheDir,"cwa-radar-hd/${filename(frame)}")
-        if(file.isFile && file.length() in 100..8_000_000)return@withLock file
-        val bytes=downloads.withPermit{request("https://www.cwa.gov.tw/Data/radar/${filename(frame)}",8_000_000)}
+        if(file.isFile && file.length() in 100..MAX_PNG_BYTES)return@withLock file
+        val bytes=downloads.withPermit{request("https://www.cwa.gov.tw/Data/radar/${filename(frame)}",MAX_PNG_BYTES.toInt())}
         val bounds=BitmapFactory.Options().apply{inJustDecodeBounds=true}
         BitmapFactory.decodeByteArray(bytes,0,bytes.size,bounds)
         require(bounds.outWidth==3600 && bounds.outHeight==3600 && bounds.outMimeType=="image/png")
         file.parentFile!!.mkdirs()
         val pending=File.createTempFile("radar-",".part",file.parentFile)
         try{pending.writeBytes(bytes);check(pending.renameTo(file))}finally{pending.delete()}
-        // Bounded immutable observation cache: ~2h retained, <32MiB total.
+        // Bounded immutable observation cache. r133: the pictures of the current time line are never
+        // removed. Until r132 the cache was cut at 64 MB counting the newest pictures first; on a
+        // rainy day the 13 pictures of the time line are larger than that, so while the oldest ones
+        // downloaded side by side, each new file deleted the one that had just arrived next to it,
+        // before it was cut into tiles. Those times then failed on every try and the player said
+        // 「部分時段無法載入，播放時略過」.
+        val keep=latest?.frames?.map{it.path.removePrefix("cwa:")}?.toSet().orEmpty()+file.name
         synchronized(trimLock) {
             var total=0L
             file.parentFile!!.listFiles().orEmpty().filter{it.extension=="png"}.sortedByDescending{it.name}.forEach{
+                if(it.name in keep)return@forEach
                 total+=it.length()
-                if((total>64L*1024*1024 || System.currentTimeMillis()-it.lastModified()>10_800_000L)&&it!=file)it.delete()
+                if(total>64L*1024*1024 || System.currentTimeMillis()-it.lastModified()>10_800_000L)it.delete()
             }
         }
         file
@@ -121,13 +128,25 @@ internal object CwaHighDefinitionRadar {
     suspend fun tiles(context:Context,frame:RadarFrame,tiles:List<RadarTile>):Map<RadarTile,ImageBitmap> =
         withContext(Dispatchers.IO) {
             require(tiles.distinctBy{Triple(it.z,it.x,it.y)}.size<=RadarPlayback.MAX_SOURCE_TILES_LARGE && tiles.all{RadarTilePolicy.valid(it,MAX_ZOOM)})
+            decodeWithRetry(context,frame,tiles)
+        }
+    /**
+     * r133: a picture that cannot be read (cut short, or removed from the cache meanwhile) is
+     * downloaded again once before the time counts as failed.
+     */
+    private suspend fun decodeWithRetry(context:Context,frame:RadarFrame,tiles:List<RadarTile>):Map<RadarTile,ImageBitmap> {
+        val job=currentCoroutineContext()[Job]
+        repeat(2){attempt->
             val source=file(context,frame)
             try {
-                val job=currentCoroutineContext()[Job]
-                decode(source,tiles){job?.ensureActive()}.mapValues{it.value.asImageBitmap()}
+                return decode(source,tiles){job?.ensureActive()}.mapValues{it.value.asImageBitmap()}
             } catch(cancel:CancellationException){throw cancel}
-            catch(e:Exception){source.delete();throw e}
+            catch(e:Exception){source.delete();if(attempt==1)throw e}
         }
+        error("unreachable")
+    }
+    /** r133: a 3600-pixel picture on a rainy day can pass 8 MB (the old limit failed it every time). */
+    const val MAX_PNG_BYTES=24_000_000L
     /** r124: at most this many tiles for the sharp still picture (about 30 MB). */
     const val MAX_DETAIL_TILES=30
 
@@ -151,12 +170,7 @@ internal object CwaHighDefinitionRadar {
     suspend fun detail(context:Context,frame:RadarFrame,tiles:List<RadarTile>):Map<RadarTile,ImageBitmap> =
         withContext(Dispatchers.IO) {
             require(tiles.distinctBy{Triple(it.z,it.x,it.y)}.size<=MAX_DETAIL_TILES && tiles.all{RadarTilePolicy.valid(it,MAX_ZOOM)})
-            val source=file(context,frame)
-            try {
-                val job=currentCoroutineContext()[Job]
-                decode(source,tiles){job?.ensureActive()}.mapValues{it.value.asImageBitmap()}
-            } catch(cancel:CancellationException){throw cancel}
-            catch(e:Exception){source.delete();throw e}
+            decodeWithRetry(context,frame,tiles)
         }
 
     internal fun decode(source:File,tiles:List<RadarTile>,checkActive:()->Unit={}):Map<RadarTile,Bitmap> =
@@ -357,14 +371,31 @@ internal object CwaHighDefinitionRadar {
 
     internal fun annotation(x:Int,y:Int)= (x<1250&&y<760)||(x>2600&&y<300)||
         (x<660&&y>3180)||(x>3375&&y>2400)
-    private suspend fun request(url:String,limit:Int):ByteArray=withContext(Dispatchers.IO) {
+    /**
+     * r133: a slow or dropped connection is tried three times (after 1 and 2 seconds) before the
+     * time counts as failed; a missing file (404) is not retried.
+     */
+    private suspend fun request(url:String,limit:Int):ByteArray {
+        var last:Exception?=null
+        for(attempt in 0 until 3) {
+            if(attempt>0)delay(1000L*attempt)
+            try{return requestOnce(url,limit)}
+            catch(cancel:CancellationException){throw cancel}
+            catch(missing:java.io.FileNotFoundException){throw missing}
+            catch(e:Exception){last=e}
+        }
+        throw last!!
+    }
+    private suspend fun requestOnce(url:String,limit:Int):ByteArray=withContext(Dispatchers.IO) {
         val u=URL(url);require(u.protocol=="https"&&u.host=="www.cwa.gov.tw")
         val c=(u.openConnection() as HttpsURLConnection).apply {
-            connectTimeout=7000;readTimeout=8000;instanceFollowRedirects=false
+            connectTimeout=10_000;readTimeout=20_000;instanceFollowRedirects=false
             setRequestProperty("User-Agent","thinn-khi/25 (+https://github.com/luc700428-hash/thinn-kh-.)")
         }
         try {
-            check(c.responseCode==200&&c.contentLengthLong<=limit)
+            val code=c.responseCode
+            if(code==404||code==410)throw java.io.FileNotFoundException(url)
+            check(code==200&&c.contentLengthLong<=limit)
             val out=java.io.ByteArrayOutputStream()
             c.inputStream.use{input->val b=ByteArray(8192);while(true){
                 currentCoroutineContext().ensureActive();val count=input.read(b);if(count<0)break

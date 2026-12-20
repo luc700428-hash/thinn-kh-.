@@ -17,7 +17,9 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 
 /**
- * Frame budget for decoration. Weather motion (rain, snow, meteors, fireworks) runs at 60 frames a
+ * Frame budget for decoration. r132: with 高更新率 on (the default now) every weather animation,
+ * particles and slow ambient motion alike, runs at the display's highest rate (120/144/165 Hz…).
+ * When it is switched off: weather motion (rain, snow, meteors, fireworks) runs at 60 frames a
  * second and slow ambient motion (the drifting sky, glows, breathing light) at 30; touch, scrolling
  * and transitions still run at the display's own rate. r106 drew it all at the panel's top rate
  * (120–166 Hz) and held the window there while the sky moved, which is always on the home page:
@@ -28,22 +30,21 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 object DecorFrames {
     @Volatile private var topHz = 60
     @Volatile private var saver = false
-    @Volatile private var lowRam = false
     /** 最高更新率 in 外觀: the person chose the top rate for everything. */
-    @Volatile private var preferTop = false
+    @Volatile private var preferTop = true
 
-    /** Rain, snow and other moving particles: 60 (30 in battery saver), or the top rate when chosen. */
+    /** Rain, snow and other moving particles: the top rate (60, or 30 in battery saver, when 高更新率 is off). */
     val PARTICLES: Int get() = when {
-        saver -> minOf(30, topHz)
         HIGH_RATE -> topHz.coerceIn(30, 240)
+        saver -> minOf(30, topHz)
         else -> minOf(60, topHz)
     }
 
-    /** Slow glows, breathing light, drifting sky: 30 frames a second (60 when the top rate is chosen). */
-    val AMBIENT: Int get() = if (HIGH_RATE) minOf(60, topHz) else minOf(30, topHz)
+    /** Slow glows, breathing light, drifting sky: the top rate too (30 when 高更新率 is off). */
+    val AMBIENT: Int get() = if (HIGH_RATE) topHz.coerceIn(30, 240) else minOf(30, topHz)
 
-    /** True when weather motion may ask the display for its top refresh rate (only by choice). */
-    val HIGH_RATE: Boolean get() = preferTop && !saver && !lowRam && topHz > 60
+    /** True when animation asks the display for its top refresh rate (高更新率, on by default). */
+    val HIGH_RATE: Boolean get() = preferTop && topHz > 60
 
     /** The highest refresh rate the display offers at its current resolution. */
     fun topRate(display: android.view.Display?): Float {
@@ -61,21 +62,20 @@ object DecorFrames {
         val display = runCatching { if (android.os.Build.VERSION.SDK_INT >= 30) activity.display else @Suppress("DEPRECATION") activity.windowManager.defaultDisplay }.getOrNull()
         topHz = kotlin.math.round(topRate(display)).toInt()
         saver = activity.getSystemService(android.os.PowerManager::class.java)?.isPowerSaveMode == true
-        lowRam = activity.getSystemService(android.app.ActivityManager::class.java)?.isLowRamDevice == true
         preferTop = HighRefreshWindow.highRefresh(activity)
     }
 }
 
 /**
- * While this is in the composition (and [active]) and 最高更新率 is on, the window asks the display
- * for its top refresh rate for weather motion. Otherwise the system keeps choosing (adaptive
- * refresh), so the GPU is not driven at 120–166 Hz by decoration.
+ * While this is in the composition (and [active]) and 高更新率 is on, the window asks the display
+ * for its top refresh rate for weather motion. [always] (the radar and satellite pages) asks for it
+ * even when 高更新率 is off, so their computed in-between pictures play at the panel's top rate.
  */
 @Composable
-fun HighRateMotion(active: Boolean = true) {
+fun HighRateMotion(active: Boolean = true, always: Boolean = false) {
     val view = androidx.compose.ui.platform.LocalView.current
-    DisposableEffect(view, active) {
-        if (!active || !DecorFrames.HIGH_RATE) return@DisposableEffect onDispose { }
+    DisposableEffect(view, active, always) {
+        if (!active || (!always && !DecorFrames.HIGH_RATE)) return@DisposableEffect onDispose { }
         HighRefreshWindow.motion(view, true)
         onDispose { HighRefreshWindow.motion(view, false) }
     }

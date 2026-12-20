@@ -88,10 +88,10 @@ class MainThread(unittest.TestCase):
 
 class HighRefresh(unittest.TestCase):
     def test_weather_motion_reaches_the_panel_rate_only_by_choice(self):
-        # r107: the top rate for weather motion made the whole app lose frames; it is opt-in now.
+        # r107 made the top rate opt-in; r132: on by default (高更新率), the person asked for the top rate everywhere.
         frames = (JAVA / 'ui/DecorFrames.kt').read_text()
         self.assertIn('fun HighRateMotion', frames)
-        self.assertIn('preferTop && !saver && !lowRam && topHz > 60', frames)
+        self.assertIn('preferTop && topHz > 60', frames)
         for path in ('ui/RainCollisionScene.kt', 'presentation/home/WeatherHomeScreen.kt', 'alerts/LiveNoticesPage.kt',
                      'presentation/home/WeatherSurface.kt', 'festival/FestivalOverlay.kt'):
             self.assertIn('HighRateMotion(', (JAVA / path).read_text(), path)

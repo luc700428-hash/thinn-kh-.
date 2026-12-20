@@ -31,7 +31,7 @@ internal object RadarMotionField {
     const val SAMPLES=128
     /** Mesh cells along a tile's edge: one vector every [STEP] samples (16 pixels of a 512 tile). */
     const val MESH=16
-    private const val STEP=SAMPLES/MESH
+    const val STEP=SAMPLES/MESH
     private const val RADIUS=4
     private const val GLOBAL_SEARCH=10
     private const val SEARCH_COARSE=3
@@ -140,7 +140,11 @@ internal object RadarMotionField {
             checkActive()
             for(gx in 0 until columns) {
                 val x=min(gx*STEP,from.width-1);val y=min(gy*STEP,from.height-1)
-                val q=search(quarter,quarterTo,x/4,y/4,system.first,system.second,SEARCH_COARSE)
+                // r132: also search around "no motion", so parts that stand still (land, coast,
+                // fixed echoes) are not dragged along with the moving system.
+                val moving=search(quarter,quarterTo,x/4,y/4,system.first,system.second,SEARCH_COARSE)
+                val q=if(system.first==0&&system.second==0)moving
+                    else search(quarter,quarterTo,x/4,y/4,0,0,SEARCH_COARSE).let{still->if(still.third<moving.third)still else moving}
                 val h=search(half,halfTo,x/2,y/2,q.first*2,q.second*2,SEARCH_FINE)
                 val f=search(from,to,x,y,h.first*2,h.second*2,SEARCH_FINE)
                 val i=gy*columns+gx

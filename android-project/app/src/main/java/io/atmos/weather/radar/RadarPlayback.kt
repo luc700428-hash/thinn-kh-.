@@ -47,8 +47,12 @@ internal object RadarPlayback {
         val t=((f-from)/(to-from)).coerceIn(0f,1f)
         return t*t*(3f-2f*t)
     }
-    /** r127: the last picture fades into the first when the loop starts again (it used to cut). */
-    const val WRAP_MILLIS=800.0
+    /**
+     * The step from the last picture back to the first when the loop starts again. r132: it is
+     * computed like every other step (the rain glides back along the measured motion) and lasts one
+     * step; r127-r131 faded the two pictures into each other in 0.8 s.
+     */
+    const val WRAP_MILLIS=MILLIS_PER_OBSERVATION
     /**
      * r127: the two loaded pictures around a position and how far between them it is. Used only when
      * a picture could not be loaded: playback then cross-fades across the gap instead of jumping.

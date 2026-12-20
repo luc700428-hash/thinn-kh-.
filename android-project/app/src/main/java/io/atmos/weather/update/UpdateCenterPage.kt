@@ -22,6 +22,7 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Autorenew
 import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.PriorityHigh
 import androidx.compose.material.icons.rounded.Shop
 import androidx.compose.material3.Icon
@@ -292,19 +293,26 @@ private fun UpdateArt(state: NextOtaState, version: String) {
 private fun ReleaseNotesCard(notes: List<Pair<InstalledReleaseNotes.Kind, String>>) {
     val palette = MaterialTheme.colorScheme
     IOSV25SettingsGroup {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        // r135: one line height (21 sp) for every line, 8 dp between items, and an empty line
+        // (after "。") as tall as one line of text.
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            @Composable fun header(icon: androidx.compose.ui.graphics.vector.ImageVector, tint: Color, title: String, top: Boolean) =
+                Row(Modifier.padding(top = if (top) 0.dp else 10.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                    IOSIconTile(icon, tint, 24.dp)
+                    Spacer(Modifier.width(10.dp))
+                    Text(title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+                }
+            // r136: the opening paragraph has a heading and icon of its own, like 改進 and 錯誤修正.
+            if (notes.firstOrNull()?.first == InstalledReleaseNotes.Kind.LEAD) header(Icons.Rounded.NewReleases, IOSColors.blue, "本次重點", true)
             notes.forEachIndexed { i, (kind, line) ->
                 when (kind) {
                     InstalledReleaseNotes.Kind.LEAD -> Text(line, fontSize = 15.sp, lineHeight = 21.sp, color = palette.onSurfaceVariant)
-                    InstalledReleaseNotes.Kind.SECTION -> Row(Modifier.padding(top = if (i == 0) 0.dp else 10.dp, bottom = 2.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
+                    InstalledReleaseNotes.Kind.SECTION -> {
                         val fixes = line.contains("修正")
-                        IOSIconTile(if (fixes) Icons.Rounded.Build else Icons.Rounded.AutoAwesome, if (fixes) IOSColors.gray else IOSColors.purple, 24.dp)
-                        Spacer(Modifier.width(10.dp))
-                        Text(line, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = palette.onSurface)
+                        header(if (fixes) Icons.Rounded.Build else Icons.Rounded.AutoAwesome, if (fixes) IOSColors.gray else IOSColors.purple, line, i == 0)
                     }
                     // An empty line in the notes (after "。") is an empty line on screen.
-                    InstalledReleaseNotes.Kind.GAP -> Spacer(Modifier.height(8.dp))
+                    InstalledReleaseNotes.Kind.GAP -> Spacer(Modifier.height(5.dp))
                     InstalledReleaseNotes.Kind.BULLET -> Row(Modifier.padding(start = 4.dp)) {
                         Box(Modifier.padding(top = 9.dp, end = 10.dp).size(5.dp).clip(CircleShape).background(palette.primary.copy(alpha = .7f)))
                         Text(line, fontSize = 15.sp, lineHeight = 21.sp, color = palette.onSurface)

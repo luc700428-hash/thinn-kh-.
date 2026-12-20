@@ -19,16 +19,17 @@ class RadarHd144(unittest.TestCase):
   self.assertIn('paint(echoes,opacity.coerceIn(0f,1f),null',paint)
   self.assertIn('已達最高解析度',ui)
  def test_166_request_reaches_all_app_window_types(self):
-  self.assertIn('TARGET_HZ=166f',(SRC/'ui/RefreshRatePolicy.kt').read_text())
+  # r132: the highest mode the display offers, not a fixed 166 Hz target.
+  self.assertIn('.maxByOrNull {it.hz}',(SRC/'ui/RefreshRatePolicy.kt').read_text())
   host=(SRC/'ui/HighRefreshWindow.kt').read_text()
-  self.assertIn('view.setRequestedFrameRate(RefreshRatePolicy.TARGET_HZ)',host);self.assertIn('requestViews(view.getChildAt(i))',host)
-  self.assertIn('updateViewLayout(root,popupParams)',host);self.assertIn('surface.setFrameRate(RefreshRatePolicy.TARGET_HZ',host)
+  self.assertIn('view.setRequestedFrameRate(hz)',host);self.assertIn('requestViews(view.getChildAt(i),hz)',host)
+  self.assertIn('updateViewLayout(root,popupParams)',host);self.assertIn('surface.setFrameRate(topHz(view)',host)
   for path in ('ui/AppleNavigationLayers.kt','ui/GlassSheets.kt','next/NextReorderableToolDock.kt'):
    self.assertIn('ThinnPopup',(SRC/path).read_text())
   self.assertIn('HighRefreshWindow.bindSurface(surface)',(SRC/'visual/FilamentLandmark.kt').read_text())
   self.assertIn('HighRefreshWindow.apply(activity.window',(SRC/'ThinnApplication.kt').read_text())
  def test_diagnostics_shows_system_rate_separately_from_the_target(self):
   s=(SRC/'presentation/home/SettingsDiagnosticsPage.kt').read_text()
-  self.assertIn('動畫目標 166 Hz',s);self.assertIn('rememberDisplayRefreshRate()',s)
+  self.assertIn('動畫目標 最高 %.0f Hz',s);self.assertIn('rememberDisplayRefreshRate()',s)
   self.assertNotIn('不等於實際繪製 FPS',s)
 if __name__=='__main__':unittest.main()

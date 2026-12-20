@@ -346,7 +346,8 @@ internal object InstalledReleaseNotes {
         for (raw in body.lines()) {
             val line = raw.trim()
             when {
-                line.isEmpty() -> if (out.isNotEmpty()) out += Kind.GAP to ""
+                // r135: one empty line however many there are in the file.
+                line.isEmpty() -> if (out.isNotEmpty() && out.last().first != Kind.GAP) out += Kind.GAP to ""
                 line.startsWith("### ") -> {
                     // A section title has its own space above it.
                     while (out.lastOrNull()?.first == Kind.GAP) out.removeAt(out.lastIndex)
@@ -355,6 +356,10 @@ internal object InstalledReleaseNotes {
                 line.startsWith("- ") -> out += Kind.BULLET to line.removePrefix("- ").trim()
                 raw.first().isWhitespace() && out.lastOrNull()?.first == Kind.BULLET ->
                     out[out.lastIndex] = Kind.BULLET to out.last().second + "\n" + line
+                // r135: the lines of one paragraph stay one text with their line breaks (as a bullet's
+                // do). Each line used to be a separate item with extra space between, so the lead and
+                // the 註 were spaced much wider than the bullets.
+                out.lastOrNull()?.first == Kind.LEAD -> out[out.lastIndex] = Kind.LEAD to out.last().second + "\n" + line
                 else -> out += Kind.LEAD to line
             }
         }

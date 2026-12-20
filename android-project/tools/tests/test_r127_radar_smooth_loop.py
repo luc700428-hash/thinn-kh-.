@@ -17,7 +17,7 @@ class RadarLoadsEverythingThenPlaysSmoothly(unittest.TestCase):
   self.assertIn('RadarPlayback.advanceBridged(position,elapsed,frames.size,loaded)',self.loop)
  def test_loop_restart_fades_from_last_to_first(self):
   self.assertIn('wrap+=(elapsed/1_000_000.0/RadarPlayback.WRAP_MILLIS)',self.loop)
-  self.assertIn('return RadarScene(a,b,wrap.coerceIn(0f,1f),la,lb,null)',self.v)
+  self.assertIn('return RadarScene(a,b,wrap.coerceIn(0f,1f),la,lb,motions[a.path to b.path])',self.v)
   self.assertIn('sceneAt(position,label=true)',self.v)
  def test_r124_play_button_and_sharp_still_picture_are_kept(self):
   self.assertIn('io.atmos.weather.ui.MapTimelineCard(playing,frames.size>1&&!reduce,',self.v)
@@ -95,7 +95,17 @@ class ReleaseNotesLayout(unittest.TestCase):
   self.assertIn('enum class Kind { LEAD, SECTION, BULLET, GAP }',p)
   self.assertIn('out[out.lastIndex] = Kind.BULLET to out.last().second + "\\n" + line',p)
   u=(SRC/'update/UpdateCenterPage.kt').read_text()
-  self.assertIn('InstalledReleaseNotes.Kind.GAP -> Spacer(Modifier.height(8.dp))',u)
+  self.assertIn('InstalledReleaseNotes.Kind.GAP -> Spacer(Modifier.height(5.dp))',u)
+  # r135: a paragraph's lines are one text (same line height as bullets); one GAP per empty line.
+  self.assertIn('out.lastOrNull()?.first == Kind.LEAD -> out[out.lastIndex] = Kind.LEAD to out.last().second + "\\n" + line',p)
+  self.assertIn('out.last().first != Kind.GAP) out += Kind.GAP to ""',p)
+  self.assertIn('verticalArrangement = Arrangement.spacedBy(8.dp)',u)
+  # r136: the opening paragraph has its own heading and icon.
+  self.assertIn('header(Icons.Rounded.NewReleases, IOSColors.blue, "本次重點", true)',u)
+  import zlib
+  k='%08x'%zlib.crc32('本次重點'.encode())
+  for lang in ('en','ja','ko','de','fr','es','pt','id','ms','th','vi'):
+   self.assertIn('\n'+k+'\t',(SRC.parents[3]/'assets/i18n'/(lang+'.tsv')).read_text(),lang)
  def test_release_checks_accept_the_layout(self):
   import sys
   sys.path.insert(0,str(SRC.parents[6]/'tools'))

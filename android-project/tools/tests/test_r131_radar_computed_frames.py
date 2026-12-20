@@ -12,7 +12,7 @@ class RadarComputesThePicturesInBetween(unittest.TestCase):
  def test_dense_coarse_to_fine_flow(self):
   for s in ['const val SAMPLES=128','const val MESH=16','internal fun reduce(f:Field,factor:Int):Field',
             'internal fun systemMotion(a:Field,b:Field):Pair<Int,Int>?','internal fun dense(from:Field,to:Field',
-            'val q=search(quarter,quarterTo,x/4,y/4,system.first,system.second,SEARCH_COARSE)',
+            'val moving=search(quarter,quarterTo,x/4,y/4,system.first,system.second,SEARCH_COARSE)',
             'else {dx[i]=sx;dy[i]=sy}','repeat(2){smooth(dx,columns,rows);smooth(dy,columns,rows)}']:
    self.assertIn(s,self.flow)
  def test_painter_moves_both_pictures(self):

@@ -70,9 +70,17 @@ object RadarRepository {
                 if(image==null)file.delete() else synchronized(images){images.put(key,image)}
                 image
             } catch(cancel:CancellationException){throw cancel}
+            catch(_:java.io.FileNotFoundException){if(frame!=null)synchronized(gone){gone+=frame.path};null}
             catch(_:Exception){null}
         }}}
     }
+    /**
+     * r133: radar times whose tiles the provider no longer has (404). The oldest time of the
+     * 2-hour list expires on RainViewer's side a few minutes before it leaves the list; the
+     * player then waited for it forever and said 「部分時段無法載入，播放時略過」.
+     */
+    private val gone=HashSet<String>()
+    fun isGone(path:String)=synchronized(gone){path in gone}
     internal fun decodeTile(bytes:ByteArray):Bitmap? {
         if(bytes.size !in 8..1500000)return null
         val bounds=BitmapFactory.Options().apply{inJustDecodeBounds=true}
@@ -80,7 +88,19 @@ object RadarRepository {
         if(bounds.outWidth !in 1..512||bounds.outHeight !in 1..512)return null
         return BitmapFactory.decodeByteArray(bytes,0,bytes.size)
     }
-    private suspend fun request(url:String,limit:Int):ByteArray=withContext(Dispatchers.IO) {
+    /** r133: a slow or dropped connection is tried three times before the tile counts as failed. */
+    private suspend fun request(url:String,limit:Int):ByteArray {
+        var last:Exception?=null
+        for(attempt in 0 until 3) {
+            if(attempt>0)delay(800L*attempt)
+            try{return requestOnce(url,limit)}
+            catch(cancel:CancellationException){throw cancel}
+            catch(missing:java.io.FileNotFoundException){throw missing}
+            catch(e:Exception){last=e}
+        }
+        throw last!!
+    }
+    private suspend fun requestOnce(url:String,limit:Int):ByteArray=withContext(Dispatchers.IO) {
         if(URL(url).host.endsWith("rainviewer.com"))while(true) {
             currentCoroutineContext().ensureActive()
             val wait=requestBudget.reserve(android.os.SystemClock.elapsedRealtime())
@@ -88,11 +108,13 @@ object RadarRepository {
             delay(wait)
         }
         val connection=(URL(url).openConnection() as HttpsURLConnection).apply {
-            connectTimeout=7000;readTimeout=8000;instanceFollowRedirects=false
+            connectTimeout=10_000;readTimeout=15_000;instanceFollowRedirects=false
             setRequestProperty("User-Agent","thinn-khi/25 personal-weather-map (+https://github.com/luc700428-hash/thinn-kh-.)")
         }
         try {
-            check(connection.responseCode==200)
+            val code=connection.responseCode
+            if(code==404||code==410)throw java.io.FileNotFoundException(url)
+            check(code==200)
             check(connection.contentLengthLong<=limit)
             val bytes=java.io.ByteArrayOutputStream()
             connection.inputStream.use {input->val buffer=ByteArray(8192);while(true){

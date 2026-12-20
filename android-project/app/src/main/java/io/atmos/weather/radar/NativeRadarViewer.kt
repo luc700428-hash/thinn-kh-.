@@ -40,6 +40,8 @@ import kotlin.math.*
 private class RadarSceneMemory(var scene:RadarScene?=null)
 
 @Composable fun NativeRadarViewer(latitude:Double,longitude:Double,onClose:()->Unit,modeSwitch:@Composable ()->Unit={}) {
+    // r132: the radar page always runs at the display's highest refresh rate (120/144/165 Hz…).
+    io.atmos.weather.ui.HighRateMotion(always=true)
     val uri=LocalUriHandler.current
     val context=LocalContext.current.applicationContext;val density=LocalDensity.current.density
     val palette=MaterialTheme.colorScheme
@@ -64,12 +66,14 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
         val memory=ActivityManager.MemoryInfo().also{manager?.getMemoryInfo(it)}
         RadarPlayback.sourceBudget(memory.totalMem,manager?.isLowRamDevice==true)
     }
+    // r133: times whose pictures the provider no longer has (404), kept out of the time line.
+    val gone=remember{java.util.Collections.synchronizedSet(mutableSetOf<String>())}
     LaunchedEffect(attempt,cwa) {
         try {
             val old=frames.getOrNull(RadarPlayback.sample(position,frames.size).lower)
             val wasLatest=frames.isEmpty()||position>=frames.lastIndex-.01f
             val timeline=if(cwa)CwaHighDefinitionRadar.timeline(attempt>0) else RadarRepository.timeline(attempt>0)
-            frames=timeline.frames
+            frames=timeline.frames.filterNot{it.path in gone}.ifEmpty{timeline.frames}
             position=if(wasLatest)frames.lastIndex.toFloat() else frames.indices.minByOrNull{abs(frames[it].time-(old?.time?:frames.last().time))}?.toFloat()?:0f
             status=if(timeline.cached)"目前顯示快取圖層" else if(cwa)"中央氣象署 · 臺灣高解析回波 · 近 2 小時" else "歷史回波實況 · 近 2 小時"
         } catch(cancel:CancellationException){throw cancel}
@@ -145,9 +149,13 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
             try {supervisorScope {
                 fun prepareMotion() {
                     if(reduce)return
-                    frames.zipWithNext().forEach{(a,b)->
+                    // r132: the step from the last picture back to the first (the loop restart) is
+                    // computed too, so the rain glides back instead of the two being faded together.
+                    val wrapPair=if(frames.size>2)listOf(frames.last() to frames.first()) else emptyList()
+                    (frames.zipWithNext()+wrapPair).forEach{(a,b)->
                         val key=a.path to b.path
-                        if(complete(a.path)&&complete(b.path)&&RadarPlayback.canInterpolate(a,b)&&flowAttempted.add(key)) {
+                        val wraps=b===frames.first()&&a===frames.last()
+                        if(complete(a.path)&&complete(b.path)&&(wraps||RadarPlayback.canInterpolate(a,b))&&flowAttempted.add(key)) {
                             val first=buffered[a.path]!!.filterKeys{it in want};val second=buffered[b.path]!!.filterKeys{it in want}
                             motionPending++
                             launch {
@@ -178,12 +186,26 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
                         Triple(next,missing,if(next.path.startsWith("cwa:")) {
                             try{CwaHighDefinitionRadar.tiles(context,next,missing)}
                             catch(cancel:CancellationException){throw cancel}
+                            catch(_:java.io.FileNotFoundException){gone+=next.path;emptyMap()}
                             catch(_:Exception){emptyMap()}
                         } else missing.map{tile->async {tile to RadarRepository.image(context,next,tile)?.asImageBitmap()}}
-                            .awaitAll().mapNotNull{(tile,image)->image?.let{tile to it}}.toMap())
+                            .awaitAll().mapNotNull{(tile,image)->image?.let{tile to it}}.toMap()
+                            .also{if(it.size<missing.size&&RadarRepository.isGone(next.path))gone+=next.path})
                     }}.awaitAll().forEach{(next,missing,images)->
-                        if(images.size==missing.size)buffered[next.path]=buffered[next.path].orEmpty().filterKeys{it in want}+images
-                        else radarFailure=true
+                        // r133: tiles that did arrive are kept even when another one of the same time
+                        // failed; only the missing ones are fetched again (they used to be thrown
+                        // away, so one slow tile made the whole time fail again and again).
+                        if(images.isNotEmpty())buffered[next.path]=buffered[next.path].orEmpty().filterKeys{it in want}+images
+                        if(images.size<missing.size)radarFailure=true
+                    }
+                    // r133: a time listed by CWA whose picture does not exist (404) is taken off
+                    // the time line instead of being waited for.
+                    if(gone.isNotEmpty()&&frames.any{it.path in gone}) {
+                        val shown=frames.getOrNull(position.roundToInt())
+                        val kept=frames.filterNot{it.path in gone}
+                        if(kept.size>=2){frames=kept;position=(shown?.let{f->kept.indexOfFirst{it.path==f.path}}?.takeIf{it>=0}?:kept.lastIndex).toFloat()}
+                        // The provider's list has moved on: fetch the current one (with the newest time).
+                        attempt++
                     }
                     prepareMotion()
                     // r130: three at a time again. r127's six at once made more pictures fail
@@ -261,7 +283,7 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
         if(!label&&playing&&wrap>0f) {
             val a=frames.getOrNull(wrapEnds[0]);val b=frames.getOrNull(wrapEnds[1])
             val la=a?.let{buffered[it.path]};val lb=b?.let{buffered[it.path]}
-            if(a!=null&&b!=null&&la!=null&&lb!=null)return RadarScene(a,b,wrap.coerceIn(0f,1f),la,lb,null)
+            if(a!=null&&b!=null&&la!=null&&lb!=null)return RadarScene(a,b,wrap.coerceIn(0f,1f),la,lb,motions[a.path to b.path])
         }
         val sample=(if(playing&&!reduce&&!ready)RadarPlayback.bridge(p,frames.indices.filter{complete(frames[it].path)}) else null)
             ?:RadarPlayback.sample(if(reduce)p.roundToInt().toFloat() else p,frames.size)

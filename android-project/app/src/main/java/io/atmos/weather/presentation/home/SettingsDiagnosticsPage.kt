@@ -75,7 +75,7 @@ fun SettingsDiagnosticsPage(onClose:()->Unit) {
         // of the list (and the 卡頓紀錄 at its foot).
         Column(Modifier.fillMaxSize().appleBouncingScroll().verticalScroll(rememberScrollState())
             .padding(horizontal=20.dp).navigationBarsPadding().padding(bottom=40.dp), verticalArrangement=Arrangement.spacedBy(12.dp)) {
-            Text((if(io.atmos.weather.ui.HighRefreshWindow.highRefresh(LocalContext.current))"動畫目標 166 Hz" else "更新率由系統自動調整")+" · 螢幕目前 ${displayHz?.let {"%.0f".format(it)} ?: "未取得"} Hz",color=MaterialTheme.colorScheme.onSurface,fontSize=14.sp)
+            Text((if(io.atmos.weather.ui.HighRefreshWindow.highRefresh(LocalContext.current))"動畫目標 最高 %.0f Hz".format(io.atmos.weather.ui.HighRefreshWindow.topHz(androidx.compose.ui.platform.LocalView.current)) else "更新率由系統自動調整")+" · 螢幕目前 ${displayHz?.let {"%.0f".format(it)} ?: "未取得"} Hz",color=MaterialTheme.colorScheme.onSurface,fontSize=14.sp)
             io.atmos.weather.ui.IOSSettingsHeader("設定健康檢查",onClose)
             io.atmos.weather.ui.SettingsArt(io.atmos.weather.ui.SettingsArtKind.HEALTH)
             HealthStatus("通知權限",if(notifications)"已允許" else "未允許／遭系統關閉",notifications)

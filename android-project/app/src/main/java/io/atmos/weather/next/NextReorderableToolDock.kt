@@ -347,54 +347,40 @@ fun NextReorderableToolDock(
         vertical=vertical,darkBackdrop=darkBackdrop,reduceTransparency=reduceTransparency,touch={pressAt})
     // A plain Box: the outer one propagates min constraints, which would stretch the bubble.
     if(accessory!=null&&!vertical&&compact>.01f)Box(Modifier.matchParentSize()){DockAccessoryBubble(accessory,compact,compactWidthPx,dockHeightPx.toFloat(),
-        activeInk,reduceTransparency,darkBackdrop,onAccessory)}
+        activeInk,reduceTransparency,darkBackdrop,minimized,reduceMotion,onAccessory)}
     }
 }
 
 /**
- * iOS 27 glass splitting and merging: as the bar condenses, a separate glass bubble (for
- * example search) peels off its trailing end. While the two are close a liquid neck joins
- * them and thins out, exactly like neighbouring shapes in an iOS glass container; when the
- * bar expands again the bubble flows back in.
+ * The search bubble beside the condensed tab bar. r134 (asked for on 2026-12-19, the second of the
+ * two choices): when the bar expands and reaches it, the bubble is squeezed sideways, then shrinks,
+ * sinks and fades away under the bar, in step with the bar's own animation; when the bar condenses
+ * again it springs back up from below to its place, a little past it first and then settling.
  */
 @Composable
 private fun androidx.compose.foundation.layout.BoxScope.DockAccessoryBubble(action:NextToolAction,compact:Float,
-    compactWidthPx:Float,heightPx:Float,ink:Color,reduceTransparency:Boolean,darkBackdrop:Boolean?,onClick:()->Unit) {
+    compactWidthPx:Float,heightPx:Float,ink:Color,reduceTransparency:Boolean,darkBackdrop:Boolean?,minimized:Boolean,
+    reduceMotion:Boolean,onClick:()->Unit) {
     val density=LocalDensity.current
     var widthPx by remember{mutableIntStateOf(0)}
+    // Coming back: rises from below on a soft spring (overshoots a little, then settles).
+    val rise=remember{androidx.compose.animation.core.Animatable(if(minimized&&!reduceMotion)0f else 1f)}
+    LaunchedEffect(minimized,reduceMotion) {
+        if(!minimized)return@LaunchedEffect
+        if(reduceMotion)rise.snapTo(1f)
+        else rise.animateTo(1f,androidx.compose.animation.core.spring(dampingRatio=.52f,stiffness=340f))
+    }
     Box(Modifier.matchParentSize().onSizeChanged{widthPx=it.width})
     if(widthPx<=0||heightPx<=0f)return
     val w=widthPx.toFloat();val h=heightPx
-    val capsuleRight=w+(compactWidthPx-w)*compact.coerceIn(0f,1.05f)
     val bubble=h
-    val gap=w-bubble-capsuleRight
-    // Fades in as it emerges from inside the bar; fully solid once it has left it.
-    val emerge=((gap+bubble*.5f)/(bubble*.5f)).coerceIn(0f,1f)
-    if(emerge<=0f)return
     val spacing=with(density){26.dp.toPx()}
-    val nav=io.atmos.weather.ui.FluidGlassStyle.navigation(if(darkBackdrop==true)io.atmos.weather.ui.BrandPalette.dark else io.atmos.weather.ui.BrandPalette.light,darkBackdrop==true)
-    if(gap>0f&&gap<spacing) {
-        // The liquid neck: a waist that narrows as the gap opens, then lets go.
-        val pull=1f-gap/spacing
-        val r=h/2;val cy=h/2
-        val x1=capsuleRight-r*.35f;val x2=w-bubble+r*.35f
-        val waist=r*(.15f+.6f*pull*pull)
-        val neck=Path().apply {
-            moveTo(x1,cy-r*.82f)
-            quadraticTo((x1+x2)/2,cy-waist,x2,cy-r*.82f)
-            lineTo(x2,cy+r*.82f)
-            quadraticTo((x1+x2)/2,cy+waist,x1,cy+r*.82f)
-            close()
-        }
-        androidx.compose.foundation.Canvas(Modifier.matchParentSize().graphicsLayer{alpha=emerge}
-            .clip(androidx.compose.foundation.shape.GenericShape{_,_->addPath(neck)})
-            .thinnBackdrop(reduceTransparency,9999.dp,.5f,frostScale=1f,refract=false)) {
-            drawPath(neck,nav.underlay)
-        }
-    }
     val size=with(density){bubble.toDp()}
     Box(Modifier.align(Alignment.CenterEnd).size(size).graphicsLayer{
-        alpha=emerge;val s=.72f+.28f*emerge;scaleX=s;scaleY=s
+        val motion=DockAccessoryMotion.at(minimized,compact,rise.value,w,compactWidthPx,bubble,spacing)
+        scaleX=motion.scaleX;scaleY=motion.scaleY;translationY=motion.drop*h;alpha=motion.alpha
+        // Pressed from the left by the bar: squeezed against its right side.
+        transformOrigin=androidx.compose.ui.graphics.TransformOrigin(.75f,.5f)
     }) {
         NextOpticalSurface(modifier=Modifier.fillMaxSize().shadow(14.dp,RoundedCornerShape(9999.dp),
             ambientColor=Color.Black.copy(alpha=.10f),spotColor=Color.Black.copy(alpha=.10f)),
@@ -404,6 +390,32 @@ private fun androidx.compose.foundation.layout.BoxScope.DockAccessoryBubble(acti
                 Image(action.icon,null,Modifier.size(24.dp),colorFilter=ColorFilter.tint(ink))
             }
         }
+    }
+}
+
+/** r134: where the search bubble is in its squeeze-and-sink (bar expanding) or spring-back (bar condensing). */
+internal object DockAccessoryMotion {
+    data class Pose(val scaleX:Float,val scaleY:Float,val drop:Float,val alpha:Float)
+    /**
+     * [compact] is the bar's own condense amount (1 condensed, 0 full width), [rise] the spring that
+     * brings the bubble back. [drop] is in bubble heights (positive is down).
+     */
+    fun at(minimized:Boolean,compact:Float,rise:Float,width:Float,compactWidth:Float,bubble:Float,spacing:Float):Pose {
+        if(minimized) {
+            // Springs up from 0.7 of its height below; past 1 the spring overshoots slightly.
+            val r=rise
+            val s=.62f+.38f*r
+            return Pose(s,s,(1f-r)*.7f,r.coerceIn(0f,1f))
+        }
+        val capsuleRight=width+(compactWidth-width)*compact.coerceIn(0f,1.05f)
+        val gap=width-bubble-capsuleRight
+        // The bar reaches it: squeezed sideways (narrower, a touch taller)…
+        val squeeze=if(gap>=spacing)0f else (1f-gap/spacing).coerceIn(0f,1f)
+        // …then, once it is pushed into, it shrinks, sinks and fades.
+        val sink=if(gap>=0f)0f else ((-gap)/(bubble*.8f)).coerceIn(0f,1f)
+        val e=sink*sink*(3f-2f*sink)
+        val shrink=1f-.45f*e
+        return Pose((1f-.16f*squeeze)*shrink,(1f+.05f*squeeze)*shrink,.7f*e,1f-e)
     }
 }
 

@@ -75,6 +75,9 @@ import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import androidx.compose.ui.graphics.asAndroidBitmap
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.sync.withLock
@@ -208,6 +211,8 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
     val uri = LocalUriHandler.current
     val palette = MaterialTheme.colorScheme
     AppSystemBars(true)
+    // r132: the satellite page always runs at the display's highest refresh rate (120/144/165 Hz…).
+    io.atmos.weather.ui.HighRateMotion(always = true)
     val prefs = remember(context) { context.getSharedPreferences("thinn_settings", android.content.Context.MODE_PRIVATE) }
     var layers by remember { mutableIntStateOf(prefs.getInt("satellite_layers_v2", SatelliteLayer.DEFAULT)) }
     var channel by remember { mutableStateOf(SatelliteSource.Channel.entries.getOrElse(prefs.getInt("satellite_channel", 0)) { SatelliteSource.Channel.INFRARED }) }
@@ -289,6 +294,13 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
         if (built != null) { morphs[key] = built; if (morphs.size > 16) morphs.keys.firstOrNull { it != key }?.let { morphs.remove(it) } }
     }
     LaunchedEffect(index, total, overlay, stepOverlays.size) { buildMorph(index, index + 1); if (index + 1 >= total) buildMorph(index, 0); if (!playing && index > 0) buildMorph(index, index - 1) }
+    // r132: between two satellite observations the clouds are moved by measured optical flow
+    // (SatelliteMotion), not faded. Each pair is drawn for the view on screen and its motion worked
+    // out off the main thread, ahead of playback; a scrub asks for its own pair through satRequest.
+    val satFlows = remember(channel, frames) { mutableStateMapOf<Long, SatelliteFlow>() }
+    val satPainter = remember { SatelliteFlowPainter() }
+    var satRequest by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    fun observed(a: Int, b: Int) = a != b && a in frames.indices && b in frames.indices
     // The camera is read only while drawing and in effects, so a drag redraws the map and nothing else.
     fun currentView() = if (size.width > 0 && pxPerKm > 0) viewport(centerLon, centerLat, pxPerKm, size) else null
     // Tiles for a wide margin around the view (about three screens across): dragging within it needs
@@ -342,7 +354,8 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
             delay(if (index >= total - 1) 2000L else stepMs(index >= frames.size).toLong())
             val next = if (index >= total - 1) 0 else index + 1
             var waited = 0
-            while ((!ready(next) || (index.toLong() shl 32 or next.toLong()) !in morphs) && waited < 2000) { delay(50); waited += 50 }
+            val pair = index.toLong() shl 32 or next.toLong()
+            while ((!ready(next) || pair !in morphs || (observed(index, next) && pair !in satFlows)) && waited < 3000) { delay(16); waited += 16 }
             index = next
         }
     }
@@ -385,6 +398,7 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
     // Whether the change under way is drawn as a morph. Decided once when it starts, so the drawing
     // never switches from a dissolve to a morph halfway through (that was a visible jump).
     var useMorph by remember { mutableStateOf(true) }
+    var useFlow by remember { mutableStateOf(true) }
     LaunchedEffect(index) {
         if (index == shownIndex) return@LaunchedEffect
         if (reduce) { fromIndex = shownIndex; shownIndex = index; fade.snapTo(1f); return@LaunchedEffect }
@@ -394,7 +408,7 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
         // A change cut short before halfway starts again from where it came from (closer to what
         // is on screen than its target).
         val start = if (fade.value < .5f && fromIndex != shownIndex) fromIndex else shownIndex
-        useMorph = false
+        useMorph = false; useFlow = false
         fade.snapTo(0f)
         fromIndex = start; shownIndex = index
         val a = start; val b = index
@@ -409,6 +423,12 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
             }
         }
         useMorph = key in morphs
+        // r132: two observations: wait (up to 0.6 s when scrubbing) for their computed motion.
+        if (observed(a, b) && key !in satFlows) {
+            if (!playing) satRequest = a to b
+            kotlinx.coroutines.withTimeoutOrNull(if (playing) 300 else 600) { while (key !in satFlows) delay(16) }
+        }
+        useFlow = key in satFlows
         // Playing: the change lasts the whole step, at an even pace, so the clouds flow like video.
         // Scrubbing: the same linked change, eased, over 0.7 s.
         fade.animateTo(1f, if (playing) androidx.compose.animation.core.tween(stepMs(index >= frames.size), easing = androidx.compose.animation.core.LinearEasing)
@@ -458,6 +478,57 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
             }
     }
     fun drawnView() = if (size.width > 0 && drawnScale > 0) viewport(drawnLon, drawnLat, drawnScale, size) else null
+    // r132: builds the optical flow for the pair on screen, the next pair(s) and a scrub's pair.
+    // Rebuilt when the view comes to rest somewhere else or the last tiles arrive; until then the
+    // older one is placed (shifted and scaled) for the new view, so a step under way never stops.
+    LaunchedEffect(channel, frames, reduce) {
+        if (reduce || frames.size < 2) return@LaunchedEffect
+        snapshotFlow { Triple(Triple(index, playing, satRequest), listOf<Any>(drawnLon, drawnLat, drawnScale, size), progress >= 100) }
+            .distinctUntilChanged().collectLatest { (state, view, done) ->
+                val (at, play, request) = state
+                val v = drawnView() ?: return@collectLatest
+                val w = size.width; val h = size.height
+                if (w <= 0 || h <= 0) return@collectLatest
+                val viewKey = listOf(view, done, channel)
+                val pairs = buildList<Pair<Int, Int>> {
+                    request?.let { add(it) }
+                    add(at to at + 1)
+                    if (play) add(at + 1 to at + 2) else add(at to at - 1)
+                }.filter { (a, b) -> observed(a, b) }.distinct()
+                // The step on screen now (from the picture before, while playing) stays too.
+                val keep = (pairs + listOf(at - 1 to at)).map { (a, b) -> a.toLong() shl 32 or b.toLong() }.toSet()
+                val shownTiles = tiles; val shownOverview = overview; val lon = drawnLon; val lat = drawnLat; val scale = drawnScale
+                for ((a, b) in pairs) {
+                    val key = a.toLong() shl 32 or b.toLong()
+                    if (satFlows[key]?.key == viewKey) continue
+                    // A picture already drawn for this view (by the pair before) is used again.
+                    fun reuse(i: Int) = satFlows.entries.firstNotNullOfOrNull { (k, f) ->
+                        if (f.key != viewKey) null else if ((k ushr 32).toInt() == i) f.a else if ((k and 0xffffffffL).toInt() == i) f.b else null }
+                    val oldA = reuse(a); val oldB = reuse(b)
+                    val built = withContext(Dispatchers.Default) {
+                        val job = currentCoroutineContext()[kotlinx.coroutines.Job]
+                        runCatching {
+                            satMutex.withLock {
+                                val ia = oldA ?: bakeSatellite(v, w, h, channel, frames, a, shownTiles, shownOverview, density.density)
+                                job?.ensureActive()
+                                val ib = oldB ?: bakeSatellite(v, w, h, channel, frames, b, shownTiles, shownOverview, density.density)
+                                val (forward, backward) = SatelliteMotion.estimate(ia.asAndroidBitmap(), ib.asAndroidBitmap()) { job?.ensureActive() }
+                                SatelliteFlow(ia, ib, forward, backward, lon, lat, scale, viewKey)
+                            }
+                        }.getOrElse { if (it is kotlinx.coroutines.CancellationException) throw it else null }
+                    } ?: continue
+                    satFlows[key] = built
+                    // Each pair holds two screen-sized pictures: keep only the few in use.
+                    satFlows.keys.filter { it !in keep }.take((satFlows.size - 4).coerceAtLeast(0)).forEach { satFlows.remove(it) }
+                }
+                if (request != null && satRequest == request) satRequest = null
+            }
+    }
+    fun DrawScope.placeFor(v: TyphoonViewport, lon: Double, lat: Double, scale: Double): Triple<Float, Float, Float> {
+        val k = v.pxPerKm / scale
+        val (cx, cy) = v.project(lon, lat)
+        return Triple((cx - size.width / 2.0 * k).toFloat(), (cy - size.height / 2.0 * k).toFloat(), k.toFloat())
+    }
     val follow = Modifier.graphicsLayer {
         if (drawnScale > 0 && pxPerKm > 0) {
             val sc = (pxPerKm / drawnScale).toFloat()
@@ -530,6 +601,18 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
                             drawForecastImage(v, pick(morphPics[k]), if (mixing) 1f - f else 1f, androidx.compose.ui.graphics.BlendMode.SrcOver)
                             if (mixing) drawForecastImage(v, pick(morphPics[k + 1]), f, androidx.compose.ui.graphics.BlendMode.Plus)
                         }
+                } else if (observed(fromNow, index) && (pending || useFlow) && (fromNow.toLong() shl 32 or index.toLong()) in satFlows) {
+                    // r132: two observations: the clouds move along the measured optical flow at
+                    // every display frame (the earlier picture forward, the later one back), and the
+                    // finished step shows the sharp tiles themselves again.
+                    val satFlow = satFlows[fromNow.toLong() shl 32 or index.toLong()]
+                    Canvas(Modifier.fillMaxSize()) {
+                        @Suppress("UNUSED_EXPRESSION") revision
+                        val v = drawnView() ?: return@Canvas
+                        val f = blend()
+                        if (satFlow == null || f >= 1f) { picture(index); return@Canvas }
+                        satPainter.draw(this, { lon, lat, scale -> placeFor(v, lon, lat, scale) }, satFlow, f)
+                    }
                 } else {
                     // r130: when a forecast is involved (its clouds are see-through), the old picture
                     // fades out while the new one fades in. Keeping the old one solid underneath made
@@ -886,6 +969,20 @@ private fun DrawScope.drawBarbs(v: TyphoonViewport, grid: WeatherGrid) {
 private class Baked(val image: ImageBitmap, val lon: Double, val lat: Double, val scale: Double)
 
 private val bakeMutex = kotlinx.coroutines.sync.Mutex()
+/** r132: one optical-flow build at a time (each holds two screen-sized pictures while it works). */
+private val satMutex = kotlinx.coroutines.sync.Mutex()
+
+/** r132: the satellite picture for [index] drawn once for view [v], for the optical flow. */
+private fun bakeSatellite(v: TyphoonViewport, w: Int, h: Int, channel: SatelliteSource.Channel, frames: List<Instant>, index: Int,
+                          tiles: List<SatelliteSource.Tile>, overview: List<SatelliteSource.Tile>, density: Float): ImageBitmap {
+    val image = ImageBitmap(w, h, androidx.compose.ui.graphics.ImageBitmapConfig.Rgb565)
+    androidx.compose.ui.graphics.drawscope.CanvasDrawScope().draw(androidx.compose.ui.unit.Density(density), androidx.compose.ui.unit.LayoutDirection.Ltr,
+        androidx.compose.ui.graphics.Canvas(image), androidx.compose.ui.geometry.Size(w.toFloat(), h.toFloat())) {
+        drawRect(MapChrome.Back)
+        drawSatellite(v, channel, frames, index, tiles, overview)
+    }
+    return image
+}
 private val bakePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD) }
 
 /** Land (opaque, under the forecast clouds) and coast + grid (transparent, over them) for [v]. */

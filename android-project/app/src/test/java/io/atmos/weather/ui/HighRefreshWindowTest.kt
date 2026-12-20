@@ -15,7 +15,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk=[31,35],application=Application::class)
 class HighRefreshWindowTest {
-    @Test fun appliesAvailableWindowModeAnd166HintToExistingChildren() {
+    @Test fun appliesTheTopWindowModeAndItsRateToExistingChildren() {
         val controller=Robolectric.buildActivity(Activity::class.java).setup()
         try {
             val activity=controller.get();val root=FrameLayout(activity);val nested=FrameLayout(activity);val child=TextView(activity)
@@ -26,19 +26,20 @@ class HighRefreshWindowTest {
             assertTrue(activity.window.attributes.preferredRefreshRate>0f)
             assertEquals(original.physicalWidth,activity.window.decorView.display!!.mode.physicalWidth)
             assertEquals(original.physicalHeight,activity.window.decorView.display!!.mode.physicalHeight)
+            val top=activity.window.attributes.preferredRefreshRate
             if(Build.VERSION.SDK_INT>=35) {
-                assertEquals(166f,root.requestedFrameRate,0f);assertEquals(166f,nested.requestedFrameRate,0f);assertEquals(166f,child.requestedFrameRate,0f)
+                assertEquals(top,root.requestedFrameRate,0f);assertEquals(top,nested.requestedFrameRate,0f);assertEquals(top,child.requestedFrameRate,0f)
             }
             val rate=activity.window.attributes.preferredRefreshRate;val id=activity.window.attributes.preferredDisplayModeId
             HighRefreshWindow.apply(activity.window,root)
             assertEquals(rate,activity.window.attributes.preferredRefreshRate,0f);assertEquals(id,activity.window.attributes.preferredDisplayModeId)
             val later=TextView(activity);nested.addView(later)
             HighRefreshWindow.apply(activity.window,root)
-            if(Build.VERSION.SDK_INT>=35)assertEquals(166f,later.requestedFrameRate,0f)
+            if(Build.VERSION.SDK_INT>=35)assertEquals(top,later.requestedFrameRate,0f)
         } finally{controller.pause().stop().destroy()}
     }
 
-    @Test fun byDefaultTheSystemChoosesTheRefreshRate() {
+    @Test fun switchedOffTheSystemChoosesTheRefreshRate() {
         val controller=Robolectric.buildActivity(Activity::class.java).setup()
         try {
             val activity=controller.get();val root=FrameLayout(activity);val child=TextView(activity)
@@ -59,7 +60,7 @@ class HighRefreshWindowTest {
             HighRefreshWindow.setHighRefresh(activity,false);HighRefreshWindow.apply(activity.window,root)
             HighRefreshWindow.motion(root,true)
             assertTrue(activity.window.attributes.preferredRefreshRate>0f)
-            if(Build.VERSION.SDK_INT>=35)assertEquals(166f,child.requestedFrameRate,0f)
+            if(Build.VERSION.SDK_INT>=35)assertEquals(activity.window.attributes.preferredRefreshRate,child.requestedFrameRate,0f)
             HighRefreshWindow.motion(root,false)
             assertEquals(0f,activity.window.attributes.preferredRefreshRate,0f)
             assertEquals(0,activity.window.attributes.preferredDisplayModeId)

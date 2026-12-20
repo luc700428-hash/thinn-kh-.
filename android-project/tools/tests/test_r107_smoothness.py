@@ -14,8 +14,9 @@ def src(path):
 class FrameBudget(unittest.TestCase):
     def test_particles_and_ambient_default_to_60_and_30(self):
         frames = src('ui/DecorFrames.kt')
+        # r132: with 高更新率 (default on) everything runs at the top rate; off, 60 and 30 as r107.
         self.assertIn('else -> minOf(60, topHz)', frames)
-        self.assertIn('if (HIGH_RATE) minOf(60, topHz) else minOf(30, topHz)', frames)
+        self.assertIn('if (HIGH_RATE) topHz.coerceIn(30, 240) else minOf(30, topHz)', frames)
         self.assertIn('saver -> minOf(30, topHz)', frames)
 
     def test_top_rate_follows_the_appearance_setting(self):
