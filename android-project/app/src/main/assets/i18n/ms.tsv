@@ -88,6 +88,7 @@
 036b7718	Turun 1 hPa dalam 3 jam atau 3.5 hPa dalam 24 jam
 0383af58	Pilih "Kemas kini malam ini" dan anda akan diingatkan untuk memasang malam ini. Android masih memerlukan anda mengesahkan pemasangan.
 0399fab8	Kejutan perayaan
+039f9bd7	Kampung Hinoki, Chiayi
 03ae0727	Lokasi anda belum diketahui, jadi anggaran keamatan setempat tidak dapat disahkan.
 03b2e5b8	Pemantauan gempa bumi · pengesanan stesen pihak ketiga
 03c86e52	Ayunan enam rentak · 102 BPM
@@ -160,6 +161,7 @@
 06b64b97	Setiap
 06c1fb29	Disimpan ke galeri · ketik bawah kiri untuk mengedit
 06cfb9e7	Kereta polis
+06d6644e	Stesen Shengxing
 06e23c48	Lain-lain
 06e38711	Penggera Cuaca, Tugasan Saya, Kalendar dan Cuaca Keluarga direka semula; kualiti udara dan tekanan kini menggunakan tolok, dan Sorotan Hari Ini lebih lengkap
 06e555f3	Baca dengan suara
@@ -880,6 +882,7 @@
 28599fb9	Bulan terbenam
 28624f65	Pemantauan langsung dihidupkan
 288c0307	Kamera lampu merah di hadapan, patuhi isyarat
+2895acbf	Biara Chung Tai Chan
 28977138	Bandar Taipei
 28997088	{0}: {1} · pemantauan pihak ketiga ExpTech
 28a5d30e	Zhi Mang Xing
@@ -963,6 +966,7 @@
 2c00c757	Peranti ini menggunakan pemberitahuan dan skrin penggera aplikasi
 2c02dbca	Perlahan
 2c1ed26a	{0} · menyambung
+2c31d575	Stesen Kereta Api Hsinchu
 2c4b2e96	{0} tetapan lagi
 2c5099ee	Arah utara
 2c586662	Laporan gempa bumi ialah rekod rasmi yang dibuat selepas gempa bumi, bukan amaran.
@@ -1325,6 +1329,7 @@
 3c9b55a8	Zhiben
 3cab196d	Malaysia tiada stesen langsung awam; gempa dari EMSC dan MetMalaysia, keamatan negeri dianggar di telefon
 3cad5857	Tripod dikesan · Astro
+3cb533b4	Gedung Serbaneka Hayashi
 3ccc4848	Ciri baharu
 3cee448a	Saya sedang memerhati cuaca terkini untuk awak
 3d15ec49	Mungkin menyejuk kira-kira {0}°C dalam enam jam akan datang; jangan tinggalkan jaket di rumah.
@@ -1461,6 +1466,7 @@
 4288bfc3	Di luar negara mozek radar global digunakan; lebih kasar daripada radar CWA Taiwan dan mungkin kosong di laut. Peta © OpenStreetMap contributors.
 429fe302	Yang terdekat ini
 42a44318	Ditambah
+42abb771	Rumah berwarna Pelabuhan Ikan Zhengbin
 42af16c3	Edit tugasan
 42bb1ef1	, {0}
 42c67a81	Anchorage
@@ -1624,6 +1630,7 @@
 4a827fa1	Seret ke kiri dan kanan untuk melihat setiap masa ramalan rasmi; bingkai di antaranya hanya animasi, bukan ramalan tambahan
 4a83208f	Ladang lavender
 4a8441f3	Biar cuaca mengingatkan anda secara automatik
+4a866d6d	Stesen Hexing
 4a98a9ce	Amaran angin kencang darat
 4ab307b3	Kereta sedang berhenti
 4ab68604	Kekal di dalam bangunan yang selamat jika boleh
@@ -2223,6 +2230,7 @@
 65459648	Sangat tinggi
 65506ad4	Teh susu
 655509f1	Awal: {0}
+6556932d	Kuil Musim Bunga Abadi, Taroko
 6558a95f	Hari Kekasih
 6563aa57	Jangan lupa payung
 6578a955	Berbeza daripada ramalan — ditukar kepada cuaca yang anda lihat dan mendapatkan cerapan serta radar terkini. Terima kasih!
@@ -2338,6 +2346,7 @@
 6a97e505	30 min
 6a997537	Jazz tingkap hujan
 6a9b6fd3	bersedia awal
+6aa25b36	Kincir angin Tanah Lembap Gaomei
 6aa3be42	Peringatan amaran cuaca
 6aadb28e	Peristiwa berterusan dipapar dalam cip bar status dan skrin kunci.
 6ab2a88c	Angin menjadikannya terasa lebih sejuk
@@ -2394,6 +2403,7 @@
 6cd5b3fb	Ibu
 6ce37000	Amaran esok lebih sejuk
 6cf47d4e	 · gegaran mungkin sudah tiba
+6d18eb74	Muzium Buddha Fo Guang Shan
 6d26c1ab	Hidupkan pemberitahuan dalam tetapan telefon dahulu, kemudian jadualkan peringatan kemas kini.
 6d286a4f	Ujian tidak dihantar: sila benarkan pemberitahuan dahulu
 6d2bca11	Setiap item boleh dilangkau; tetapkan semula kemudian dalam Tetapan gempa bumi → Amaran → Bolehkah amaran timbul?
@@ -2628,6 +2638,7 @@
 78f5b9c1	Lengan panjang nipis
 78f66df1	Ingatkan saya nanti
 78fbd2c4	Anggaran keamatan daerah (bukan daripada sumber)
+790c604e	Bangsal Lokomotif Kipas Changhua
 791eddf2	Sokong thinn-khì
 793e37fb	120 jam akan datang
 79478346	Rakan, {0}. Ketik untuk lompat, usap untuk hati, ketik dua kali untuk balik, tahan untuk peluk
@@ -2880,6 +2891,7 @@
 858837db	Menunggu cerapan
 858ca85e	Suhu, kelembapan dan angin semasa diukur di stesen CWA;
 859c0e33	Untuk: {0}
+85a1bae4	Kepala Ratu, Yehliu
 85a6aec2	Pakaian hangat dan baju hujan
 85a99b6b	Amaran darat
 85aeac4e	Tetapan FCM tidak lengkap
@@ -3384,6 +3396,7 @@
 9c1dbb30	CWA HTTP {0}
 9c30851a	Main semula selesai
 9c311778	Panel pemantauan
+9c40e929	Belon udara panas Tanah Tinggi Luye
 9c5b2a46	Salji kini kira-kira {0} cm
 9c5f43a2	Laut China Timur
 9c5f88c5	Buka Play Store
@@ -3839,6 +3852,7 @@ af86af7a	Hujan lebat mungkin untuk {0}
 afa828f6	Data tidak tersedia
 afa8d3fa	Taoyuan
 afae3adf	Kaherah
+afb07f6f	Batu Layar, Kenting
 afc2491e	Tidak akan berhenti dalam dua jam
 afcad88e	Indeks haba sehingga {0} ({1}); elak tengah hari, banyak minum
 afe52fe7	Awas tiupan angin kencang; ikat barang di luar dan elakkan aktiviti di pantai.
@@ -4035,6 +4049,7 @@ b8fc0553	Yuanlin
 b9089f45	Tungsten
 b908afc3	Skrin amaran simulasi, keamatan bagi 22 daerah, animasi gelombang P/S, nada dan suara latihan. Ditanda jelas sebagai latihan sepanjang masa; tiada push atau amaran sebenar dihantar.
 b90d5383	Denyut
+b92bb1ca	Dewan Peringatan Chiang Kai-shek
 b93a196e	Tengok cuaca bersama awak~
 b93efaf9	Latihan gempa bumi
 b9419329	Gerakan telefon ini · langsung
@@ -4712,6 +4727,7 @@ d7329149	Pagi esok
 d7437df9	Hujan salji
 d75b4e20	{0} di Taiwan · luar talian
 d762fb1c	{0} · sah hingga {1}
+d7750dd1	Gereja Kasut Tumit Tinggi
 d79f8a49	Elakkan sekitar {0} {1}: {2}
 d7a03b97	Cuaca selesa waktu ulang-alik, sesuai berbasikal
 d7a6d6d1	d MMM HH:mm

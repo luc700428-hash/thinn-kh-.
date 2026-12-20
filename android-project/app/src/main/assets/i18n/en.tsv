@@ -88,6 +88,7 @@
 036b7718	Drops 1 hPa in 3 hours or 3.5 hPa in 24 hours
 0383af58	Choose "Update tonight" and you'll be reminded to install tonight. Android still needs you to confirm the install.
 0399fab8	Festival surprises
+039f9bd7	Hinoki Village, Chiayi
 03ae0727	Your location isn't known yet, so local estimated intensity can't be confirmed.
 03b2e5b8	Earthquake monitoring · third-party station detection
 03c86e52	Six-beat swing · 102 BPM
@@ -160,6 +161,7 @@
 06b64b97	Every
 06c1fb29	Saved to gallery · tap bottom left to edit
 06cfb9e7	Police car
+06d6644e	Shengxing Station
 06e23c48	Other
 06e38711	Weather Alarm, My Tasks, Calendar and Family Weather are redesigned; air quality and pressure now use gauges, and Today's Highlights is more complete
 06e555f3	Read aloud
@@ -880,6 +882,7 @@
 28599fb9	Moonset
 28624f65	Live monitoring is on
 288c0307	Red-light camera ahead, follow the signals
+2895acbf	Chung Tai Chan Monastery
 28977138	Taipei City
 28997088	{0}: {1} · ExpTech third-party monitoring
 28a5d30e	Zhi Mang Xing
@@ -963,6 +966,7 @@
 2c00c757	This device uses notifications and the app's alarm screen
 2c02dbca	Slow
 2c1ed26a	{0} · connecting
+2c31d575	Hsinchu Railway Station
 2c4b2e96	{0} settings left
 2c5099ee	Northbound
 2c586662	Earthquake reports are official records made after an earthquake, not warnings.
@@ -1325,6 +1329,7 @@
 3c9b55a8	Zhiben
 3cab196d	Malaysia has no public live stations; quakes from EMSC and MetMalaysia, state intensities estimated on the phone
 3cad5857	Tripod detected · Astro
+3cb533b4	Hayashi Department Store
 3ccc4848	New features
 3cee448a	I'm keeping an eye on the latest weather for you
 3d15ec49	It may cool by about {0}°C in the next six hours; don't leave your jacket at home.
@@ -1461,6 +1466,7 @@
 4288bfc3	Abroad the global radar mosaic is used; it is coarser than Taiwan’s CWA radar and may show nothing at sea or where radars are sparse. Map © OpenStreetMap contributors.
 429fe302	This nearest one
 42a44318	Added
+42abb771	Zhengbin Fishing Port Colorful Houses
 42af16c3	Edit task
 42bb1ef1	, {0}
 42c67a81	Anchorage
@@ -1624,6 +1630,7 @@
 4a827fa1	Drag left and right to see each official forecast time; frames in between are animation only, not extra forecasts
 4a83208f	Lavender field
 4a8441f3	Let the weather remind you automatically
+4a866d6d	Hexing Station
 4a98a9ce	Strong wind warning (land)
 4ab307b3	Stopped at the station
 4ab68604	Stay safely indoors if you can
@@ -2223,6 +2230,7 @@
 65459648	Very high
 65506ad4	Milk tea
 655509f1	Ahead: {0}
+6556932d	Eternal Spring Shrine, Taroko
 6558a95f	Valentine's Day
 6563aa57	Remember your umbrella
 6578a955	Different from the forecast — switched to the weather you see and fetching the latest observations and radar. Thank you!
@@ -2338,6 +2346,7 @@
 6a97e505	30 min
 6a997537	Rainy window jazz
 6a9b6fd3	prepare early
+6aa25b36	Gaomei Wetlands Wind Turbines
 6aa3be42	Weather warning alerts
 6aadb28e	Ongoing events appear in the status-bar chip and on the lock screen.
 6ab2a88c	Wind makes it feel colder
@@ -2394,6 +2403,7 @@
 6cd5b3fb	Mom
 6ce37000	Cooler tomorrow alert
 6cf47d4e	 · shaking may have arrived
+6d18eb74	Fo Guang Shan Buddha Museum
 6d26c1ab	Turn on notifications in phone settings first, then schedule the update reminder.
 6d286a4f	Test not sent: please allow notifications first
 6d2bca11	Every item can be skipped; set it again later in Earthquake settings → Alerts → Can alerts pop up?
@@ -2628,6 +2638,7 @@
 78f5b9c1	Light long sleeves
 78f66df1	Remind me later
 78fbd2c4	County intensity estimate (not from source)
+790c604e	Changhua Roundhouse
 791eddf2	Support thinn-khì
 793e37fb	Next 120 hours
 79478346	Buddy, {0}. Tap to hop, stroke for hearts, double-tap to flip, hold to hug
@@ -2880,6 +2891,7 @@
 858837db	Waiting for observations
 858ca85e	Current temperature, humidity and wind are measured at CWA stations;
 859c0e33	For: {0}
+85a1bae4	Queen's Head, Yehliu
 85a6aec2	Warm clothing and raincoat
 85a99b6b	Land warning
 85aeac4e	FCM settings incomplete
@@ -3384,6 +3396,7 @@
 9c1dbb30	CWA HTTP {0}
 9c30851a	Replay finished
 9c311778	Monitoring panel
+9c40e929	Hot-Air Balloons at Luye Highland
 9c5b2a46	About {0} cm of snow on the ground
 9c5f43a2	East China Sea
 9c5f88c5	Open the Play Store
@@ -3839,6 +3852,7 @@ af86af7a	Heavy rain possible for {0}
 afa828f6	Data unavailable
 afa8d3fa	Taoyuan
 afae3adf	Cairo
+afb07f6f	Sail Rock, Kenting
 afc2491e	Won't stop within two hours
 afcad88e	Heat index up to {0} ({1}); avoid midday, drink often
 afe52fe7	Watch for strong gusts: secure outdoor items and stay away from the coast.
@@ -4035,6 +4049,7 @@ b8fc0553	Yuanlin
 b9089f45	Tungsten
 b908afc3	Simulated alert screen, intensity for 22 counties, P/S wave animation, drill tones and voice. Clearly marked as a drill throughout; no push or real alert is sent.
 b90d5383	Pulse
+b92bb1ca	Chiang Kai-shek Memorial Hall
 b93a196e	Watching the weather with you~
 b93efaf9	Earthquake drill
 b9419329	This phone's motion · live
@@ -4712,6 +4727,7 @@ d7329149	Tomorrow morning
 d7437df9	Sleet
 d75b4e20	{0} in Taiwan · works offline
 d762fb1c	{0} · valid until {1}
+d7750dd1	High-Heel Wedding Church
 d79f8a49	Avoid around {0} {1}: {2}
 d7a03b97	Pleasant weather for the commute: good for cycling
 d7a6d6d1	MMM d HH:mm

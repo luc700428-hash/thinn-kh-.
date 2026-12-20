@@ -88,6 +88,7 @@
 036b7718	Giảm 1 hPa trong 3 giờ hoặc 3,5 hPa trong 24 giờ
 0383af58	Chọn "Cập nhật tối nay" sẽ nhắc bạn cài đặt vào tối nay. Khi cài Android vẫn cần bạn xác nhận.
 0399fab8	Bất ngờ ngày lễ
+039f9bd7	Làng gỗ bách Hinoki, Gia Nghĩa
 03ae0727	Chưa có vị trí của bạn nên chưa xác nhận được cường độ dự kiến tại chỗ.
 03b2e5b8	Giám sát động đất · trạm bên thứ ba phát hiện
 03c86e52	Nhịp sáu lệch · 102 BPM
@@ -160,6 +161,7 @@
 06b64b97	Mỗi
 06c1fb29	Đã lưu vào thư viện · nhấn góc dưới trái để chỉnh sửa
 06cfb9e7	Xe cảnh sát
+06d6644e	Ga Thắng Hưng
 06e23c48	Khác
 06e38711	Thiết kế mới cho Báo thức thời tiết, Việc của tôi, Lịch và Thời tiết gia đình; chất lượng không khí và áp suất hiển thị bằng đồng hồ, Điểm chính hôm nay đầy đủ hơn
 06e555f3	Đọc thành tiếng
@@ -880,6 +882,7 @@
 28599fb9	Trăng lặn
 28624f65	Giám sát trực tiếp đang bật
 288c0307	Phía trước có camera vượt đèn đỏ, chấp hành đèn
+2895acbf	Thiền tự Trung Đài
 28977138	Thành phố Đài Bắc
 28997088	{0}: {1} · giám sát bên thứ ba ExpTech
 28a5d30e	Zhi Mang Xing
@@ -963,6 +966,7 @@
 2c00c757	Thiết bị này dùng thông báo và màn hình báo thức của ứng dụng
 2c02dbca	Chậm
 2c1ed26a	{0} · đang kết nối
+2c31d575	Ga tàu Tân Trúc
 2c4b2e96	Còn {0} mục cài đặt
 2c5099ee	Hướng bắc
 2c586662	Báo cáo động đất là ghi nhận chính thức sau khi động đất xảy ra, không phải cảnh báo.
@@ -1325,6 +1329,7 @@
 3c9b55a8	Zhiben
 3cab196d	Malaysia không có trạm công khai; động đất từ EMSC và MetMalaysia, cường độ theo bang ước tính trên máy
 3cad5857	Đã phát hiện chân máy · Thiên văn
+3cb533b4	Bách hóa Hayashi
 3ccc4848	Tính năng mới
 3cee448a	Mình đang theo dõi thời tiết mới nhất cho bạn
 3d15ec49	Sáu giờ tới có thể giảm khoảng {0}°C, đừng để áo khoác ở nhà.
@@ -1461,6 +1466,7 @@
 4288bfc3	Ở nước ngoài dùng radar ghép toàn cầu; thô hơn radar CWA Đài Loan và có thể không có tín hiệu trên biển. Bản đồ © OpenStreetMap contributors.
 429fe302	Nơi gần nhất này
 42a44318	Đã thêm
+42abb771	Dãy nhà sắc màu cảng cá Chính Tân
 42af16c3	Sửa việc
 42bb1ef1	, trời {0}
 42c67a81	Anchorage
@@ -1624,6 +1630,7 @@
 4a827fa1	Kéo sang trái phải: xem từng mốc dự báo chính thức; phần giữa chỉ là hoạt ảnh, không phải dự báo bổ sung
 4a83208f	Cánh đồng oải hương
 4a8441f3	Để thời tiết tự nhắc bạn
+4a866d6d	Ga Hợp Hưng
 4a98a9ce	Cảnh báo gió mạnh trên đất liền
 4ab307b3	Tàu đang dừng
 4ab68604	Hãy ở trong nhà an toàn nếu có thể
@@ -2223,6 +2230,7 @@
 65459648	Rất cao
 65506ad4	Trà sữa
 655509f1	Báo trước: {0}
+6556932d	Đền Trường Xuân, Thái Lỗ Các
 6558a95f	Lễ tình nhân
 6563aa57	Nhớ mang ô nhé
 6578a955	Khác với dự báo nên đã đổi sang thời tiết bạn thấy và lấy lại quan trắc cùng radar mới nhất. Cảm ơn bạn!
@@ -2338,6 +2346,7 @@
 6a97e505	30 phút
 6a997537	Jazz bên cửa sổ mưa
 6a9b6fd3	chuẩn bị sớm
+6aa25b36	Cối xay gió đầm lầy Cao Mỹ
 6aa3be42	Nhắc cảnh báo thời tiết
 6aadb28e	Sự kiện đang diễn ra hiện ở viên trạng thái và màn hình khóa.
 6ab2a88c	Gió khiến cảm giác lạnh hơn
@@ -2394,6 +2403,7 @@
 6cd5b3fb	Mẹ
 6ce37000	Nhắc ngày mai trở lạnh
 6cf47d4e	 · rung lắc có thể đã đến
+6d18eb74	Bảo tàng Phật Đà Phật Quang Sơn
 6d26c1ab	Hãy bật thông báo trong cài đặt điện thoại trước, rồi hẹn nhắc cập nhật.
 6d286a4f	Chưa gửi thử: vui lòng cho phép thông báo trước
 6d2bca11	Mục nào cũng có thể bỏ qua; sau này có thể đặt lại trong "Cài đặt động đất → Cảnh báo → Cảnh báo có bật lên được không".
@@ -2628,6 +2638,7 @@
 78f5b9c1	Dài tay mỏng
 78f66df1	Nhắc tôi sau
 78fbd2c4	Ước tính cường độ theo huyện/thành phố (nguồn không cung cấp)
+790c604e	Nhà để đầu máy hình quạt Chương Hóa
 791eddf2	Ủng hộ thinn-khì
 793e37fb	120 giờ tới
 79478346	Bạn nhỏ, {0}. Chạm để nhảy, vuốt để có tim, chạm đúp để lộn, giữ để ôm
@@ -2880,6 +2891,7 @@
 858837db	Đang chờ quan trắc
 858ca85e	Nhiệt độ, độ ẩm và gió hiện tại lấy từ quan trắc thực tế tại trạm CWA;
 859c0e33	Áp dụng: {0}
+85a1bae4	Đầu Nữ hoàng, Dã Liễu
 85a6aec2	Quần áo giữ ấm, áo mưa
 85a99b6b	Cảnh báo trên đất liền
 85aeac4e	Cấu hình FCM chưa đầy đủ
@@ -3384,6 +3396,7 @@
 9c1dbb30	CWA HTTP {0}
 9c30851a	Đã phát xong
 9c311778	Bảng giám sát
+9c40e929	Khinh khí cầu cao nguyên Lộc Dã
 9c5b2a46	Tuyết hiện dày khoảng {0} cm
 9c5f43a2	Biển Hoa Đông
 9c5f88c5	Mở Cửa hàng Play
@@ -3839,6 +3852,7 @@ af86af7a	{0} có thể mưa lớn
 afa828f6	Không lấy được dữ liệu
 afa8d3fa	Đào Viên
 afae3adf	Cairo
+afb07f6f	Đá Cánh Buồm, Khẩn Đinh
 afc2491e	Sẽ không tạnh trong hai giờ tới
 afcad88e	Chỉ số nhiệt cao nhất {0} ({1}), tránh buổi trưa, uống nhiều nước
 afe52fe7	Chú ý gió giật mạnh, cố định đồ đạc ngoài trời và tránh ra biển.
@@ -4035,6 +4049,7 @@ b8fc0553	Yuanlin
 b9089f45	Đèn sợi đốt
 b908afc3	Mô phỏng màn hình cảnh báo, cường độ 22 huyện/thành phố, hoạt ảnh sóng P/S, âm và giọng diễn tập. Luôn ghi rõ là diễn tập; không gửi thông báo đẩy hay cảnh báo thật.
 b90d5383	Nhịp xung
+b92bb1ca	Nhà tưởng niệm Tưởng Giới Thạch
 b93a196e	Cùng bạn xem thời tiết~
 b93efaf9	Diễn tập động đất
 b9419329	Chuyển động của máy · trực tiếp
@@ -4712,6 +4727,7 @@ d7329149	Sáng mai
 d7437df9	Mưa tuyết
 d75b4e20	{0} điểm toàn Đài · dùng ngoại tuyến
 d762fb1c	{0} · hiệu lực đến {1}
+d7750dd1	Nhà thờ Giày cao gót
 d79f8a49	Tránh khoảng {0} {1}: {2}
 d7a03b97	Thời tiết dễ chịu giờ đi làm, hợp đạp xe
 d7a6d6d1	d MMM HH:mm

@@ -88,6 +88,7 @@
 036b7718	Bajada de 1 hPa en 3 horas o 3,5 hPa en 24 horas
 0383af58	Elige «Actualizar esta noche» y te recordaremos instalarla esta noche. Android seguirá necesitando tu confirmación.
 0399fab8	Sorpresas festivas
+039f9bd7	Aldea Hinoki, Chiayi
 03ae0727	Aún no se conoce tu ubicación, así que no se puede confirmar la intensidad estimada local.
 03b2e5b8	Monitoreo sísmico · detección de estaciones de terceros
 03c86e52	Swing de seis tiempos · 102 BPM
@@ -160,6 +161,7 @@
 06b64b97	Cada
 06c1fb29	Guardado en la galería · toca abajo a la izquierda para editar
 06cfb9e7	Coche de policía
+06d6644e	Estación de Shengxing
 06e23c48	Otros
 06e38711	Alarma del tiempo, Mis tareas, Calendario y Tiempo familiar tienen nuevo diseño; la calidad del aire y la presión se muestran con indicadores, y Lo destacado de hoy es más completo
 06e555f3	Leer en voz alta
@@ -880,6 +882,7 @@
 28599fb9	Puesta de la luna
 28624f65	Monitoreo en vivo activado
 288c0307	Cámara de semáforo, respeta las señales
+2895acbf	Monasterio Chung Tai Chan
 28977138	Ciudad de Taipéi
 28997088	{0}: {1} · monitoreo de terceros de ExpTech
 28a5d30e	Zhi Mang Xing
@@ -963,6 +966,7 @@
 2c00c757	Este dispositivo usa notificaciones y la pantalla de alarma de la app
 2c02dbca	Lento
 2c1ed26a	{0} · conectando
+2c31d575	Estación de tren de Hsinchu
 2c4b2e96	Faltan {0} ajustes
 2c5099ee	Dirección norte
 2c586662	Los informes sísmicos son registros oficiales elaborados después de un sismo, no alertas.
@@ -1325,6 +1329,7 @@
 3c9b55a8	Zhiben
 3cab196d	Malasia no tiene estaciones públicas; sismos de EMSC y MetMalaysia, intensidades estimadas en el teléfono
 3cad5857	Trípode detectado · Astro
+3cb533b4	Grandes Almacenes Hayashi
 3ccc4848	Novedades
 3cee448a	Estoy vigilando el tiempo más reciente por ti
 3d15ec49	Puede refrescar unos {0}°C en las próximas seis horas; no dejes la chaqueta en casa.
@@ -1461,6 +1466,7 @@
 4288bfc3	En el extranjero se usa el mosaico de radar mundial; menos detallado que el radar CWA de Taiwán y puede no mostrar nada en el mar. Mapa © OpenStreetMap contributors.
 429fe302	El más cercano
 42a44318	Añadido
+42abb771	Casas de colores del puerto pesquero de Zhengbin
 42af16c3	Editar tarea
 42bb1ef1	, {0}
 42c67a81	Anchorage
@@ -1624,6 +1630,7 @@
 4a827fa1	Arrastra a izquierda y derecha para ver cada hora de pronóstico oficial; los fotogramas intermedios son solo animación, no pronósticos adicionales
 4a83208f	Campo de lavanda
 4a8441f3	Deja que el tiempo te avise solo
+4a866d6d	Estación de Hexing
 4a98a9ce	Aviso por vientos fuertes en tierra
 4ab307b3	Tren detenido
 4ab68604	Quédate a salvo en interiores si puedes
@@ -2223,6 +2230,7 @@
 65459648	Muy alto
 65506ad4	Té con leche
 655509f1	Antelación: {0}
+6556932d	Santuario de la Eterna Primavera, Taroko
 6558a95f	San Valentín
 6563aa57	No olvides el paraguas
 6578a955	Distinto del pronóstico: se cambió al tiempo que ves y se están obteniendo las últimas observaciones y el radar. ¡Gracias!
@@ -2338,6 +2346,7 @@
 6a97e505	30 min
 6a997537	Jazz de ventana lluviosa
 6a9b6fd3	prepárate antes
+6aa25b36	Aerogeneradores del humedal de Gaomei
 6aa3be42	Alertas de avisos meteorológicos
 6aadb28e	Los eventos en curso aparecen en la cápsula de la barra de estado y en la pantalla de bloqueo.
 6ab2a88c	El viento hace que se sienta más frío
@@ -2394,6 +2403,7 @@
 6cd5b3fb	Mamá
 6ce37000	Aviso de frío para mañana
 6cf47d4e	 · el temblor puede haber llegado
+6d18eb74	Museo de Buda de Fo Guang Shan
 6d26c1ab	Activa primero las notificaciones en los ajustes del teléfono y luego programa el recordatorio de actualización.
 6d286a4f	Prueba no enviada: primero permite las notificaciones
 6d2bca11	Cada elemento se puede omitir; configúralo de nuevo en Ajustes de sismos → Alertas → ¿Pueden aparecer las alertas?
@@ -2628,6 +2638,7 @@
 78f5b9c1	Manga larga ligera
 78f66df1	Recordar más tarde
 78fbd2c4	Estimación de intensidad por condado (no de la fuente)
+790c604e	Cochera circular de Changhua
 791eddf2	Apoyar a thinn-khì
 793e37fb	Próximas 120 horas
 79478346	Compañero, {0}. Toca para saltar, acaricia para corazones, doble toque para voltereta, mantén para abrazar
@@ -2880,6 +2891,7 @@
 858837db	Esperando observaciones
 858ca85e	La temperatura, la humedad y el viento actuales se miden en estaciones de la CWA;
 859c0e33	Para: {0}
+85a1bae4	Cabeza de la Reina, Yehliu
 85a6aec2	Ropa de abrigo e impermeable
 85a99b6b	Aviso terrestre
 85aeac4e	Configuración de FCM incompleta
@@ -3384,6 +3396,7 @@
 9c1dbb30	CWA HTTP {0}
 9c30851a	Repetición terminada
 9c311778	Panel de monitoreo
+9c40e929	Globos aerostáticos de la meseta de Luye
 9c5b2a46	Unos {0} cm de nieve acumulada
 9c5f43a2	Mar de la China Oriental
 9c5f88c5	Abrir Play Store
@@ -3839,6 +3852,7 @@ af86af7a	Puede llover fuerte en {0}
 afa828f6	Datos no disponibles
 afa8d3fa	Taoyuan
 afae3adf	El Cairo
+afb07f6f	Roca de la Vela, Kenting
 afc2491e	No parará en las próximas dos horas
 afcad88e	Índice hasta {0} ({1}); evita el mediodía y bebe
 afe52fe7	Rachas fuertes: asegura los objetos de exterior y evita la costa.
@@ -4035,6 +4049,7 @@ b8fc0553	Yuanlin
 b9089f45	Tungsteno
 b908afc3	Pantalla de alerta simulada, intensidad para 22 condados, animación de ondas P/S, tonos y voz de simulacro. Marcado claramente como simulacro en todo momento; no se envían notificaciones push ni alertas reales.
 b90d5383	Pulso
+b92bb1ca	Salón Conmemorativo de Chiang Kai-shek
 b93a196e	Miro el tiempo contigo~
 b93efaf9	Simulacro de sismo
 b9419329	Movimiento de este teléfono · en vivo
@@ -4712,6 +4727,7 @@ d7329149	Mañana por la mañana
 d7437df9	Aguanieve
 d75b4e20	{0} en Taiwán · sin conexión
 d762fb1c	{0} · válido hasta {1}
+d7750dd1	Iglesia del Zapato de Tacón
 d79f8a49	Evita hacia las {0} {1}: {2}
 d7a03b97	Buen tiempo para el trayecto: ideal en bici
 d7a6d6d1	d 'de' MMM HH:mm

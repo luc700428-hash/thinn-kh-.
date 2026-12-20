@@ -88,6 +88,7 @@
 036b7718	Baisse de 1 hPa en 3 h ou de 3,5 hPa en 24 h
 0383af58	Choisissez « Mettre à jour ce soir » pour recevoir un rappel d’installation ce soir. Android vous demandera toujours de confirmer.
 0399fab8	Surprises festives
+039f9bd7	Village Hinoki, Chiayi
 03ae0727	Votre position est encore inconnue ; l’intensité locale estimée ne peut pas être confirmée.
 03b2e5b8	Surveillance sismique · détection par station tierce
 03c86e52	Balancement à six temps · 102 BPM
@@ -160,6 +161,7 @@
 06b64b97	Toutes les
 06c1fb29	Enregistré dans la galerie · touchez en bas à gauche pour modifier
 06cfb9e7	Voiture de police
+06d6644e	Gare de Shengxing
 06e23c48	Autre
 06e38711	Alarme météo, Mes tâches, Calendrier et Météo de la famille sont repensés ; qualité de l'air et pression s'affichent en jauges, et Les points du jour sont plus complets
 06e555f3	Lire à voix haute
@@ -880,6 +882,7 @@
 28599fb9	Coucher de lune
 28624f65	Surveillance en direct activée
 288c0307	Caméra de feu rouge, respectez les feux
+2895acbf	Monastère Chung Tai Chan
 28977138	Ville de Taipei
 28997088	{0} : {1} · surveillance tierce ExpTech
 28a5d30e	Zhi Mang Xing
@@ -963,6 +966,7 @@
 2c00c757	Cet appareil utilise les notifications et l’écran d’alarme de l’app
 2c02dbca	Lent
 2c1ed26a	{0} · connexion
+2c31d575	Gare de Hsinchu
 2c4b2e96	Encore {0} réglages
 2c5099ee	Direction nord
 2c586662	Les rapports de séisme sont des relevés officiels établis après un séisme, pas des alertes.
@@ -1325,6 +1329,7 @@
 3c9b55a8	Zhiben
 3cab196d	Pas de stations publiques en Malaisie ; séismes EMSC et MetMalaysia, intensités estimées sur le téléphone
 3cad5857	Trépied détecté · Astro
+3cb533b4	Grand magasin Hayashi
 3ccc4848	Nouveautés
 3cee448a	Je surveille la dernière météo pour toi
 3d15ec49	La température pourrait baisser d’environ {0} °C dans les 6 h ; ne laissez pas votre veste à la maison.
@@ -1461,6 +1466,7 @@
 4288bfc3	À l’étranger, la mosaïque radar mondiale est utilisée ; moins fine que le radar CWA de Taïwan, elle peut être vide en mer. Carte © OpenStreetMap contributors.
 429fe302	Le plus proche
 42a44318	Ajouté
+42abb771	Maisons colorées du port de pêche de Zhengbin
 42af16c3	Modifier la tâche
 42bb1ef1	, {0}
 42c67a81	Anchorage
@@ -1624,6 +1630,7 @@
 4a827fa1	Faites glisser à gauche et à droite pour voir chaque échéance officielle ; les images intermédiaires sont une animation, pas des prévisions supplémentaires
 4a83208f	Champ de lavande
 4a8441f3	Laissez la météo vous prévenir
+4a866d6d	Gare de Hexing
 4a98a9ce	Vigilance vents violents
 4ab307b3	Train à quai
 4ab68604	Restez à l’abri à l’intérieur si possible
@@ -2223,6 +2230,7 @@
 65459648	Très élevé
 65506ad4	Thé au lait
 655509f1	À l’avance : {0}
+6556932d	Sanctuaire du Printemps éternel, Taroko
 6558a95f	Saint-Valentin
 6563aa57	N’oublie pas ton parapluie
 6578a955	Différent de la prévision — remplacé par la météo que vous voyez, avec récupération des dernières observations et du radar. Merci !
@@ -2338,6 +2346,7 @@
 6a97e505	30 min
 6a997537	Jazz à la fenêtre pluvieuse
 6a9b6fd3	préparez-vous
+6aa25b36	Éoliennes des zones humides de Gaomei
 6aa3be42	Rappels d’alertes météo
 6aadb28e	Les événements en cours apparaissent dans la pastille de la barre d’état et sur l’écran verrouillé.
 6ab2a88c	Le vent accentue le froid
@@ -2394,6 +2403,7 @@
 6cd5b3fb	Maman
 6ce37000	Rappel de fraîcheur demain
 6cf47d4e	 · les secousses sont peut-être arrivées
+6d18eb74	Musée du Bouddha de Fo Guang Shan
 6d26c1ab	Activez d’abord les notifications dans les réglages du téléphone, puis programmez le rappel de mise à jour.
 6d286a4f	Test non envoyé : autorisez d’abord les notifications
 6d2bca11	Chaque élément peut être ignoré ; réglez-le plus tard dans Réglages séisme → Alertes → Les alertes peuvent-elles s’afficher ?
@@ -2628,6 +2638,7 @@
 78f5b9c1	Manches longues légères
 78f66df1	Me le rappeler plus tard
 78fbd2c4	Estimation de l’intensité par comté (non fournie par la source)
+790c604e	Rotonde ferroviaire de Changhua
 791eddf2	Soutenir thinn-khì
 793e37fb	120 prochaines heures
 79478346	Compagnon, {0}. Touchez pour sauter, caressez pour des cœurs, double-touchez pour une pirouette, maintenez pour un câlin
@@ -2880,6 +2891,7 @@
 858837db	En attente d’observations
 858ca85e	Température, humidité et vent actuels mesurés aux stations de la CWA ;
 859c0e33	Pour : {0}
+85a1bae4	Tête de la Reine, Yehliu
 85a6aec2	Vêtements chauds et imperméable
 85a99b6b	Alerte à terre
 85aeac4e	Configuration FCM incomplète
@@ -3384,6 +3396,7 @@
 9c1dbb30	CWA HTTP {0}
 9c30851a	Rediffusion terminée
 9c311778	Panneau de surveillance
+9c40e929	Montgolfières du plateau de Luye
 9c5b2a46	Environ {0} cm de neige au sol
 9c5f43a2	Mer de Chine orientale
 9c5f88c5	Ouvrir le Play Store
@@ -3839,6 +3852,7 @@ af86af7a	Fortes pluies possibles pour {0}
 afa828f6	Données indisponibles
 afa8d3fa	Taoyuan
 afae3adf	Le Caire
+afb07f6f	Rocher de la Voile, Kenting
 afc2491e	Ne s'arrêtera pas d'ici deux heures
 afcad88e	Indice jusqu'à {0} ({1}) ; évitez midi, buvez souvent
 afe52fe7	Rafales fortes : fixez les objets extérieurs et évitez le bord de mer.
@@ -4035,6 +4049,7 @@ b8fc0553	Yuanlin
 b9089f45	Tungstène
 b908afc3	Écran d’alerte simulé, intensités pour 22 comtés, animation des ondes P/S, tonalités et voix d’exercice. Toujours signalé comme exercice ; aucune notification push ni vraie alerte envoyée.
 b90d5383	Pulsation
+b92bb1ca	Mémorial de Tchang Kaï-chek
 b93a196e	Je regarde la météo avec toi~
 b93efaf9	Exercice sismique
 b9419329	Mouvement de ce téléphone · en direct
@@ -4712,6 +4727,7 @@ d7329149	Demain matin
 d7437df9	Neige fondue
 d75b4e20	{0} à Taïwan · hors ligne
 d762fb1c	{0} · valable jusqu’à {1}
+d7750dd1	Église escarpin
 d79f8a49	Évitez vers {0} {1} : {2}
 d7a03b97	Temps agréable pour le trajet : idéal à vélo
 d7a6d6d1	d MMM HH:mm

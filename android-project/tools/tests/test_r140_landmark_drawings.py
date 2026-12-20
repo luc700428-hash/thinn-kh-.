@@ -102,6 +102,21 @@ class LandmarkDrawingsTest(unittest.TestCase):
         self.assertIn('original drawings', doc)
         self.assertIn('not traced', doc)
 
+    def test_every_landmark_name_is_translated(self):
+        """r141: the home screen reads the landmark names aloud, so an untranslated name fails the
+        English screen audit (UntranslatedTextAuditTest) on the days that landmark is shown."""
+        import zlib
+        names = re.findall(r'(?:spec|detailed)\("[a-z0-9_]+", "([^"]+)"', self.art)
+        self.assertGreaterEqual(len(names), 67)
+        for lang in ['en', 'de', 'es', 'fr', 'id', 'ja', 'ko', 'ms', 'pt', 'th', 'vi', 'zh-CN']:
+            keys = set()
+            for line in read('app/src/main/assets/i18n/%s.tsv' % lang).splitlines():
+                keys.add(line.split('\t', 1)[0])
+            new = ['中正紀念堂', '野柳女王頭', '正濱漁港彩色屋', '新竹火車站', '合興車站', '勝興車站', '高美濕地風車', '彰化扇形車庫',
+                   '中台禪寺', '嘉義檜意森活村', '高跟鞋教堂', '林百貨', '佛光山佛陀紀念館', '墾丁船帆石', '太魯閣長春祠', '鹿野高台熱氣球']
+            for n in (names if lang not in ('ja', 'zh-CN') else new):
+                self.assertIn(format(zlib.crc32(n.encode()), '08x'), keys, '%s: %s' % (lang, n))
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -88,6 +88,7 @@
 036b7718	3 Stunden 1 hPa oder 24 Stunden 3,5 hPa Abfall
 0383af58	Wähle „Heute Nacht aktualisieren“, dann wirst du heute Abend an die Installation erinnert. Android verlangt weiterhin deine Bestätigung.
 0399fab8	Fest-Überraschungen
+039f9bd7	Hinoki-Dorf, Chiayi
 03ae0727	Dein Standort ist noch unbekannt, daher lässt sich die erwartete Intensität vor Ort nicht bestätigen.
 03b2e5b8	Erdbebenüberwachung · Erkennung durch Drittanbieterstation
 03c86e52	Shuffle im Sechsertakt · 102 BPM
@@ -160,6 +161,7 @@
 06b64b97	Alle
 06c1fb29	In der Galerie gespeichert · unten links zum Bearbeiten tippen
 06cfb9e7	Polizeifahrzeug
+06d6644e	Bahnhof Shengxing
 06e23c48	Sonstiges
 06e38711	Wetterwecker, Meine Aufgaben, Kalender und Familienwetter sind neu gestaltet; Luftqualität und Luftdruck erscheinen als Anzeigen, und Heute im Überblick ist vollständiger
 06e555f3	Vorlesen
@@ -880,6 +882,7 @@
 28599fb9	Monduntergang
 28624f65	Live-Überwachung ist an
 288c0307	Rotlichtblitzer voraus, Ampel beachten
+2895acbf	Chung-Tai-Chan-Kloster
 28977138	Stadt Taipeh
 28997088	{0}: {1} · ExpTech-Drittanbieterüberwachung
 28a5d30e	Zhi Mang Xing
@@ -963,6 +966,7 @@
 2c00c757	Dieses Gerät nutzt Benachrichtigungen und den Weckerbildschirm der App
 2c02dbca	Langsam
 2c1ed26a	{0} · verbinde
+2c31d575	Bahnhof Hsinchu
 2c4b2e96	Noch {0} Einstellungen
 2c5099ee	Richtung Norden
 2c586662	Erdbebenberichte sind amtliche Aufzeichnungen nach einem Erdbeben, keine Warnungen.
@@ -1325,6 +1329,7 @@
 3c9b55a8	Zhiben
 3cab196d	Keine öffentlichen Stationen in Malaysia; Beben von EMSC und MetMalaysia, Intensitäten geschätzt
 3cad5857	Stativ erkannt · Astro
+3cb533b4	Kaufhaus Hayashi
 3ccc4848	Neue Funktionen
 3cee448a	Ich behalte das neueste Wetter für dich im Blick
 3d15ec49	In den nächsten 6 Stunden kann es um etwa {0} °C abkühlen – Jacke nicht zu Hause lassen.
@@ -1461,6 +1466,7 @@
 4288bfc3	Im Ausland wird das globale Radarmosaik genutzt; gröber als Taiwans CWA-Radar, auf See evtl. leer. Karte © OpenStreetMap contributors.
 429fe302	Nächstgelegene
 42a44318	Hinzugefügt
+42abb771	Bunte Häuser am Fischereihafen Zhengbin
 42af16c3	Aufgabe bearbeiten
 42bb1ef1	, {0}
 42c67a81	Anchorage
@@ -1624,6 +1630,7 @@
 4a827fa1	Nach links und rechts ziehen, um jeden amtlichen Vorhersagezeitpunkt zu sehen; Bilder dazwischen sind nur Animation, keine zusätzlichen Vorhersagen
 4a83208f	Lavendelfeld
 4a8441f3	Lass dich automatisch vom Wetter erinnern
+4a866d6d	Bahnhof Hexing
 4a98a9ce	Sturmwarnung (Land)
 4ab307b3	Zug hält
 4ab68604	Möglichst sicher drinnen bleiben
@@ -2223,6 +2230,7 @@
 65459648	Sehr hoch
 65506ad4	Milchtee
 655509f1	Vorlauf: {0}
+6556932d	Changchun-Schrein, Taroko
 6558a95f	Valentinstag
 6563aa57	Denk an deinen Schirm
 6578a955	Anders als vorhergesagt – auf das Wetter umgestellt, das du siehst; neueste Beobachtungen und Radar werden abgerufen. Danke!
@@ -2338,6 +2346,7 @@
 6a97e505	30 Min.
 6a997537	Regenfenster-Jazz
 6a9b6fd3	sorge vor
+6aa25b36	Windräder am Gaomei-Feuchtgebiet
 6aa3be42	Wetterwarnungen
 6aadb28e	Laufende Ereignisse erscheinen im Statusleisten-Chip und auf dem Sperrbildschirm.
 6ab2a88c	Durch den Wind fühlt es sich kälter an
@@ -2394,6 +2403,7 @@
 6cd5b3fb	Mama
 6ce37000	Erinnerung: morgen kälter
 6cf47d4e	 · Erschütterungen evtl. schon da
+6d18eb74	Buddha-Museum Fo Guang Shan
 6d26c1ab	Bitte zuerst Benachrichtigungen in den Telefoneinstellungen aktivieren und dann die Update-Erinnerung planen.
 6d286a4f	Test nicht gesendet: Bitte zuerst Benachrichtigungen erlauben
 6d2bca11	Jeder Punkt lässt sich überspringen; später erneut einrichten unter Erdbebeneinstellungen → Warnungen → Können Warnungen eingeblendet werden?
@@ -2628,6 +2638,7 @@
 78f5b9c1	Leichter Langarm
 78f66df1	Später erinnern
 78fbd2c4	Geschätzte Kreisintensität (nicht von der Quelle)
+790c604e	Ringlokschuppen Changhua
 791eddf2	thinn-khì unterstützen
 793e37fb	Nächste 120 Stunden
 79478346	Begleiter, {0}. Tippen zum Hüpfen, streicheln für Herzen, Doppeltipp für Salto, halten zum Umarmen
@@ -2880,6 +2891,7 @@
 858837db	Warte auf Beobachtungen
 858ca85e	Aktuelle Temperatur, Feuchte und Wind wurden an CWA-Stationen gemessen;
 859c0e33	Für: {0}
+85a1bae4	Königinkopf, Yehliu
 85a6aec2	Warme Kleidung und Regenmantel
 85a99b6b	Landwarnung
 85aeac4e	FCM-Einstellungen unvollständig
@@ -3384,6 +3396,7 @@
 9c1dbb30	CWA HTTP {0}
 9c30851a	Wiedergabe beendet
 9c311778	Überwachungsfeld
+9c40e929	Heißluftballons am Luye-Hochland
 9c5b2a46	Etwa {0} cm Schnee liegt
 9c5f43a2	Ostchinesisches Meer
 9c5f88c5	Play Store öffnen
@@ -3839,6 +3852,7 @@ af86af7a	In {0} könnte es stark regnen
 afa828f6	Daten nicht verfügbar
 afa8d3fa	Taoyuan
 afae3adf	Kairo
+afb07f6f	Segelfelsen, Kenting
 afc2491e	Hört in den nächsten zwei Stunden nicht auf
 afcad88e	Hitzeindex bis {0} ({1}); Mittag meiden, viel trinken
 afe52fe7	Starke Böen: Gegenstände im Freien sichern und die Küste meiden.
@@ -4035,6 +4049,7 @@ b8fc0553	Yuanlin
 b9089f45	Glühlampe
 b908afc3	Simulierter Warnbildschirm, Intensität für 22 Kreise, P-/S-Wellen-Animation, Übungstöne und Stimme. Durchgehend als Übung gekennzeichnet; es werden weder Push noch echte Warnungen gesendet.
 b90d5383	Puls
+b92bb1ca	Chiang-Kai-shek-Gedächtnishalle
 b93a196e	Ich schau mit dir aufs Wetter~
 b93efaf9	Erdbebenübung
 b9419329	Bewegung dieses Telefons · live
@@ -4712,6 +4727,7 @@ d7329149	Morgen früh
 d7437df9	Schneeregen
 d75b4e20	{0} in Taiwan · offline
 d762fb1c	{0} · gültig bis {1}
+d7750dd1	High-Heel-Kirche
 d79f8a49	Gegen {0} {1} meiden: {2}
 d7a03b97	Angenehmes Pendelwetter: gut zum Radfahren
 d7a6d6d1	d. MMM HH:mm
