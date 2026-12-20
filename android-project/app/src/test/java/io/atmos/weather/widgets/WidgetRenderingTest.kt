@@ -136,7 +136,8 @@ class WidgetRenderingTest {
             assertEquals(1,float.childCount)
             assertNotNull(float.inAnimation)
             val eyes=view.findViewById<android.widget.ViewFlipper>(R.id.buddy_eyes)
-            assertEquals(96,eyes.childCount)
+            // r139: one moving face (one 24-frame loop, 80 ms a frame) or the blinking eyes (two 48-frame blinks).
+            assertTrue("eyes: ${eyes.childCount}",eyes.childCount==BuddyFaceFrames.FRAMES&&eyes.flipInterval==(BuddyExpression.LOOP_MS/BuddyFaceFrames.FRAMES).toInt()||eyes.childCount==96)
             assertEquals(if(reading.condition in listOf(WeatherCondition.RAIN,WeatherCondition.SNOW))35 else 90,view.findViewById<android.widget.ViewFlipper>(R.id.buddy_rain).flipInterval)
             assertTrue(view.findViewById<android.widget.ImageView>(R.id.buddy_body).drawable is android.graphics.drawable.VectorDrawable)
             val bitmaps=java.util.Collections.newSetFromMap(java.util.IdentityHashMap<Bitmap,Boolean>())

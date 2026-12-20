@@ -56,18 +56,26 @@ internal fun buddyRemote(context:Context,d:OpticalWidgetData,motion:Boolean,seed
         val face=RemoteViews(context.packageName,R.layout.widget_buddy_face).apply {
             setImageViewResource(R.id.buddy_body,BuddyVectorResources.body(kind,d.day))
             val eyeTop=when(kind){WeatherBuddyArt.Kind.SUN->.34f;WeatherBuddyArt.Kind.MOON->.36f;else->.42f}
-            rect(R.id.buddy_eyes,.28f,eyeTop,.47f,.28f)
             setViewVisibility(R.id.buddy_eyes,if(kind==WeatherBuddyArt.Kind.UNKNOWN)View.GONE else View.VISIBLE)
             removeAllViews(R.id.buddy_eyes)
             val random=kotlin.random.Random(seed)
-            repeat(2) {
+            // r139: one of the many moving faces that fit the mood, the weather and the hour (one
+            // 24-frame loop), a different one at each widget update; calm moments often keep the
+            // blinking eyes. A face is drawn in a larger box around the eyes than the blinking eyes.
+            val hour=java.time.LocalTime.now().hour
+            val expression=BuddyExpression.pick(BuddyExpression.pool(face,weather,hour,d.day),seed.toLong())?.let{BuddyVectorResources.face(kind,it)}
+            if(expression!=null)rect(R.id.buddy_eyes,.16f,eyeTop-.10f,.68f,.40f) else rect(R.id.buddy_eyes,.28f,eyeTop,.47f,.28f)
+            if(expression!=null) expression.forEach {resource->
+                addView(R.id.buddy_eyes,RemoteViews(context.packageName,R.layout.widget_buddy_frame).apply {setImageViewResource(R.id.buddy_frame,resource)})
+            } else repeat(2) {
                 BuddyVectorResources.eyes(kind,random.nextInt(6)).forEach {resource->
                     addView(R.id.buddy_eyes,RemoteViews(context.packageName,R.layout.widget_buddy_frame).apply {
                         setImageViewResource(R.id.buddy_frame,resource)
                     })
                 }
             }
-            setInt(R.id.buddy_eyes,"setFlipInterval",(if(face==BuddyMood.Face.SLEEPY)170 else if(face==BuddyMood.Face.EXCITED||face==BuddyMood.Face.LOVE)70 else 90)+Math.floorMod(seed,26))
+            setInt(R.id.buddy_eyes,"setFlipInterval",if(expression!=null)(BuddyExpression.LOOP_MS/expression.size).toInt()
+                else 90+Math.floorMod(seed,26))
             if(face.drawable!=0){setImageViewResource(R.id.buddy_mood,face.drawable);setViewVisibility(R.id.buddy_mood,View.VISIBLE)}
             else setViewVisibility(R.id.buddy_mood,View.GONE)
             setInt(R.id.buddy_eyes,"setDisplayedChild",0)
@@ -125,15 +133,19 @@ internal fun buddyReactRemote(context:Context,d:OpticalWidgetData,kind:WeatherBu
             setImageViewResource(R.id.buddy_body,BuddyVectorResources.body(kind,d.day))
             val eyeTop=when(kind){WeatherBuddyArt.Kind.SUN->.34f;WeatherBuddyArt.Kind.MOON->.36f;else->.42f}
             val unit=android.util.TypedValue.COMPLEX_UNIT_DIP
-            setViewLayoutWidth(R.id.buddy_eyes,side*.47f,unit);setViewLayoutHeight(R.id.buddy_eyes,side*.28f,unit)
-            setViewLayoutMargin(R.id.buddy_eyes,RemoteViews.MARGIN_LEFT,side*.28f,unit)
-            setViewLayoutMargin(R.id.buddy_eyes,RemoteViews.MARGIN_TOP,side*eyeTop,unit)
+            // r139: a pat gets one of the pat faces (a blush, a wink, giggles, a kiss…), as in the app.
+            val now=BuddyMood.read(context)
+            val faceFrames=BuddyExpression.pick(BuddyExpression.reactions(BuddyExpression.Doing.PET,now.affection),seed.toLong()*31+now.petsToday)?.let{BuddyVectorResources.face(kind,it)}
+            val (left,top,w,h)=if(faceFrames!=null)listOf(.16f,eyeTop-.10f,.68f,.40f) else listOf(.28f,eyeTop,.47f,.28f)
+            setViewLayoutWidth(R.id.buddy_eyes,side*w,unit);setViewLayoutHeight(R.id.buddy_eyes,side*h,unit)
+            setViewLayoutMargin(R.id.buddy_eyes,RemoteViews.MARGIN_LEFT,side*left,unit)
+            setViewLayoutMargin(R.id.buddy_eyes,RemoteViews.MARGIN_TOP,side*top,unit)
             removeAllViews(R.id.buddy_eyes)
-            // Happy eyes: the blink frames, held open between blinks.
-            BuddyVectorResources.eyes(kind,Math.floorMod(seed,6)).forEach {resource->
+            val frames=faceFrames?:BuddyVectorResources.eyes(kind,Math.floorMod(seed,6))
+            frames.forEach {resource->
                 addView(R.id.buddy_eyes,RemoteViews(context.packageName,R.layout.widget_buddy_frame).apply {setImageViewResource(R.id.buddy_frame,resource)})
             }
-            setInt(R.id.buddy_eyes,"setFlipInterval",110)
+            setInt(R.id.buddy_eyes,"setFlipInterval",(BuddyExpression.LOOP_MS/frames.size).toInt().coerceAtLeast(40))
             val mood=if(face==BuddyMood.Face.LOVE)R.drawable.buddy_mood_love else R.drawable.buddy_mood_happy
             setImageViewResource(R.id.buddy_mood,mood);setViewVisibility(R.id.buddy_mood,View.VISIBLE)
         }

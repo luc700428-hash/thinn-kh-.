@@ -56,8 +56,17 @@
 -keep class * implements androidx.glance.appwidget.action.ActionCallback { <init>(); }
 -keepnames class * extends androidx.glance.appwidget.GlanceAppWidget
 
-# Filament calls back into its Java classes from native code.
--keep class com.google.android.filament.** { *; }
+# Filament (3D landmarks). r139: the whole-package keep that stood here (-keep class
+# com.google.android.filament.** { *; }) left all of Filament's classes unrenamed and unoptimised,
+# which is exactly what Google Play's DEX code optimization check counts against the app. Filament's
+# own AARs ship the precise rules instead (consumer proguard.txt in filament-android, gltfio-android
+# and filament-utils-android 1.75.1): everything its native code reaches is marked @UsedByNative /
+# @UsedByReflection and kept, KTX1Loader and HDRLoader are kept for RegisterNatives, and the default
+# proguard-android-optimize.txt keeps the names of every class with native methods. The one class
+# its native code looks up by name without that mark is Renderer.FrameInfo (filled field by field
+# by getFrameInfoHistory), so only that is kept here.
+-keepclassmembers class com.google.android.filament.Renderer$FrameInfo { <fields>; <init>(); }
+-keepnames class com.google.android.filament.Renderer$FrameInfo
 
 # Gson reads generic types through TypeToken subclasses.
 -keep class com.google.gson.reflect.TypeToken { *; }

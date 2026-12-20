@@ -90,4 +90,7 @@ internal object BuddyVectorResources {
             else->arrayOf(eye_cloud_0,eye_cloud_1,eye_cloud_2,eye_cloud_3,eye_cloud_4,eye_cloud_5)[v]
         }
     }
+    /** r139: the widget frames of a moving face (24, one loop); null for an unknown sky, which has no eyes. */
+    fun face(kind:WeatherBuddyArt.Kind,face:BuddyFace):IntArray? =
+        if(kind==WeatherBuddyArt.Kind.UNKNOWN)null else BuddyFaceFrames.frames(face.ordinal,kind==WeatherBuddyArt.Kind.MOON)
 }

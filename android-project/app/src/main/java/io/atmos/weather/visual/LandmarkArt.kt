@@ -85,6 +85,25 @@ class LandmarkPen(val scope: DrawScope, val x: Float, val ground: Float, val uni
 object LandmarkArt {
     private fun spec(id: String, name: String, width: Float, draw: LandmarkPen.() -> Unit) = LandmarkSpec(id, name, width, draw)
 
+    /** Landmarks that exist only as detailed drawings (r140, landmarks.bin); they have no flat fallback. */
+    private fun detailed(id: String, name: String, width: Float) = spec(id, name, width) {}
+    val cksMemorial = detailed("cks_memorial", "中正紀念堂", 90f)
+    val yehliuQueen = detailed("yehliu_queen", "野柳女王頭", 60f)
+    val zhengbinPort = detailed("zhengbin_port", "正濱漁港彩色屋", 90f)
+    val hsinchuStation = detailed("hsinchu_station", "新竹火車站", 70f)
+    val hexingStation = detailed("hexing_station", "合興車站", 70f)
+    val shengxingStation = detailed("shengxing_station", "勝興車站", 70f)
+    val gaomeiWindmills = detailed("gaomei_windmills", "高美濕地風車", 100f)
+    val changhuaRoundhouse = detailed("changhua_roundhouse", "彰化扇形車庫", 100f)
+    val chungtaiChan = detailed("chungtai_chan", "中台禪寺", 70f)
+    val hinokiVillage = detailed("hinoki_village", "嘉義檜意森活村", 90f)
+    val highHeelChurch = detailed("high_heel_church", "高跟鞋教堂", 50f)
+    val hayashiStore = detailed("hayashi_store", "林百貨", 70f)
+    val buddhaMuseum = detailed("buddha_museum", "佛光山佛陀紀念館", 100f)
+    val sailRock = detailed("sail_rock", "墾丁船帆石", 70f)
+    val eternalSpringShrine = detailed("eternal_spring_shrine", "太魯閣長春祠", 80f)
+    val luyeBalloon = detailed("luye_balloon", "鹿野高台熱氣球", 80f)
+
     // ---------------- Taiwan ----------------
     val taipei101 = spec("taipei101", "臺北 101", 34f) {
         body {

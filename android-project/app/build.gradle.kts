@@ -52,9 +52,11 @@ android {
     }
     buildFeatures { compose = true; buildConfig = true }
     buildTypes {
-        // Release builds go through R8: the libraries are optimised, trimmed and renamed, the app's
-        // own classes are kept whole (proguard-rules.pro explains why), and unused resources are
-        // dropped. Stack traces are mapped back with the mapping file.
+        // Release builds go through R8 in full mode: the app's own code and the libraries are
+        // shrunk, optimised and renamed, with keep rules only for what is found by name
+        // (proguard-rules.pro lists each and why; r130 removed the app-wide keep, r139 the
+        // Filament-wide keep), and unused resources are dropped. Stack traces are mapped back with
+        // the mapping file, which goes to Google Play with each bundle.
         getByName("release") {
             isMinifyEnabled = true
             isShrinkResources = true

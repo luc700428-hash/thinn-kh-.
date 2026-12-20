@@ -104,8 +104,23 @@ fun BuddyPage(snapshot: WeatherSnapshot?) {
     var reaction by remember { mutableStateOf<String?>(null) }
     var faceOverride by remember { mutableStateOf<BuddyMood.Face?>(null) }
     var reactionKey by remember { mutableIntStateOf(0) }
-    LaunchedEffect(reactionKey) { if (reactionKey > 0) { delay(3600); reaction = null; faceOverride = null } }
+    // r139: the moving face shown right now. A reaction's face (a blush, a wink, munching…) first; otherwise
+    // the buddy changes between the faces that fit its mood, the weather and the hour every few loops.
+    var reactFace by remember { mutableStateOf<BuddyFace?>(null) }
+    LaunchedEffect(reactionKey) { if (reactionKey > 0) { delay(3600); reaction = null; faceOverride = null; reactFace = null } }
     val face = when { asleep -> BuddyMood.Face.SLEEPY; faceOverride != null -> faceOverride!!; else -> BuddyMood.face(state, weather) }
+    var hour by remember { mutableIntStateOf(java.time.LocalTime.now().hour) }
+    val pool = remember(face, weather, hour, day) { BuddyExpression.pool(face, weather, hour, day) }
+    var idleFace by remember(pool) { mutableStateOf(BuddyExpression.pick(pool, System.nanoTime())) }
+    LaunchedEffect(pool, reduce) {
+        if (reduce) return@LaunchedEffect
+        while (true) {
+            delay(BuddyExpression.LOOP_MS * BuddyExpression.HOLD_LOOPS)
+            idleFace = BuddyExpression.pick(pool, System.nanoTime(), idleFace)
+            hour = java.time.LocalTime.now().hour
+        }
+    }
+    val shownFace = if (asleep) null else reactFace ?: idleFace
     val say = reaction ?: if (asleep) "Zzz…" else BuddyMood.line(face, weather, (System.currentTimeMillis() / 600_000L).toInt())
 
     // Body motion.
@@ -121,7 +136,11 @@ fun BuddyPage(snapshot: WeatherSnapshot?) {
     // while stroking) kept the phone busy and made this page stutter: they catch up on leaving.
     var touched by remember { mutableStateOf(false) }
     DisposableEffect(Unit) { onDispose { if (touched) WidgetSync.refreshCached(ctx) } }
-    fun react(line: String, f: BuddyMood.Face?) { reaction = line; faceOverride = f; reactionKey++; state = BuddyMood.now(ctx); touched = true }
+    fun react(line: String, f: BuddyMood.Face?, doing: BuddyExpression.Doing? = null) {
+        reaction = line; faceOverride = f; reactionKey++; state = BuddyMood.now(ctx); touched = true
+        reactFace = doing?.let { BuddyExpression.pick(BuddyExpression.reactions(it, state.affection), System.nanoTime(), reactFace) }
+    }
+    var petStreak by remember { mutableIntStateOf(0) }
     fun hopOnce(height: Float = 1f) = scope.launch {
         if (reduce) return@launch
         squash.animateTo(.86f, spring(.7f, 900f))
@@ -133,7 +152,11 @@ fun BuddyPage(snapshot: WeatherSnapshot?) {
         if (asleep) return
         at?.let { repeat(burst) { _ -> field.heart(it) } }
         val now = System.currentTimeMillis()
-        if (now - lastPet > 1100) { lastPet = now; react(BuddyMood.pet(ctx, now), if (state.affection > 60) BuddyMood.Face.LOVE else BuddyMood.Face.HAPPY) }
+        if (now - lastPet > 1100) {
+            petStreak = if (now - lastPet < 4000) petStreak + 1 else 1; lastPet = now
+            react(BuddyMood.pet(ctx, now), if (state.affection > 60) BuddyMood.Face.LOVE else BuddyMood.Face.HAPPY,
+                if (petStreak >= 5) BuddyExpression.Doing.PET_A_LOT else BuddyExpression.Doing.PET)
+        }
     }
     var stage by remember { mutableStateOf(Size.Zero) }
     val center = Offset(stage.width / 2f, stage.height * .56f)
@@ -147,7 +170,7 @@ fun BuddyPage(snapshot: WeatherSnapshot?) {
             repeat(if (reduce) 0 else 3) { squash.animateTo(.9f, spring(.6f, 1400f)); squash.animateTo(1.04f, spring(.5f, 900f)) }
             squash.animateTo(1f, spring(.5f, 500f))
             repeat(8) { field.crumb(center + Offset(0f, -10f)) }
-            react(BuddyMood.care(ctx, BuddyMood.Care.FEED), BuddyMood.Face.EXCITED)
+            react(BuddyMood.care(ctx, BuddyMood.Care.FEED), BuddyMood.Face.EXCITED, BuddyExpression.Doing.FEED)
         }
     }
     fun play() {
@@ -159,7 +182,7 @@ fun BuddyPage(snapshot: WeatherSnapshot?) {
             launch { if (!reduce) { lean.animateTo(1f, spring(.7f, 300f)); lean.animateTo(-1f, spring(.7f, 200f)); lean.animateTo(0f, spring(.6f, 300f)) } }
             delay(if (reduce) 0 else 900); props.ball = false
             repeat(6) { field.star(center + Offset(0f, -60f)) }
-            react(BuddyMood.care(ctx, BuddyMood.Care.PLAY), BuddyMood.Face.HAPPY)
+            react(BuddyMood.care(ctx, BuddyMood.Care.PLAY), BuddyMood.Face.HAPPY, BuddyExpression.Doing.PLAY)
         }
     }
     fun hug(at: Offset = center) {
@@ -168,17 +191,17 @@ fun BuddyPage(snapshot: WeatherSnapshot?) {
             if (!reduce) { squash.animateTo(.82f, spring(.8f, 500f)); delay(380); squash.animateTo(1f, spring(.32f, 300f)) }
         }
         repeat(10) { field.heart(at + Offset((-60..60).random().toFloat(), (-40..20).random().toFloat())) }
-        react(BuddyMood.care(ctx, BuddyMood.Care.HUG), BuddyMood.Face.LOVE)
+        react(BuddyMood.care(ctx, BuddyMood.Care.HUG), BuddyMood.Face.LOVE, BuddyExpression.Doing.HUG)
     }
     fun flip() {
         if (asleep) return
         scope.launch { if (!reduce) { hopOnce(1.3f); spin.snapTo(0f); spin.animateTo(1f, tween(620, easing = FastOutSlowInEasing)); spin.snapTo(0f) } }
         repeat(5) { field.star(center + Offset(0f, -40f)) }
-        react(BuddyMood.care(ctx, BuddyMood.Care.TICKLE), BuddyMood.Face.EXCITED)
+        react(BuddyMood.care(ctx, BuddyMood.Care.TICKLE), BuddyMood.Face.EXCITED, BuddyExpression.Doing.TICKLE)
     }
     fun toggleSleep() {
-        if (asleep) { asleep = false; react(BuddyMood.care(ctx, BuddyMood.Care.WAKE), BuddyMood.Face.HAPPY); hopOnce() }
-        else { asleep = true; reaction = null; faceOverride = null; BuddyMood.care(ctx, BuddyMood.Care.SLEEP); state = BuddyMood.now(ctx) }
+        if (asleep) { asleep = false; react(BuddyMood.care(ctx, BuddyMood.Care.WAKE), BuddyMood.Face.HAPPY, BuddyExpression.Doing.WAKE); hopOnce() }
+        else { asleep = true; reaction = null; faceOverride = null; reactFace = null; BuddyMood.care(ctx, BuddyMood.Care.SLEEP); state = BuddyMood.now(ctx) }
     }
     // Snores while asleep.
     LaunchedEffect(asleep, stage) {
@@ -228,7 +251,7 @@ fun BuddyPage(snapshot: WeatherSnapshot?) {
                 }
             }
             .then(Modifier.onSizeChanged { stage = Size(it.width.toFloat(), it.height.toFloat()) })) {
-            BuddyFigure(kind, day, face, asleep, reduce, squash, hop, spin, lean, look, Modifier.align(Alignment.Center).offset(y = 26.dp))
+            BuddyFigure(kind, day, face, shownFace, asleep, reduce, squash, hop, spin, lean, look, Modifier.align(Alignment.Center).offset(y = 26.dp))
             PropsAndParticles(field, props, center, reduce, Modifier.matchParentSize())
             // Mood chip.
             Row(Modifier.align(Alignment.TopStart).padding(14.dp).clip(CircleShape).background(Color.White.copy(alpha = if (day && !asleep) .55f else .14f))
@@ -293,7 +316,7 @@ private fun moodColor(f: BuddyMood.Face) = when (f) {
 }
 
 /** The buddy itself. Idle breath and float are read in the layer block only. */
-@Composable private fun BuddyFigure(kind: WeatherBuddyArt.Kind, day: Boolean, face: BuddyMood.Face, asleep: Boolean, reduce: Boolean,
+@Composable private fun BuddyFigure(kind: WeatherBuddyArt.Kind, day: Boolean, face: BuddyMood.Face, shown: BuddyFace?, asleep: Boolean, reduce: Boolean,
                                     squash: Animatable<Float, AnimationVector1D>, hop: Animatable<Float, AnimationVector1D>, spin: Animatable<Float, AnimationVector1D>, lean: Animatable<Float, AnimationVector1D>,
                                     look: State<Offset>, modifier: Modifier) {
     val breath = rememberDecorPhase(if (asleep) 4200 else 3200, reverse = true, enabled = !reduce)
@@ -309,13 +332,51 @@ private fun moodColor(f: BuddyMood.Face) = when (f) {
         transformOrigin = TransformOrigin(.5f, if (spin.value > 0f) .5f else 1f)
     }) {
         Image(painterResource(BuddyVectorResources.body(kind, day)), null, Modifier.fillMaxSize())
-        if (kind != WeatherBuddyArt.Kind.UNKNOWN) BuddyEyes(kind, face, asleep, reduce, look, side)
+        if (kind != WeatherBuddyArt.Kind.UNKNOWN) BuddyEyes(kind, face, shown, asleep, reduce, look, side)
         if (face.drawable != 0) Image(painterResource(face.drawable), null, Modifier.fillMaxSize())
     }
 }
 
+/**
+ * r139: the moving face (dozens, see BuddyExpression) drawn at each display frame (the screen's top
+ * rate); the classic blinking eyes when there is none (calm moments, asleep). A change of face
+ * cross-fades. Only the drawing repeats; nothing recomposes per frame.
+ */
+private class FaceSlot(val face: BuddyFace?)
+
+@Composable private fun BoxScope.BuddyEyes(kind: WeatherBuddyArt.Kind, face: BuddyMood.Face, shown: BuddyFace?, asleep: Boolean, reduce: Boolean, look: State<Offset>, side: androidx.compose.ui.unit.Dp) {
+    val ctx = LocalContext.current
+    val ready = remember { BuddyExpression.load(ctx) }
+    val target = if (asleep || !ready) null else shown
+    var to by remember { mutableStateOf(FaceSlot(target)) }
+    var from by remember { mutableStateOf<FaceSlot?>(null) }
+    val mix = remember { Animatable(1f) }
+    LaunchedEffect(target) {
+        if (target != to.face) {
+            from = to; to = FaceSlot(target); mix.snapTo(0f)
+            mix.animateTo(1f, tween(if (reduce) 0 else BuddyExpression.BLEND_MS.toInt())); from = null
+        }
+    }
+    val blinking = to.face == null || from?.face == null && from != null
+    if (blinking) Box(Modifier.matchParentSize().graphicsLayer {
+        alpha = (if (to.face == null) mix.value else 0f) + (if (from != null && from?.face == null) 1f - mix.value else 0f)
+    }) { BlinkingEyes(kind, face, asleep, reduce, look, side) }
+    if (to.face != null || from?.face != null) {
+        val phase = io.atmos.weather.ui.rememberDecorPhase(BuddyExpression.LOOP_MS.toInt(), enabled = !reduce, fps = io.atmos.weather.ui.DecorFrames.PARTICLES)
+        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+            val k = size.minDimension / 100f; val t = if (reduce) 0f else phase.value
+            drawContext.canvas.nativeCanvas.apply {
+                save(); scale(k, k)
+                from?.face?.let { BuddyExpression.draw(this, kind, it, t, look.value.x * 6f, look.value.y * 5f, 1f - mix.value) }
+                to.face?.let { BuddyExpression.draw(this, kind, it, t, look.value.x * 6f, look.value.y * 5f, mix.value) }
+                restore()
+            }
+        }
+    }
+}
+
 /** Blinking eyes that follow your finger; only this small piece recomposes on each blink frame. */
-@Composable private fun BoxScope.BuddyEyes(kind: WeatherBuddyArt.Kind, face: BuddyMood.Face, asleep: Boolean, reduce: Boolean, look: State<Offset>, side: androidx.compose.ui.unit.Dp) {
+@Composable private fun BoxScope.BlinkingEyes(kind: WeatherBuddyArt.Kind, face: BuddyMood.Face, asleep: Boolean, reduce: Boolean, look: State<Offset>, side: androidx.compose.ui.unit.Dp) {
     var variant by remember { mutableIntStateOf(0) }
     val eyes = BuddyVectorResources.eyes(kind, variant)
     var frame by remember { mutableIntStateOf(0) }

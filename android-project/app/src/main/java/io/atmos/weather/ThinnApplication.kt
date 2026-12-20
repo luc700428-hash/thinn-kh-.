@@ -24,6 +24,8 @@ class ThinnApplication:Application() {
         io.atmos.weather.location.Region.init(this)
         io.atmos.weather.earthquake.SeismicRegion.init(this)
         io.atmos.weather.widgets.WidgetGlassTone.install(this)
+        // r140: the detailed landmark drawings load in the background, ready before the first weather page.
+        io.atmos.weather.visual.LandmarkDrawings.preload()
         registerActivityLifecycleCallbacks(object:ActivityLifecycleCallbacks {
             override fun onActivityCreated(activity:Activity,state:Bundle?) {HighRefreshWindow.apply(activity.window,activity.window.decorView)}
             override fun onActivityResumed(activity:Activity) {

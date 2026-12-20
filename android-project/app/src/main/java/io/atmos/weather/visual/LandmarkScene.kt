@@ -1,7 +1,6 @@
 package io.atmos.weather.visual
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -24,25 +23,25 @@ object LandmarkPlaces {
     private val A = LandmarkArt
 
     val places: List<Place> = listOf(
-        tw("臺北市", 25.06, 121.55, A.taipei101, A.grandHotel),
-        tw("新北市", 24.95, 121.50, A.tamkangBridge, A.loversBridge),
-        tw("基隆市", 25.13, 121.74, A.keelungSign),
+        tw("臺北市", 25.06, 121.55, A.taipei101, A.grandHotel, A.cksMemorial),
+        tw("新北市", 24.95, 121.50, A.tamkangBridge, A.loversBridge, A.yehliuQueen),
+        tw("基隆市", 25.13, 121.74, A.keelungSign, A.zhengbinPort),
         tw("桃園市", 24.93, 121.22, A.daxiBridge, A.airportTower),
-        tw("新竹市", 24.80, 120.97, A.hsinchuGate),
-        tw("新竹縣", 24.70, 121.15, A.neiwanBridge),
-        tw("苗栗縣", 24.50, 120.90, A.longtengBridge),
-        tw("臺中市", 24.20, 120.80, A.taichungOpera, A.taichungStation),
-        tw("彰化縣", 24.00, 120.48, A.baguaBuddha),
-        tw("南投縣", 23.85, 120.95, A.sunMoonLake),
+        tw("新竹市", 24.80, 120.97, A.hsinchuGate, A.hsinchuStation),
+        tw("新竹縣", 24.70, 121.15, A.neiwanBridge, A.hexingStation),
+        tw("苗栗縣", 24.50, 120.90, A.longtengBridge, A.shengxingStation),
+        tw("臺中市", 24.20, 120.80, A.taichungOpera, A.taichungStation, A.gaomeiWindmills),
+        tw("彰化縣", 24.00, 120.48, A.baguaBuddha, A.changhuaRoundhouse),
+        tw("南投縣", 23.85, 120.95, A.sunMoonLake, A.chungtaiChan),
         tw("雲林縣", 23.70, 120.40, A.beigangTemple, A.xiluoBridge),
-        tw("嘉義市", 23.48, 120.45, A.chiayiFountain),
-        tw("嘉義縣", 23.45, 120.60, A.alishan),
-        tw("臺南市", 23.10, 120.25, A.chihkan, A.anpingFort),
-        tw("高雄市", 22.85, 120.50, A.kaohsiung85, A.lotusPagodas),
-        tw("屏東縣", 22.40, 120.60, A.eluanbiLighthouse),
+        tw("嘉義市", 23.48, 120.45, A.chiayiFountain, A.hinokiVillage),
+        tw("嘉義縣", 23.45, 120.60, A.alishan, A.highHeelChurch),
+        tw("臺南市", 23.10, 120.25, A.chihkan, A.anpingFort, A.hayashiStore),
+        tw("高雄市", 22.85, 120.50, A.kaohsiung85, A.lotusPagodas, A.buddhaMuseum),
+        tw("屏東縣", 22.40, 120.60, A.eluanbiLighthouse, A.sailRock),
         tw("宜蘭縣", 24.65, 121.70, A.turtleIsland, A.lanyangMuseum),
-        tw("花蓮縣", 23.80, 121.45, A.qingshuiCliff),
-        tw("臺東縣", 22.85, 121.05, A.sanxiantai),
+        tw("花蓮縣", 23.80, 121.45, A.qingshuiCliff, A.eternalSpringShrine),
+        tw("臺東縣", 22.85, 121.05, A.sanxiantai, A.luyeBalloon),
         tw("澎湖縣", 23.57, 119.60, A.penghuBridge, A.twinHearts),
         tw("金門縣", 24.44, 118.37, A.juguangTower, A.windLion),
         tw("連江縣", 26.16, 119.95, A.qinbi, A.dongyinLighthouse),
@@ -96,12 +95,21 @@ fun LandmarkScene(cityName: String, latitude: Double, longitude: Double, skyMidd
         // The best-known landmark always leads; the others take turns beside it day by day.
         if (list.size <= 1) list else listOf(list[0], list[1 + day % (list.size - 1)])
     }
-    // A still picture: its own cached layer, so the rain and sky animating around it never make
-    // the skyline re-draw its paths frame after frame.
-    Canvas(modifier.graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
-        .semantics { contentDescription = io.atmos.weather.ui.trd("${place.name}地標：" + picks.joinToString("、") { it.name }) }) {
-        drawLandmarks(picks, skyMiddle, skyBottom, night, haze)
-    }
+    // A still picture: painted once into a bitmap, so the rain and sky animating around it never make
+    // the detailed skyline re-draw its many parts frame after frame. It is painted again only when its
+    // size, the sky colours, night or haze change.
+    androidx.compose.foundation.layout.Spacer(modifier
+        .semantics { contentDescription = io.atmos.weather.ui.trd("${place.name}地標：" + picks.joinToString("、") { it.name }) }
+        .drawWithCache {
+            val w = size.width.toInt(); val h = size.height.toInt()
+            if (w <= 0 || h <= 0) return@drawWithCache onDrawBehind { }
+            val bmp = androidx.compose.ui.graphics.ImageBitmap(w, h)
+            androidx.compose.ui.graphics.drawscope.CanvasDrawScope().draw(this, layoutDirection,
+                androidx.compose.ui.graphics.Canvas(bmp), size) {
+                drawLandmarks(picks, skyMiddle, skyBottom, night, haze)
+            }
+            onDrawBehind { drawImage(bmp) }
+        })
 }
 
 /** The landmarks of a place for today (the best-known first, the others taking turns by day). */
@@ -136,8 +144,15 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLandmarks(picks: List<L
     }
     drawPath(ridge, far.body)
     fun place(spec: LandmarkSpec, cx: Float, height: Float, inkUse: LandmarkInk) {
-        val unit = min(height / 100f, size.width * .62f / spec.width)
-        LandmarkPen(this, cx, ground, unit, inkUse).apply(spec.draw)
+        val art = LandmarkDrawings.get(spec.id)
+        if (art != null) {
+            // A low building (a theatre, a temple) is drawn larger than a tower, so it still reads.
+            val unit = min(height / art.top.coerceIn(60f, 100f), size.width * .62f / art.width)
+            with(LandmarkDrawings) { drawDetailed(art, cx, ground, unit, inkUse) }
+        } else {
+            val unit = min(height / 100f, size.width * .62f / spec.width)
+            LandmarkPen(this, cx, ground, unit, inkUse).apply(spec.draw)
+        }
     }
     if (picks.size > 1) place(picks[1], size.width * .2f, size.height * .3f, LandmarkInk(lerp(ink.body, far.body, .35f), ink.detail, ink.light, night))
     place(picks[0], size.width * .7f, size.height * .5f, ink)
