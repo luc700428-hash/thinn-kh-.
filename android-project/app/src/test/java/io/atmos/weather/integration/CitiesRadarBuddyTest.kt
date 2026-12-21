@@ -44,6 +44,22 @@ class CitiesRadarBuddyTest {
         assertFalse(LocationLabels.isDiaoyutai(GeoPoint(39.92,116.33)))
         assertEquals("中國 · 北京 · 釣魚台國賓館",LocationLabels.name("CN","中國","北京","釣魚台國賓館",GeoPoint(39.92,116.33)))
     }
+    /** r146: 合歡山 from two sources was listed twice; a different peak and a far-away namesake stay. */
+    @Test fun theSamePlaceFromTwoSourcesIsListedOnce() {
+        val list=CitySearchRules.distinct(listOf(
+            WeatherCity("geo-1","台灣 · 合歡山",GeoPoint(24.1420,121.2700)),
+            WeatherCity("osm-n2","台灣 · 南投縣 · 合歡山",GeoPoint(24.1386,121.2730)),
+            WeatherCity("osm-n3","台灣 · 南投縣 · 合歡山東峰",GeoPoint(24.1350,121.2810))))
+        assertEquals(listOf("台灣 · 南投縣 · 合歡山","台灣 · 南投縣 · 合歡山東峰"),list.map{it.name})
+        val far=CitySearchRules.distinct(listOf(
+            WeatherCity("geo-2","台灣 · 台北市 · 中正區",GeoPoint(25.032,121.519)),
+            WeatherCity("geo-3","台灣 · 基隆市 · 中正區",GeoPoint(25.150,121.773))))
+        assertEquals(2,far.size)
+        val saved=CitySearchRules.distinct(listOf(
+            WeatherCity("tw-mine","台灣 · 合歡山",GeoPoint(24.1420,121.2700)),
+            WeatherCity("osm-n2","台灣 · 南投縣 · 合歡山",GeoPoint(24.1386,121.2730))))
+        assertEquals(listOf("tw-mine"),saved.map{it.id})
+    }
     @Test fun coordinateSearchAndRecentPlacesStayBounded() {
         assertNotNull(CitySearchRules.coordinate("25.03，121.56"));assertNull(CitySearchRules.coordinate("91,181"))
         assertEquals("台灣 · 釣魚台",CitySearchRules.coordinate("25.746, 123.474")?.name)

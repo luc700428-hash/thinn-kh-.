@@ -31,7 +31,7 @@ class RadarPlaysOnlyWhenEverythingIsLoaded(unittest.TestCase):
  def test_waits_for_all_pictures(self):
   self.assertIn('if(!ready&&failedRounds<3)return@withFrameNanos',self.v)
   self.assertIn('failedRounds=if(frames.all{complete(it.path)})0 else failedRounds+1',self.v)
-  self.assertIn('batchSize=3',self.v)
+  self.assertIn('val cutGate=Semaphore(2);val globalGate=Semaphore(3)',self.v)
  def test_no_loading_title_while_playing(self):
   self.assertIn('if(!playing&&chosen!=null&&chosen.path !in buffered)',self.v)
  def test_short_clean_blend(self):

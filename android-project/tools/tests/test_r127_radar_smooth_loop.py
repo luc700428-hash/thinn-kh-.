@@ -11,7 +11,7 @@ class RadarLoadsEverythingThenPlaysSmoothly(unittest.TestCase):
   self.assertIn('failedRounds=if(frames.all{complete(it.path)})0 else failedRounds+1',self.v)
   self.assertIn('bufferedViewport=want;fullPass=false;failedRounds=0}',self.v)
   self.assertIn('"載入全部後開始播放 "',self.v)
-  self.assertIn('batchSize=3',self.v)
+  self.assertIn('val cutGate=Semaphore(2);val globalGate=Semaphore(3)',self.v)
  def test_no_picture_by_picture_stepping(self):
   self.assertNotIn('loaded.firstOrNull{it>now}',self.v)
   self.assertIn('RadarPlayback.advanceBridged(position,elapsed,frames.size,loaded)',self.loop)

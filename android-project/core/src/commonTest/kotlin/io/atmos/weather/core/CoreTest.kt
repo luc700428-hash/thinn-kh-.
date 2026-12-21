@@ -62,4 +62,30 @@ class CoreTest {
         assertEquals("東京", HanChars.traditional("东京"))
         HanChars.use(emptyMap())
     }
+
+    /**
+     * r146: a pair with a character outside the basic plane (two UTF-16 units) no longer shifts the
+     * pairs after it. With the r145 reading, 歡 became 欤 (合歡山 showed as 合欤山) and 樓 became 榄.
+     */
+    @Test fun pairsAfterAWideCharacterStayAligned() {
+        HanChars.load("东東暅\uD84C\uDE36欢歡欤歟楼樓榄欖")
+        assertEquals("合歡山東峰", HanChars.traditional("合欢山东峰"))
+        assertEquals("合歡山", HanChars.traditional("合歡山"))
+        assertEquals("台北101大樓", HanChars.traditional("台北101大楼"))
+        assertEquals("台北101大樓", HanChars.traditional("台北101大樓"))
+        assertEquals("歟欖", HanChars.traditional("欤榄"))
+        assertEquals("暅", HanChars.traditional("暅"))
+        HanChars.use(emptyMap())
+    }
+
+    /** r146: names saved with the misread characters are put right; simplified sources are only converted. */
+    @Test fun namesSavedWithMisreadCharactersArePutRight() {
+        HanChars.load("区區园園杨楊欢歡湾灣")
+        assertEquals("台灣 · 南投縣 · 合歡山", PlaceNames.clean("台灣 · 南投縣 · 合欤山"))
+        assertEquals("台灣 · 新北市 · 樹林區", PlaceNames.clean("台灣 · 新北市 · 栖林區"))
+        assertEquals("台灣 · 屏東縣 · 來義鄉", PlaceNames.clean("台灣 · 屏東縣 · 杨義鄉"))
+        assertEquals("台灣 · 桃園市 · 楊梅區", PlaceNames.clean("台湾 · 桃园市 · 杨梅区"))
+        assertEquals("中國 · 上海 · 楊浦區", PlaceNames.clean("中國 · 上海 · 杨浦区"))
+        HanChars.use(emptyMap())
+    }
 }

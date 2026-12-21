@@ -205,16 +205,47 @@ internal class FestivalScene(private val density: Float, private val light: Bool
         sparkles(t, Color(0xFF8CC8FF), 12)
     }
 
-    fun DrawScope.tangyuan(t: Double) = drift(n(14), t, true, .015f, .03f, 10f) { x, y, sc, i, ph ->
-        val r = (8f + 5f * sc) * u
-        val base = if (i % 2 == 0) Color(0xFFFFF7EE) else Color(0xFFFFB7C5)
-        drawCircle(Color(0x22000000), r, Offset(x + 1.5f * u, y + 2 * u))
-        drawCircle(Brush.radialGradient(listOf(Color.White, base), Offset(x - r * .35f, y - r * .35f), r * 1.4f), r, Offset(x, y))
-        val steam = Path().apply {
-            moveTo(x, y - r - 2 * u)
-            for (k in 1..3) quadraticTo(x + (if (k % 2 == 0) -5 else 5) * u, y - r - (k * 6 - 3) * u, x, y - r - k * 6 * u)
+    /**
+     * 冬至: soft glutinous rice balls drifting down like slow snow, with the matte, slightly squashed
+     * look of real 湯圓 (soft inner shade, one small highlight, a faint shadow). Above each ball rise
+     * three identical wisps of steam, side by side like the classic "hot food" mark: each one sways
+     * gently and fades out as it climbs, so it reads as steam and not as a tail.
+     */
+    fun DrawScope.tangyuan(t: Double) = drift(n(10), t, false, .010f, .02f, 14f) { x, y, sc, i, ph ->
+        val r = (4.5f + 3.5f * sc) * u
+        val pink = i % 3 == 1
+        val body = if (pink) Color(0xFFF7C6CF) else Color(0xFFFBF5EC)
+        val shade = if (pink) Color(0xFFE29AA9) else Color(0xFFE6DCCB)
+        val wobble = (sin(t * 1.3 + ph) * .04).toFloat()
+        val w = r * (1.07f + wobble); val h = r * (.93f - wobble)
+        drawOval(Color(0x1F2A1A10), Offset(x - w * .9f, y + h * .55f), Size(w * 1.8f, h * .7f))
+        drawOval(Brush.radialGradient(listOf(body, body, shade), Offset(x - w * .25f, y - h * .3f), r * 1.35f),
+            Offset(x - w, y - h), Size(w * 2, h * 2))
+        drawCircle(Color.White.copy(alpha = .55f), r * .2f, Offset(x - w * .38f, y - h * .42f))
+        steam(x, y - h - r * .35f, r, t + ph)
+    }
+
+    /** Three identical wavy wisps rising from [baseY], swaying together and fading towards the top. */
+    private fun DrawScope.steam(x: Float, baseY: Float, r: Float, t: Double) {
+        val tall = r * 2.1f
+        val amp = r * .2f
+        val rise = ((t * .6) % 1.0).toFloat()                      // the wave drifts upward
+        val wisp = Path().apply {
+            val steps = 14
+            for (k in 0..steps) {
+                val f = k / steps.toFloat()
+                val px = sin((f * 1.5f - rise) * 2 * PI).toFloat() * amp * (.55f + .45f * f)
+                if (k == 0) moveTo(px, -f * tall) else lineTo(px, -f * tall)
+            }
         }
-        drawPath(steam, Color.White.copy(alpha = .35f + .2f * sin(t * 2 + ph).toFloat()), style = Stroke(1.2f * u, cap = StrokeCap.Round))
+        val fade = Brush.verticalGradient(
+            0f to Color.White.copy(alpha = 0f), .25f to Color.White.copy(alpha = .30f), .7f to Color.White.copy(alpha = .48f),
+            1f to Color.White.copy(alpha = .12f), startY = -tall, endY = 0f,
+        )
+        val gap = r * .7f
+        for (k in -1..1) translate(x + k * gap, baseY) {
+            drawPath(wisp, fade, style = Stroke(width = maxOf(1.1f * u, r * .14f), cap = StrokeCap.Round))
+        }
     }
 
     // ---- hanging red lanterns and the moon ----

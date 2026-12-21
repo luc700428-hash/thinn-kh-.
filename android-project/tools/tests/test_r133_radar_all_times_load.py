@@ -30,7 +30,7 @@ class CwaCacheKeepsTheTimeLine(unittest.TestCase):
         self.assertIn('throw java.io.FileNotFoundException(url)', self.c)
         self.assertIn('repeat(2){attempt->', self.c)
         self.assertEqual(self.c.count('decodeWithRetry(context,frame,tiles)'), 2)
-        self.assertIn('readTimeout=20_000', self.c)
+        self.assertIn('readTimeout=12_000', self.c)
 
 
 class GlobalRadarRetries(unittest.TestCase):

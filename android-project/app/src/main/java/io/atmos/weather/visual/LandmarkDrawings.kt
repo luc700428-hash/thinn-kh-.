@@ -18,14 +18,16 @@ import java.io.InputStream
  * The detailed landmark drawings (r140), made in tools/landmark_art.py and shipped as the asset
  * landmarks/landmarks.bin. Each drawing stands in a frame 100 units tall on the ground, centred on
  * x = 0 with y growing upward, and is a list of runs painted in order. A run says which part of the
- * building it is (its role: the lit front, the shaded side, the top, glass, windows...) and the
- * colours come from the sky the landmark stands in, like the older flat silhouettes.
+ * building it is (its role: the lit front, the shaded side, the top, glass, windows...). r146: a run can
+ * also carry its own colour (its paint): a material shaded by role, or an exact colour, lit for the time
+ * of day by [colour]. Runs without a paint take one tone from the sky, like the older flat silhouettes.
  */
 object LandmarkDrawings {
     const val ASSET = "landmarks/landmarks.bin"
     val ROLES = listOf("front", "side", "top", "dark", "line", "glass", "window", "glow", "water")
 
-    class Run(val role: Int, val stroke: Float, val path: Path)
+    /** [mode] 0: no paint (sky tone); 1: [rgb] is a material shaded by role; 2: [rgb] is the exact colour. */
+    class Run(val role: Int, val stroke: Float, val path: Path, val mode: Int = 0, val rgb: Int = 0)
     class Drawing(val id: String, val name: String, val width: Float, val runs: List<Run>) {
         /** How high the drawing really reaches (a low building leaves much of its 100-unit frame empty). */
         val top: Float by lazy { box.bottom }
@@ -70,7 +72,9 @@ object LandmarkDrawings {
     fun parse(input: InputStream): Map<String, Drawing> {
         val d = DataInputStream(input.buffered())
         val magic = ByteArray(4).also { d.readFully(it) }
-        require(String(magic, Charsets.US_ASCII) == "BXL1") { "not a landmark drawing file" }
+        val kind = String(magic, Charsets.US_ASCII)
+        require(kind == "BXL1" || kind == "BXL2") { "not a landmark drawing file" }
+        val painted = kind == "BXL2"
         val count = d.readUnsignedShort()
         val out = LinkedHashMap<String, Drawing>(count * 2)
         repeat(count) {
@@ -81,6 +85,8 @@ object LandmarkDrawings {
             val runs = ArrayList<Run>(n)
             repeat(n) {
                 val role = d.readUnsignedByte()
+                var mode = 0; var rgb = 0
+                if (painted) { mode = d.readUnsignedByte(); rgb = (d.readUnsignedByte() shl 16) or (d.readUnsignedByte() shl 8) or d.readUnsignedByte() }
                 val stroke = d.readFloat()
                 val cmds = d.readInt()
                 val p = Path()
@@ -96,7 +102,7 @@ object LandmarkDrawings {
                         else -> error("bad command")
                     }
                 }
-                runs += Run(role, stroke, p)
+                runs += Run(role, stroke, p, mode, rgb)
             }
             out[id] = Drawing(id, name, width, runs)
         }
@@ -122,6 +128,32 @@ object LandmarkDrawings {
         )
     }
 
+    /** Straight sRGB mixing, as the drawing tool previews it (Compose's lerp mixes in another space). */
+    private fun mix(a: Color, b: Color, u: Float) =
+        Color(a.red + (b.red - a.red) * u, a.green + (b.green - a.green) * u, a.blue + (b.blue - a.blue) * u, 1f)
+
+    /**
+     * r146: the colour of a painted run, the same sums as tools/landmark_art.py colour(): a material is
+     * shaded by its role, then lit for the time of day: by day a touch of the sky's own tone, at night
+     * darkened and drawn toward it, with windows and lamps shining in the night lights. Null: not drawn.
+     */
+    fun colour(mode: Int, rgb: Int, role: Int, ink: LandmarkInk): Color? {
+        val name = ROLES.getOrNull(role) ?: return null
+        if (name == "glow" && !ink.night) return null
+        if (ink.night && (name == "window" || name == "glow")) return ink.light.copy(alpha = 1f)
+        var c = Color(0xFF000000.toInt() or rgb)
+        if (mode == 1) c = when (name) {
+            "side" -> mix(c, Color.Black, .28f)
+            "top" -> mix(c, Color.White, .22f)
+            "dark" -> mix(c, Color.Black, .5f)
+            "line" -> mix(c, Color.White, .45f)
+            "window" -> mix(c, Color.White, .15f)
+            else -> c
+        }
+        val body = ink.body.copy(alpha = 1f)
+        return if (ink.night) mix(mix(c, Color.Black, .62f), body, .22f) else mix(c, body, .1f)
+    }
+
     /** Paints a drawing with its foot at (cx, ground), [unit] pixels per drawing unit. */
     fun DrawScope.drawDetailed(drawing: Drawing, cx: Float, ground: Float, unit: Float, ink: LandmarkInk) {
         val colors = palette(ink)
@@ -133,7 +165,7 @@ object LandmarkDrawings {
         canvas.saveLayer(bounds, Paint().apply { this.alpha = alpha })
         withTransform({ translate(cx, ground); scale(unit, -unit, pivot = Offset.Zero) }) {
             for (r in drawing.runs) {
-                val c = colors.getOrNull(r.role) ?: continue
+                val c = (if (r.mode == 0) colors.getOrNull(r.role) else colour(r.mode, r.rgb, r.role, ink)) ?: continue
                 if (r.stroke > 0f) drawPath(r.path, c, style = Stroke(r.stroke, cap = StrokeCap.Butt, join = StrokeJoin.Miter))
                 else drawPath(r.path, c)
             }

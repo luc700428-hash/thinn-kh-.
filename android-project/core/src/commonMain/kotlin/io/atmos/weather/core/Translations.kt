@@ -62,10 +62,29 @@ object Languages {
 object HanChars {
     @kotlin.concurrent.Volatile private var map: Map<Char, Char> = emptyMap()
     val ready: Boolean get() = map.isNotEmpty()
+    /**
+     * r146: the pairs are read one character (code point) at a time. Before, the file was read in UTF-16
+     * units, and the two pairs with a character outside the basic plane (暅𣈶, 毶𣯶) shifted every pair
+     * between them by one unit: about a hundred traditional characters were "converted" into wrong ones,
+     * 歡 into 欤 (合歡山 showed as 合欤山) and 樓 into 榄. A pair whose character does not fit one unit is skipped.
+     */
     fun load(pairs: String) {
-        map = HashMap<Char, Char>(pairs.length).apply { var i = 0; while (i + 1 < pairs.length) { put(pairs[i], pairs[i + 1]); i += 2 } }
+        val chars = ArrayList<String>(pairs.length)
+        var i = 0
+        while (i < pairs.length) {
+            val c = pairs[i]
+            if (c.isWhitespace()) { i++; continue }
+            val wide = c.isHighSurrogate() && i + 1 < pairs.length && pairs[i + 1].isLowSurrogate()
+            chars.add(pairs.substring(i, if (wide) i + 2 else i + 1)); i += if (wide) 2 else 1
+        }
+        map = HashMap<Char, Char>(chars.size).apply {
+            var k = 0
+            while (k + 1 < chars.size) { val a = chars[k]; val b = chars[k + 1]; if (a.length == 1 && b.length == 1) put(a[0], b[0]); k += 2 }
+        }
     }
     fun use(pairs: Map<Char, Char>) { map = pairs }
+    /** True for a character the table turns into another (a simplified one). */
+    fun isSimplified(c: Char): Boolean = map[c]?.let { it != c } == true
     fun traditional(s: String): String {
         val m = map
         if (m.isEmpty()) return s

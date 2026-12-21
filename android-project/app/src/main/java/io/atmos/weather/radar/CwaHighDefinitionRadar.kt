@@ -83,25 +83,102 @@ internal object CwaHighDefinitionRadar {
         require(time==frame.time)
         return file
     }
-    // One lock per frame (it was one for all): three frames download side by side, so the two
-    // hours of radar arrive in about a third of the time.
-    private val fileLocks=Array(16){kotlinx.coroutines.sync.Mutex()}
+    // Three pictures download side by side, for every caller together.
     private val downloads=kotlinx.coroutines.sync.Semaphore(3)
     private val trimLock=Any()
 
     /**
-     * Warms the cache with the newest frame (on an unmetered network, shortly after launch) so the
-     * radar page opens on today's picture at once.
+     * r146: downloads belong to the app, not to the radar page. Until r145 a download ran inside
+     * the page's loader, and each time the loader started over (a retry, a time the provider no
+     * longer had, a new time on the list) every half-downloaded picture was thrown away and asked
+     * for again from the start; on a slow mobile connection the two hours of radar then never
+     * arrived and the page stayed on 「載入全部後開始播放 1/13」. Now one download per picture
+     * runs to the end whoever asked for it, and anyone who asks again waits for that same one.
      */
-    suspend fun prefetchLatest(context:Context) {
-        val frame=runCatching{timeline().frames.lastOrNull()}.getOrNull()?:return
-        runCatching{file(context,frame)}
+    private val background=CoroutineScope(SupervisorJob()+Dispatchers.IO)
+    private val inflight=java.util.concurrent.ConcurrentHashMap<String,Deferred<File>>()
+    /** Bytes received and expected (-1 when the server does not say) of each running download. */
+    private val received=java.util.concurrent.ConcurrentHashMap<String,LongArray>()
+
+    /**
+     * r146: on an unmetered network the whole two hours are fetched in the background, newest
+     * first, so the radar page can play at once.
+     */
+    suspend fun prefetchTimeline(context:Context) {
+        val frames=runCatching{timeline().frames}.getOrNull()?:return
+        frames.asReversed().forEach{frame->
+            currentCoroutineContext().ensureActive()
+            try{file(context,frame)}catch(cancel:CancellationException){throw cancel}catch(_:Exception){}
+        }
+    }
+    /** r146: the picture of [frame] on disk (downloaded now if needed), before it is cut into tiles. */
+    suspend fun fetch(context:Context,frame:RadarFrame){file(context,frame)}
+
+    /**
+     * r146: how much of [frame]'s picture has arrived, 0..1 (1 once it is on disk), so the page
+     * can show the loading moving instead of a count that stays at 1/13.
+     */
+    fun downloaded(context:Context,frame:RadarFrame):Float {
+        val name=runCatching{filename(frame)}.getOrNull()?:return 0f
+        received[name]?.let{progress->
+            val got=progress[0];val total=progress[1]
+            return if(total>0)(got.toFloat()/total).coerceIn(0f,.99f) else (got/3_000_000f).coerceIn(0f,.9f)
+        }
+        val file=File(context.cacheDir,"cwa-radar-hd/$name")
+        return if(file.isFile&&file.length() in 100..MAX_PNG_BYTES)1f else 0f
     }
 
-    private suspend fun file(context:Context,frame:RadarFrame):File=fileLocks[(frame.path.hashCode() and Int.MAX_VALUE)%fileLocks.size].withLock {
-        val file=File(context.cacheDir,"cwa-radar-hd/${filename(frame)}")
-        if(file.isFile && file.length() in 100..MAX_PNG_BYTES)return@withLock file
-        val bytes=downloads.withPermit{request("https://www.cwa.gov.tw/Data/radar/${filename(frame)}",MAX_PNG_BYTES.toInt())}
+    /** r146: an HTTP answer other than 200 (and other than 404/410, which mean the time is gone). */
+    internal class HttpStatus(val code:Int):java.io.IOException("HTTP $code")
+    @Volatile private var problemText:String?=null
+    @Volatile private var problemAt=0L
+    /**
+     * r146: why the last download failed, in words, for the radar page (it used to keep waiting
+     * without saying anything). Kept for two minutes.
+     */
+    fun recentProblem(now:Long=System.currentTimeMillis()):String?=problemText?.takeIf{now-problemAt in 0..120_000L}
+    internal fun describe(e:Throwable):String=when(e) {
+        is java.net.SocketTimeoutException->"氣象署伺服器回應逾時"
+        is java.net.UnknownHostException->"目前沒有網路連線"
+        is java.net.ConnectException->"連不上氣象署伺服器"
+        is java.io.FileNotFoundException->"這個時段的圖還沒發布"
+        is HttpStatus->"氣象署伺服器回應錯誤 ${e.code}"
+        is javax.net.ssl.SSLException->"加密連線失敗"
+        is java.io.IOException->"下載中斷"
+        else->"雷達圖檔無法讀取"
+    }
+    private fun problem(e:Throwable){problemText=describe(e);problemAt=System.currentTimeMillis()}
+
+    private suspend fun file(context:Context,frame:RadarFrame):File {
+        val target=File(context.cacheDir,"cwa-radar-hd/${filename(frame)}")
+        if(target.isFile && target.length() in 100..MAX_PNG_BYTES)return target
+        while(true) {
+            val running=inflight[target.name]
+            if(running!=null&&!running.isCompleted)return running.await()
+            val created=background.async(start=CoroutineStart.LAZY){download(frame,target)}
+            val placed=if(running==null)inflight.putIfAbsent(target.name,created)==null else inflight.replace(target.name,running,created)
+            if(placed) {
+                created.invokeOnCompletion{inflight.remove(target.name,created)}
+                created.start()
+                return created.await()
+            }
+            created.cancel()
+        }
+    }
+
+    private suspend fun download(frame:RadarFrame,file:File):File {
+        val progress=longArrayOf(0L,-1L)
+        received[file.name]=progress
+        try {
+            return save(frame,file,progress)
+        } catch(cancel:CancellationException){throw cancel}
+        // A time not published (404) is taken off the time line; that is not a problem to show.
+        catch(e:Exception){if(e !is java.io.FileNotFoundException)problem(e);throw e}
+        finally{received.remove(file.name,progress)}
+    }
+
+    private suspend fun save(frame:RadarFrame,file:File,progress:LongArray):File {
+        val bytes=downloads.withPermit{request("https://www.cwa.gov.tw/Data/radar/${filename(frame)}",MAX_PNG_BYTES.toInt(),progress)}
         val bounds=BitmapFactory.Options().apply{inJustDecodeBounds=true}
         BitmapFactory.decodeByteArray(bytes,0,bytes.size,bounds)
         require(bounds.outWidth==3600 && bounds.outHeight==3600 && bounds.outMimeType=="image/png")
@@ -123,7 +200,7 @@ internal object CwaHighDefinitionRadar {
                 if(total>64L*1024*1024 || System.currentTimeMillis()-it.lastModified()>10_800_000L)it.delete()
             }
         }
-        file
+        return file
     }
     suspend fun tiles(context:Context,frame:RadarFrame,tiles:List<RadarTile>):Map<RadarTile,ImageBitmap> =
         withContext(Dispatchers.IO) {
@@ -375,31 +452,34 @@ internal object CwaHighDefinitionRadar {
      * r133: a slow or dropped connection is tried three times (after 1 and 2 seconds) before the
      * time counts as failed; a missing file (404) is not retried.
      */
-    private suspend fun request(url:String,limit:Int):ByteArray {
+    private suspend fun request(url:String,limit:Int,progress:LongArray?=null):ByteArray {
         var last:Exception?=null
         for(attempt in 0 until 3) {
             if(attempt>0)delay(1000L*attempt)
-            try{return requestOnce(url,limit)}
+            try{return requestOnce(url,limit,progress)}
             catch(cancel:CancellationException){throw cancel}
             catch(missing:java.io.FileNotFoundException){throw missing}
             catch(e:Exception){last=e}
         }
         throw last!!
     }
-    private suspend fun requestOnce(url:String,limit:Int):ByteArray=withContext(Dispatchers.IO) {
+    // r146: a connection that stops sending is given up after 12 s (it was 20 s) and tried again.
+    private suspend fun requestOnce(url:String,limit:Int,progress:LongArray?=null):ByteArray=withContext(Dispatchers.IO) {
         val u=URL(url);require(u.protocol=="https"&&u.host=="www.cwa.gov.tw")
         val c=(u.openConnection() as HttpsURLConnection).apply {
-            connectTimeout=10_000;readTimeout=20_000;instanceFollowRedirects=false
+            connectTimeout=10_000;readTimeout=12_000;instanceFollowRedirects=false
             setRequestProperty("User-Agent","thinn-khi/25 (+https://github.com/luc700428-hash/thinn-kh-.)")
         }
         try {
             val code=c.responseCode
             if(code==404||code==410)throw java.io.FileNotFoundException(url)
-            check(code==200&&c.contentLengthLong<=limit)
+            if(code!=200)throw HttpStatus(code)
+            check(c.contentLengthLong<=limit)
+            progress?.let{it[0]=0L;it[1]=c.contentLengthLong}
             val out=java.io.ByteArrayOutputStream()
-            c.inputStream.use{input->val b=ByteArray(8192);while(true){
+            c.inputStream.use{input->val b=ByteArray(16384);while(true){
                 currentCoroutineContext().ensureActive();val count=input.read(b);if(count<0)break
-                check(out.size()+count<=limit);out.write(b,0,count)
+                check(out.size()+count<=limit);out.write(b,0,count);progress?.set(0,out.size().toLong())
             }}
             out.toByteArray()
         } finally{c.disconnect()}

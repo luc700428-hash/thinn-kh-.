@@ -171,33 +171,37 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
                     }
                 }
                 prepareMotion()
-                // The frame you are looking at first, on its own; then the rest three at a time.
-                var batchSize=1
+                // r146: every time still missing is asked for at once (the one on screen first). Until
+                // r145 they went three at a time and each group waited for its slowest picture, cut
+                // into tiles, before the next group could start. Now the downloads run side by side
+                // (three at once, in the order asked) and each picture is cut as soon as it arrives,
+                // two at a time so a phone's memory is not filled. Global radar keeps three times at once.
+                val cutGate=Semaphore(2);val globalGate=Semaphore(3)
                 while(isActive) {
-                    val batch=RadarPlayback.loadOrder(frames.size,position).map{frames[it]}
-                        .filter{!complete(it.path)}.filter{attempted.add(it.path)}.take(batchSize)
-                    if(batch.isEmpty()){
+                    val pending=RadarPlayback.loadOrder(frames.size,position).map{frames[it]}
+                        .filter{!complete(it.path)}.filter{attempted.add(it.path)}
+                    if(pending.isEmpty()){
                         fullPass=true
                         failedRounds=if(frames.all{complete(it.path)})0 else failedRounds+1
                         break
                     }
-                    batch.map{next->async {
+                    pending.map{next->launch {
                         val missing=want.filter{it !in buffered[next.path].orEmpty()}
-                        Triple(next,missing,if(next.path.startsWith("cwa:")) {
-                            try{CwaHighDefinitionRadar.tiles(context,next,missing)}
+                        val images=if(next.path.startsWith("cwa:")) {
+                            try{CwaHighDefinitionRadar.fetch(context,next);cutGate.withPermit{CwaHighDefinitionRadar.tiles(context,next,missing)}}
                             catch(cancel:CancellationException){throw cancel}
                             catch(_:java.io.FileNotFoundException){gone+=next.path;emptyMap()}
                             catch(_:Exception){emptyMap()}
-                        } else missing.map{tile->async {tile to RadarRepository.image(context,next,tile)?.asImageBitmap()}}
+                        } else globalGate.withPermit{missing.map{tile->async {tile to RadarRepository.image(context,next,tile)?.asImageBitmap()}}
                             .awaitAll().mapNotNull{(tile,image)->image?.let{tile to it}}.toMap()
-                            .also{if(it.size<missing.size&&RadarRepository.isGone(next.path))gone+=next.path})
-                    }}.awaitAll().forEach{(next,missing,images)->
+                            .also{if(it.size<missing.size&&RadarRepository.isGone(next.path))gone+=next.path}}
                         // r133: tiles that did arrive are kept even when another one of the same time
                         // failed; only the missing ones are fetched again (they used to be thrown
                         // away, so one slow tile made the whole time fail again and again).
                         if(images.isNotEmpty())buffered[next.path]=buffered[next.path].orEmpty().filterKeys{it in want}+images
                         if(images.size<missing.size)radarFailure=true
-                    }
+                        prepareMotion()
+                    }}.joinAll()
                     // r133: a time listed by CWA whose picture does not exist (404) is taken off
                     // the time line instead of being waited for.
                     if(gone.isNotEmpty()&&frames.any{it.path in gone}) {
@@ -208,9 +212,6 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
                         attempt++
                     }
                     prepareMotion()
-                    // r130: three at a time again. r127's six at once made more pictures fail
-                    // (each is a 3600-pixel PNG to fetch and cut), which r127 then played around.
-                    batchSize=3
                 }
             }}finally{radarFetching=false}
         }
@@ -221,6 +222,19 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
         if(radarFailure&&!radarFetching){delay(3_000);seekRetry++}
     }
     val readyCount=frames.count{complete(it.path)}
+    // r146: how much of the two hours has arrived (pictures part-way count by their bytes), and why
+    // a download failed, so the note moves and says what is wrong instead of staying at 1/13.
+    var loadPercent by remember(cwa){mutableIntStateOf(0)}
+    var downloadProblem by remember(cwa){mutableStateOf<String?>(null)}
+    LaunchedEffect(frames,cwa,readyCount==frames.size) {
+        if(!cwa||frames.isEmpty()||readyCount==frames.size){downloadProblem=null;return@LaunchedEffect}
+        while(isActive) {
+            val parts=frames.sumOf{f->if(complete(f.path))1.0 else .9*CwaHighDefinitionRadar.downloaded(context,f)}
+            loadPercent=(parts*100/frames.size).roundToInt().coerceIn(0,99)
+            downloadProblem=CwaHighDefinitionRadar.recentProblem()
+            delay(400)
+        }
+    }
     // Ready as soon as every observation covers the view: motion fields smooth the playback when
     // they are done, and until then the frames cross-fade.
     val animationReady=frames.isNotEmpty()&&readyCount==frames.size
@@ -365,7 +379,13 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
                 }
             })
             val note=when {
-                !animationReady&&failedRounds<3&&(radarFetching||playing)->(if(playing)"載入全部後開始播放 " else "預載回放 ")+"$readyCount/${frames.size}"
+                // r146: nothing beyond the first picture could be downloaded: say why, and that
+                // 全球雷達 works meanwhile, instead of waiting without a word.
+                // Built from pieces the translation tables split on (「：」「，」「 · 」), so every
+                // language shows the reason too.
+                cwa&&!animationReady&&failedRounds>=1&&readyCount<2->"氣象署雷達圖下載失敗：${downloadProblem?:"網路不穩"}，持續重試中，可先切到全球雷達"
+                !animationReady&&failedRounds<3&&(radarFetching||playing)->(if(playing)"載入全部後開始播放 " else "預載回放 ")+"$readyCount/${frames.size}"+
+                    (if(cwa)" · $loadPercent%"+(downloadProblem?.let{" · $it，重試中"}?:"") else "")
                 playing&&motionPending>0->"正在計算雨區移動…"
                 !animationReady&&playing->"部分時段無法載入，播放時略過"
                 baseFetching->"載入底圖…"

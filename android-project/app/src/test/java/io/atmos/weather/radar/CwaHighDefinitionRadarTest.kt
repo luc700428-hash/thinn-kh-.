@@ -115,6 +115,27 @@ class CwaHighDefinitionRadarTest {
         val c=RadarCamera(23.5,120.7,10.5)
         assertTrue(RadarPlayback.tiles(c,1080f,1900f,3f,9,11).distinctBy{Triple(it.z,it.x,it.y)}.size<=9)
     }
+    /** r146: a failed download is named in plain words on the radar page. */
+    @Test fun aFailedDownloadIsDescribedInWords() {
+        assertEquals("氣象署伺服器回應逾時",CwaHighDefinitionRadar.describe(java.net.SocketTimeoutException()))
+        assertEquals("目前沒有網路連線",CwaHighDefinitionRadar.describe(java.net.UnknownHostException()))
+        assertEquals("氣象署伺服器回應錯誤 403",CwaHighDefinitionRadar.describe(CwaHighDefinitionRadar.HttpStatus(403)))
+        assertEquals("這個時段的圖還沒發布",CwaHighDefinitionRadar.describe(java.io.FileNotFoundException()))
+        assertEquals("下載中斷",CwaHighDefinitionRadar.describe(java.io.IOException()))
+        assertEquals("雷達圖檔無法讀取",CwaHighDefinitionRadar.describe(IllegalStateException()))
+    }
+    /** r146: a picture already on disk counts as arrived; one never asked for counts as nothing. */
+    @Test fun downloadProgressReadsTheCache() {
+        val context=org.robolectric.RuntimeEnvironment.getApplication()
+        val frame=RadarFrame(Instant.parse("2026-10-28T22:30:00Z").epochSecond,"cwa:CV1_TW_3600_202610290630.png")
+        val file=File(context.cacheDir,"cwa-radar-hd/CV1_TW_3600_202610290630.png")
+        file.delete()
+        assertEquals(0f,CwaHighDefinitionRadar.downloaded(context,frame),0f)
+        file.parentFile!!.mkdirs();file.writeBytes(resource("CV1_TW_3600_202610290630.png"))
+        assertEquals(1f,CwaHighDefinitionRadar.downloaded(context,frame),0f)
+        file.delete()
+        assertEquals(0f,CwaHighDefinitionRadar.downloaded(context,RadarFrame(1,"not a radar picture")),0f)
+    }
     @Test fun publicTimelineKeepsOriginalTimesAndRejectsUnexpectedSourcesAndFutureData() {
         val now=Instant.parse("2026-10-28T22:40:00Z").toEpochMilli()
         val timeline=CwaHighDefinitionRadar.parse(String(resource("Observe_radar.js")),now)

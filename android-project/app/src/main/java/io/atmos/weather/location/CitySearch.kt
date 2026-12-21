@@ -23,10 +23,29 @@ object CitySearchRules {
         if(lat !in -90.0..90.0||lon !in -180.0..180.0)return null
         return LocationLabels.city(WeatherCity("point-$lat-$lon","座標 · $lat, $lon",GeoPoint(lat,lon)))
     }
+    /** r146: the place's own name, the last part of 「台灣 · 南投縣 · 合歡山」. */
+    internal fun own(name:String)=normalize(name.substringAfterLast('·'))
+    private fun near(a:WeatherCity,b:WeatherCity,degrees:Double)=
+        abs(a.coordinate.latitude-b.coordinate.latitude)<degrees&&abs(a.coordinate.longitude-b.coordinate.longitude)<degrees
+    /**
+     * One entry per place. r146: the same place from two sources (「台灣 · 合歡山」 from one and
+     * 「台灣 · 南投縣 · 合歡山」 from another, a few kilometres apart) is listed once, under the
+     * fuller name; a saved or offline place keeps its own entry. Places of the same name farther
+     * apart (two 中山區) stay separate.
+     */
     fun distinct(cities:List<WeatherCity>):List<WeatherCity> {
         val result=mutableListOf<WeatherCity>()
         cities.forEach {raw->val c=LocationLabels.city(raw)
-            if(result.none{it.id==c.id||(normalize(it.name)==normalize(c.name)&&abs(it.coordinate.latitude-c.coordinate.latitude)<.03&&abs(it.coordinate.longitude-c.coordinate.longitude)<.03)})result+=c}
+            val tail=own(c.name)
+            val twin=result.indexOfFirst{it.id==c.id||(normalize(it.name)==normalize(c.name)&&near(it,c,.03))||
+                (tail.length>=2&&tail!="台灣"&&own(it.name)==tail&&near(it,c,.05))}
+            if(twin<0)result+=c
+            else {
+                val kept=result[twin]
+                val remote=kept.id.startsWith("geo-")||kept.id.startsWith("osm-")
+                if(remote&&kept.id!=c.id&&c.name.count{it=='·'}>kept.name.count{it=='·'})result[twin]=c
+            }
+        }
         return result.take(60)
     }
 }

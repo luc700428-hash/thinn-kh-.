@@ -531,15 +531,15 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
     LaunchedEffect(demoCompleted) {
         if (demoCompleted) { delay(2500L); demoCompleted = false }
     }
-    // 降雨雷達 opens on the newest picture at once: shortly after launch, on Wi-Fi, the newest
-    // radar frame for Taiwan is fetched into the cache in the background.
+    // 降雨雷達 opens on the newest picture at once: shortly after launch, on Wi-Fi, the radar
+    // pictures for Taiwan (r146: all two hours, newest first) are fetched into the cache.
     LaunchedEffect(snapshot?.city?.coordinate) {
         val c=snapshot?.city?.coordinate ?: return@LaunchedEffect
         if(!io.atmos.weather.radar.CwaHighDefinitionRadar.covers(c.latitude,c.longitude)) return@LaunchedEffect
         kotlinx.coroutines.delay(12_000)
         val cm=context.getSystemService(android.net.ConnectivityManager::class.java)
         if(cm?.isActiveNetworkMetered!=false) return@LaunchedEffect
-        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO){ io.atmos.weather.radar.CwaHighDefinitionRadar.prefetchLatest(context) }
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO){ io.atmos.weather.radar.CwaHighDefinitionRadar.prefetchTimeline(context) }
     }
     var festivalMusicOn by remember { mutableStateOf(io.atmos.weather.festival.FestivalMusic.enabled(context)) }
     var festivalToken by remember { mutableIntStateOf(0) }

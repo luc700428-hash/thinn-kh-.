@@ -96,8 +96,8 @@ object LandmarkArt {
     val gaomeiWindmills = detailed("gaomei_windmills", "高美濕地風車", 100f)
     val changhuaRoundhouse = detailed("changhua_roundhouse", "彰化扇形車庫", 100f)
     val chungtaiChan = detailed("chungtai_chan", "中台禪寺", 70f)
-    val hinokiVillage = detailed("hinoki_village", "嘉義檜意森活村", 90f)
-    val highHeelChurch = detailed("high_heel_church", "高跟鞋教堂", 50f)
+    val hinokiVillage = detailed("hinoki_village", "嘉義檜意森活村", 92f)
+    val highHeelChurch = detailed("high_heel_church", "高跟鞋教堂", 70f)
     val hayashiStore = detailed("hayashi_store", "林百貨", 70f)
     val buddhaMuseum = detailed("buddha_museum", "佛光山佛陀紀念館", 100f)
     val sailRock = detailed("sail_rock", "墾丁船帆石", 70f)
@@ -237,12 +237,12 @@ object LandmarkArt {
         }
         line(-48f, 7f, -48f, 17f, .6f, red); line(48f, 7f, 48f, 17f, .6f, red)
     }
-    val chiayiFountain = spec("chiayi_fountain", "嘉義中央噴水池", 52f) {
+    val chiayiFountain = spec("chiayi_fountain", "嘉義中央噴水池", 62f) {
         body { ellipse(0f, 3f, 24f, 3f); box(-20f, 0f, 20f, 4f); box(-3f, 4f, 3f, 16f); ellipse(0f, 17f, 8f, 1.8f); box(-1.5f, 18f, 1.5f, 26f); ellipse(0f, 28f, 3f, 3.2f) }
         val w = if (ink.night) ink.light else Color.White.copy(alpha = .75f)
         for (s in listOf(-1f, 1f)) { curve(0f, 24f, s * 10f, 34f, s * 18f, 6f, .45f, w); curve(0f, 20f, s * 7f, 26f, s * 12f, 5f, .35f, w) }
     }
-    val alishan = spec("alishan_railway", "阿里山小火車與神木", 92f) {
+    val alishan = spec("alishan_railway", "阿里山小火車與神木", 100f) {
         hill(-46f, 10f, 46f); hill(-8f, 46f, 34f)
         body {
             // The sacred red cypress: a thick trunk with a broad crown.

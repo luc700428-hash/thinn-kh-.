@@ -21,7 +21,7 @@ def read(rel):
 
 def decode(data):
     """Reads landmarks.bin the way LandmarkDrawings.parse does."""
-    assert data[:4] == b'BXL1'
+    assert data[:4] == b'BXL2'
     i = 4
     (count,) = struct.unpack_from('>H', data, i); i += 2
     out = {}
@@ -34,7 +34,8 @@ def decode(data):
         (nruns,) = struct.unpack_from('>I', data, i); i += 4
         runs = []
         for _ in range(nruns):
-            role, stroke, ncmd = struct.unpack_from('>BfI', data, i); i += 9
+            role, mode, red, green, blue, stroke, ncmd = struct.unpack_from('>BBBBBfI', data, i); i += 13
+            assert mode in (0, 1, 2)
             cmds = []
             for _ in range(ncmd):
                 op = data[i]; i += 1
@@ -94,7 +95,7 @@ class LandmarkDrawingsTest(unittest.TestCase):
         self.assertIn('drawWithCache', self.scene)
         self.assertIn('LandmarkDrawings.preload()', read('app/src/main/java/io/atmos/weather/ThinnApplication.kt'))
         kt = read('app/src/main/java/io/atmos/weather/visual/LandmarkDrawings.kt')
-        self.assertIn('"BXL1"', kt)
+        self.assertIn('"BXL2"', kt)
         self.assertIn('saveLayer', kt)
 
     def test_drawings_are_original(self):

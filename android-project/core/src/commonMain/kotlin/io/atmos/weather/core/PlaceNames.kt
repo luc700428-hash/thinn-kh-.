@@ -42,7 +42,27 @@ object PlaceNames {
     private val ownNamed = Regex("(?i)香港|澳[門门]|新疆|西藏|Hong\\s*Kong|Maca[uo]|Xinjiang|Tibet")
     private fun regions(raw: String): String = regionTitles.fold(raw) { t, (rx, to) -> rx.replace(t, to) }
 
-    fun clean(raw: String): String = unwanted.replace(regions(traditional(raw)).replace("臺灣","台灣").replace('\u3000',' '), "台灣")
+    /**
+     * r146: until r145 the character table was read out of step (see [HanChars.load]), so about a
+     * hundred traditional characters in place names were turned into others: 合歡山 into 合欤山,
+     * 樹林區 into 栖林區, 機場 into 杀場, 來義鄉 into 杨義鄉. Names saved then (saved places, recent
+     * places, widgets) still carry them. These pairs are each wrong character and the one it
+     * replaced; a Taiwan name never has the wrong ones, so there they are put back.
+     */
+    private const val MISREAD = "杨來极傑梼夢毡斃术曖标柵栅梔枨梘来條柜梟棂梲枪棖枥棗栌棟栉棧样棲梿棶桡椏杩楊枭楓档楨构極杰榪榇榲桥榿枞構枫槍条槓检槤椢槧椝槨楼槮桩槳椤槶椟槼桪樁枢樅榄樓栈標枣樞栾樣槚樧梦樳栖樹桧樺椭樿桢橈桦橋杀機椮橢樯橫欢檁栀檉桤檔桨檜槛檟棁檢樱檣梾檮槠檳柽檸槟檻柠櫃橼櫓榉櫚栊櫛椠櫝檩櫞栏櫟橹櫥横櫧栎櫨枧櫪橱櫫榈櫬栋櫳榝櫸橥櫻树欄杠權椫欏桠欒榅欖椁欞歼歐欧歟欤歡殇歿殒殘殓殞残殤殡殫殚殮殴殯殁殲杂殺毂毀毁毆毵氈毙畢机術毕轂权雜"
+    private val misread: Map<Char, Char> by lazy {
+        HashMap<Char, Char>().apply { var i = 0; while (i + 1 < MISREAD.length) { put(MISREAD[i], MISREAD[i + 1]); i += 2 } }
+    }
+    fun repair(raw: String): String {
+        if (!(raw.contains("台灣") || raw.contains("臺灣"))) return raw
+        if (raw.none { it in misread }) return raw
+        // A name that still has other simplified characters came straight from a source in
+        // simplified Chinese (杨梅区), not from the old misreading: it is only converted.
+        if (raw.any { it !in misread && HanChars.isSimplified(it) }) return raw
+        return raw.map { misread[it] ?: it }.joinToString("")
+    }
+
+    fun clean(raw: String): String = unwanted.replace(regions(traditional(repair(raw))).replace("臺灣","台灣").replace('\u3000',' '), "台灣")
         .replace("台湾", "台灣")
         .replace(Regex("台灣\\s*[(（]\\s*台灣\\s*[)）]"),"台灣")
         .replace(Regex("台灣(?:\\s*[,·/-]\\s*台灣)+"), "台灣")

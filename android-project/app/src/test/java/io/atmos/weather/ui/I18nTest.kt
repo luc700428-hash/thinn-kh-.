@@ -66,6 +66,11 @@ class I18nTest {
         assertEquals("軟件更新", I18n.t("軟體更新"))
         assertEquals("網絡暫時不穩，降雨概率 30%", I18n.t("網路暫時不穩，降雨機率 30%"))
         assertEquals("颱風", I18n.t("颱風"))
+        // r147: Hong Kong reads in Cantonese, whole sentences, sentence pieces and templates alike.
+        assertEquals("出街帶遮", I18n.t("出門帶傘"))
+        assertEquals("落緊雨", I18n.t("正在下雨"))
+        assertEquals("之後兩個鐘都唔會落雨", I18n.t("接下來兩小時不會下雨"))
+        assertEquals("大約 25 分鐘後開始落大雨", I18n.t("約 25 分鐘後開始下大雨"))
         assertEquals(I18n.Lang.ZH_HK, I18n.fromSystem(java.util.Locale.forLanguageTag("zh-Hant-HK")))
         assertEquals(I18n.Lang.ZH_HK, I18n.fromSystem(java.util.Locale("zh", "MO")))
         assertEquals(I18n.Lang.ZH_TW, I18n.fromSystem(java.util.Locale.TAIWAN))

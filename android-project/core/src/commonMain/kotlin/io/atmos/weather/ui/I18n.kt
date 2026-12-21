@@ -99,8 +99,10 @@ object I18n {
         }
         table = map
         if (lang == Lang.ZH_HK) {
-            // Hong Kong is the same written Chinese with its own words: the table holds whole
-            // sentences, and live text (forecasts, server messages) gets the word list.
+            // r147: Hong Kong reads in Cantonese. The table holds the app's sentences written the way
+            // Hong Kong people speak (睇、喺、唔、咗…) and is used like any other language's, templates
+            // and sentence pieces included; text it does not hold (live forecasts, server messages)
+            // still gets Hong Kong words from the word list.
             hkWords = runCatching {
                 Bundled.text("i18n/zh-HK-words.tsv")!!.lines().mapNotNull { l ->
                     val t = l.indexOf('\t'); if (t <= 0) null else l.substring(0, t) to l.substring(t + 1)
@@ -108,7 +110,6 @@ object I18n {
             }.getOrDefault(emptyList())
             hkMap = hkWords.toMap()
             hkPattern = hkWords.takeIf { it.isNotEmpty() }?.let { w -> Regex(w.joinToString("|") { Regex.escape(it.first) }) }
-            templates = emptyList(); revision++; return
         }
         templates = runCatching {
             Bundled.text("i18n/templates.tsv")!!.lines().mapNotNull { line ->
@@ -143,12 +144,6 @@ object I18n {
     fun t(s: String): String {
         if (current == Lang.ZH_TW || s.isEmpty() || !han.containsMatchIn(s)) return s
         cache[s]?.let { return it }
-        if (current == Lang.ZH_HK) {
-            val out = table[id(s)] ?: hongKongWords(s)
-            if (cache.size > 6000) cache.clear()
-            cache[s] = out
-            return out
-        }
         val out = translate(s, 0)
         if (cache.size > 6000) cache.clear()
         cache[s] = out
@@ -199,9 +194,12 @@ object I18n {
         return null
     }
 
+    /** Text no table entry covers: unchanged, except that Hong Kong gets its own words. */
+    private fun leaf(s: String): String = if (current == Lang.ZH_HK) hongKongWords(s) else s
+
     private fun translate(s: String, depth: Int): String {
         table[id(s)]?.let { return it }
-        if (depth > 5) return s
+        if (depth > 5) return leaf(s)
         val trimmed = s.trim()
         if (trimmed != s && trimmed.isNotEmpty()) table[id(trimmed)]?.let { return s.replace(trimmed, it) }
         // A template written as several sentences (with line breaks or 。 inside it) is matched whole first.
@@ -239,7 +237,7 @@ object I18n {
             if (words.size > 1 && words.any { han.containsMatchIn(it) })
                 return words.joinToString(" ") { w -> if (han.containsMatchIn(w)) (lookup(w) ?: translate(w, depth + 1)) else w }
         }
-        return s
+        return leaf(s)
     }
 
     private fun Lang.hanScriptOutput() = this == Lang.ZH_CN || this == Lang.ZH_HK || this == Lang.JA
