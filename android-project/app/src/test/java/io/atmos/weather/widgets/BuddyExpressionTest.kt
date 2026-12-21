@@ -32,7 +32,10 @@ class BuddyExpressionTest {
         assertTrue(BuddyFace.entries.size >= 60)
         for (kind in listOf(WeatherBuddyArt.Kind.SUN, WeatherBuddyArt.Kind.MOON, WeatherBuddyArt.Kind.CLOUD))
             for (face in BuddyFace.entries) {
-                val frames = (0 until 8).map { render(kind, face, it / 8f) }
+                // r144: nine moments, not eight. Giggling and chattering shake 4 and 8 times a loop, so at
+                // every eighth of the loop they are exactly back at rest and looked still to the test,
+                // though the widgets (24 frames) and the app (48 steps) show them moving.
+                val frames = (0 until 9).map { render(kind, face, it / 9f) }
                 assertTrue("$kind $face draws nothing", frames.all { ink(it) > 150 })
                 assertTrue("$kind $face does not move", frames.drop(1).any { !it.contentEquals(frames[0]) })
             }
