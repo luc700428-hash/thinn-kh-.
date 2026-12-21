@@ -69,7 +69,13 @@ internal object HighRefreshWindow {
             RefreshRatePolicy.Mode(it.modeId,it.physicalWidth,it.physicalHeight,it.refreshRate)
         },active.physicalWidth,active.physicalHeight)
     }
-    fun topHz(view:View):Float = topMode(view)?.hz ?: view.display?.refreshRate?.takeIf{it.isFinite()&&it>0} ?: RefreshRatePolicy.FALLBACK_HZ
+    /**
+     * The rate every window, view and SurfaceView asks for. r142: when the display lists no mode at
+     * its current resolution, the window asked for FALLBACK_HZ while the views asked for the display's
+     * current rate (often 60 while idle), so they disagreed and held the views at 60. Both now ask
+     * for the same top rate; the system takes the closest rate the panel can run.
+     */
+    fun topHz(view:View):Float = topMode(view)?.hz ?: RefreshRatePolicy.FALLBACK_HZ
     /** Pages that must always run at the top rate (radar, satellite, weather motion) while shown. */
     private var motionVotes=0
     fun motion(view:View,on:Boolean) {
@@ -102,7 +108,7 @@ internal object HighRefreshWindow {
         if(root!==window?.decorView&&root.isAttachedToWindow&&popupParams!=null&&update(popupParams,chosen)) {
             runCatching{(view.context.getSystemService(Context.WINDOW_SERVICE) as WindowManager).updateViewLayout(root,popupParams)}
         }
-        requestViews(view,chosen?.hz?:RefreshRatePolicy.FALLBACK_HZ)
+        requestViews(view,chosen?.hz?:topHz(view))
     }
     /** SurfaceView renderers vote separately; use the same target as every app window. */
     fun bindSurface(view:SurfaceView) {

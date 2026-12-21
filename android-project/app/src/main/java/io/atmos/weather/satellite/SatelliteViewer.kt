@@ -232,6 +232,22 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
     var revision by remember { mutableIntStateOf(0) }
     val reduce = rememberAppleReduceMotion()
     val lifecycle = LocalLifecycleOwner.current
+    // r142: the zoom buttons and 回到所在地 glide to the new view (a smooth zoom, the scale changing
+    // evenly in steps of size) instead of jumping; a finger on the map stops the glide at once.
+    val zoomScope = rememberCoroutineScope()
+    var zoomJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    fun glide(toScale: Double, toLon: Double = centerLon, toLat: Double = centerLat) {
+        val fromScale = pxPerKm; val fromLon = centerLon; val fromLat = centerLat
+        zoomJob?.cancel()
+        if (fromScale <= 0 || toScale <= 0 || reduce) { pxPerKm = toScale; centerLon = toLon; centerLat = toLat; return }
+        zoomJob = zoomScope.launch {
+            androidx.compose.animation.core.animate(0f, 1f, animationSpec = androidx.compose.animation.core.tween(380,
+                easing = androidx.compose.animation.core.FastOutSlowInEasing)) { t, _ ->
+                pxPerKm = fromScale * Math.pow(toScale / fromScale, t.toDouble())
+                centerLon = fromLon + (toLon - fromLon) * t; centerLat = fromLat + (toLat - fromLat) * t
+            }
+        }
+    }
     LaunchedEffect(channel, refresh) {
         playing = false
         val list = SatelliteSource.frames(channel, refresh > 0)
@@ -317,6 +333,30 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
         }
     }
     val overview = remember(channel) { SatelliteSource.overview(channel) }
+    // r142: the tiles on screen change only as a whole. After a zoom or a move, the complete picture
+    // already on screen stays (placed for the new view) until the new tiles have arrived for every
+    // time, then the sharper picture fades in over it. Before, new tiles popped in one by one, with
+    // blurry or older patches between them while the clouds played.
+    var shownTiles by remember { mutableStateOf<List<SatelliteSource.Tile>>(emptyList()) }
+    var oldTiles by remember { mutableStateOf<List<SatelliteSource.Tile>>(emptyList()) }
+    val tileFade = remember { androidx.compose.animation.core.Animatable(1f) }
+    val tileScope = rememberCoroutineScope()
+    fun showTiles(next: List<SatelliteSource.Tile>) {
+        if (next == shownTiles) return
+        val had = shownTiles
+        tileScope.launch {
+            oldTiles = had; shownTiles = next; revision++
+            if (had.isEmpty() || reduce) { tileFade.snapTo(1f); oldTiles = emptyList(); return@launch }
+            tileFade.snapTo(0f)
+            tileFade.animateTo(1f, androidx.compose.animation.core.tween(450, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+            oldTiles = emptyList()
+        }
+    }
+    /** Whether every tile of [list] has arrived for the observation [i]. */
+    fun complete(i: Int, list: List<SatelliteSource.Tile>): Boolean {
+        val t = frames.getOrNull(i) ?: return true
+        return list.all { SatelliteSource.cached(channel, t, it) != null }
+    }
     // Preload: the newest picture everywhere first (nearest tiles first), then the coarse East Asia
     // picture for every time, then every older picture. Progress is counted without recomposing.
     val loaded = remember { java.util.concurrent.atomic.AtomicInteger() }
@@ -342,10 +382,17 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
                 }
             } }.joinAll()
         }
-        fetch(frames.last(), tiles, true)
+        if (loaded.get() >= needed) { showTiles(tiles); ticker.cancel(); progress = 100; return@LaunchedEffect }
+        // The time on screen first, then the newest, then the rest (all of them before the switch).
+        val now = frames.getOrNull(index) ?: frames.last()
+        fetch(now, tiles, true)
+        // The very first picture is shown as soon as the time on screen is complete.
+        if (shownTiles.isEmpty()) showTiles(tiles)
+        if (now != frames.last()) fetch(frames.last(), tiles, true)
         for (t in frames.asReversed()) fetch(t, overview, false)
-        for (t in frames.asReversed().drop(1)) fetch(t, tiles, true)
+        for (t in frames.asReversed().drop(1)) if (t != now) fetch(t, tiles, true)
         ticker.cancel(); revision++; progress = 100
+        showTiles(tiles)
     }
     val allLoaded = progress >= 100
     LaunchedEffect(playing, total, reduce, allLoaded) {
@@ -355,7 +402,8 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
             val next = if (index >= total - 1) 0 else index + 1
             var waited = 0
             val pair = index.toLong() shl 32 or next.toLong()
-            while ((!ready(next) || pair !in morphs || (observed(index, next) && pair !in satFlows)) && waited < 3000) { delay(16); waited += 16 }
+            while ((!ready(next) || pair !in morphs || (observed(index, next) && pair !in satFlows) ||
+                    (next < frames.size && !complete(next, shownTiles))) && waited < 3000) { delay(16); waited += 16 }
             index = next
         }
     }
@@ -483,7 +531,7 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
     // older one is placed (shifted and scaled) for the new view, so a step under way never stops.
     LaunchedEffect(channel, frames, reduce) {
         if (reduce || frames.size < 2) return@LaunchedEffect
-        snapshotFlow { Triple(Triple(index, playing, satRequest), listOf<Any>(drawnLon, drawnLat, drawnScale, size), progress >= 100) }
+        snapshotFlow { Triple(Triple(index, playing, satRequest), listOf<Any>(drawnLon, drawnLat, drawnScale, size, shownTiles), progress >= 100) }
             .distinctUntilChanged().collectLatest { (state, view, done) ->
                 val (at, play, request) = state
                 val v = drawnView() ?: return@collectLatest
@@ -497,7 +545,7 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
                 }.filter { (a, b) -> observed(a, b) }.distinct()
                 // The step on screen now (from the picture before, while playing) stays too.
                 val keep = (pairs + listOf(at - 1 to at)).map { (a, b) -> a.toLong() shl 32 or b.toLong() }.toSet()
-                val shownTiles = tiles; val shownOverview = overview; val lon = drawnLon; val lat = drawnLat; val scale = drawnScale
+                val tilesNow = shownTiles; val shownOverview = overview; val lon = drawnLon; val lat = drawnLat; val scale = drawnScale
                 for ((a, b) in pairs) {
                     val key = a.toLong() shl 32 or b.toLong()
                     if (satFlows[key]?.key == viewKey) continue
@@ -509,9 +557,9 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
                         val job = currentCoroutineContext()[kotlinx.coroutines.Job]
                         runCatching {
                             satMutex.withLock {
-                                val ia = oldA ?: bakeSatellite(v, w, h, channel, frames, a, shownTiles, shownOverview, density.density)
+                                val ia = oldA ?: bakeSatellite(v, w, h, channel, frames, a, tilesNow, shownOverview, density.density)
                                 job?.ensureActive()
-                                val ib = oldB ?: bakeSatellite(v, w, h, channel, frames, b, shownTiles, shownOverview, density.density)
+                                val ib = oldB ?: bakeSatellite(v, w, h, channel, frames, b, tilesNow, shownOverview, density.density)
                                 val (forward, backward) = SatelliteMotion.estimate(ia.asAndroidBitmap(), ib.asAndroidBitmap()) { job?.ensureActive() }
                                 SatelliteFlow(ia, ib, forward, backward, lon, lat, scale, viewKey)
                             }
@@ -544,7 +592,13 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
     }
     fun DrawScope.picture(i: Int) {
         val v = drawnView() ?: return
-        if (i < frames.size) { drawSatellite(v, channel, frames, i, tiles, overview); return }
+        if (i < frames.size) {
+            val f = tileFade.value
+            val fading = oldTiles.isNotEmpty() && f < 1f
+            drawSatellite(v, channel, frames, i, if (fading) oldTiles else shownTiles, overview)
+            if (fading) drawSatellite(v, channel, frames, i, shownTiles, emptyList(), f)
+            return
+        }
         val k = i - frames.size
         pictures[k]?.let { pic ->
             val (x0, y0) = v.project(WeatherField.WEST, WeatherField.NORTH); val (x1, y1) = v.project(WeatherField.EAST, WeatherField.SOUTH)
@@ -568,6 +622,7 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
         Box(Modifier.fillMaxSize().onSizeChanged { size = it; if (pxPerKm <= 0.0 && it.width > 0) pxPerKm = it.width / (28.0 * 111.2 * COS) }.pointerInput(Unit) {
             detectTransformGestures { centroid, pan, zoom, _ ->
                 if (size.width <= 0 || pxPerKm <= 0) return@detectTransformGestures
+                zoomJob?.cancel()
                 val min = size.width / (70.0 * 111.2 * COS); val max = 5.0
                 val next = (pxPerKm * zoom).coerceIn(min, max)
                 val dx = centroid.x - size.width / 2.0; val dy = centroid.y - size.height / 2.0
@@ -681,9 +736,9 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
         }
 
         Column(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            MapRoundButton(Icons.Rounded.Add, "放大", { pxPerKm = (pxPerKm * 1.5).coerceAtMost(5.0) })
-            MapRoundButton(Icons.Rounded.Remove, "縮小", { if (size.width > 0) pxPerKm = (pxPerKm / 1.5).coerceAtLeast(size.width / (70.0 * 111.2 * COS)) })
-            MapRoundButton(Icons.Rounded.MyLocation, "回到所在地", { centerLon = longitude.coerceIn(80.0, 170.0); centerLat = latitude.coerceIn(-10.0, 55.0); if (size.width > 0) pxPerKm = size.width / (28.0 * 111.2 * COS) })
+            MapRoundButton(Icons.Rounded.Add, "放大", { glide((pxPerKm * 1.5).coerceAtMost(5.0)) })
+            MapRoundButton(Icons.Rounded.Remove, "縮小", { if (size.width > 0) glide((pxPerKm / 1.5).coerceAtLeast(size.width / (70.0 * 111.2 * COS))) })
+            MapRoundButton(Icons.Rounded.MyLocation, "回到所在地", { if (size.width > 0) glide(size.width / (28.0 * 111.2 * COS), longitude.coerceIn(80.0, 170.0), latitude.coerceIn(-10.0, 55.0)) })
         }
 
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(bottom = io.atmos.weather.ui.workspaceBottomPadding(0.dp)).padding(horizontal = 12.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {

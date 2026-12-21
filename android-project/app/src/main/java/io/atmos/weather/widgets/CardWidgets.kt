@@ -155,31 +155,49 @@ internal fun cardRemote(context: Context, d: OpticalWidgetData, pic: CardPicture
         removeAllViews(R.id.card_buddy)
         pic.buddy?.let { spot ->
             at(R.id.card_buddy, spot, true)
-            addView(R.id.card_buddy, q3Remote(context, Q3Resources.of(pic.buddyKind, palette(pic)), reaction, motion, spot.w))
-            val pat = android.app.PendingIntent.getBroadcast(context, 7301, Intent(context, BuddyPetReceiver::class.java),
-                android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE)
-            setOnClickPendingIntent(R.id.card_buddy, pat)
+            if (quakeBull(d)) {
+                // r142: during an earthquake warning, and for half an hour after a new earthquake report,
+                // the buddy becomes the quake bull (地牛) again. The r89 cards had dropped it: only the old
+                // buddy scene drew it, and no widget on a home screen uses that scene any more.
+                // A tap goes to the card, which opens the earthquake centre.
+                addView(R.id.card_buddy, bullRemote(context, d, motion))
+                setContentDescription(R.id.card_buddy, tr(if (d.events.any { it.kind == WidgetEvent.Kind.EEW }) "地震速報中 · 地牛" else "最新地震報告 · 地牛"))
+                return@let
+            }
+            val entry = Q3Resources.of(pic.buddyKind, palette(pic))
+            addView(R.id.card_buddy, q3Remote(context, entry, reaction, motion, spot.w))
+            // r142: the tap carries this buddy's reactions, so the receiver can show one at once.
+            setOnClickPendingIntent(R.id.card_buddy, BuddyPatInstant.q3Pat(context, entry.reactions, spot.w, motion))
             setContentDescription(R.id.card_buddy, tr("天氣夥伴，輕點摸摸頭"))
         }
     }
 
 private fun palette(pic: CardPicture) = pic.palette
 
+/** An earthquake warning, or an earthquake report from the last half hour, is showing on the widgets. */
+internal fun quakeBull(d: OpticalWidgetData): Boolean =
+    d.events.any { it.kind == WidgetEvent.Kind.EEW || it.kind == WidgetEvent.Kind.QUAKE }
+
 /** The Q character: idle animation, one of six tap reactions (with a reply when there is room), or standing still. */
 internal fun q3Remote(context: Context, entry: Q3Resources.Entry, reaction: String?, motion: Boolean, sideDp: Float): RemoteViews {
     if (!motion) return RemoteViews(context.packageName, R.layout.widget_q3_still).apply { setImageViewResource(R.id.q3_still, entry.still) }
     if (reaction == null) return RemoteViews(context.packageName, entry.idle)
-    // Each pat picks its own reaction (hop, spin, hearts, laugh, wave or shy).
-    val until = context.getSharedPreferences("thinn_buddy_mood", 0).getLong("react_until", 0L)
-    val pick = entry.reactions[abs((until / 997L).toInt()) % entry.reactions.size]
-    return RemoteViews(context.packageName, pick).apply {
+    return q3ReactionRemote(context, q3Pick(context, entry.reactions), reaction, sideDp)
+}
+
+/** Each pat picks its own reaction (hop, spin, hearts, laugh, wave or shy), the same for every redraw of one pat. */
+internal fun q3Pick(context: Context, reactions: IntArray): Int =
+    reactions[abs((BuddyMood.reactionSeed(context) / 997L).toInt()) % reactions.size]
+
+/** One reaction of the Q character, with the reply above it when there is room. */
+internal fun q3ReactionRemote(context: Context, layout: Int, reaction: String, sideDp: Float): RemoteViews =
+    RemoteViews(context.packageName, layout).apply {
         if (sideDp >= 60f) {
             setTextViewText(R.id.q3_say, tr(reaction))
             setTextViewTextSize(R.id.q3_say, TypedValue.COMPLEX_UNIT_DIP, (sideDp * .15f).coerceIn(10f, 13f))
             setViewVisibility(R.id.q3_say, View.VISIBLE)
         }
     }
-}
 
 class ThinnAirWidget : CardWidget(CardKind.AIR)
 class ThinnAirWidgetReceiver : SyncedWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = ThinnAirWidget() }

@@ -202,9 +202,11 @@ class BuddyPetReceiver:android.content.BroadcastReceiver(){
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob()+kotlinx.coroutines.Dispatchers.IO).launch {
             try {
                 kotlinx.coroutines.withTimeoutOrNull(PAT_BUDGET_MS) {
+                    runCatching{feel(app)}
                     val line=runCatching{BuddyMood.pet(app)}.getOrNull()?:return@withTimeoutOrNull
                     runCatching{BuddyMood.startReaction(app,line)}
-                    runCatching{feel(app)}
+                    // r142: the buddy jumps and answers right away, before the full redraw.
+                    runCatching{BuddyPatInstant.show(app,intent,line)}
                     runCatching{BuddyPetRedraw.schedule(app)}
                 }
             } finally {pending.finish()}
@@ -229,6 +231,41 @@ class BuddyPetReceiver:android.content.BroadcastReceiver(){
 }
 
 /**
+ * r142: a tap answers at once. Drawing all the widgets again takes a moment, so the receiver first
+ * changes only the buddy in place (AppWidgetManager.partiallyUpdateAppWidget): the tapped buddy's
+ * reaction, which its tap carries, replaces the standing buddy in every card. The full redraw that
+ * follows keeps the reaction on screen until it is done, then the buddy settles as before.
+ */
+internal object BuddyPatInstant {
+    internal const val Q3_REACTIONS="q3_reactions"
+    internal const val SIDE="side_dp"
+    /** The tap on a card's Q character: it carries that character's reactions and its size. */
+    fun q3Pat(context:Context,reactions:IntArray,sideDp:Float,motion:Boolean):android.app.PendingIntent {
+        val intent=android.content.Intent(context,BuddyPetReceiver::class.java)
+        if(motion&&reactions.isNotEmpty())intent.putExtra(Q3_REACTIONS,reactions).putExtra(SIDE,sideDp)
+        // One PendingIntent per kind of buddy and size; the same request code would share one set of extras.
+        val code=7302+Math.floorMod(31*reactions.contentHashCode()+(sideDp*10f).toInt()+(if(motion)1 else 0),40_000)
+        return android.app.PendingIntent.getBroadcast(context,code,intent,
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE)
+    }
+    /** Shows the reaction in place in every widget that has a card buddy; the rest of each widget is left as it is. */
+    fun show(context:Context,intent:android.content.Intent,line:String) {
+        val reactions=intent.getIntArrayExtra(Q3_REACTIONS)?.takeIf{it.isNotEmpty()}?:return
+        val side=intent.getFloatExtra(SIDE,0f)
+        val manager=android.appwidget.AppWidgetManager.getInstance(context)
+        val ids=manager.getInstalledProvidersForPackage(context.packageName,null)
+            .flatMap{manager.getAppWidgetIds(it.provider).toList()}.distinct()
+        if(ids.isEmpty())return
+        val views=RemoteViews(context.packageName,R.layout.widget_q3_still).apply {
+            removeAllViews(R.id.card_buddy)
+            addView(R.id.card_buddy,q3ReactionRemote(context,q3Pick(context,reactions),line,side))
+        }
+        // A widget whose launcher view cannot take it simply waits for the full redraw.
+        for(id in ids)runCatching{manager.partiallyUpdateAppWidget(id,views)}
+    }
+}
+
+/**
  * The two widget redraws a pat needs: one now (the buddy hops and answers) and one after the
  * reaction ends (it settles back). Both run in WorkManager, not in the tap's broadcast.
  * Taps in quick succession share one redraw now, and each tap pushes the settle redraw back.
@@ -238,8 +275,12 @@ object BuddyPetRedraw {
     internal const val SETTLE="thinn-buddy-pet-settle"
     fun schedule(context:Context){
         val work=androidx.work.WorkManager.getInstance(context)
+        // r142: expedited, so the hop and the reply show right after the tap (an ordinary job may start
+        // seconds later); without the quota it still runs as an ordinary job.
         work.enqueueUniqueWork(NOW,androidx.work.ExistingWorkPolicy.KEEP,
-            androidx.work.OneTimeWorkRequestBuilder<BuddyPetRedrawWorker>().build())
+            androidx.work.OneTimeWorkRequestBuilder<BuddyPetRedrawWorker>()
+                .setExpedited(androidx.work.OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+                .setInputData(androidx.work.workDataOf(BuddyPetRedrawWorker.PAT to true)).build())
         work.enqueueUniqueWork(SETTLE,androidx.work.ExistingWorkPolicy.REPLACE,
             androidx.work.OneTimeWorkRequestBuilder<BuddyPetRedrawWorker>()
                 .setInitialDelay(BuddyMood.REACTION_MS+200L,java.util.concurrent.TimeUnit.MILLISECONDS).build())
@@ -248,10 +289,26 @@ object BuddyPetRedraw {
 
 class BuddyPetRedrawWorker(context:Context,params:androidx.work.WorkerParameters):androidx.work.CoroutineWorker(context,params){
     override suspend fun doWork():androidx.work.ListenableWorker.Result {
+        val app=applicationContext
         return try {
-            WidgetSync.refreshAll(applicationContext)
+            if(inputData.getBoolean(PAT,false)) {
+                // The pat's redraw: every widget drawn now shows the hop and the reply, and the
+                // 3.2 s are counted from when the last one is on screen.
+                val held=BuddyMood.holdReaction(app)
+                try {WidgetSync.refreshAll(app)} finally {if(held)BuddyMood.releaseReaction(app)}
+            } else {
+                // The settle redraw waits until the reaction is really over (it may have started late).
+                val deadline=System.currentTimeMillis()+60_000L
+                while(System.currentTimeMillis()<deadline) {
+                    val left=BuddyMood.reactionLeft(app)
+                    if(left<=0L)break
+                    kotlinx.coroutines.delay(left+150L)
+                }
+                WidgetSync.refreshAll(app)
+            }
             androidx.work.ListenableWorker.Result.success()
         } catch(cancel:kotlinx.coroutines.CancellationException){throw cancel}
         catch(_:Exception){androidx.work.ListenableWorker.Result.success()}
     }
+    companion object {internal const val PAT="pat"}
 }

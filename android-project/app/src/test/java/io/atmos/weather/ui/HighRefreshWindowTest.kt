@@ -59,9 +59,11 @@ class HighRefreshWindowTest {
             root.addView(child);activity.setContentView(root)
             HighRefreshWindow.setHighRefresh(activity,false);HighRefreshWindow.apply(activity.window,root)
             HighRefreshWindow.motion(root,true)
-            assertTrue(activity.window.attributes.preferredRefreshRate>0f)
-            if(Build.VERSION.SDK_INT>=35)assertEquals(activity.window.attributes.preferredRefreshRate,child.requestedFrameRate,0f)
-            HighRefreshWindow.motion(root,false)
+            // The vote is always given back, so a failure here never leaves the rate raised for the other tests.
+            try {
+                assertTrue(activity.window.attributes.preferredRefreshRate>0f)
+                if(Build.VERSION.SDK_INT>=35)assertEquals(activity.window.attributes.preferredRefreshRate,child.requestedFrameRate,0f)
+            } finally { HighRefreshWindow.motion(root,false) }
             assertEquals(0f,activity.window.attributes.preferredRefreshRate,0f)
             assertEquals(0,activity.window.attributes.preferredDisplayModeId)
         } finally{controller.pause().stop().destroy()}

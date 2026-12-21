@@ -99,19 +99,74 @@ object BuddyMood {
         }
     }
 
-    /** How long the hop, hearts and reply last after a pat. */
+    /** How long the hop, hearts and reply last on the widget once they are shown. */
     const val REACTION_MS = 3200L
 
+    /** r142: a pat still shows if the widget redraw comes this late (WorkManager can be slow to start). */
+    const val SHOW_WITHIN_MS = 20_000L
+
+    /** While the pat's own redraw is under way every widget keeps the reaction (see [holdReaction]). */
+    private const val HELD = Long.MAX_VALUE
+
     fun startReaction(ctx: Context, line: String, now: Long = System.currentTimeMillis()) {
-        ctx.getSharedPreferences(FILE, 0).edit().putString("react_line", line).putLong("react_until", now + REACTION_MS).apply()
+        ctx.getSharedPreferences(FILE, 0).edit().putString("react_line", line).putLong("react_at", now)
+            .putLong("react_until", now + REACTION_MS).putBoolean("react_shown", false).apply()
     }
 
-    /** The reply while the buddy is still reacting to a pat, else null. */
+    /**
+     * The reply while the buddy is still reacting to a pat, else null.
+     *
+     * Before r142 the 3.2 s were counted from the tap, but the widgets are redrawn by WorkManager,
+     * which can take longer than that to start and to draw all eight widgets; by then the reaction was
+     * already over, so a tap showed nothing and the buddy never answered. Now the reaction lasts
+     * 3.2 s from the moment a widget first shows it (or from the end of the pat's redraw).
+     */
     fun reaction(ctx: Context, now: Long = System.currentTimeMillis()): String? {
         val p = ctx.getSharedPreferences(FILE, 0)
+        val line = p.getString("react_line", null) ?: return null
+        val at = p.getLong("react_at", 0L)
         val until = p.getLong("react_until", 0L)
-        return if (now < until && until - now <= REACTION_MS) p.getString("react_line", null) else null
+        if (until == HELD) return if (now - at in 0..60_000L) line else null
+        if (until > 0L && !p.getBoolean("react_shown", true) && now - at in 0..SHOW_WITHIN_MS) {
+            p.edit().putBoolean("react_shown", true).putLong("react_until", now + REACTION_MS).apply()
+            return line
+        }
+        return if (now < until && until - now <= REACTION_MS) line else null
     }
+
+    /** The pat's redraw starts: every widget drawn until [releaseReaction] shows the reaction. */
+    fun holdReaction(ctx: Context, now: Long = System.currentTimeMillis()): Boolean {
+        val p = ctx.getSharedPreferences(FILE, 0)
+        val shown = p.getBoolean("react_shown", true)
+        val at = p.getLong("react_at", 0L)
+        val until = p.getLong("react_until", 0L)
+        val pending = (!shown && until > 0L && now - at in 0..SHOW_WITHIN_MS) || (until != HELD && now < until)
+        if (!pending || p.getString("react_line", null) == null) return false
+        p.edit().putBoolean("react_shown", true).putLong("react_until", HELD).commit()
+        return true
+    }
+
+    /** The pat's redraw is done: the reaction lasts [REACTION_MS] more from now. */
+    fun releaseReaction(ctx: Context, now: Long = System.currentTimeMillis()) {
+        val p = ctx.getSharedPreferences(FILE, 0)
+        if (p.getLong("react_until", 0L) == HELD) p.edit().putLong("react_until", now + REACTION_MS).commit()
+    }
+
+    /** How long until the reaction is over (0 when there is none). */
+    fun reactionLeft(ctx: Context, now: Long = System.currentTimeMillis()): Long {
+        val p = ctx.getSharedPreferences(FILE, 0)
+        val at = p.getLong("react_at", 0L)
+        val until = p.getLong("react_until", 0L)
+        return when {
+            p.getString("react_line", null) == null -> 0L
+            until == HELD -> if (now - at in 0..60_000L) 1_000L else 0L
+            !p.getBoolean("react_shown", true) && until > 0L && now - at in 0..SHOW_WITHIN_MS -> REACTION_MS
+            else -> (until - now).coerceIn(0L, REACTION_MS)
+        }
+    }
+
+    /** Picks which of the six reactions this pat plays (the same for every redraw of one pat). */
+    fun reactionSeed(ctx: Context): Long = ctx.getSharedPreferences(FILE, 0).let { p -> p.getLong("react_at", 0L).takeIf { it > 0L } ?: p.getLong("react_until", 0L) }
 
     /** Opening the app counts as a visit. */
     fun visit(ctx: Context, now: Long = System.currentTimeMillis()) {

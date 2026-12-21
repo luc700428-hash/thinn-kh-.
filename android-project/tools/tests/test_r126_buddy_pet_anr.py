@@ -23,4 +23,4 @@ class BuddyPatDoesNotHoldTheBroadcast(unittest.TestCase):
   self.assertIn('ExistingWorkPolicy.KEEP',self.redraw)
   self.assertIn('ExistingWorkPolicy.REPLACE',self.redraw)
   self.assertIn('setInitialDelay(BuddyMood.REACTION_MS+200L',self.redraw)
-  self.assertIn('WidgetSync.refreshAll(applicationContext)',self.worker)
+  self.assertIn('WidgetSync.refreshAll(app)',self.worker)

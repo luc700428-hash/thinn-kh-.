@@ -26,7 +26,9 @@ jobs:
     # Three machines at once, each with a third of the JVM test classes (tools/test_shard.py),
     # so the checks take about a third as long. Lint runs on the last one.
     strategy:
-      fail-fast: true
+      # r142: every machine runs to the end even when another fails, so one run lists every failing
+      # test (a failure used to cancel the other two, hiding theirs until the next run).
+      fail-fast: false
       matrix:
         shard: [0, 1, 2]
     runs-on: ubuntu-24.04
@@ -97,7 +99,8 @@ jobs:
             '-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8' \
             -Pkotlin.compiler.execution.strategy=in-process \
             :app:testDebugUnitTest $(python3 android-project/tools/test_shard.py ${{ matrix.shard }} 3) \
-            $([ "${{ matrix.shard }}" = 0 ] && echo :core:testAndroidHostTest)
+            $([ "${{ matrix.shard }}" = 0 ] && echo :core:testAndroidHostTest) \
+            || { status=$?; python3 android-project/tools/list_failed_tests.py android-project/app/build/test-results/testDebugUnitTest; exit $status; }
           [ "${{ matrix.shard }}" = 2 ] || exit 0
           gradle --no-daemon --no-configuration-cache --console=plain \
             --project-dir android-project --max-workers=1 \
@@ -669,3 +672,11 @@ jobs:
             --target "$GITHUB_SHA" --title "$release_title" \
             --notes-file "$notes_file" --latest
           [[ "$(gh release view "v$version" --repo "$GITHUB_REPOSITORY" --json isPrerelease --jq .isPrerelease)" == 'false' ]]
+      - name: Tell installed apps a new version is out (Firebase push)
+        # r142: phones start looking at Google Play at once and keep looking until Play offers the
+        # update, then show the notice. Skips itself when the Firebase secret is not set.
+        if: github.event_name == 'workflow_dispatch' && env.SIGN_READY == 'true' && inputs.publish_release == true
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          THINN_FIREBASE_PROJECT_ID: ${{ vars.THINN_FIREBASE_PROJECT_ID }}
+        run: python3 android-project/tools/send_update_push.py "26.0.$GITHUB_RUN_NUMBER"

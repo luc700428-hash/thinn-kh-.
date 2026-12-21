@@ -131,6 +131,22 @@ class CardWidgetsRenderingTest {
         assertTrue(descendants(still).none { it is ProgressBar })
     }
 
+    @Test fun aQuakeReportOrWarningTurnsTheCharacterIntoTheQuakeBull() {
+        theme(CardTheme.Mode.LIGHT)
+        val report = WidgetEvent.Event(WidgetEvent.Kind.QUAKE, "M 4.8 · 花蓮縣近海", "中央氣象署地震報告 · 最大震度 4", now + WidgetEvent.QUAKE_MS)
+        val warning = WidgetEvent.Event(WidgetEvent.Kind.EEW, "地震速報 · 規模 6.1", "花蓮縣近海 · 最大震度 5 強", now + 60_000)
+        for (event in listOf(report, warning)) for (kind in listOf(CardKind.WEATHER, CardKind.CITY, CardKind.HOURLY)) {
+            val (bmp, view) = render(kind, data(WeatherCondition.CLEAR, true, listOf(event)), 360f, 170f, null)
+            val all = descendants(view)
+            assertTrue("$kind ${event.kind} shows the bull", all.any { it.id == io.atmos.weather.R.id.buddy_bull && it.visibility == View.VISIBLE })
+            assertTrue("$kind ${event.kind} hides the Q character", all.none { it is ProgressBar && it.visibility == View.VISIBLE })
+            save(bmp, "quake-bull-${kind.name.lowercase()}-${event.kind.name.lowercase()}")
+        }
+        // Back to the Q character once the event is over.
+        val (_, calm) = render(CardKind.WEATHER, data(WeatherCondition.CLEAR, true), 360f, 170f, null)
+        assertTrue(descendants(calm).none { it.id == io.atmos.weather.R.id.buddy_bull })
+    }
+
     @Test fun everyWeatherHasItsCharacterAndTheAirWidgetMasksUp() {
         theme(CardTheme.Mode.DARK)
         val cases = listOf(WeatherCondition.CLEAR to true, WeatherCondition.CLEAR to false, WeatherCondition.PARTLY_CLOUDY to false, WeatherCondition.CLOUDY to true,

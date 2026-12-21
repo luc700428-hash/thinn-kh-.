@@ -22,7 +22,11 @@ class EarthquakeReportWorker(ctx: Context, params: WorkerParameters): CoroutineW
     override suspend fun doWork(): Result {
         val ctx = applicationContext
         val prefs=ctx.getSharedPreferences("thinn_seismic_v15",Context.MODE_PRIVATE)
-        if (!prefs.getBoolean("earthquake_report_notify",false) || !SeismicAlertPolicy.alertEnabled(ctx,SeismicAlertPolicy.Scenario.REPORT)) return Result.success()
+        // r142: the widgets' quake bull no longer depends on report notifications. Before, a new report
+        // reached the widgets only when 地震報告通知 was on (it is off by default), the report was at
+        // least the notification's magnitude (4.5) and notifications were allowed, so most phones never
+        // saw the bull after a report.
+        val notify=prefs.getBoolean("earthquake_report_notify",false) && SeismicAlertPolicy.alertEnabled(ctx,SeismicAlertPolicy.Scenario.REPORT)
         val official = runCatching { CwaEarthquakeRepository.latest(ctx) }.getOrNull()
         val isOfficial = !official.isNullOrEmpty()
         val reports = if (isOfficial) official!! else try { ExpTechPublicEarthquakeReports.latest() } catch (_:Exception) { return Result.retry() }
@@ -37,15 +41,17 @@ class EarthquakeReportWorker(ctx: Context, params: WorkerParameters): CoroutineW
         // Always update cursor so old events do not repeatedly notify.
         prefs.edit().putString("last_report_id",latest.id).apply()
         val age = Instant.now().epochSecond - latest.origin.epochSecond
-        if (age !in 0L..3600L || !PermissionGuide.canNotify(ctx)) return Result.success()
+        if (age !in 0L..3600L) return Result.success()
+        // Every widget shows the new report (with the quake bull) for half an hour, then returns to the weather.
+        if (widgetShows(isOfficial,latest.magnitude))
+            io.atmos.weather.widgets.WidgetEvent.quake(ctx,"M ${"%.1f".format(java.util.Locale.US,latest.magnitude)} · ${SeismicDisplayFormat.location(latest.location)}",
+                "${if(isOfficial) "中央氣象署地震報告" else "第三方地震報告"} · 最大震度 ${latest.maxIntensity?:"—"}")
+        if (!notify || !PermissionGuide.canNotify(ctx)) return Result.success()
         val minMagnitude = prefs.getFloat("report_min_magnitude",4.5f)
         if (latest.magnitude < minMagnitude) return Result.success()
         // The weather home can surface a recent official report even after the
         // notification is dismissed; newer verified reports replace previous ones.
         RecentEarthquakeNoticeStore.save(ctx,latest,isOfficial)
-        // Every widget shows the new report for half an hour, then returns to the weather.
-        io.atmos.weather.widgets.WidgetEvent.quake(ctx,"M ${"%.1f".format(java.util.Locale.US,latest.magnitude)} · ${SeismicDisplayFormat.location(latest.location)}",
-            "${if(isOfficial) "中央氣象署地震報告" else "第三方地震報告"} · 最大震度 ${latest.maxIntensity?:"—"}")
         SeismicAlertPolicy.ensureChannels(ctx)
         val intent=PendingIntent.getActivity(ctx,18015,
             Intent(ctx,MainActivity::class.java).putExtra("open_earthquake_center",true),
@@ -75,6 +81,9 @@ class EarthquakeReportWorker(ctx: Context, params: WorkerParameters): CoroutineW
         return Result.success()
     }
     companion object {
+        /** Every official report reaches the widgets (each is a felt quake); a third-party one from M 4.0. */
+        internal fun widgetShows(official:Boolean,magnitude:Double):Boolean = official || magnitude >= 4.0
+
         fun schedule(context:Context) {
             val req=PeriodicWorkRequestBuilder<EarthquakeReportWorker>(15,TimeUnit.MINUTES).build()
             WorkManager.getInstance(context).enqueueUniquePeriodicWork("thinn_cwa_eq_reports_v15",ExistingPeriodicWorkPolicy.KEEP,req)

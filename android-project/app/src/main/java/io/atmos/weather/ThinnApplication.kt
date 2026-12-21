@@ -17,6 +17,8 @@ class ThinnApplication:Application() {
         for (name in WARM_PREFERENCES) getSharedPreferences(name, MODE_PRIVATE)
         // Code shared with the iPhone app reads settings and bundled files through this.
         io.atmos.weather.core.AndroidApp.init(this)
+        // r142: Firebase is ready in every process, so a release push that starts the app is handled.
+        runCatching { io.atmos.weather.push.SeismicPushRegistration.init(this) }
         io.atmos.weather.ui.Temp.onUnitChanged = { io.atmos.weather.widgets.WidgetSync.refreshCached(this) }
         MainThreadWatch.start(this)
         io.atmos.weather.ui.AppThemeColors.initialize(this)

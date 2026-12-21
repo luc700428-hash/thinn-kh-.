@@ -22,8 +22,15 @@ import io.atmos.weather.notifications.XiaomiFocusBridge
 class ThinnFirebaseMessagingService: FirebaseMessagingService() {
     override fun onNewToken(token:String) {
         if(SeismicPushRegistration.optedIn(this)) SeismicPushRegistration.register(this, token)
+        if(UpdatePushTopic.wanted(this)) UpdatePushTopic.follow(this,true)
     }
     override fun onMessageReceived(message:RemoteMessage) {
+        // r142: a new version was published. Nothing is shown from the push itself; the app looks at
+        // Google Play now and keeps looking until Play offers the update.
+        if(message.data["kind"]==UpdatePushTopic.KIND) {
+            runCatching{io.atmos.weather.update.UpdateCheckWorker.checkNow(applicationContext,message.data["version"])}
+            return
+        }
         if(!SeismicPushRegistration.optedIn(this)) return
         val d=message.data
         if(d["kind"] != "EEW") return // no accidental critical notifications from routine push
