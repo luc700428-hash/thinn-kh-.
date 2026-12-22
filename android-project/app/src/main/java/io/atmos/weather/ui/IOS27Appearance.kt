@@ -75,7 +75,7 @@ fun IOS27RoundControl(label: String, onClick: () -> Unit, modifier: Modifier = M
         .border(0.8.dp, Brush.linearGradient(listOf(Color.White.copy(alpha=.62f),
             Color.White.copy(alpha=.18f), Color.Transparent)), CircleShape)
         .thinnSpecularEdge(21.dp)
-        .clickable(interactionSource=interaction,indication=null) {
+        .clickable(interactionSource=interaction,indication=io.atmos.weather.ui.PressOrigin) {
             feedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             onClick()
         }, contentAlignment=Alignment.Center) {

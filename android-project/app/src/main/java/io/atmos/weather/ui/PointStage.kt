@@ -97,8 +97,13 @@ internal fun PointField(modifier: Modifier, key: Any?, tilt: Float = 1f, cell: D
         if (systemStillsMotion()) { clock.floatValue = still; awaitSystemMotion() }
         // Goes on from where it was, so scrolling a field away and back does not restart its story; a new story starts at its beginning.
         val from = clock.floatValue.let { if (story[0] != key || !cost.ran) 0f else it }; cost.ran = true; story[0] = key
-        val start = withFrameNanos { it }; var last = start; clock.floatValue = from
-        while (true) { last = awaitDecorFrame(last, if (cost.heavy) minOf(60, DecorFrames.AMBIENT) else DecorFrames.AMBIENT); clock.floatValue = from + (last - start) / 1e9f }
+        var start = withFrameNanos { it }; var last = start; clock.floatValue = from
+        while (true) {
+            val now = awaitDecorFrame(last, if (cost.heavy) minOf(60, DecorFrames.AMBIENT) else DecorFrames.AMBIENT)
+            // Holds still while its page travels, and goes on from the same moment.
+            if (FluidMotion.busy) start += now - last else clock.floatValue = from + (now - start) / 1e9f
+            last = now
+        }
     }
     val holder = remember(key, tilt, cell) { arrayOfNulls<Any>(2) }
     Canvas(modifier.onGloballyPositioned { val b = it.boundsInWindow(); seen = b.width > 1f && b.height > 1f }
@@ -120,6 +125,8 @@ internal fun PointField(modifier: Modifier, key: Any?, tilt: Float = 1f, cell: D
         cost.took(System.nanoTime() - began)
     }
 }
+/** Spacing of the points where a sign, an icon or a number is shown: fine enough for clean strokes. */
+internal val PointSignCell = 6.5.dp
 private const val TAPS = 4
 
 /** If working out a field takes a phone too long, it runs at 60 a second instead of the top rate, so the page itself stays smooth. */

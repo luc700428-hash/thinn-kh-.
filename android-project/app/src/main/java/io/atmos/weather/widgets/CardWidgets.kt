@@ -165,9 +165,9 @@ internal fun cardRemote(context: Context, d: OpticalWidgetData, pic: CardPicture
                 return@let
             }
             val entry = Q3Resources.of(pic.buddyKind, palette(pic))
-            addView(R.id.card_buddy, q3Remote(context, entry, reaction, motion, spot.w))
+            addView(R.id.card_buddy, q3Remote(context, entry, reaction, motion, spot.w, spot.x - SPEECH_EDGE))
             // r142: the tap carries this buddy's reactions, so the receiver can show one at once.
-            setOnClickPendingIntent(R.id.card_buddy, BuddyPatInstant.q3Pat(context, entry.reactions, spot.w, motion))
+            setOnClickPendingIntent(R.id.card_buddy, BuddyPatInstant.q3Pat(context, entry.reactions, spot.w, motion, spot.x))
             setContentDescription(R.id.card_buddy, tr("天氣夥伴，輕點摸摸頭"))
         }
     }
@@ -179,10 +179,10 @@ internal fun quakeBull(d: OpticalWidgetData): Boolean =
     d.events.any { it.kind == WidgetEvent.Kind.EEW || it.kind == WidgetEvent.Kind.QUAKE }
 
 /** The Q character: idle animation, one of six tap reactions (with a reply when there is room), or standing still. */
-internal fun q3Remote(context: Context, entry: Q3Resources.Entry, reaction: String?, motion: Boolean, sideDp: Float): RemoteViews {
+internal fun q3Remote(context: Context, entry: Q3Resources.Entry, reaction: String?, motion: Boolean, sideDp: Float, roomDp: Float = 0f): RemoteViews {
     if (!motion) return RemoteViews(context.packageName, R.layout.widget_q3_still).apply { setImageViewResource(R.id.q3_still, entry.still) }
     if (reaction == null) return RemoteViews(context.packageName, entry.idle)
-    return q3ReactionRemote(context, q3Pick(context, entry.reactions), reaction, sideDp)
+    return q3ReactionRemote(context, q3Pick(context, entry.reactions), reaction, sideDp, roomDp)
 }
 
 /**
@@ -196,26 +196,53 @@ internal fun q3Pick(context: Context, reactions: IntArray): Int {
 }
 
 /**
- * Text size of the reply so the whole catchphrase fits in the bubble (26.1): one line when it can be
- * read at 11 dp or more, else two lines. It used to be cut off with "…" on small widgets.
+ * Where the reply goes, in dp, for a buddy [side] wide with [room] free to its left: the words' size,
+ * how far it reaches to the left of the buddy, and how much the buddy steps down for it.
  */
-internal fun bubbleFont(words: String, sideDp: Float): Float {
-    val units = words.sumOf { if (it.code >= 0x2e80) 1.0 else .58 }.toFloat().coerceAtLeast(1f)
-    val room = (sideDp - 18f).coerceAtLeast(30f)
-    val one = room / units
-    return (if (one >= 11f) one else room * 1.8f / units).coerceIn(9f, 14f)
-}
-
-/** One reaction of the Q character, with the reply above it when there is room. */
-internal fun q3ReactionRemote(context: Context, layout: Int, reaction: String, sideDp: Float): RemoteViews =
-    RemoteViews(context.packageName, layout).apply {
-        if (sideDp >= 60f) {
-            val words = tr(reaction)
-            setTextViewText(R.id.q3_say, words)
-            setTextViewTextSize(R.id.q3_say, TypedValue.COMPLEX_UNIT_DIP, bubbleFont(words, sideDp))
-            setViewVisibility(R.id.q3_say, View.VISIBLE)
+internal data class Speech(val font: Float, val lines: Int, val reach: Float, val height: Float, val down: Float) {
+    companion object {
+        private const val SIDES = 19f
+        /**
+         * The whole catchphrase, beside or above the face and never over it (2026-12-22: two lines hid
+         * the eyes). One line when it can be read at 11 dp or more, using the room at the left; else two.
+         */
+        fun of(words: String, side: Float, room: Float): Speech {
+            val units = words.sumOf { if (it.code >= 0x2e80) 1.0 else .60 }.toFloat().coerceAtLeast(1f)
+            val most = side + room.coerceIn(0f, side * 1.3f)
+            val one = ((most - SIDES) / units).coerceAtMost(13.5f); val lines = if (one >= 11f) 1 else 2
+            val font = if (lines == 1) one else ((most - SIDES) * 1.72f / units).coerceIn(9f, 13f)
+            val width = (if (lines == 1) units * font else minOf(units * font, most - SIDES)) + SIDES
+            val height = lines * font * 1.33f + 6f
+            // Every character leaves the upper eighth of its place empty; the reply may use that.
+            return Speech(font, lines, (width - side).coerceIn(0f, most - side), height, ((height - side * .12f) / .88f).coerceIn(0f, side * .55f))
         }
     }
+}
+
+/**
+ * One reaction of the Q character, with the reply above it when there is room. The reply may reach out
+ * of the buddy's own place, up to [roomDp] to the left.
+ */
+internal fun q3ReactionRemote(context: Context, layout: Int, reaction: String, sideDp: Float, roomDp: Float = 0f): RemoteViews =
+    RemoteViews(context.packageName, layout).apply {
+        if (sideDp >= 60f) {
+            val words = tr(reaction); val s = Speech.of(words, sideDp, roomDp); val px = context.resources.displayMetrics.density
+            setTextViewText(R.id.q3_say, words)
+            setTextViewTextSize(R.id.q3_say, TypedValue.COMPLEX_UNIT_DIP, s.font)
+            setInt(R.id.q3_say, "setMaxLines", s.lines)
+            setViewVisibility(R.id.q3_say, View.VISIBLE)
+            // The buddy stays where it stood, a little smaller, its head just under the words.
+            setViewPadding(R.id.q3_actor, 0, (s.down * px).toInt(), 0, 0)
+            // Margins below zero let the reply be wider than the buddy's place, its right end kept over the buddy.
+            if (s.reach > .5f) {
+                setViewLayoutMargin(R.id.q3_say, RemoteViews.MARGIN_LEFT, -s.reach * .75f, TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutMargin(R.id.q3_say, RemoteViews.MARGIN_RIGHT, -s.reach * .25f, TypedValue.COMPLEX_UNIT_DIP)
+            }
+        }
+    }
+
+/** The reply keeps this far from the card's edge. */
+internal const val SPEECH_EDGE = 6f
 
 class ThinnAirWidget : CardWidget(CardKind.AIR)
 class ThinnAirWidgetReceiver : SyncedWidgetReceiver() { override val glanceAppWidget: GlanceAppWidget = ThinnAirWidget() }

@@ -95,7 +95,7 @@ private fun GlassPill(onClick:()->Unit, modifier:Modifier, enabled:Boolean,
         .background(glassTint(base,opaque,clear))
         .border(border ?: androidx.compose.foundation.BorderStroke(.5.dp,LiquidMaterial.edge(dark)),corner)
         .drawWithContent { drawContent(); liquidGlow(press,radiusPx,dark) }
-        .clickable(interactionSource=interaction,indication=null,enabled=enabled,role=androidx.compose.ui.semantics.Role.Button,onClick={
+        .clickable(interactionSource=interaction,indication=io.atmos.weather.ui.PressOrigin,enabled=enabled,role=androidx.compose.ui.semantics.Role.Button,onClick={
             haptics?.play(HapticEngine.Event.TAP); onClick()
         })
         .padding(padding), horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically,
@@ -147,7 +147,7 @@ fun GlassIconButton(onClick:()->Unit,modifier:Modifier=Modifier,enabled:Boolean=
         .background(glassTint(fill,opaque,if(pressed)(if(dark).55f else .92f) else if(dark).5f else .66f))
         .border(.5.dp,LiquidMaterial.edge(dark),CircleShape)
         .drawWithContent { drawContent(); liquidGlow(press,size.minDimension/2,dark) }
-        .clickable(interactionSource=interaction,indication=null,enabled=enabled,onClick={
+        .clickable(interactionSource=interaction,indication=io.atmos.weather.ui.PressOrigin,enabled=enabled,onClick={
             haptics?.play(HapticEngine.Event.TAP); onClick()
         }),contentAlignment=Alignment.Center){
         CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides

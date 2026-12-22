@@ -235,26 +235,27 @@ class BuddyPetReceiver:android.content.BroadcastReceiver(){
 internal object BuddyPatInstant {
     internal const val Q3_REACTIONS="q3_reactions"
     internal const val SIDE="side_dp"
+    internal const val PLACE="place_dp"
     /** The tap on a card's Q character: it carries that character's reactions and its size. */
-    fun q3Pat(context:Context,reactions:IntArray,sideDp:Float,motion:Boolean):android.app.PendingIntent {
+    fun q3Pat(context:Context,reactions:IntArray,sideDp:Float,motion:Boolean,xDp:Float=0f):android.app.PendingIntent {
         val intent=android.content.Intent(context,BuddyPetReceiver::class.java)
-        if(motion&&reactions.isNotEmpty())intent.putExtra(Q3_REACTIONS,reactions).putExtra(SIDE,sideDp)
+        if(motion&&reactions.isNotEmpty())intent.putExtra(Q3_REACTIONS,reactions).putExtra(SIDE,sideDp).putExtra(PLACE,xDp)
         // One PendingIntent per kind of buddy and size; the same request code would share one set of extras.
-        val code=7302+Math.floorMod(31*reactions.contentHashCode()+(sideDp*10f).toInt()+(if(motion)1 else 0),40_000)
+        val code=7302+Math.floorMod(31*(31*reactions.contentHashCode()+(sideDp*10f).toInt())+(xDp*10f).toInt()*2+(if(motion)1 else 0),40_000)
         return android.app.PendingIntent.getBroadcast(context,code,intent,
             android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE)
     }
     /** Shows the reaction in place in every widget that has a card buddy; the rest of each widget is left as it is. */
     fun show(context:Context,intent:android.content.Intent,line:String) {
         val reactions=intent.getIntArrayExtra(Q3_REACTIONS)?.takeIf{it.isNotEmpty()}?:return
-        val side=intent.getFloatExtra(SIDE,0f)
+        val side=intent.getFloatExtra(SIDE,0f);val place=intent.getFloatExtra(PLACE,0f)
         val manager=android.appwidget.AppWidgetManager.getInstance(context)
         val ids=manager.getInstalledProvidersForPackage(context.packageName,null)
             .flatMap{manager.getAppWidgetIds(it.provider).toList()}.distinct()
         if(ids.isEmpty())return
         val views=RemoteViews(context.packageName,R.layout.widget_q3_still).apply {
             removeAllViews(R.id.card_buddy)
-            addView(R.id.card_buddy,q3ReactionRemote(context,q3Pick(context,reactions),line,side))
+            addView(R.id.card_buddy,q3ReactionRemote(context,q3Pick(context,reactions),line,side,place-SPEECH_EDGE))
         }
         // A widget whose launcher view cannot take it simply waits for the full redraw.
         for(id in ids)runCatching{manager.partiallyUpdateAppWidget(id,views)}

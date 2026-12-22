@@ -46,6 +46,8 @@ fun Modifier.iosAppear(index:Int=0):Modifier=if(LiquidGlassKit.softwareRenderedD
     // Emulators draw through SwiftShader: twenty tiles fading at once (each faded layer is its own
     // offscreen buffer per frame) can crash the emulator's host renderer, so they appear at once.
     val reduce=rememberAppleReduceMotion()
+    // A page that opens out of what was tapped arrives whole: its cards do not come in one by one on top of that.
+    if(LocalAppearInPlace.current)return@composed this
     val progress=remember{androidx.compose.animation.core.Animatable(if(reduce)1f else 0f)}
     LaunchedEffect(reduce){
         if(reduce)progress.snapTo(1f)
@@ -74,6 +76,7 @@ fun Modifier.iosHeartbeat(key:Any?,strong:Boolean=false):Modifier=composed{
 
 /** Hands out 0, 1, 2… to the cards of one page so they settle in one after another. */
 class AppearSequence { private var next = 0; fun take(): Int = next++ }
+val LocalAppearInPlace = staticCompositionLocalOf { false }
 val LocalAppearSequence = staticCompositionLocalOf<AppearSequence?> { null }
 
 /**

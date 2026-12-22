@@ -242,7 +242,7 @@ private fun UpdateArt(state: NextOtaState, version: String) {
     val ink = animateColorAsState(accent, tween(500), label = "update-ink")
     val number = version.removePrefix("v").split('.').take(2).joinToString(".").ifBlank { "26" }; val mask = rememberPointMask(number)
     Box(Modifier.fillMaxWidth().height(200.dp)) {
-        PointField(Modifier.matchParentSize(), number, cell = 9.dp, touch = accent, make = { PointScenes.Update(it, mask, { ink.value }, { busy.value }, { if (progress == null) -1f else filled.value }) })
+        PointField(Modifier.matchParentSize(), number, tilt = 0f, cell = io.atmos.weather.ui.PointSignCell, touch = accent, make = { PointScenes.Update(it, mask, { ink.value }, { busy.value }, { if (progress == null) -1f else filled.value }) })
         val badge: Pair<androidx.compose.ui.graphics.vector.ImageVector, Color>? = when (state) {
             NextOtaState.UpToDate, NextOtaState.Completed, NextOtaState.ReadyToInstall -> Icons.Rounded.Check to IOSColors.green
             is NextOtaState.Available -> Icons.Rounded.ArrowDownward to IOSColors.blue

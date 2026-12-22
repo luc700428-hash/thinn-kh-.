@@ -131,6 +131,28 @@ class CardWidgetsRenderingTest {
         assertTrue(descendants(still).none { it is ProgressBar })
     }
 
+    /** 2026-12-22: a two-line reply lay over the buddy's eyes. */
+    @Test fun aReplyNeverCoversTheFace() {
+        theme(CardTheme.Mode.DARK)
+        for (words in listOf("好癢～哈哈哈！", "67～67～", "也太扯了吧！", "好 Chill～", "Lately everything feels so easy")) for (side in listOf(60f, 72f, 96f, 140f)) for (room in listOf(0f, 40f, 200f)) {
+            val s = Speech.of(words, side, room)
+            // Every character's head starts below an eighth of its place.
+            val head = s.down + (side - s.down) * .12f
+            if (s.down < side * .55f) assertTrue("$words $side $room: ${s.height} over $head", s.height <= head + .1f)
+            assertTrue("too small to read: $s", s.font >= 9f); assertTrue(s.reach <= maxOf(0f, room) + .1f)
+        }
+        var n = 0
+        for ((w, h) in listOf(360f to 170f, 360f to 360f, 170f to 170f)) for (words in listOf("好癢～哈哈哈！", "看我浪子踢球！")) {
+            val (bmp, view) = render(CardKind.WEATHER, data(WeatherCondition.CLOUDY, true), w, h, null, reaction = words)
+            val all = descendants(view); val say = all.firstOrNull { it.id == io.atmos.weather.R.id.q3_say && it.visibility == View.VISIBLE } as? android.widget.TextView ?: continue
+            val actor = all.first { it.id == io.atmos.weather.R.id.q3_actor }; save(bmp, "speech-${w.toInt()}x${h.toInt()}-${n++}")
+            assertEquals("cut off", 0, say.layout.getEllipsisCount(say.layout.lineCount - 1))
+            val head = actor.paddingTop + (actor.height - actor.paddingTop) * .12f
+            assertTrue("$words covers the face: ${say.bottom} over $head", say.bottom <= head + 3f)
+        }
+        assertTrue(n > 0)
+    }
+
     @Test fun aQuakeReportOrWarningTurnsTheCharacterIntoTheQuakeBull() {
         theme(CardTheme.Mode.LIGHT)
         val report = WidgetEvent.Event(WidgetEvent.Kind.QUAKE, "M 4.8 · 花蓮縣近海", "中央氣象署地震報告 · 最大震度 4", now + WidgetEvent.QUAKE_MS)

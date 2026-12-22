@@ -1,6 +1,5 @@
 package io.atmos.weather.ui
 
-import androidx.compose.ui.geometry.Offset
 import io.atmos.weather.radar.RadarMotionField
 import io.atmos.weather.update.PlayUpdates
 import org.junit.Assert.*
@@ -8,18 +7,39 @@ import org.junit.Test
 
 /** 26.1: the continuous page motion, the version names and the shared radar motion. */
 class FluidMotionTest {
-    @Test fun pageGrowsOutOfTheTappedSpotAndEndsSquareAndWhole() {
-        val closed = FluidMotion.pose(0f, Offset(300f, 900f), 1000f, 2000f, reduce = false)
-        assertEquals(FluidMotion.START_SCALE, closed.scale, 1e-4f)
-        assertEquals(.3f, closed.pivotX, 1e-4f); assertEquals(.45f, closed.pivotY, 1e-4f)
-        assertEquals(0f, closed.alpha, 0f); assertEquals(1f, closed.round, 1e-4f)
-        val open = FluidMotion.pose(1f, Offset(300f, 900f), 1000f, 2000f, reduce = false)
-        assertEquals(1f, open.scale, 1e-4f); assertEquals(1f, open.alpha, 0f); assertEquals(0f, open.round, 0f)
-        // Without a recent tap it grows from the middle; scale only ever grows with openness.
-        assertEquals(.5f, FluidMotion.pose(.5f, null, 1000f, 2000f, false).pivotX, 0f)
-        var last = 0f
-        for (i in 0..100) { val s = FluidMotion.pose(i / 100f, null, 1f, 1f, false).scale; assertTrue(s >= last); last = s }
-        assertEquals(1f, FluidMotion.pose(.3f, null, 1f, 1f, reduce = true).scale, 0f)
+    private val row = androidx.compose.ui.geometry.Rect(40f, 600f, 960f, 760f)
+    private fun pose(p: Float, held: Float = 0f, x: Float = 0f, y: Float = 0f, box: androidx.compose.ui.geometry.Rect? = row, reduce: Boolean = false) = FluidMotion.pose(p, box, 1000f, 2000f, 3f, held, x, y, reduce)
+
+    @Test fun theTappedRowItselfBecomesThePage() {
+        val closed = pose(0f)
+        assertEquals(40f, closed.left, 0f); assertEquals(600f, closed.top, 0f); assertEquals(960f, closed.right, 0f); assertEquals(760f, closed.bottom, 0f)
+        assertEquals(0f, closed.alpha, 0f); assertEquals(FluidMotion.BOX_CORNER_DP * 3f, closed.corner, .01f)
+        val open = pose(1f)
+        assertEquals(0f, open.left, 0f); assertEquals(0f, open.top, 0f); assertEquals(1000f, open.right, 0f); assertEquals(2000f, open.bottom, 0f)
+        assertEquals(1f, open.alpha, 0f); assertEquals(0f, open.corner, 0f); assertTrue(open.still)
+        // Every edge only ever travels towards the edge of the screen, and nothing jumps.
+        var last = closed
+        for (i in 1..200) {
+            val now = pose(i / 200f)
+            assertTrue(now.left <= last.left && now.top <= last.top && now.right >= last.right && now.bottom >= last.bottom)
+            assertTrue(last.left - now.left < 12f && now.bottom - last.bottom < 12f && kotlin.math.abs(now.corner - last.corner) < 12f); last = now
+        }
+        // Without a recent tap it is a card in the middle; with reduced motion it only fades.
+        assertEquals(500f, pose(.3f, box = null).let { (it.left + it.right) / 2 }, .01f)
+        pose(.3f, reduce = true).let { assertEquals(0f, it.left, 0f); assertEquals(1000f, it.width, 0f); assertEquals(.3f, it.alpha, 0f) }
+    }
+
+    /** 2026-12-22: the back swipe used to push the whole page out to the right before it shrank. */
+    @Test fun theBackSwipeHoldsThePageAndNeverPushesItAside() {
+        for (x in listOf(-1000f, 0f, 1000f)) for (y in listOf(-900f, 0f, 900f)) for (i in 0..50) {
+            val p = pose(1f, i / 50f, x, y)
+            assertTrue("leaves the screen at $x $y ${i / 50f}", p.left >= 0f && p.top >= 0f && p.right <= 1000f && p.bottom <= 2000f)
+            assertTrue("pushed aside", kotlin.math.abs((p.left + p.right) / 2 - 500f) <= 45f); assertTrue(p.width >= 1000f * (1f - FluidMotion.HELD) - .5f); assertEquals(1f, p.alpha, 0f)
+        }
+        // Let go, it carries on from exactly there into the row it came from.
+        val held = pose(1f, 1f, 300f, 200f); val on = pose(.995f, 1f, 300f, 200f)
+        assertTrue(kotlin.math.abs(held.left - on.left) < 2f && kotlin.math.abs(held.top - on.top) < 6f && kotlin.math.abs(held.corner - on.corner) < 6f)
+        assertEquals(row.left, pose(0f, 1f, 300f, 200f).left, 0f); assertEquals(row.bottom, pose(0f, 1f, 300f, 200f).bottom, 0f)
     }
 
     @Test fun versionNamesOfTheNewSeries() {

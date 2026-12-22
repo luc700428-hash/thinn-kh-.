@@ -44,7 +44,7 @@ fun NextGlassAction(
             .clip(RoundedCornerShape(26.dp))
             .clickable(
                 interactionSource = interaction,
-                indication = null,
+                indication = io.atmos.weather.ui.PressOrigin,
                 enabled = enabled,
                 role = Role.Button,
                 onClick = onClick

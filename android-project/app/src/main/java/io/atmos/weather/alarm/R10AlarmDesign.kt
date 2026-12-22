@@ -184,7 +184,7 @@ private fun GlassSetting(label:String, detail:String?=null,click:(()->Unit)?=nul
         Color(0xFF3A3A3C).copy(alpha=if(held)1f else 0f),
         tween(if(held)80 else 250),label="alarm-cell-press")
     Row(Modifier.fillMaxWidth().heightIn(min=48.dp).background(background)
-        .then(if(click!=null)Modifier.clickable(interactionSource=presses,indication=null,onClick=click) else Modifier)
+        .then(if(click!=null)Modifier.clickable(interactionSource=presses,indication=io.atmos.weather.ui.PressOrigin,onClick=click) else Modifier)
         .padding(horizontal=18.dp),verticalAlignment=Alignment.CenterVertically) {
         Text(label,color=ink,fontSize=17.sp,modifier=Modifier.weight(1f).padding(vertical=12.dp))
         if(trailing!=null)trailing()

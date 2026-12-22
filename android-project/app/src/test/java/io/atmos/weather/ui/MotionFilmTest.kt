@@ -201,6 +201,31 @@ drag(-640f)
         }
     }
 
+    /** The back swipe holds the page like a card; let go, it goes home into its row, never out to the side. */
+    @Test fun theBackSwipeTakesThePageHome() {
+        val page = Probe(); var open by mutableStateOf(false)
+        film("back", dark = true, content = {
+            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                AppGlassSettingsPage(WeatherAppearance(), {}, false, {}, {}, {}, {}, { open = true }, onAdvancedCategory = {})
+                MainDetailLayer(open, { open = false }) { Column(Modifier.fillMaxSize().onGloballyPositioned { page.at = it }.background(MaterialTheme.colorScheme.background).padding(20.dp), Arrangement.spacedBy(16.dp)) {
+                    io.atmos.weather.update.UpdateHero(io.atmos.weather.next.NextOtaState.UpToDate, "26.1.003", null, 0, false, {}, {}, {}, {}); SettingsArt(SettingsArtKind.HEALTH) } }
+            }
+        }) {
+            run(600, 100_000); val row = reveal("地震設定"); tap(row); run(700); assertTrue(open); assertEquals(1f, page.scale(), .002f)
+            var c: android.content.Context = root.context; while (c !is ComponentActivity) c = (c as android.content.ContextWrapper).baseContext
+            val back = c.onBackPressedDispatcher
+            fun at(p: Float) = androidx.activity.BackEventCompat(w - 40f - 500f * p, h * .5f, p, androidx.activity.BackEventCompat.EDGE_RIGHT)
+            fun edge(x: Float): Float { val a = page.at!!; return a.localToRoot(Offset(a.size.width * x, 0f)).x }
+            fun left() = edge(0f)
+            fun right() = edge(1f)
+            back.dispatchOnBackStarted(at(0f))
+            for (i in 1..40) { back.dispatchOnBackProgressed(at(i / 40f)); frame(); assertTrue("pushed aside: ${left()}..${right()}", left() >= -1f && right() <= w + 1f && abs((left() + right()) / 2 - w / 2f) < w * .06f) }
+            assertTrue("held smaller: ${page.scale()}", page.scale() in .88f..0.92f); shot("held.png")
+            back.onBackPressed(); run(120, 2) { if (page.at?.isAttached == true) assertTrue(right() <= w + 1f || left() > w) }; shot("home.png"); run(700)
+            assertFalse(open); assertFalse("gone home", page.at?.isAttached == true)
+        }
+    }
+
     @Test fun iconsSinkAndSpringBack() {
         film("icons", content = {
             Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {

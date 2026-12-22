@@ -325,6 +325,7 @@
 0d96e45f	{0}\nDrop, cover, hold on · {1} report {2}\nThird-party alert, not a government emergency alert
 0da28e35	Not yet provided
 0dcb1c65	High temperature
+0dd22618	Fixed a freeze that could happen when opening the app from its icon
 0de7b59c	Heart eyes
 0df0c2e7	hanging lamps swing widely
 0e059cb3	A 12-second three-stage full-screen animation, original alert tones, haptics and optional voice. It plays only when you start a drill; it never fakes a real earthquake alert.
@@ -1560,6 +1561,7 @@
 4288bfc3	Abroad the global radar mosaic is used; it is coarser than Taiwan’s CWA radar and may show nothing at sea or where radars are sparse. Map © OpenStreetMap contributors.
 429fe302	This nearest one
 42a44318	Added
+42ab1964	going back returns the page to the row it came from
 42abb771	Zhengbin Fishing Port Colorful Houses
 42af16c3	Edit task
 42bb1ef1	, {0}
@@ -2263,6 +2265,7 @@
 61228b62	; data: {0}
 61283f0e	Video 4K
 612bbaa5	County class closures
+6130120b	numbers and icons made of points are sharper
 614a8551	Watch for lightning and heavy rain
 615403e1	Work / school
 616ccf8b	Minutes to arrival

@@ -325,6 +325,7 @@
 0d96e45f	{0}\nAgáchate, cúbrete y sujétate · {1} informe {2}\nAlerta de terceros, no es una alerta gubernamental de emergencia
 0da28e35	Aún no proporcionado
 0dcb1c65	Altas temperaturas
+0dd22618	Se ha corregido un bloqueo que podía ocurrir al abrir la app desde su icono
 0de7b59c	Ojos de corazón
 0df0c2e7	las lámparas se balancean mucho
 0e059cb3	Animación de pantalla completa de 12 segundos en tres fases, tonos de alerta originales, vibración y voz opcional. Solo se reproduce cuando inicias un simulacro; nunca finge una alerta sísmica real.
@@ -1560,6 +1561,7 @@
 4288bfc3	En el extranjero se usa el mosaico de radar mundial; menos detallado que el radar CWA de Taiwán y puede no mostrar nada en el mar. Mapa © OpenStreetMap contributors.
 429fe302	El más cercano
 42a44318	Añadido
+42ab1964	al volver, la página regresa a la fila que tocaste
 42abb771	Casas de colores del puerto pesquero de Zhengbin
 42af16c3	Editar tarea
 42bb1ef1	, {0}
@@ -2263,6 +2265,7 @@
 61228b62	; datos: {0}
 61283f0e	Vídeo 4K
 612bbaa5	Suspensión de clases en el condado
+6130120b	los números e iconos hechos de puntos son más nítidos
 614a8551	Atento a los rayos y la lluvia intensa
 615403e1	Trabajo / escuela
 616ccf8b	Minutos hasta la llegada

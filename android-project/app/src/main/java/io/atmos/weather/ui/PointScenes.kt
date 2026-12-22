@@ -159,7 +159,7 @@ internal object PointScenes {
             pool(cu, cv + .02f, .26f, .6f, ink); if (flash > .01f) wave(cx, cy, .22f + u * loop * .55f, .09f, flash * .9f, done, up = .6f)
             for (i in 0 until g.size) {
                 val d = away[i]; if (d < 1.35f) {
-                    val band = bell((d - 1f) / .115f)
+                    val band = smooth(.30f, .62f, bell((d - 1f) / .115f))
                     if (band > .02f) { val full = turn[i] <= share || flash > .5f; val head = bell((turn[i] - share) / .035f) * (if (share in .01f..0.99f) 1f else 0f); add(i, band * (if (full) 1f else .20f), band * (if (full) .42f + .5f * head else 0f), if (flash > .25f) done else ink) }
                 }
                 val a = on?.get(i) ?: 0f; if (a > 0f) add(i, a, a * .55f * (1f + .10f * sin(t * 1.9f - d * 3f)), ink)
@@ -198,12 +198,12 @@ internal object PointScenes {
             for (i in 0 until g.size) {
                 val x = g.u[i] - .5f; val y = (g.v[i] - cv) * aspect
                 val qx = abs(x) - hw + .03f; val qy = abs(y) - hh + .03f; val out = sqrt(max(qx, 0f) * max(qx, 0f) + max(qy, 0f) * max(qy, 0f)) + min(max(qx, qy), 0f) - .03f
-                val edge = bell(out / .012f); if (edge > .04f) add(i, edge * .55f, edge * .35f, .52f, .56f, .64f)
+                val edge = smooth(.25f, .6f, bell(out / .014f)); if (edge > .04f) add(i, edge * .55f, edge * .35f, .52f, .56f, .64f)
                 for (n in 0 until 4) {
                     val along = (n - 1.5f) * .082f; val slide = (1f - k) * .16f
                     val tx = when (side) { "left" -> -hw + .052f - slide; "right" -> hw - .052f + slide; else -> along * 1.15f }; val ty = when (side) { "top" -> -hh + .050f - slide; "bottom" -> hh - .050f + slide; else -> along }
-                    val dx = abs(x - tx); val dy = abs(y - ty); val inside = smooth(.036f, .024f, max(dx, dy)) * k.coerceIn(0f, 1f)
-                    if (inside > .02f) add(i, inside, inside * (.62f + .10f * sin(t * 2.4f + n)), tiles[n])
+                    val dx = abs(x - tx); val dy = abs(y - ty); val inside = (if (max(dx, dy) < .031f) 1f else 0f) * k.coerceIn(0f, 1f)
+                    if (inside > .02f) add(i, inside * (.90f + .10f * sin(t * 2.4f - n * .9f)), 0f, tiles[n])
                 }
             }
         }

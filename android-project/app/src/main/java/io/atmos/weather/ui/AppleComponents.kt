@@ -125,7 +125,7 @@ fun AppleSpringButton(
     )
     Box(modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
         .graphicsLayer { scaleX = scale; scaleY = scale; this.alpha = if (enabled) alpha else .45f }
-        .clickable(interactionSource = interaction, indication = null, enabled = enabled,
+        .clickable(interactionSource = interaction, indication = io.atmos.weather.ui.PressOrigin, enabled = enabled,
             role = Role.Button) {
             feedback?.play(HapticEngine.Event.TAP)
             onPressed()

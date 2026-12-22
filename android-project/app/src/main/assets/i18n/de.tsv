@@ -325,6 +325,7 @@
 0d96e45f	{0}\nHinlegen, schützen, festhalten · {1} Meldung {2}\nWarnung eines Drittanbieters, keine staatliche Katastrophenwarnung
 0da28e35	Noch nicht angegeben
 0dcb1c65	Hohe Temperaturen
+0dd22618	Behoben: Die App konnte beim Öffnen über das Symbol einfrieren
 0de7b59c	Herzaugen
 0df0c2e7	Hängelampen schwingen stark
 0e059cb3	12-sekündige Vollbildanimation in drei Phasen, eigene Warntöne, Haptik und optionale Stimme. Spielt nur, wenn du eine Übung startest; täuscht niemals eine echte Erdbebenwarnung vor.
@@ -1560,6 +1561,7 @@
 4288bfc3	Im Ausland wird das globale Radarmosaik genutzt; gröber als Taiwans CWA-Radar, auf See evtl. leer. Karte © OpenStreetMap contributors.
 429fe302	Nächstgelegene
 42a44318	Hinzugefügt
+42ab1964	beim Zurückgehen kehrt die Seite in die angetippte Zeile zurück
 42abb771	Bunte Häuser am Fischereihafen Zhengbin
 42af16c3	Aufgabe bearbeiten
 42bb1ef1	, {0}
@@ -2263,6 +2265,7 @@
 61228b62	; Daten: {0}
 61283f0e	4K-Video
 612bbaa5	Schulausfall im Kreis
+6130120b	Zahlen und Symbole aus Punkten sind schärfer
 614a8551	Auf Blitze und Starkregen achten
 615403e1	Arbeit / Schule
 616ccf8b	Minuten bis Ankunft

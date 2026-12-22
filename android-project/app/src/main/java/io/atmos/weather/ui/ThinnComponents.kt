@@ -63,7 +63,7 @@ fun ThinnRow(title:String,subtitle:String="",icon:ImageVector?=null,destructive:
         .then(if(onClick!=null)Modifier.iosJellyPress() else Modifier)
         .background(pressedFill)
         .then(if(onClick!=null) Modifier.clickable(
-            interactionSource=interaction,indication=null,role=Role.Button) {
+            interactionSource=interaction,indication=io.atmos.weather.ui.PressOrigin,role=Role.Button) {
             haptic?.play(HapticEngine.Event.TAP)
             onClick()
         } else Modifier)

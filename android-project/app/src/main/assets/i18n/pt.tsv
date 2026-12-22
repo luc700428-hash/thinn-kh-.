@@ -325,6 +325,7 @@
 0d96e45f	{0}\nAbaixe-se, proteja-se e segure-se · {1} relatório {2}\nAlerta de terceiros, não é um alerta governamental de emergência
 0da28e35	Ainda não informado
 0dcb1c65	Altas temperaturas
+0dd22618	Corrigido um bloqueio que podia ocorrer ao abrir a app pelo ícone
 0de7b59c	Olhos de coração
 0df0c2e7	luminárias balançam bastante
 0e059cb3	Animação em tela cheia de 12 segundos em três fases, toques de alerta originais, vibração e voz opcional. Só toca quando você inicia um simulado; nunca imita um alerta real de terremoto.
@@ -1560,6 +1561,7 @@
 4288bfc3	No exterior usa-se o mosaico de radar global; menos detalhado que o radar CWA de Taiwan e pode não mostrar nada no mar. Mapa © OpenStreetMap contributors.
 429fe302	O mais próximo
 42a44318	Adicionado
+42ab1964	ao voltar, a página regressa à linha em que tocou
 42abb771	Casas coloridas do porto pesqueiro de Zhengbin
 42af16c3	Editar tarefa
 42bb1ef1	, {0}
@@ -2263,6 +2265,7 @@
 61228b62	; dados: {0}
 61283f0e	Vídeo 4K
 612bbaa5	Suspensão de aulas no condado
+6130120b	os números e ícones feitos de pontos estão mais nítidos
 614a8551	Atenção a raios e chuva forte
 615403e1	Trabalho / escola
 616ccf8b	Minutos até a chegada

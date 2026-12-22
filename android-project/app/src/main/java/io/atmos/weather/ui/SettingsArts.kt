@@ -43,12 +43,12 @@ private val fine = 9.dp
         SettingsArtKind.SOUND -> PointCard("聲音", m, touch = PointInk.rose, still = 2.2f, make = { PointScenes.Music(it, PointInk.rose, PointInk.orange, PointInk.violet) })
         SettingsArtKind.TONES -> TonesArt(m)
         SettingsArtKind.ACCESSIBILITY -> AccessibilityArt(m, reduceMotion, reduceTransparency)
-        SettingsArtKind.DOCK -> PointCard(dock, m, cell = fine, still = 2f, make = { PointScenes.Dock(it, dock) })
+        SettingsArtKind.DOCK -> PointCard(dock, m, tilt = 0f, cell = PointSignCell, still = 2f, make = { PointScenes.Dock(it, dock) })
         SettingsArtKind.BRIEFINGS -> BriefingsArt(m)
         SettingsArtKind.SEISMIC -> SeismicArt(m)
         SettingsArtKind.LIFESTYLE -> LifestyleArt(m)
         SettingsArtKind.REFRESH -> RefreshArt(m, refreshMinutes)
-        SettingsArtKind.HEALTH -> { val check = rememberPointMask(Icons.Rounded.Check); PointCard("健康", m, cell = fine, still = 2.4f, touch = PointInk.green, make = { PointScenes.Scan(it, check, PointInk.blue, PointInk.green) }) }
+        SettingsArtKind.HEALTH -> { val check = rememberPointMask(Icons.Rounded.Check); PointCard("健康", m, tilt = 0f, cell = PointSignCell, still = 2.4f, touch = PointInk.green, make = { PointScenes.Scan(it, check, PointInk.blue, PointInk.green) }) }
         SettingsArtKind.FESTIVAL -> FestivalArt(m)
     }
 }
@@ -57,7 +57,7 @@ private val fine = 9.dp
 @Composable private fun LanguageArt(modifier: Modifier) {
     val each = 2.4f; val words = remember { listOf("文" to "你好", "A" to "Hello", "あ" to "こんにちは", "한" to "안녕하세요", "ก" to "สวัสดี", "Ñ" to "Hola") }
     val masks = remember { words.map { PointMask.text(it.first) } }
-    PointCard("語言", modifier, cell = fine, make = { PointScenes.Signs(it, masks, listOf(PointInk.blue, PointInk.violet, PointInk.rose, PointInk.teal, PointInk.amber, PointInk.orange), each, cu = .34f) }) { clock ->
+    PointCard("語言", modifier, tilt = 0f, cell = PointSignCell, make = { PointScenes.Signs(it, masks, listOf(PointInk.blue, PointInk.violet, PointInk.rose, PointInk.teal, PointInk.amber, PointInk.orange), each, cu = .34f) }) { clock ->
         val at by remember { derivedStateOf { floor((clock.value - .15f).coerceAtLeast(0f) / each).toInt() % words.size } }
         Greeting(words[at].second, Modifier.align(Alignment.CenterEnd).fillMaxWidth(.46f), ({ (clock.value - .15f).coerceAtLeast(0f) % each }), each)
     }
@@ -79,7 +79,7 @@ private val fine = 9.dp
 @Composable private fun ReadingArt(modifier: Modifier, scale: Float, weight: Float) {
     val w by animateFloatAsState(weight, spring(.9f, 300f), label = "字重")
     val step = ((w / 100f).roundToInt() * 100).coerceIn(100, 900); val mask = rememberPointMask("字", step); val tall = ((scale.coerceIn(.8f, 1.6f) - .8f) / .8f * 6f).roundToInt()
-    PointCard(step * 10 + tall, modifier, cell = fine, touch = PointInk.violet, still = 1.2f, make = { PointScenes.Sign(it, mask, { PointInk.violet }, cu = .28f, tall = .46f + .045f * tall) }) {
+    PointCard(step * 10 + tall, modifier, tilt = 0f, cell = PointSignCell, touch = PointInk.violet, still = 1.2f, make = { PointScenes.Sign(it, mask, { PointInk.violet }, cu = .28f, tall = .46f + .045f * tall) }) {
         Column(Modifier.align(Alignment.CenterEnd).fillMaxWidth(.50f).padding(end = 18.dp)) {
             val fw = FontWeight(step)
             Text("晴時多雲 26°", color = MaterialTheme.colorScheme.onSurface, fontSize = (20f * scale).sp, lineHeight = (27f * scale).sp, fontWeight = fw)
@@ -91,7 +91,7 @@ private val fine = 9.dp
 /** A bell struck again and again; the notification drops in on the first stroke. */
 @Composable private fun TonesArt(modifier: Modifier) {
     val bell = rememberPointMask(Icons.Rounded.Notifications); val loop = 5.2f
-    PointCard("通知音", modifier, cell = fine, touch = PointInk.rose, still = 1.6f, make = { PointScenes.Sign(it, bell, { PointInk.rose }, every = 1.3f, cv = .69f, tall = .48f, beat = .55f, rings = .75f) }) { clock ->
+    PointCard("通知音", modifier, tilt = 0f, cell = PointSignCell, touch = PointInk.rose, still = 1.6f, make = { PointScenes.Sign(it, bell, { PointInk.rose }, every = 1.3f, cv = .69f, tall = .48f, beat = .55f, rings = .75f) }) { clock ->
         PointPill("thinn-khì", "大雨特報：請留意午後豪雨", Icons.Rounded.NotificationsActive, PointInk.rose, Modifier.align(Alignment.TopCenter).padding(top = 16.dp).dropIn({ clock.value % loop }, .25f, loop - .5f))
     }
 }
@@ -109,7 +109,7 @@ private val fine = 9.dp
     val each = 2.9f; val inks = listOf(PointInk.blue, PointInk.orange, PointInk.red)
     val masks = listOf(rememberPointMask(Icons.Rounded.Umbrella), rememberPointMask(Icons.Rounded.Thermostat), rememberPointMask(Icons.Rounded.Warning))
     val items = remember { listOf(Triple(Icons.Rounded.Umbrella, "午後雷陣雨", "16:00 起降雨機率 70%"), Triple(Icons.Rounded.Thermostat, "明早 16°", "出門加件外套"), Triple(Icons.Rounded.Warning, "大雨特報", "北部地區請留意")) }
-    PointCard("提醒", modifier, cell = fine, make = { PointScenes.Signs(it, masks, inks, each, cv = .69f, tall = .48f) }) { clock -> Turns(clock, items, inks, each) }
+    PointCard("提醒", modifier, tilt = 0f, cell = PointSignCell, make = { PointScenes.Signs(it, masks, inks, each, cv = .69f, tall = .48f) }) { clock -> Turns(clock, items, inks, each) }
 }
 
 /** What to wear, what to bring, what to put on. */
@@ -117,7 +117,7 @@ private val fine = 9.dp
     val each = 2.5f; val inks = listOf(PointInk.teal, PointInk.blue, PointInk.amber)
     val masks = listOf(rememberPointMask(Icons.Rounded.Checkroom), rememberPointMask(Icons.Rounded.Umbrella), rememberPointMask(Icons.Rounded.WbSunny))
     val items = remember { listOf(Triple<ImageVector, String, String?>(Icons.Rounded.Checkroom, "薄外套", null), Triple(Icons.Rounded.Umbrella, "帶傘", null), Triple(Icons.Rounded.WbSunny, "防曬", null)) }
-    PointCard("穿搭", modifier, cell = fine, touch = PointInk.teal, make = { PointScenes.Signs(it, masks, inks, each, cv = .69f, tall = .48f) }) { clock -> Turns(clock, items, inks, each) }
+    PointCard("穿搭", modifier, tilt = 0f, cell = PointSignCell, touch = PointInk.teal, make = { PointScenes.Signs(it, masks, inks, each, cv = .69f, tall = .48f) }) { clock -> Turns(clock, items, inks, each) }
 }
 /** One card at a time, changing with the signs under it. */
 @Composable internal fun BoxScope.Turns(clock: State<Float>, items: List<Triple<ImageVector, String, String?>>, inks: List<Color>, each: Float) {
@@ -135,7 +135,7 @@ private val fine = 9.dp
 /** The minutes, and a ring that fills until the next update leaves as a wave. */
 @Composable private fun RefreshArt(modifier: Modifier, minutes: Int) {
     val mask = rememberPointMask("$minutes")
-    PointCard(minutes, modifier, cell = fine, still = 2.6f, touch = PointInk.teal, make = { PointScenes.Round(it, mask, PointInk.teal, PointInk.green, 4.4f, cu = .30f, radius = .37f) }) {
+    PointCard(minutes, modifier, tilt = 0f, cell = PointSignCell, still = 2.6f, touch = PointInk.teal, make = { PointScenes.Round(it, mask, PointInk.teal, PointInk.green, 4.4f, cu = .30f, radius = .37f) }) {
         Column(Modifier.align(Alignment.CenterEnd).fillMaxWidth(.40f)) {
             Text("$minutes 分鐘", color = MaterialTheme.colorScheme.onSurface, fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold)
             Text("自動更新", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 16.sp)

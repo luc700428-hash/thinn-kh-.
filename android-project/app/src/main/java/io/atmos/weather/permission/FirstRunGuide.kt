@@ -130,7 +130,7 @@ internal fun Welcome(onNext: () -> Unit) {
         Spacer(Modifier.height(34.dp))
         // The weather itself, one sign after another, in the same field as the earthquake step.
         val signs = listOf(rememberPointMask(Icons.Rounded.WbSunny), rememberPointMask(Icons.Rounded.Cloud), rememberPointMask(Icons.Rounded.WaterDrop), rememberPointMask(Icons.Rounded.Bolt), rememberPointMask(Icons.Rounded.AcUnit))
-        PointCard("歡迎", Modifier.iosAppear(0), height = 236.dp, cell = 9.dp, make = { PointScenes.Signs(it, signs, listOf(PointInk.amber, PointInk.sky, PointInk.blue, PointInk.violet, PointInk.teal), 2.4f, tall = .60f) })
+        PointCard("歡迎", Modifier.iosAppear(0), height = 236.dp, tilt = 0f, cell = io.atmos.weather.ui.PointSignCell, make = { PointScenes.Signs(it, signs, listOf(PointInk.amber, PointInk.sky, PointInk.blue, PointInk.violet, PointInk.teal), 2.4f, tall = .60f) })
         Spacer(Modifier.height(12.dp))
         Text("歡迎使用 thinn-khì", color = palette.onSurface, fontSize = 30.sp, fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center, modifier = Modifier.iosAppear(1).padding(top = 8.dp))

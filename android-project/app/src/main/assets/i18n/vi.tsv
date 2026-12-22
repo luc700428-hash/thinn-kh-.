@@ -325,6 +325,7 @@
 0d96e45f	{0}\nNằm xuống, che chắn, bám chặt · {1} bản tin {2}\nCảnh báo của bên thứ ba, không phải tin nhắn cảnh báo thiên tai của chính phủ
 0da28e35	Chưa có
 0dcb1c65	Nhiệt độ cao
+0dd22618	Sửa lỗi ứng dụng có thể bị treo khi mở từ biểu tượng
 0de7b59c	Mắt trái tim
 0df0c2e7	đèn treo đung đưa mạnh
 0e059cb3	Hoạt ảnh toàn màn hình 3 giai đoạn trong 12 giây, âm cảnh báo gốc, rung phản hồi và giọng đọc tùy chọn. Chỉ phát khi bạn chủ động bắt đầu diễn tập; không bao giờ giả mạo cảnh báo động đất thật.
@@ -1560,6 +1561,7 @@
 4288bfc3	Ở nước ngoài dùng radar ghép toàn cầu; thô hơn radar CWA Đài Loan và có thể không có tín hiệu trên biển. Bản đồ © OpenStreetMap contributors.
 429fe302	Nơi gần nhất này
 42a44318	Đã thêm
+42ab1964	khi quay lại, trang thu về đúng dòng bạn đã chạm
 42abb771	Dãy nhà sắc màu cảng cá Chính Tân
 42af16c3	Sửa việc
 42bb1ef1	, trời {0}
@@ -2263,6 +2265,7 @@
 61228b62	; dữ liệu: {0}
 61283f0e	Quay 4K
 612bbaa5	Huyện/thành phố cho nghỉ học
+6130120b	chữ số và biểu tượng tạo từ các điểm sáng rõ nét hơn
 614a8551	Chú ý sấm sét và mưa lớn
 615403e1	Nơi làm việc / trường học
 616ccf8b	Còn khoảng mấy phút

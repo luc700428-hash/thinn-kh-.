@@ -44,6 +44,8 @@ internal class PointGrid(val width: Float, val height: Float, wanted: Float, val
     val u = FloatArray(size); val v = FloatArray(size)
     /** 1 at the near edge, smaller further away. */
     val near = FloatArray(size)
+    /** Seen from straight above: an even board of points, where signs and numbers stand sharp. */
+    val flat = tilt <= .05f
     /** Points thin out towards the horizon and the sides. */
     val shown = FloatArray(size)
 
@@ -93,6 +95,8 @@ internal class PointFrame(val grid: PointGrid) {
     /** A front travelling from ([cx], [cy]) on the ground, now [at] away: steep ahead, trailing behind. */
     fun wave(cx: Float, cy: Float, at: Float, width: Float, power: Float, color: Color, ripple: Float = 0f, up: Float = 1f) {
         if (at <= 0f || power <= .004f) return
+        // On an even board a wave is only a breath: it must not light points beside the sign.
+        @Suppress("NAME_SHADOWING") val power = if (grid.flat) power * .42f else power
         val r = color.red; val g = color.green; val b = color.blue; val gx = grid.x; val gy = grid.y; val reach = at + width * 1.4f; val back = max(0f, at - width * 3f)
         for (i in 0 until grid.size) {
             val dx = gx[i] - cx; val dy = gy[i] - cy; val dd = dx * dx + dy * dy
@@ -139,8 +143,10 @@ internal class PointRenderer(val grid: PointGrid) {
     fun draw(scope: DrawScope, dark: Boolean, room: Boolean, strength: Float = 1f, raise: Float = 1f, light: Boolean = false, quiet: Float = 0f) = with(scope) {
         val canvas = drawContext.canvas.nativeCanvas; val w = size.width; val h = size.height
         if (room) { roomPaint.shader = if (dark) nightRoom else dayRoom; canvas.save(); canvas.scale(w, h); canvas.drawRect(0f, 0f, 1f, 1f, roomPaint); canvas.restore() }
+        // Nothing of the field, its light included, reaches past its own edges.
+        canvas.save(); canvas.clipRect(0f, 0f, w, h)
         frame.forPools { u, v, r, s, c ->
-            val rad = r * w; poolPaint.color = c; poolPaint.alpha = (255f * s * strength * (if (dark) .42f else .30f)).toInt().coerceIn(0, 255)
+            val rad = r * w; poolPaint.color = c; poolPaint.alpha = (255f * s * strength * (if (dark) .42f else .30f) * (if (grid.flat) .55f else 1f)).toInt().coerceIn(0, 255)
             dst.set(u * w - rad, v * h - rad * .78f, u * w + rad, v * h + rad * .78f); canvas.drawBitmap(Sprites.pool, null, dst, poolPaint)
         }
         // On a coloured card the resting points are white; in the open they are a neutral grey.
@@ -150,10 +156,11 @@ internal class PointRenderer(val grid: PointGrid) {
             val a = grid.shown[i] * strength * (if (quiet > 0f) .10f + .90f * PointGrid.smooth(quiet * .35f, quiet, grid.u[i]) else 1f); if (a <= .01f) continue
             val near = grid.near[i]; val k = frame.lit[i]; val x = grid.u[i] * w; val y = grid.v[i] * h - frame.lift[i] * amp * (.42f + .58f * near)
             if (x < -cell || x > w + cell || y < -cell || y > h + cell) continue
-            if (k > .06f) q = quad(q, x, y, cell * near * .62f, 32f, frame.halo(i, a * k * (if (dark) .34f else .26f)))
+            if (k > .06f && !grid.flat) q = quad(q, x, y, cell * near * .62f, 32f, frame.halo(i, a * k * (if (dark) .34f else .26f)))
             q = quad(q, x, y, cell * near * (.098f + .215f * k) * 1.14f, 0f, frame.ink(i, dark, plain, a, if (light) .34f + .66f * k else 1f))
         }
         if (q > 0) canvas.drawVertices(android.graphics.Canvas.VertexMode.TRIANGLES, q * 8, corners, 0, sprite, 0, colors, 0, order, 0, q * 6, dots)
+        canvas.restore()
     }
     private fun quad(q: Int, x: Float, y: Float, r: Float, s: Float, color: Int): Int {
         val o = q * 8; val c = q * 4
@@ -197,7 +204,20 @@ internal class PointMask(private val alpha: FloatArray, private val w: Int, priv
     fun on(grid: PointGrid, cu: Float = .5f, cv: Float = .5f, tall: Float = .62f, wide: Float = .86f): FloatArray {
         var hh = tall * grid.height; var ww = hh * w / h; if (ww > wide * grid.width) { val s = wide * grid.width / ww; ww *= s; hh *= s }
         val x0 = cu * grid.width - ww / 2f; val y0 = cv * grid.height - hh / 2f
+        if (!grid.flat) return covered(grid, x0, y0, ww, hh)
+        // On an even board every point is either part of the sign or not. The sign is moved by a share
+        // of a point to where its strokes fall cleanly on the rows and columns.
+        val cell = grid.cell * grid.width; var best: FloatArray? = null; var score = -1f
+        for (a in 0 until 4) for (b in 0 until 4) {
+            val c = covered(grid, x0 + (a / 4f - .375f) * cell, y0 + (b / 4f - .375f) * cell, ww, hh); var sum = 0f; var n = 1f
+            for (k in c) if (k > .02f) { sum += abs(k - .5f); n++ }
+            if (sum / n > score) { score = sum / n; best = c }
+        }
+        return best!!.also { for (i in it.indices) it[i] = if (it[i] >= .46f) 1f else 0f }
+    }
+    private fun covered(grid: PointGrid, x0: Float, y0: Float, ww: Float, hh: Float): FloatArray {
         return FloatArray(grid.size) { i ->
+            if (grid.u[i] * grid.width < x0 - grid.cell * grid.width || grid.u[i] * grid.width > x0 + ww + grid.cell * grid.width) return@FloatArray 0f
             // Averaged over the cell, so thin strokes and curves keep their weight.
             val r = grid.cell * grid.width * grid.near[i] * .34f; val x = grid.u[i] * grid.width; val y = grid.v[i] * grid.height; var s = 0f
             for (a in -1..1) for (b in -1..1) s += at((x + a * r - x0) / ww * w - .5f, (y + b * r - y0) / hh * h - .5f)

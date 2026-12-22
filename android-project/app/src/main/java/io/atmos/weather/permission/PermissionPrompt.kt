@@ -213,6 +213,6 @@ internal fun PermissionPromptSheet(items: List<Item>, onClose: (snooze: Boolean)
 @Composable
 internal fun PermissionHero(item: Item, finished: Boolean) {
     val mask = rememberPointMask(if (finished) Icons.Rounded.Check else icon(item)); val ink = if (finished) PointInk.green else tint(item)
-    PointCard(if (finished) "好了" else item, Modifier.padding(horizontal = 14.dp), height = 168.dp, cell = 9.dp, touch = ink,
+    PointCard(if (finished) "好了" else item, Modifier.padding(horizontal = 14.dp), height = 168.dp, tilt = 0f, cell = io.atmos.weather.ui.PointSignCell, touch = ink,
         make = { PointScenes.Sign(it, mask, { ink }, every = if (finished) 1.4f else 2.4f, tall = .58f, beat = if (finished) .7f else .35f) })
 }

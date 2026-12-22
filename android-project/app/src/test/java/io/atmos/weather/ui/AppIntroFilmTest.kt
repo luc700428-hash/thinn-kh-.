@@ -34,8 +34,8 @@ class AppIntroFilmTest {
     private fun idle(ms: Long) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
     @After fun reset() { AppIntro.playing.value = false }
 
-    @Test fun aPhoneThatCannotDrawItOpensAnyway() {
-        val s = start(); assertNotNull(s.film); assertTrue(AppIntro.playing.value); assertEquals(0f, s.page.alpha, 0f)
+    @Test fun aPhoneThatCannotPlayItOpensAnyway() {
+        val s = start(); assertNotNull(s.film); assertTrue(AppIntro.playing.value)
         idle(2_700); assertNull(s.film); assertFalse(AppIntro.playing.value); assertEquals(1f, s.page.alpha, 0f)
     }
     @Test fun aTapOpensTheAppAtOnce() {
@@ -43,5 +43,21 @@ class AppIntroFilmTest {
     }
     @Test fun alertsAndLinksNeverWait() {
         val s = start(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).putExtra("open_live", true)); assertNull(s.film); assertEquals(1f, s.page.alpha, 0f); assertFalse(AppIntro.playing.value)
+    }
+
+    /** A start that never got past the film: the next one opens directly, and after two the film stays off. */
+    @Test fun aStartThatFrozeIsNotRepeated() {
+        val prefs = org.robolectric.RuntimeEnvironment.getApplication().getSharedPreferences("guard", 0)
+        fun guard(version: Int = 7) = AppIntro.Guard(prefs, version)
+        assertTrue(guard().allows()); guard().begins(); guard().ended()
+        assertTrue(guard().allows()); guard().begins()
+        assertFalse("frozen once", guard().allows()); assertTrue("then tried again", guard().allows()); guard().begins()
+        assertFalse(guard().allows()); assertFalse("off after two", guard().allows()); assertFalse(guard().allows())
+        assertTrue("a new version starts afresh", guard(8).allows())
+    }
+    @Test fun aFilmThatEndedLeavesNothingBehind() {
+        val s = start(); idle(3_000); assertNull(s.film)
+        assertFalse(s.activity.getSharedPreferences("thinn_settings", 0).getBoolean("app_intro_open", false))
+        assertNotNull(start().film)
     }
 }

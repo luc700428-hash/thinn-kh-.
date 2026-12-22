@@ -325,6 +325,7 @@
 0d96e45f	{0}\nBaissez-vous, abritez-vous, agrippez-vous · {1} bulletin {2}\nAlerte tierce, pas un message d’alerte gouvernemental
 0da28e35	Pas encore fourni
 0dcb1c65	Fortes chaleurs
+0dd22618	Correction d'un blocage possible à l'ouverture depuis l'icône
 0de7b59c	Yeux en cœur
 0df0c2e7	les suspensions oscillent fortement
 0e059cb3	Animation plein écran en trois phases de 12 secondes, tonalités originales, retour haptique et voix facultative. Ne se lance que lorsque vous démarrez un exercice ; ne simule jamais une véritable alerte sismique.
@@ -1560,6 +1561,7 @@
 4288bfc3	À l’étranger, la mosaïque radar mondiale est utilisée ; moins fine que le radar CWA de Taïwan, elle peut être vide en mer. Carte © OpenStreetMap contributors.
 429fe302	Le plus proche
 42a44318	Ajouté
+42ab1964	au retour, la page regagne la ligne que vous aviez touchée
 42abb771	Maisons colorées du port de pêche de Zhengbin
 42af16c3	Modifier la tâche
 42bb1ef1	, {0}
@@ -2263,6 +2265,7 @@
 61228b62	 ; données : {0}
 61283f0e	Vidéo 4K
 612bbaa5	Fermeture des écoles du comté
+6130120b	les chiffres et icônes en points sont plus nets
 614a8551	Attention à la foudre et aux fortes pluies
 615403e1	Travail / école
 616ccf8b	Minutes avant l’arrivée

@@ -72,7 +72,7 @@ fun GlassAction(title:String,subtitle:String="",modifier:Modifier=Modifier,onCli
     Row(modifier.fillMaxWidth().heightIn(min=56.dp)
         .iosJellyPress()
         .clip(RoundedCornerShape(ThinnDesignTokens.radiusRow)).background(highlight)
-        .clickable(interactionSource=interaction,indication=null) {
+        .clickable(interactionSource=interaction,indication=io.atmos.weather.ui.PressOrigin) {
             feedback?.play(HapticEngine.Event.TAP);onClick()
         }
         .padding(horizontal=14.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically) {
