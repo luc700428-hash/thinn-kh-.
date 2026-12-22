@@ -90,30 +90,28 @@ internal fun WaterTank(percent: Double, modifier: Modifier, corner: Dp = 18.dp, 
     val phase = if (reduce) remember { mutableFloatStateOf(0f) }
         else rememberInfiniteTransition(label = "wave").animateFloat(0f, 1f, infiniteRepeatable(tween(3200, easing = LinearEasing), RepeatMode.Restart), label = "phase")
     Box(modifier.semantics { contentDescription = io.atmos.weather.ui.trd("蓄水 ${pct.roundToInt()}%，${Reservoirs.word(pct)}") }, contentAlignment = Alignment.Center) {
-        Canvas(Modifier.matchParentSize()) {
-            val r = corner.toPx()
-            drawRoundRect(ink.copy(alpha = .07f), cornerRadius = CornerRadius(r))
+        val shape = RoundedCornerShape(corner); val wave = remember { Path() }
+        Canvas(Modifier.matchParentSize().clip(shape)) {
+            drawRect(ink.copy(alpha = .07f))
             val top = size.height * (1f - level)
             val amp = if (level in .02f..0.98f) 3.dp.toPx() else 0f
-            val wave = Path().apply {
-                moveTo(0f, size.height)
-                var x = 0f
-                while (x <= size.width) {
-                    lineTo(x, top + amp * sin((x / size.width * 2 * PI + phase.value * 2 * PI).toFloat())); x += 4f
-                }
-                lineTo(size.width, size.height); close()
-            }
-            val clip = Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(0f, 0f, size.width, size.height, CornerRadius(r))) }
-            val inside = Path().apply { op(clip, wave, androidx.compose.ui.graphics.PathOperation.Intersect) }
-            drawPath(inside, Brush.verticalGradient(listOf(color.copy(alpha = .75f), color), startY = top, endY = size.height))
-            // A lighter band at the surface, like light on water.
-            drawLine(Color.White.copy(alpha = .35f), Offset(r * .4f, top + 1.dp.toPx()), Offset(size.width - r * .4f, top + 1.dp.toPx()), 1.5.dp.toPx())
-            drawRoundRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = .45f), ink.copy(alpha = .08f))), cornerRadius = CornerRadius(r), style = Stroke(1.dp.toPx()))
+            wave.rewind(); wave.moveTo(0f, size.height)
+            var x = 0f; val step = 3.dp.toPx(); val turn = phase.value * 2 * PI
+            while (x < size.width + step) { wave.lineTo(x, top + amp * sin((x / size.width * 2 * PI + turn).toFloat())); x += step }
+            wave.lineTo(size.width + step, size.height); wave.close()
+            drawPath(wave, Brush.verticalGradient(listOf(color.copy(alpha = .75f), color), startY = top, endY = size.height))
+        }
+        // Light runs through the water as points, brightest at the surface.
+        io.atmos.weather.ui.PointField(Modifier.matchParentSize().clip(shape), "水", tilt = 0f, cell = if (big) 9.dp else 8.dp, touch = null, room = false, light = true, strength = .9f,
+            make = { io.atmos.weather.ui.PointScenes.Tank(it, showText) { level } })
+        Canvas(Modifier.matchParentSize()) {
+            drawRoundRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = .45f), ink.copy(alpha = .08f))), cornerRadius = CornerRadius(corner.toPx()), style = Stroke(1.dp.toPx()))
         }
         if (showText) Column(horizontalAlignment = Alignment.CenterHorizontally) {
             val onWater = level > .62f
             Text("${pct.roundToInt()}%", color = if (onWater) Color.White else ink, fontSize = if (big) 30.sp else 18.sp, fontWeight = FontWeight.Bold, style = tabular)
-            if (big) Text(Reservoirs.word(pct), color = if (onWater) Color.White.copy(alpha = .9f) else color, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            // The word stands lower than the number, so the water reaches it first.
+            if (big) Text(Reservoirs.word(pct), color = if (level > .42f) Color.White.copy(alpha = .95f) else color, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }

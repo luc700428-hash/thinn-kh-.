@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CloudQueue
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -65,7 +64,7 @@ internal val LocalWorkspaceBottomClearance=staticCompositionLocalOf{0.dp}
 /** One permanent content root, plus the same liquid dock on all four tablet edges. */
 @Composable internal fun TabletWorkspaceShell(selected:Int,onSelect:(Int)->Unit,onSearch:()->Unit,
     cities:List<WeatherCity>,selectedCity:WeatherCity,onCity:(WeatherCity)->Unit,
-    overview:String,background:Brush?=null,darkBackdrop:Boolean?=null,modifier:Modifier=Modifier,
+    overview:String,logo:LogoLook=LogoLook.brand,background:Brush?=null,darkBackdrop:Boolean?=null,modifier:Modifier=Modifier,
     backgroundContent:@Composable BoxScope.()->Unit={},content:@Composable ()->Unit) {
     val posture=LocalDevicePosture.current?:DevicePosture(DeviceKind.PHONE)
     val preferred=rememberTabletDockPosition();val reduce=rememberAppleReduceMotion()
@@ -143,7 +142,7 @@ internal val LocalWorkspaceBottomClearance=staticCompositionLocalOf{0.dp}
                     layout.overview?.let {area->
                         Box(Modifier.offset(area.left.dp,area.top.dp).size(area.width.dp,area.height.dp)
                             .background(if(darkBackdrop==true)Color.White.copy(alpha=.025f) else palette.surfaceContainerLow)) {
-                            TabletWeatherOverview(selectedCity,overview,onSearch,darkBackdrop==true)}
+                            TabletWeatherOverview(selectedCity,overview,logo,onSearch,darkBackdrop==true)}
                     }
                 }
                 }
@@ -164,14 +163,14 @@ internal val LocalWorkspaceBottomClearance=staticCompositionLocalOf{0.dp}
 }
 
 /** Folded panes keep useful weather context, without duplicating the four navigation tabs. */
-@Composable private fun TabletWeatherOverview(city:WeatherCity,overview:String,onSearch:()->Unit,dark:Boolean) {
+@Composable private fun TabletWeatherOverview(city:WeatherCity,overview:String,logo:LogoLook,onSearch:()->Unit,dark:Boolean) {
     val p=MaterialTheme.colorScheme
     val ink=if(dark)Color.White else p.onSurface
     val accent=if(dark)brandColor(0xFFA9E1D1) else p.primary
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),verticalArrangement=Arrangement.Center) {
         Row(verticalAlignment=Alignment.CenterVertically) {
-            Icon(Icons.Rounded.CloudQueue,null,Modifier.size(30.dp),tint=accent)
-            AppText("thinn-khì",fontSize=23.sp,lineHeight=36.sp,fontWeight=FontWeight.Bold,color=ink,modifier=Modifier.padding(start=12.dp))
+            BrandLogo(logo,Modifier.size(38.dp))
+            BrandName(ink,dark,Modifier.padding(start=14.dp).width(118.dp))
         }
         Spacer(Modifier.height(24.dp))
         AppText(io.atmos.weather.location.LocationLabels.clean(city.name),fontSize=22.sp,lineHeight=34.sp,fontWeight=FontWeight.SemiBold,color=ink)

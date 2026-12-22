@@ -134,13 +134,15 @@ private fun Context.activity():Activity?=when(this) {
 @Composable internal fun AppSystemBars(darkBackground:Boolean,transparentNavigation:Boolean=false) {
     val view=LocalView.current
     val navigationColor=if(darkBackground)BrandPalette.dark.background.toArgb() else BrandPalette.light.background.toArgb()
+    // The opening film is dark at both ends: white icons until the page itself is on screen.
+    val film=AppIntro.playing.value
     SideEffect {
         val dialogWindow=(view.parent as? DialogWindowProvider)?.window
         val window=dialogWindow?:view.context.activity()?.window
         window?.let {
             val flags=android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
                 android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-            it.insetsController?.setSystemBarsAppearance(if(darkBackground)0 else flags,flags)
+            it.insetsController?.setSystemBarsAppearance(if(darkBackground||film&&dialogWindow==null)0 else flags,flags)
             // Android 15+ draws gesture bars transparently over the app window.
             // Keep the underlay themed instead of relying on the retired color API.
             if(dialogWindow==null)it.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(navigationColor))

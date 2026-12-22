@@ -39,8 +39,8 @@ class UntranslatedTextAuditTest:IPadFixture() {
     @After fun back()=I18n.set(ctx,I18n.Lang.ZH_TW)
 
     private val han=Regex("[\\u4e00-\\u9fff]")
-    /** Names a language is listed by, in its own script, and the app's own name. */
-    private val allowed=setOf("繁體中文（臺灣）","繁體中文（香港）","简体中文","日本語","한국어","thinn-khì")
+    /** Names a language is listed by, in its own script, the greeting each says for itself on the language page, and the app's own name. */
+    private val allowed=setOf("你好","繁體中文（臺灣）","繁體中文（香港）","简体中文","日本語","한국어","thinn-khì")
 
     private fun texts(n:SemanticsNode):List<String> = buildList {
         if(n.config.contains(SemanticsProperties.Text))n.config[SemanticsProperties.Text].forEach{add(it.text)}

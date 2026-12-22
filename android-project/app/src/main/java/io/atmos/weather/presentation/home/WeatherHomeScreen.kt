@@ -92,7 +92,6 @@ import io.atmos.weather.haptics.LocalHapticEngine
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.res.painterResource
 import io.atmos.weather.R
 import io.atmos.weather.next.NextWeatherAmbience
 import io.atmos.weather.next.NextWeatherBackdrop
@@ -472,6 +471,13 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
     var demoRemaining by remember { mutableIntStateOf(0) }
     var demoDescription by remember { mutableStateOf("") }
     var demoCondition by remember { mutableStateOf<WeatherCondition?>(null) }
+    // The logo follows the weather; looked at again every few minutes for dawn and dusk.
+    val logoLook by produceState(io.atmos.weather.ui.LogoLook.of(snapshot),snapshot,demoCondition) {
+        while(true) {
+            value=io.atmos.weather.ui.LogoLook.of(demoCondition?.let{snapshot?.copy(condition=it,weatherCode=null)}?:snapshot)
+            delay(300_000L)
+        }
+    }
     var demoThunderCue by remember { mutableIntStateOf(0) }
     var demoCompleted by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
@@ -659,6 +665,7 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
             modifier=Modifier.lightningScreenEffect(lightningAlpha,!themedPage&&mainPager.currentPage==0&&!reducedMotion,isNight),
             onSearch={locationOpen=true},cities=state.savedCities,selectedCity=state.city,
             onCity={clearWorkspaceDetails();viewModel.onIntent(WeatherIntent.SelectCity(it));showMainTab(0)},
+            logo=logoLook,
             overview=snapshot?.let{"${io.atmos.weather.ui.Temp.of(it.temperatureC)}° · ${io.atmos.weather.domain.model.WeatherDescriptions.label(it.condition,it.weatherCode,it.visibilityM,it.isDay)}"}?:"正在更新天氣",
             background=if(themedPage)SolidColor(MaterialTheme.colorScheme.background) else Brush.verticalGradient(listOf(blendTop,blendMid,blendLow)),
             darkBackdrop=if(themedPage)null else weatherSky.dark,
@@ -793,9 +800,10 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                     }
                     Spacer(Modifier.width(12.dp))
                     Column(horizontalAlignment=Alignment.CenterHorizontally) {
-                        Image(painterResource(R.drawable.brand_mark),io.atmos.weather.ui.trd("thinn-khì 標誌"),Modifier.size(34.dp))
-                        Spacer(Modifier.height(3.dp))
-                        Text("thinn-khì",color=weatherSky.ink,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
+                        // The glass covers as much of the sun as there is cloud today.
+                        io.atmos.weather.ui.BrandLogo(logoLook,Modifier.size(36.dp))
+                        Spacer(Modifier.height(6.dp))
+                        io.atmos.weather.ui.BrandName(weatherSky.ink,weatherSky.dark,Modifier.width(64.dp))
                     }
                 }
                 androidx.compose.animation.AnimatedVisibility(
@@ -1172,7 +1180,7 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                 Column(Modifier.weight(1f).appleBouncingScroll().verticalScroll(rememberScrollState()).padding(horizontal=20.dp).padding(top=16.dp,bottom=100.dp)) {
                     // Each page opens with a small picture acting out what it changes.
                     if(advancedCategory!="觸覺")io.atmos.weather.ui.SettingsArt(when(advancedCategory){"外觀"->io.atmos.weather.ui.SettingsArtKind.READING;"資料"->io.atmos.weather.ui.SettingsArtKind.REFRESH
-                        "通知"->io.atmos.weather.ui.SettingsArtKind.TONES;"觸覺"->io.atmos.weather.ui.SettingsArtKind.HAPTICS;else->io.atmos.weather.ui.SettingsArtKind.SOUND},Modifier.padding(bottom=16.dp),
+                        "通知"->io.atmos.weather.ui.SettingsArtKind.TONES;else->io.atmos.weather.ui.SettingsArtKind.SOUND},Modifier.padding(bottom=16.dp),
                         fontScale=appearance.fontScale,fontWeight=appearance.fontWeight,refreshMinutes=refreshMinutes)
                     when(advancedCategory) {
                         "資料" -> {
@@ -1589,9 +1597,12 @@ private fun SkyLayers(condition:WeatherCondition?, night:Boolean, heavyRain:Bool
                        hazy:Boolean, liquidMotion:Float, motion: State<Float>,
                        lightningAlpha:Float, boltSeed:Int, windKmh:Double,
                        weatherCode:Int?, visibilityM:Double?) {
-    val phase=if(liquidMotion > .001f) motion.value else 0f
+    // Handed on as a question, answered while drawing: as a value it recomposed the whole sky at the
+    // display's rate, all the time the home page was open.
+    val phase={if(liquidMotion > .001f) motion.value else 0f}
     AtmosphereCanvas(condition ?: WeatherCondition.CLEAR, night, phase, Modifier.fillMaxSize())
     if (hazy && condition != WeatherCondition.FOG) Canvas(Modifier.fillMaxSize()) {
+        val phase=phase()
         val offset=sin(phase*6.283185f)*.20f*size.width
         drawOval(Brush.horizontalGradient(listOf(Color.Transparent,Color(0xFFD3CBC3).copy(alpha=.16f),Color.Transparent)),
             Offset(offset-size.width*.3f,size.height*.12f),Size(size.width*.85f,size.height*.49f))
@@ -1636,8 +1647,9 @@ private fun SkyLayers(condition:WeatherCondition?, night:Boolean, heavyRain:Bool
 }
 
 @Composable
-private fun AtmosphereCanvas(condition:WeatherCondition, isNight:Boolean, phase:Float, modifier:Modifier=Modifier) {
+private fun AtmosphereCanvas(condition:WeatherCondition, isNight:Boolean, now:()->Float, modifier:Modifier=Modifier) {
     Canvas(modifier) {
+        val phase=now()
         val w=size.width; val h=size.height
         if (!isNight && condition in setOf(WeatherCondition.CLEAR,WeatherCondition.PARTLY_CLOUDY)) {
             val sun=Offset(w*.80f + sin(phase*6.283f)*w*.025f,h*.12f)

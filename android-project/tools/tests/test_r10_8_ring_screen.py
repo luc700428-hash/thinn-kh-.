@@ -16,11 +16,11 @@ class R108RingingScreen(unittest.TestCase):
             'onSnooze = { close(true) }', 'onStop = { close(false) }'
         ):
             self.assertIn(token, src)
-        # r18: iOS 27 ambient light breathes behind the clock; Reduce Motion keeps it still.
-        self.assertIn('鬧鐘光暈', src)
-        # r101: the breathing glow is read while drawing only (reading it in composition stuttered).
-        self.assertIn('if (reduceMotion) remember { mutableFloatStateOf(.5f) }', src)
-        self.assertIn('val breath = breathState.value', src)
+        # 26.1: a field of points beats behind the clock (it was a blurred glow); Reduce Motion keeps it
+        # still, and like every field it is read while drawing only.
+        self.assertIn('PointScenes.Heartbeat(', src)
+        self.assertIn('running = !reduceMotion', src)
+        self.assertNotIn('breathState', src)
         self.assertNotIn('Spacer(Modifier.weight(1f))', src)
 
     def test_os_alarm_audio_and_touch_physics(self):

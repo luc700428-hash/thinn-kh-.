@@ -81,6 +81,7 @@
 0319d320	Chuva possível a partir de {0}
 031dd8cb	Saída do trabalho
 03235592	Cartão de vidro
+033015ed	a página inicial já não repete cálculos enquanto está parada
 033b3c43	Sem localização
 033dbc90	Feliz Festival Qixi ♥
 0349e451	Agora mesmo
@@ -684,6 +685,7 @@
 1c931476	Chuva a seguir {0}%
 1c99f117	{0} selecionado. Não é um alerta meteorológico oficial.
 1ca8af2e	Par descendente de celesta, suave e claro
+1cb29270	e a abertura preenche exatamente telemóveis, tablets e dobráveis
 1cb3971f	Sentido {0}
 1cca1230	Destaques desta noite
 1ccf669f	o cometa Tempel-Tuttle
@@ -1346,6 +1348,7 @@
 39f10b90	Agora cerca de {0}°C · {1}
 39f1afcd	Com o automático ativado, a aparência segue a configuração do sistema do celular; o modo manual mantém sua escolha.
 39f25a43	mais {0}
+39f37c96	Novo logótipo e nova animação de abertura
 39f50c86	Soltando vapor
 39fb2c8c	Umidade relativa
 3a0bce45	M 7.3 · Baía de Tóquio norte (simulado)
@@ -1965,6 +1968,7 @@
 564c82c0	Acabou de sair de {0}
 56575ac7	Grupos sensíveis: limitem atividades longas ao ar livre
 5662883c	Ponto e feixe
+56654588	o logótipo da página inicial muda com o tempo
 5672fb1d	Alarme completo mesmo na tela bloqueada
 5696436c	Chuva provável na próxima hora
 56a1c8a5	Estresse térmico: alerta
@@ -2927,6 +2931,7 @@
 7f45081e	Alguns celulares Xiaomi / OPPO / vivo, entre outros, restringem atualizações em segundo plano. Para alertas mais confiáveis, vá às configurações do app e mude a política de bateria para "Sem restrições" se precisar. O consumo de bateria pode aumentar.
 7f63baa0	Mais frio que hoje
 7f8acd74	Monitorar automaticamente ao abrir o app
+7f981aed	as animações dos ajustes e das páginas de recursos agora são desenhadas ao vivo com milhares de pontos de luz
 7fa1341c	Fim do não perturbe
 7fbdddcd	NNE
 7fc20de5	Cidade
@@ -3313,6 +3318,7 @@
 90c6abe9	Muita poeira em suspensão; proteja-se ao sair
 90c78f88	Serviços de push e de dados
 90d75166	Neve estimada de {0} cm; atenção ao gelo e às diferenças conforme a altitude.
+90e0b083	Campo de pontos (Point Field) e vibração natural
 90f02fe0	Baixando… calculando o tempo restante
 9118fbfa	Velocidade atual do vento
 91252b0a	Nevoeiro denso

@@ -1,5 +1,9 @@
 package io.atmos.weather.update
 
+import io.atmos.weather.ui.rememberPointMask
+import io.atmos.weather.ui.PointScenes
+import io.atmos.weather.ui.PointField
+import io.atmos.weather.ui.PointInk
 import android.text.format.Formatter
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -146,7 +150,7 @@ private fun heroWords(state: NextOtaState, installed: String, offered: String?, 
 }
 
 @Composable
-private fun UpdateHero(
+internal fun UpdateHero(
     state: NextOtaState, installed: String, offered: String?, sizeBytes: Long?, outside: Boolean,
     onCheck: () -> Unit, onDownload: () -> Unit, onInstall: () -> Unit, onOpenStore: () -> Unit,
 ) {
@@ -219,71 +223,39 @@ private fun ProgressBar(state: NextOtaState.Downloading) {
     }
 }
 
-/**
- * The picture: the version tile floating on a soft night-sky glow. Rings spread out from it
- * while it checks or downloads, a progress arc wraps it during the download, and a badge pops
- * in at its corner — a green check when up to date, a blue arrow when there is something new.
- */
+/** The version standing in the field: rings while something is being fetched, the numbers filling with the download, a small badge for the outcome. */
 @Composable
 private fun UpdateArt(state: NextOtaState, version: String) {
     val palette = MaterialTheme.colorScheme
     val dark = palette.background.red < .5f
     val reduce = rememberAppleReduceMotion()
-    val busy = state == NextOtaState.Checking || state is NextOtaState.Downloading || state == NextOtaState.Verifying || state == NextOtaState.Installing
-    val ripple: State<Float> = if (busy && !reduce)
-        rememberInfiniteTransition(label = "update-rings").animateFloat(0f, 1f,
-            infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "update-ring")
-    else remember { mutableFloatStateOf(.35f) }
-    // The tile settles in once when the page opens.
-    val enter = remember { Animatable(if (reduce) 1f else 0f) }
-    LaunchedEffect(Unit) { enter.animateTo(1f, spring(.62f, 260f)) }
+    val working = state == NextOtaState.Checking || state is NextOtaState.Downloading || state == NextOtaState.Verifying || state == NextOtaState.Installing
+    val busy = animateFloatAsState(if (working) 1f else 0f, tween(500), label = "update-busy")
     val progress = (state as? NextOtaState.Downloading)?.takeIf { !it.indeterminate }?.progress?.coerceIn(0f, 1f)
-    val arc by animateFloatAsState(progress ?: if (state == NextOtaState.ReadyToInstall) 1f else 0f,
-        if (reduce) snap() else spring(1f, 120f), label = "update-arc")
-    val arcAlpha by animateFloatAsState(if (progress != null || state == NextOtaState.ReadyToInstall) 1f else 0f, tween(260), label = "update-arc-alpha")
+    val filled = animateFloatAsState(progress ?: 1f, if (reduce) snap() else spring(1f, 120f), label = "update-fill")
     val accent = when (state) {
-        NextOtaState.UpToDate, NextOtaState.Completed, NextOtaState.ReadyToInstall -> IOSColors.green
-        is NextOtaState.Available -> IOSColors.blue
-        is NextOtaState.Failed -> IOSColors.orange
+        NextOtaState.UpToDate, NextOtaState.Completed, NextOtaState.ReadyToInstall -> PointInk.green
+        is NextOtaState.Available -> PointInk.blue
+        is NextOtaState.Failed -> PointInk.orange
         else -> palette.primary
     }
-    val glow by animateColorAsState(accent, tween(500), label = "update-glow")
-    val top = if (dark) Color(0xFF101A2C) else Color(0xFFDDE9F6)
-    val bottom = if (dark) Color(0xFF1C2433) else Color(0xFFF4EEF2)
-    Box(Modifier.fillMaxWidth().height(200.dp).background(Brush.verticalGradient(listOf(top, bottom))), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.matchParentSize()) {
-            val c = Offset(size.width / 2, size.height / 2)
-            val base = 52.dp.toPx()
-            drawCircle(Brush.radialGradient(listOf(glow.copy(alpha = if (dark) .34f else .24f), Color.Transparent), c, base * 2.6f), base * 2.6f, c)
-            for (i in 0 until 3) {
-                val p = (ripple.value + i / 3f) % 1f
-                drawCircle(glow.copy(alpha = (1f - p) * (if (busy) .30f else .14f)), base + p * base * 1.3f, c, style = Stroke(1.5.dp.toPx()))
-            }
-            if (arcAlpha > 0f) {
-                val r = base + 8.dp.toPx()
-                drawCircle(glow.copy(alpha = .18f * arcAlpha), r, c, style = Stroke(5.dp.toPx()))
-                drawArc(glow.copy(alpha = arcAlpha), -90f, 360f * arc, false, Offset(c.x - r, c.y - r), Size(r * 2, r * 2),
-                    style = Stroke(5.dp.toPx(), cap = StrokeCap.Round))
-            }
+    val ink = animateColorAsState(accent, tween(500), label = "update-ink")
+    val number = version.removePrefix("v").split('.').take(2).joinToString(".").ifBlank { "26" }; val mask = rememberPointMask(number)
+    Box(Modifier.fillMaxWidth().height(200.dp)) {
+        PointField(Modifier.matchParentSize(), number, cell = 9.dp, touch = accent, make = { PointScenes.Update(it, mask, { ink.value }, { busy.value }, { if (progress == null) -1f else filled.value }) })
+        val badge: Pair<androidx.compose.ui.graphics.vector.ImageVector, Color>? = when (state) {
+            NextOtaState.UpToDate, NextOtaState.Completed, NextOtaState.ReadyToInstall -> Icons.Rounded.Check to IOSColors.green
+            is NextOtaState.Available -> Icons.Rounded.ArrowDownward to IOSColors.blue
+            is NextOtaState.Failed -> Icons.Rounded.PriorityHigh to IOSColors.orange
+            else -> null
         }
-        Box(Modifier.graphicsLayer {
-            val e = enter.value; scaleX = .86f + .14f * e; scaleY = .86f + .14f * e; alpha = e.coerceIn(0f, 1f)
-        }) {
-            UpdateVersionArtwork(version, 88.dp)
-            val badge: Pair<androidx.compose.ui.graphics.vector.ImageVector, Color>? = when (state) {
-                NextOtaState.UpToDate, NextOtaState.Completed, NextOtaState.ReadyToInstall -> Icons.Rounded.Check to IOSColors.green
-                is NextOtaState.Available -> Icons.Rounded.ArrowDownward to IOSColors.blue
-                is NextOtaState.Failed -> Icons.Rounded.PriorityHigh to IOSColors.orange
-                else -> null
-            }
-            AnimatedContent(badge, Modifier.align(Alignment.BottomEnd).offset(8.dp, 8.dp), transitionSpec = {
-                (fadeIn(tween(160)) + scaleIn(spring(.5f, 500f), initialScale = .4f)) togetherWith fadeOut(tween(100))
-            }, label = "update-badge") { b ->
-                if (b != null) Box(Modifier.size(30.dp).clip(CircleShape).background(if (dark) Color(0xFF1C2433) else Color.White).padding(3.dp)
-                    .clip(CircleShape).background(b.second), contentAlignment = Alignment.Center) {
-                    Icon(b.first, null, tint = Color.White, modifier = Modifier.size(16.dp))
-                } else Spacer(Modifier.size(30.dp))
-            }
+        AnimatedContent(badge, Modifier.align(Alignment.TopEnd).padding(14.dp), transitionSpec = {
+            (fadeIn(tween(160)) + scaleIn(spring(.5f, 500f), initialScale = .4f)) togetherWith fadeOut(tween(100))
+        }, label = "update-badge") { b ->
+            if (b != null) Box(Modifier.size(34.dp).clip(CircleShape).background(if (dark) Color(0xFF2C2C2E) else Color.White).padding(3.dp)
+                .clip(CircleShape).background(b.second), contentAlignment = Alignment.Center) {
+                Icon(b.first, null, tint = Color.White, modifier = Modifier.size(18.dp))
+            } else Spacer(Modifier.size(34.dp))
         }
     }
 }

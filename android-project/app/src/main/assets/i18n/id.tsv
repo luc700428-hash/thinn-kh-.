@@ -81,6 +81,7 @@
 0319d320	Mungkin hujan mulai {0}
 031dd8cb	Waktu pulang kerja
 03235592	Kartu kaca
+033015ed	beranda tidak lagi mengulang perhitungan saat didiamkan
 033b3c43	Lokasi belum ditemukan
 033dbc90	Selamat Festival Qixi ♥
 0349e451	Baru saja
@@ -684,6 +685,7 @@
 1c931476	Hujan berikutnya {0}%
 1c99f117	{0} dipilih. Ini bukan peringatan cuaca resmi.
 1ca8af2e	Dua nada celesta menurun, lembut dan jelas
+1cb29270	pembuka memenuhi layar ponsel, tablet, dan perangkat lipat dengan pas
 1cb3971f	Arah {0}
 1cca1230	Sorotan malam ini
 1ccf669f	Komet Tempel–Tuttle
@@ -1346,6 +1348,7 @@
 39f10b90	Saat ini sekitar {0}°C · {1}
 39f1afcd	Saat otomatis aktif, tampilan mengikuti setelan sistem ponsel; mode manual mempertahankan pilihan Anda.
 39f25a43	{0} lagi
+39f37c96	Logo dan animasi pembuka baru
 39f50c86	Napas berembun
 39fb2c8c	Kelembapan relatif
 3a0bce45	M 7.3 · Teluk Tokyo utara (simulasi)
@@ -1965,6 +1968,7 @@
 564c82c0	Baru meninggalkan {0}
 56575ac7	Kelompok sensitif kurangi aktivitas luar ruangan yang lama
 5662883c	Titik dan sorotan
+56654588	logo di beranda berubah mengikuti cuaca
 5672fb1d	Layar alarm penuh bahkan di layar kunci
 5696436c	Kemungkinan hujan dalam 1 jam
 56a1c8a5	Stres panas: siaga
@@ -2927,6 +2931,7 @@
 7f45081e	Beberapa ponsel Xiaomi / OPPO / vivo membatasi pembaruan latar belakang. Agar pengingat lebih andal, buka setelan aplikasi dan ubah kebijakan baterai menjadi "Tanpa batasan" bila perlu. Pemakaian baterai dapat meningkat.
 7f63baa0	Lebih dingin dari hari ini
 7f8acd74	Pantau otomatis saat aplikasi dibuka
+7f981aed	animasi di setelan dan halaman fitur kini digambar langsung dengan ribuan titik cahaya
 7fa1341c	Selesai jam tenang
 7fbdddcd	UTL
 7fc20de5	Kota
@@ -3313,6 +3318,7 @@
 90c6abe9	Debu beterbangan parah; lindungi dirimu saat keluar
 90c78f88	Layanan push dan data
 90d75166	Perkiraan salju {0} cm; waspadai es dan perbedaan menurut ketinggian.
+90e0b083	Medan Titik Cahaya (Point Field) dan haptik alami
 90f02fe0	Mengunduh… memperkirakan sisa waktu
 9118fbfa	Kecepatan angin saat ini
 91252b0a	Kabut tebal

@@ -1,5 +1,10 @@
 package io.atmos.weather.permission
 
+import androidx.compose.material.icons.rounded.AcUnit
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.WaterDrop
+import androidx.compose.material.icons.rounded.Cloud
+import androidx.compose.material.icons.rounded.WbSunny
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
@@ -116,26 +121,17 @@ fun FirstRunGuide(onContinue: () -> Unit) {
     }
 }
 
-/** The buddy floats in a soft glow while the title and points rise in one after another. */
+/** The weather passes by in points while the title and the lines rise in one after another. */
 @Composable
-private fun Welcome(onNext: () -> Unit) {
+internal fun Welcome(onNext: () -> Unit) {
     val palette = MaterialTheme.colorScheme
-    val reduce = rememberAppleReduceMotion()
-    val t = if (reduce) .25f else rememberInfiniteTransition(label = "歡迎").animateFloat(0f, 1f,
-        infiniteRepeatable(tween(4200, easing = LinearEasing)), label = "漂浮").value
-    val bob = sin(t * 2 * PI).toFloat()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().navigationBarsPadding()
         .padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Spacer(Modifier.height(40.dp))
-        Box(Modifier.size(200.dp).iosAppear(0), contentAlignment = Alignment.Center) {
-            Canvas(Modifier.matchParentSize()) {
-                val r = size.minDimension * (.46f + .03f * bob)
-                drawCircle(Brush.radialGradient(listOf(Color(0xFFFFD66B).copy(alpha = .34f), Color(0xFF7CC4FF).copy(alpha = .10f), Color.Transparent), center, r), r, center)
-            }
-            Image(painterResource(R.drawable.buddy_vector_still_sun_day), null, Modifier.size(148.dp).graphicsLayer {
-                translationY = bob * 6f * density; val s = 1f + .025f * bob; scaleX = s; scaleY = s
-            })
-        }
+        Spacer(Modifier.height(34.dp))
+        // The weather itself, one sign after another, in the same field as the earthquake step.
+        val signs = listOf(rememberPointMask(Icons.Rounded.WbSunny), rememberPointMask(Icons.Rounded.Cloud), rememberPointMask(Icons.Rounded.WaterDrop), rememberPointMask(Icons.Rounded.Bolt), rememberPointMask(Icons.Rounded.AcUnit))
+        PointCard("歡迎", Modifier.iosAppear(0), height = 236.dp, cell = 9.dp, make = { PointScenes.Signs(it, signs, listOf(PointInk.amber, PointInk.sky, PointInk.blue, PointInk.violet, PointInk.teal), 2.4f, tall = .60f) })
+        Spacer(Modifier.height(12.dp))
         Text("歡迎使用 thinn-khì", color = palette.onSurface, fontSize = 30.sp, fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center, modifier = Modifier.iosAppear(1).padding(top = 8.dp))
         Text("天氣、特報與地震速報，都在你需要的那一刻出現。", color = palette.onSurfaceVariant, fontSize = 16.sp,

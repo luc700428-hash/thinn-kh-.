@@ -423,7 +423,9 @@ class RenderingRegressionTest {
             compose.onNodeWithContentDescription("設定").performClick()
             frame()
             checkpoint("weather: round $iteration appearance")
-            compose.onNodeWithText("外觀").performClick()
+            // 26.1: 外觀 is in the third group, which may lie under the tab bar: bring it up as a person would.
+            centerScrollTarget(hasText("外觀") and hasClickAction(),"appearance row")
+            compose.onNode(hasText("外觀") and hasClickAction()).performClick()
             frame();compose.onNodeWithText("深色").assertIsDisplayed()
             checkpoint("weather: round $iteration return")
             // r99: a settings sub-page hides the tab bar, so leave it with back first; the bar returns.
@@ -432,10 +434,13 @@ class RenderingRegressionTest {
                 compose.onAllNodesWithContentDescription("天氣").fetchSemanticsNodes().isEmpty()
             }
             compose.onNodeWithContentDescription("返回").performClick();frame()
+            // The bar is back, whole or (after the scroll to the row) condensed; a tap opens it.
             compose.waitUntil(5_000) {
                 compose.mainClock.advanceTimeBy(32)
-                compose.onAllNodesWithContentDescription("天氣").fetchSemanticsNodes().isNotEmpty()
+                compose.onAllNodesWithContentDescription("天氣").fetchSemanticsNodes().isNotEmpty()||
+                    compose.onAllNodesWithContentDescription("展開分頁列",substring=true).fetchSemanticsNodes().isNotEmpty()
             }
+            expandDockIfCondensed()
             compose.onNodeWithContentDescription("天氣").performClick()
             frame()
             compose.waitUntil(5_000) {
@@ -542,6 +547,8 @@ class RenderingRegressionTest {
      * only without the broken emulator GPU in between. Any other capture error still fails.
      */
     private fun androidx.compose.ui.test.SemanticsNodeInteraction.captureSettled():androidx.compose.ui.graphics.ImageBitmap {
+        // Off a device (the same checks can run on the JVM before a release) there is no window to copy.
+        if(android.os.Build.FINGERPRINT=="robolectric")return softwareCapture()
         if(pixelCopyBroken)return softwareCapture()
         repeat(3) {attempt ->
             try {return captureToImage()}

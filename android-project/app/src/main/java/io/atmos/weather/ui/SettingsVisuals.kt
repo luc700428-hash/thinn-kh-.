@@ -157,9 +157,8 @@ private fun openAt(t:Float)=when{t<.12f->0f;t<.30f->FastOutSlowInEasing.transfor
     val progress={((t.value-.30f)/.5f).coerceIn(0f,1f)}
     val textAlpha={((open()-.6f)/.4f).coerceIn(0f,1f)}
     val ink=Color(0xFF1C1C1E);val accent=Color(0xFF4FA3FF)
-    Box(modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF203A6B),Color(0xFF4B3C8F),Color(0xFFB66A8F)),Offset.Zero,Offset(900f,700f))),
-        contentAlignment=Alignment.Center) {
-        Canvas(Modifier.fillMaxSize()){drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha=.22f),Color.Transparent),center,size.minDimension*.55f),size.minDimension*.55f)}
+    Box(modifier.fillMaxSize(),contentAlignment=Alignment.Center) {
+        PointField(Modifier.matchParentSize(),kind,make={PointScenes.Heartbeat(it,{PointInk.blue},cv=.62f,every=2.6f,from=.12f)})
         Box(Modifier.width(118.dp).height(190.dp).clip(RoundedCornerShape(24.dp)).background(Color(0xFF0E0F14))
             .border(3.dp,Color(0xFF2C2E36),RoundedCornerShape(24.dp)).padding(5.dp)) {
             Box(Modifier.fillMaxSize().clip(RoundedCornerShape(19.dp))
@@ -217,10 +216,10 @@ private fun openAt(t:Float)=when{t<.12f->0f;t<.30f->FastOutSlowInEasing.transfor
 @Composable fun LockWeatherArt(always:Boolean,off:Boolean,modifier:Modifier=Modifier) {
     val t=rememberArtLoop(4800,.5f)
     val event={val x=t.value;when{off->0f;always->1f;x<.2f->0f;x<.35f->FastOutSlowInEasing.transform((x-.2f)/.15f);x<.8f->1f;x<.92f->1f-(x-.8f)/.12f;else->0f}}
-    Box(modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(18.dp))
-        .background(Brush.verticalGradient(listOf(Color(0xFF2C4E8A),Color(0xFF6C5A9E)))),contentAlignment=Alignment.Center) {
+    Box(modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(18.dp)),contentAlignment=Alignment.Center) {
+        PointField(Modifier.matchParentSize(),off,make={PointScenes.Heartbeat(it,{PointInk.blue},cv=.70f,every=2.6f,power=if(off).25f else .8f,from=.14f)})
         Column(horizontalAlignment=Alignment.CenterHorizontally) {
-            Text("22:01",color=Color.White,fontSize=34.sp,fontWeight=FontWeight.Light)
+            Text("22:01",color=MaterialTheme.colorScheme.onSurface,fontSize=34.sp,fontWeight=FontWeight.Light)
             Row(Modifier.padding(top=8.dp).graphicsLayer{val e=event();alpha=if(off).25f else .35f+.65f*e;scaleX=.9f+.1f*e;scaleY=.9f+.1f*e}
                 .clip(RoundedCornerShape(99.dp)).background(Color.White.copy(alpha=.9f)).padding(horizontal=12.dp,vertical=6.dp),
                 verticalAlignment=Alignment.CenterVertically) {
@@ -235,12 +234,8 @@ private fun openAt(t:Float)=when{t<.12f->0f;t<.30f->FastOutSlowInEasing.transfor
     Box(modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(18.dp))
         .background(Brush.linearGradient(listOf(Color(0xFF3A7BD5),Color(0xFF7F5AF0),Color(0xFFF59E66)),Offset.Zero,Offset(900f,500f))),
         contentAlignment=Alignment.Center) {
-        // Shapes behind the glass, so its see-through and frost are visible.
-        Canvas(Modifier.fillMaxSize()) {
-            drawCircle(Color(0xFFFFD36B),size.minDimension*.2f,Offset(size.width*.17f,size.height*.28f))
-            drawCircle(Color.White.copy(alpha=.75f),size.minDimension*.16f,Offset(size.width*.66f,size.height*.62f))
-            drawCircle(Color.White.copy(alpha=.6f),size.minDimension*.12f,Offset(size.width*.75f,size.height*.5f))
-        }
+        // A moving field behind the glass, so its see-through and frost are visible.
+        PointField(Modifier.matchParentSize(),"玻璃",still=3.4f,room=false,light=true,strength=.5f,make={PointScenes.Palette(it,listOf(Color(0xFFFFE08A),Color.White,Color(0xFFFFB3C6),Color(0xFF9FE8FF)),Color.White)})
         val fill=if(solid)Color(0xFF1C1C1E).copy(alpha=.92f) else Color.White.copy(alpha=(.10f+.45f*frost)*(1.15f-opacity*.9f))
         Column(Modifier.fillMaxWidth(.72f).height(92.dp).clip(RoundedCornerShape(22.dp)).background(fill)
             .border(1.2.dp,Brush.linearGradient(listOf(Color.White.copy(alpha=.15f+.75f*edge),Color.White.copy(alpha=.05f+.2f*edge))),RoundedCornerShape(22.dp))
@@ -262,12 +257,6 @@ private fun openAt(t:Float)=when{t<.12f->0f;t<.30f->FastOutSlowInEasing.transfor
         x.animateTo(1f,spec)
     }
     val accent=MaterialTheme.colorScheme.primary
-    Box(modifier.fillMaxWidth().height(96.dp).clip(RoundedCornerShape(18.dp)).background(accent.copy(alpha=.10f))
-        .clickable(onClickLabel="重播"){replay++}.padding(horizontal=18.dp),contentAlignment=Alignment.CenterStart) {
-        Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(accent.copy(alpha=.18f)))
-        Box(Modifier.fillMaxWidth().layout{m,c->
-            val ball=44.dp.roundToPx();val p=m.measure(androidx.compose.ui.unit.Constraints.fixed(ball,ball))
-            layout(c.maxWidth,ball){p.place(((c.maxWidth-ball)*x.value).roundToInt(),0)}
-        }.clip(CircleShape).background(accent))
-    }
+    // The ball as the points feel it: a crest that runs across, longer behind than ahead while it flies.
+    PointCard(accent,modifier.clickable(onClickLabel="重播"){replay++},height=96.dp,tilt=.55f,cell=9.dp,touch=accent,make={PointScenes.Runner(it,accent){x.value}})
 }

@@ -27,6 +27,7 @@ import androidx.compose.material.icons.rounded.Videocam
 import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.blur
 import androidx.compose.animation.core.animateDp
@@ -42,6 +43,7 @@ import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import kotlin.math.cos
 import kotlin.math.roundToInt
@@ -594,7 +596,9 @@ private fun CameraAlert(a: SpeedCameras.Alert, firstSeen: Double, speed: Int, bi
         else remember { mutableFloatStateOf(1f) }
     Column(Modifier.fillMaxWidth().padding(top = 12.dp).clip(PanelShape)
         .background(Brush.linearGradient(listOf(tint.copy(alpha = .38f), tint.copy(alpha = .14f), Color.White.copy(alpha = .04f))))
-        .border(if (over) 2.dp else .75.dp, tint.copy(alpha = if (over) flash.value else .55f), PanelShape)
+        // Drawn, not a border modifier: its colour changes every frame, and that rebuilt the whole card.
+        .drawWithContent { drawContent()
+            drawOutline(PanelShape.createOutline(size, layoutDirection, this), tint.copy(alpha = if (over) flash.value else .55f), style = Stroke((if (over) 4.dp else 1.5.dp).toPx())) }
         .padding(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(46.dp).clip(RoundedCornerShape(13.dp)).background(Brush.verticalGradient(listOf(tint.lighten(.15f), tint))), contentAlignment = Alignment.Center) {

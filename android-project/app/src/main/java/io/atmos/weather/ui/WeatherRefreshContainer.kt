@@ -8,9 +8,7 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
@@ -27,7 +25,7 @@ import androidx.compose.ui.unit.dp
     val offset=animateFloatAsState(if(refreshing)30f else 0f,
         if(reduce)snap() else spring(.88f,280f),label="weather-pull-rebound")
     val spin:State<Float> =if(refreshing&&!reduce)
-        rememberInfiniteTransition(label="refresh-light").animateFloat(0f,360f,infiniteRepeatable(tween(1000,easing=LinearEasing)),label="refresh-ring")
+        rememberInfiniteTransition(label="refresh-light").animateFloat(0f,1f,infiniteRepeatable(tween(1050,easing=LinearEasing)),label="refresh-ring")
         else rememberUpdatedState(0f)
     // Felt as well as seen: a detent when the pull is far enough, two rising snaps when it is done.
     val haptics=io.atmos.weather.haptics.LocalHapticEngine.current
@@ -44,11 +42,10 @@ import androidx.compose.ui.unit.dp
                 .graphicsLayer{alpha=if(refreshing)1f else pull().coerceIn(0f,1f)}) {
                 val amount=pull()
                 if(amount<=.01f&&!refreshing)return@Canvas
-                val phase=if(refreshing&&!reduce)spin.value else amount*200f
+                // The points come up one by one under the pull; once it refreshes a crest runs round them.
                 drawCircle(brandColor(0xDD163F34),size.minDimension/2)
                 drawCircle(Color.White.copy(alpha=.18f),size.minDimension/2-1.dp.toPx(),style=Stroke(1.dp.toPx()))
-                drawArc(brandColor(0xFFB1E4D6),phase,if(refreshing)265f else 320f*amount.coerceIn(0f,1f),false,
-                    Offset(10.dp.toPx(),10.dp.toPx()),androidx.compose.ui.geometry.Size(22.dp.toPx(),22.dp.toPx()),style=Stroke(2.dp.toPx(),cap=StrokeCap.Round))
+                pointRing(size.minDimension*.27f,if(refreshing&&!reduce)spin.value else .999f,brandColor(0xFFB1E4D6),2.6.dp.toPx(),10,if(refreshing)1f else amount.coerceIn(0f,1f))
             }
         }) {
         Box(Modifier.graphicsLayer{translationY=if(reduce)0f else maxOf(offset.value,pull()*36f).dp.toPx()}){content()}

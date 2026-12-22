@@ -16,11 +16,11 @@ import kotlin.math.sin
 
 /** Background extension: does NOT alter existing layout, pager or touch targets. */
 @Composable
-fun NextWeatherBackdrop(scene:WeatherScene?, phase:Float, night:Boolean, modifier:Modifier=Modifier.fillMaxSize(),precipitation:Boolean=true) {
+fun NextWeatherBackdrop(scene:WeatherScene?, phase:()->Float, night:Boolean, modifier:Modifier=Modifier.fillMaxSize(),precipitation:Boolean=true) {
     if(scene == null) return
     Canvas(modifier) {
         val w=size.width;val h=size.height
-        val t=phase.coerceIn(0f,1f)
+        val t=phase().coerceIn(0f,1f)
         val tau=(2*PI).toFloat()
         when(scene) {
             WeatherScene.SUNNY -> {

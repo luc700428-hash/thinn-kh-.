@@ -253,7 +253,7 @@ internal object QuakeStory {
 
 /** The picture: the ground as a sheet of points, the quick wave and the strong one crossing it, you, and the alert that comes between them. */
 @Composable
-private fun QuakeScene(grade: String, listening: Boolean, modifier: Modifier) {
+internal fun QuakeScene(grade: String, listening: Boolean, modifier: Modifier) {
     val reduce = rememberAppleReduceMotion()
     val t = if (reduce) remember { mutableFloatStateOf(.44f) } else rememberInfiniteTransition(label = "地震情境")
         .animateFloat(0f, 1f, infiniteRepeatable(tween(QuakeStory.LOOP_MS, easing = LinearEasing)), label = "地震時間")
@@ -332,10 +332,7 @@ private fun Celebration(onEnd: () -> Unit) {
                 val drag = (1f - exp(-2.6f * s)) / 2.6f
                 val at = c + Offset(cos(p[0]) * p[1].dp.toPx() * drag, sin(p[0]) * p[1].dp.toPx() * drag + 420.dp.toPx() * s * s)
                 val w = p[4].dp.toPx()
-                rotate(p[2] + p[3] * s, at) {
-                    drawRoundRect(colors[p[5].toInt() % colors.size].copy(alpha = (2.6f - 2.2f * s).coerceIn(0f, 1f)), at - Offset(w, w * .5f * kotlin.math.abs(cos(p[3] * s * .02f))),
-                        Size(w * 2f, w * kotlin.math.abs(cos(p[3] * s * .02f)).coerceAtLeast(.15f)), CornerRadius(1.5.dp.toPx()))
-                }
+                drawCircle(colors[p[5].toInt() % colors.size].copy(alpha = (2.6f - 2.2f * s).coerceIn(0f, 1f)), w * (.55f + .25f * sin(p[2] + s * 9f)), at)
             }
         }
         Box(Modifier.size(96.dp).graphicsLayer { scaleX = check.value; scaleY = check.value; rotationZ = (1f - check.value) * -40f }

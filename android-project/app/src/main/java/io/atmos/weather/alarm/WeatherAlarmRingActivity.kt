@@ -154,25 +154,12 @@ internal fun AlarmFullScreen(
     // iOS 27 entrance: the clock settles in on a soft spring, the controls rise after it.
     val enter = remember { androidx.compose.animation.core.Animatable(if (reduceMotion) 1f else 0f) }
     LaunchedEffect(Unit) { enter.animateTo(1f, spring(dampingRatio = .74f, stiffness = 170f)) }
-    // Ambient light breathing behind the clock, like the lock-screen glow of a ringing alarm.
-    // Read only while drawing: reading it here recomposed the whole ringing screen every frame,
-    // which (with the alarm sound starting) made the screen stutter until it was unusable.
-    val breathState = if (reduceMotion) remember { mutableFloatStateOf(.5f) } else
-        rememberInfiniteTransition(label = "鬧鐘光暈").animateFloat(0f, 1f,
-            infiniteRepeatable(tween(3600, easing = AppleMotion.fluid), androidx.compose.animation.core.RepeatMode.Reverse), label = "呼吸")
     BoxWithConstraints(
         Modifier.fillMaxSize().background(Color.Black).navigationBarsPadding()
     ) {
-        Canvas(Modifier.fillMaxSize()) {
-            val breath = breathState.value
-            val center = Offset(size.width / 2f, size.height * .30f)
-            val radius = size.minDimension * (.70f + .08f * breath)
-            drawCircle(Brush.radialGradient(listOf(Color(0xFFFF9F0A).copy(alpha = .10f + .10f * breath * enter.value),
-                Color(0xFFFF6A00).copy(alpha = .04f * enter.value), Color.Transparent), center, radius), radius, center)
-            val low = Offset(size.width / 2f, size.height * 1.05f)
-            drawCircle(Brush.radialGradient(listOf(Color(0xFF5AC8FA).copy(alpha = .06f + .04f * (1f - breath)), Color.Transparent), low, size.width),
-                size.width, low)
-        }
+        // The field under the clock beats while the alarm rings.
+        io.atmos.weather.ui.PointField(Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(.66f).graphicsLayer { alpha = enter.value.coerceIn(0f, 1f) }, "鬧鐘", cell = 15.dp,
+            touch = Color(0xFFFF9F0A), room = false, dark = true, running = !reduceMotion, make = { io.atmos.weather.ui.PointScenes.Heartbeat(it, { Color(0xFFFF9F0A) }, cv = .46f, every = 1.2f) })
         val compact = maxHeight < 620.dp
         val shortWide = maxWidth >= 600.dp && maxHeight < 420.dp
         val titleTop = maxHeight * (if (compact) .12f else .20f)

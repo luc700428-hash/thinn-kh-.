@@ -81,6 +81,7 @@
 0319d320	Mungkin hujan dari {0}
 031dd8cb	Pulang dari kerja
 03235592	Kad kaca
+033015ed	halaman utama tidak lagi mengulang pengiraan semasa dibiarkan terbuka
 033b3c43	Lokasi tidak dikesan
 033dbc90	Selamat Hari Qixi ♥
 0349e451	Baru sahaja
@@ -684,6 +685,7 @@
 1c931476	Hujan seterusnya {0}%
 1c99f117	{0} dipilih. Ini bukan amaran cuaca rasmi.
 1ca8af2e	Dua nada celesta menurun, lembut dan jelas
+1cb29270	pembukaan memenuhi skrin telefon, tablet dan peranti boleh lipat dengan tepat
 1cb3971f	Ke {0}
 1cca1230	Sorotan malam ini
 1ccf669f	Komet Tempel–Tuttle
@@ -1346,6 +1348,7 @@
 39f10b90	Sekarang kira-kira {0}°C · {1}
 39f1afcd	Apabila automatik dihidupkan, penampilan mengikut tetapan sistem telefon; mod manual mengekalkan pilihan anda.
 39f25a43	{0} lagi
+39f37c96	Logo dan animasi pembukaan baharu
 39f50c86	Hembus nafas berwap
 39fb2c8c	Kelembapan relatif
 3a0bce45	M 7.3 · Utara Teluk Tokyo (simulasi)
@@ -1965,6 +1968,7 @@
 564c82c0	Baru meninggalkan {0}
 56575ac7	Kumpulan sensitif kurangkan aktiviti luar yang lama
 5662883c	Titik dan pancaran
+56654588	logo di halaman utama berubah mengikut cuaca
 5672fb1d	Skrin penggera penuh walaupun di skrin kunci
 5696436c	Mungkin hujan dalam sejam
 56a1c8a5	Tekanan haba: amaran
@@ -2927,6 +2931,7 @@
 7f45081e	Sesetengah telefon Xiaomi / OPPO / vivo mengehadkan kemas kini latar belakang. Untuk amaran yang lebih boleh dipercayai, pergi ke tetapan aplikasi dan tetapkan dasar bateri kepada "Tiada sekatan" jika perlu. Penggunaan bateri mungkin meningkat.
 7f63baa0	Lebih sejuk dari hari ini
 7f8acd74	Pantau secara automatik apabila aplikasi dibuka
+7f981aed	animasi di tetapan dan halaman ciri kini dilukis secara langsung dengan ribuan titik cahaya
 7fa1341c	Tamat waktu senyap
 7fbdddcd	UUT
 7fc20de5	Bandar
@@ -3313,6 +3318,7 @@
 90c6abe9	Debu bertiup teruk; lindungi diri di luar
 90c78f88	Perkhidmatan push dan data
 90d75166	Anggaran salji {0} cm; awasi ais dan perbezaan mengikut ketinggian.
+90e0b083	Medan Titik (Point Field) dan haptik semula jadi
 90f02fe0	Memuat turun… menganggar baki masa
 9118fbfa	Kelajuan angin semasa
 91252b0a	Kabus tebal

@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import kotlinx.coroutines.flow.first
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -79,6 +80,13 @@ fun HighRateMotion(active: Boolean = true, always: Boolean = false) {
         HighRefreshWindow.motion(view, true)
         onDispose { HighRefreshWindow.motion(view, false) }
     }
+}
+
+/** 26.1: the pictures follow the phone's own 移除動畫 too, as Compose's animations do: they rest while the animation scale is 0. Weather and earthquake waves are information and go on. */
+internal suspend fun systemStillsMotion(): Boolean = kotlinx.coroutines.currentCoroutineContext()[androidx.compose.ui.MotionDurationScale]?.scaleFactor == 0f
+internal suspend fun awaitSystemMotion() {
+    val scale = kotlinx.coroutines.currentCoroutineContext()[androidx.compose.ui.MotionDurationScale] ?: return
+    if (scale.scaleFactor == 0f) androidx.compose.runtime.snapshotFlow { scale.scaleFactor }.first { it > 0f }
 }
 
 /** Waits for the next display frame that is at least 1/[fps] after [last] (frame time in ns). */

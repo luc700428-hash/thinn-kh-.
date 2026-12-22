@@ -81,6 +81,7 @@
 0319d320	Pluie possible dès {0}
 031dd8cb	Départ du travail
 03235592	Carte en verre
+033015ed	l'accueil ne refait plus les mêmes calculs lorsqu'il reste affiché
 033b3c43	Non localisé
 033dbc90	Joyeuse fête de Qixi ♥
 0349e451	À l’instant
@@ -684,6 +685,7 @@
 1c931476	Pluie à venir {0} %
 1c99f117	{0} sélectionné. Ce n’est pas une alerte météo officielle.
 1ca8af2e	Deux notes de célesta descendantes, douces et claires
+1cb29270	et l'ouverture remplit exactement téléphones, tablettes et appareils pliables
 1cb3971f	Vers {0}
 1cca1230	À voir ce soir
 1ccf669f	la comète Tempel-Tuttle
@@ -1346,6 +1348,7 @@
 39f10b90	Environ {0} °C actuellement · {1}
 39f1afcd	En mode automatique, l’apparence suit le réglage du téléphone ; le mode manuel conserve votre choix.
 39f25a43	{0} de plus
+39f37c96	Un nouveau logo et une nouvelle animation d'ouverture
 39f50c86	Souffle de buée
 39fb2c8c	Humidité relative
 3a0bce45	M 7.3 · Baie de Tokyo nord (simulé)
@@ -1965,6 +1968,7 @@
 564c82c0	Vient de quitter {0}
 56575ac7	Personnes sensibles : limitez les longues activités dehors
 5662883c	Point et faisceau
+56654588	le logo de l'accueil change avec la météo
 5672fb1d	Écran d'alarme complet même verrouillé
 5696436c	Pluie probable dans l’heure
 56a1c8a5	Stress thermique : alerte
@@ -2927,6 +2931,7 @@
 7f45081e	Certains téléphones Xiaomi / OPPO / vivo limitent les mises à jour en arrière-plan. Pour des rappels plus fiables, réglez si besoin la batterie de l’app sur « Aucune restriction » dans ses paramètres. La consommation peut augmenter.
 7f63baa0	Plus frais qu’aujourd’hui
 7f8acd74	Surveiller automatiquement à l’ouverture de l’app
+7f981aed	les animations des réglages et des pages de fonctions sont désormais dessinées en direct avec des milliers de points lumineux
 7fa1341c	Fin du mode silencieux
 7fbdddcd	NNE
 7fc20de5	Ville
@@ -3313,6 +3318,7 @@
 90c6abe9	Beaucoup de poussière ; protège-toi dehors
 90c78f88	Services push et de données
 90d75166	Neige estimée {0} cm ; attention au verglas et aux écarts selon l’altitude.
+90e0b083	Champ de points (Point Field) et vibrations naturelles
 90f02fe0	Téléchargement… estimation du temps restant
 9118fbfa	Vent actuel
 91252b0a	Brouillard dense

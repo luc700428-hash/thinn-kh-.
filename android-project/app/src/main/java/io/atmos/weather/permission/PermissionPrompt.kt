@@ -47,6 +47,7 @@ import io.atmos.weather.permission.OnboardingPermissions.Item
 import io.atmos.weather.ui.*
 import io.atmos.weather.ui.AppText as Text
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -103,6 +104,8 @@ internal fun PermissionPromptHost() {
         if (open) return@LaunchedEffect
         // Let the home screen settle first, so the sheet arrives rather than interrupts.
         delay(if (PermissionPrompt.forced) 500 else 1400)
+        // Its window would end the opening film: it comes after it.
+        if (io.atmos.weather.ui.AppIntro.playing.value) { androidx.compose.runtime.snapshotFlow { io.atmos.weather.ui.AppIntro.playing.value }.first { !it }; delay(500) }
         val missing = PermissionPrompt.missing(ctx)
         if (PermissionPrompt.forced || PermissionPrompt.shouldShow(ctx, missing)) {
             PermissionPrompt.forced = false
@@ -169,9 +172,9 @@ internal fun PermissionPromptSheet(items: List<Item>, onClose: (snooze: Boolean)
                 .graphicsLayer { translationY = (1f - rise) * 700f; val s = .94f + .06f * rise; scaleX = s; scaleY = s }
                 .shadow(28.dp, RoundedCornerShape(34.dp)).clip(RoundedCornerShape(34.dp)).background(palette.surface)
                 .clickable(remember { MutableInteractionSource() }, null) {}
-                .padding(top = 22.dp, bottom = 16.dp).testTag("permission-prompt"),
+                .padding(top = 14.dp, bottom = 16.dp).testTag("permission-prompt"),
                 horizontalAlignment = Alignment.CenterHorizontally) {
-                Hero(items.firstOrNull { granted[it] != true } ?: items.first(), all)
+                PermissionHero(items.firstOrNull { granted[it] != true } ?: items.first(), all)
                 Spacer(Modifier.height(14.dp))
                 AnimatedContent(all, transitionSpec = { (fadeIn(tween(220)) + scaleIn(spring(.6f, 400f), .9f)) togetherWith fadeOut(tween(120)) }, label = "title") { finished ->
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = 24.dp)) {
@@ -206,48 +209,10 @@ internal fun PermissionPromptSheet(items: List<Item>, onClose: (snooze: Boolean)
     else sheet()
 }
 
-/**
- * The picture at the top: the first missing item's icon in a soft disc, with rings rippling
- * outward and three sparks circling; when everything is on it turns into a green check that blooms.
- */
+/** The first missing item's sign standing in the field; when everything is on it turns into a green check. */
 @Composable
-private fun Hero(item: Item, finished: Boolean) {
-    // With 「減少動態效果」 on, the rings and sparks hold still.
-    val still = io.atmos.weather.ui.rememberAppleReduceMotion()
-    val wave: Float
-    val bob: Float
-    if (still) { wave = .2f; bob = 0f } else {
-        val t = rememberInfiniteTransition(label = "hero")
-        val w by t.animateFloat(0f, 1f, infiniteRepeatable(tween(2400, easing = LinearEasing)), label = "wave")
-        val b by t.animateFloat(-1f, 1f, infiniteRepeatable(tween(1600, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "bob")
-        wave = w; bob = b
-    }
-    val bloom by animateFloatAsState(if (finished) 1f else 0f, spring(.45f, 300f), label = "bloom")
-    val color by animateColorAsState(if (finished) Color(0xFF34C759) else tint(item), tween(400), label = "tint")
-    Box(Modifier.size(132.dp), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.matchParentSize()) {
-            val c = Offset(size.width / 2, size.height / 2)
-            val base = size.minDimension * .26f
-            // Three rings leaving the disc one after another.
-            for (i in 0 until 3) {
-                val p = (wave + i / 3f) % 1f
-                drawCircle(color.copy(alpha = (1f - p) * .32f), base + p * size.minDimension * .26f, c, style = Stroke(2.dp.toPx() * (1f - p) + 1f))
-            }
-            drawCircle(Brush.radialGradient(listOf(color.copy(alpha = .28f), Color.Transparent), c, base * 1.9f), base * 1.9f, c)
-            // Sparks on an orbit.
-            for (i in 0 until 3) {
-                val a = (wave * 2 * PI + i * 2 * PI / 3).toFloat()
-                val r = base * 1.55f
-                drawCircle(color.copy(alpha = .75f), 3.dp.toPx(), Offset(c.x + cos(a) * r, c.y + sin(a) * r * .55f))
-            }
-        }
-        Box(Modifier.size(70.dp).graphicsLayer { translationY = bob * 3f * (1f - bloom); val s = 1f + .12f * bloom * (1f - bloom) * 4f; scaleX = s; scaleY = s }
-            .shadow(14.dp, CircleShape).clip(CircleShape)
-            .background(Brush.linearGradient(listOf(color.copy(alpha = .85f), color))), contentAlignment = Alignment.Center) {
-            AnimatedContent(finished, transitionSpec = { (scaleIn(spring(.5f, 500f), .3f) + fadeIn()) togetherWith (scaleOut(tween(140)) + fadeOut(tween(140))) },
-                label = "hero-icon") { ok ->
-                Icon(if (ok) Icons.Rounded.Check else icon(item), null, Modifier.size(36.dp), tint = Color.White)
-            }
-        }
-    }
+internal fun PermissionHero(item: Item, finished: Boolean) {
+    val mask = rememberPointMask(if (finished) Icons.Rounded.Check else icon(item)); val ink = if (finished) PointInk.green else tint(item)
+    PointCard(if (finished) "好了" else item, Modifier.padding(horizontal = 14.dp), height = 168.dp, cell = 9.dp, touch = ink,
+        make = { PointScenes.Sign(it, mask, { ink }, every = if (finished) 1.4f else 2.4f, tall = .58f, beat = if (finished) .7f else .35f) })
 }

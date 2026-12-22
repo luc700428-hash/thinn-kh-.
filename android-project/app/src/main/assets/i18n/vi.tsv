@@ -81,6 +81,7 @@
 0319d320	Có thể mưa từ {0}
 031dd8cb	Giờ tan làm
 03235592	Thẻ kính
+033015ed	trang chủ không còn tính toán lặp lại khi đứng yên
 033b3c43	Chưa định vị
 033dbc90	Chúc mừng Thất Tịch ♥
 0349e451	Vừa xong
@@ -684,6 +685,7 @@
 1c931476	Mưa sắp tới {0}%
 1c99f117	Đã chọn {0}. Đây không phải cảnh báo thời tiết chính thức.
 1ca8af2e	Hai nốt celesta đi xuống, êm và rõ
+1cb29270	phần mở đầu vừa khít mọi điện thoại, máy tính bảng và máy gập
 1cb3971f	Hướng {0}
 1cca1230	Điểm nhấn tối nay
 1ccf669f	sao chổi Tempel–Tuttle
@@ -1346,6 +1348,7 @@
 39f10b90	Hiện khoảng {0}°C · {1}
 39f1afcd	Khi bật tự động, giao diện theo cài đặt hệ thống của điện thoại; chế độ thủ công giữ lựa chọn của bạn.
 39f25a43	thêm {0}
+39f37c96	Logo và hoạt ảnh mở đầu hoàn toàn mới
 39f50c86	Thở ra khói
 39fb2c8c	Độ ẩm tương đối
 3a0bce45	M 7.3 · Bắc vịnh Tokyo (mô phỏng)
@@ -1965,6 +1968,7 @@
 564c82c0	Vừa rời {0}
 56575ac7	Nhóm nhạy cảm nên hạn chế ở ngoài trời lâu
 5662883c	Chấm và chùm sáng
+56654588	logo ở trang chủ thay đổi theo thời tiết
 5672fb1d	Hiện đầy đủ màn hình báo thức cả khi khóa máy
 5696436c	Có thể mưa trong 1 giờ tới
 56a1c8a5	Say nóng: cảnh báo
@@ -2927,6 +2931,7 @@
 7f45081e	Một số điện thoại Xiaomi / OPPO / vivo hạn chế cập nhật nền. Để tăng độ tin cậy của nhắc nhở, hãy vào cài đặt ứng dụng và đổi chính sách pin thành "Không hạn chế" nếu cần. Mức dùng pin có thể tăng.
 7f63baa0	Mát hơn hôm nay
 7f8acd74	Tự giám sát khi mở ứng dụng
+7f981aed	hoạt ảnh ở phần cài đặt và các trang tính năng nay được vẽ trực tiếp bằng hàng nghìn điểm sáng
 7fa1341c	Kết thúc giờ yên lặng
 7fbdddcd	Bắc Đông Bắc
 7fc20de5	Thành phố
@@ -3313,6 +3318,7 @@
 90c6abe9	Bụi bay nhiều, ra ngoài nhớ che chắn
 90c78f88	Dịch vụ thông báo đẩy và dữ liệu
 90d75166	Lượng tuyết dự kiến {0} cm; chú ý đóng băng và chênh lệch theo độ cao.
+90e0b083	Trường điểm sáng (Point Field) và phản hồi rung tự nhiên
 90f02fe0	Đang tải xuống… đang ước tính thời gian còn lại
 9118fbfa	Tốc độ gió hiện tại
 91252b0a	Sương mù dày

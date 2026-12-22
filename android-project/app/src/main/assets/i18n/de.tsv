@@ -81,6 +81,7 @@
 0319d320	Ab {0} Regen möglich
 031dd8cb	Feierabend
 03235592	Glaskarte
+033015ed	die Startseite rechnet im Ruhezustand nicht mehr doppelt
 033b3c43	Nicht lokalisiert
 033dbc90	Fröhliches Qixi-Fest ♥
 0349e451	Gerade eben
@@ -684,6 +685,7 @@
 1c931476	Regen demnächst {0} %
 1c99f117	{0} ausgewählt. Dies ist keine amtliche Wetterwarnung.
 1ca8af2e	Absteigendes Celesta-Paar, weich und klar
+1cb29270	und der Start füllt Handys, Tablets und Foldables genau aus
 1cb3971f	Richtung {0}
 1cca1230	Highlights heute Nacht
 1ccf669f	Komet Tempel-Tuttle
@@ -1346,6 +1348,7 @@
 39f10b90	Derzeit etwa {0} °C · {1}
 39f1afcd	Ist Automatik an, folgt das Erscheinungsbild der Systemeinstellung des Telefons; im manuellen Modus bleibt deine Wahl erhalten.
 39f25a43	{0} weitere
+39f37c96	Neues Logo und neue Startanimation
 39f50c86	Atemwölkchen
 39fb2c8c	Relative Luftfeuchtigkeit
 3a0bce45	M 7.3 · Nördliche Bucht von Tokio (simuliert)
@@ -1965,6 +1968,7 @@
 564c82c0	Hat gerade {0} verlassen
 56575ac7	Empfindliche Gruppen: lange Aktivitäten im Freien meiden
 5662883c	Punkt mit Strahl
+56654588	das Logo auf der Startseite ändert sich mit dem Wetter
 5672fb1d	Vollständiger Weckbildschirm auch gesperrt
 5696436c	Regen in der nächsten Stunde wahrscheinlich
 56a1c8a5	Hitzebelastung: Warnung
@@ -2927,6 +2931,7 @@
 7f45081e	Einige Telefone von Xiaomi / OPPO / vivo u. a. beschränken Hintergrundaktualisierungen. Für zuverlässigere Hinweise in den App-Einstellungen die Akku-Richtlinie bei Bedarf auf „Keine Einschränkungen“ setzen. Der Akkuverbrauch kann steigen.
 7f63baa0	Kühler als heute
 7f8acd74	Beim Öffnen der App automatisch überwachen
+7f981aed	Animationen in den Einstellungen und Funktionsseiten werden jetzt live aus Tausenden Lichtpunkten gezeichnet
 7fa1341c	Ruhezeit endet
 7fbdddcd	NNO
 7fc20de5	Stadt
@@ -3313,6 +3318,7 @@
 90c6abe9	Starker Staub; draußen gut schützen
 90c78f88	Push- und Datendienste
 90d75166	Geschätzter Schneefall {0} cm; auf Glätte und Unterschiede nach Höhenlage achten.
+90e0b083	Punktfeld (Point Field) und natürliche Haptik
 90f02fe0	Wird heruntergeladen … verbleibende Zeit wird geschätzt
 9118fbfa	Aktuelle Windgeschwindigkeit
 91252b0a	Dichter Nebel

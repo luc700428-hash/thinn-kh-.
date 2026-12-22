@@ -454,121 +454,16 @@ private fun R10RingtonePicker(selected:String?,onChoose:(String)->Unit,onClose:(
     }
 }
 
-/** Six decorative, original vector mini-scenes drawn in Compose, no bundled Apple/Xiaomi art. */
+/** The picture on a tune's card. */
 @Composable
 private fun ToneArtwork(id:String,modifier:Modifier=Modifier) {
+    // Every tune has its own standing wave of points; the same tune always looks the same.
+    val wave=remember(id){val h=id.hashCode();FloatArray(15){c->val x=c-7f;val w=.45f+.13f*(h and 7);val p=((h ushr 3) and 15)*.4f
+        (.24f+.76f*kotlin.math.abs(kotlin.math.sin(x*w+p)*kotlin.math.cos(x*w*.37f+p*.6f)))*(1f-.045f*x*x/4f)}}
     androidx.compose.foundation.Canvas(modifier) {
-        val c=Offset(size.width*.54f,size.height*.50f)
-        val r=size.minDimension*.30f
-        when(id) {
-            "guitar","indiepop" -> {
-                drawOval(Color.White.copy(alpha=.30f),c-Offset(r*.68f,r*.45f),androidx.compose.ui.geometry.Size(r*1.36f,r*1.35f))
-                drawCircle(Color.White.copy(alpha=.74f),r*.21f,c+Offset(0f,r*.15f))
-                for(i in -2..2)drawLine(Color.White.copy(alpha=.76f),c+Offset(i*r*.08f,-r),c+Offset(i*r*.08f,r*.75f),.7.dp.toPx())
-            }
-            "flute","kalimba" -> {
-                for(i in 0..5){val x=c.x-r*.8f+i*r*.32f;val h=r*(.85f+(i%3)*.24f)
-                    drawLine(Color.White.copy(alpha=.80f),Offset(x,c.y-h/2),Offset(x,c.y+h/2),if(id=="flute")5.dp.toPx() else 2.8.dp.toPx(),androidx.compose.ui.graphics.StrokeCap.Round)}
-            }
-            "rhodes","rnb","daybreak" -> {
-                for(i in 0..6){val x=c.x-r+i*r*.29f
-                    drawRoundRect(Color.White.copy(alpha=.84f),Offset(x,c.y-r*.54f),androidx.compose.ui.geometry.Size(r*.24f,r*1.2f),androidx.compose.ui.geometry.CornerRadius(2.dp.toPx()))
-                    if(i%3!=0)drawRect(brandColor(0xFF356155),Offset(x-r*.045f,c.y-r*.54f),androidx.compose.ui.geometry.Size(r*.15f,r*.65f))}
-            }
-            "strings","synth" -> {
-                for(i in 0..4){val path=Path();for(j in 0..40){val x=c.x-r+j*r/20;val y=c.y+(i-2)*r*.30f+kotlin.math.sin(j*.16f+i*.5f)*r*.28f
-                    if(j==0)path.moveTo(x,y) else path.lineTo(x,y)}
-                    drawPath(path,Color.White.copy(alpha=.38f+i*.11f),style=Stroke(1.6.dp.toPx()))}
-            }
-            "ring_bright_1","ring_bright_2","ring_bright_3","ring_bright_4" -> {
-                // Clear style: concentric ripples of light.
-                for(i in 0..3)drawCircle(Color.White.copy(alpha=.78f-i*.16f),r*(.28f+i*.24f),c,style=Stroke((2.2f-i*.35f).dp.toPx()))
-                drawCircle(Color.White.copy(alpha=.9f),r*.12f,c)
-            }
-            "ring_warm_1","ring_warm_2","ring_warm_3","ring_warm_4" -> {
-                // Warm style: a low sun with soft rays.
-                drawCircle(Color(0xFFFFF0C8).copy(alpha=.85f),r*.42f,c+Offset(0f,r*.25f))
-                for(i in 0..6){val a=Math.PI+i*Math.PI/6;val from=c+Offset(0f,r*.25f)+Offset(kotlin.math.cos(a).toFloat()*r*.58f,kotlin.math.sin(a).toFloat()*r*.58f)
-                    val to=c+Offset(0f,r*.25f)+Offset(kotlin.math.cos(a).toFloat()*r*.9f,kotlin.math.sin(a).toFloat()*r*.9f)
-                    drawLine(Color.White.copy(alpha=.7f),from,to,2.dp.toPx(),androidx.compose.ui.graphics.StrokeCap.Round)}
-                drawLine(Color.White.copy(alpha=.55f),c+Offset(-r,r*.68f),c+Offset(r,r*.68f),1.4.dp.toPx())
-            }
-            "ring_modern_1","ring_modern_2","ring_modern_3","ring_modern_4" -> {
-                // Electronic style: an equaliser.
-                for(i in 0..8){val h=r*(.3f+((i*5)%7)*.18f);val x=c.x-r+i*r*.24f
-                    drawRoundRect(Color.White.copy(alpha=.85f),Offset(x,c.y-h/2),androidx.compose.ui.geometry.Size(r*.13f,h),androidx.compose.ui.geometry.CornerRadius(r*.065f))}
-            }
-            "musicbox" -> {
-                for(i in 0..7){val a=i*Math.PI/4;val point=c+Offset(kotlin.math.cos(a).toFloat()*r,kotlin.math.sin(a).toFloat()*r)
-                    drawLine(Color.White.copy(alpha=.80f),c,point,1.6.dp.toPx());drawCircle(Color.White.copy(alpha=.80f),r*.095f,point)}
-                drawCircle(Color.White.copy(alpha=.22f),r*.65f,c)
-            }
-            "citypop" -> {
-                drawCircle(Color(0xFFFFF0B7).copy(alpha=.75f),r*.65f,c+Offset(r*.35f,-r*.30f))
-                for(i in 0..6){val h=r*(.45f+((i*3)%4)*.22f);val x=c.x-r+i*r*.30f
-                    drawRect(Color.White.copy(alpha=.82f),Offset(x,c.y+r*.85f-h),androidx.compose.ui.geometry.Size(r*.22f,h))}
-            }
-            "tropical" -> {
-                drawCircle(Color(0xFFFFF1BE).copy(alpha=.75f),r*.55f,c+Offset(r*.6f,-r*.4f))
-                drawLine(Color.White.copy(alpha=.9f),c+Offset(-r*.15f,r*.9f),c+Offset(-r*.4f,-r*.2f),3.dp.toPx(),androidx.compose.ui.graphics.StrokeCap.Round)
-                for(i in 0..4){val a=(-2.4+i*.65);val end=c+Offset(-r*.4f+kotlin.math.cos(a).toFloat()*r*.9f,-r*.2f+kotlin.math.sin(a).toFloat()*r*.7f)
-                    drawLine(Color.White.copy(alpha=.88f),c+Offset(-r*.4f,-r*.2f),end,4.dp.toPx(),androidx.compose.ui.graphics.StrokeCap.Round)}
-                drawLine(Color.White.copy(alpha=.5f),c+Offset(-r,r*.95f),c+Offset(r,r*.95f),1.dp.toPx())
-            }
-            "futurepop" -> {
-                drawCircle(Color.White.copy(alpha=.18f),r*1.1f,c)
-                drawCircle(Color.White.copy(alpha=.75f),r*.65f,c,style=Stroke(2.dp.toPx()))
-                for(i in 0..3){val a=i*Math.PI/2+.4;val e=c+Offset(kotlin.math.cos(a).toFloat()*r,kotlin.math.sin(a).toFloat()*r)
-                    drawLine(Color.White.copy(alpha=.8f),c,e,3.dp.toPx(),androidx.compose.ui.graphics.StrokeCap.Round)}
-            }
-            "groove" -> {
-                for(i in 0..7){val h=r*(.45f+((i*7)%5)*.30f);val x=c.x-r+i*r*.29f
-                    drawLine(Color.White.copy(alpha=.83f),Offset(x,c.y-h/2),Offset(x,c.y+h/2),4.dp.toPx(),androidx.compose.ui.graphics.StrokeCap.Round)}
-            }
-            "dawn","fire" -> {
-                drawCircle(Color(0xFFFFF0AE).copy(alpha=.24f),r*1.28f,c)
-                drawCircle(Color(0xFFFFF5C8).copy(alpha=.95f),r*.74f,c)
-                for(i in 0..9){
-                    val a=i*2*Math.PI/10
-                    val cs=kotlin.math.cos(a).toFloat();val sn=kotlin.math.sin(a).toFloat()
-                    drawLine(Color.White.copy(alpha=.64f),c+Offset(cs*r,sn*r),
-                        c+Offset(cs*r*1.17f,sn*r*1.17f),2.dp.toPx())
-                }
-            }
-            "rain","water" -> {
-                for(i in 0..6){
-                    val x=size.width*(.15f+.11f*i)
-                    val y=size.height*(.25f+.08f*(i%3))
-                    drawLine(brandColor(0xFFECF8F5).copy(alpha=.74f),Offset(x,y),
-                        Offset(x-8.dp.toPx(),y+22.dp.toPx()),2.2.dp.toPx())
-                }
-                drawCircle(brandColor(0xFFECF8F5).copy(alpha=.24f),r,c)
-                drawCircle(Color.White.copy(alpha=.68f),r*.24f,c)
-            }
-            "wood" -> {
-                val leaf=Path().apply {
-                    moveTo(c.x-r,c.y+r*.4f)
-                    quadraticTo(c.x-r,c.y-r*1.5f,c.x+r,c.y-r)
-                    quadraticTo(c.x+r*1.2f,c.y+r*.65f,c.x-r,c.y+r*.4f)
-                    close()
-                }
-                drawPath(leaf,Color(0xFFE2FFBD).copy(alpha=.82f))
-                drawLine(Color(0xFF35744D),c+Offset(-r*.9f,r*.4f),c+Offset(r*.9f,-r*.8f),2.dp.toPx())
-            }
-            else -> {
-                val crystal=Path().apply {
-                    moveTo(c.x,c.y-r*1.2f)
-                    lineTo(c.x+r*.74f,c.y-r*.35f)
-                    lineTo(c.x+r*.7f,c.y+r*.65f)
-                    lineTo(c.x,c.y+r*1.2f)
-                    lineTo(c.x-r*.7f,c.y+r*.65f)
-                    lineTo(c.x-r*.74f,c.y-r*.35f)
-                    close()
-                }
-                drawPath(crystal,brandColor(0xFFECF8F5).copy(alpha=.75f))
-                drawLine(Color.White.copy(alpha=.8f),c+Offset(0f,-r*1.2f),c+Offset(0f,r*1.2f),1.dp.toPx())
-            }
-        }
+        val gap=size.minDimension/8.4f
+        for(c in 0 until 15)for(r in -3..3){val inside=(wave[c]*3.6f-kotlin.math.abs(r)+.5f).coerceIn(0f,1f)
+            drawCircle(Color.White.copy(alpha=.20f+.72f*inside),gap*(.13f+.22f*inside),Offset(center.x+(c-7)*gap,center.y+r*gap))}
     }
 }
 

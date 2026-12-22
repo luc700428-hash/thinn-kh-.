@@ -81,6 +81,7 @@
 0319d320	Rain possible from {0}
 031dd8cb	Leave work
 03235592	Glass card
+033015ed	the home page no longer repeats work while it sits still
 033b3c43	Not located
 033dbc90	Happy Qixi Festival ♥
 0349e451	Just now
@@ -684,6 +685,7 @@
 1c931476	Rain next {0}%
 1c99f117	{0} selected. This is not an official weather warning.
 1ca8af2e	Descending celesta pair, soft and clear
+1cb29270	and the opening fills phones, tablets and foldables exactly
 1cb3971f	To {0}
 1cca1230	Tonight's highlights
 1ccf669f	Comet Tempel–Tuttle
@@ -1346,6 +1348,7 @@
 39f10b90	Now about {0}°C · {1}
 39f1afcd	When automatic is on, appearance follows your phone's system setting; manual mode keeps your choice.
 39f25a43	{0} more
+39f37c96	A new logo and opening animation
 39f50c86	Puffing white breath
 39fb2c8c	Relative humidity
 3a0bce45	M 7.3 · Northern Tokyo Bay (simulated)
@@ -1965,6 +1968,7 @@
 564c82c0	Just left {0}
 56575ac7	Sensitive groups: limit long time outdoors
 5662883c	Dot and beam
+56654588	the logo on the home page changes with the weather
 5672fb1d	Full ringing screen even on the lock screen
 5696436c	Rain likely within the hour
 56a1c8a5	Heat stress: warning
@@ -2927,6 +2931,7 @@
 7f45081e	Some Xiaomi / OPPO / vivo phones restrict background updates. For more reliable alerts, go to app settings and set the battery policy to "No restrictions" if needed. Battery use may increase.
 7f63baa0	Cooler than today
 7f8acd74	Monitor automatically when the app opens
+7f981aed	settings and feature pages are now animated live with thousands of points of light
 7fa1341c	Quiet hours end
 7fbdddcd	NNE
 7fc20de5	City
@@ -3313,6 +3318,7 @@
 90c6abe9	Heavy blowing dust; protect yourself outdoors
 90c78f88	Push and data services
 90d75166	Estimated snowfall {0} cm; watch for ice and differences with altitude.
+90e0b083	Point Field and natural haptics
 90f02fe0	Downloading… estimating time left
 9118fbfa	Current wind speed
 91252b0a	Dense fog

@@ -168,10 +168,9 @@ private fun GlobeCard(now: Instant, fix: SantaRoute.Fix, home: Pair<Double, Doub
         if (reduce) turnAnim.snapTo(target) else turnAnim.animateTo(target, spring(.9f, 40f))
     }
     val turn = turnAnim.value
-    val clock = if (reduce) 0f else {
-        val v by rememberInfiniteTransition(label = "santa-art").animateFloat(0f, 600f, infiniteRepeatable(tween(600_000, easing = LinearEasing)), label = "santa-art-t")
-        v
-    }
+    // Read only where the sleigh is drawn: as a plain value it recomposed the map and every card on it each frame.
+    val flight: State<Float> = if (reduce) remember { mutableFloatStateOf(0f) } else
+        rememberInfiniteTransition(label = "santa-art").animateFloat(0f, 600f, infiniteRepeatable(tween(600_000, easing = LinearEasing)), label = "santa-art-t")
     val viewLat = (if (follow) fix.lat else fix.lat.coerceIn(-55.0, 72.0)) + panLat
     val viewLon = fix.lon + panLon
     // The gesture handler lives across recompositions: let it read the current view.
@@ -221,7 +220,7 @@ private fun GlobeCard(now: Instant, fix: SantaRoute.Fix, home: Pair<Double, Doub
                 val dx = pt[0] - size.width / 2; val dy = pt[1] - size.height / 2
                 val rx = (dx * cos(rad) - dy * sin(rad)).toFloat(); val ry = (dx * sin(rad) + dy * cos(rad)).toFloat()
                 val at = Offset(size.width / 2 + rx, size.height / 2 + ry * cos(Math.toRadians(tilt.toDouble())).toFloat())
-                val pulse = (clock % 1.8f) / 1.8f
+                val clock = flight.value; val pulse = (clock % 1.8f) / 1.8f
                 drawCircle(Gold.copy(alpha = (1 - pulse) * .5f), (10f + 22f * pulse) * density, at, style = androidx.compose.ui.graphics.drawscope.Stroke(1.5f * density))
                 val screenAngle = if (fix.phase == SantaRoute.Phase.FLYING && !fix.delivering) headingOnScreen + turn else 0f
                 // The team grows as the camera closes in.
@@ -469,11 +468,10 @@ private fun RecentStops(now: Instant, fix: SantaRoute.Fix, zone: ZoneId) {
 @Composable
 private fun Snowfall(modifier: Modifier, reduce: Boolean) {
     val flakes = remember { List(46) { i -> floatArrayOf((i * 37 % 100) / 100f, (i * 61 % 100) / 100f, 1f + (i * 13 % 5) * .55f, .25f + (i * 17 % 7) * .08f) } }
-    val t = if (reduce) .3f else {
-        val v by rememberInfiniteTransition(label = "snow").animateFloat(0f, 1f, infiniteRepeatable(tween(24_000, easing = LinearEasing)), label = "snow-t")
-        v
-    }
+    val fall: State<Float> = if (reduce) remember { mutableFloatStateOf(.3f) } else
+        rememberInfiniteTransition(label = "snow").animateFloat(0f, 1f, infiniteRepeatable(tween(24_000, easing = LinearEasing)), label = "snow-t")
     Canvas(modifier) {
+        val t = fall.value
         flakes.forEach { f ->
             val y = ((f[1] + t * (0.6f + f[3])) % 1f) * size.height
             val x = (f[0] * size.width + kotlin.math.sin((t * 6.283f * 3 + f[0] * 10).toDouble()).toFloat() * 10.dp.toPx())

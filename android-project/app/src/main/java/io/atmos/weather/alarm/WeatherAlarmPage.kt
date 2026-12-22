@@ -132,35 +132,39 @@ fun WeatherAlarmPage(onClose:()->Unit) {
 
 /** The next alarm in a dawn sky: when it rings and how long until then; or the way to add the first one. */
 @Composable
-private fun AlarmHero(next:Pair<WeatherAlarm,java.time.Instant>?,now:java.time.Instant,onAdd:()->Unit) {
-    val sky=Brush.linearGradient(listOf(Color(0xFF2B3A67),Color(0xFF7A5C9E),Color(0xFFF2A27A)))
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(sky).padding(20.dp)) {
+internal fun AlarmHero(next:Pair<WeatherAlarm,java.time.Instant>?,now:java.time.Instant,onAdd:()->Unit) {
+    val p=MaterialTheme.colorScheme
+    // Dawn over the field: the sun comes up on the right, the words stand on the left.
+    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp))) {
+    io.atmos.weather.ui.PointField(Modifier.matchParentSize(),"黎明",touch=io.atmos.weather.ui.PointInk.orange,quiet=.98f,make={io.atmos.weather.ui.PointScenes.Dawn(it,io.atmos.weather.ui.PointInk.orange,io.atmos.weather.ui.PointInk.violet)})
+    Column(Modifier.fillMaxWidth().padding(20.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically) {
-            Box(Modifier.size(36.dp).clip(RoundedCornerShape(11.dp)).background(Color.White.copy(alpha=.18f)),contentAlignment=Alignment.Center) {
+            Box(Modifier.size(36.dp).clip(RoundedCornerShape(11.dp)).background(io.atmos.weather.ui.PointInk.orange),contentAlignment=Alignment.Center) {
                 Icon(Icons.Rounded.Alarm,null,tint=Color.White,modifier=Modifier.size(21.dp))
             }
             Spacer(Modifier.width(10.dp))
-            Text(if(next!=null)"下一個鬧鐘" else "還沒有鬧鐘",color=Color.White.copy(alpha=.9f),fontSize=15.sp,fontWeight=FontWeight.SemiBold)
+            Text(if(next!=null)"下一個鬧鐘" else "還沒有鬧鐘",color=p.onSurfaceVariant,fontSize=15.sp,fontWeight=FontWeight.SemiBold)
         }
         Spacer(Modifier.height(12.dp))
         if(next!=null) {
             val (a,at)=next
             val mins=java.time.Duration.between(now,at).toMinutes().coerceAtLeast(0)
-            Text(String.format(Locale.TAIWAN,"%02d:%02d",a.hour,a.minute),color=Color.White,fontSize=56.sp,lineHeight=60.sp,fontWeight=FontWeight.Light)
+            Text(String.format(Locale.TAIWAN,"%02d:%02d",a.hour,a.minute),color=p.onSurface,fontSize=56.sp,lineHeight=60.sp,fontWeight=FontWeight.Light)
             Text((if(mins>=60)"${mins/60} 小時 ${mins%60} 分鐘後響" else "$mins 分鐘後響")+(a.title.takeIf{it.isNotBlank()}?.let{" · $it"}?:""),
-                color=Color.White.copy(alpha=.85f),fontSize=16.sp)
-            if(a.weatherVoice) Text("起床時會說今天的天氣",color=Color.White.copy(alpha=.7f),fontSize=14.sp,modifier=Modifier.padding(top=4.dp))
+                color=p.onSurface,fontSize=16.sp)
+            if(a.weatherVoice) Text("起床時會說今天的天氣",color=p.onSurfaceVariant,fontSize=14.sp,modifier=Modifier.padding(top=4.dp))
         } else {
-            Text("醒來就知道今天的天氣",color=Color.White,fontSize=24.sp,fontWeight=FontWeight.Bold)
-            Text("響鈴時用語音告訴你溫度、會不會下雨，還能設定重複的日子。",color=Color.White.copy(alpha=.8f),fontSize=15.sp,lineHeight=21.sp,modifier=Modifier.padding(top=4.dp))
+            Text("醒來就知道今天的天氣",color=p.onSurface,fontSize=24.sp,fontWeight=FontWeight.Bold)
+            Text("響鈴時用語音告訴你溫度、會不會下雨，還能設定重複的日子。",color=p.onSurfaceVariant,fontSize=15.sp,lineHeight=21.sp,modifier=Modifier.padding(top=4.dp))
             Spacer(Modifier.height(14.dp))
-            Row(Modifier.iosJellyPress().clip(RoundedCornerShape(99.dp)).background(Color.White).clickable(onClickLabel="新增鬧鐘",onClick=onAdd)
+            Row(Modifier.iosJellyPress().clip(RoundedCornerShape(99.dp)).background(p.primary).clickable(onClickLabel="新增鬧鐘",onClick=onAdd)
                 .padding(horizontal=18.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically) {
-                Icon(Icons.Rounded.Add,null,tint=Color(0xFF2B3A67),modifier=Modifier.size(20.dp));Spacer(Modifier.width(6.dp))
-                Text("新增鬧鐘",color=Color(0xFF2B3A67),fontSize=16.sp,fontWeight=FontWeight.SemiBold)
+                Icon(Icons.Rounded.Add,null,tint=p.onPrimary,modifier=Modifier.size(20.dp));Spacer(Modifier.width(6.dp))
+                Text("新增鬧鐘",color=p.onPrimary,fontSize=16.sp,fontWeight=FontWeight.SemiBold)
             }
         }
     }
+}
 }
 
 /** One alarm: the time large, its name, the week as seven small dots, and the switch. Off alarms fade. */

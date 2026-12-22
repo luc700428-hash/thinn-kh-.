@@ -165,25 +165,12 @@ private fun Double?.unit(unit:String)=this?.takeIf{it.isFinite()}?.let{"%.1f".fo
         Text(note,color=p.onSurfaceVariant,fontSize=14.sp)
     }
 }
-@Composable private fun OceanHero(record:MarineHour?) {
-    val reduce=rememberAppleReduceMotion()
-    val phase=if(reduce)null else rememberInfiniteTransition(label="ocean highlight")
-        .animateFloat(0f,1f,infiniteRepeatable(tween(8000,easing=LinearEasing)),label="ocean swell")
+@Composable internal fun OceanHero(record:MarineHour?) {
+    val swell=((record?.waveHeight?:.6).toFloat()).coerceIn(0f,6f)
     Box(Modifier.fillMaxWidth().height(210.dp).iosAppearNext().clip(RoundedCornerShape(28.dp)).background(Brush.verticalGradient(listOf(brandColor(0xFF1B4E40),brandColor(0xFF2C7E67))))) {
-        Canvas(Modifier.matchParentSize()) {
-            val t=phase?.value?:0f
-            repeat(3){layer->
-                val path=Path();val baseline=size.height*(.62f+layer*.10f)
-                path.moveTo(0f,size.height)
-                for(x in 0..120){val px=x/120f*size.width;val wave=sin((x/120f*2+ t+layer*.23)*2*PI).toFloat()
-                    val y=baseline+wave*(8+((record?.waveHeight?:0.0)*2).coerceAtMost(12.0)).toFloat()*density
-                    path.lineTo(px,y)
-                };path.lineTo(size.width,size.height);path.close()
-                drawPath(path,listOf(brandColor(0x4479D0B8),brandColor(0x669FDDCC),brandColor(0x8891D8C4))[layer])
-            }
-        }
+        PointField(Modifier.matchParentSize(),swell,touch=Color.White,room=false,light=true,make={PointScenes.Sea(it,Color(0xFF7FE0C8),Color(0xFFF2FFFB)){swell}})
         // Keep the labels readable as bright wave crests pass behind them.
-        Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(brandColor(0x660E2921),brandColor(0x990E2921)))))
+        Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(brandColor(0x880E2921),brandColor(0x220E2921)))))
         Column(Modifier.padding(22.dp)) {
             Text("有效波高",color=Color.White.copy(alpha=.9f),fontSize=16.sp)
             Text(record?.waveHeight.unit("m"),color=Color.White,fontSize=44.sp,fontWeight=androidx.compose.ui.text.font.FontWeight.SemiBold)

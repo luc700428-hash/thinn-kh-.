@@ -14,6 +14,7 @@ import android.hardware.SensorManager
 import android.media.MediaPlayer
 import android.speech.tts.TextToSpeech
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -181,8 +182,7 @@ fun EarthquakeSafetyDrill(onClose: () -> Unit) {
         else -> 2
     }
     val active=safetySteps[phase]
-    val pulse = rememberInfiniteTransition(label="drill pulse")
-    val ring by pulse.animateFloat(0f,1f,infiniteRepeatable(tween(1450,easing=LinearEasing)),label="wave")
+    val waveInk by animateColorAsState(if(phase==2) ice else amber,tween(500),label="drill wave")
     DisposableEffect(context) {
         var engine: TextToSpeech? = null
         var disposed = false
@@ -217,15 +217,10 @@ fun EarthquakeSafetyDrill(onClose: () -> Unit) {
                 Text("地震防護演練",color=Color.White,fontSize=26.sp,fontWeight=FontWeight.Bold)
                 Text("趴下 · 掩護 · 穩住",color=Color.White.copy(alpha=.75f),fontSize=15.sp)
                 Spacer(Modifier.height(24.dp))
-                Box(Modifier.size(226.dp),contentAlignment=Alignment.Center) {
-                    Canvas(Modifier.fillMaxSize()) {
-                        val r=size.minDimension/2f
-                        for(i in 0..2) {
-                            val p=(ring+i/3f)%1f
-                            drawCircle(if(phase==2) ice.copy(alpha=(1-p)*.36f) else amber.copy(alpha=(1-p)*.35f),
-                                r*(.25f+.74f*p),style=Stroke(width=3.dp.toPx()))
-                        }
-                    }
+                Box(Modifier.fillMaxWidth().height(226.dp),contentAlignment=Alignment.Center) {
+                    // The same field as the earthquake pictures, beating behind the instruction.
+                    io.atmos.weather.ui.PointField(Modifier.fillMaxSize(),"演練",cell=13.dp,room=false,dark=true,touch=amber,
+                        make={io.atmos.weather.ui.PointScenes.Heartbeat(it,{waveInk},cv=.5f,every=1.45f)})
                     Surface(Modifier.size(145.dp),shape=CircleShape,color=Color.White.copy(alpha=.13f),border=androidx.compose.foundation.BorderStroke(1.dp,Color.White.copy(alpha=.4f))) {
                         Box(contentAlignment=Alignment.Center) {
                             Icon(when(phase) {0 -> Icons.Rounded.AccessibilityNew; 1 -> Icons.Rounded.Security; else -> Icons.Rounded.PanTool},

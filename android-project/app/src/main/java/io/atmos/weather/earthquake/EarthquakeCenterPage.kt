@@ -112,8 +112,6 @@ fun EarthquakeCenterPage(onClose: () -> Unit) {
             refresh()
         }
     }
-    // State read only inside the ring Canvas, so the page itself does not recompose per frame.
-    val progressState=io.atmos.weather.ui.rememberDecorPhase((2600-appearance.liquidMotion.coerceIn(0f,1f)*900).toInt())
     if (settingsOpen) {
         EarthquakeSettingsPage(onClose = { settingsOpen = false })
     } else if (monitorOpen) {
@@ -137,14 +135,8 @@ fun EarthquakeCenterPage(onClose: () -> Unit) {
                     Row(verticalAlignment=Alignment.CenterVertically) {
                         Box(Modifier.size(100.dp),contentAlignment=Alignment.Center) {
                             val ringInk=cyan
-                            Canvas(Modifier.fillMaxSize()) {
-                                val radius=size.minDimension/2f
-                                for (i in 0..2) {
-                                    val p=(progressState.value + i/3f)%1f
-                                    drawCircle(ringInk.copy(alpha=(1f-p)*.52f),radius=radius*(.20f+.78f*p),style=Stroke(width=2.dp.toPx()))
-                                }
-                                drawCircle(ringInk.copy(alpha=.36f),radius*.17f)
-                            }
+                            io.atmos.weather.ui.PointField(Modifier.fillMaxSize().clip(RoundedCornerShape(24.dp)),"監測",tilt=0f,cell=8.dp,room=false,touch=ringInk,
+                                make={io.atmos.weather.ui.PointScenes.Heartbeat(it,{ringInk},cv=.5f,every=2.2f)})
                             Icon(Icons.Rounded.Waves,null,tint=white,modifier=Modifier.size(27.dp))
                         }
                         Spacer(Modifier.width(12.dp))

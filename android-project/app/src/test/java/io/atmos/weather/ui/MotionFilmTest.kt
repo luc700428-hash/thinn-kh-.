@@ -16,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -60,7 +61,7 @@ class MotionFilmTest {
 
     private inner class Film(val root: View, name: String) {
         private val dir = File("build/motion-films/$name").apply { deleteRecursively(); mkdirs() }
-        private var n = 0; private var tick = 0; private val filming = System.getenv("THINN_FILM") != null
+        private var n = 0; private var tick = 0; private val filming = System.getenv("THINN_FILM") != null || System.getenv("THINN_SHOW") != null
         /** Advances one display frame; every [every]-th one is saved. */
         fun frame(every: Int = 2) {
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(frameMs))
@@ -72,7 +73,8 @@ class MotionFilmTest {
         fun run(ms: Long, every: Int = 2, each: () -> Unit = {}) { repeat((ms / frameMs).toInt()) { frame(every); each() } }
         fun shot(as_: String? = null) {
             val b = photograph()
-            File(dir, as_ ?: "%04d.png".format(n++)).outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }; b.recycle()
+            val show = as_ == null && System.getenv("THINN_SHOW") != null
+            File(dir, as_ ?: (if (show) "%04d.jpg" else "%04d.png").format(n++)).outputStream().use { b.compress(if (show) Bitmap.CompressFormat.JPEG else Bitmap.CompressFormat.PNG, if (show) 97 else 100, it) }; b.recycle()
         }
         /** Through the same renderer a phone uses, so shaders and shadows are the real ones. */
         private fun photograph(): Bitmap {
@@ -228,5 +230,67 @@ drag(-640f)
             tap(reveal("下一步"), 60); run(1500); shot("quake.png"); tap(reveal("完成，開始使用"), 60); run(1000)
         }
         film("first-run-dark", dark = true, content = { Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) { QuakeSetup {} } }) { run(1700, 400); shot("quake-dark.png") }
+    }
+
+    /** 光點波場: every picture as the phone draws it, for the design review (THINN_FILM=1). */
+    @Test fun everyFieldInItsPlace() {
+        if (System.getenv("THINN_FILM") == null) return
+        for ((n, kinds) in SettingsArtKind.entries.chunked(3).withIndex()) for (dark in listOf(false, true)) film("fields-$n-${if (dark) "night" else "day"}", dark, content = {
+            Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                kinds.forEach { SettingsArt(it) }
+                if (n == 4) { LiveSurfaceArt(SurfaceArt.NOW_BAR, Modifier.height(212.dp)); LockWeatherArt(true, false) ; GlassPreviewArt(.66f, .55f, .65f, false) }
+            }
+        }) { run(1400, 100_000); shot("a.png"); run(1100, 100_000); shot("b.png"); run(1300, 100_000); shot("c.png") }
+        val now = java.time.Instant.now()
+        val sets: List<Pair<String, @Composable () -> Unit>> = listOf(
+            "heroes-0" to { io.atmos.weather.alarm.AlarmHero(null, now) {}
+                io.atmos.weather.ocean.OceanHero(io.atmos.weather.ocean.MarineHour(now, 1.8, 60.0, 7.0, null, null, null, null, null, null))
+                io.atmos.weather.typhoon.StormHero(null, true, false, "", false) {} },
+            "heroes-1" to { io.atmos.weather.life.LifeHero(IOSColors.orange) { AppText("稍後轉涼，記得帶件外套", fontSize = androidx.compose.ui.unit.TextUnit(24f, androidx.compose.ui.unit.TextUnitType.Sp)); AppText("現在 21°C · 體感 20°C · 六小時最低氣溫 20°C"); Spacer(Modifier.height(40.dp)) }
+                io.atmos.weather.typhoon.StormHero(null, false, false, "目前沒有影響臺灣的颱風。", false) {}
+                io.atmos.weather.permission.PermissionHero(io.atmos.weather.permission.OnboardingPermissions.Item.NOTIFICATIONS, false)
+                MotionPreviewArt(.5f, .5f, false) },
+            "heroes-2" to { io.atmos.weather.update.UpdateHero(io.atmos.weather.next.NextOtaState.Downloading(.55f), "26.0.410", "26.1.001", 18_000_000, false, {}, {}, {}, {})
+                Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) { IOSActivityIndicator(Modifier.size(40.dp)); IOSActivityIndicator() }; IOSLinearProgressIndicator({ .6f }); IOSLinearProgressIndicator() },
+            "heroes-3" to { io.atmos.weather.support.SponsorSky(androidx.compose.ui.graphics.Color(0xFFFF9A6B), 0); io.atmos.weather.update.UpdateHero(io.atmos.weather.next.NextOtaState.UpToDate, "26.1.001", null, null, false, {}, {}, {}, {}) },
+        )
+        for ((name, content) in sets) for (dark in listOf(false, true)) film("$name-${if (dark) "night" else "day"}", dark, content = {
+            Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) { content() }
+        }) { run(1400, 100_000); shot("a.png"); run(1100, 100_000); shot("b.png"); run(1300, 100_000); shot("c.png") }
+        film("welcome", content = { io.atmos.weather.permission.Welcome {} }) { run(1900, 100_000); shot("a.png"); run(2400, 100_000); shot("b.png") }
+        film("ring", dark = true, content = { io.atmos.weather.alarm.AlarmFullScreen("07:30", "起床", true, false, {}, {}, "晴時多雲 21°") }) { run(1900, 100_000); shot("a.png") }
+    }
+
+    /** The preview film for the owner, 60 frames a second of the real pages and pictures (THINN_SHOW=1). */
+    @Test fun previewOfTheFields() {
+        if (System.getenv("THINN_SHOW") == null) return
+        val only = System.getenv("THINN_SHOW")!!.split(','); fun wanted(n: String) = "1" in only || n in only
+        val now = java.time.Instant.now(); val tall = Modifier.height(212.dp)
+        @Composable fun page(content: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(horizontal = 20.dp, vertical = 44.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) { content() }
+        val kinds = SettingsArtKind.entries
+        // Three cards a page; a finger touches the middle one half way.
+        for ((n, part) in kinds.chunked(3).withIndex()) for (dark in listOf(false, true)) { val name = "show-$n-${if (dark) "night" else "day"}"; if (!wanted(name)) continue
+            film(name, dark, content = { page { part.forEach { SettingsArt(it) }; if (part.size < 3) { LiveSurfaceArt(SurfaceArt.NOW_BAR, tall); GlassPreviewArt(.66f, .55f, .65f, false) } } }) { run(2400); tap(Offset(w * .30f, h * .42f)); run(1200); tap(Offset(w * .72f, h * .46f)); run(1500) } }
+        for (dark in listOf(false, true)) { val s = if (dark) "night" else "day"
+            if (wanted("show-pages-$s")) film("show-pages-$s", dark, content = { page {
+                io.atmos.weather.alarm.AlarmHero(null, now) {}
+                io.atmos.weather.ocean.OceanHero(io.atmos.weather.ocean.MarineHour(now, 1.8, 60.0, 7.0, null, null, null, null, null, null))
+                io.atmos.weather.typhoon.StormHero(null, true, false, "", false) {}
+                val dams = listOf(Triple("石門水庫", 20_000.0, 72.0), Triple("曾文水庫", 50_000.0, 46.0), Triple("翡翠水庫", 33_000.0, 91.0), Triple("日月潭", 12_000.0, 64.0)).mapIndexed { i, d ->
+                    io.atmos.weather.life.Reservoirs.Level(io.atmos.weather.life.Reservoirs.Info("$i", d.first, "北部", d.second), d.second * d.third / 100, d.third, null) }
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { dams.forEach { io.atmos.weather.life.WaterTank(it.percent, Modifier.weight(1f).height(150.dp), 22.dp, big = true) } }
+            } }) { run(5200) } }
+        val loaded = mutableFloatStateOf(.04f)
+        if (wanted("show-update")) film("show-update", content = {
+            val done = loaded.floatValue
+            page { io.atmos.weather.update.UpdateHero(if (done < 1f) io.atmos.weather.next.NextOtaState.Downloading(done) else io.atmos.weather.next.NextOtaState.UpToDate, "26.1.001", if (done < 1f) "26.1.001" else null, 18_000_000, false, {}, {}, {}, {})
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { io.atmos.weather.support.SponsorSky(androidx.compose.ui.graphics.Color(0xFFFF9A6B), 0) } }
+        }) { run(3600) { loaded.floatValue = (loaded.floatValue + .0023f).coerceAtMost(1f) }; run(2000) }
+        if (wanted("show-welcome")) film("show-welcome", content = { Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) { io.atmos.weather.permission.Welcome {} } }) { run(5200) }
+        if (wanted("show-logo")) { val at = mutableIntStateOf(0); val list = listOf("晴" to LogoLook(LogoLook.Sky.DAY, .08f), "晴時多雲" to LogoLook.brand, "陰雨" to LogoLook(LogoLook.Sky.GREY, .9f), "起霧" to LogoLook(LogoLook.Sky.FOG, 1f), "黃昏" to LogoLook(LogoLook.Sky.DUSK, .56f), "夜晚" to LogoLook(LogoLook.Sky.NIGHT, .56f))
+            film("show-logo", content = { Column(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(0xFFF5F8F6)), Arrangement.Center, Alignment.CenterHorizontally) {
+                BrandLogo(list[at.intValue].second, Modifier.size(236.dp)); Spacer(Modifier.height(40.dp)); BrandName(androidx.compose.ui.graphics.Color(0xFF134D3A), false, Modifier.width(250.dp)); Spacer(Modifier.height(56.dp))
+                androidx.compose.animation.AnimatedContent(list[at.intValue].first, label = "天氣") { AppText(it, fontSize = androidx.compose.ui.unit.TextUnit(24f, androidx.compose.ui.unit.TextUnitType.Sp)) } } }) { for (n in list.indices) { at.intValue = n; run(1450) } } }
+        if (wanted("show-ring")) film("show-ring", dark = true, content = { io.atmos.weather.alarm.AlarmFullScreen("07:30", "起床", true, false, {}, {}, "晴時多雲 21°") }) { run(3600) }
     }
 }

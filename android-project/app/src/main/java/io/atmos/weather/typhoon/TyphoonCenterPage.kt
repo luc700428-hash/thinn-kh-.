@@ -262,14 +262,17 @@ import androidx.compose.ui.graphics.graphicsLayer
 
 
 /** The page's lead: the storm now (name, wind, pressure, gale radius) or a calm "no storm" card. */
-@Composable private fun StormHero(storm:StormTimeline?,hasTrack:Boolean,loading:Boolean,status:String,warned:Boolean,onOpen:()->Unit) {
+@Composable internal fun StormHero(storm:StormTimeline?,hasTrack:Boolean,loading:Boolean,status:String,warned:Boolean,onOpen:()->Unit) {
     val reduce=rememberAppleReduceMotion()
     val turn=rememberDecorPhase(6000,enabled=!reduce&&storm!=null)
     val active=storm!=null||hasTrack
     val colors=when { warned->listOf(Color(0xFF7A1020),Color(0xFFD1323F)); active->listOf(Color(0xFF0B3A5B),Color(0xFF1E7FB8)); else->listOf(Color(0xFF1F6F5C),Color(0xFF4FB59A)) }
     val now=Instant.now()
     val fix=storm?.fixes?.lastOrNull{!it.time.isAfter(now)}?:storm?.fixes?.firstOrNull()
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(androidx.compose.ui.graphics.Brush.linearGradient(colors))
+    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(androidx.compose.ui.graphics.Brush.linearGradient(colors))) {
+    // Arms of cloud turning on the right; without a storm, only quiet rings.
+    PointField(Modifier.matchParentSize(),active,touch=Color.White,room=false,light=true,quiet=.74f,make={if(active)PointScenes.Storm(it,Color.White,.80f,.42f,if(warned)1.5f else 1f) else PointScenes.Drift(it,{Color.White})})
+    Column(Modifier.fillMaxWidth()
         .then(if(storm!=null)Modifier.clickable(onClickLabel="查看預報時間軸",onClick=onOpen) else Modifier).padding(20.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically) {
             Box(Modifier.size(58.dp).clip(RoundedCornerShape(18.dp)).background(Color.White.copy(alpha=.16f)),contentAlignment=Alignment.Center) {
@@ -296,6 +299,7 @@ import androidx.compose.ui.graphics.graphicsLayer
         }
         if(loading){Spacer(Modifier.height(12.dp));IOSLinearProgressIndicator(modifier=Modifier.fillMaxWidth())}
     }
+}
 }
 
 @Composable private fun HeroFact(label:String,value:String,modifier:Modifier) {

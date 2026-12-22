@@ -479,7 +479,9 @@ fun HomeLiveNoticesBanner(snapshot: WeatherSnapshot?, preview: Pair<List<LiveNot
     val accent = if (urgent) Color(0xFFFFE1DC) else accentOf(first.kind)
     val sky = if (urgent) listOf(Color(0xFF7A1410), Color(0xFFB3261E), Color(0xFFE0483A)) else skyOf(first.kind)
     val reduce = rememberAppleReduceMotion()
-    val beat = if (reduce || preview != null) .4f else io.atmos.weather.ui.rememberDecorPhase(1600).value
+    // Read only while drawing: reading it here recomposed this card, shadow and all, on every frame
+    // the home page showed a notice.
+    val beat: State<Float> = if (reduce || preview != null) remember { mutableFloatStateOf(.4f) } else io.atmos.weather.ui.rememberDecorPhase(1600)
     val shape = RoundedCornerShape(22.dp)
     Column {
         // In the colour of what is happening, so it stands out from the calm cards around it.
@@ -495,10 +497,7 @@ fun HomeLiveNoticesBanner(snapshot: WeatherSnapshot?, preview: Pair<List<LiveNot
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     // A live dot that breathes.
-                    Box(Modifier.size(14.dp), contentAlignment = Alignment.Center) {
-                        Box(Modifier.size((6 + 8 * beat).dp).clip(CircleShape).background(accent.copy(alpha = (1f - beat) * .5f)))
-                        Box(Modifier.size(6.dp).clip(CircleShape).background(accent))
-                    }
+                    Canvas(Modifier.size(14.dp)) { val b = beat.value; drawCircle(accent.copy(alpha = (1f - b) * .5f), (3f + 4f * b).dp.toPx()); drawCircle(accent, 3.dp.toPx()) }
                     Spacer(Modifier.width(4.dp))
                     Text(first.title + if (notices.size > 1) " · +${notices.size - 1}" else "",
                         color = Color.White.copy(alpha = .85f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)

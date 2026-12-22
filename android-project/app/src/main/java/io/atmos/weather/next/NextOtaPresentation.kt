@@ -102,11 +102,10 @@ internal fun UpdateVersionArtwork(version:String,side:androidx.compose.ui.unit.D
 private fun TransferProgress(state:NextOtaState.Downloading) {
     val p = state.progress.coerceIn(0f, 1f)
     val reduce=LocalContext.current.getSharedPreferences("thinn_settings",0).getBoolean("reduce_motion",false)
-    val phase=if(state.indeterminate && !reduce) {
-        val animated by rememberInfiniteTransition(label="unknown-transfer-size").animateFloat(
+    // Read while drawing only: as a plain value it recomposed the whole card every frame.
+    val phase=if(state.indeterminate && !reduce) rememberInfiniteTransition(label="unknown-transfer-size").animateFloat(
             -0.3f,1f,infiniteRepeatable(tween(1400,easing=LinearEasing)),label="transfer-travel")
-        animated
-    } else 0f
+        else remember{mutableFloatStateOf(0f)}
     // Like iOS: "正在下載… 剩下約 3 分鐘", estimated from the measured transfer rate.
     val started=remember{longArrayOf(0L)};val startedAt=remember{floatArrayOf(0f)}
     val now=android.os.SystemClock.elapsedRealtime()
@@ -119,7 +118,7 @@ private fun TransferProgress(state:NextOtaState.Downloading) {
             .semantics {progressBarRangeInfo=if(state.indeterminate)ProgressBarRangeInfo.Indeterminate
                 else ProgressBarRangeInfo(p, 0f..1f)}) {
             drawRoundRect(Color(0x338E8E93),cornerRadius=CornerRadius(size.height/2))
-            val start=if(state.indeterminate)phase*size.width else 0f
+            val start=if(state.indeterminate)phase.value*size.width else 0f
             val length=if(state.indeterminate)size.width*.3f else size.width*shown
             drawRoundRect(brandColor(0xFF328E74),Offset(start,0f),Size(length,size.height),CornerRadius(size.height/2))
         }

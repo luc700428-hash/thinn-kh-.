@@ -166,8 +166,9 @@ private fun InfoRow(icon: ImageVector, tint: Color, title: String, detail: Strin
 @Composable
 private fun SponsorButton(enabled: Boolean, label: String, onClick: () -> Unit) {
     val reduce = rememberAppleReduceMotion()
-    val sweep = if (reduce || !enabled) -1f else rememberInfiniteTransition(label = "按鈕光")
-        .animateFloat(-.4f, 1.6f, infiniteRepeatable(tween(2800, delayMillis = 1400, easing = AppleMotion.fluid)), label = "掃光").value
+    // Read while drawing only, so the button is not recomposed as the light passes.
+    val sweep = if (reduce || !enabled) null else rememberInfiniteTransition(label = "按鈕光")
+        .animateFloat(-.4f, 1.6f, infiniteRepeatable(tween(2800, delayMillis = 1400, easing = AppleMotion.fluid)), label = "掃光")
     val shape = RoundedCornerShape(9999.dp)
     Box(Modifier.fillMaxWidth().height(56.dp).iosJellyPress().clip(shape)
         // Deep rose to deep orange: white text keeps at least 4.5:1 along the whole capsule.
@@ -175,8 +176,8 @@ private fun SponsorButton(enabled: Boolean, label: String, onClick: () -> Unit) 
         .testTag("sponsor-button")
         .clickable(enabled = enabled, role = Role.Button, onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center) {
-        if (sweep > -1f) Canvas(Modifier.matchParentSize()) {
-            val x = size.width * sweep
+        if (sweep != null) Canvas(Modifier.matchParentSize()) {
+            val x = size.width * sweep.value
             drawRect(Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = .28f), Color.Transparent),
                 Offset(x - size.height * 1.4f, 0f), Offset(x + size.height * 1.4f, size.height)))
         }
@@ -293,64 +294,12 @@ private fun UsesRow() {
     }
 }
 
-/**
- * The hero: a dawn sky in the chosen gift's colour, slow sun rays turning behind the buddy, two
- * clouds drifting and a few sparkles. Rests when motion is reduced.
- */
+/** The buddy standing in the field, a heartbeat in the chosen gift's colour running out from under it. */
 @Composable
-private fun SponsorSky(tint: Color, hop: Int) {
-    val reduce = rememberAppleReduceMotion()
-    val turn = if (reduce) null else io.atmos.weather.ui.rememberDecorPhase(40_000)
-    val drift = if (reduce) null else io.atmos.weather.ui.rememberDecorPhase(26_000)
-    val dark = MaterialTheme.colorScheme.background.red < .5f
+internal fun SponsorSky(tint: Color, hop: Int) {
+    val now = androidx.compose.runtime.rememberUpdatedState(tint)
     Box(Modifier.fillMaxWidth().height(300.dp), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.matchParentSize()) {
-            val c = Offset(size.width / 2, size.height * .48f)
-            // The glow of the sky, tinted by the chosen card.
-            // Kept inside the hero, so it fades out before the top edge instead of being cut off there.
-            val glowR = minOf(size.width * .62f, c.y)
-            drawCircle(Brush.radialGradient(listOf(tint.copy(alpha = if (dark) .45f else .38f), Coral.copy(alpha = .14f), Color.Transparent), c, glowR), glowR, c)
-            // Sun rays, turning slowly.
-            val a = (turn?.value ?: .1f) * 360f
-            rotate(a, c) {
-                for (k in 0 until 16) {
-                    rotate(k * 22.5f, c) {
-                        drawLine(Brush.verticalGradient(listOf(Color.White.copy(alpha = if (dark) .14f else .5f), Color.Transparent), c.y - size.height * .48f, c.y - 70f * density),
-                            Offset(c.x, c.y - 74f * density), Offset(c.x, c.y - size.height * .46f), (if (k % 2 == 0) 10f else 5f) * density,
-                            androidx.compose.ui.graphics.StrokeCap.Round)
-                    }
-                }
-            }
-            // Two soft clouds drifting across.
-            val d = drift?.value ?: .3f
-            // A soft, puffy cloud: a rounded base and three domes merged into one outline,
-            // lit from above, with a faint shadow under it.
-            fun cloud(x: Float, y: Float, s: Float, alpha: Float) {
-                val u = s * density
-                fun circle(cx: Float, cy: Float, r: Float) = androidx.compose.ui.graphics.Path().apply {
-                    addOval(androidx.compose.ui.geometry.Rect(Offset(x + cx * u, y + cy * u), r * u))
-                }
-                val shape = androidx.compose.ui.graphics.Path().apply {
-                    addRoundRect(androidx.compose.ui.geometry.RoundRect(x, y - 2f * u, x + 92f * u, y + 22f * u, 12f * u, 12f * u))
-                }
-                listOf(circle(24f, 2f, 17f), circle(48f, -8f, 23f), circle(72f, 4f, 15f)).forEach {
-                    shape.op(shape, it, androidx.compose.ui.graphics.PathOperation.Union)
-                }
-                translate(0f, 4f * u) { drawPath(shape, Color(0xFF6E7FA0).copy(alpha = alpha * .18f)) }
-                drawPath(shape, Brush.verticalGradient(listOf(Color.White.copy(alpha = alpha), Color(0xFFEAF1FB).copy(alpha = alpha * .9f)),
-                    y - 31f * u, y + 22f * u))
-            }
-            cloud(((d * 1.3f + .05f) % 1.3f - .2f) * size.width, size.height * .22f, 1f, if (dark) .14f else .92f)
-            cloud(((d + .6f) % 1.3f - .25f) * size.width, size.height * .76f, .72f, if (dark) .10f else .8f)
-            // Sparkles that twinkle with the clouds' clock.
-            for (k in 0 until 9) {
-                val x = ((k * 37 + 11) % 100) / 100f * size.width; val y = ((k * 53 + 7) % 100) / 100f * size.height * .9f
-                val tw = (sin(((d * 9f + k * .37f) * 2 * PI)).toFloat() + 1f) / 2f
-                val r = (2f + 2f * tw) * density
-                val col = Color.White.copy(alpha = .35f + .55f * tw)
-                drawLine(col, Offset(x - r * 2, y), Offset(x + r * 2, y), 1.2f * density); drawLine(col, Offset(x, y - r * 2), Offset(x, y + r * 2), 1.2f * density)
-            }
-        }
+        io.atmos.weather.ui.PointField(Modifier.matchParentSize(), "贊助", touch = tint, room = false, make = { io.atmos.weather.ui.PointScenes.Heartbeat(it, { now.value }, cv = .66f, from = .10f) })
         SponsorBuddy(176.dp, hearts = true, hop = hop)
     }
 }

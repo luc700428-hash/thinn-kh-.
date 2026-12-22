@@ -81,6 +81,7 @@
 0319d320	Posible lluvia desde {0}
 031dd8cb	Salida del trabajo
 03235592	Tarjeta de cristal
+033015ed	la página de inicio ya no repite cálculos mientras está quieta
 033b3c43	Sin ubicar
 033dbc90	Feliz Festival Qixi ♥
 0349e451	Ahora mismo
@@ -684,6 +685,7 @@
 1c931476	Lluvia próxima {0} %
 1c99f117	{0} seleccionado. No es un aviso meteorológico oficial.
 1ca8af2e	Par descendente de celesta, suave y claro
+1cb29270	y la apertura llena exactamente móviles, tabletas y plegables
 1cb3971f	Hacia {0}
 1cca1230	Lo destacado de esta noche
 1ccf669f	el cometa Tempel-Tuttle
@@ -1346,6 +1348,7 @@
 39f10b90	Ahora unos {0}°C · {1}
 39f1afcd	Con el modo automático, la apariencia sigue el ajuste del sistema del teléfono; el modo manual conserva tu elección.
 39f25a43	{0} más
+39f37c96	Nuevo logotipo y nueva animación de inicio
 39f50c86	Echando vaho
 39fb2c8c	Humedad relativa
 3a0bce45	M 7.3 · Bahía de Tokio norte (simulado)
@@ -1965,6 +1968,7 @@
 564c82c0	Acaba de salir de {0}
 56575ac7	Grupos sensibles: limiten el tiempo al aire libre
 5662883c	Punto y haz
+56654588	el logotipo de la página de inicio cambia con el tiempo
 5672fb1d	Alarma completa incluso con pantalla bloqueada
 5696436c	Probable lluvia en la próxima hora
 56a1c8a5	Estrés térmico: alerta
@@ -2927,6 +2931,7 @@
 7f45081e	Algunos teléfonos Xiaomi / OPPO / vivo, entre otros, restringen las actualizaciones en segundo plano. Para alertas más fiables, ve a los ajustes de la app y cambia la política de batería a «Sin restricciones» si hace falta. El consumo de batería puede aumentar.
 7f63baa0	Más fresco que hoy
 7f8acd74	Monitorear automáticamente al abrir la app
+7f981aed	las animaciones de los ajustes y las páginas de funciones ahora se dibujan en vivo con miles de puntos de luz
 7fa1341c	Fin de no molestar
 7fbdddcd	NNE
 7fc20de5	Ciudad
@@ -3313,6 +3318,7 @@
 90c6abe9	Mucho polvo en suspensión; protégete al salir
 90c78f88	Servicios de push y datos
 90d75166	Nevada estimada de {0} cm; atento al hielo y a las diferencias según la altitud.
+90e0b083	Campo de puntos (Point Field) y vibración natural
 90f02fe0	Descargando… calculando el tiempo restante
 9118fbfa	Velocidad actual del viento
 91252b0a	Niebla densa

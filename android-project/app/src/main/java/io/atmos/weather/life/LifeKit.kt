@@ -50,7 +50,8 @@ private val isDark @Composable get() = MaterialTheme.colorScheme.background.red 
 internal fun LifeHero(accent: Color, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val dark = isDark
     val shape = RoundedCornerShape(28.dp)
-    Column(modifier.fillMaxWidth().shadow(if (dark) 0.dp else 10.dp, shape, ambientColor = accent.copy(alpha = .25f), spotColor = accent.copy(alpha = .25f))
+    // The words stand on the left; quiet rings in the page's colour run out from the corner behind them.
+    Box(modifier.fillMaxWidth().shadow(if (dark) 0.dp else 10.dp, shape, ambientColor = accent.copy(alpha = .25f), spotColor = accent.copy(alpha = .25f))
         .clip(shape).background(ThinnOpticalMaterial.surface)
         .drawBehind {
             // A soft pool of the accent from the top-right corner, a wash down from the top edge,
@@ -63,7 +64,10 @@ internal fun LifeHero(accent: Color, modifier: Modifier = Modifier, content: @Co
                 topLeft = Offset(size.width * .06f, 0f), size = Size(size.width * .88f, 3.dp.toPx()))
         }
         .border(.75.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = if (dark) .20f else .75f), ink.copy(alpha = if (dark) .06f else .07f))), shape)
-        .padding(horizontal = 18.dp, vertical = 18.dp), content = content)
+    ) {
+        io.atmos.weather.ui.PointField(Modifier.matchParentSize(), accent, touch = accent, room = false, quiet = .85f, make = { io.atmos.weather.ui.PointScenes.Drift(it, { accent }) })
+        Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 18.dp), content = content)
+    }
 }
 
 /** A big coloured tile with a short word in it (like the intensity tile). */

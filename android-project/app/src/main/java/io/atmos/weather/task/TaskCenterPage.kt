@@ -80,9 +80,9 @@ fun TaskCenterPage(onClose:()->Unit) {
             if(tasks.isEmpty()) {
                 Column(Modifier.fillMaxWidth().iosAppearNext().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surface).padding(22.dp),
                     horizontalAlignment=Alignment.CenterHorizontally) {
-                    Box(Modifier.size(64.dp).clip(RoundedCornerShape(20.dp)).background(Brush.linearGradient(listOf(Color(0xFF5AC8FA),Color(0xFF0A84FF)))),
-                        contentAlignment=Alignment.Center){Icon(Icons.Rounded.Checklist,null,tint=Color.White,modifier=Modifier.size(34.dp))}
-                    Spacer(Modifier.height(12.dp))
+                    val sign=rememberPointMask(Icons.Rounded.Checklist)
+                    PointCard("待辦",height=150.dp,cell=9.dp,make={PointScenes.Sign(it,sign,{PointInk.blue},tall=.60f)})
+                    Spacer(Modifier.height(14.dp))
                     Text("清單是空的",fontSize=20.sp,fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.onSurface)
                     Text("記下要做的事，設好日期和時間，到時會提醒你。",fontSize=15.sp,color=MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign=androidx.compose.ui.text.style.TextAlign.Center)
