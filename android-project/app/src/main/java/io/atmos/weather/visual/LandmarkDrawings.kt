@@ -64,8 +64,12 @@ object LandmarkDrawings {
         }
     }
 
-    /** Reads the asset in the background so the first frame with a landmark never waits on it. */
-    fun preload() { Thread({ get("") }, "landmark-drawings").apply { isDaemon = true; priority = Thread.MIN_PRIORITY }.start() }
+    /**
+     * Reads the asset in the background, ready before the first weather page. At normal priority: at the
+     * lowest one it could hold the lock of [get] for seconds on a busy phone, and whoever needed a drawing
+     * stood still behind it (found on 2026-12-23 in a freeze record of the first frame).
+     */
+    fun preload() { Thread({ get("") }, "landmark-drawings").apply { isDaemon = true }.start() }
 
     fun all(): Collection<Drawing> = (byId ?: emptyMap()).values
 

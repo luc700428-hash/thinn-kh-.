@@ -36,11 +36,9 @@ import kotlin.math.max
  * closed, lying or standing); the nearest one is enlarged until it covers the window. Its sound is a
  * file of its own that rings out over the home page after the picture has gone.
  *
- * 26.1.002 drew the film itself, on a surface and a thread of its own, from the window's very first
- * frame. While that first frame goes to the screen Android makes the main thread wait for the
- * surface's first picture, without a time limit, and on real phones the app froze right there. So:
- * the phone's own video player shows it (as it did up to 26.0), its surface joins only after the
- * window's first frame is out, and a start that never got past the film turns it off ([Guard]).
+ * 26.1.002 drew the film itself on a surface of its own; the phone's own video player shows it again (as
+ * up to 26.0): its surface joins after the window's first frame is out, and a start that never got past
+ * the film leaves it out next time ([Guard]).
  */
 object AppIntro {
     const val KEY_ENABLED="app_intro_film_enabled"
@@ -122,6 +120,7 @@ object AppIntro {
         private var leaving=false
         /** The app has answered since the film came on: whatever closes it now, it did not freeze at the start. */
         private var alive=false
+        private var removing=false
         private val giveUp=Runnable{if(!shown)leave(true)}
         private val limit=Runnable{leave(false)}
         // Twice a second: whether a warning arrived.
@@ -229,19 +228,29 @@ object AppIntro {
         }
         override fun onWindowVisibilityChanged(visibility:Int) {
             super.onWindowVisibilityChanged(visibility)
-            // Left for another app before it ended: that is not a failure.
-            if(visibility!=VISIBLE&&(alive||shown)){guard.ended();if(leaving)remove()}
+            // Left for another app before it ended: that is not a failure. (Also told while it comes off the window: see [remove].)
+            if(visibility!=VISIBLE&&!removing&&(alive||shown)){guard.ended();if(leaving)remove()}
         }
 
         override fun onDetachedFromWindow() {
             removeCallbacks(giveUp);removeCallbacks(limit);removeCallbacks(watch)
             guard.ended()
+            removing=true
             closeFilm();silence()
             playing.value=false
             super.onDetachedFromWindow()
         }
 
-        private fun remove() {runCatching{(parent as? ViewGroup)?.removeView(this)}}
+        /**
+         * Comes off the window once, from a turn of its own. Leaving the window tells this view that it is no
+         * longer visible; answering that by leaving again, inside the first leaving, went round thousands of
+         * times and froze 26.1.002 and 26.1.003 on every start with the film.
+         */
+        private fun remove() {
+            if(removing)return
+            removing=true
+            post{(parent as? ViewGroup)?.removeView(this)}
+        }
 
         /** [quick]: someone wants the app now, so the sound goes with the picture; otherwise its last chord rings out. */
         private fun leave(quick:Boolean) {

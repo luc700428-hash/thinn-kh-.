@@ -92,7 +92,9 @@ class LandmarkDrawingsTest(unittest.TestCase):
 
     def test_app_uses_the_drawings(self):
         self.assertIn('LandmarkDrawings.get(spec.id)', self.scene)
-        self.assertIn('drawWithCache', self.scene)
+        # 26.1.004: a still picture, painted away from the main thread and only laid down per frame.
+        self.assertIn('paintLandmarks(picks', self.scene)
+        self.assertIn('Dispatchers.Default', self.scene)
         self.assertIn('LandmarkDrawings.preload()', read('app/src/main/java/io/atmos/weather/ThinnApplication.kt'))
         kt = read('app/src/main/java/io/atmos/weather/visual/LandmarkDrawings.kt')
         self.assertIn('"BXL2"', kt)

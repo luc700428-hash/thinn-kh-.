@@ -108,7 +108,11 @@ fun SettingsDiagnosticsPage(onClose:()->Unit) {
                     clipboard.setPrimaryClip(android.content.ClipData.newPlainText("thinn-khì 崩潰紀錄",crash))
                 }) { Text("複製崩潰紀錄（方便修復工具／設定頁）",fontSize=14.sp) }
             }
-            val stalls=remember(refreshKey){io.atmos.weather.MainThreadWatch.report(ctx)}
+            // With what Android itself remembers of earlier freezes and crashes, also those the app could not write down.
+            val stalls by produceState<String?>(null,refreshKey){value=withContext(Dispatchers.IO){
+                val past=io.atmos.weather.CrashDiagnostics.history(ctx)
+                val own=io.atmos.weather.MainThreadWatch.report(ctx)
+                if(own==null&&past.isBlank())null else (own?:io.atmos.weather.MainThreadWatch.label())+(if(past.isBlank())"" else "\n\n=== Android\n\n"+past)}}
             if(!stalls.isNullOrBlank()) {
                 Text("卡頓紀錄（僅儲存本機，不自動上傳）",fontSize=16.sp,fontWeight=FontWeight.SemiBold)
                 Text("記錄了 ${io.atmos.weather.MainThreadWatch.count(ctx)} 次畫面停住超過 0.7 秒的情況。複製後貼給開發者，就能找出是哪裡造成卡頓。",
@@ -116,7 +120,7 @@ fun SettingsDiagnosticsPage(onClose:()->Unit) {
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick={
                         val clipboard=ctx.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("thinn-khì 卡頓紀錄",stalls))
+                        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("thinn-khì 卡頓紀錄",stalls.orEmpty()))
                     }) { Text("複製卡頓紀錄",fontSize=14.sp) }
                     OutlinedButton(onClick={io.atmos.weather.MainThreadWatch.clear(ctx);refreshKey++}) { Text("清除",fontSize=14.sp) }
                 }

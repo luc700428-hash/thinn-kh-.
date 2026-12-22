@@ -11,7 +11,8 @@ object CrashDiagnostics {
     fun install(ctx:Context) {
         if(installed) return
         installed=true
-        val app=ctx.applicationContext
+        // Null while the app object is still being attached; its own context does then.
+        val app=ctx.applicationContext?:ctx
         val previous=Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread,error ->
             // r118: a crash used to leave only Android's one-word record ("crash") when saving the
@@ -19,6 +20,10 @@ object CrashDiagnostics {
             // saving falls back to a short record (the error and its first lines), so there is
             // always something to copy from 設定 › 診斷.
             val now=System.currentTimeMillis()
+            // First into Android's own record of this exit: it needs no storage and no memory of ours.
+            phase(app,"crash "+error.javaClass.simpleName+" "+(error.stackTrace.firstOrNull{it.className.startsWith("io.atmos")||it.fileName=="SourceFile"}?:error.stackTrace.firstOrNull())+" "+error.message.orEmpty())
+            // Then into a plain file, which does not depend on the settings files being readable.
+            try {java.io.File(app.filesDir,CRASH_FILE).writeText(redact(buildLabel()+"\n執行緒：${thread.name} · 時間：${java.time.Instant.ofEpochMilli(now)}\n"+Log.getStackTraceString(error)))} catch(_:Throwable) {}
             fun save(text:String)=app.getSharedPreferences("thinn_crash_diagnostics",Context.MODE_PRIVATE).edit()
                 .putString("last_java_crash",text).putLong("last_java_crash_at",now).commit()
             try {
@@ -29,6 +34,18 @@ object CrashDiagnostics {
             if(previous!=null) previous.uncaughtException(thread,error)
             else android.os.Process.killProcess(android.os.Process.myPid())
         }
+    }
+    private const val CRASH_FILE="last_crash.txt"
+    /**
+     * A few words on how far the app has come, kept by Android itself and handed back with the record of
+     * how the process ended (at most 128 bytes): a freeze or a crash that leaves nothing else says at
+     * least where it happened. 2026-12-23: two such records said only "crash".
+     */
+    fun phase(ctx:Context,text:String) {
+        try {
+            val bytes=("${BuildConfig.VERSION_NAME} $text").toByteArray(Charsets.UTF_8)
+            (ctx.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager)?.setProcessStateSummary(if(bytes.size>128)bytes.copyOf(128) else bytes)
+        } catch(_:Throwable) {}
     }
     private fun buildLabel()="thinn-khì ${BuildConfig.VERSION_NAME} · ${BuildConfig.THINN_BUILD_SHA.take(12)}"
     private fun redact(value:String)=value.take(9000)
@@ -58,10 +75,41 @@ object CrashDiagnostics {
             val editor=prefs.edit().putLong("checked_exit_at",latest.timestamp)
             if(reason!=null) editor.putLong("last_process_exit_at",latest.timestamp)
                 .putString("last_process_exit",redact("Android 系統紀錄：$reason\n"+
-                    "${latest.description.orEmpty()}\n時間：${java.time.Instant.ofEpochMilli(latest.timestamp)}"))
+                    "${latest.description.orEmpty()}\n時間：${java.time.Instant.ofEpochMilli(latest.timestamp)}"+
+                    details(ctx,latest)))
             editor.apply()
         } catch(_:RuntimeException) { }
     }
+    private fun details(ctx:Context,exit:ApplicationExitInfo):String=buildString {
+        runCatching{exit.processStateSummary?.toString(Charsets.UTF_8)}.getOrNull()?.takeIf{it.isNotBlank()}?.let{append("\n進行到：").append(it)}
+        if(exit.reason==ApplicationExitInfo.REASON_ANR)append("\n").append(mainThread(exit))
+        if(exit.reason==ApplicationExitInfo.REASON_CRASH)runCatching {
+            val file=java.io.File(ctx.filesDir,CRASH_FILE)
+            if(file.exists()&&kotlin.math.abs(file.lastModified()-exit.timestamp)<60_000L)append("\n").append(file.readText())
+        }
+    }
+    /** The last few freezes and crashes Android still remembers, each with the place it stood still. Reads files: call it away from the main thread. */
+    fun history(ctx:Context,most:Int=4):String=runCatching {
+        val manager=ctx.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        manager.getHistoricalProcessExitReasons(ctx.packageName,0,24)
+            .filter{it.processName==ctx.packageName&&it.reason in setOf(ApplicationExitInfo.REASON_ANR,ApplicationExitInfo.REASON_CRASH,ApplicationExitInfo.REASON_CRASH_NATIVE)}
+            .take(most).joinToString("\n\n"){"${java.time.Instant.ofEpochMilli(it.timestamp)} · 原因 ${it.reason} · ${it.description.orEmpty()} · pss ${it.pss/1024} MB"+redact(details(ctx,it))}
+    }.getOrDefault("")
+    /** What Android itself noted about the freeze: the main thread, with the native calls the app cannot see, and whoever held the lock. */
+    private fun mainThread(exit:ApplicationExitInfo):String=runCatching {
+        val blocks=exit.traceInputStream?.bufferedReader()?.use{r->
+            val out=ArrayList<String>();val now=StringBuilder();var total=0
+            for(line in r.lineSequence()) {
+                if(line.startsWith("\"")) {if(now.isNotEmpty())out+=now.toString();now.setLength(0)}
+                if(line.startsWith("\"")||now.isNotEmpty()) {if(line.isBlank()) {out+=now.toString();now.setLength(0)} else if(now.length<4200)now.append(line.take(170)).append('\n')}
+                total+=line.length;if(total>3_000_000)break
+            }
+            if(now.isNotEmpty())out+=now.toString();out
+        }.orEmpty()
+        val main=blocks.firstOrNull{it.startsWith("\"main\"")}?:return@runCatching ""
+        val holder=Regex("held by thread (\\d+)").find(main)?.groupValues?.get(1)
+        listOfNotNull(main,holder?.let{h->blocks.firstOrNull{it.contains(" tid=$h ")}},blocks.firstOrNull{it.startsWith("\"RenderThread\"")}?.take(1500)).joinToString("\n")
+    }.getOrDefault("")
     fun graphicsFailure(ctx:Context,stage:String,error:RuntimeException) {
         Log.w("ThinnBackdrop","Glass rendering fallback: $stage",error)
         ctx.getSharedPreferences("thinn_crash_diagnostics",Context.MODE_PRIVATE).edit()

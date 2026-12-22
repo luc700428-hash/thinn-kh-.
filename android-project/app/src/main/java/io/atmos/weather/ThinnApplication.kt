@@ -6,6 +6,12 @@ import android.app.Application
 import android.os.Bundle
 import io.atmos.weather.ui.HighRefreshWindow
 class ThinnApplication:Application() {
+    /** Before anything else of the app exists, the libraries that start by themselves included. */
+    override fun attachBaseContext(base:android.content.Context) {
+        super.attachBaseContext(base)
+        CrashDiagnostics.install(base)
+        CrashDiagnostics.phase(base,"process")
+    }
     override fun onCreate() {
         super.onCreate()
         // r118: the crash recorder starts first, so a crash anywhere below is recorded with its details.
@@ -28,6 +34,7 @@ class ThinnApplication:Application() {
         io.atmos.weather.widgets.WidgetGlassTone.install(this)
         // r140: the detailed landmark drawings load in the background, ready before the first weather page.
         io.atmos.weather.visual.LandmarkDrawings.preload()
+        CrashDiagnostics.phase(this,"app ready")
         registerActivityLifecycleCallbacks(object:ActivityLifecycleCallbacks {
             override fun onActivityCreated(activity:Activity,state:Bundle?) {HighRefreshWindow.apply(activity.window,activity.window.decorView)}
             override fun onActivityResumed(activity:Activity) {

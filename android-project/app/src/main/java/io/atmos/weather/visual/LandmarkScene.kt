@@ -1,8 +1,9 @@
 package io.atmos.weather.visual
 
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -95,21 +96,37 @@ fun LandmarkScene(cityName: String, latitude: Double, longitude: Double, skyMidd
         // The best-known landmark always leads; the others take turns beside it day by day.
         if (list.size <= 1) list else listOf(list[0], list[1 + day % (list.size - 1)])
     }
-    // A still picture: painted once into a bitmap, so the rain and sky animating around it never make
-    // the detailed skyline re-draw its many parts frame after frame. It is painted again only when its
-    // size, the sky colours, night or haze change.
+    // A still picture, painted away from the main thread: reading the drawings and painting a skyline of
+    // a thousand parts used to happen inside the page's first frames, and again for every step of the
+    // sky's change from day to night. Now the page never waits; the skyline fades in when it is ready,
+    // and a new sky fades over the old one.
+    val density = androidx.compose.ui.platform.LocalDensity.current; val direction = androidx.compose.ui.platform.LocalLayoutDirection.current
+    var area by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
+    var under by remember(place) { mutableStateOf<ImageBitmap?>(null) }
+    var over by remember(place) { mutableStateOf<ImageBitmap?>(null) }
+    val fade = remember(place) { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(picks, area, skyMiddle, skyBottom, night, haze) {
+        if (area.width <= 0 || area.height <= 0) return@LaunchedEffect
+        // While the sky is still changing each step replaces the one before it here; only where it settles is painted.
+        if (over != null) kotlinx.coroutines.delay(90)
+        val next = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            runCatching { paintLandmarks(picks, area.width, area.height, density, direction, skyMiddle, skyBottom, night, haze) }.getOrNull()
+        } ?: return@LaunchedEffect
+        under = if (fade.value > .5f) over else under
+        fade.snapTo(0f); over = next
+        fade.animateTo(1f, androidx.compose.animation.core.tween(420)); under = null
+    }
     androidx.compose.foundation.layout.Spacer(modifier
         .semantics { contentDescription = io.atmos.weather.ui.trd("${place.name}地標：" + picks.joinToString("、") { it.name }) }
-        .drawWithCache {
-            val w = size.width.toInt(); val h = size.height.toInt()
-            if (w <= 0 || h <= 0) return@drawWithCache onDrawBehind { }
-            val bmp = androidx.compose.ui.graphics.ImageBitmap(w, h)
-            androidx.compose.ui.graphics.drawscope.CanvasDrawScope().draw(this, layoutDirection,
-                androidx.compose.ui.graphics.Canvas(bmp), size) {
-                drawLandmarks(picks, skyMiddle, skyBottom, night, haze)
-            }
-            onDrawBehind { drawImage(bmp) }
-        })
+        .onSizeChanged { area = it }
+        .drawBehind { under?.let { drawImage(it) }; over?.let { drawImage(it, alpha = fade.value) } })
+}
+
+/** The skyline of [picks] as a picture. Called away from the main thread. */
+internal fun paintLandmarks(picks: List<LandmarkSpec>, width: Int, height: Int, density: androidx.compose.ui.unit.Density, direction: androidx.compose.ui.unit.LayoutDirection,
+                            skyMiddle: Color, skyBottom: Color, night: Boolean, haze: Float): ImageBitmap = ImageBitmap(width, height).also { bmp ->
+    androidx.compose.ui.graphics.drawscope.CanvasDrawScope().draw(density, direction, androidx.compose.ui.graphics.Canvas(bmp),
+        androidx.compose.ui.geometry.Size(width.toFloat(), height.toFloat())) { drawLandmarks(picks, skyMiddle, skyBottom, night, haze) }
 }
 
 /** The landmarks of a place for today (the best-known first, the others taking turns by day). */

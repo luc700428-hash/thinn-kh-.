@@ -27,8 +27,10 @@ class HapticEngine(context: Context) {
     enum class Event { TAP, DRAG, RELEASE, RAIN_DROP, THUNDER, ALERT, SELECT, TOGGLE_ON, TOGGLE_OFF, SUCCESS, WARNING, ERROR, CELEBRATE, OPEN, LAND, GEAR, BUBBLE, SNAP }
 
     private val app = context.applicationContext
-    private val vibrator: Vibrator? =
+    /** Asked for on [Line] only: every question to it is a call into the system's vibration service. */
+    private val vibrator: Vibrator? by lazy {
         (app.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)?.defaultVibrator
+    }
     private val power = app.getSystemService(Context.POWER_SERVICE) as? PowerManager
     private val audio = app.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
     @Volatile private var settings = HapticSettings.load(app)
@@ -53,10 +55,14 @@ class HapticEngine(context: Context) {
 
     fun play(event: Event, preview: Boolean = false, variation: Float = 1f) {
         val prefs = settings
+        if (prefs.enabled) Line.run { feel(event, preview, variation, prefs) }
+    }
+
+    private fun feel(event: Event, preview: Boolean, variation: Float, prefs: HapticSettings) {
         if (!prefs.natural) when (event) {
-            Event.GEAR -> return play(Event.SELECT, preview, variation)
-            Event.BUBBLE -> return play(Event.RELEASE, preview, variation)
-            Event.SNAP -> return play(Event.TAP, preview, variation)
+            Event.GEAR -> return feel(Event.SELECT, preview, variation, prefs)
+            Event.BUBBLE -> return feel(Event.RELEASE, preview, variation, prefs)
+            Event.SNAP -> return feel(Event.TAP, preview, variation, prefs)
             else -> {}
         }
         if (!prefs.enabled || !available) return
@@ -102,14 +108,19 @@ class HapticEngine(context: Context) {
      */
     fun playScore(score: List<HapticSignatures.Cue>, background: Boolean = false) {
         if (score.isEmpty()) return
+        val asked = SystemClock.elapsedRealtime()
+        Line.run { if (SystemClock.elapsedRealtime() - asked < 400L) score(score, background) }
+    }
+
+    private fun score(score: List<HapticSignatures.Cue>, background: Boolean) {
         val kinds = score.map { it.primitive }.distinct().toIntArray()
         val real = if (supports(*kinds)) runCatching { vibrator?.getPrimitiveDurations(*kinds) }.getOrNull() else null
-        playBeats(HapticSignatures.beats(score) { p ->
+        beats(HapticSignatures.beats(score) { p ->
             real?.getOrNull(kinds.indexOf(p))?.toLong()?.takeIf { it > 0 } ?: HapticSignatures.pulseMs(p) }, background)
     }
 
     /** Stops whatever is playing (leaving a page in the middle of a scene). */
-    fun stop() { runCatching { vibrator?.cancel() } }
+    fun stop() { Line.run { runCatching { vibrator?.cancel() } } }
 
     /**
      * 26.1: plays a rhythm of its own (the Q buddy's acts, the vibration samples). [background]: the
@@ -117,6 +128,10 @@ class HapticEngine(context: Context) {
      * touch vibrations then, so it is sent as the feel of a physical object.
      */
     fun playBeats(plan: List<HapticSignatures.Beat>, background: Boolean = false) {
+        if (plan.isNotEmpty()) Line.run { beats(plan, background) }
+    }
+
+    private fun beats(plan: List<HapticSignatures.Beat>, background: Boolean) {
         val prefs = settings
         if (!prefs.enabled || !available || plan.isEmpty()) return
         val force = HapticSignatures.force(Event.TAP, prefs.master, prefs.strong)
@@ -171,6 +186,23 @@ class HapticEngine(context: Context) {
         }
         if (!amplitudeSupported) return VibrationEffect.createWaveform(timings.toLongArray(), -1)
         return VibrationEffect.createWaveform(timings.toLongArray(), amplitudes.toIntArray(), -1)
+    }
+}
+
+/**
+ * 2026-12-23: the one place vibrations are sent from. Asking the vibration service what the motor can do,
+ * and starting a rhythm, waits for that service; on the main thread a touch waited with it, and if the
+ * service was busy with a long rhythm the whole app stood still. In order, one at a time; what has waited
+ * too long to belong to its touch is dropped instead of buzzing later.
+ */
+private object Line {
+    private const val STALE_MS = 220L
+    private val direct = android.os.Build.FINGERPRINT == "robolectric"
+    private val handler by lazy { android.os.Handler(android.os.HandlerThread("thinn-haptics", android.os.Process.THREAD_PRIORITY_DISPLAY).apply { start() }.looper) }
+    fun run(work: () -> Unit) {
+        if (direct || android.os.Looper.myLooper() === handler.looper) { work(); return }
+        val asked = SystemClock.uptimeMillis()
+        handler.post { if (SystemClock.uptimeMillis() - asked < STALE_MS) runCatching(work) }
     }
 }
 

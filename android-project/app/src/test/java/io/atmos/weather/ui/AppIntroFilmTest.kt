@@ -31,6 +31,12 @@ class AppIntroFilmTest {
         val c = Robolectric.buildActivity(Activity::class.java, intent).create(); val a = c.get(); val page = FrameLayout(a); a.setContentView(page)
         AppIntro.attachIfAppropriate(a, intent, null); c.start().resume().visible(); idle(0); return Start(a, page)
     }
+    /** On a phone the window is visible; Robolectric's says it is not, which once hid a loop that froze every phone. */
+    private fun visible(v: View) {
+        val info = View::class.java.getDeclaredField("mAttachInfo").apply { isAccessible = true }.get(v)!!
+        info.javaClass.getDeclaredField("mWindowVisibility").apply { isAccessible = true }.setInt(info, View.VISIBLE)
+        assertEquals(View.VISIBLE, v.windowVisibility)
+    }
     private fun idle(ms: Long) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
     @After fun reset() { AppIntro.playing.value = false }
 
@@ -43,6 +49,29 @@ class AppIntroFilmTest {
     }
     @Test fun alertsAndLinksNeverWait() {
         val s = start(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).putExtra("open_live", true)); assertNull(s.film); assertEquals(1f, s.page.alpha, 0f); assertFalse(AppIntro.playing.value)
+    }
+
+    /**
+     * 26.1.002 and 26.1.003 froze here, on every start with the film: taking the film off the window tells it
+     * that it is no longer visible, and it answered by taking itself off again, and again, thousands deep
+     * (the phone's own freeze records of 2026-12-22 show the loop 1997 times). It comes off once.
+     */
+    @Test fun theFilmIsTakenOffExactlyOnce() {
+        for (way in listOf("cannot play", "tap", "app left", "tap after it showed")) {
+            val s = start(); val film = s.film!!; var off = 0; visible(film)
+            // Counts every time it is told that it leaves the window: on the faulty versions once per turn of the loop.
+            film.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(v: View) = Unit
+                override fun onViewDetachedFromWindow(v: View) { off++ }
+            })
+            if (way == "tap after it showed") film.javaClass.getDeclaredField("shown").apply { isAccessible = true }.setBoolean(film, true)
+            idle(700)
+            val from = System.nanoTime()
+            when (way) { "cannot play" -> idle(2_300); "app left" -> { film.performClick(); film.dispatchWindowVisibilityChanged(View.GONE); idle(1_000) }; else -> { film.performClick(); idle(4_000) } }
+            assertNull("$way: still there", s.film); assertEquals("$way: taken off again and again", 1, off)
+            assertTrue("$way took ${(System.nanoTime() - from) / 1_000_000} ms", System.nanoTime() - from < 3_000_000_000L)
+            assertFalse(AppIntro.playing.value)
+        }
     }
 
     /** A start that never got past the film: the next one opens directly, and after two the film stays off. */

@@ -47,6 +47,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         CrashDiagnostics.install(this)
+        CrashDiagnostics.phase(this,"activity")
         lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             CrashDiagnostics.collectPreviousExit(applicationContext)
             io.atmos.weather.voice.NaturalVoiceHub.retire(this@MainActivity)
@@ -152,6 +153,10 @@ class MainActivity : ComponentActivity() {
 }
         // Brand entry film over the already-running app. Alerts, alarms and deep links skip it.
         io.atmos.weather.ui.AppIntro.attachIfAppropriate(this,intent,savedInstanceState)
+        CrashDiagnostics.phase(this,"content")
+        // After the first frame has been drawn, and once more when the page has answered for a while.
+        window.decorView.let { view -> view.post { view.postOnAnimation { view.postOnAnimation {
+            CrashDiagnostics.phase(this,"first frame"); view.postDelayed({ CrashDiagnostics.phase(this,"running") }, 5_000L) } } } }
     }
     override fun onResume() {
         super.onResume()
