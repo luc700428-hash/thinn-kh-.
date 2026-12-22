@@ -1,0 +1,49 @@
+uniform float turn;   // of the knob, in turns
+uniform float hit;    // 1 as a detent falls, gone at once
+const float TAU = 6.2831853;
+const float STEPS = 36.;
+
+half4 main(float2 p) {
+    float2 q = stage(p); float px = 1. / min(size.x, size.y);
+    float3 c = room(q);
+    float r = length(q); float a = atan(q.x, -q.y) / TAU;                       // 0 at the top, clockwise
+    float near = fract(a - turn + .5) - .5;                                     // turns away from the mark
+    // The scale: hairlines that rise and take colour as the mark goes by.
+    float id = floor(a * STEPS + .5) / STEPS; float away = fract(id - turn + .5) - .5;
+    float lift = exp(-sq(away * STEPS / 1.9)); float at = exp(-sq(away * STEPS / .50));
+    float across = abs(fract(a * STEPS + .5) - .5) / STEPS * TAU * r;
+    float inner = .352; float outer = inner + .030 + .034 * lift;
+    float w = mix(.0018, .0034, lift);
+    float line = smoothstep(px, -px, across - w) * smoothstep(px, -px, abs(r - (inner + outer) * .5) - (outer - inner) * .5);
+    float3 idle = mix(float3(.72, .735, .755), float3(.36, .365, .385), dark);
+    float3 accent = float3(1., .42, .10);
+    c = mix(c, mix(mix(idle, mix(float3(.2), float3(.95), dark), lift * .75), accent, at), line);
+    // The knob: a long soft shadow, a close one, then the metal.
+    float R = .268;
+    float2 s1 = q - float2(0., .075); c *= 1. - mix(.20, .55, dark) * exp(-sq(max(length(s1) - R * .72, 0.) / .115)) * step(R - px, r);
+    float2 s2 = q - float2(0., .016); c *= 1. - mix(.16, .5, dark) * smoothstep(R + .030, R - .012, length(s2)) * step(R - px, r);
+    if (r < R + px) {
+        float2 n = q / max(r, 1e-4); float g = atan(n.y, n.x);
+        // Turned aluminium: two broad fans of light and a fainter pair, held still while it turns.
+        float fan = pow(abs(cos(g + 2.30)), 14.) + .55 * pow(abs(cos(g + .92)), 20.) + .30 * pow(abs(cos(g - .35)), 9.);
+        float grain = (noise(float2(r * 900., 3.)) - .5) * .030 + (noise(float2(r * 260., 9.)) - .5) * .020;
+        float base = mix(.835, .30, dark);
+        float metal = base + fan * mix(.165, .34, dark) * smoothstep(.0, .10, r) + grain;
+        metal += (-q.y / R) * mix(.045, .06, dark);
+        // The dished top.
+        float dish = .205; float edge = smoothstep(dish + .010, dish - .004, r);
+        float bowl = mix(base + .035, base - .02, dark) + (q.y / dish) * mix(.055, .07, dark) + fan * mix(.045, .10, dark) + grain * .5;
+        metal = mix(metal, bowl, edge);
+        metal += smoothstep(.007, 0., abs(r - dish - .003)) * (q.y / dish) * mix(.10, .16, dark);
+        // The bevel catches the light above and loses it below.
+        float bevel = smoothstep(R - .016, R - .003, r); metal += bevel * (-n.y * .5 + .12) * mix(.20, .42, dark);
+        float3 m = float3(metal) * mix(float3(.995, 1., 1.012), float3(.97, .985, 1.03), .8);
+        // The mark: one point of colour, set into the face, brighter as it clicks.
+        float2 k = float2(sin(turn * TAU), -cos(turn * TAU)) * .163; float d = length(q - k);
+        m *= 1. - .30 * smoothstep(.021, .012, length(q - k + float2(0., .0022)));
+        m = mix(m, accent + float3(.0, .12, .10) * hit, smoothstep(.0135 + px, .0135 - px, d));
+        m += accent * (.10 + .30 * hit) * exp(-sq(d / .040)) * mix(.5, 1., dark);
+        c = mix(c, m, smoothstep(R + px, R - px, r));
+    }
+    return finish(c, p);
+}

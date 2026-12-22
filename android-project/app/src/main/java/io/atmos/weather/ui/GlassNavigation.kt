@@ -67,7 +67,7 @@ fun GlassAction(title:String,subtitle:String="",modifier:Modifier=Modifier,onCli
     val interaction=remember {MutableInteractionSource()}
     val pressed by interaction.collectIsPressedAsState()
     val highlight by androidx.compose.animation.animateColorAsState(
-        if(pressed) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent,
+        MaterialTheme.colorScheme.surfaceVariant.copy(alpha=if(pressed)1f else 0f),
         tween(if(pressed)80 else 250),label="選項按壓背景")
     Row(modifier.fillMaxWidth().heightIn(min=56.dp)
         .iosJellyPress()
@@ -277,10 +277,6 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
                 GlassTrackingSlider("透明感",appearance.glassOpacity) { onAppearance(appearance.copy(glassOpacity=it)) }
                 GlassTrackingSlider("霧化",appearance.glassFrost) { onAppearance(appearance.copy(glassFrost=it)) }
                 GlassTrackingSlider("邊緣光",appearance.edgeLight) { onAppearance(appearance.copy(edgeLight=it)) }
-                GlassDivider()
-                GlassToggle("降低透明度","",reduceTransparency) {
-                    reduceTransparency=it; prefs.edit().putBoolean("reduce_transparency",it).apply()
-                }
             }
             // 動態: a springing ball shows speed and bounce as they are changed.
             Spacer(Modifier.height(6.dp))
@@ -289,10 +285,6 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
                 Column(Modifier.padding(14.dp)) { MotionPreviewArt(appearance.liquidMotion,appearance.springiness,reduceMotion) }
                 GlassTrackingSlider("速度",appearance.liquidMotion) { onAppearance(appearance.copy(liquidMotion=it)) }
                 GlassTrackingSlider("彈性",appearance.springiness) { onAppearance(appearance.copy(springiness=it)) }
-                GlassDivider()
-                GlassToggle("減少動態效果","",reduceMotion) {
-                    reduceMotion=it; prefs.edit().putBoolean("reduce_motion",it).apply()
-                }
                 GlassDivider()
                 var highRefresh by remember { mutableStateOf(HighRefreshWindow.highRefresh(context)) }
                 val activityView=androidx.compose.ui.platform.LocalView.current
@@ -308,6 +300,9 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
             IOSV25SettingsGroup { FestivalSettings(prefs) }
         })
     }
+    // The values on the rows are read again when a detail page has closed and the page is back in front.
+    var settingsRevision by remember{mutableIntStateOf(0)}
+    LaunchedEffect(detailsVisible,DockHide.count){settingsRevision++}
     val palette=MaterialTheme.colorScheme
     var search by rememberSaveable {mutableStateOf("")}
     val match:(String)->Boolean={search.isBlank() || it.contains(search.trim(),ignoreCase=true)}
@@ -373,32 +368,41 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
                 io.atmos.weather.support.SponsorSettingsCard{open("sponsor")}
                 Spacer(Modifier.height(22.dp))
             }
-            // Ordered like iOS Settings: the app itself first, then how it looks, how it reaches
-            // you, the home screen, and finally data and the system.
+            // 26.1: sorted by what you want to do, one subject to a group, every group named, and each
+            // row showing its present value: 一般 (the app itself), 通知與警報 (everything that can
+            // alert you), 外觀與閱讀 (how it looks), 聲音與震動 (what you hear and feel), 桌面與生活,
+            // 權限與系統. A setting lives in exactly one place.
+            val haptic=remember(detailsVisible,settingsRevision){io.atmos.weather.haptics.HapticSettings.load(context)}
+            val quakeFrom=remember(settingsRevision){io.atmos.weather.earthquake.SeismicDisplayFormat.symbol(io.atmos.weather.earthquake.SeismicAlertThreshold.chosen(context))}
             val categories=listOf(
-                "" to listOf(
+                "一般" to listOf(
                     SettingsEntry("軟體更新",Icons.Rounded.SystemUpdate,IOSColors.gray,onUpdateCenter),
                     SettingsEntry("語言 · Language",Icons.Rounded.Translate,IOSColors.blue,{open("language")},"language"),
                     // One tap switches °C and °F everywhere: pages, widgets, notifications and voice.
-                    SettingsEntry("溫度單位",Icons.Rounded.Thermostat,IOSColors.orange,{open("unit")},"unit")),
-                "顯示與操作" to listOfNotNull(
+                    SettingsEntry("溫度單位",Icons.Rounded.Thermostat,IOSColors.orange,{open("unit")},"unit",value=if(Temp.fahrenheit)"°F" else "°C"),
+                    SettingsEntry("資料更新頻率",Icons.Rounded.Sync,IOSColors.teal,{onAdvancedCategory("資料")},
+                        value="${remember(settingsRevision){prefs.getInt("refresh_minutes",30)}} 分鐘")),
+                // Everything that can alert you. 地震設定 is the same page the 地震 tab's gear opens.
+                "通知與警報" to listOf(
+                    SettingsEntry("天氣提醒與通知",Icons.Rounded.NotificationsActive,IOSColors.red,onBriefings),
+                    SettingsEntry("地震設定",Icons.Rounded.Sensors,IOSColors.orange,onPushSettings,value="$quakeFrom 級以上"),
+                    SettingsEntry("天氣鬧鐘",Icons.Rounded.Alarm,IOSColors.indigo,onWeatherAlarms),
+                    SettingsEntry("通知音效",Icons.Rounded.MusicNote,IOSColors.pink,{onAdvancedCategory("通知")}),
+                    SettingsEntry("動態島與即時動態",Icons.Rounded.SmartButton,IOSColors.graphite,{open("island")},"island")),
+                "外觀與閱讀" to listOfNotNull(
                     SettingsEntry("外觀",Icons.Rounded.LightMode,IOSColors.blue,{open("appearance")},"appearance"),
                     SettingsEntry("主題顏色",Icons.Rounded.Palette,IOSColors.cyan,{open("theme")},"theme"),
-                    SettingsEntry("字體與閱讀",Icons.Rounded.TextFields,IOSColors.indigo,{onAdvancedCategory("外觀")}),
-                    SettingsEntry("聲音與觸覺",Icons.Rounded.VolumeUp,IOSColors.pink,{onAdvancedCategory("聲音")}),
+                    SettingsEntry("字體與閱讀",Icons.Rounded.TextFields,IOSColors.indigo,{onAdvancedCategory("外觀")},value="${(appearance.fontScale*100).toInt()}%"),
                     SettingsEntry("輔助使用",Icons.Rounded.AccessibilityNew,IOSColors.blue,{open("accessibility")},"accessibility"),
-                    if(showDockPosition)SettingsEntry("平板 Dock 位置",Icons.Rounded.Dock,IOSColors.gray,{open("dock")},"dock") else null),
-                // Every notification setting in one group; 地震設定 is the same page the 地震 tab's gear opens.
-                "通知" to listOf(
-                    SettingsEntry("天氣提醒與通知",Icons.Rounded.NotificationsActive,IOSColors.red,onBriefings),
-                    SettingsEntry("地震設定",Icons.Rounded.Sensors,IOSColors.orange,onPushSettings),
-                    SettingsEntry("通知音效與背景提醒",Icons.Rounded.MusicNote,IOSColors.pink,{onAdvancedCategory("通知")}),
-                    SettingsEntry("動態島與即時動態",Icons.Rounded.SmartButton,IOSColors.graphite,{open("island")},"island")),
-                "主畫面與生活" to listOf(
+                    if(showDockPosition)SettingsEntry("平板 Dock 位置",Icons.Rounded.Dock,IOSColors.gray,{open("dock")},"dock",value=dockPosition.title) else null),
+                "聲音與震動" to listOf(
+                    SettingsEntry("環境音與音樂",Icons.Rounded.VolumeUp,IOSColors.pink,{onAdvancedCategory("聲音")}),
+                    SettingsEntry("震動回饋",Icons.Rounded.Vibration,IOSColors.purple,{onAdvancedCategory("觸覺")},
+                        value=if(!haptic.enabled)"關閉" else if(haptic.strong)"超強" else "${(haptic.master*100).toInt()}%")),
+                "桌面與生活" to listOf(
                     SettingsEntry("小工具",Icons.Rounded.Widgets,IOSColors.indigo,{open("surfaces")},"surfaces"),
                     SettingsEntry("穿搭與生活偏好",Icons.Rounded.Checkroom,IOSColors.green,onLifestyle)),
-                "資料與系統" to listOf(
-                    SettingsEntry("資料更新頻率",Icons.Rounded.Sync,IOSColors.teal,{onAdvancedCategory("資料")}),
+                "權限與系統" to listOf(
                     SettingsEntry("權限與系統健康",Icons.Rounded.PanTool,IOSColors.green,onDiagnostics))
             )
             val filtered=categories.map{(title,rows)->title to rows.filter{match(it.title)}}.filter{it.second.isNotEmpty()}
@@ -409,7 +413,7 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
                     if(title.isNotEmpty())Text(title,fontSize=14.sp,color=palette.onSurfaceVariant,modifier=Modifier.padding(start=16.dp,bottom=7.dp))
                     IOSV25SettingsGroup {
                         shown.forEachIndexed {index,row ->IOSV25SettingsCell(row.title,"",row.icon,row.color,
-                            trailing=if(row.detail=="dock")dockPosition.title else if(row.detail=="unit")(if(Temp.fahrenheit)"°F" else "°C") else "",last=index==shown.lastIndex,selected=LocalWorkspaceDetailTitle.current==row.title||
+                            trailing=row.value,last=index==shown.lastIndex,selected=LocalWorkspaceDetailTitle.current==row.title||
                                 (detailsVisible&&row.detail!=null&&row.detail==lastDetail),
                             onClick={if(row.detail==null){appearanceOpen=false;themeOpen=false;accessibilityOpen=false;surfacesOpen=false;islandOpen=false;languageOpen=false;dockOpen=false;sponsorOpen=false;unitOpen=false};row.action()})}
                     }
@@ -426,7 +430,7 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
     }
 }
 private data class SettingsEntry(val title:String,val icon:androidx.compose.ui.graphics.vector.ImageVector,
-    val color:Color,val action:()->Unit,val detail:String?=null)
+    val color:Color,val action:()->Unit,val detail:String?=null,/** The present value, shown at the end of the row. */val value:String="")
 
 /** One festival to preview: its colours, its symbol and its name; pressing sinks it like a key. */
 @Composable private fun FestivalTile(f:io.atmos.weather.festival.Festival,on:Boolean,onClick:()->Unit) {

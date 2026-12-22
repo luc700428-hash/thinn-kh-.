@@ -1,0 +1,232 @@
+package io.atmos.weather.ui
+
+import android.app.Application
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.os.Looper
+import android.os.SystemClock
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.node.RootForTest
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.unit.dp
+import io.atmos.weather.haptics.HapticEngine
+import io.atmos.weather.haptics.HapticSettings
+import io.atmos.weather.haptics.HapticSettingsPanel
+import io.atmos.weather.permission.FirstRunGuide
+import io.atmos.weather.permission.QuakeSetup
+import io.atmos.weather.presentation.home.WeatherAppearance
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.annotation.LooperMode
+import org.robolectric.shadows.ShadowChoreographer
+import java.io.File
+import java.time.Duration
+import kotlin.math.abs
+
+/**
+ * 26.1: films the app's own motion frame by frame at 120 Hz (the real pages, touched like a finger
+ * does) and checks that it never jumps, also when it is interrupted half way.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "zh-rTW-w400dp-h860dp-xhdpi", application = Application::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@LooperMode(LooperMode.Mode.PAUSED)
+class MotionFilmTest {
+    private val w = 800; private val h = 1720
+    private val frameMs = 8L
+
+    private inner class Film(val root: View, name: String) {
+        private val dir = File("build/motion-films/$name").apply { deleteRecursively(); mkdirs() }
+        private var n = 0; private var tick = 0; private val filming = System.getenv("THINN_FILM") != null
+        /** Advances one display frame; every [every]-th one is saved. */
+        fun frame(every: Int = 2) {
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(frameMs))
+            layout(root)
+            // The checks need no pictures; THINN_FILM=1 saves every frame for the design review.
+            // Without a picture the frame is still drawn (recorded): Compose places new content as it draws.
+            if (tick++ % every == 0 && filming) shot() else android.graphics.RenderNode("frame").apply { setPosition(0, 0, w, h); root.draw(beginRecording()); endRecording() }
+        }
+        fun run(ms: Long, every: Int = 2, each: () -> Unit = {}) { repeat((ms / frameMs).toInt()) { frame(every); each() } }
+        fun shot(as_: String? = null) {
+            val b = photograph()
+            File(dir, as_ ?: "%04d.png".format(n++)).outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }; b.recycle()
+        }
+        /** Through the same renderer a phone uses, so shaders and shadows are the real ones. */
+        private fun photograph(): Bitmap {
+            val reader = android.media.ImageReader.newInstance(w, h, android.graphics.PixelFormat.RGBA_8888, 1)
+            val node = android.graphics.RenderNode("film").apply { setPosition(0, 0, w, h) }; val c = node.beginRecording(); root.draw(c); node.endRecording()
+            val r = android.graphics.HardwareRenderer().apply { setSurface(reader.surface); setContentRoot(node); isOpaque = true }
+            r.createRenderRequest().setWaitForPresent(true).syncAndDraw()
+            val image = reader.acquireNextImage(); val plane = image.planes[0]
+            val b = Bitmap.createBitmap(plane.rowStride / plane.pixelStride, h, Bitmap.Config.ARGB_8888).apply { copyPixelsFromBuffer(plane.buffer) }
+            image.close(); r.destroy(); reader.close(); return b
+        }
+        private var downAt = 0L
+        fun touch(action: Int, x: Float, y: Float) {
+            val now = SystemClock.uptimeMillis(); if (action == MotionEvent.ACTION_DOWN) { downAt = now; TouchOrigin.down(x, y) }
+            MotionEvent.obtain(downAt, now, action, x, y, 0).also { root.dispatchTouchEvent(it); it.recycle() }
+        }
+        fun tap(at: Offset, holdMs: Long = 80) { touch(MotionEvent.ACTION_DOWN, at.x, at.y); run(holdMs); touch(MotionEvent.ACTION_UP, at.x, at.y) }
+        fun find(label: String): Offset = all(root).first { n -> n.config.contains(SemanticsProperties.Text) && n.config[SemanticsProperties.Text].any { it.text == label } && n.boundsInRoot.width > 0 }.boundsInRoot.center
+        /** A slow finger along the right edge, let go at rest: the page moves by [dy] and no further. */
+        fun drag(dy: Float) {
+            val x = w - 14f; var y = if (dy < 0) h * .80f else h * .25f; touch(MotionEvent.ACTION_DOWN, x, y)
+            repeat(20) { y += dy / 20; run(frameMs, 100_000); touch(MotionEvent.ACTION_MOVE, x, y) }
+            repeat(8) { run(frameMs, 100_000); touch(MotionEvent.ACTION_MOVE, x, y) }
+            touch(MotionEvent.ACTION_UP, x, y); run(240, 100_000)
+        }
+        /** Scrolls the page until [label] is on screen. */
+        fun reveal(label: String): Offset {
+            repeat(14) {
+                if (has(label)) find(label).let { if (it.y in 200f..(h - 120f)) return it }
+drag(-640f)
+            }
+            if (!has(label)) error("no \"$label\"; on screen: " + all(root).filter { it.config.contains(SemanticsProperties.Text) }.joinToString { n -> n.config[SemanticsProperties.Text].joinToString("") { it.text }.take(12) + n.boundsInRoot.let { "@${it.top.toInt()}" } })
+            return find(label)
+        }
+        fun has(label: String) = all(root).any { n -> n.config.contains(SemanticsProperties.Text) && n.config[SemanticsProperties.Text].any { it.text == label } && n.boundsInRoot.width > 0 }
+    }
+
+    private fun layout(v: View) {
+        v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY)); v.layout(0, 0, w, h)
+    }
+    private fun all(view: View): List<SemanticsNode> {
+        fun walk(n: SemanticsNode): List<SemanticsNode> = listOf(n) + n.children.flatMap { walk(it) }
+        if (view is RootForTest) return walk(view.semanticsOwner.unmergedRootSemanticsNode)
+        return if (view is ViewGroup) (0 until view.childCount).flatMap { all(view.getChildAt(it)) } else emptyList()
+    }
+
+    private fun film(name: String, dark: Boolean = false, content: @Composable () -> Unit, act: Film.() -> Unit) {
+        val c = RuntimeEnvironment.getApplication()
+        c.getSharedPreferences("thinn_settings", 0).edit().clear().putBoolean("reduce_motion", false).putBoolean("sound_enabled", false).commit()
+        IOS27AppearanceMode.update(c, if (dark) "dark" else "light")
+        // Compose keeps one dispatcher per process; a looper reset between films drops the wake-up it
+        // is waiting for and leaves it asleep, so tell it that nothing is on its way.
+        val ui = androidx.compose.ui.platform.AndroidUiDispatcher.Main[kotlin.coroutines.ContinuationInterceptor]!!
+        for (f in listOf("scheduledTrampolineDispatch", "scheduledFrameDispatch")) ui.javaClass.getDeclaredField(f).apply { isAccessible = true }.setBoolean(ui, false)
+        val wasPaused = ShadowChoreographer.isPaused(); val delay = ShadowChoreographer.getFrameDelay()
+        // Frames come only when the clock moves: one display frame of 120 Hz at a time.
+        ShadowChoreographer.setPaused(true); ShadowChoreographer.setFrameDelay(Duration.ofMillis(frameMs))
+        val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup(); val a = controller.get(); val view = ComposeView(a)
+        try {
+            view.setContent { ThinnAppTheme { content() } }
+            val parent = FrameLayout(a).apply { addView(view, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)) }
+            a.setContentView(parent)
+            repeat(8) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(frameMs)); layout(parent) }
+            Film(parent, name).act()
+        } finally { view.disposeComposition(); controller.pause().stop().destroy(); ShadowChoreographer.setFrameDelay(delay); ShadowChoreographer.setPaused(wasPaused) }
+    }
+
+    /** The scale and top-left corner a page is drawn at, from its own coordinates. */
+    private class Probe { var at: LayoutCoordinates? = null
+        fun scale(): Float { val c = at?.takeIf { it.isAttached } ?: return 0f; return (c.localToRoot(Offset(c.size.width.toFloat(), 0f)).x - c.localToRoot(Offset.Zero).x) / c.size.width } }
+
+    @Composable private fun HapticPage(engine: HapticEngine, probe: Probe) {
+        var s by remember { mutableStateOf(HapticSettings()) }
+        Column(Modifier.fillMaxSize().onGloballyPositioned { probe.at = it }.background(MaterialTheme.colorScheme.background)) {
+            IOSSettingsHeader("震動回饋", onBack = {})
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp)) {
+                HapticSettingsPanel(s, engine) { s = it }
+            }
+        }
+    }
+
+    @Test fun pagesGrowOutOfTheTapAndSurviveInterruption() {
+        val engine = HapticEngine(RuntimeEnvironment.getApplication())
+        var a by mutableStateOf(false); var b by mutableStateOf(false)
+        val pa = Probe(); val pb = Probe()
+        film("page", content = {
+            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                AppGlassSettingsPage(WeatherAppearance(), {}, false, {}, {}, {}, {}, { b = true }, onAdvancedCategory = { if (it == "觸覺") a = true })
+                // B stands before A in the tree on purpose: whichever opened last must be on top.
+                MainDetailLayer(b, { b = false }) { Box(Modifier.fillMaxSize().onGloballyPositioned { pb.at = it }) { QuakeSetup {} } }
+                MainDetailLayer(a, { a = false }) { HapticPage(engine, pa) }
+            }
+        }) {
+            run(600, 100_000)
+            shot("settings.png")
+            val rowA = reveal("震動回饋"); shot("settings-lower.png")
+            // 1. Open A out of its row and let it settle, then close it.
+            tap(rowA)
+            val track = ArrayList<Float>()
+            run(1100) { track += pa.scale() }
+            assertEquals(1f, track.last(), .002f)
+            shot("haptics-page.png")
+            a = false; run(900); assertFalse("A has left", pa.at?.isAttached == true)
+            // 2. A opens → interrupted at 0.12 s → back home → B at once.
+            track.clear(); val other = ArrayList<Float>()
+            repeat(6) { drag(700f) }; run(300, 100_000)
+            val rowB = find("地震設定")
+            TouchOrigin.down(rowB.x, h * .86f); a = true; run(136, 2) { track += pa.scale() }
+            val turning = track.last(); assertTrue("interrupted mid-flight: $turning", turning in .25f..0.97f)
+            a = false; run(96, 2) { track += pa.scale() }
+            assertTrue("A is still on its way home", pa.scale() > .3f)
+            val sample = { track += pa.scale(); other += pb.scale() }
+            touch(MotionEvent.ACTION_DOWN, rowB.x, rowB.y); run(32, 2, sample); touch(MotionEvent.ACTION_UP, rowB.x, rowB.y); run(900, 2, sample)
+            File("build/motion-films/track.csv").writeText("a\n" + track.joinToString("\n") + "\nb\n" + other.joinToString("\n"))
+            assertTrue(b); assertEquals(1f, other.last(), .002f)
+            // No jump: from one 120 Hz frame to the next the page never moves more than a spring this
+            // stiff can, and it turns around smoothly at the interruption.
+            val moving = track.takeWhile { it > 0f }.drop(1)
+            val biggest = moving.zipWithNext { x, y -> abs(y - x) }.maxOrNull() ?: 0f
+            assertTrue("page A jumped by $biggest", biggest < .09f)
+            val opening = other.filter { it > 0f }.drop(1); val jump = opening.zipWithNext { x, y -> abs(y - x) }.maxOrNull() ?: 0f
+            assertTrue("page B jumped by $jump", jump < .09f)
+            shot("quake-page.png")
+        }
+    }
+
+    @Test fun iconsSinkAndSpringBack() {
+        film("icons", content = {
+            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                AppGlassSettingsPage(WeatherAppearance(), {}, false, {}, {}, {}, {}, {})
+            }
+        }) {
+            run(80, 2)
+            run(400, 100_000)
+            for (label in listOf("天氣提醒與通知", "天氣鬧鐘")) { tap(find(label), 160); run(620, 2) }
+        }
+    }
+
+    @Test fun hapticTilesBeatWithTheirPattern() {
+        val engine = HapticEngine(RuntimeEnvironment.getApplication())
+        film("haptics", dark = true, content = { HapticPage(engine, Probe()) }) {
+            run(300, 100_000); reveal("慶祝")
+            for (label in listOf("氣泡", "成功", "慶祝")) { tap(find(label), 40); run(900) }
+        }
+    }
+
+    @Test fun firstRunShowsTheEarthquakeStory() {
+        film("first-run-quake", content = { Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) { QuakeSetup {} } }) {
+            run(2400); tap(find("5+"), 40); run(5400); shot("quake-setup.png")
+        }
+        film("first-run-steps", content = { FirstRunGuide {} }) {
+            run(900); shot("welcome.png"); tap(reveal("開始設定"), 60); run(1100); shot("permissions.png")
+            tap(reveal("下一步"), 60); run(1500); shot("quake.png"); tap(reveal("完成，開始使用"), 60); run(1000)
+        }
+        film("first-run-dark", dark = true, content = { Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) { QuakeSetup {} } }) { run(1700, 400); shot("quake-dark.png") }
+    }
+}

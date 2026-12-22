@@ -204,10 +204,10 @@ private fun Context.activity():Activity?=when(this) {
         CompositionLocalProvider(LocalDensity provides readingDensity,LocalContentColor provides contentColor){
             HighRefreshHost()
             if(!properties.usePlatformDefaultWidth) {
-                DevicePostureProvider { FoldSafeContent {
+                DevicePostureProvider { FoldSafeContent { FluidEnter {
                     if(adaptiveContentWidth!=null) AdaptiveWindowProvider { AdaptivePageFrame(maxContentWidth=adaptiveContentWidth){content()} }
                     else content()
-                }}
+                }}}
                 io.atmos.weather.festival.FestivalOverlay(host=false)
             } else content()
         }
@@ -237,12 +237,13 @@ private fun Context.activity():Activity?=when(this) {
  */
 @Composable private fun FullPageWindow() {
     val view=LocalView.current
+    val rememberedReduce=rememberAppleReduceMotion()
     DisposableEffect(view) {
         val window=(view.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
         window?.let {
             it.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
             it.setDimAmount(0f)
-            it.setWindowAnimations(io.atmos.weather.R.style.ThinnPageAnimation)
+            it.setWindowAnimations(if(rememberedReduce)io.atmos.weather.R.style.ThinnPageAnimation else io.atmos.weather.R.style.ThinnPageZoomAnimation)
         }
         onDispose{}
     }

@@ -10,8 +10,10 @@ class MajorV23Contract(unittest.TestCase):
     def test_workflow_is_new_major_and_tracks_real_code(self):
         w=WORKFLOW.read_text()
         # V25 replaces V23 as the next major; old release tags remain upgrade inputs.
-        self.assertIn('26000000 + GITHUB_RUN_NUMBER',w)
-        self.assertIn('26.0.$GITHUB_RUN_NUMBER',w)
+        # 26.1 (r148): the series lives in android-project/VERSION, one patch number per release commit.
+        self.assertIn('-PTHINN_VERSION_CODE="$THINN_CODE"',w)
+        self.assertIn('-PTHINN_VERSION_NAME="$THINN_NAME"',w)
+        self.assertIn('fetch-depth: 0',w)
         self.assertIn(':app:bundleRelease',w)
         self.assertNotIn('source_archive=',w)
         self.assertIn(':app:testDebugUnitTest',w)

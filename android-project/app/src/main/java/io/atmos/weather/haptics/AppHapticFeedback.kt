@@ -20,10 +20,15 @@ class AppHapticFeedback(context: Context) : HapticFeedback {
     override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) {
         engine.reload()
         val event = when (hapticFeedbackType) {
-            HapticFeedbackType.TextHandleMove, HapticFeedbackType.SegmentTick, HapticFeedbackType.SegmentFrequentTick -> HapticEngine.Event.DRAG
-            HapticFeedbackType.LongPress, HapticFeedbackType.GestureThresholdActivate, HapticFeedbackType.Confirm,
-            HapticFeedbackType.GestureEnd, HapticFeedbackType.ToggleOn -> HapticEngine.Event.RELEASE
-            HapticFeedbackType.Reject -> HapticEngine.Event.ALERT
+            HapticFeedbackType.SegmentFrequentTick -> HapticEngine.Event.DRAG
+            // Wheels, the dock and pickers: a gear's tooth for every step.
+            HapticFeedbackType.TextHandleMove, HapticFeedbackType.SegmentTick -> HapticEngine.Event.GEAR
+            HapticFeedbackType.ToggleOn -> HapticEngine.Event.TOGGLE_ON
+            HapticFeedbackType.ToggleOff -> HapticEngine.Event.TOGGLE_OFF
+            HapticFeedbackType.Confirm -> HapticEngine.Event.SUCCESS
+            HapticFeedbackType.Reject -> HapticEngine.Event.ERROR
+            HapticFeedbackType.LongPress -> HapticEngine.Event.BUBBLE
+            HapticFeedbackType.GestureThresholdActivate, HapticFeedbackType.GestureEnd -> HapticEngine.Event.RELEASE
             else -> HapticEngine.Event.TAP
         }
         engine.play(event)
@@ -35,4 +40,11 @@ fun ProvideAppHaptics(content: @Composable () -> Unit) {
     val ctx = LocalContext.current
     val feedback = remember { AppHapticFeedback(ctx) }
     CompositionLocalProvider(LocalHapticFeedback provides feedback, content = content)
+}
+
+/** [action] with the crisp 咔嚓 of something cut away: for every delete and clear (26.1). */
+@androidx.compose.runtime.Composable
+fun snapped(action: () -> Unit): () -> Unit {
+    val engine = LocalHapticEngine.current
+    return { engine?.play(HapticEngine.Event.SNAP); action() }
 }

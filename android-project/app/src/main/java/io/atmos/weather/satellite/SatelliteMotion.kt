@@ -65,7 +65,9 @@ internal object SatelliteMotion {
         checkActive()
         val (fx, fy) = RadarMotionField.dense(fa, fb, checkActive)
         checkActive()
-        val (bx, by) = RadarMotionField.dense(fb, fa, checkActive)
+        // 26.1: one motion for both pictures (see RadarMotionField.inverse), so clouds never show twice.
+        val step = RadarMotionField.STEP
+        val (bx, by) = RadarMotionField.inverse(fx, fy, sw / step + 1, sh / step + 1, step)
         return grid(fx, fy, sw, sh, a.width, a.height) to grid(bx, by, sw, sh, b.width, b.height)
     }
 }

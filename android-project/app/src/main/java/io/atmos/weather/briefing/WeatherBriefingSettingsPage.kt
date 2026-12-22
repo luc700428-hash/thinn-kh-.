@@ -80,7 +80,7 @@ fun WeatherBriefingSettingsPage(onClose:()->Unit) {
                     }
                     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick={editing=slot;showAdd=true}) {Text("編輯時間",color=ink,fontSize=14.sp)}
-                        OutlinedButton(onClick={change(slots.filterNot{it.id==slot.id})}) {Text("刪除",color=ink,fontSize=14.sp)}
+                        OutlinedButton(onClick=io.atmos.weather.haptics.snapped{change(slots.filterNot{it.id==slot.id})}) {Text("刪除",color=ink,fontSize=14.sp)}
                     }
                 }
             }

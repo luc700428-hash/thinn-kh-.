@@ -1,0 +1,23 @@
+uniform float4 b0; uniform float4 b1; uniform float4 b2; uniform float4 b3; uniform float4 b4; uniform float4 b5;  // x, y, age, strength
+
+float wave(float2 c, float4 b) {
+    if (b.z < 0. || b.z > 1.6) return 0.;
+    float d = length(c - b.xy); float at = .02 + .60 * (1. - exp(-2.1 * b.z)); float w = .050 + .055 * b.z;
+    float ring = exp(-sq((d - at) / w)) * exp(-1.9 * b.z); float core = exp(-sq(d / (.05 + .10 * b.w))) * exp(-7. * b.z);
+    return (ring + core) * b.w;
+}
+half4 main(float2 p) {
+    float2 q = stage(p); float px = 1. / min(size.x, size.y); float3 c = room(q);
+    float cell = 1. / 27.; float2 id = floor(q / cell + .5); float2 o = id * cell; float d = length(q - o);
+    float shape = smoothstep(.475, .400, length(o));                              // a round field, fading at its edge
+    float h = wave(o, b0) + wave(o, b1) + wave(o, b2) + wave(o, b3) + wave(o, b4) + wave(o, b5);
+    h += .045 * (.5 + .5 * sin(length(o) * 16. - time * 1.6)); h = 1. - exp(-1.5 * h);
+    float g = clamp(.5 + (o.x * .8 + o.y * .75), 0., 1.);
+    float3 hue = mix(mix(float3(.36, .34, 1.), float3(.74, .32, .98), smoothstep(0., .45, g)), mix(float3(1., .32, .56), float3(1., .58, .24), smoothstep(.70, 1., g)), smoothstep(.42, .72, g));
+    float3 rest = mix(float3(.835, .845, .865), float3(.215, .218, .235), dark);
+    float r = cell * mix(.115, .440, h) * shape;
+    float3 ink = mix(rest, hue + .10 * h, smoothstep(.05, .34, h));
+    c = mix(c, ink, .16 * h * shape * exp(-sq(d / (cell * .95))));
+    c = mix(c, ink, smoothstep(r + px, r - px, d) * smoothstep(0., .25, shape));
+    return finish(c, p);
+}

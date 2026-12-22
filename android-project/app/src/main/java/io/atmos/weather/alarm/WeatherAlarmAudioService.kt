@@ -121,6 +121,7 @@ class WeatherAlarmAudioService : Service(), TextToSpeech.OnInitListener {
     private var player:MediaPlayer?=null
     private var nextPlayer:NextWeatherAlarmPlayer?=null
     private var vibrator:Vibrator?=null
+    private var pulse:io.atmos.weather.haptics.MusicHaptics?=null
     private var tts:TextToSpeech?=null
     private var samsungTtsSelected=false
     private val uiHandler=Handler(Looper.getMainLooper())
@@ -207,6 +208,11 @@ class WeatherAlarmAudioService : Service(), TextToSpeech.OnInitListener {
                 (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
                 else (getSystemService(Context.VIBRATOR_SERVICE) as Vibrator)
             // 超強震動 (default): a long, full-strength double knock you cannot sleep through.
+            // 26.1: a bundled tune vibrates with its own beats instead (MusicHaptics); this knock stays
+            // for the user's own music, and when that setting is off.
+            if(nextPlayer?.vibrating!=true&&tone!=null&&player!=null)
+                pulse=io.atmos.weather.haptics.MusicHaptics.start(this,tone){runCatching{player?.currentPosition}.getOrNull()}
+            if(nextPlayer?.vibrating==true||pulse!=null)return@runCatching
             val strong=io.atmos.weather.haptics.HapticSettings.load(this).strong
             val timings=if(strong) longArrayOf(0,450,160,450,700) else longArrayOf(0,65,135,90,360,130,410)
             val amplitudes=if(strong) intArrayOf(0,255,0,255,0) else intArrayOf(0,90,0,160,0,120,0)
@@ -330,6 +336,7 @@ class WeatherAlarmAudioService : Service(), TextToSpeech.OnInitListener {
         runCatching {nextPlayer?.close()};nextPlayer=null
         runCatching {player?.stop();player?.release()};player=null
         runCatching {tts?.stop();tts?.shutdown()};tts=null
+        pulse?.close();pulse=null
         runCatching {vibrator?.cancel()};vibrator=null
     }
 

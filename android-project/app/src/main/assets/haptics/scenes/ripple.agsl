@@ -1,0 +1,35 @@
+uniform float3 d0; uniform float3 d1; uniform float3 d2; uniform float3 d3;   // x, y, age of each drop
+
+// Slope of the ring that left [d] and is still travelling.
+float2 ring(float2 q, float3 d, out float crest) {
+    crest = 0.; if (d.z < 0.) return float2(0.);
+    float2 v = q - d.xy; float r = length(v) + 1e-4; float front = .035 + .46 * d.z;
+    float x = r - front; float w = .050 + .040 * d.z;
+    float env = exp(-sq((x + w * .9) / (w * 1.9))) * exp(-d.z * 1.15) * smoothstep(0., .05, d.z) * smoothstep(0., .03, r);
+    float k = 60. / (1. + .55 * d.z);
+    crest = sin(x * k) * env;
+    return v / r * cos(x * k) * env * .92;
+}
+float3 pool(float2 q) {
+    float g = clamp(q.y * .75 + .5 + .22 * (flow(q * 1.5 + time * .035) - .5) * 2., 0., 1.);
+    float3 day = mix(float3(.925, .972, 1.), mix(float3(.70, .885, .985), float3(.43, .74, .955), smoothstep(.45, 1., g)), smoothstep(0., .6, g));
+    float3 night = mix(float3(.085, .20, .33), mix(float3(.035, .105, .20), float3(.012, .040, .095), smoothstep(.45, 1., g)), smoothstep(0., .6, g));
+    return mix(day, night, dark);
+}
+half4 main(float2 p) {
+    float2 q = stage(p); float a; float b; float c; float e;
+    float2 s = ring(q, d0, a) + ring(q, d1, b) + ring(q, d2, c) + ring(q, d3, e); float crest = a + b + c + e;
+    // The surface is never quite still.
+    float2 w = q * 5.2; float t = time * .42;
+    s += .055 * float2(noise(w + t) - noise(w + float2(.35, 0.) + t), noise(w * 1.1 - t) - noise(w * 1.1 + float2(0., .35) - t)) * 2.;
+    float3 col = pool(q + s * .115);
+    float3 n = normalize(float3(-s * 1.25, 1.));
+    float3 l = normalize(float3(-.46, -.74, .72));
+    float spec = pow(max(dot(n, normalize(l + float3(0., 0., 1.))), 0.), 150.);
+    float flat_ = pow(max(dot(float3(0., 0., 1.), normalize(l + float3(0., 0., 1.))), 0.), 150.);
+    col += (spec - flat_) * mix(.55, .46, dark);
+    float tilt = dot(s, float2(-.52, -.85));
+    col += tilt * mix(float3(.20, .17, .12), float3(.10, .22, .34), dark);
+    col *= 1. - .10 * max(-tilt, 0.) - .05 * abs(crest);
+    return finish(col, p);
+}

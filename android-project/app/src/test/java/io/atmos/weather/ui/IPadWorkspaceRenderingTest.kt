@@ -37,9 +37,11 @@ abstract class IPadFixture:TabletRenderingFixture() {
             val targets=nodes(view).filter{text(it,label)&&it.config.contains(SemanticsActions.OnClick)}
             val hit=targets.firstOrNull{n->val b=n.boundsInRoot;b.width>0&&b.height>0&&b.left>=0&&b.right<=windowWidth+1&&b.top>=0&&b.bottom<=windowHeight+1}
             if(hit!=null){assertTrue(hit.config[SemanticsActions.OnClick].action!!.invoke());pump(view).recycle();return}
-            val target=targets.firstOrNull()?:error("Missing $label")
+            val target=targets.firstOrNull()?:error("Missing $label; on screen: "+nodes(view).filter{it.config.contains(SemanticsProperties.Text)||it.config.contains(SemanticsProperties.ContentDescription)}.joinToString{it.config.filter{e->e.value is List<*>||e.value is String}.joinToString{e->e.value.toString()}.take(40)+"@"+it.positionInRoot.y.toInt()}.takeLast(1500))
             val x=target.positionInRoot.x+8f
-            val scroller=nodes(view).firstOrNull{it.config.contains(SemanticsActions.ScrollBy)&&x>=it.boundsInRoot.left&&x<=it.boundsInRoot.right}
+            // The page the row is on; on a phone the page behind it can scroll too.
+            val scroller=generateSequence(target){it.parent}.firstOrNull{it.config.contains(SemanticsActions.ScrollBy)}
+                ?:nodes(view).firstOrNull{it.config.contains(SemanticsActions.ScrollBy)&&x>=it.boundsInRoot.left&&x<=it.boundsInRoot.right}
                 ?:error("Unreachable $label: ${target.boundsInRoot}")
             scroller.config[SemanticsActions.ScrollBy].action!!.invoke(0f,target.positionInRoot.y-windowHeight*.5f)
             pump(view).recycle()

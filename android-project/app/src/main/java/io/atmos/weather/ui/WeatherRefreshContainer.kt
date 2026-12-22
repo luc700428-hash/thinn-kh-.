@@ -29,6 +29,15 @@ import androidx.compose.ui.unit.dp
     val spin:State<Float> =if(refreshing&&!reduce)
         rememberInfiniteTransition(label="refresh-light").animateFloat(0f,360f,infiniteRepeatable(tween(1000,easing=LinearEasing)),label="refresh-ring")
         else rememberUpdatedState(0f)
+    // Felt as well as seen: a detent when the pull is far enough, two rising snaps when it is done.
+    val haptics=io.atmos.weather.haptics.LocalHapticEngine.current
+    val armed by remember{derivedStateOf{state.distanceFraction>=1f}}
+    LaunchedEffect(armed){if(armed&&!refreshing)haptics?.play(io.atmos.weather.haptics.HapticEngine.Event.SELECT)}
+    var pulled by remember{mutableStateOf(false)}
+    LaunchedEffect(refreshing){
+        if(refreshing)pulled=state.distanceFraction>.1f
+        else if(pulled){pulled=false;haptics?.play(io.atmos.weather.haptics.HapticEngine.Event.SUCCESS)}
+    }
     PullToRefreshBox(isRefreshing=refreshing,onRefresh=onRefresh,state=state,modifier=modifier,
         indicator={
             Canvas(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top=12.dp).size(42.dp)

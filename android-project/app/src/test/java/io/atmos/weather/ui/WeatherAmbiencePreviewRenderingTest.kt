@@ -36,7 +36,7 @@ class WeatherAmbiencePreviewRenderingTest:IPadFixture() {
                     AdaptiveWindowProvider{WeatherHomeScreen(vm,{})}
                 }
             }){view,_->
-                tapVisible(view,"設定");tapVisible(view,"聲音與觸覺")
+                tapVisible(view,"設定");tapVisible(view,"環境音與音樂")
                 repeat(2) {
                     tapVisible(view,"試聽目前天氣音效 · 8 秒")
                     settle(view){nodes(view).any{text(it,"正在播放目前天氣環境音")}}

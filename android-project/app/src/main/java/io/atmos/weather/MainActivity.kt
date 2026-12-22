@@ -37,6 +37,12 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    /** 26.1: where the finger last touched, so a page can open out of what was tapped (see TouchOrigin). */
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN) io.atmos.weather.ui.TouchOrigin.down(ev.rawX, ev.rawY)
+        return super.dispatchTouchEvent(ev)
+    }
+
     private var locationJob: Job? = null
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

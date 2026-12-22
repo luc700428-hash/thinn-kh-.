@@ -181,7 +181,7 @@ private fun GlassSetting(label:String, detail:String?=null,click:(()->Unit)?=nul
     val presses=remember {MutableInteractionSource()}
     val held by presses.collectIsPressedAsState()
     val background by androidx.compose.animation.animateColorAsState(
-        if(held)Color(0xFF3A3A3C) else Color.Transparent,
+        Color(0xFF3A3A3C).copy(alpha=if(held)1f else 0f),
         tween(if(held)80 else 250),label="alarm-cell-press")
     Row(Modifier.fillMaxWidth().heightIn(min=48.dp).background(background)
         .then(if(click!=null)Modifier.clickable(interactionSource=presses,indication=null,onClick=click) else Modifier)
@@ -290,7 +290,7 @@ fun R10AlarmEditor(initial:WeatherAlarm?,onClose:()->Unit,onDelete:(WeatherAlarm
                     Spacer(Modifier.height(10.dp))
                     Text("刪除此鬧鐘",color=Color(0xFFFF7D82),fontSize=17.sp,textAlign=TextAlign.Center,
                         modifier=Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(group)
-                            .clickable {finishSheet {onDelete(initial)}}.padding(17.dp))
+                            .clickable(onClick=io.atmos.weather.haptics.snapped{finishSheet {onDelete(initial)}}).padding(17.dp))
                 }
             }
         }

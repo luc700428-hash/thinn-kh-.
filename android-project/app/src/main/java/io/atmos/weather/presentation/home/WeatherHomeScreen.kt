@@ -628,7 +628,7 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
         marineOpen->"海象與浪況";skyOpen->"日月與月相";starsOpen->"星空與銀河";alertsOpen->"中央氣象署警特報";insightsOpen->"出門時段與生活指數"
         typhoonPageOpen->"颱風動向";tasksOpen->"我的事項";briefingOpen->"天氣提醒與通知";weatherAlarmOpen->"天氣鬧鐘"
         diagnosticsOpen->"權限與系統健康";pushSettingsOpen->"地震設定";lifestyleSettingsOpen->"穿搭與生活偏好"
-        updatePageOpen->"軟體更新";lifeOpen->io.atmos.weather.life.LifeFeatures.title(lifeShown);settingsOpen->when(advancedCategory){"外觀"->"字體與閱讀";"聲音"->"聲音與觸覺";"資料"->"資料更新頻率";else->"通知音效與背景提醒"}
+        updatePageOpen->"軟體更新";lifeOpen->io.atmos.weather.life.LifeFeatures.title(lifeShown);settingsOpen->advancedSettingsTitle(advancedCategory)
         else->null
     }
 
@@ -680,7 +680,7 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
             var travel=0f
             // Only a real finger (or the fling it started) condenses the bar. Accessibility
             // scrolling (TalkBack) reports the same source but must keep every tab reachable.
-            var fingerDown=false;var releasedAt=0L
+            var fingerDown=false;var releasedAt=-1500L
             override fun onPreScroll(available:androidx.compose.ui.geometry.Offset,source:androidx.compose.ui.input.nestedscroll.NestedScrollSource):androidx.compose.ui.geometry.Offset {
                 val touchDriven=fingerDown||android.os.SystemClock.uptimeMillis()-releasedAt<1500L
                 if(touchDriven&&kotlin.math.abs(available.y)>kotlin.math.abs(available.x)) {
@@ -1167,12 +1167,12 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
             val TextSoft=preferencePalette.onSurfaceVariant
             Column(Modifier.fillMaxSize().background(preferencePalette.background).statusBarsPadding().navigationBarsPadding()) {
                 io.atmos.weather.ui.IOSSettingsHeader(
-                    when(advancedCategory){"外觀"->"字體與閱讀";"資料"->"資料更新頻率";"通知"->"通知音效與背景提醒";else->"聲音與觸覺"},
+                    advancedSettingsTitle(advancedCategory),
                     onBack={settingsOpen=false})
                 Column(Modifier.weight(1f).appleBouncingScroll().verticalScroll(rememberScrollState()).padding(horizontal=20.dp).padding(top=16.dp,bottom=100.dp)) {
                     // Each page opens with a small picture acting out what it changes.
-                    io.atmos.weather.ui.SettingsArt(when(advancedCategory){"外觀"->io.atmos.weather.ui.SettingsArtKind.READING;"資料"->io.atmos.weather.ui.SettingsArtKind.REFRESH
-                        "通知"->io.atmos.weather.ui.SettingsArtKind.TONES;else->io.atmos.weather.ui.SettingsArtKind.SOUND},Modifier.padding(bottom=16.dp),
+                    if(advancedCategory!="觸覺")io.atmos.weather.ui.SettingsArt(when(advancedCategory){"外觀"->io.atmos.weather.ui.SettingsArtKind.READING;"資料"->io.atmos.weather.ui.SettingsArtKind.REFRESH
+                        "通知"->io.atmos.weather.ui.SettingsArtKind.TONES;"觸覺"->io.atmos.weather.ui.SettingsArtKind.HAPTICS;else->io.atmos.weather.ui.SettingsArtKind.SOUND},Modifier.padding(bottom=16.dp),
                         fontScale=appearance.fontScale,fontWeight=appearance.fontWeight,refreshMinutes=refreshMinutes)
                     when(advancedCategory) {
                         "資料" -> {
@@ -1197,72 +1197,25 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                 Spacer(Modifier.height(12.dp))
                 io.atmos.weather.ui.FontPicker(appearance.fontChoice) { appearance=appearance.copy(fontChoice=it) }
                 Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(17.dp))
+                GlassCard(enableDrag=true) {
+                    Text("thinn-khì · 即時預覽",fontSize=15.sp,fontFamily=appearance.family,
+                        fontWeight=FontWeight.Normal,color=White)
+                    Spacer(Modifier.height(6.dp))
+                    Text("輕輕向左右拖曳這張卡片，感受回彈與玻璃高光變化。",color=TextSoft,fontSize=14.sp)
+                }
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(onClick={appearance=WeatherAppearance()}) {
+                    Text("恢復預設外觀",color=White)
+                }
                         }
                         "通知" -> {
-                Text("天氣警特報提醒",color=White,fontSize=17.sp)
-                Spacer(Modifier.height(13.dp))
                 Text("通知音 · 20 款任選",color=White,fontSize=19.sp,fontWeight=FontWeight.SemiBold)
                 Spacer(Modifier.height(9.dp))
                 // r124: the sound picker in the app's current glass style (segments, glass card, check marks).
                 io.atmos.weather.ui.NotificationTonePicker(White,TextSoft)
-
-                if (XiaomiFocusBridge.isXiaomi()) {
-                    Spacer(Modifier.height(10.dp))
-                    val focusProtocol = remember { XiaomiFocusBridge.protocol(context) }
-                    var focusStatus by remember { mutableStateOf<XiaomiFocusBridge.Availability?>(null) }
-                    LaunchedEffect(settingsOpen) {
-                        if (settingsOpen) {
-                            focusStatus = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                                XiaomiFocusBridge.availability(context)
-                            }
                         }
-                    }
-                    Text("小米焦點通知／超級島",color=White,fontSize=15.sp)
-                    Text(when (focusStatus) {
-                        XiaomiFocusBridge.Availability.ENABLED -> if (focusProtocol >= 3) "系統已授權 · HyperOS 3 超級島候選" else "系統已授權 · HyperOS 2 焦點通知候選"
-                        XiaomiFocusBridge.Availability.UNSUPPORTED -> "系統沒有回報支援的焦點通知協定"
-                        XiaomiFocusBridge.Availability.PERMISSION_NOT_GRANTED -> "App 尚未取得小米焦點通知授權；使用一般 Android 通知"
-                        else -> "正在檢查系統授權…"
-                    }, color=TextSoft,fontSize=14.sp)
-                    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick={
-                            previewScope.launch {
-                                focusStatus = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                                    XiaomiFocusBridge.availability(context)
-                                }
-                            }
-                        }) { Text("檢查支援",color=White,fontSize=14.sp) }
-                        OutlinedButton(onClick={
-                            if (PermissionGuide.canNotify(context)) {
-                                previewScope.launch {
-                                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                                        XiaomiFocusBridge.sendTest(context)
-                                    }
-                                }
-                            } else (context as? android.app.Activity)?.let(PermissionGuide::openAppNotificationSettings)
-                        }) { Text("測試通知",color=White,fontSize=14.sp) }
-                    }
-                }
-                Spacer(Modifier.height(16.dp))
-                TextButton(onClick={settingsOpen=false;alertTitle=null;alertUrl=null;alertsOpen=true}) { Text("查看中央氣象署官方警報",color=White) }
-                Spacer(Modifier.height(12.dp))
-                HorizontalDivider(color=White.copy(alpha=.13f))
-                Spacer(Modifier.height(15.dp))
-                Text("權限及背景提醒",fontSize=19.sp,color=White,fontWeight=FontWeight.SemiBold)
-                Text("定位：${if(PermissionGuide.hasLocation(context)) "已允許" else "尚未允許"}；通知：${if(PermissionGuide.canNotify(context)) "已允許" else "已關閉或未允許"}",
-                    color=TextSoft,fontSize=15.sp)
-                if (!PermissionGuide.hasLocation(context) || !PermissionGuide.canNotify(context)) {
-                    TextButton(onClick={ (context as? android.app.Activity)?.let(PermissionGuide::openAppDetails) }) {
-                        Text("前往 App 權限設定",color=White)
-                    }
-                }
-                if (PermissionGuide.needsBatteryGuidance(context)) {
-                    TextButton(onClick={ (context as? android.app.Activity)?.let(PermissionGuide::openBatterySettings) }) {
-                        Text("開啟省電策略設定指引",color=White)
-                    }
-                }
-                        }
-                        else -> {
+                        "聲音" -> {
                 GlassToggle("天氣環境音", "晴天、雨天、雷雨與降雪",soundOn) {
                     soundOn=it;settingsPrefs.edit().putBoolean("sound_enabled",it).apply()
                 }
@@ -1280,23 +1233,10 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                     Spacer(Modifier.width(8.dp))
                     Text(if(soundPreviewActive)"停止試聽" else "試聽目前天氣音效 · 8 秒")
                 }
-                Spacer(Modifier.height(22.dp))
-                HorizontalDivider(color=White.copy(alpha=.13f))
-                Spacer(Modifier.height(20.dp))
-                Text("觸覺回饋 · Haptic Engine",color=White,fontSize=19.sp,fontWeight=FontWeight.SemiBold)
-                Spacer(Modifier.height(12.dp))
-                Text("觸覺回饋強度 ${(hapticSettings.master*100).roundToInt()}%",
-                    fontSize=15.sp,fontWeight=FontWeight.Medium,color=White)
-                GlassTrackingSlider("觸覺強度",hapticSettings.master) {
-                    hapticSettings=hapticSettings.copy(master=it,enabled=true)
-                }
-                GlassToggle("超強震動","所有回饋、鬧鐘與地震警報都用馬達最大力道",hapticSettings.strong) {
-                    hapticSettings=hapticSettings.copy(strong=it,enabled=true)
-                    if(it) hapticEngine.play(io.atmos.weather.haptics.HapticEngine.Event.ALERT,preview=true)
-                }
-                Text(if (hapticEngine.available) "裝置已支援觸覺馬達；實際強度受硬體與系統限制。"
-                    else "此裝置目前未提供可用的震動馬達。",color=TextSoft,fontSize=14.sp)
-                Spacer(Modifier.height(12.dp))
+                        }
+                        "觸覺" -> {
+                io.atmos.weather.haptics.HapticSettingsPanel(hapticSettings,hapticEngine){hapticSettings=it}
+                Spacer(Modifier.height(18.dp))
                 Button(onClick={
                     WeatherDemoDispatcher.dispatch(WeatherDemoEvent.Start)
                 },enabled=demoRemaining == 0,modifier=Modifier.fillMaxWidth()) {
@@ -1314,17 +1254,6 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                     }
                 } else if(demoCompleted) {
                     Text("10 秒天氣演示已結束",color=TextSoft,fontSize=14.sp)
-                }
-                Spacer(Modifier.height(17.dp))
-                GlassCard(enableDrag=true) {
-                    Text("thinn-khì · 即時預覽",fontSize=15.sp,fontFamily=appearance.family,
-                        fontWeight=FontWeight.Normal,color=White)
-                    Spacer(Modifier.height(6.dp))
-                    Text("輕輕向左右拖曳這張卡片，感受回彈與玻璃高光變化。",color=TextSoft,fontSize=14.sp)
-                }
-                Spacer(Modifier.height(8.dp))
-                OutlinedButton(onClick={appearance=WeatherAppearance()}) {
-                    Text("恢復預設外觀",color=White)
                 }
                 Spacer(Modifier.height(9.dp))
                 Spacer(Modifier.height(20.dp))
@@ -2114,4 +2043,9 @@ private fun LandmarkId.label()=when(this){
     LandmarkId.EIFFEL_TOWER -> "艾菲爾鐵塔 · 微縮城市"
     LandmarkId.WEATHER_COTTAGE -> "微縮氣象小屋"
     LandmarkId.TAIWAN_COUNTY -> "縣市微縮景觀"
+}
+
+/** The title of an advanced settings page, the same words as its row in 設定. */
+internal fun advancedSettingsTitle(category: String): String = when (category) {
+    "外觀" -> "字體與閱讀"; "資料" -> "資料更新頻率"; "通知" -> "通知音效"; "觸覺" -> "震動回饋"; else -> "環境音與音樂"
 }

@@ -8,11 +8,12 @@ A=R/'app/src/main/java/io/atmos/weather'
 class V25Release(unittest.TestCase):
     def test_version_25_and_safety(self):
         y=(R.parent/'.github/workflows/build-apk.yml').read_text()
-        for text in ('26.0.$GITHUB_RUN_NUMBER','26000000 + GITHUB_RUN_NUMBER',
+        for text in ('$THINN_NAME','major * 1000000 + minor * 1000 + patch',
                      'Publish the Google Play App Bundle as a GitHub Release',
                      'jarsigner -verify thinn-khi-play.aab','sha256sum thinn-khi-play.aab'):
             self.assertIn(text,y)
-        self.assertIn('?: "26.0.0"',(R/'app/build.gradle.kts').read_text())
+        self.assertIn('?: "26.1.000"',(R/'app/build.gradle.kts').read_text())
+        self.assertEqual('26.1',(R/'VERSION').read_text().strip())
     def test_not_verified_without_device_proof(self):
         s=importlib.util.spec_from_file_location('v25_gate',R/'tools/verify_v25_release_evidence.py')
         g=importlib.util.module_from_spec(s);s.loader.exec_module(g)

@@ -237,7 +237,7 @@ fun GlassSwitch(checked:Boolean,onCheckedChange:((Boolean)->Unit)?,modifier:Modi
                         val next=flips(from,lastRaw)
                         scope.launch{position.animateTo(if(next)1f else 0f,if(reduce)tween(0) else LiquidSprings.snap())}
                         scope.launch{tint.animateTo(if(next)1f else 0f,if(reduce)tween(0) else LiquidSprings.tint())}
-                        if(next!=latest){haptics?.play(HapticEngine.Event.RELEASE);change?.invoke(next)}
+                        if(next!=latest){haptics?.play(if(next)HapticEngine.Event.TOGGLE_ON else HapticEngine.Event.TOGGLE_OFF);change?.invoke(next)}
                     } else if(!released) {
                         scope.launch{position.animateTo(if(latest)1f else 0f,if(reduce)tween(0) else LiquidSprings.snap())}
                         scope.launch{tint.animateTo(if(latest)1f else 0f,if(reduce)tween(0) else LiquidSprings.tint())}
@@ -250,7 +250,7 @@ fun GlassSwitch(checked:Boolean,onCheckedChange:((Boolean)->Unit)?,modifier:Modi
         }else Modifier)
         // Taps (and TalkBack, keyboards) toggle through the real switch; drags are handled above.
         .then(if(onCheckedChange!=null)Modifier.toggleable(value=checked,enabled=enabled,role=androidx.compose.ui.semantics.Role.Switch,
-            interactionSource=presses,indication=null,onValueChange={next->haptics?.play(HapticEngine.Event.TAP);change?.invoke(next)}) else Modifier)
+            interactionSource=presses,indication=null,onValueChange={next->haptics?.play(if(next)HapticEngine.Event.TOGGLE_ON else HapticEngine.Event.TOGGLE_OFF);change?.invoke(next)}) else Modifier)
         .graphicsLayer { alpha=if(active) 1f else .4f },
         contentAlignment=Alignment.Center) {
         val light=GlassLight.current(follow=!opaque)

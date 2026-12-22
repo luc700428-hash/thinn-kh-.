@@ -393,7 +393,7 @@ private val WidgetSpring = spring<Float>(dampingRatio = .82f, stiffness = 380f)
     val fill by animateColorAsState(when {
         solid -> Color(look.color).copy(alpha = look.alpha)
         glassy -> Color.White.copy(alpha = .06f + .30f * look.glassOpacity + .18f * look.frost)
-        else -> Color.Transparent
+        else -> Color.White.copy(alpha = 0f)
     }, tween(260), label = "fill")
     val frost by animateFloatAsState(if (glassy) look.frost else 0f, WidgetSpring, label = "frost")
     val edge by animateFloatAsState(if (glassy) 1f else 0f, WidgetSpring, label = "edge")

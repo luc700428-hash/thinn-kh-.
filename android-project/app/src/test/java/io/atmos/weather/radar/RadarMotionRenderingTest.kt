@@ -114,6 +114,14 @@ class RadarMotionRenderingTest {
                 }
             }
             themes+=clean.getPixel(0,0)
+            // 26.1: the computed step and the old plain fade, close up, for the design review.
+            if(dark&&System.getenv("THINN_FILM")!=null) {
+                val close=RadarCamera(23.95,121.85,8.7)
+                for(i in 0..90) {
+                    save(render(close,1f,RadarScene(one,two,i/90f,a,b,motion),base,dark),"film-flow-%02d.png".format(i))
+                    save(render(close,1f,RadarScene(one,two,i/90f,a,b,null),base,dark),"film-fade-%02d.png".format(i))
+                }
+            }
         }
         assertNotEquals("Dark and light modes must have distinct maps",themes[0],themes[1])
     }

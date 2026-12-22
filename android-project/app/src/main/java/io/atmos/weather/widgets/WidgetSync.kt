@@ -123,7 +123,10 @@ class WeatherWidgetWorker(context:Context,params:WorkerParameters):CoroutineWork
                     io.atmos.weather.alarm.WeatherAlarmSpeechCache.save(applicationContext,result.value)
                 }
             }
+            // r148: now and then the buddy does one of its acts by itself as the new weather comes in.
+            val chatted=runCatching{BuddyActs.chatter(applicationContext,null)}.getOrDefault(false)
             WidgetSync.refreshAll(applicationContext)
+            if(chatted)runCatching{BuddyPetRedraw.settle(applicationContext)}
             if(result is WeatherLoadResult.Failure) Result.retry() else Result.success()
         } catch (cancel:CancellationException){throw cancel}
         catch (_:Exception){Result.retry()}

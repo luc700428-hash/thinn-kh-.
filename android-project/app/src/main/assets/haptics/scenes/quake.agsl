@@ -1,0 +1,41 @@
+uniform float fast;    // front of the quick wave: 1 when it reaches you
+uniform float strong;  // front of the strong one
+uniform float power;   // how strong, 0..1
+uniform float shown;   // the waves fade before the story starts again
+uniform float3 tint;   // the colour of the chosen grade
+
+// The ground as a sheet of points seen from above and in front. x: across; y: away.
+float2 ground(float2 s) { float d = 1. / mix(.40, 1., s.y); return float2((s.x - .5) * d, (d - 1.) * .95); }
+float2 seen(float2 g) { float d = g.y / .95 + 1.; return float2(g.x / d + .5, (1. / d - .40) / .60); }
+float front(float r, float at, float w) { float x = r - at; return exp(-sq(x / (x > 0. ? w * .45 : w))); }
+float2 lift(float2 g, float2 e, float l) {
+    float r = length(g - e) / l;
+    float a = front(r, fast, .10) * smoothstep(0., .12, fast) * exp(-.55 * fast) * step(.001, fast) * .55;
+    float x = r - strong; float b = front(r, strong, .26) * smoothstep(0., .10, strong) * exp(-.42 * strong) * step(.001, strong);
+    b *= .62 + .38 * cos(x * 34.);
+    return float2(a, b * (.45 + .75 * power)) * shown;
+}
+half4 main(float2 p) {
+    float2 s = p / size; float px = 1. / size.x;
+    float3 day = mix(float3(1.), float3(.925, .935, .952), s.y); float3 night = mix(float3(.070, .074, .092), float3(.110, .114, .136), s.y); float3 c = mix(day, night, dark);
+    float2 e = ground(float2(.22, .70)); float2 you = ground(float2(.76, .60)); float l = length(you - e);
+    // Light under the ground where the quake began, and where its waves pass.
+    float2 g0 = ground(s); float glow = exp(-sq(length(g0 - e) / .20)); c = mix(c, tint, glow * mix(.26, .40, dark) * shown * smoothstep(0., .05, fast));
+    float2 h0 = lift(g0, e, l); c = mix(c, tint, h0.y * mix(.20, .26, dark)); c = mix(c, float3(.25, .56, 1.), h0.x * mix(.14, .20, dark));
+    // Which point of the raised sheet this pixel sees.
+    float2 g = g0; float2 h = h0;
+    for (int i = 0; i < 4; i++) { h = lift(g, e, l); g = ground(float2(s.x, s.y + (h.x * .035 + h.y * .085) * mix(.45, 1., s.y))); }
+    float cell = 1. / 30.; float2 id = floor(g / cell + .5) * cell; float2 k = lift(id, e, l);
+    // The point itself, back on the screen and raised by the wave it stands in: always round.
+    float2 at = seen(id); float deep = mix(.40, 1., at.y); at.y -= (k.x * .035 + k.y * .085) * mix(.45, 1., at.y);
+    float d = length((s - at) * float2(1., size.y / size.x)); float up = clamp(k.x + k.y, 0., 1.); float r = cell * deep * mix(.095, .30, up);
+    float3 rest = mix(float3(.70, .725, .765), float3(.36, .375, .425), dark);
+    float3 ink = mix(rest, float3(.20, .52, 1.), smoothstep(.05, .30, k.x)); ink = mix(ink, tint, smoothstep(.06, .34, k.y)); ink += dark * .12 * up;
+    float far = smoothstep(.04, .42, s.y) * smoothstep(0., .06, s.x) * smoothstep(1., .94, s.x);
+    c = mix(c, ink, .30 * up * exp(-sq(d / (cell * deep * .5))) * far);
+    c = mix(c, ink, smoothstep(r + px, r - px, d) * far);
+    // The epicentre.
+    float2 q = (s - float2(.22, .70)) * float2(1., size.y / size.x); float o = length(q); float beat = .5 + .5 * sin(time * 5.);
+    c = mix(c, tint, (smoothstep(.0085 + px, .0085 - px, o)) * shown); c = mix(c, tint, .55 * shown * smoothstep(px * 1.6, 0., abs(o - .017 - .006 * beat)));
+    return finish(c, p);
+}

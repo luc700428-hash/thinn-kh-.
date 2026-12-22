@@ -1,0 +1,54 @@
+uniform float radius;  // of the bubble, in stage units
+uniform float press;   // a finger resting on it
+uniform float hole;    // -1 whole, 0..1 the film drawing back from where it was touched
+uniform float2 touch;  // where, on the bubble (-1..1)
+
+float3 blob(float3 c, float2 q, float2 at, float r, float3 col, float a) { float d = length(q - at) / r; return mix(c, col, a * exp(-d * d * 1.6)); }
+// Soft colours out of focus, for the bubble to bend.
+float3 back(float2 q) {
+    float t = time * .22; float3 c = room(q); float a = mix(.62, .50, dark);
+    c = blob(c, q, float2(-.26 + .04 * sin(t), -.20 + .03 * cos(t * 1.3)), .34, mix(float3(.60, .83, 1.), float3(.10, .34, .66), dark), a);
+    c = blob(c, q, float2(.28 + .03 * cos(t * .9), -.05 + .04 * sin(t * .8)), .32, mix(float3(1., .77, .87), float3(.50, .16, .40), dark), a * .9);
+    c = blob(c, q, float2(-.06 + .05 * sin(t * .7), .30 + .03 * cos(t)), .36, mix(float3(.80, .79, 1.), float3(.24, .20, .58), dark), a);
+    return c;
+}
+float3 filmColor(float x) { return .5 + .5 * cos(6.2831853 * (x + float3(0., .33, .67))); }
+float window(float2 n, float2 at, float2 half_, float ang, float soft) {
+    float2 d = n - at; float s = sin(ang); float c = cos(ang); d = float2(c * d.x - s * d.y, s * d.x + c * d.y);
+    float2 e = abs(d) - half_ + .06; float k = length(max(e, 0.)) + min(max(e.x, e.y), 0.) - .06; return smoothstep(soft, -soft, k);
+}
+half4 main(float2 p) {
+    float2 q = stage(p); float px = 1. / min(size.x, size.y); float3 c = back(q);
+    if (radius < .004) return finish(c, p);
+    float g = atan(q.y, q.x);
+    float R = radius * (1. + .012 * sin(2. * g + time * 1.7) + .008 * sin(3. * g - time * 1.25));
+    float2 e = q / float2(1. + press * .055, 1. - press * .070); float r = length(e) / R;
+    // Its shadow is only a tint of light bent away.
+    c = mix(c, c * mix(float3(.90, .90, .95), float3(.7), dark), (hole < 0. ? 1. : 1. - hole) * .55 * exp(-pow(length((q - float2(0., R * .30)) / float2(1., 1.)) / (R * 1.12), 4.)));
+    if (r < 1. + px / R) {
+        float2 n2 = e / R; float z = sqrt(max(1. - dot(n2, n2), 0.)); float fres = pow(1. - z, 2.6);
+        // What lies behind, bent at the rim and turned over.
+        float3 g3 = back(q * (1. - .10 * z) - n2 * R * pow(r, 5.) * 1.35);
+        float thick = .75 * flow(n2 * 1.25 + float2(time * .07, -time * .05)) + .85 * (1. - z) + n2.y * .22;
+        float3 iris = filmColor(thick * 1.55 + .06 * time * .3);
+        g3 = mix(g3, g3 * (.62 + .62 * iris), clamp(fres * 1.05 + .07, 0., 1.));
+        g3 += iris * fres * mix(.16, .42, dark);
+        g3 += mix(.26, .30, dark) * smoothstep(.90, .985, r) * (.55 - n2.y * .45);
+        g3 *= 1. - mix(.16, .05, dark) * smoothstep(.95, 1., r);
+        // Two studio lights: a window above, its faint return below.
+        float2 b = n2 * (1. + .10 * r * r);
+        g3 += mix(.95, .80, dark) * window(b, float2(-.40, -.56), float2(.200, .092), .62, .075) * (.55 + .45 * smoothstep(-.80, -.35, b.y));
+        g3 += mix(.40, .30, dark) * window(b, float2(.42, .62), float2(.22, .034), .58, .085);
+        g3 += .55 * smoothstep(.030, .010, length(b - float2(-.12, -.74)));
+        float a = smoothstep(1. + px / R, 1. - px / R, r);
+        if (hole >= 0.) {
+            // The film tears at the touch and runs back to the far side, its edge catching light.
+            float3 at = float3(touch, sqrt(max(1. - dot(touch, touch), 0.))); float3 s = float3(n2, z);
+            float d = acos(clamp(dot(s, normalize(at)), -1., 1.)) / 3.1416; float edge = hole * 1.12 + .035 * (flow(n2 * 5. + 3.) - .5) * 2.;
+            float keep = smoothstep(edge - .012, edge + .012, d); g3 += 1.1 * exp(-sq((d - edge) / .022)) * (.45 + .55 * iris);
+            a *= max(keep, .9 * exp(-sq((d - edge) / .016)) * (1. - hole));
+        }
+        c = mix(c, g3, a);
+    }
+    return finish(c, p);
+}

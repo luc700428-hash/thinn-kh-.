@@ -410,7 +410,7 @@ private fun FamilyCardV2(p: FamilyCare.Person, w: WeatherSnapshot?, concerns: Li
         if (confirm) Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("確定移除 ${p.nickname.ifBlank { p.relation }}？", color = MaterialTheme.colorScheme.onSurface, fontSize = 15.sp, modifier = Modifier.weight(1f))
             Text("取消", color = MaterialTheme.colorScheme.primary, fontSize = 15.sp, modifier = Modifier.clickable { confirm = false }.padding(8.dp))
-            Text("移除", color = ThinnDesignTokens.critical, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable(onClick = onRemove).padding(8.dp))
+            Text("移除", color = ThinnDesignTokens.critical, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable(onClick = io.atmos.weather.haptics.snapped(onRemove)).padding(8.dp))
         }
     }
 }

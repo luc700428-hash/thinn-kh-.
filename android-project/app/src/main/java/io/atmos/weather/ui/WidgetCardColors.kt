@@ -91,7 +91,7 @@ internal fun CardModeTiles(card: CardTheme.Settings, onPick: (CardTheme.Mode) ->
         row.forEach { mode ->
             val on = mode == card.mode
             val lift by animateFloatAsState(if (on) 1f else 0f, spring(.55f, 420f), label = "lift")
-            val ring by animateColorAsState(if (on) palette.primary else Color.Transparent, tween(220), label = "ring")
+            val ring by animateColorAsState(palette.primary.copy(alpha = if (on) 1f else 0f), tween(220), label = "ring")
             Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp))
                 .clickable(role = Role.RadioButton, onClickLabel = mode.label) { onPick(mode) }.padding(vertical = 4.dp).testTag("card-mode-${mode.name}"),
                 horizontalAlignment = Alignment.CenterHorizontally) {

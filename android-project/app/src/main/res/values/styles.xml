@@ -10,6 +10,11 @@
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:windowLightNavigationBar">@bool/thinn_launch_light_bars</item>
     </style>
+    <!-- 26.1: the page itself grows out of the tapped spot (FluidEnter), so the window does not animate in. -->
+    <style name="ThinnPageZoomAnimation">
+        <item name="android:windowEnterAnimation">@null</item>
+        <item name="android:windowExitAnimation">@anim/thinn_page_exit</item>
+    </style>
     <style name="ThinnPageAnimation">
         <item name="android:windowEnterAnimation">@anim/thinn_page_enter</item>
         <item name="android:windowExitAnimation">@anim/thinn_page_exit</item>

@@ -49,7 +49,7 @@ import kotlin.math.sin
  * backdrop, and it acts out what the page changes. Every scene plays three times and rests
  * (tap to replay), animates only while laying out and drawing, and keeps still under 減少動態效果.
  */
-enum class SettingsArtKind { LANGUAGE, THEME, READING, SOUND, ACCESSIBILITY, DOCK, BRIEFINGS, SEISMIC, TONES, LIFESTYLE, REFRESH, HEALTH, FESTIVAL }
+enum class SettingsArtKind { HAPTICS, LANGUAGE, THEME, READING, SOUND, ACCESSIBILITY, DOCK, BRIEFINGS, SEISMIC, TONES, LIFESTYLE, REFRESH, HEALTH, FESTIVAL }
 
 private const val TAU = (2 * PI).toFloat()
 private fun ease(x: Float) = FastOutSlowInEasing.transform(x.coerceIn(0f, 1f))
@@ -63,6 +63,7 @@ private fun sceneFor(kind: SettingsArtKind, accent: Color): Scene = when (kind) 
     SettingsArtKind.THEME -> Scene(lerp(accent, Color.Black, .6f), lerp(accent, Color.Black, .2f), lerp(accent, Color.White, .45f), Color(0xFFFFD08A))
     SettingsArtKind.READING -> Scene(Color(0xFF2B1F6B), Color(0xFF6A5AE0), Color(0xFFC3B6FF), Color(0xFFFF9EC7))
     SettingsArtKind.SOUND -> Scene(Color(0xFF5A0F2E), Color(0xFFE0365F), Color(0xFFFF8FA8), Color(0xFFFFC37A))
+    SettingsArtKind.HAPTICS -> Scene(Color(0xFF1C0B4A), Color(0xFF6B3BE8), Color(0xFFB79BFF), Color(0xFF6FE3FF))
     SettingsArtKind.TONES -> Scene(Color(0xFF3B0A3F), Color(0xFFB0306F), Color(0xFFFF7EB6), Color(0xFF9A7BFF))
     SettingsArtKind.ACCESSIBILITY -> Scene(Color(0xFF062F5E), Color(0xFF1C7DE0), Color(0xFF7FE3FF), Color(0xFF9CFFCB))
     SettingsArtKind.DOCK -> Scene(Color(0xFF16181D), Color(0xFF3A3F4B), Color(0xFF8AA4FF), Color(0xFFFFB38A))
@@ -122,6 +123,7 @@ private fun Modifier.glass(shape: Shape, elevation: Dp = 14.dp, tint: Color = Co
             SettingsArtKind.THEME -> ThemeScene(t, palette.primary)
             SettingsArtKind.READING -> ReadingScene(t, fontScale, fontWeight)
             SettingsArtKind.SOUND -> SoundScene(t)
+            SettingsArtKind.HAPTICS -> HapticsScene(t)
             SettingsArtKind.TONES -> TonesScene(t)
             SettingsArtKind.ACCESSIBILITY -> AccessibilityScene(t, reduceMotion, reduceTransparency)
             SettingsArtKind.DOCK -> DockScene(t, dock)
@@ -338,6 +340,35 @@ private val greetingSets = listOf(listOf("你好", "Hello", "こんにちは"), 
                 Icon(Icons.Rounded.Vibration, null, tint = Color.White, modifier = Modifier.align(Alignment.Center).size(26.dp))
             }
         }
+    }
+}
+
+// ---------------------------------------------------------------- 震動回饋
+
+/** Four clean beats: the phone kicks on each, a ring leaves it, and the beat stands as a bar that decays at once. */
+@Composable private fun HapticsScene(t: State<Float>) {
+    // Where in the loop each beat falls and how hard it is.
+    val beats = remember { listOf(.08f to .6f, .2f to .75f, .32f to .9f, .5f to 1f, .62f to .55f, .7f to .8f, .84f to 1f) }
+    fun hit(p: Float): Float = beats.maxOf { (at, power) -> val d = p - at; if (d < 0f || d > .1f) 0f else power * (1f - d / .1f).let { it * it } }
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val p = t.value; val mid = size.height * .5f
+            val n = 41; val gap = size.width / (n + 1)
+            for (i in 0 until n) {
+                val x = gap * (i + 1); val far = kotlin.math.abs(i - n / 2) / (n / 2f)
+                // The beat travels outwards from the phone.
+                val h = hit(((p - far * .07f) + 1f) % 1f) * (1f - far * .55f)
+                val len = (4f + 74f * h).dp.toPx()
+                drawLine(Color.White.copy(alpha = .22f + .6f * h), Offset(x, mid - len / 2f), Offset(x, mid + len / 2f), 3.dp.toPx(), StrokeCap.Round)
+            }
+            beats.forEach { (at, power) ->
+                val q = (p - at) / .22f
+                if (q in 0f..1f) drawCircle(Color.White.copy(alpha = .5f * power * (1f - q)), (44f + 52f * q).dp.toPx(), style = Stroke((2.4f * (1f - q) + .4f).dp.toPx()))
+            }
+        }
+        PhoneFrame(Modifier.size(64.dp, 122.dp).graphicsLayer {
+            val h = hit(t.value); scaleX = 1f + .09f * h; scaleY = 1f + .09f * h; rotationZ = 4f * h * sin(t.value * TAU * 24f)
+        }) { Icon(Icons.Rounded.Vibration, null, tint = Color.White, modifier = Modifier.align(Alignment.Center).size(28.dp)) }
     }
 }
 

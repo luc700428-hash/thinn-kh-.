@@ -1,0 +1,30 @@
+uniform float slide;    // 0 off, 1 on; a little beyond as it knocks against the end
+uniform float stretch;  // of the thumb while it flies
+
+float pill(float2 q, float2 h) { float2 e = abs(q) - h + h.y; return length(max(e, 0.)) + min(max(e.x, e.y), 0.) - h.y; }
+half4 main(float2 p) {
+    float2 q = stage(p); float px = 1. / min(size.x, size.y); float3 c = room(q);
+    float on = clamp(slide, 0., 1.); float2 H = float2(.262, .152); float d = pill(q, H);
+    // Light thrown on the wall while it is on, and the shadow of the housing.
+    c = mix(c, mix(float3(.62, .79, 1.), float3(.08, .30, .72), dark), on * mix(.42, .50, dark) * exp(-sq(max(pill(q - float2(0., .05), H), 0.) / .13)) * step(0., d));
+    c = mix(c, c * mix(.86, .4, dark), exp(-sq(max(pill(q - float2(0., .012), H), 0.) / .018)) * step(-px, d) * .6);
+    float g = clamp(q.y / H.y * .5 + .5, 0., 1.);
+    float3 off = mix(mix(float3(.845, .855, .872), float3(.905, .912, .925), g), mix(float3(.175, .178, .190), float3(.245, .248, .262), g), dark);
+    float3 lit = mix(float3(.10, .42, .99), float3(.33, .63, 1.), g); float3 track = mix(off, lit, smoothstep(.08, .92, on));
+    // The track is sunk: dark under its upper lip, a line of light on the lower one.
+    track *= 1. - mix(.13, .42, dark) * smoothstep(-.040, 0., pill(q - float2(0., .016), H)) * smoothstep(.10, -.14, q.y);
+    c = mix(c, track, smoothstep(px, -px, d));
+    c += mix(.55, .13, dark) * smoothstep(px * 2.2, 0., abs(d - px * 1.5)) * smoothstep(.02, .15, q.y);
+    // The thumb.
+    float r = .130; float2 k = float2(mix(-1., 1., slide) * (H.x - H.y), 0.); float2 h = float2(r * (1. + stretch), r * (1. - .22 * stretch)); float2 e = q - k; float t = pill(e, h);
+    float inside = smoothstep(px, -px, d);
+    c *= 1. - inside * mix(.30, .55, dark) * exp(-sq(max(pill(e - float2(0., .030), h), 0.) / .040));
+    c *= 1. - inside * .16 * exp(-sq(max(pill(e - float2(0., .006), h), 0.) / .010));
+    float v = clamp(e.y / h.y * .5 + .5, 0., 1.); float3 face = mix(float3(1.), float3(.915, .922, .940), v * v);
+    face = mix(face, face * mix(float3(1.), float3(.90, .95, 1.03), on), smoothstep(-.055, 0., t) * v);
+    face -= .055 * smoothstep(-.012, 0., t) * smoothstep(.2, 1., v);
+    // A shallow dish for the finger.
+    float dish = length(e / float2(1. + stretch, 1.)) / (r * .60); face += (.030 * (v - .5) * 2.) * smoothstep(1., .82, dish) - .030 * smoothstep(.10, 0., abs(dish - .93)) * (1. - v);
+    c = mix(c, face, smoothstep(px, -px, t));
+    return finish(c, p);
+}

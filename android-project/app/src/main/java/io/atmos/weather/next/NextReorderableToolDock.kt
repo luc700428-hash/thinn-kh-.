@@ -59,11 +59,15 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
+import androidx.compose.animation.core.VectorConverter
 import io.atmos.weather.ui.AppleLiquidDockPaint
 import io.atmos.weather.ui.AppleLiquidDockLens
 import io.atmos.weather.ui.FluidGlassStyle
@@ -376,20 +380,106 @@ private fun androidx.compose.foundation.layout.BoxScope.DockAccessoryBubble(acti
     val bubble=h
     val spacing=with(density){26.dp.toPx()}
     val size=with(density){bubble.toDp()}
+    // r148: the bubble is a soft physical object (asked for on 2026-12-22). A press squashes it
+    // like jelly; it can be pulled a little on a rubber band and, let go, springs home with the
+    // finger's own speed, stretched along the way it moves; a tap swings the magnifier like a
+    // pendulum and the bubble wobbles back past its shape before it settles (see DockBubblePhysics).
+    val scope=androidx.compose.runtime.rememberCoroutineScope()
+    val press=remember{androidx.compose.animation.core.Animatable(0f)}
+    val pull=remember{androidx.compose.animation.core.Animatable(androidx.compose.ui.geometry.Offset.Zero,androidx.compose.ui.geometry.Offset.VectorConverter)}
+    val swing=remember{androidx.compose.animation.core.Animatable(0f)}
+    val haptics=io.atmos.weather.haptics.LocalHapticEngine.current
+    val click=rememberUpdatedState(onClick)
+    val slop=androidx.compose.ui.platform.LocalViewConfiguration.current.touchSlop
+    val reach=with(density){DockBubblePhysics.REACH_DP.dp.toPx()}
     Box(Modifier.align(Alignment.CenterEnd).size(size).graphicsLayer{
         val motion=DockAccessoryMotion.at(minimized,compact,rise.value,w,compactWidthPx,bubble,spacing)
-        scaleX=motion.scaleX;scaleY=motion.scaleY;translationY=motion.drop*h;alpha=motion.alpha
+        val jelly=DockBubblePhysics.shape(press.value,pull.value.x/bubble,pull.value.y/bubble)
+        scaleX=motion.scaleX*jelly.first;scaleY=motion.scaleY*jelly.second
+        translationX=pull.value.x;translationY=motion.drop*h+pull.value.y;alpha=motion.alpha
         // Pressed from the left by the bar: squeezed against its right side.
         transformOrigin=androidx.compose.ui.graphics.TransformOrigin(.75f,.5f)
     }) {
         NextOpticalSurface(modifier=Modifier.fillMaxSize().shadow(14.dp,RoundedCornerShape(9999.dp),
             ambientColor=Color.Black.copy(alpha=.10f),spotColor=Color.Black.copy(alpha=.10f)),
             cornerRadiusDp=9999f,useBackdrop=true,calm=true,reduceTransparency=reduceTransparency,darkBackdrop=darkBackdrop,clearGlass=true) {
-            Box(Modifier.fillMaxSize().semantics{contentDescription=io.atmos.weather.ui.trd(action.label)}.clickable(role=Role.Button){onClick()},
+            Box(Modifier.fillMaxSize().semantics{contentDescription=io.atmos.weather.ui.trd(action.label);role=Role.Button
+                    this.onClick(label=null,action={click.value();true})}
+                .pointerInput(reduceMotion,reach,slop){
+                    awaitEachGesture {
+                        val down=awaitFirstDown(requireUnconsumed=false)
+                        val tracker=androidx.compose.ui.input.pointer.util.VelocityTracker()
+                        tracker.addPosition(down.uptimeMillis,down.position)
+                        haptics?.play(io.atmos.weather.haptics.HapticEngine.Event.TAP)
+                        if(!reduceMotion)scope.launch{press.animateTo(1f,DockBubblePhysics.pressSpring)}
+                        var total=androidx.compose.ui.geometry.Offset.Zero;var dragging=false;var cancelled=false
+                        while(true){
+                            val event=awaitPointerEvent()
+                            val change=event.changes.firstOrNull{it.id==down.id}
+                            if(change==null){cancelled=true;break}
+                            if(!change.pressed)break
+                            if(change.isConsumed&&!dragging){cancelled=true;break}
+                            total+=change.position-change.previousPosition
+                            tracker.addPosition(change.uptimeMillis,change.position)
+                            if(!dragging&&total.getDistance()>slop)dragging=true
+                            if(dragging&&!reduceMotion){change.consume();val band=DockBubblePhysics.rubber(total,reach);scope.launch{pull.snapTo(band)}}
+                        }
+                        val v=tracker.calculateVelocity()
+                        if(reduceMotion){scope.launch{press.snapTo(0f);pull.snapTo(androidx.compose.ui.geometry.Offset.Zero)}}
+                        else {
+                            scope.launch{press.animateTo(0f,DockBubblePhysics.releaseSpring)}
+                            scope.launch{pull.animateTo(androidx.compose.ui.geometry.Offset.Zero,DockBubblePhysics.homeSpring,
+                                initialVelocity=androidx.compose.ui.geometry.Offset(v.x,v.y)*DockBubblePhysics.THROW)}
+                        }
+                        if(!dragging&&!cancelled){
+                            if(!reduceMotion)scope.launch{swing.snapTo(0f);swing.animateTo(0f,DockBubblePhysics.swingSpring,initialVelocity=DockBubblePhysics.SWING_KICK)}
+                            haptics?.play(io.atmos.weather.haptics.HapticEngine.Event.OPEN)
+                            click.value()
+                        }
+                    }
+                },
                 contentAlignment=Alignment.Center) {
-                Image(action.icon,null,Modifier.size(24.dp),colorFilter=ColorFilter.tint(ink))
+                Image(action.icon,null,Modifier.size(24.dp).graphicsLayer{rotationZ=swing.value
+                    transformOrigin=androidx.compose.ui.graphics.TransformOrigin(.42f,.42f)},colorFilter=ColorFilter.tint(ink))
             }
         }
+    }
+}
+
+/**
+ * r148: the search bubble's physics. Springs, not timed curves: each motion keeps the speed it was
+ * given (a throw, a tap) and loses it the way a soft object would.
+ */
+internal object DockBubblePhysics {
+    /** How far the rubber band lets the bubble be pulled, at most (it gets harder the further it goes). */
+    const val REACH_DP=26f
+    /** Share of the finger's release speed the bubble keeps on its way home. */
+    const val THROW=.45f
+    /** The magnifier's swing on a tap, degrees per second. */
+    const val SWING_KICK=-1150f
+    val pressSpring=androidx.compose.animation.core.spring<Float>(dampingRatio=.62f,stiffness=1500f)
+    /** Under-damped: the squash rebounds past its shape (taller), then settles. */
+    val releaseSpring=androidx.compose.animation.core.spring<Float>(dampingRatio=.3f,stiffness=560f)
+    val homeSpring=androidx.compose.animation.core.spring<androidx.compose.ui.geometry.Offset>(dampingRatio=.42f,stiffness=420f)
+    val swingSpring=androidx.compose.animation.core.spring<Float>(dampingRatio=.22f,stiffness=260f)
+
+    /** A pull of [d] px as the bubble feels it: linear at first, never past [reach]. */
+    fun rubber(d:androidx.compose.ui.geometry.Offset,reach:Float):androidx.compose.ui.geometry.Offset {
+        val n=d.getDistance()
+        if(n<=0f||reach<=0f)return androidx.compose.ui.geometry.Offset.Zero
+        return d*(reach/(reach+n))
+    }
+
+    /**
+     * Width and height factors for a press [press] (1 squashed; below 0 the rebound makes it tall)
+     * and a pull of [px], [py] bubble sizes: stretched along the pull, thinner across it, the
+     * volume kept roughly the same.
+     */
+    fun shape(press:Float,px:Float,py:Float):Pair<Float,Float> {
+        val sx=1f+.10f*press;val sy=1f-.12f*press
+        val ax=kotlin.math.abs(px).coerceAtMost(.6f);val ay=kotlin.math.abs(py).coerceAtMost(.6f)
+        val stretchX=1f+.5f*ax-.25f*ay;val stretchY=1f+.5f*ay-.25f*ax
+        return (sx*stretchX).coerceIn(.6f,1.45f) to (sy*stretchY).coerceIn(.6f,1.45f)
     }
 }
 

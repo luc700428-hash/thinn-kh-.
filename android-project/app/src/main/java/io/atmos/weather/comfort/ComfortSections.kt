@@ -252,7 +252,7 @@ private fun hm(h: Int, m: Int) = "%02d:%02d".format(h, m)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("最近", color = MaterialTheme.colorScheme.onSurface, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                     Text("全部清除", color = MaterialTheme.colorScheme.primary, fontSize = 15.sp,
-                        modifier = Modifier.iosJellyPress().clickable { NotificationHistory.clear(ctx); items = emptyList() }.padding(6.dp))
+                        modifier = Modifier.iosJellyPress().clickable(onClick = io.atmos.weather.haptics.snapped { NotificationHistory.clear(ctx); items = emptyList() }).padding(6.dp))
                 }
             }
             val groups = items.groupBy { NotificationHistory.group(it.kind) }.entries.sortedByDescending { e -> e.value.maxOf { it.at } }

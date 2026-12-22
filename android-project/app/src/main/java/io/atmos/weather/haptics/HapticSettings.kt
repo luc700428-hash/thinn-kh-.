@@ -20,7 +20,11 @@ data class HapticSettings(
     val respectSilentMode: Boolean = true,
     val reduceInPowerSaver: Boolean = false,
     /** 超強震動: every event at the motor's full strength, longer and heavier. On by default (r102). */
-    val strong: Boolean = true
+    val strong: Boolean = true,
+    /** 自然觸感: gears, bubbles and snaps instead of one plain click everywhere (26.1). */
+    val natural: Boolean = true,
+    /** The alarm vibrates with the beats of its tune (26.1). */
+    val music: Boolean = true
 ) {
     fun save(context: Context) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
@@ -36,6 +40,8 @@ data class HapticSettings(
             .putBoolean("haptic_silent",respectSilentMode)
             .putBoolean("haptic_power_save",reduceInPowerSaver)
             .putBoolean("haptic_strong",strong)
+            .putBoolean("haptic_natural",natural)
+            .putBoolean("haptic_music",music)
             .apply()
     }
     companion object {
@@ -62,7 +68,9 @@ data class HapticSettings(
                 thunder=p.getBoolean("haptic_thunder",true),
                 respectSilentMode=p.getBoolean("haptic_silent",true),
                 reduceInPowerSaver=p.getBoolean("haptic_power_save",false),
-                strong=p.getBoolean("haptic_strong",true)
+                strong=p.getBoolean("haptic_strong",true),
+                natural=p.getBoolean("haptic_natural",true),
+                music=p.getBoolean("haptic_music",true)
             )
         }
     }

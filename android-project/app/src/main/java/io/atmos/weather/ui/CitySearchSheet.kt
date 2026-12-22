@@ -193,7 +193,7 @@ import java.time.format.DateTimeFormatter
     Row(Modifier.fillMaxWidth().padding(start=4.dp,top=10.dp),verticalAlignment=Alignment.CenterVertically) {
         Text(title,color=p.onSurface,fontSize=20.sp,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
         hint?.let{Text(it,color=p.onSurfaceVariant,fontSize=14.sp)}
-        action?.let{Text(it,color=p.primary,fontSize=15.sp,modifier=Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick=onAction).padding(horizontal=8.dp,vertical=4.dp))}
+        action?.let{Text(it,color=p.primary,fontSize=15.sp,modifier=Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick=io.atmos.weather.haptics.snapped(onAction)).padding(horizontal=8.dp,vertical=4.dp))}
     }
 }
 
@@ -415,7 +415,8 @@ private fun Modifier.skyDecoration(sky:PlaceSky,seed:Int):Modifier=drawBehind {
 /** Swipe a saved place to the left to remove it, as in iOS. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable private fun SwipeToRemove(onRemove:()->Unit,content:@Composable ()->Unit) {
-    val state=rememberSwipeToDismissBoxState(confirmValueChange={if(it==SwipeToDismissBoxValue.EndToStart){onRemove();true} else false},positionalThreshold={it*.45f})
+    val haptics=io.atmos.weather.haptics.LocalHapticEngine.current
+    val state=rememberSwipeToDismissBoxState(confirmValueChange={if(it==SwipeToDismissBoxValue.EndToStart){haptics?.play(io.atmos.weather.haptics.HapticEngine.Event.SNAP);onRemove();true} else false},positionalThreshold={it*.45f})
     SwipeToDismissBox(state,enableDismissFromStartToEnd=false,backgroundContent={
         Row(Modifier.fillMaxSize().clip(RoundedCornerShape(26.dp)).background(IOSColors.red).padding(horizontal=22.dp),
             horizontalArrangement=Arrangement.End,verticalAlignment=Alignment.CenterVertically) {

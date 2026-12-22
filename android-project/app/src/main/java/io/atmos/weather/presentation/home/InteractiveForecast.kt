@@ -59,7 +59,7 @@ fun InteractiveForecast(
     val haptic=LocalHapticEngine.current
     var lastFeedback by remember(readings) { mutableIntStateOf(0) }
     LaunchedEffect(selected) {
-        if(selected!=lastFeedback) haptic?.play(HapticEngine.Event.DRAG,variation=.12f)
+        if(selected!=lastFeedback) haptic?.play(HapticEngine.Event.SELECT,variation=.7f)
         lastFeedback=selected
     }
     val density = LocalDensity.current

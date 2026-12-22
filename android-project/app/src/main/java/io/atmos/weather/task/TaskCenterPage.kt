@@ -151,7 +151,7 @@ private fun TaskEditor(existing:ThinnTask?,persistenceError:String,onDismiss:()-
   Text("背景提醒可能因手機省電設定延遲。",color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=14.sp)
   val displayedError=error.ifBlank{persistenceError}
   if(displayedError.isNotBlank())Text(displayedError,color=ThinnDesignTokens.critical,fontSize=14.sp)
-  onDelete?.let{delete->GlassOutlinedButton(onClick=delete,modifier=Modifier.fillMaxWidth()){Text("刪除事項",color=ThinnDesignTokens.critical)}}
+  onDelete?.let{delete->GlassOutlinedButton(onClick=io.atmos.weather.haptics.snapped(delete),modifier=Modifier.fillMaxWidth()){Text("刪除事項",color=ThinnDesignTokens.critical)}}
  }
  if(dateOpen){var draft by remember{mutableStateOf(date)};io.atmos.weather.ui.IOSFormSheet("選擇日期",onDismiss={dateOpen=false},onDone={date=draft;dateOpen=false}){io.atmos.weather.ui.IOSDateDrums(draft,{draft=it})}}
  if(timeOpen){var h by remember{mutableIntStateOf(hour)};var m by remember{mutableIntStateOf(minute)};io.atmos.weather.ui.IOSFormSheet("選擇時間",onDismiss={timeOpen=false},onDone={hour=h;minute=m;timeOpen=false}){io.atmos.weather.ui.IOSClockDrums(h,m,{h=it},{m=it})}}

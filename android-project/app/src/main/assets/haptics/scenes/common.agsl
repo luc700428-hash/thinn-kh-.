@@ -1,0 +1,22 @@
+uniform float2 size;
+uniform float time;
+uniform float dark;
+
+float sq(float x) { return x * x; }
+// The subject stands a little above the middle; the words have the foot of the card.
+float2 stage(float2 p) { return (p - size * float2(.5, .42)) / min(size.x, size.y); }
+float hash(float2 p) { p = fract(p * float2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float noise(float2 p) {
+    float2 i = floor(p); float2 f = fract(p); f = f * f * (3. - 2. * f);
+    return mix(mix(hash(i), hash(i + float2(1, 0)), f.x), mix(hash(i + float2(0, 1)), hash(i + float2(1, 1)), f.x), f.y);
+}
+float flow(float2 p) { return noise(p) * .6 + noise(p * 2.1 + 7.3) * .28 + noise(p * 4.3 + 1.7) * .12; }
+// The quiet room every scene stands in: near white by day, near black by night.
+float3 room(float2 q) {
+    float v = clamp((q.y + .5) / 1.25, 0., 1.);
+    float3 day = mix(float3(1.), float3(.937, .945, .957), v * v);
+    float3 night = mix(float3(.118, .118, .126), float3(.058, .058, .066), v);
+    return mix(day, night, dark);
+}
+// A breath of grain: long soft gradients never band.
+half4 finish(float3 c, float2 p) { return half4(half3(c + (hash(p + fract(time) * 61.) - .5) / 200.), 1.); }

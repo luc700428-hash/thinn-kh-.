@@ -1,4 +1,10 @@
 package io.atmos.weather.ui
+import kotlinx.coroutines.launch
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.graphicsLayer
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -21,6 +27,9 @@ import io.atmos.weather.ui.AppText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -70,8 +79,11 @@ fun IOSV25SettingsCell(
     val feedback=io.atmos.weather.haptics.LocalHapticEngine.current
     val interactions=remember { MutableInteractionSource() }
     val held by interactions.collectIsPressedAsState()
+    // The same colour with nothing left of it: Color.Transparent is black, and on its way there the
+    // row used to flash dark grey as the finger left.
+    val pressFill=if(palette.background.red > .5f) Color(0xFFE5E5EA) else brandColor(0xFF2B2D2C)
     val fill by animateColorAsState(
-        if(held) { if(palette.background.red > .5f) Color(0xFFE5E5EA) else brandColor(0xFF2B2D2C) } else if(selected)palette.primaryContainer else Color.Transparent,
+        if(held) pressFill else if(selected)palette.primaryContainer else pressFill.copy(alpha=0f),
         tween(if(held)80 else 250),label="settings-cell-highlight")
     Column {
         Row(Modifier.fillMaxWidth().iosJellyPress().background(fill)
@@ -82,7 +94,7 @@ fun IOSV25SettingsCell(
             .defaultMinSize(minHeight=48.dp)
             .padding(start=15.dp,end=16.dp,top=8.dp,bottom=8.dp),
             verticalAlignment=Alignment.CenterVertically) {
-            IOSIconTile(icon,iconColor)
+            IOSIconTile(icon,iconColor,pressed=held)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(0.dp)) {
                 Text(title,modifier=Modifier.fillMaxWidth(),color=palette.onSurface,fontSize=17.sp,
@@ -112,15 +124,56 @@ fun IOSV25SettingsCell(
  * soft vertical gradient and a hairline highlight), with a white filled glyph about 62% of the tile.
  */
 @Composable
-fun IOSIconTile(icon:ImageVector,color:Color,size:androidx.compose.ui.unit.Dp=29.dp) {
+fun IOSIconTile(icon:ImageVector,color:Color,size:androidx.compose.ui.unit.Dp=29.dp,pressed:Boolean?=null) {
     val top=Color(color.red+(1-color.red)*.16f,color.green+(1-color.green)*.16f,color.blue+(1-color.blue)*.16f)
     val bottom=Color(color.red*.9f,color.green*.9f,color.blue*.9f)
     val shape=RoundedCornerShape(size*.235f)
-    Box(Modifier.size(size).clip(shape).background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(top,bottom)))
+    // 26.1 圖標動畫: every icon tile is a small physical object. Pressed (its row, or the tile itself),
+    // it sinks and tips a little; let go, it springs back past its size and wobbles to rest, the
+    // glyph moving a touch less than the tile so it reads as depth. Springs keep their speed, so
+    // quick repeated taps never jump.
+    val reduce=rememberAppleReduceMotion()
+    var touched by remember{mutableStateOf(false)}
+    val down=!reduce&&(pressed?:touched)
+    val sink=remember{androidx.compose.animation.core.Animatable(0f)}
+    val tip=remember{androidx.compose.animation.core.Animatable(0f)}
+    LaunchedEffect(down) {
+        if(down) {
+            launch{sink.animateTo(1f,IconPhysics.press)}
+            tip.animateTo(-IconPhysics.TIP_DEGREES,IconPhysics.press)
+        } else if(sink.value!=0f||tip.value!=0f) {
+            launch{sink.animateTo(0f,IconPhysics.release)}
+            tip.animateTo(0f,IconPhysics.wobble,initialVelocity=IconPhysics.WOBBLE_KICK)
+        }
+    }
+    Box(Modifier.size(size).graphicsLayer{
+            val k=1f-IconPhysics.SINK*sink.value
+            scaleX=k;scaleY=k;rotationZ=tip.value
+        }
+        .then(if(pressed==null&&!reduce)Modifier.pointerInput(Unit){
+            awaitEachGesture{awaitFirstDown(requireUnconsumed=false);touched=true
+                try{do{val e=awaitPointerEvent(PointerEventPass.Final)}while(e.changes.any{it.pressed})}finally{touched=false}}
+        } else Modifier)
+        .clip(shape).background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(top,bottom)))
         .border(.5.dp,androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.White.copy(alpha=.38f),Color.White.copy(alpha=.04f))),shape),
         contentAlignment=Alignment.Center) {
-        Icon(icon,null,Modifier.size(size*.62f),tint=Color.White)
+        Icon(icon,null,Modifier.size(size*.62f).graphicsLayer{
+            // The glyph keeps a little more of its size than the tile: a hint of depth.
+            val k=1f+IconPhysics.SINK*.45f*sink.value
+            scaleX=k;scaleY=k
+        },tint=Color.White)
     }
+}
+
+/** 26.1: the springs of the icon tiles (see [IOSIconTile]). */
+object IconPhysics {
+    const val SINK=.14f
+    const val TIP_DEGREES=6f
+    /** Degrees per second the tile is flicked with as it is let go. */
+    const val WOBBLE_KICK=210f
+    val press=androidx.compose.animation.core.spring<Float>(dampingRatio=.7f,stiffness=1600f)
+    val release=androidx.compose.animation.core.spring<Float>(dampingRatio=.32f,stiffness=520f)
+    val wobble=androidx.compose.animation.core.spring<Float>(dampingRatio=.24f,stiffness=380f)
 }
 
 /** The iOS system colours used by the Settings icons, so every list reads the same way. */

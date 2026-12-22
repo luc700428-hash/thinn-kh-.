@@ -185,16 +185,34 @@ internal fun q3Remote(context: Context, entry: Q3Resources.Entry, reaction: Stri
     return q3ReactionRemote(context, q3Pick(context, entry.reactions), reaction, sideDp)
 }
 
-/** Each pat picks its own reaction (hop, spin, hearts, laugh, wave or shy), the same for every redraw of one pat. */
-internal fun q3Pick(context: Context, reactions: IntArray): Int =
-    reactions[abs((BuddyMood.reactionSeed(context) / 997L).toInt()) % reactions.size]
+/**
+ * The act the buddy plays: the one its feelings chose ([BuddyActs]), else one picked from the pat
+ * (hop, spin, hearts, laugh, wave or shy), the same for every redraw of one pat.
+ */
+internal fun q3Pick(context: Context, reactions: IntArray): Int {
+    val act = BuddyActs.current(context)
+    if (act in reactions.indices) return reactions[act]
+    return reactions[abs((BuddyMood.reactionSeed(context) / 997L).toInt()) % minOf(reactions.size, 6)]
+}
+
+/**
+ * Text size of the reply so the whole catchphrase fits in the bubble (26.1): one line when it can be
+ * read at 11 dp or more, else two lines. It used to be cut off with "…" on small widgets.
+ */
+internal fun bubbleFont(words: String, sideDp: Float): Float {
+    val units = words.sumOf { if (it.code >= 0x2e80) 1.0 else .58 }.toFloat().coerceAtLeast(1f)
+    val room = (sideDp - 18f).coerceAtLeast(30f)
+    val one = room / units
+    return (if (one >= 11f) one else room * 1.8f / units).coerceIn(9f, 14f)
+}
 
 /** One reaction of the Q character, with the reply above it when there is room. */
 internal fun q3ReactionRemote(context: Context, layout: Int, reaction: String, sideDp: Float): RemoteViews =
     RemoteViews(context.packageName, layout).apply {
         if (sideDp >= 60f) {
-            setTextViewText(R.id.q3_say, tr(reaction))
-            setTextViewTextSize(R.id.q3_say, TypedValue.COMPLEX_UNIT_DIP, (sideDp * .15f).coerceIn(10f, 13f))
+            val words = tr(reaction)
+            setTextViewText(R.id.q3_say, words)
+            setTextViewTextSize(R.id.q3_say, TypedValue.COMPLEX_UNIT_DIP, bubbleFont(words, sideDp))
             setViewVisibility(R.id.q3_say, View.VISIBLE)
         }
     }

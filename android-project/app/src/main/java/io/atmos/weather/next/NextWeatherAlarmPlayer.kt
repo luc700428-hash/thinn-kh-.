@@ -14,7 +14,7 @@ import io.atmos.weather.alarm.WeatherAlarmNarration
  * arrangement from the r22 soft sound library (res/raw Ogg loops), a gentle 18 s rise and the
  * matching nature ambience underneath when the weather is known.
  */
-class NextWeatherAlarmPlayer private constructor(private val melody:MediaPlayer,private val ambience:NextLoopTrack?,private val scene:WeatherScene?,private val preview:Boolean){
+class NextWeatherAlarmPlayer private constructor(private val context:Context,private val resource:Int,private val melody:MediaPlayer,private val ambience:NextLoopTrack?,private val scene:WeatherScene?,private val preview:Boolean){
  companion object{
   fun scene(context:Context,reading:AlarmWeatherReading?):WeatherScene?{
    val reliable=reading?.takeIf{it.fetchedEpochMs>0&&System.currentTimeMillis()-it.fetchedEpochMs in 0L..WeatherAlarmNarration.MAX_WEATHER_AGE_MS}?:return null
@@ -37,15 +37,19 @@ class NextWeatherAlarmPlayer private constructor(private val melody:MediaPlayer,
     }
    }.getOrNull()?:return null
    val nature=scene?.let{NextLoopTrack.open(context,WeatherScenes.ambienceAsset(it),AudioAttributes.USAGE_ALARM)}
-   return try{music.start();nature?.start(0f);NextWeatherAlarmPlayer(music,nature,scene,preview).apply{begin()}}catch(_:Exception){runCatching{music.release()};nature?.close();null}
+   return try{music.start();nature?.start(0f);NextWeatherAlarmPlayer(context.applicationContext,res,music,nature,scene,preview).apply{begin()}}catch(_:Exception){runCatching{music.release()};nature?.close();null}
   }
  }
  private val handler=Handler(Looper.getMainLooper());private var started=SystemClock.elapsedRealtime();private var duck=1f;private var closed=false
  private fun volume(){val gain=if(preview).75f else WeatherWakePolicy.gain(SystemClock.elapsedRealtime()-started);val v=(gain*duck*.92f).coerceIn(0f,1f)
   runCatching{melody.setVolume(v,v)};ambience?.volume(gain*duck*WeatherWakePolicy.ambienceGain(scene))}
  private val fade=object:Runnable{override fun run(){if(closed)return;if(preview&&SystemClock.elapsedRealtime()-started>=40_000){close();return};volume();handler.postDelayed(this,if(SystemClock.elapsedRealtime()-started<18_000)80L else 250L)}}
- private fun begin(){started=SystemClock.elapsedRealtime();fade.run()}
+ /** 26.1: vibrates with this tune's own beats; null when it cannot (then the alarm keeps its double knock). */
+ private var pulse:io.atmos.weather.haptics.MusicHaptics?=null
+ val vibrating get()=pulse!=null
+ private fun begin(){started=SystemClock.elapsedRealtime();fade.run()
+  pulse=runCatching{io.atmos.weather.haptics.MusicHaptics.start(context,resource){if(closed)null else runCatching{melody.currentPosition}.getOrNull()}}.getOrNull()}
  val isPlaying get()=!closed&&runCatching{melody.isPlaying}.getOrDefault(false)
  fun setMasterVolume(value:Float){duck=value.coerceIn(0f,1f);if(!closed)volume()}
- fun close(){if(closed)return;closed=true;handler.removeCallbacks(fade);runCatching{melody.stop()};runCatching{melody.release()};ambience?.close()}
+ fun close(){if(closed)return;closed=true;handler.removeCallbacks(fade);pulse?.close();pulse=null;runCatching{melody.stop()};runCatching{melody.release()};ambience?.close()}
 }

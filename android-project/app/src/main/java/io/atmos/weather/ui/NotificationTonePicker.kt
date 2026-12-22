@@ -94,7 +94,7 @@ fun NotificationTonePicker(ink: Color, soft: Color, modifier: Modifier = Modifie
 @Composable
 private fun ToneRow(title: String, note: String, chosen: Boolean, playing: Boolean, ink: Color, soft: Color, accent: Color, index: Int,
                     onPlay: () -> Unit, onChoose: () -> Unit) {
-    val fill by animateColorAsState(if (chosen) accent.copy(alpha = .10f) else Color.Transparent, tween(220), label = "通知音選取")
+    val fill by animateColorAsState(accent.copy(alpha = if (chosen) .10f else 0f), tween(220), label = "通知音選取")
     Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).iosAppear(index).background(fill)
         .clickable(role = Role.RadioButton, onClickLabel = title) { onChoose() }
         .semantics { selected = chosen }

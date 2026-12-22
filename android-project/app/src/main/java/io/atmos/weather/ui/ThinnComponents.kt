@@ -55,7 +55,7 @@ fun ThinnRow(title:String,subtitle:String="",icon:ImageVector?=null,destructive:
     val haptic=LocalHapticEngine.current
     val interaction=remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val pressedFill by animateColorAsState(if(pressed) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent,
+    val pressedFill by animateColorAsState(MaterialTheme.colorScheme.surfaceVariant.copy(alpha=if(pressed)1f else 0f),
         animationSpec=tween(if(pressed)80 else 250), label="ios27-cell-press")
     val textColor=if(destructive) ThinnDesignTokens.critical else MaterialTheme.colorScheme.onSurface
     val iconColor=BrandPalette.selection

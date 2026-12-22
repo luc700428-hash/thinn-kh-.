@@ -235,7 +235,7 @@ internal fun KitPageV2() {
         }
     }
     if (status.isNotEmpty()) Note(status)
-    if (packed > 0) Text("全部清除勾選", color = CLOSED, fontSize = 15.sp, modifier = Modifier.clickable { save(items.map { it.copy(packed = false) }) }.padding(vertical = 8.dp))
+    if (packed > 0) Text("全部清除勾選", color = CLOSED, fontSize = 15.sp, modifier = Modifier.clickable(onClick = io.atmos.weather.haptics.snapped { save(items.map { it.copy(packed = false) }) }).padding(vertical = 8.dp))
     dating?.let { item ->
         var date by remember(item.id) { mutableStateOf(item.expires ?: LocalDate.now().plusMonths(6)) }
         IOSFormSheet("到期日：${item.name.substringBefore('（')}", onDismiss = { dating = null }, onDone = {

@@ -519,7 +519,7 @@ internal fun SponsorCelebration(tier: Sponsor.Tier, frozenAt: Float? = null, onC
     var t by remember { mutableFloatStateOf(frozenAt ?: if (reduce) 9f else 0f) }
     LaunchedEffect(Unit) {
         if (frozenAt != null) return@LaunchedEffect
-        feedback?.play(io.atmos.weather.haptics.HapticEngine.Event.RELEASE)
+        feedback?.play(io.atmos.weather.haptics.HapticEngine.Event.CELEBRATE)
         if (reduce) return@LaunchedEffect
         val start = withFrameNanos { it }
         var pulses = 0

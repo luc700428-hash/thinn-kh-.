@@ -43,7 +43,7 @@ internal object RadarPlayback {
      */
     fun blend(fraction:Float,moving:Boolean):Float {
         val f=fraction.takeIf{it.isFinite()}?.coerceIn(0f,1f)?:0f
-        val (from,to)=if(moving) .3f to .7f else .6f to 1f
+        val (from,to)=if(moving) .2f to .8f else .6f to 1f
         val t=((f-from)/(to-from)).coerceIn(0f,1f)
         return t*t*(3f-2f*t)
     }

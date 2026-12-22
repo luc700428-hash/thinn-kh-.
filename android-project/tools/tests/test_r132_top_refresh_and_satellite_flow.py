@@ -65,7 +65,8 @@ class SatelliteOpticalFlow(unittest.TestCase):
 
     def test_motion_uses_the_dense_flow_and_a_mesh_warp(self):
         self.assertIn('RadarMotionField.dense(fa, fb, checkActive)', self.m)
-        self.assertIn('RadarMotionField.dense(fb, fa, checkActive)', self.m)
+        # 26.1: the way back is worked out from the way forward, so both pictures share one path.
+        self.assertIn('RadarMotionField.inverse(fx, fy, sw / step + 1, sh / step + 1, step)', self.m)
         self.assertIn('canvas.drawBitmapMesh(bitmap, grid.columns, grid.rows, vertices, 0, null, 0, ink)', self.m)
         self.assertIn('paint(canvas, flow.a, flow.forward, f, 1f - blend, false)', self.m)
         self.assertIn('paint(canvas, flow.b, flow.backward, 1f - f, blend, true)', self.m)

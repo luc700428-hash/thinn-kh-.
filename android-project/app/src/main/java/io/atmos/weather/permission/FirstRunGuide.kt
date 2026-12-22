@@ -99,12 +99,18 @@ fun FirstRunGuide(onContinue: () -> Unit) {
     val reduce = rememberAppleReduceMotion()
     ThinnAppTheme {
         AdaptivePageFrame(Modifier.background(ThinnOpticalMaterial.page), maxContentWidth = 640.dp) {
-            AnimatedContent(step, transitionSpec = {
-                if (reduce) fadeIn(tween(0)) togetherWith fadeOut(tween(0))
-                else (slideInHorizontally(spring(.86f, 380f)) { it / 3 } + fadeIn(tween(260))) togetherWith
-                    (slideOutHorizontally(tween(220)) { -it / 4 } + fadeOut(tween(180)))
-            }, label = "首次設定", modifier = Modifier.fillMaxSize().testTag("first-run")) { page ->
-                if (page == 0) Welcome { step = 1 } else Checklist(onContinue)
+            // 26.1: three steps (welcome, permissions, earthquake alerts); Back goes to the step before.
+            androidx.activity.compose.BackHandler(enabled = step > 0) { step-- }
+            Box(Modifier.fillMaxSize()) {
+                AnimatedContent(step, transitionSpec = {
+                    val way = if (targetState > initialState) 1 else -1
+                    if (reduce) fadeIn(tween(0)) togetherWith fadeOut(tween(0))
+                    else (slideInHorizontally(spring(.86f, 380f)) { way * it / 3 } + fadeIn(tween(260)) + scaleIn(spring(.86f, 380f), .94f)) togetherWith
+                        (slideOutHorizontally(tween(220)) { -way * it / 4 } + fadeOut(tween(180)) + scaleOut(tween(220), .96f))
+                }, label = "首次設定", modifier = Modifier.fillMaxSize().testTag("first-run")) { page ->
+                    when (page) { 0 -> Welcome { step = 1 }; 1 -> Checklist { step = 2 }; else -> QuakeSetup(onContinue) }
+                }
+                SetupDots(step, 3, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 6.dp))
             }
         }
     }
@@ -177,7 +183,7 @@ private fun Checklist(onDone: () -> Unit) {
     val count = granted.count { it.value }
     var lastCount by remember { mutableIntStateOf(count) }
     LaunchedEffect(count) {
-        if (count > lastCount) feedback?.play(io.atmos.weather.haptics.HapticEngine.Event.TAP)
+        if (count > lastCount) feedback?.play(if (count == items.size) io.atmos.weather.haptics.HapticEngine.Event.CELEBRATE else io.atmos.weather.haptics.HapticEngine.Event.SUCCESS)
         lastCount = count
     }
     val runtimeLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { revision++ }
@@ -222,9 +228,8 @@ private fun Checklist(onDone: () -> Unit) {
         Spacer(Modifier.height(24.dp))
         val all = count == items.size
         GlassButton(onClick = onDone, modifier = Modifier.fillMaxWidth().height(54.dp).testTag("first-run-done")) {
-            AnimatedContent(if (all) "全部完成，開始使用" else "完成", label = "完成") { Text(it, fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
+            AnimatedContent(if (all) "全部允許，下一步" else "下一步", label = "完成") { Text(it, fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
         }
-        if (!all) GlassTextButton(onClick = onDone, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) { Text("稍後再設定") }
         Spacer(Modifier.height(20.dp))
     }
 }

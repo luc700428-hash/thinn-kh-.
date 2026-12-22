@@ -108,7 +108,7 @@ fun AppUpdatePage(onClose: () -> Unit) {
                             else "你的軟體已是最新版本"
                     } else {
                         status = "有可安裝的新版"
-                        haptic?.play(HapticEngine.Event.RELEASE)
+                        haptic?.play(HapticEngine.Event.SUCCESS)
                         val release=it
                         scope.launch {
                             pendingDelta = AppUpdateDelta.describe(BuildConfig.VERSION_NAME, release)

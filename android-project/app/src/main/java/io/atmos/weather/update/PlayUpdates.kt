@@ -53,8 +53,11 @@ object PlayUpdates {
         it.registerListener(listener); manager = it
     }
 
-    /** 26000410 → "26.0.410", the way the app writes its versions. */
-    fun versionName(code: Int): String = "${code / 1_000_000}.${(code / 1000) % 1000}.${code % 1000}"
+    /** 26000410 → "26.0.410"; from 26.1 the patch has three digits: 26001000 → "26.1.000". */
+    fun versionName(code: Int): String {
+        val minor = (code / 1000) % 1000; val patch = code % 1000
+        return "${code / 1_000_000}.$minor." + if (minor >= 1) patch.toString().padStart(3, '0') else patch.toString()
+    }
 
     private suspend fun fetch(ctx: Context): AppUpdateInfo? = suspendCancellableCoroutine { c ->
         runCatching {

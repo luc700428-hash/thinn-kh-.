@@ -202,27 +202,23 @@ class BuddyPetReceiver:android.content.BroadcastReceiver(){
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob()+kotlinx.coroutines.Dispatchers.IO).launch {
             try {
                 kotlinx.coroutines.withTimeoutOrNull(PAT_BUDGET_MS) {
-                    runCatching{feel(app)}
-                    val line=runCatching{BuddyMood.pet(app)}.getOrNull()?:return@withTimeoutOrNull
+                    runCatching{feel(app,io.atmos.weather.haptics.HapticSignatures.of(io.atmos.weather.haptics.HapticEngine.Event.TAP))}
+                    val line=runCatching{BuddyActs.pat(app)}.getOrNull()?:return@withTimeoutOrNull
                     runCatching{BuddyMood.startReaction(app,line)}
                     // r142: the buddy jumps and answers right away, before the full redraw.
                     runCatching{BuddyPatInstant.show(app,intent,line)}
+                    runCatching{Q3Resources.Reaction.entries.getOrNull(BuddyActs.current(app))?.let{act->
+                        if(app.getSharedPreferences("thinn_settings",Context.MODE_PRIVATE).getBoolean("widget_pet_haptic",true))
+                            io.atmos.weather.haptics.HapticEngine(app).playScore(BuddyActs.score(act),background=true)}}
                     runCatching{BuddyPetRedraw.schedule(app)}
                 }
             } finally {pending.finish()}
         }
     }
-    private fun feel(context:Context) {
-        val prefs=context.getSharedPreferences("thinn_settings",Context.MODE_PRIVATE)
-        if(!prefs.getBoolean("haptics_enabled",true)||!prefs.getBoolean("widget_pet_haptic",true))return
-        val vibrator=context.getSystemService(android.os.VibratorManager::class.java)?.defaultVibrator?:return
-        if(!vibrator.hasVibrator())return
-        vibrator.vibrate(android.os.VibrationEffect.startComposition()
-            .addPrimitive(android.os.VibrationEffect.Composition.PRIMITIVE_CLICK,.7f)
-            .addPrimitive(android.os.VibrationEffect.Composition.PRIMITIVE_QUICK_RISE,.5f,60)
-            .compose().takeIf{vibrator.areAllPrimitivesSupported(android.os.VibrationEffect.Composition.PRIMITIVE_CLICK,
-                android.os.VibrationEffect.Composition.PRIMITIVE_QUICK_RISE)}
-            ?:android.os.VibrationEffect.createPredefined(android.os.VibrationEffect.EFFECT_CLICK))
+    /** 26.1: the touch itself, then the rhythm of the act the buddy answers with (BuddyActs.rhythm). */
+    private fun feel(context:Context,beats:List<io.atmos.weather.haptics.HapticSignatures.Beat>) {
+        if(!context.getSharedPreferences("thinn_settings",Context.MODE_PRIVATE).getBoolean("widget_pet_haptic",true))return
+        io.atmos.weather.haptics.HapticEngine(context).playBeats(beats,background=true)
     }
     companion object {
         /** The broadcast is never held longer than this, whatever the disk or WorkManager does. */
@@ -273,6 +269,12 @@ internal object BuddyPatInstant {
 object BuddyPetRedraw {
     internal const val NOW="thinn-buddy-pet-now"
     internal const val SETTLE="thinn-buddy-pet-settle"
+    /** r148: the buddy acted on its own during a redraw; this brings it back to rest afterwards. */
+    fun settle(context:Context){
+        androidx.work.WorkManager.getInstance(context).enqueueUniqueWork(SETTLE,androidx.work.ExistingWorkPolicy.REPLACE,
+            androidx.work.OneTimeWorkRequestBuilder<BuddyPetRedrawWorker>()
+                .setInitialDelay(BuddyMood.REACTION_MS+200L,java.util.concurrent.TimeUnit.MILLISECONDS).build())
+    }
     fun schedule(context:Context){
         val work=androidx.work.WorkManager.getInstance(context)
         // r142: expedited, so the hop and the reply show right after the tap (an ordinary job may start

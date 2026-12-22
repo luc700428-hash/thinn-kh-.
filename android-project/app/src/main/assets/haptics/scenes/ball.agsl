@@ -1,0 +1,39 @@
+uniform float height;  // 0 on the floor, 1 at the top
+uniform float squash;  // flatter as it lands
+uniform float speed;   // stretched as it flies
+
+half4 main(float2 p) {
+    float2 q = stage(p); float px = 1. / min(size.x, size.y);
+    float ground = .30; float R = .150;
+    float sy = 1. - squash + speed; float sx = 1. / sqrt(max(sy, .2));
+    float cy = ground - R * sy - .44 * height;
+    float3 c = room(q);
+    // By night a pool of light lies on the floor, so the shadow has something to fall on.
+    float2 lit0 = (q - float2(0., ground + .01)) / float2(.44, .105); c += dark * .085 * exp(-dot(lit0, lit0) * 1.4);
+    // The floor runs up into the wall without a corner; the light pools on it.
+    c += mix(.020, .055, dark) * exp(-dot(q - float2(0., .18), q - float2(0., .18)) * 9.);
+    float up = clamp(height, 0., 1.);
+    float2 f = (q - float2(.012 + .05 * up, ground + .004)) / float2(1., .20);
+    float wide = R * (.60 * sx + 1.05 * up); float d = length(f);
+    float3 shade = mix(float3(.36, .20, .15), float3(0.), dark);
+    c = mix(c, shade, (.60 / (1. + 7. * up)) * exp(-sq(d / wide) * 1.15));
+    c = mix(c, shade * .5, .62 * exp(-up * 26.) * exp(-pow(d / (R * .50 * sx), 4.)));
+    c += float3(1., .42, .20) * .10 * exp(-up * 4.) * exp(-sq(d / (R * 2.3)));
+    float2 e = (q - float2(0., cy)) / float2(sx, sy) / R; float r = length(e);
+    if (r < 1. + px / R) {
+        float z = sqrt(max(1. - r * r, 0.)); float3 n = float3(e, z);
+        float3 L = normalize(float3(-.42, -.78, .56));
+        float lit = dot(n, L) * .5 + .5;                                        // light wraps round, as in soft daylight
+        float3 col = mix(float3(.60, .13, .05), float3(.985, .37, .15), smoothstep(.12, .62, lit));
+        col = mix(col, float3(1., .63, .38), smoothstep(.62, 1., lit) * .85);
+        float3 h = normalize(L + float3(0., 0., 1.));
+        col += float3(1., .95, .90) * .30 * pow(max(dot(n, h), 0.), 18.);       // satin, not glass
+        col += float3(1., .80, .68) * .16 * smoothstep(.55, 1., lit) * z;
+        // The floor gives some light back; the very bottom is held dark by the contact.
+        col += mix(float3(1., .62, .46), float3(.55, .25, .16), dark) * .34 * smoothstep(.15, .95, n.y) * (1. - z * .6) * (.4 + .6 * up);
+        col *= 1. - .35 * smoothstep(.55, 1., n.y) * exp(-up * 9.);
+        float rim = pow(1. - z, 3.2); col += rim * mix(float3(.32, .28, .27), float3(.20, .16, .16), dark) * smoothstep(.35, -.7, n.y);
+        c = mix(c, col, smoothstep(1. + px / R, 1. - px / R, r));
+    }
+    return finish(c, p);
+}
