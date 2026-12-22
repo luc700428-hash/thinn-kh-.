@@ -80,6 +80,18 @@ class AttemptTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'did not pass'):
             results.verify_attempts(roots)
 
+    def test_a_window_that_hands_over_no_frames_is_the_emulators_fault(self):
+        names = sorted(results.EXPECTED)
+        lost = ('<failure>java.lang.IllegalStateException: EMULATOR_GPU_LOST: the window no longer hands over its frames\n'
+                '\tat io.atmos.weather.ui.RenderingRegressionTest.captureSettled</failure>')
+        first = report(names[:4]).replace('</testsuite>', '') + report([names[4]], lost)[len('<testsuite>'):]
+        self.assertEqual(results.remaining(self.attempts(first)).split(','), [f'{results.CLASS}#{n}' for n in names[4:]])
+        self.assertEqual(results.verify_attempts(self.attempts(first, report(names[4:]))), len(results.EXPECTED))
+        # Only that exact report: the words inside another failure change nothing.
+        other = '<failure>java.lang.AssertionError: covered, EMULATOR_GPU_LOST: no</failure>'
+        with self.assertRaisesRegex(ValueError, 'did not pass'):
+            results.remaining(self.attempts(report(names[:1], other)))
+
     def test_errors_and_skips_are_not_treated_as_crashes(self):
         for extra in ('<error></error>', '<skipped/>'):
             with self.assertRaisesRegex(ValueError, 'did not pass'):
@@ -194,6 +206,6 @@ if mode=='success':
         self.assertNotIn('verified', evidence)
 
     def test_invalid_attempt_number_is_refused(self):
-        process, _, ran, _ = self.run_fixture('success', attempt='4')
+        process, _, ran, _ = self.run_fixture('success', attempt='5')
         self.assertEqual(process.returncode, 2)
         self.assertFalse(ran)

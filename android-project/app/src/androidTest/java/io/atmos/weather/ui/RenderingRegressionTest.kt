@@ -58,6 +58,8 @@ class RenderingRegressionTest {
     companion object {
         /** Set once PixelCopy has kept timing out on this emulator; see captureSettled(). */
         @Volatile private var pixelCopyBroken=false
+        /** verify_rendering_results.py runs a test that stopped with this again on a fresh emulator. */
+        private const val GPU_LOST="EMULATOR_GPU_LOST"
     }
     private val context get()=InstrumentationRegistry.getInstrumentation().targetContext
 
@@ -120,7 +122,7 @@ class RenderingRegressionTest {
         IOS27AppearanceMode.update(context,"light")
         compose.setContent {ThinnAppTheme {Box(Modifier.size(64.dp).background(MaterialTheme.colorScheme.primaryContainer).testTag("animated-material"))}}
         frame()
-        fun color()=compose.onNodeWithTag("animated-material").captureSettled().toPixelMap().let{it[it.width/2,it.height/2]}
+        fun color()=compose.onNodeWithTag("animated-material").captureSettled(glass=true).toPixelMap().let{it[it.width/2,it.height/2]}
         val start=color()
         compose.runOnIdle{AppThemeColors.update(context,AppThemeColor.ROSE)}
         compose.mainClock.advanceTimeBy(180);compose.waitForIdle()
@@ -181,8 +183,8 @@ class RenderingRegressionTest {
             compose.onNodeWithText("怕熱").performClick();frame()
             compose.onNodeWithText("怕熱").assertIsSelected()
             compose.onAllNodes(isSelected()).assertCountEquals(1)
-            val active=compose.onNodeWithText("怕熱").captureSettled().toPixelMap()
-            val inactive=compose.onNodeWithText("一般").captureSettled().toPixelMap()
+            val active=compose.onNodeWithText("怕熱").captureSettled(glass=true).toPixelMap()
+            val inactive=compose.onNodeWithText("一般").captureSettled(glass=true).toPixelMap()
             fun greenFraction(p:androidx.compose.ui.graphics.PixelMap):Float {
                 var green=0
                 for(y in 0 until p.height)for(x in 0 until p.width) {
@@ -224,13 +226,13 @@ class RenderingRegressionTest {
         slider.performSemanticsAction(SemanticsActions.SetProgress){it(50f)}
         frame()
         // iOS 27: at rest the knob is the solid white capsule.
-        val resting=compose.onNodeWithTag("bubble-background").captureSettled().toPixelMap()
+        val resting=compose.onNodeWithTag("bubble-background").captureSettled(glass=true).toPixelMap()
         val knob=resting[resting.width/2,resting.height*22/60]
         assertTrue("Resting knob must be the white iOS capsule: $knob",knob.red>.85f&&knob.green>.85f&&knob.blue>.85f)
         // Held, it lifts into a clear lens: both halves of the scene show through it.
         slider.performTouchInput {down(center)}
         frame()
-        val image=compose.onNodeWithTag("bubble-background").captureSettled()
+        val image=compose.onNodeWithTag("bubble-background").captureSettled(glass=true)
         val pixels=image.toPixelMap()
         val left=pixels[(pixels.width*152/320),(pixels.height*22/60)]
         val right=pixels[(pixels.width*168/320),(pixels.height*22/60)]
@@ -294,7 +296,7 @@ class RenderingRegressionTest {
         val bounds=dock.fetchSemanticsNode().boundsInRoot
         val cell=compose.onNodeWithContentDescription("地震").assertIsSelected().fetchSemanticsNode().boundsInRoot
         val inactive=compose.onNodeWithContentDescription("工具").fetchSemanticsNode().boundsInRoot
-        val first=dock.captureSettled().toPixelMap()
+        val first=dock.captureSettled(glass=true).toPixelMap()
         val scale=first.height/78f
         val selectedBackground=first[(cell.left-bounds.left+12f*scale).toInt(),(cell.center.y-bounds.top).toInt()]
         assertTrue("Selected Dock label lost contrast on the GPU material",colorContrast(BrandPalette.dark.primary,selectedBackground)>=4.5f)
@@ -308,7 +310,7 @@ class RenderingRegressionTest {
         val probeX=(inactive.center.x-bounds.left).toInt();val probeY=(8f*scale).toInt()
         val before=first[probeX,probeY].green
         compose.runOnIdle {scene.value=Color(0xFF237242)};frame()
-        val image=dock.captureSettled()
+        val image=dock.captureSettled(glass=true)
         val after=image.toPixelMap()[probeX,probeY].green
         // Emulators skip backdrop sampling (SwiftShader runs out of GPU buffers); phones must transmit it.
         if(!LiquidGlassKit.softwareRenderedDevice)assertTrue("Dock stopped transmitting the live scene",after-before>=12f/255f)
@@ -342,7 +344,7 @@ class RenderingRegressionTest {
         repeat(12) {index ->
             compose.runOnIdle {page.intValue=index}
             frame()
-            val pixels=compose.onNodeWithTag("own-source").captureSettled().toPixelMap()
+            val pixels=compose.onNodeWithTag("own-source").captureSettled(glass=true).toPixelMap()
             val color=pixels[pixels.width/2,pixels.height/2]
             assertTrue("Captured child became blank after a page transition",
                 if(index%2==0)color.red>.8f else color.green>.8f)
@@ -545,24 +547,34 @@ class RenderingRegressionTest {
      * so every later capture times out however long we wait. The same Compose drawing code is
      * then drawn into a software bitmap instead, so the checks still read real painted pixels,
      * only without the broken emulator GPU in between. Any other capture error still fails.
+     *
+     * r151: the same emulator can also be too busy to commit a single frame in the two seconds
+     * Compose's own capture allows (ComposeTimeoutException in forceRedraw, before PixelCopy is even
+     * asked). That says nothing about the page either, so it is handled the same way. [glass] checks
+     * look at blur and refraction, which only the GPU draws: a software picture would fail them
+     * wrongly, so they report a lost emulator and run again on a fresh one (verify_rendering_results.py).
      */
-    private fun androidx.compose.ui.test.SemanticsNodeInteraction.captureSettled():androidx.compose.ui.graphics.ImageBitmap {
+    private fun androidx.compose.ui.test.SemanticsNodeInteraction.captureSettled(glass:Boolean=false):androidx.compose.ui.graphics.ImageBitmap {
         // Off a device (the same checks can run on the JVM before a release) there is no window to copy.
         if(android.os.Build.FINGERPRINT=="robolectric")return softwareCapture()
-        if(pixelCopyBroken)return softwareCapture()
-        repeat(3) {attempt ->
+        if(pixelCopyBroken&&!glass)return softwareCapture()
+        if(!pixelCopyBroken)repeat(3) {attempt ->
             try {return captureToImage()}
             catch(error:Throwable) {
-                if(error.javaClass.simpleName!="PixelCopyException")throw error
-                checkpoint("PixelCopy failed (attempt ${attempt+1}): ${error.message}")
+                if(!emulatorIsStuck(error))throw error
+                checkpoint("Capture failed (attempt ${attempt+1}): ${error.message}")
                 compose.mainClock.advanceTimeByFrame();compose.waitForIdle()
-                Thread.sleep(300L*(attempt+1))
+                Thread.sleep(500L*(attempt+1))
             }
         }
         pixelCopyBroken=true
-        checkpoint("PixelCopy keeps timing out; drawing the window in software from now on")
+        check(!glass) {"$GPU_LOST: the window no longer hands over its frames"}
+        checkpoint("The window no longer hands over its frames; drawing it in software from now on")
         return softwareCapture()
     }
+    /** The window produced no frame in time; nothing was learned about what is on it. */
+    private fun emulatorIsStuck(error:Throwable)=error.javaClass.simpleName=="PixelCopyException"||
+        error.javaClass.simpleName=="ComposeTimeoutException"&&error.stackTrace.any{it.methodName.contains("forceRedraw")||it.className.contains("WindowCapture")}
     private fun androidx.compose.ui.test.SemanticsNodeInteraction.softwareCapture():androidx.compose.ui.graphics.ImageBitmap {
         compose.waitForIdle()
         val bounds=fetchSemanticsNode().boundsInWindow

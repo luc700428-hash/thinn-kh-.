@@ -11,9 +11,11 @@ class CiChecksMatchTheSlowerRadarAndSurviveALostEmulatorGpu(unittest.TestCase):
   self.assertIn('const val MILLIS_PER_OBSERVATION=1600.0',m)
  def test_pixel_copy_timeouts_fall_back_to_a_software_drawing(self):
   s=(APP/'androidTest/java/io/atmos/weather/ui/RenderingRegressionTest.kt').read_text()
-  c=s.split('SemanticsNodeInteraction.captureSettled()',1)[1].split('private fun assertPaintedText',1)[0]
-  self.assertIn('if(pixelCopyBroken)return softwareCapture()',c)
-  self.assertIn('if(error.javaClass.simpleName!="PixelCopyException")throw error',c)
+  c=s.split('SemanticsNodeInteraction.captureSettled(glass:Boolean=false)',1)[1].split('private fun assertPaintedText',1)[0]
+  self.assertIn('if(pixelCopyBroken&&!glass)return softwareCapture()',c)
+  self.assertIn('if(!emulatorIsStuck(error))throw error',c)
+  self.assertIn('error.javaClass.simpleName=="PixelCopyException"',c)
+  self.assertIn('contains("forceRedraw")',c)
   self.assertIn('root.draw(android.graphics.Canvas(whole))',c)
   self.assertIn('boundsInWindow',c)
   self.assertIn('@Volatile private var pixelCopyBroken=false',s)

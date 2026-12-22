@@ -14,8 +14,8 @@ if [[ ! "$limit" =~ ^[0-9]+$ ]] || (( limit < 1 || limit > 480 )); then
   exit 2
 fi
 attempt="${THINN_UI_ATTEMPT:-1}"
-if [[ ! "$attempt" =~ ^[1-3]$ ]]; then
-  echo 'UI 測試嘗試次數必須為 1 至 3。' >&2
+if [[ ! "$attempt" =~ ^[1-4]$ ]]; then
+  echo 'UI 測試嘗試次數必須為 1 至 4。' >&2
   exit 2
 fi
 attempts="$evidence/attempts"

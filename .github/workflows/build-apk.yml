@@ -130,7 +130,7 @@ jobs:
   # The build below still needs both to pass.
   rendering-regression:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Java 17
@@ -176,14 +176,16 @@ jobs:
           ram-size: 2048M
           disk-size: 4096M
           disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -no-audio -no-snapshot -no-boot-anim -camera-back none -camera-front none
+          # r151: ANGLE on SwiftShader. The plain SwiftShader host renderer crashed in five of the last six
+          # runs (r146, r147, r150) by losing its colour buffers; this one has not crashed yet.
+          emulator-options: -no-window -gpu swangle_indirect -no-audio -no-snapshot -no-boot-anim -camera-back none -camera-front none
           script: bash android-project/tools/run_rendering_regression.sh
-      # The SwiftShader emulator sometimes crashes mid-run ("device 'emulator-5554' not found"),
-      # at a different test each time. A fresh emulator reruns only the tests that never finished;
-      # an assertion failure, error or skip in any attempt still fails the job (see the verifier).
+      # The emulator sometimes crashes mid-run ("device 'emulator-5554' not found") or stops handing
+      # over frames, at a different test each time. A fresh emulator reruns only the tests that never
+      # finished; an assertion failure, error or skip in any attempt still fails the job (see the
+      # verifier). Not when an emulator verified every test and only hung while shutting down.
       - name: Retry unfinished Android UI tests on a fresh emulator
         id: ui_second
-        # Not when the first emulator verified every test and only hung while shutting down.
         if: steps.ui_first.outcome == 'failure' && hashFiles('android-project/build/ui-regression/verified') == ''
         continue-on-error: true
         timeout-minutes: 12
@@ -198,9 +200,11 @@ jobs:
           ram-size: 2048M
           disk-size: 4096M
           disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -no-audio -no-snapshot -no-boot-anim -camera-back none -camera-front none
+          emulator-options: -no-window -gpu swangle_indirect -no-audio -no-snapshot -no-boot-anim -camera-back none -camera-front none
           script: THINN_UI_ATTEMPT=2 bash android-project/tools/run_rendering_regression.sh
-      - name: Last retry of unfinished Android UI tests
+      # On the other host renderer, in case this runner image is the one ANGLE does not like.
+      - name: Third try of unfinished Android UI tests
+        id: ui_third
         if: steps.ui_first.outcome == 'failure' && steps.ui_second.outcome == 'failure' && hashFiles('android-project/build/ui-regression/verified') == ''
         continue-on-error: true
         timeout-minutes: 12
@@ -215,11 +219,26 @@ jobs:
           ram-size: 2048M
           disk-size: 4096M
           disable-animations: false
-          # The last try draws through ANGLE on SwiftShader instead: some runner images leave the
-          # plain SwiftShader host renderer losing its colour buffers mid-test ("Failed to find
-          # ColorBuffer"), which kills the emulator on the same test every time.
-          emulator-options: -no-window -gpu swangle_indirect -no-audio -no-snapshot -no-boot-anim -camera-back none -camera-front none
+          emulator-options: -no-window -gpu swiftshader_indirect -no-audio -no-snapshot -no-boot-anim -camera-back none -camera-front none
           script: THINN_UI_ATTEMPT=3 bash android-project/tools/run_rendering_regression.sh
+      - name: Last retry of unfinished Android UI tests
+        id: ui_fourth
+        if: steps.ui_first.outcome == 'failure' && steps.ui_second.outcome == 'failure' && steps.ui_third.outcome == 'failure' && hashFiles('android-project/build/ui-regression/verified') == ''
+        continue-on-error: true
+        timeout-minutes: 12
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          emulator-boot-timeout: 120
+          api-level: 35
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          cores: 2
+          ram-size: 2048M
+          disk-size: 4096M
+          disable-animations: false
+          emulator-options: -no-window -gpu swangle_indirect -no-audio -no-snapshot -no-boot-anim -camera-back none -camera-front none
+          script: THINN_UI_ATTEMPT=4 bash android-project/tools/run_rendering_regression.sh
       # The gate: every Android UI test passed and was verified in one of the attempts.
       - name: Require verified Android UI results
         run: |

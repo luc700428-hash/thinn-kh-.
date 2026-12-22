@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Require real passing device results for every rendering regression."""
 from pathlib import Path
+import re
 import sys
 import xml.etree.ElementTree as ET
 
@@ -40,16 +41,19 @@ def verify(root):
 
 
 def _crashed(case):
-    """A device that vanished mid-test leaves an empty <failure/>: no message, no stack trace."""
+    """The emulator, not the app: it vanished mid-test (an empty <failure/>, no message, no stack
+    trace), or its window stopped handing over frames, which the test reports with this one marker."""
     failure = case.find('failure')
-    return (failure is not None and case.find('error') is None and case.find('skipped') is None
-            and not (failure.get('message') or '').strip() and not (failure.text or '').strip())
+    if failure is None or case.find('error') is not None or case.find('skipped') is not None:
+        return False
+    text = ((failure.get('message') or '').strip() or (failure.text or '').strip())
+    return not text or re.match(r'(java\.lang\.IllegalStateException: )?EMULATOR_GPU_LOST: ', text) is not None
 
 
 def merge(roots):
     """Combine the attempts of one CI run. Returns (passed, crashed) method names.
 
-    Only a test whose emulator disappeared may be retried; a real assertion failure, an error or
+    Only a test whose emulator disappeared or lost its picture may be retried; a real assertion failure, an error or
     a skip in any attempt still rejects the run, so a retry can never hide a UI regression.
     """
     passed, crashed = set(), set()
