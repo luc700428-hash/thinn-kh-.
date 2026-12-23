@@ -1,19 +1,46 @@
 package io.atmos.weather.widgets.game
 
+import io.atmos.weather.widgets.game.three.Clay
+import io.atmos.weather.widgets.game.three.Form3
+import io.atmos.weather.widgets.game.three.Sculpt
 import org.json.JSONObject
+import kotlin.random.Random
 
-/** The traveller: a face of its own, hair, skin and clothes. Kept in the save beside the companion's looks. */
+/** The traveller: a face and a body of its own, hair put together from pieces, ears, tail, skin and clothes. Kept in the save beside the companion's looks. */
 internal class HeroStyle {
-    var look = plain(); var hair = 0; var hairColor = 0; var skin = 1; var outfit = 0; var cape = true; var tall = 1f
+    var look = plain(); var bang = 0; var side = 0; var rear = 0; var ears = 0; var tail = 0; var hairColor = 0; var skin = 1; var outfit = 0; var cape = true; var tall = 1f; /** From the wardrobe, by the shop's names; empty for none. */ var hat = ""; var glasses = ""
+    /** Colours of one's own for the seven pieces of clothing (numbers of [CLOTHS]); -1: as the outfit has it. */
+    val dye = IntArray(PIECES.size) { -1 }
     fun copy(): HeroStyle = from(json())
-    fun json(): JSONObject = JSONObject().apply { put("look", look.json()); put("hair", hair); put("hairColor", hairColor); put("skin", skin); put("outfit", outfit); put("cape", cape); put("tall", tall.toDouble()) }
+    fun json(): JSONObject = JSONObject().apply { put("look", look.json()); put("bang", bang); put("side", side); put("rear", rear); put("ears", ears); put("tail", tail); put("hairColor", hairColor); put("skin", skin); put("outfit", outfit); put("cape", cape); put("tall", tall.toDouble()); if (dye.any { it >= 0 }) put("dye", dye.joinToString(",")); if (hat.isNotEmpty()) put("hat", hat); if (glasses.isNotEmpty()) put("glasses", glasses) }
     class Outfit(val name: String, val cloth: Int, val trim: Int, val hide: Int, val shirt: Int, val scarf: Int, val pants: Int, val boots: Int)
+
+    private fun rgb(c: Int) = c and 0xFFFFFF
+    val hairInk: Int get() = if (look.ownHair) rgb(Look.hsl(look[Trait.HAIR_HUE], look[Trait.HAIR_RICH], look[Trait.HAIR_LIGHT])) else DYES[hairColor].second
+    /** The skin chosen, made warmer or cooler, lighter or darker, richer or paler. */
+    val skinInk: Int get() { val c = SKINS[skin].second; var r = ((c shr 16) and 255) / 255f; var g = ((c shr 8) and 255) / 255f; var b = (c and 255) / 255f; val w = look[Trait.SKIN_WARM]; r *= 1f + .06f * w; b *= 1f - .10f * w; val l = look[Trait.SKIN_LIGHT]; val k = 1f + .22f * l; r *= k; g *= k; b *= k; val m = (r + g + b) / 3f; val s = 1f + .45f * look[Trait.SKIN_RICH]; fun q(x: Float): Int { return ((m + (x - m) * s) * 255f + .5f).toInt().coerceIn(0, 255) }; return (q(r) shl 16) or (q(g) shl 8) or q(b) }
+    /** The eleven colours of the figure: skin, hair, cloth, trim, leather, shirt, scarf, steel, trousers, boots, charm. */
+    fun colors(charm: Int = 0x54D6FF): IntArray { val o = OUTFITS[outfit]; val base = intArrayOf(o.cloth, o.trim, o.hide, o.shirt, o.scarf, o.pants, o.boots); fun p(i: Int): Int { return if (dye[i] >= 0) CLOTHS[dye[i].coerceAtMost(CLOTHS.lastIndex)] else base[i] }; return intArrayOf(skinInk, hairInk, p(0), p(1), p(2), p(3), p(4), 0xC9CFDA, p(5), p(6), charm and 0xFFFFFF) }
+    fun form(): Form3 { val v = Sculpt.usual(); for (c in Clay.entries) TRAITS[c]?.let { v[c.ordinal] = look[it] }; return Form3(bang, side, rear, ears, tail, v, rgb(Look.hsl(look[Trait.TIP_HUE], .72f, .58f)), look[Trait.TIP_MIX], look[Trait.STREAK], look[Trait.HAIR_SHINE]) }
+
     companion object {
         /** Softer than the companion's usual face: a little less blush, longer lashes. */
         fun plain(): Look = Look().apply { classic = false; set(Trait.BLUSH, .45f); set(Trait.LASHES, .55f) }
-        fun from(o: JSONObject?): HeroStyle = HeroStyle().apply { if (o == null) return@apply; o.optJSONObject("look")?.let { look = Look.from(it) }; look.classic = false; hair = o.optInt("hair").coerceIn(0, HAIRS.lastIndex); hairColor = o.optInt("hairColor").coerceIn(0, DYES.lastIndex); skin = o.optInt("skin", 1).coerceIn(0, SKINS.lastIndex); outfit = o.optInt("outfit").coerceIn(0, OUTFITS.lastIndex); cape = o.optBoolean("cape", true); tall = o.optDouble("tall", 1.0).toFloat().takeIf { it.isFinite() }?.coerceIn(.88f, 1.12f) ?: 1f }
-        fun random(r: kotlin.random.Random): HeroStyle = HeroStyle().apply { look = Look.random(r).also { it.classic = false }; hair = r.nextInt(HAIRS.size); hairColor = r.nextInt(DYES.size); skin = r.nextInt(SKINS.size); outfit = r.nextInt(OUTFITS.size); cape = r.nextInt(3) > 0; tall = .94f + .12f * r.nextFloat() }
-        val HAIRS = listOf("短髮", "鮑伯頭", "長髮", "高馬尾", "雙馬尾", "麻花辮", "刺蝟頭", "丸子頭")
+        private val OLD_BANG = intArrayOf(0, 1, 1, 2, 1, 2, 3, 0); private val OLD_SIDE = intArrayOf(0, 3, 1, 2, 2, 1, 0, 2)
+        private val TRAITS: Map<Clay, Trait> = Clay.entries.mapNotNull { c -> Trait.entries.firstOrNull { it.name == c.name }?.let { c to it } }.toMap()
+        fun from(o: JSONObject?): HeroStyle = HeroStyle().apply { if (o == null) return@apply; o.optJSONObject("look")?.let { look = Look.from(it) }; look.classic = false
+            if (o.has("rear")) { bang = o.optInt("bang").coerceIn(0, BANGS.lastIndex); side = o.optInt("side").coerceIn(0, SIDES.lastIndex); rear = o.optInt("rear").coerceIn(0, REARS.lastIndex) } else { val h = o.optInt("hair").coerceIn(0, 7); bang = OLD_BANG[h]; side = OLD_SIDE[h]; rear = h }
+            ears = o.optInt("ears").coerceIn(0, EARS.lastIndex); tail = o.optInt("tail").coerceIn(0, TAILS.lastIndex); hairColor = o.optInt("hairColor").coerceIn(0, DYES.lastIndex); skin = o.optInt("skin", 1).coerceIn(0, SKINS.lastIndex); outfit = o.optInt("outfit").coerceIn(0, OUTFITS.lastIndex); cape = o.optBoolean("cape", true); tall = o.optDouble("tall", 1.0).toFloat().takeIf { it.isFinite() }?.coerceIn(.88f, 1.12f) ?: 1f
+            hat = o.optString("hat").takeIf { BuddyItems[it]?.slot == Slot.HAT } ?: ""; glasses = o.optString("glasses").takeIf { BuddyItems[it]?.slot == Slot.GLASSES } ?: ""
+            o.optString("dye").split(',').forEachIndexed { i, x -> if (i < dye.size) dye[i] = x.toIntOrNull()?.coerceIn(-1, CLOTHS.lastIndex) ?: -1 } }
+        fun random(r: Random): HeroStyle = HeroStyle().apply { look = Look.random(r).also { it.classic = false }; bang = r.nextInt(BANGS.size); side = r.nextInt(SIDES.size); rear = r.nextInt(REARS.size); ears = if (r.nextInt(3) == 0) r.nextInt(EARS.size) else 0; tail = when (ears) { 3 -> 1; 4 -> 2; 5 -> 3; else -> 0 }; hairColor = r.nextInt(DYES.size); skin = r.nextInt(SKINS.size); outfit = r.nextInt(OUTFITS.size); cape = r.nextInt(3) > 0; tall = .94f + .12f * r.nextFloat(); if (r.nextInt(3) == 0) for (i in dye.indices) if (r.nextBoolean()) dye[i] = r.nextInt(CLOTHS.size) }
+        val BANGS = listOf("自然瀏海", "齊瀏海", "斜瀏海", "鋸齒瀏海", "分撥瀏海", "遮眼瀏海", "眉上瀏海", "平剪瀏海", "空氣瀏海", "尖角瀏海")
+        val SIDES = listOf("短鬢", "內彎側髮", "長側髮", "貼臉側髮", "翹側髮", "捲側髮")
+        val REARS = listOf("短髮", "鮑伯頭", "長直髮", "高馬尾", "雙馬尾", "側麻花辮", "刺蝟頭", "丸子頭", "低馬尾", "大波浪", "層次短髮", "姬髮式", "捲捲頭", "側馬尾", "雙麻花辮", "公主頭")
+        val EARS = listOf("人類", "精靈耳", "長精靈耳", "貓耳", "狐狸耳", "兔耳", "熊耳", "犄角", "鹿角", "光環", "嫩芽"); val TAILS = listOf("沒有尾巴", "貓尾巴", "狐狸尾巴", "兔尾巴")
+        /** What can be dyed, in the order of [dye]. */
+        val PIECES = listOf("上衣", "滾邊", "皮件", "襯衫", "圍巾", "褲子", "靴子")
+        val CLOTHS = intArrayOf(0xFFFFFF, 0xE9E4D8, 0xBFC4CE, 0x7B8494, 0x3C424E, 0x1F2128, 0xF6C9C9, 0xE85D5D, 0xB02E3A, 0x7A2230, 0xF7B267, 0xF08A3C, 0xB8602A, 0xF9E08B, 0xF2BE3C, 0xA8862C, 0xCFE8B0, 0x7FB85A, 0x3F7A45, 0x24503A, 0xB9ECE0, 0x4FB8AC, 0x2E7F86, 0xBFE0FA, 0x5FA5E8, 0x2F5FA8, 0x243A78, 0xD9CCFF, 0x9A78E8, 0x5E3FA0, 0xF7C6E4, 0xE070B0, 0x8E3A72, 0xD8B896, 0x8C5A34, 0x523420)
         val DYES = listOf("栗子" to 0xB8623A, "黑檀" to 0x453A42, "蜂蜜" to 0xEBC878, "天空" to 0x8FB8EC, "櫻花" to 0xEE94B2, "紫藤" to 0x9474D6, "月銀" to 0xE2E6F0, "深海" to 0x3A66A0, "森林" to 0x5FA072, "楓紅" to 0xCC4450, "薄荷" to 0x92E0CC, "夕陽" to 0xF39250)
         val SKINS = listOf("瓷白" to 0xFFF1E6, "象牙" to 0xFFE6D4, "杏桃" to 0xFAD8BE, "蜜糖" to 0xEDC3A2, "小麥" to 0xDCA682, "焦糖" to 0xBC835F, "可可" to 0x936044, "黑檀木" to 0x704936)
         val OUTFITS = listOf(Outfit("湖水旅裝", 0x3E8A8C, 0xE9C46A, 0x8A5A3A, 0xFBF6EA, 0xE2574C, 0x5B4A42, 0x7A4B30), Outfit("紅葉斗篷", 0xB8443E, 0xF2D08A, 0x6E4630, 0xFFF4E4, 0xF2A83C, 0x4A3A38, 0x5E3A28), Outfit("星夜法師", 0x3B3F8C, 0xC9B6FF, 0x5A4A78, 0xE9E6FF, 0x8A6CE0, 0x2C2C54, 0x4A3E66), Outfit("森林遊俠", 0x4F7A3E, 0xD8C27A, 0x7A5632, 0xF2EDD6, 0x9A4A2E, 0x4E4430, 0x6A4628), Outfit("雪國使者", 0xE6EEF8, 0x7FB4E8, 0x9AA6BC, 0xFFFFFF, 0x4F8FD8, 0x6A7690, 0x8390AA),

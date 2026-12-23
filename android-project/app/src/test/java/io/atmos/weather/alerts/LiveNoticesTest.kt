@@ -108,7 +108,7 @@ class LiveNoticesTest {
                 LiveNotices.Notice("air", LiveNotices.Kind.AIR, "空氣品質不良", "敏感族群減少戶外活動，外出記得戴口罩。", now, now, null))
             for ((name, list) in listOf("cards" to more, "calm" to emptyList(), "banner" to emptyList())) {
                 val c = Robolectric.buildActivity(ComponentActivity::class.java).setup(); val a = c.get()
-                io.atmos.weather.stillAnimations(a)
+                io.atmos.weather.stillAnimations(a);io.atmos.weather.steadyFrames()
                 val view = ComposeView(a)
                 view.setContent { ThinnAppTheme {
                     if (name == "banner") androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.background(androidx.compose.ui.graphics.Color(0xFFD7EEF0)).padding(16.dp)) {
@@ -135,7 +135,7 @@ class LiveNoticesTest {
         for ((name, size) in listOf("tablet" to (1280 to 800), "fold" to (673 to 841), "tablet-portrait" to (800 to 1280))) {
             val (w, h) = size
             val c = Robolectric.buildActivity(ComponentActivity::class.java).setup(); val a = c.get()
-            io.atmos.weather.stillAnimations(a)
+            io.atmos.weather.stillAnimations(a);io.atmos.weather.steadyFrames()
             val view = ComposeView(a)
             view.setContent { ThinnAppTheme {
                 androidx.compose.runtime.CompositionLocalProvider(io.atmos.weather.ui.LocalWorkspaceLayout provides

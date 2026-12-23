@@ -30,6 +30,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -61,6 +62,16 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import io.atmos.weather.ui.AppText as Text
 
+/** 26.1.006: counts up every four minutes while the page is looked at; the rain is worked out anew each time. */
+@Composable
+internal fun rememberRainBeat(on: Boolean = true): Int {
+    var beat by remember { mutableIntStateOf(0) }
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    LaunchedEffect(owner, on) { if (on) owner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { var last = System.currentTimeMillis(); while (true) { delay(15_000); if (System.currentTimeMillis() - last >= RAIN_BEAT_MS) { last = System.currentTimeMillis(); beat++ } } } }
+    return beat
+}
+internal const val RAIN_BEAT_MS = 4 * 60_000L
+
 /** Everything the page and the home card need, refreshed with the weather and every half minute. */
 @Composable
 fun rememberLiveNotices(snapshot: WeatherSnapshot?, previewNow: Instant? = null, previewRain: List<RainSoon.Slot>? = null,
@@ -68,7 +79,8 @@ fun rememberLiveNotices(snapshot: WeatherSnapshot?, previewNow: Instant? = null,
     var now by remember { mutableStateOf(previewNow ?: Instant.now()) }
     LaunchedEffect(previewNow) { if (previewNow == null) while (true) { delay(30_000); now = Instant.now() } }
     val point = snapshot?.city?.coordinate
-    val rain by produceState<Pair<LiveNotices.Notice?, List<LiveNotices.Notice>>>(null to emptyList(), point, snapshot?.fetchedAt) {
+    val beat = rememberRainBeat(previewNow == null && previewRain == null)
+    val rain by produceState<Pair<LiveNotices.Notice?, List<LiveNotices.Notice>>>(null to emptyList(), point, snapshot?.fetchedAt, beat) {
         if (point == null) return@produceState
         val fetched = previewNow ?: Instant.now()
         // r120: the same blend of forecast and rain gauges the home page and the sky use.
@@ -297,7 +309,7 @@ internal fun NoticeCard(n: LiveNotices.Notice, now: Instant, zone: ZoneId, modif
         }
         // Where it comes from: an official warning, or our own reading of the forecast.
         Spacer(Modifier.height(6.dp))
-        Text(if (LiveNotices.official(n)) "中央氣象署發布" else if (n.kind == LiveNotices.Kind.RAIN && n.approaching) "附近雨量站測到雨帶正朝你這裡移動" else if (n.kind == LiveNotices.Kind.RAIN && n.measured) "附近雨量站測到雨，之後依每 15 分鐘降雨預報" else if (n.kind == LiveNotices.Kind.RAIN) "依每 15 分鐘降雨預報" else "依天氣預報推估",
+        Text(if (LiveNotices.official(n)) "中央氣象署發布" else if (n.told) "依你剛才的回報" else if (n.kind == LiveNotices.Kind.RAIN && n.radarAt != null) "氣象署雷達 ${clock.format(n.radarAt.atZone(zone))} 與全台雨量站即時推算" else if (n.unsure) "依天氣預報推估" else if (n.kind == LiveNotices.Kind.RAIN && n.approaching) "附近雨量站測到雨帶正朝你這裡移動" else if (n.kind == LiveNotices.Kind.RAIN && n.measured) "附近雨量站測到雨，之後依每 15 分鐘降雨預報" else if (n.kind == LiveNotices.Kind.RAIN) "依每 15 分鐘降雨預報" else "依天氣預報推估",
             color = Faint, fontSize = 14.sp)
         Spacer(Modifier.height(10.dp))
         Box(Modifier.fillMaxWidth().height(.5.dp).background(Color.White.copy(alpha = .16f)))
@@ -316,6 +328,7 @@ internal fun NoticeCard(n: LiveNotices.Notice, now: Instant, zone: ZoneId, modif
             }
             else -> RangeLine(n, now, zone, accent)
         }
+        if (n.kind == LiveNotices.Kind.RAIN && n.id == "rain") RainQuestion()
         n.hazardTitle?.let { title ->
             Spacer(Modifier.height(12.dp))
             Box(Modifier.fillMaxWidth().height(.5.dp).background(Color.White.copy(alpha = .16f)))
@@ -324,6 +337,28 @@ internal fun NoticeCard(n: LiveNotices.Notice, now: Instant, zone: ZoneId, modif
                 Text("中央氣象署", color = Faint, fontSize = 14.sp, modifier = Modifier.weight(1f))
                 Text("查看完整公告", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                 Icon(Icons.Rounded.ChevronRight, null, tint = Soft, modifier = Modifier.size(20.dp))
+            }
+        }
+    }
+}
+
+/** 26.1.006: whoever stands there knows best. One tap and every page follows for the next while. */
+@Composable
+private fun RainQuestion() {
+    val report = LiveNotices.reportRain ?: return
+    var done by remember { mutableStateOf(false) }
+    Spacer(Modifier.height(14.dp))
+    Box(Modifier.fillMaxWidth().height(.5.dp).background(Color.White.copy(alpha = .16f)))
+    Spacer(Modifier.height(12.dp))
+    if (done) { Text("謝謝，已依你看到的更新", color = Soft, fontSize = 15.sp); return }
+    Text("你那裡現在有下雨嗎？", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+    Spacer(Modifier.height(10.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        listOf(true to "有下雨", false to "沒下雨").forEach { (wet, label) ->
+            Box(Modifier.weight(1f).heightIn(min = 46.dp).clip(CircleShape).background(Color.White.copy(alpha = .16f))
+                .border(.5.dp, Color.White.copy(alpha = .22f), CircleShape)
+                .clickable(onClickLabel = label, role = androidx.compose.ui.semantics.Role.Button) { done = true; report(wet) }.testTag(if (wet) "rain-yes" else "rain-no"), contentAlignment = Alignment.Center) {
+                Text(label, color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             }
         }
     }

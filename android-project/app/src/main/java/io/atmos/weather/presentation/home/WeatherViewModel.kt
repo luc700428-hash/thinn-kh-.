@@ -312,7 +312,7 @@ class WeatherViewModel(
         @Suppress("UNCHECKED_CAST")
         override fun <T: ViewModel> create(modelClass: Class<T>): T {
             require(modelClass.isAssignableFrom(WeatherViewModel::class.java))
-            if (liveRain) { io.atmos.weather.comfort.RainNow.useGauges = true; io.atmos.weather.comfort.RainGauges.attach(context) }
+            if (liveRain) { io.atmos.weather.comfort.RainNow.useGauges = true; io.atmos.weather.comfort.RainNow.attach(context) }
             return WeatherViewModel(repository, context.applicationContext, liveWarnings, liveRain) as T
         }
     }

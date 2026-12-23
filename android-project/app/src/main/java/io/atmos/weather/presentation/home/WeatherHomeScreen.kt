@@ -616,6 +616,10 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
         }
     }
     // 即時通知: its hazard cards open the official warning page; a rain notification opens the page itself.
+    SideEffect { io.atmos.weather.alerts.LiveNotices.reportRain={wet->
+        // Rain: light, unless a stronger sky is already shown. None: the sky as the forecast has it, without the rain.
+        val kinds=io.atmos.weather.report.WeatherReports.Kind.entries
+        viewModel.reportWeather(if(wet)io.atmos.weather.report.WeatherReports.Kind.DRIZZLE else state.weather?.let{w->kinds.firstOrNull{!it.wet&&it.condition==w.condition}}?:io.atmos.weather.report.WeatherReports.Kind.CLOUDY,30) } }
     SideEffect { io.atmos.weather.alerts.LiveNotices.openHazard={title->openWorkspaceDetail("alerts");alertTitle=title} }
     LaunchedEffect(io.atmos.weather.alerts.LiveNotices.openRequested) {
         if(io.atmos.weather.alerts.LiveNotices.openRequested){io.atmos.weather.alerts.LiveNotices.openRequested=false;openWorkspaceDetail("life:live")}

@@ -55,7 +55,8 @@ class NothingLooksUpAppClassesByName(unittest.TestCase):
         src = ROOT / 'app/src/main/java'
         bad = []
         for f in src.rglob('*.kt'):
-            text = f.read_text()
+            # The system's own resources (the corners of the screen) are not the app's and cannot be shrunk away.
+            text = f.read_text().replace('Resources.getSystem();val id=r.getIdentifier(name,"dimen","android")', '')
             for pattern in ('.receiver.simpleName', '::class.simpleName', '::class.qualifiedName',
                             '::class.java.name', 'javaClass.name', 'getDeclaredField(', 'getDeclaredMethod(',
                             'JavascriptInterface', 'getIdentifier(', 'kotlin.reflect', 'java.io.Serializable',

@@ -26,8 +26,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import io.atmos.weather.widgets.BuddyFace
-import io.atmos.weather.widgets.game.Feeling
 import io.atmos.weather.widgets.game.Look
+import io.atmos.weather.widgets.game.Mien
+import io.atmos.weather.widgets.game.MienFlow
 import java.nio.ByteBuffer
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.Executors
@@ -42,8 +43,10 @@ import kotlin.math.sqrt
  */
 internal class LiveFaces : Faces3 {
     private class One(val size: Int, val cue: FaceCue) : Faces3.Live { override var id = 0; val done = AtomicReference<Bitmap?>(null); val busy = AtomicBoolean(false); var wait = 0f; var sheet: Bitmap? = null
-        override fun next(dt: Float) { wait -= dt; if (wait > 0f || !busy.compareAndSet(false, true)) return; wait = .048f; painters.execute { val b = sheet ?: Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also { sheet = it }; if (runCatching { paint(b) }.onFailure { Log.w("Stage3", "face", it) }.isSuccess) done.set(b) else busy.set(false) } }
-        private fun paint(b: Bitmap) { val look = cue.look as? Look ?: Look(); val feel = Feeling.entries.firstOrNull { it.name == cue.feel }; if (cue.hero) FaceArt.hero(b, look, feel ?: Feeling.CALM, cue.time, cue.lx, cue.ly, cue.detail, cue.hair) else { val m = if (feel == null) BuddyFace.entries.firstOrNull { it.name == cue.moving } else null; FaceArt.spirit(b, look, feel ?: Feeling.CALM, m, cue.time, cue.lx, cue.ly, cue.detail, cue.middle) } } }
+        private val flow = MienFlow(); private var since = 0f; private var fresh = true
+        /** A face that moves is painted thirty times a second, one that only looks fifteen: nobody sees the difference, the phone does. */
+        override fun next(dt: Float) { wait -= dt; since += dt; if (wait > 0f || !busy.compareAndSet(false, true)) return; val gone = since; since = 0f; painters.execute { val b = sheet ?: Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also { sheet = it }; if (runCatching { paint(b, gone) }.onFailure { Log.w("Stage3", "face", it) }.isSuccess) done.set(b) else busy.set(false) }; wait = if (flow.age < .8f || flow.blink > 0f || flow.shake > .01f) .031f else .058f }
+        private fun paint(b: Bitmap, dt: Float) { val look = cue.look as? Look ?: Look(); val n = cue.feel; val want = Mien.named(n).let { m -> if (cue.talk) m.talking() else m }; if (fresh) { fresh = false; flow.set(want) } else flow.update(want, dt.coerceAtMost(.12f)); if (cue.hero) FaceArt.hero(b, look, want, flow, cue.time, cue.lx, cue.ly, cue.detail, cue.hair) else { val m = if (n == null) BuddyFace.entries.firstOrNull { it.name == cue.moving } else null; FaceArt.spirit(b, look, want, flow, m, cue.time, cue.lx, cue.ly, cue.detail, cue.middle) } } }
     private val all = ArrayList<One>(); private var bytes: ByteBuffer? = null; private var turn = 0
     override fun live(size: Int, cue: FaceCue): Faces3.Live = One(size, cue).also { all += it }
     /** Takes at most one finished face to the chip; called before each picture. */
@@ -100,7 +103,7 @@ internal object Engine3 {
         val dt = if (last == 0L) 1f / 60f else (now - last) / 1e9f; last = now; runCatching { draw(s, dt) }.onFailure { Log.e(TAG, "frame", it); if (++fails > 3) { fail(); close() } } } }
     private fun draw(s: Stage, dt: Float) { val p = painter ?: return; val m = models ?: return; if (s.w < 2 || s.h < 2) return; if (!EGL14.eglMakeCurrent(display, s.surface, s.surface, context)) { lost(s); return }
         if (s.generation != generation) { s.generation = generation; s.faces = LiveFaces(); s.world.enter(m, s.faces) }; s.faces.take(p)
-        while (true) (s.todo.poll() ?: break)(); s.world.step(dt.coerceIn(.001f, .05f), s.w, s.h); val dots = s.w.toFloat() * s.h; if (fine == 0f) fine = 1f; val cap = sqrt(1_750_000f / dots).coerceAtMost(1f); pace(dt); p.paint(s.world.scene, s.w, s.h, min(cap, 1f) * fine)
+        while (true) (s.todo.poll() ?: break)(); s.world.step(dt.coerceIn(.001f, .05f), s.w, s.h); val dots = s.w.toFloat() * s.h; if (fine == 0f) fine = 1f; val cap = sqrt(1_750_000f / dots).coerceAtMost(1f); pace(dt); s.world.scene.grass = if (fine > .97f) 1f else fine * fine; p.paint(s.world.scene, s.w, s.h, min(cap, 1f) * fine)
         if (!EGL14.eglSwapBuffers(display, s.surface)) { val e = EGL14.eglGetError(); if (e == EGL14.EGL_CONTEXT_LOST) lost(s) else if (e == EGL14.EGL_BAD_SURFACE || e == EGL14.EGL_BAD_NATIVE_WINDOW) { EGL14.eglMakeCurrent(display, tiny, tiny, context); EGL14.eglDestroySurface(display, s.surface); s.surface = null } } else if (++s.shown == 2) s.onFirst?.let { ui.post(it) }; fails = 0 }
     /** The chip forgot everything (it may, when another app needs it): build it all again. */
     private fun lost(s: Stage) { Log.w(TAG, "context lost"); close(); if (open()) stages.forEach { surface(it) } }

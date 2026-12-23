@@ -13,9 +13,18 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.atmos.weather.R
 import io.atmos.weather.domain.model.WeatherCondition
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+
+/** Who else makes sounds: while the buddy's world is open it has music of its own, and the weather's sounds rest. */
+object GameSound {
+    var stage by androidx.compose.runtime.mutableIntStateOf(0)
+    /** The weather's sounds are playing just now. */
+    @Volatile var ambience=false
+}
 
 /** Foreground-only seamless audio with a 1.1s cross-fade on condition changes. */
 private class AtmosAudioMixer(private val context:Context) {
@@ -122,8 +131,10 @@ fun WeatherAudio(condition:WeatherCondition?,enabled:Boolean,volume:Float,
         mixer.foreground(owner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
         onDispose { owner.lifecycle.removeObserver(listener);mixer.close() }
     }
-    LaunchedEffect(mixer,resource,enabled,volume,gain) {
-        mixer.configure(resource,enabled && condition!=null,volume*gain)
+    val rests=GameSound.stage>0
+    LaunchedEffect(mixer,resource,enabled,volume,gain,rests) {
+        GameSound.ambience=enabled && condition!=null
+        mixer.configure(resource,enabled && condition!=null && !rests,volume*gain)
     }
     LaunchedEffect(mixer,thunderCue) {
         if (thunderCue>0 && condition==WeatherCondition.THUNDERSTORM && enabled) {

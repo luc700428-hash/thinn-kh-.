@@ -34,6 +34,14 @@ object LiveNotices {
         val measured: Boolean = false,
         /** r121: a band of rain the gauges watched move this way (第一波、第二波…). */
         val approaching: Boolean = false,
+        /** 26.1.006: when the radar picture was taken that this rests on; null where only a forecast speaks. */
+        val radarAt: Instant? = null,
+        /** The chance (%) that it rains right here, where it is known. */
+        val chance: Int? = null,
+        /** Rain close by, or only forecast: said as such, never as 「正在下雨」. */
+        val unsure: Boolean = false,
+        /** The person said it themselves. */
+        val told: Boolean = false,
     ) {
         fun started(now: Instant) = !now.isBefore(startsAt)
         fun over(now: Instant) = endsAt?.let { !now.isBefore(it) } ?: false
@@ -41,6 +49,8 @@ object LiveNotices {
 
     /** The county hazards last fetched by the weather page (kept here so every screen sees them). */
     var hazards by mutableStateOf<List<CwaCountyHazard>>(emptyList())
+    /** 26.1.006: what the person sees at this moment, rain or none (set by the weather page). */
+    var reportRain: ((Boolean) -> Unit)? = null
     /** Opens the official warning page for a hazard (set by the weather page). */
     var openHazard: (String) -> Unit = {}
     /** A notification asked to open the page. */
@@ -69,7 +79,12 @@ object LiveNotices {
         val end = o.stopsInMin?.let { now.plus(Duration.ofMinutes(it.toLong())) }
         // The big line already says when; the sentence says how hard and for how long.
         val strength = when { o.peakMmPerHour >= 15 -> "大雨"; o.peakMmPerHour >= 4 -> "明顯的雨"; o.peakMmPerHour >= 1 -> "小雨"; else -> "零星小雨" }
+        if (o.guess || o.maybe) return Notice("rain", Kind.RAIN, "即時降雨",
+            if (o.guess) "只有天氣預報這樣說，雷達和雨量站還沒有量到" else "這裡可能飄幾滴，機率 ${o.chance ?: 40}%",
+            issuedAt, now.minusSeconds(60), now.plus(Duration.ofMinutes(30)), slots = o.slots, radarAt = o.radarAt, chance = o.chance, unsure = true)
         val lasting = when {
+            o.radarAt != null && o.stopUnknown -> "還看不出什麼時候停"
+            o.radarAt != null && !o.rainingNow -> "機率 ${o.chance ?: 50}%"
             o.waveLed -> "雨帶正朝你這裡移動"
             o.stopUnknown -> "預報還看不出什麼時候停"
             o.stopsInMin == null -> "兩小時內不會停"
@@ -78,7 +93,8 @@ object LiveNotices {
         // r121: with more bands on the way, this first lot of rain is 第一波.
         val title = (if (o.rainingNow) "正在下雨" else "即時降雨") + if (o.laterWaves.any { it.first == 2 }) " · 第一波" else ""
         return Notice("rain", Kind.RAIN, title, "$strength，$lasting", issuedAt, start, end, slots = o.slots,
-            measured = o.rainingNow && o.observed?.raining == true, approaching = o.waveLed)
+            measured = o.rainingNow && o.observed?.raining == true, approaching = o.waveLed,
+            radarAt = listOfNotNull(o.fastAt, o.radarAt).maxOrNull(), chance = o.chance, told = o.told && o.rainingNow)
     }
 
     /** r121: one card for each further band of rain on its way (第二波、第三波…), each with its own times. */
@@ -208,6 +224,8 @@ object LiveNotices {
 
     /** The big line of a card: 「25 分鐘後開始下雨」、「正在下雨」、「98 分鐘後結束」, or the title itself. */
     fun headline(n: Notice, now: Instant): String = when {
+        n.kind == Kind.RAIN && n.unsure -> if (n.radarAt != null) "附近有雨" else "可能有雨"
+        n.kind == Kind.RAIN && n.radarAt != null && !n.started(now) -> countdown(n, now).removeSuffix("開始") + "可能下雨"
         !n.started(now) -> countdown(n, now) + if (n.kind == Kind.RAIN) "下雨" else ""
         n.kind == Kind.RAIN -> "正在下雨"
         n.endsAt != null -> countdown(n, now)

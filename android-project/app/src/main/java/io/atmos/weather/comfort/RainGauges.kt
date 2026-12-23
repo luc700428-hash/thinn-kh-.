@@ -26,7 +26,8 @@ import kotlin.math.*
  * A dry gauge therefore never cancels rain the forecast expects.
  */
 object RainGauges {
-    data class Gauge(val id: String, val name: String, val lat: Double, val lon: Double, val at: Instant, val past10MinMm: Double)
+    data class Gauge(val id: String, val name: String, val lat: Double, val lon: Double, val at: Instant, val past10MinMm: Double,
+                     /** 26.1.006: what fell in the last hour; light rain needs that long to tip a gauge. */ val pastHourMm: Double = past10MinMm)
 
     data class Observed(val raining: Boolean, val mmPerHour: Double, val station: String, val distanceKm: Double, val at: Instant)
 
@@ -88,7 +89,9 @@ object RainGauges {
             val mm = number(raw10) ?: return@mapNotNull null
             // CWA writes -998 for "no rain in this period"; other negatives are missing readings.
             val past10 = when { mm >= 0 && mm <= 200 -> mm; mm == -998.0 -> 0.0; else -> return@mapNotNull null }
-            Gauge(s.optString("StationId").take(30), s.optString("StationName").take(40), lat, lon, at, past10)
+            val hourKey = rain.keys().asSequence().firstOrNull { it.lowercase().replace("_", "") in setOf("past1hr", "past1hour") }
+            val hour = hourKey?.let { number(rain.optJSONObject(it)?.opt("Precipitation") ?: rain.opt(it)) }?.takeIf { it in 0.0..600.0 } ?: past10
+            Gauge(s.optString("StationId").take(30), s.optString("StationName").take(40), lat, lon, at, past10, maxOf(hour, past10))
         }
     }
 
@@ -273,15 +276,17 @@ object RainGauges {
      * Raining here now, and rain on its way. Each new file is remembered as a [Field] (only the
      * gauges that measured rain, for the last 45 minutes), so the next file shows where it moved.
      */
-    suspend fun read(lat: Double, lon: Double, now: Instant = Instant.now()): Reading = withContext(Dispatchers.IO) {
-        if (!covers(lat, lon)) return@withContext Reading(null, emptyList())
+    suspend fun read(lat: Double, lon: Double, now: Instant = Instant.now()): Reading = readAll(lat, lon, now).first
+    /** 26.1.006: the same, with every gauge of the reading (for [io.atmos.weather.comfort.rain.RainNowcast]). */
+    suspend fun readAll(lat: Double, lon: Double, now: Instant = Instant.now()): Pair<Reading, List<Gauge>> = withContext(Dispatchers.IO) {
+        if (!covers(lat, lon)) return@withContext Reading(null, emptyList()) to emptyList()
         // The file is a few megabytes of JSON: read and parse it off the main thread.
         val (all, history) = lock.withLock {
             val t = System.currentTimeMillis()
             if (fields.isEmpty()) fields = loadFields()
-            if (t - fetchedAt >= 5 * 60_000L && t - attemptedAt >= 60_000L) {
+            if (t - fetchedAt >= 3 * 60_000L && t - attemptedAt >= 60_000L) {
                 attemptedAt = t
-                download()?.let { raw -> runCatching { parse(raw) }.getOrNull()?.takeIf { it.isNotEmpty() } }
+                download()?.let { raw -> if (raw == SAME) { fetchedAt = t; null } else raw }?.let { raw -> runCatching { parse(raw) }.getOrNull()?.takeIf { it.isNotEmpty() } }
                     ?.let { list ->
                         cached = list; fetchedAt = t
                         fieldOf(list)?.let { field ->
@@ -308,9 +313,11 @@ object RainGauges {
                 .filter { observed?.raining != true || it.minutes >= WAVE_GAP_MIN }
                 .mapIndexed { i, a -> a.copy(wave = i + 1) }
         }
-        Reading(observed, waves)
+        Reading(observed, waves) to all
     }
 
+    private const val SAME = "same"
+    private var tag: String? = null
     private suspend fun download(): String? = withContext(Dispatchers.IO) {
         try {
             var url = URL(SOURCE_URL)
@@ -318,18 +325,22 @@ object RainGauges {
                 val c = url.openConnection() as HttpsURLConnection
                 c.connectTimeout = 6000; c.readTimeout = 10000; c.instanceFollowRedirects = false
                 c.setRequestProperty("Accept", "application/json")
+                if (url.host == MIRROR_HOST && cached.isNotEmpty()) tag?.let { c.setRequestProperty("If-None-Match", it) }
                 try {
                     val code = c.responseCode
+                    // Nothing new since the last time: 0.3 KB instead of 1.7 MB.
+                    if (code == 304) return@withContext SAME
                     if (code in 301..308) {
                         val next = URL(url, c.getHeaderField("Location") ?: return@withContext null)
                         if (next.protocol != "https" || next.host != MIRROR_HOST) return@withContext null
                         url = next; return@repeat
                     }
                     if (code != 200 || c.contentLengthLong > LIMIT) return@withContext null
+                    val newTag = c.getHeaderField("ETag")
                     return@withContext c.inputStream.use { input ->
                         val out = ByteArrayOutputStream(); val b = ByteArray(8192)
                         while (true) { val n = input.read(b); if (n < 0) break; if (out.size() + n > LIMIT) return@use null; out.write(b, 0, n) }
-                        out.toString("UTF-8")
+                        out.toString("UTF-8").also { tag = newTag }
                     }
                 } finally { c.disconnect() }
             }

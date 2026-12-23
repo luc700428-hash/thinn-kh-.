@@ -102,7 +102,8 @@ internal fun rememberTodayExtras(snapshot: WeatherSnapshot, rainPreview: List<Ra
         listOfNotNull(HeatStress.now(snapshot), HeatStress.peakToday(snapshot, from, zone)).maxByOrNull { it.wbgt }
             ?.takeIf { it.level >= HeatStress.Level.CAUTION }
     }
-    val rain by produceState<RainSoon.Outlook?>(null, point, snapshot.fetchedAt) {
+    val beat = io.atmos.weather.alerts.rememberRainBeat(rainPreview == null)
+    val rain by produceState<RainSoon.Outlook?>(null, point, snapshot.fetchedAt, beat) {
         // r120: the same blend of forecast and rain gauges as the 即時降雨 card and the sky.
         value = if (rainPreview != null) RainSoon.outlook(rainPreview, rainPreview.firstOrNull()?.at ?: Instant.now())
             else io.atmos.weather.comfort.RainNow.outlook(point.latitude, point.longitude)

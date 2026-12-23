@@ -7,45 +7,78 @@ import kotlin.math.cos
 import kotlin.math.sin
 import org.json.JSONObject
 
-/** One thing about the face or body that can be set freely, on a slider without steps. */
-enum class Trait(val label: String, val group: Group, val low: Float, val high: Float, val usual: Float) {
-    EYE_SIZE("眼睛大小", Group.EYES, .62f, 1.5f, 1f), EYE_TALL("眼睛長度", Group.EYES, .65f, 1.4f, 1f), EYE_GAP("眼睛間距", Group.EYES, .68f, 1.32f, 1f), EYE_HIGH("眼睛高低", Group.EYES, -7f, 6f, 0f), EYE_TILT("眼角角度", Group.EYES, -22f, 22f, 0f),
-    LID("眼皮", Group.EYES, 0f, .55f, 0f), LASHES("睫毛", Group.EYES, 0f, 1f, .35f),
-    IRIS_HUE("瞳孔顏色", Group.IRIS, 0f, 360f, 205f), IRIS_RICH("瞳孔濃淡", Group.IRIS, 0f, 1f, .62f), IRIS_LIGHT("瞳孔亮度", Group.IRIS, .18f, .9f, .46f), IRIS_SIZE("瞳孔大小", Group.IRIS, .5f, 1f, .84f), PUPIL("瞳仁大小", Group.IRIS, .15f, .8f, .46f), SHINE("眼神光", Group.IRIS, 0f, 1f, .8f),
-    BROW_THICK("眉毛粗細", Group.BROWS, 0f, 1f, .35f), BROW_LONG("眉毛長度", Group.BROWS, .5f, 1.5f, 1f), BROW_TILT("眉毛角度", Group.BROWS, -24f, 24f, 0f), BROW_HIGH("眉毛高低", Group.BROWS, -5f, 5f, 0f),
-    MOUTH_WIDE("嘴巴寬度", Group.MOUTH, .5f, 1.8f, 1f), MOUTH_HIGH("嘴巴高低", Group.MOUTH, -5f, 6f, 0f), MOUTH_CURL("嘴角弧度", Group.MOUTH, -.6f, 1.4f, .8f),
-    BLUSH("腮紅濃淡", Group.SKIN, 0f, 1f, .55f), BLUSH_SIZE("腮紅大小", Group.SKIN, .5f, 1.9f, 1f), BLUSH_HUE("腮紅顏色", Group.SKIN, -60f, 60f, 0f), MARKS("花紋濃淡", Group.SKIN, 0f, 1f, .8f),
-    BODY_HUE("身體顏色", Group.BODY, 0f, 360f, 45f), BODY_RICH("身體濃淡", Group.BODY, 0f, 1f, .6f), BODY_LIGHT("身體亮度", Group.BODY, .35f, .95f, .72f), BODY_WIDE("身形胖瘦", Group.BODY, .86f, 1.16f, 1f), BODY_TALL("身形高矮", Group.BODY, .86f, 1.14f, 1f), HANDS("手掌大小", Group.BODY, .6f, 1.5f, 1f), FEET("腳掌大小", Group.BODY, .6f, 1.5f, 1f);
-    enum class Group(val label: String) { EYES("眼睛"), IRIS("瞳孔"), BROWS("眉毛"), MOUTH("嘴巴"), SKIN("臉頰"), BODY("身體") }
+/** One thing about the face or body that can be set freely, on a slider without steps. [who]: 0 both, 1 only the traveller (it needs a head with bones in it), 2 only the companion. */
+enum class Trait(val label: String, val group: Group, val low: Float, val high: Float, val usual: Float, val who: Int = 0) {
+    EYE_SIZE("眼睛大小", Group.EYES, .62f, 1.5f, 1f), EYE_WIDE("眼睛寬度", Group.EYES, .74f, 1.34f, 1f), EYE_TALL("眼睛長度", Group.EYES, .65f, 1.4f, 1f), EYE_GAP("眼睛間距", Group.EYES, .68f, 1.32f, 1f), EYE_HIGH("眼睛高低", Group.EYES, -7f, 6f, 0f), EYE_TILT("眼角角度", Group.EYES, -22f, 22f, 0f),
+    EYE_ROUND("眼型圓潤", Group.EYES, 0f, 1f, .5f), EYE_INNER("內眼角", Group.EYES, -1f, 1f, 0f), EYE_OUTER("外眼角", Group.EYES, -1f, 1f, 0f), EYE_LOW("下眼線弧度", Group.EYES, -1f, 1f, 0f), LID("眼皮", Group.EYES, 0f, .55f, 0f), FOLD("雙眼皮", Group.EYES, 0f, 1f, .4f), POUCH("臥蠶", Group.EYES, 0f, 1f, .1f), WHITE("眼白明暗", Group.EYES, 0f, 1f, 1f),
+    IRIS_HUE("瞳孔顏色", Group.IRIS, 0f, 360f, 205f), IRIS_RICH("瞳孔濃淡", Group.IRIS, 0f, 1f, .62f), IRIS_LIGHT("瞳孔亮度", Group.IRIS, .18f, .9f, .46f), IRIS_TWO("瞳孔第二色", Group.IRIS, -180f, 180f, 0f), IRIS_MIX("雙色比例", Group.IRIS, 0f, 1f, .5f), ODD_EYE("異色瞳", Group.IRIS, -180f, 180f, 0f), IRIS_SIZE("瞳孔大小", Group.IRIS, .5f, 1f, .84f), IRIS_TALL("瞳孔長度", Group.IRIS, .75f, 1.25f, 1f), IRIS_IN("瞳孔靠內靠外", Group.IRIS, -1f, 1f, 0f), IRIS_EDGE("瞳孔外圈", Group.IRIS, 0f, 1f, .5f), PATTERN("花紋深淺", Group.IRIS, 0f, 1f, .5f), PUPIL("瞳仁大小", Group.IRIS, .15f, .8f, .46f), SHINE("眼神光", Group.IRIS, 0f, 1f, .8f), SHINE_TURN("眼神光角度", Group.IRIS, -180f, 180f, 0f), IRIS_GLOW("瞳孔發光", Group.IRIS, 0f, 1f, 0f),
+    LASHES("睫毛", Group.LASH, 0f, 1f, .35f), LASH_THICK("睫毛濃密", Group.LASH, 0f, 1f, .5f), LASH_LOW("下睫毛", Group.LASH, 0f, 1f, 0f), LINER("眼線粗細", Group.LASH, 0f, 1f, .4f), WING("眼尾拉長", Group.LASH, 0f, 1f, .2f), SHADOW("眼影濃淡", Group.LASH, 0f, 1f, 0f), SHADOW_HUE("眼影顏色", Group.LASH, 0f, 360f, 340f), SHADOW_HIGH("眼影範圍", Group.LASH, .3f, 1.6f, 1f), GLITTER("眼妝亮粉", Group.LASH, 0f, 1f, 0f),
+    BROW_THICK("眉毛粗細", Group.BROWS, 0f, 1f, .35f), BROW_LONG("眉毛長度", Group.BROWS, .5f, 1.5f, 1f), BROW_TILT("眉毛角度", Group.BROWS, -24f, 24f, 0f), BROW_HIGH("眉毛高低", Group.BROWS, -5f, 5f, 0f), BROW_GAP("眉毛間距", Group.BROWS, -4f, 5f, 0f), BROW_ARCH("眉峰高低", Group.BROWS, -.6f, 1.6f, .5f), BROW_PEAK("眉峰位置", Group.BROWS, -.6f, .7f, .15f), BROW_DEEP("眉色深淺", Group.BROWS, 0f, 1f, .55f), BROW_HUE("眉毛顏色", Group.BROWS, -180f, 180f, 0f),
+    NOSE_HIGH("鼻子高低", Group.NOSE, -4f, 4f, 0f), NOSE_SIZE("鼻子大小", Group.NOSE, .4f, 2f, 1f), NOSE_DEEP("鼻影深淺", Group.NOSE, 0f, 1f, .5f), NOSE_OUT("鼻梁高度", Group.NOSE, -1f, 2f, 0f, 1), NOSE_TIP("鼻尖翹度", Group.NOSE, -1f, 1f, 0f, 1), NOSE_WIDE("鼻翼寬度", Group.NOSE, -1f, 1.6f, 0f, 1),
+    MOUTH_WIDE("嘴巴寬度", Group.MOUTH, .5f, 1.8f, 1f), MOUTH_HIGH("嘴巴高低", Group.MOUTH, -5f, 6f, 0f), MOUTH_CURL("嘴角弧度", Group.MOUTH, -.6f, 1.4f, .8f), MOUTH_SKEW("嘴巴歪斜", Group.MOUTH, -1f, 1f, 0f), MOUTH_LINE("嘴線粗細", Group.MOUTH, .5f, 1.8f, 1f), LIP_FULL("嘴唇厚薄", Group.MOUTH, 0f, 1f, 0f), LIP_RICH("唇色濃淡", Group.MOUTH, 0f, 1f, 0f), LIP_HUE("唇色", Group.MOUTH, -60f, 60f, 0f), LIP_LIGHT("唇色亮度", Group.MOUTH, .2f, .9f, .55f), LIP_GLOSS("唇蜜光澤", Group.MOUTH, 0f, 1f, 0f),
+    BLUSH("腮紅濃淡", Group.SKIN, 0f, 1f, .55f), BLUSH_SIZE("腮紅大小", Group.SKIN, .5f, 1.9f, 1f), BLUSH_HUE("腮紅顏色", Group.SKIN, -60f, 60f, 0f), BLUSH_OUT("腮紅左右", Group.SKIN, -6f, 5f, 0f), BLUSH_HIGH("腮紅高低", Group.SKIN, -6f, 6f, 0f), FRECKLES("雀斑", Group.SKIN, 0f, 1f, 0f), SKIN_WARM("膚色冷暖", Group.SKIN, -1f, 1f, 0f, 1), SKIN_LIGHT("膚色明暗", Group.SKIN, -1f, 1f, 0f, 1), SKIN_RICH("膚色飽和", Group.SKIN, -1f, 1f, 0f, 1),
+    MARKS("花紋濃淡", Group.MARK, 0f, 1f, .8f), MARK_SIZE("花紋大小", Group.MARK, .4f, 3f, 1f), MARK_X("花紋左右", Group.MARK, -26f, 26f, 0f), MARK_Y("花紋上下", Group.MARK, -26f, 20f, 0f), MARK_TURN("花紋角度", Group.MARK, -180f, 180f, 0f), MARK_HUE("花紋顏色", Group.MARK, -180f, 180f, 0f),
+    MARK2_SIZE("第二花紋大小", Group.MARK, .4f, 3f, 1f), MARK2_X("第二花紋左右", Group.MARK, -26f, 26f, 0f), MARK2_Y("第二花紋上下", Group.MARK, -26f, 20f, 0f), MARK2_TURN("第二花紋角度", Group.MARK, -180f, 180f, 0f), MARK2_HUE("第二花紋顏色", Group.MARK, -180f, 180f, 0f),
+    FACE_WIDE("臉寬", Group.HEAD, -1f, 1f, 0f, 1), FACE_LONG("臉長", Group.HEAD, -1f, 1f, 0f, 1), FOREHEAD("額頭飽滿", Group.HEAD, -1f, 1f, 0f, 1), TEMPLE("太陽穴寬窄", Group.HEAD, -1f, 1f, 0f, 1), CHEEKBONE("顴骨", Group.HEAD, -1f, 1f, 0f, 1), CHEEK("臉頰肉", Group.HEAD, -1f, 1.4f, 0f, 1), JAW("下顎寬窄", Group.HEAD, -1f, 1f, 0f, 1), CHIN_LONG("下巴長短", Group.HEAD, -1f, 1f, 0f, 1), CHIN_WIDE("下巴寬窄", Group.HEAD, -1f, 1f, 0f, 1), CHIN_OUT("下巴前後", Group.HEAD, -1f, 1f, 0f, 1), EYE_DEEP("眼窩深淺", Group.HEAD, -1f, 1f, 0f, 1), LIP_OUT("嘴部前後", Group.HEAD, -1f, 1f, 0f, 1), HEAD_BACK("後腦勺", Group.HEAD, -1f, 1f, 0f, 1), EAR_SIZE("耳朵大小", Group.HEAD, .5f, 1.8f, 1f, 1), EAR_OUT("耳朵張開", Group.HEAD, -1f, 1f, 0f, 1), EAR_HIGH("耳朵高低", Group.HEAD, -1f, 1f, 0f, 1),
+    HAIR_PUFF("頭髮蓬鬆", Group.HAIR, -1f, 1f, 0f, 1), HAIR_FRINGE("瀏海長度", Group.HAIR, -1f, 1f, 0f, 1), HAIR_LONG("後髮長度", Group.HAIR, .5f, 1.4f, 1f, 1), HAIR_WIDE("髮束分開", Group.HAIR, -1f, 1f, 0f, 1), HAIR_HUE("自訂髮色", Group.HAIR, 0f, 360f, 20f, 1), HAIR_RICH("髮色濃淡", Group.HAIR, 0f, 1f, .45f, 1), HAIR_LIGHT("髮色亮度", Group.HAIR, .08f, .95f, .5f, 1), TIP_HUE("髮尾顏色", Group.HAIR, 0f, 360f, 330f, 1), TIP_MIX("髮尾漸層", Group.HAIR, 0f, 1f, 0f, 1), STREAK("挑染", Group.HAIR, 0f, 1f, 0f, 1), HAIR_SHINE("頭髮光澤", Group.HAIR, 0f, 2f, 1f, 1),
+    BODY_HUE("身體顏色", Group.BODY, 0f, 360f, 45f, 2), BODY_RICH("身體濃淡", Group.BODY, 0f, 1f, .6f, 2), BODY_LIGHT("身體亮度", Group.BODY, .35f, .95f, .72f, 2), BODY_WIDE("身形胖瘦", Group.BODY, .86f, 1.16f, 1f), BODY_TALL("身形高矮", Group.BODY, .86f, 1.14f, 1f), HEAD_SIZE("頭部大小", Group.BODY, .84f, 1.18f, 1f, 1), NECK_LONG("脖子長短", Group.BODY, -1f, 1f, 0f, 1), SHOULDERS("肩膀寬窄", Group.BODY, .8f, 1.25f, 1f, 1), CHEST("胸膛厚薄", Group.BODY, .84f, 1.22f, 1f, 1), WAIST("腰身", Group.BODY, .82f, 1.25f, 1f, 1), HIPS("臀部寬窄", Group.BODY, .86f, 1.22f, 1f, 1), ARM_LONG("手臂長短", Group.BODY, .88f, 1.14f, 1f, 1), ARM_THICK("手臂粗細", Group.BODY, .8f, 1.35f, 1f, 1), LEG_LONG("腿長", Group.BODY, .86f, 1.18f, 1f, 1), LEG_THICK("腿部粗細", Group.BODY, .8f, 1.35f, 1f, 1), HANDS("手掌大小", Group.BODY, .6f, 1.5f, 1f), FEET("腳掌大小", Group.BODY, .6f, 1.5f, 1f);
+    enum class Group(val label: String) { HEAD("臉型"), EYES("眼睛"), IRIS("瞳孔"), LASH("眼妝"), BROWS("眉毛"), NOSE("鼻子"), MOUTH("嘴巴"), SKIN("皮膚"), MARK("花紋"), HAIR("頭髮"), BODY("身體") }
+    /** Can be set for the left side alone. */
+    val sided: Boolean get() = (group == Group.EYES || group == Group.IRIS || group == Group.LASH || group == Group.BROWS) && this != EYE_GAP && this != ODD_EYE && this != BROW_GAP
 }
-/** Things chosen from a few shapes. */
-enum class PupilShape(val label: String) { ROUND("圓形"), STAR("星星"), HEART("愛心"), CAT("貓眼"), DROP("水滴"), RING("光環") }
-enum class MouthShape(val label: String) { SMILE("微笑"), CAT("貓嘴"), OPEN("張嘴"), SMALL("小嘴"), FANG("小虎牙"), SMIRK("壞笑") }
-enum class Mark(val label: String) { NONE("無"), FRECKLES("雀斑"), STAR("星星"), HEART("愛心"), DROP("雨滴"), WHISKERS("鬍鬚"), PLASTER("繃帶"), STRIPES("條紋") }
+/** Things chosen from shapes. */
+enum class EyeShape(val label: String, val wide: Float = 1f, val tall: Float = 1f, val tilt: Float = 0f, val round: Float = 0f, val inner: Float = 0f, val outer: Float = 0f, val low: Float = 0f, val lid: Float = 0f) {
+    ROUND("圓眼"), ALMOND("杏眼", 1.08f, .92f, 3f, -.26f, .22f, -.1f, -.15f), CAT("貓眼", 1.10f, .88f, 9f, -.30f, .42f, -.52f, -.25f), DROOP("垂眼", 1.04f, .94f, -7f, .05f, -.12f, .46f, .1f), PHOENIX("鳳眼", 1.22f, .70f, 8f, -.42f, .36f, -.42f, -.4f), SLEEPY("睡眼", 1.06f, .90f, -2f, .05f, 0f, .16f, .1f, .24f), SHARP("銳眼", 1.12f, .72f, 6f, -.55f, .30f, -.20f, -.55f), DOLL("娃娃眼", .98f, 1.16f, 0f, .34f, 0f, 0f, .35f), BUTTON("豆豆眼", .66f, .74f, 0f, .50f, 0f, 0f, .4f), MOON("月牙眼", 1.10f, .74f, 0f, .30f, -.1f, .1f, -.85f), WOLF("狼眼", 1.10f, .80f, 11f, -.48f, .50f, -.30f, -.1f, .10f), DEER("鹿眼", 1.02f, 1.08f, 2f, .16f, .16f, .10f, .20f) }
+enum class PupilShape(val label: String) { ROUND("圓形"), STAR("星星"), HEART("愛心"), CAT("貓眼"), DROP("水滴"), RING("光環"), DIAMOND("菱形"), CLOVER("幸運草"), MOON("月亮"), CROSS("十字"), BLOSSOM("花瓣"), NONE("無瞳仁") }
+enum class IrisPattern(val label: String) { PLAIN("素面"), RAYS("放射紋"), RINGS("年輪"), GALAXY("星河"), PETALS("花瓣紋"), SNOW("雪花紋"), CLOCK("時鐘"), FLAME("火焰紋"), WAVES("水波"), FACETS("寶石切面"), LEAF("葉脈"), HALF("上下雙色") }
+enum class ShineShape(val label: String) { OVAL("橢圓"), ROUND("雙圓點"), WINDOW("窗格"), STAR("星光"), HEART("愛心"), CRESCENT("月牙"), LONG("長條"), DUST("碎光") }
+enum class LashShape(val label: String) { SOFT("自然"), OUTER("眼尾"), DOLL("根根分明"), FAN("扇形"), CROSS("交叉"), DROOPY("垂墜"), SPIKE("尖刺"), NONE("無") }
+enum class BrowShape(val label: String) { SOFT("自然眉"), STRAIGHT("一字眉"), ARCH("彎月眉"), SWORD("劍眉"), WORRY("八字眉"), SHORT("短眉"), DOT("圓點眉"), THIN("細線眉"), BUSHY("野生眉"), SPLIT("斷眉"), WAVE("波浪眉"), NONE("無眉") }
+enum class NoseShape(val label: String) { SHADE("陰影"), DOT("小圓點"), LINE("側線"), BUTTON("圓鼻頭"), POINT("尖鼻"), SPARK("亮點"), HOLES("小鼻孔"), CAT("貓鼻"), NONE("無") }
+enum class MouthShape(val label: String) { SMILE("微笑"), CAT("貓嘴"), OPEN("張嘴"), SMALL("小嘴"), FANG("小虎牙"), SMIRK("壞笑"), LINE("一直線"), POUT("嘟嘴"), HEART("心形嘴"), TEETH("露齒笑"), TONGUE("吐舌"), WAVE("波浪嘴"), FROWN("撇嘴"), DOT("一點點") }
+enum class BlushShape(val label: String) { SOFT("暈染"), ROUND("圓點"), LINES("斜線"), HEARTS("愛心"), STARS("星星"), BRIDGE("橫過鼻梁"), LOW("曬傷妝"), PETALS("花瓣") }
+enum class Mark(val label: String) { NONE("無"), FRECKLES("雀斑"), STAR("星星"), HEART("愛心"), DROP("雨滴"), WHISKERS("鬍鬚"), PLASTER("繃帶"), STRIPES("條紋"), MOLE("淚痣"), MOLES("三顆痣"), SCAR("疤痕"), CROSS_SCAR("十字疤"), CLAW("爪痕"), MOON("月亮"), SUN("太陽"), SNOW("雪花"), BOLT("閃電"), CLOUD("雲朵"), FLAME("火焰"), WAVE("海浪"), VINE("藤蔓"), LEAF("葉子"), BLOSSOM("櫻花"), CLOVER("幸運草"), BUTTERFLY("蝴蝶"), FEATHER("羽毛"), PAW("貓掌"), NOTE("音符"), CROWN("皇冠"), GEM("寶石"), TEARS("淚滴彩繪"), WAR("戰紋"), RUNE("符文"), HALF("半臉彩繪"), DOTS("圓點彩繪"), GLITTER("亮片") }
 
-/** How this buddy looks: every trait free, shapes by choice. [ownBody]: a colour of its own instead of the weather's. */
+/** How this buddy looks: every trait free, on the left as on the right or each by itself, shapes by choice. [ownBody]: a colour of its own instead of the weather's. */
 class Look {
-    private val v = FloatArray(Trait.entries.size) { Trait.entries[it].usual }
-    var pupil = PupilShape.ROUND; var mouth = MouthShape.SMILE; var mark = Mark.NONE; var ownBody = false
+    private val v = FloatArray(Trait.entries.size) { Trait.entries[it].usual }; private val side = HashMap<Trait, Float>()
+    var eye = EyeShape.ROUND; var pupil = PupilShape.ROUND; var iris = IrisPattern.RAYS; var shine = ShineShape.OVAL; var lash = LashShape.SOFT; var brow = BrowShape.SOFT; var nose = NoseShape.SHADE; var mouth = MouthShape.SMILE; var blush = BlushShape.SOFT; var mark = Mark.NONE; var mark2 = Mark.NONE
+    /** The marks on both sides of the face. */
+    var mirror = false; var mirror2 = false
+    var ownBody = false; var ownHair = false
     /** The seventy moving faces from the widgets instead of a face of its own. */
     var classic = false
     operator fun get(t: Trait) = v[t.ordinal]
-    operator fun set(t: Trait, x: Float) { v[t.ordinal] = if (x.isFinite()) x.coerceIn(t.low, t.high) else t.usual }
+    operator fun set(t: Trait, x: Float) { v[t.ordinal] = clean(t, x) }
+    private fun clean(t: Trait, x: Float) = if (x.isFinite()) x.coerceIn(t.low, t.high) else t.usual
+    /** [s] −1: the traveller's own right, +1: the left. */
+    fun at(t: Trait, s: Int): Float = if (s > 0 && side.isNotEmpty()) side[t] ?: v[t.ordinal] else v[t.ordinal]
+    fun left(t: Trait): Float? = side[t]
+    fun left(t: Trait, x: Float?) { if (x == null || !t.sided) side.remove(t) else side[t] = clean(t, x) }
+    val uneven: Boolean get() = side.isNotEmpty()
+    fun even() = side.clear()
     fun copy(): Look = from(json())
-    fun json(): JSONObject = JSONObject().apply { Trait.entries.forEach { put(it.name, get(it).toDouble()) }; put("pupil", pupil.name); put("mouth", mouth.name); put("mark", mark.name); put("ownBody", ownBody); put("classic", classic) }
+    fun json(): JSONObject = JSONObject().apply { Trait.entries.forEach { if (get(it) != it.usual) put(it.name, get(it).toDouble()) }; if (side.isNotEmpty()) put("left", JSONObject().also { o -> side.forEach { (t, x) -> o.put(t.name, x.toDouble()) } }); put("eye", eye.name); put("pupil", pupil.name); put("iris", iris.name); put("shine", shine.name); put("lash", lash.name); put("brow", brow.name); put("nose", nose.name); put("mouth", mouth.name); put("blush", blush.name); put("mark", mark.name); put("mark2", mark2.name); put("mirror", mirror); put("mirror2", mirror2); put("ownBody", ownBody); put("ownHair", ownHair); put("classic", classic) }
     companion object {
         private inline fun <reified E : Enum<E>> pick(o: JSONObject, key: String, usual: E): E = enumValues<E>().firstOrNull { it.name == o.optString(key) } ?: usual
-        fun from(o: JSONObject?): Look = Look().apply { if (o == null) return@apply; Trait.entries.forEach { t -> if (o.has(t.name)) set(t, o.optDouble(t.name, t.usual.toDouble()).toFloat()) }; pupil = pick(o, "pupil", pupil); mouth = pick(o, "mouth", mouth); mark = pick(o, "mark", mark); ownBody = o.optBoolean("ownBody"); classic = o.optBoolean("classic") }
-        /** A new face at a throw: around the usual, now and then far from it. */
-        fun random(r: kotlin.random.Random): Look = Look().apply { Trait.entries.forEach { t -> val wild = r.nextInt(5) == 0; val a = r.nextFloat(); val b = r.nextFloat(); val c = if (wild) a else (a + b) / 2f; set(t, if (t == Trait.IRIS_HUE || t == Trait.BODY_HUE) a * 360f else t.low + (t.high - t.low) * c) }
-            if (get(Trait.LID) > .3f) set(Trait.LID, .1f); pupil = PupilShape.entries.random(r); mouth = MouthShape.entries.random(r); mark = Mark.entries.random(r); ownBody = r.nextBoolean() }
+        fun from(o: JSONObject?): Look = Look().apply { if (o == null) return@apply; Trait.entries.forEach { t -> if (o.has(t.name)) set(t, o.optDouble(t.name, t.usual.toDouble()).toFloat()) }; o.optJSONObject("left")?.let { l -> Trait.entries.forEach { t -> if (t.sided && l.has(t.name)) left(t, l.optDouble(t.name, t.usual.toDouble()).toFloat()) } }
+            eye = pick(o, "eye", eye); pupil = pick(o, "pupil", pupil); iris = pick(o, "iris", iris); shine = pick(o, "shine", shine); lash = pick(o, "lash", lash); brow = pick(o, "brow", brow); nose = pick(o, "nose", nose); mouth = pick(o, "mouth", mouth); blush = pick(o, "blush", blush); mark = pick(o, "mark", mark); mark2 = pick(o, "mark2", mark2); mirror = o.optBoolean("mirror"); mirror2 = o.optBoolean("mirror2"); ownBody = o.optBoolean("ownBody"); ownHair = o.optBoolean("ownHair"); classic = o.optBoolean("classic") }
+        /** A new face at a throw: around the usual, now and then far from it, and still somebody one would like to know. */
+        fun random(r: kotlin.random.Random): Look = Look().apply { Trait.entries.forEach { t -> val wild = r.nextInt(7) == 0; val a = r.nextFloat() * 2f - 1f; val b = r.nextFloat(); val k = if (wild) a else a * b * .75f
+                set(t, when (t) { Trait.IRIS_HUE, Trait.BODY_HUE, Trait.HAIR_HUE, Trait.TIP_HUE, Trait.SHADOW_HUE -> r.nextFloat() * 360f; Trait.ODD_EYE -> if (r.nextInt(8) == 0) a * 180f else 0f; Trait.IRIS_TWO -> if (r.nextInt(3) == 0) a * 90f else a * 20f; Trait.SHADOW, Trait.GLITTER, Trait.LIP_RICH, Trait.LIP_FULL, Trait.LIP_GLOSS, Trait.FRECKLES, Trait.TIP_MIX, Trait.STREAK, Trait.IRIS_GLOW, Trait.LASH_LOW -> if (r.nextInt(3) == 0) b else 0f
+                    Trait.SHINE_TURN, Trait.MARK_X, Trait.MARK_Y, Trait.MARK2_X, Trait.MARK2_Y, Trait.MOUTH_SKEW -> 0f; else -> if (k > 0f) t.usual + (t.high - t.usual) * k else t.usual + (t.usual - t.low) * k }) }
+            if (get(Trait.LID) > .2f) set(Trait.LID, .1f); if (get(Trait.SHINE) < .4f) set(Trait.SHINE, .7f); eye = EyeShape.entries.random(r); pupil = if (r.nextInt(3) == 0) PupilShape.entries.random(r) else PupilShape.ROUND; iris = IrisPattern.entries.random(r); shine = ShineShape.entries.random(r); lash = LashShape.entries.random(r); brow = BrowShape.entries[r.nextInt(BrowShape.entries.size - 1)]; nose = NoseShape.entries.random(r); mouth = MouthShape.entries.random(r); blush = BlushShape.entries.random(r); mark = if (r.nextInt(3) == 0) Mark.entries.random(r) else Mark.NONE; mirror = r.nextBoolean(); ownBody = r.nextBoolean(); ownHair = r.nextInt(3) == 0 }
         /** Ready-made ones to start from. */
         val presets: List<Pair<String, Look>> by lazy { listOf("經典" to Look(),
-            "甜甜" to Look().apply { set(Trait.EYE_SIZE, 1.28f); set(Trait.LASHES, .9f); set(Trait.IRIS_HUE, 335f); set(Trait.IRIS_LIGHT, .56f); set(Trait.BLUSH, .95f); set(Trait.BLUSH_SIZE, 1.35f); pupil = PupilShape.HEART; mouth = MouthShape.CAT; ownBody = true; set(Trait.BODY_HUE, 342f); set(Trait.BODY_LIGHT, .86f) },
-            "酷酷" to Look().apply { set(Trait.EYE_TALL, .8f); set(Trait.EYE_TILT, 12f); set(Trait.LID, .26f); set(Trait.IRIS_HUE, 268f); set(Trait.BROW_THICK, .8f); set(Trait.BROW_TILT, 15f); mouth = MouthShape.SMIRK; set(Trait.BLUSH, .1f); ownBody = true; set(Trait.BODY_HUE, 228f); set(Trait.BODY_LIGHT, .55f) },
-            "貓貓" to Look().apply { pupil = PupilShape.CAT; mouth = MouthShape.CAT; mark = Mark.WHISKERS; set(Trait.IRIS_HUE, 96f); set(Trait.IRIS_LIGHT, .58f); set(Trait.EYE_TILT, 9f); ownBody = true; set(Trait.BODY_HUE, 28f); set(Trait.BODY_LIGHT, .66f) },
-            "星空" to Look().apply { pupil = PupilShape.STAR; mark = Mark.STAR; set(Trait.IRIS_HUE, 48f); set(Trait.IRIS_LIGHT, .6f); set(Trait.SHINE, 1f); ownBody = true; set(Trait.BODY_HUE, 252f); set(Trait.BODY_LIGHT, .6f); set(Trait.BODY_RICH, .7f) },
-            "軟軟" to Look().apply { set(Trait.EYE_GAP, 1.22f); set(Trait.EYE_SIZE, .84f); set(Trait.LID, .22f); set(Trait.BODY_WIDE, 1.13f); set(Trait.BODY_TALL, .92f); mouth = MouthShape.SMALL; set(Trait.BLUSH_SIZE, 1.6f); ownBody = true; set(Trait.BODY_HUE, 158f); set(Trait.BODY_LIGHT, .86f); set(Trait.BODY_RICH, .45f) }) }
+            "甜甜" to Look().apply { set(Trait.EYE_SIZE, 1.24f); set(Trait.LASHES, .9f); set(Trait.IRIS_HUE, 335f); set(Trait.IRIS_LIGHT, .56f); set(Trait.BLUSH, .95f); set(Trait.BLUSH_SIZE, 1.35f); eye = EyeShape.DOLL; pupil = PupilShape.HEART; mouth = MouthShape.CAT; lash = LashShape.DOLL; ownBody = true; set(Trait.BODY_HUE, 342f); set(Trait.BODY_LIGHT, .86f); set(Trait.LIP_RICH, .4f) },
+            "酷酷" to Look().apply { eye = EyeShape.SHARP; set(Trait.LID, .12f); set(Trait.IRIS_HUE, 268f); set(Trait.BROW_THICK, .7f); brow = BrowShape.SWORD; mouth = MouthShape.SMIRK; set(Trait.BLUSH, .1f); mark = Mark.SCAR; ownBody = true; set(Trait.BODY_HUE, 228f); set(Trait.BODY_LIGHT, .55f); set(Trait.JAW, .3f) },
+            "貓貓" to Look().apply { eye = EyeShape.CAT; pupil = PupilShape.CAT; nose = NoseShape.CAT; mouth = MouthShape.CAT; mark = Mark.WHISKERS; mirror = true; set(Trait.IRIS_HUE, 96f); set(Trait.IRIS_LIGHT, .58f); set(Trait.LINER, .8f); set(Trait.WING, .7f); ownBody = true; set(Trait.BODY_HUE, 28f); set(Trait.BODY_LIGHT, .66f) },
+            "星空" to Look().apply { iris = IrisPattern.GALAXY; set(Trait.PATTERN, 1f); set(Trait.IRIS_TWO, 70f); mark = Mark.STAR; set(Trait.IRIS_HUE, 232f); set(Trait.IRIS_LIGHT, .5f); set(Trait.SHINE, 1f); shine = ShineShape.STAR; set(Trait.GLITTER, .8f); set(Trait.SHADOW, .6f); set(Trait.SHADOW_HUE, 262f); ownBody = true; set(Trait.BODY_HUE, 252f); set(Trait.BODY_LIGHT, .6f); set(Trait.BODY_RICH, .7f) },
+            "軟軟" to Look().apply { eye = EyeShape.DROOP; set(Trait.EYE_GAP, 1.14f); set(Trait.EYE_SIZE, .92f); brow = BrowShape.SHORT; set(Trait.BODY_WIDE, 1.13f); set(Trait.BODY_TALL, .92f); mouth = MouthShape.SMALL; set(Trait.BLUSH_SIZE, 1.6f); set(Trait.CHEEK, .9f); ownBody = true; set(Trait.BODY_HUE, 158f); set(Trait.BODY_LIGHT, .86f); set(Trait.BODY_RICH, .45f) },
+            "精靈" to Look().apply { eye = EyeShape.ALMOND; iris = IrisPattern.LEAF; set(Trait.PATTERN, .9f); set(Trait.IRIS_HUE, 142f); set(Trait.IRIS_TWO, -60f); set(Trait.IRIS_LIGHT, .52f); set(Trait.LASHES, .8f); mark = Mark.VINE; set(Trait.MARK_HUE, 0f); set(Trait.CHIN_LONG, .3f); set(Trait.JAW, -.4f); set(Trait.SHADOW, .4f); set(Trait.SHADOW_HUE, 110f); ownBody = true; set(Trait.BODY_HUE, 130f); set(Trait.BODY_LIGHT, .74f) },
+            "武者" to Look().apply { eye = EyeShape.WOLF; pupil = PupilShape.ROUND; iris = IrisPattern.FLAME; set(Trait.PATTERN, .9f); set(Trait.IRIS_HUE, 18f); set(Trait.IRIS_LIGHT, .48f); set(Trait.IRIS_GLOW, .5f); brow = BrowShape.BUSHY; set(Trait.BROW_THICK, .8f); mark = Mark.WAR; mirror = true; mouth = MouthShape.LINE; set(Trait.BLUSH, .05f); set(Trait.JAW, .5f); ownBody = true; set(Trait.BODY_HUE, 8f); set(Trait.BODY_LIGHT, .56f) },
+            "人偶" to Look().apply { eye = EyeShape.DOLL; iris = IrisPattern.CLOCK; set(Trait.PATTERN, .9f); set(Trait.ODD_EYE, 150f); set(Trait.IRIS_HUE, 42f); lash = LashShape.FAN; set(Trait.LASHES, 1f); set(Trait.LASH_LOW, .8f); set(Trait.LIP_RICH, .8f); set(Trait.LIP_FULL, .4f); set(Trait.LIP_HUE, -10f); mouth = MouthShape.SMALL; blush = BlushShape.ROUND; mark = Mark.GEM; ownBody = true; set(Trait.BODY_HUE, 300f); set(Trait.BODY_LIGHT, .8f); set(Trait.BODY_RICH, .3f) },
+            "海精靈" to Look().apply { eye = EyeShape.DEER; iris = IrisPattern.WAVES; set(Trait.PATTERN, .9f); set(Trait.IRIS_HUE, 186f); set(Trait.IRIS_TWO, 50f); set(Trait.IRIS_LIGHT, .56f); shine = ShineShape.DUST; mark = Mark.TEARS; mirror = true; set(Trait.SHADOW, .7f); set(Trait.SHADOW_HUE, 190f); set(Trait.GLITTER, .5f); set(Trait.LIP_GLOSS, .7f); set(Trait.LIP_RICH, .3f); ownBody = true; set(Trait.BODY_HUE, 192f); set(Trait.BODY_LIGHT, .72f) }) }
         fun hsl(h: Float, s: Float, l: Float, a: Int = 255): Int { val c = (1f - abs(2f * l - 1f)) * s; val hh = ((h % 360f) + 360f) % 360f / 60f; val x = c * (1f - abs(hh % 2f - 1f)); val m = l - c / 2f
             val (r, g, b) = when (hh.toInt()) { 0 -> Triple(c, x, 0f); 1 -> Triple(x, c, 0f); 2 -> Triple(0f, c, x); 3 -> Triple(0f, x, c); 4 -> Triple(x, 0f, c); else -> Triple(c, 0f, x) }
             fun q(k: Float): Int { return ((k + m) * 255f + .5f).toInt().coerceIn(0, 255) }
@@ -61,101 +94,9 @@ internal enum class Feeling { CALM, HAPPY, LAUGH, FIERCE, HURT, SAD, SLEEPY, SHO
 /** The state of the skin in a close-up. All 0…1. */
 internal class Skin(var sweat: Float = 0f, var rain: Float = 0f, var dust: Float = 0f, var frost: Float = 0f, var flush: Float = 0f, var scratches: Float = 0f, var rim: Int = 0xFFFFE0A8.toInt())
 
-/** Draws the free face with (0, 0) between the eyes. [detail] 0: at play; 1: a close-up, with the light in the iris, single lashes and everything on the skin. */
+/** The free face of the companion, with (0, 0) between the eyes. [detail] 0: at play; 1: a close-up, with the light in the iris, single lashes and everything on the skin. */
 internal object FreeFace {
-    private val rad = PI.toFloat() / 180f
-    private var irisKey = 0L; private var iris: android.graphics.Shader? = null
-    fun draw(p: Pen, look: Look, feel: Feeling, t: Float, lx: Float, ly: Float, detail: Float = 0f, wide: Float = 1f, browInk: Int = 0) = with(p) {
-        val size = 8.6f * look[Trait.EYE_SIZE]; val gap = 14.2f * look[Trait.EYE_GAP] * wide; val tall = look[Trait.EYE_TALL]; val high = look[Trait.EYE_HIGH]
-        // Blinks now and then, twice in a row sometimes.
-        val cycle = t % 4.3f; val blink = if (feel == Feeling.CALM || feel == Feeling.HAPPY || feel == Feeling.FOCUS || feel == Feeling.PROUD) maxOf(pulse(cycle, .16f), if ((t / 4.3f).toInt() % 3 == 1) pulse(cycle - .24f, .15f) else 0f) else 0f
-        val open = (when (feel) { Feeling.LAUGH, Feeling.LOVE -> 0f; Feeling.SLEEPY -> .28f + .10f * wave(t, 3f); Feeling.HURT -> .0f; Feeling.SHOCK -> 1.18f; Feeling.FIERCE -> .82f; Feeling.FOCUS -> .88f; Feeling.SAD -> .84f; Feeling.EAT -> .0f; Feeling.HAPPY -> 1.04f; else -> 1f }) * (1f - blink) * (1f - look[Trait.LID])
-        val ink = 0xFF2B2233.toInt()
-        for (s in intArrayOf(-1, 1)) with(s * gap, high, -s * look[Trait.EYE_TILT]) {
-            val rx = size * .86f; val ry = size * 1.10f * tall
-            if (feel == Feeling.DIZZY) { val turn = t * 5f * s; stroke(ink, 1.7f) { for (i in 0..26) { val a = i * .48f + turn; val r = size * .92f * i / 26f; if (i == 0) moveTo(0f, 0f) else lineTo(cos(a) * r, sin(a) * r) } } }
-            else if (open < .16f) {
-                // Closed: arched up when glad, down when asleep, squeezed when it hurts.
-                when (feel) { Feeling.HURT -> { stroke(ink, 2.2f) { moveTo(s * rx * .8f, -ry * .55f); lineTo(-s * rx * .55f, 0f); lineTo(s * rx * .8f, ry * .55f) } }
-                    Feeling.LAUGH, Feeling.LOVE, Feeling.EAT -> stroke(ink, 2.3f) { moveTo(-rx, ry * .30f); quadTo(0f, -ry * .78f, rx, ry * .30f) }
-                    else -> stroke(ink, 2.1f) { moveTo(-rx, -ry * .02f); quadTo(0f, ry * .46f, rx, -ry * .02f) } }
-                if (look[Trait.LASHES] > .1f && feel != Feeling.HURT) lashes(p, s, rx, ry * .2f, look[Trait.LASHES], detail, true, ink)
-            } else eye(p, look, s, rx, ry, open.coerceAtMost(1.2f), feel, t, lx, ly, detail, ink)
-        }
-        // Brows
-        val thick = look[Trait.BROW_THICK]
-        if (thick > .02f || feel == Feeling.FIERCE || feel == Feeling.SAD) for (s in intArrayOf(-1, 1)) { val mood = when (feel) { Feeling.FIERCE -> 20f; Feeling.FOCUS -> 11f; Feeling.SAD, Feeling.HURT -> -16f; Feeling.SHOCK -> -8f; Feeling.PROUD -> 6f; else -> 0f }; val up = when (feel) { Feeling.SHOCK -> -3.6f; Feeling.HAPPY, Feeling.LAUGH -> -1.4f; Feeling.FIERCE, Feeling.FOCUS -> 1.6f; else -> 0f }
-            with(s * gap, high - size * 1.10f * tall - 4.4f + look[Trait.BROW_HIGH] + up, s * (look[Trait.BROW_TILT] + mood)) { val l = 6.6f * look[Trait.BROW_LONG]; val w = 1.1f + 2.3f * thick
-                shape(if (browInk != 0) browInk else mixColor(ink, bodyInk, .35f)) { moveTo(-s * l, w * .5f); quadTo(-s * l * .1f, -w * 1.5f - 1f, s * l, w * .2f); quadTo(-s * l * .1f, w * .1f, -s * l, w * .5f); close() }
-                if (detail > .4f) for (i in 0 until 16) { val u = i / 15f * 2f - 1f; line(u * l * .9f, .2f - (1f - u * u) * w * .7f, u * l * .9f + s * 1.4f, -.8f - (1f - u * u) * w * 1.1f, .22f, 0x8C2B2233.toInt()) } } }
-        // Cheeks
-        val b = look[Trait.BLUSH] * (if (feel == Feeling.LOVE) 1.6f else 1f); if (b > .02f) for (s in intArrayOf(-1, 1)) { val r = look[Trait.BLUSH_SIZE]; haze(s * (gap + 5.4f), high + 10.4f, 7.6f * r, 4.4f * r, Look.hsl(350f + look[Trait.BLUSH_HUE], .92f, .66f), (b * .95f).coerceAtMost(1f)); if (detail > .3f) for (i in -1..1) line(s * (gap + 5.4f) + i * 2.1f * r - .7f, high + 11.4f, s * (gap + 5.4f) + i * 2.1f * r + .7f, high + 9.4f, .45f, Look.hsl(346f + look[Trait.BLUSH_HUE], .8f, .55f, 120)) }
-        marks(p, look, gap, high)
-        mouth(p, look, feel, t, high + 11.6f + look[Trait.MOUTH_HIGH], detail, ink)
-    }
-    private const val bodyInk = 0xFF7A4B2A.toInt()
-    private fun pulse(x: Float, w: Float) = if (x in 0f..w) sin(x / w * PI.toFloat()) else 0f
-
-    private fun eye(p: Pen, look: Look, s: Int, rx: Float, ry: Float, open: Float, feel: Feeling, t: Float, lx: Float, ly: Float, detail: Float, ink: Int) = with(p) {
-        val h = ry * open; val angry = if (feel == Feeling.FIERCE) .34f else if (feel == Feeling.FOCUS) .16f else if (feel == Feeling.SAD) -.26f else 0f
-        val outline: android.graphics.Path.() -> Unit = { val inner = -s * rx; val outer = s * rx; moveTo(inner, h * .05f + h * angry); cubicTo(inner * .96f, -h * (1.22f - angry), outer * .70f, -h * (1.30f + angry), outer, -h * .10f); cubicTo(outer * .98f, h * .86f, outer * .42f, h * 1.04f, 0f, h * 1.02f); cubicTo(inner * .52f, h * 1.02f, inner * 1.02f, h * .72f, inner, h * .05f + h * angry); close() }
-        shape(0xFFFDFDFF.toInt(), outline)
-        val hue = look[Trait.IRIS_HUE]; val rich = look[Trait.IRIS_RICH]; val light = look[Trait.IRIS_LIGHT]; val ir = rx * .98f * look[Trait.IRIS_SIZE] * (if (feel == Feeling.SHOCK) .72f else if (feel == Feeling.HAPPY) 1.06f else 1f); val iy = ir * (ry / rx) * .92f
-        val n = c.save(); path.rewind(); path.outline(); c.clipPath(path)
-        // The ball of the eye is shaded under the lid.
-        rect(-rx, -h * 1.3f, rx, -h * .35f, Pen.down(-h * 1.3f, -h * .35f, 0x667A86B8, 0x007A86B8))
-        val x = lx * rx * .42f; val y = ly * h * .34f + h * .04f
-        with(x, y, 0f, 1f, iy / ir) {
-            val key = (hue.toInt().toLong() shl 40) or ((rich * 100).toLong() shl 24) or ((light * 100).toLong() shl 12) or (ir * 40).toLong()
-            if (key != irisKey || iris == null) { irisKey = key; iris = Pen.down(-ir, ir, Look.hsl(hue, rich, light * .34f), Look.hsl(hue, rich, light * .82f), Look.hsl(hue + 14f, rich * .95f, (light * 1.45f).coerceAtMost(.90f))) }
-            dot(0f, 0f, ir, iris!!)
-            if (detail > .2f) { for (i in 0 until 40) { val a = i * 9f * rad + chance(i, 71) * .1f; val r0 = ir * (look[Trait.PUPIL] + .05f); val r1 = ir * (.80f + chance(i, 72) * .15f); line(cos(a) * r0, sin(a) * r0, cos(a) * r1, sin(a) * r1, ir * .022f, Look.hsl(hue + 22f * (chance(i, 73) - .3f), rich, (light * (1.15f + chance(i, 74) * .8f)).coerceAtMost(.95f), (110 * detail).toInt())) }
-                ring(0f, 0f, ir * (look[Trait.PUPIL] + .10f), ir * .05f, Look.hsl(hue + 30f, rich, (light * 1.7f).coerceAtMost(.92f), (120 * detail).toInt())) }
-            ring(0f, 0f, ir * .97f, ir * .09f, Look.hsl(hue, rich, light * .22f))
-            val pr = ir * look[Trait.PUPIL]; val dark = Look.hsl(hue, rich * .6f, .06f)
-            when (look.pupil) { PupilShape.ROUND -> dot(0f, 0f, pr, dark); PupilShape.STAR -> star(0f, 0f, pr * 1.35f, dark, turn = t * .3f); PupilShape.HEART -> heart(0f, 0f, pr * 1.15f, dark); PupilShape.CAT -> oval(0f, 0f, pr * .42f, pr * 1.65f, dark)
-                PupilShape.DROP -> shape(dark) { moveTo(0f, -pr * 1.5f); cubicTo(pr * .4f, -pr * .7f, pr, -pr * .2f, pr, pr * .3f); cubicTo(pr, pr * 1.35f, -pr, pr * 1.35f, -pr, pr * .3f); cubicTo(-pr, -pr * .2f, -pr * .4f, -pr * .7f, 0f, -pr * 1.5f); close() }
-                PupilShape.RING -> { ring(0f, 0f, pr, pr * .42f, dark); dot(0f, 0f, pr * .3f, dark) } }
-        }
-        val k = look[Trait.SHINE]; val tw = 1f + .06f * wave(t, 1.7f)
-        if (k > .02f) { oval(x - ir * .34f, y - iy * .42f, ir * .32f * (.5f + .5f * k) * tw, iy * .30f * (.5f + .5f * k) * tw, 0xFFFFFFFF.toInt()); if (k > .3f) dot(x + ir * .36f, y + iy * .34f, ir * .15f * k, 0xE6FFFFFF.toInt()); if (k > .7f) dot(x + ir * .10f, y + iy * .58f, ir * .08f, 0xCCFFFFFF.toInt()); if (feel == Feeling.HAPPY || feel == Feeling.PROUD) star(x + ir * .30f, y - iy * .34f, ir * .22f * tw, 0xF2FFFFFF.toInt(), 4, .24f) }
-        // Light through the lower half, and the wet line along the lid.
-        oval(x, y + iy * .60f, ir * .66f, iy * .24f, Look.hsl(hue + 20f, rich, .86f, 70)); if (detail > .3f) oval(0f, h * .98f, rx * .8f, h * .07f, 0xB3FFFFFF.toInt())
-        c.restoreToCount(n)
-        // Upper lid: the heavy line, thicker outwards.
-        val w = 1.5f + .5f * detail
-        stroke(ink, w) { moveTo(-s * rx, h * .05f + h * angry); cubicTo(-s * rx * .96f, -h * (1.22f - angry), s * rx * .70f, -h * (1.30f + angry), s * rx, -h * .10f) }
-        stroke(0x592B2233, .5f) { moveTo(s * rx * .96f, h * .2f); cubicTo(s * rx * .9f, h * .9f, s * rx * .4f, h * 1.05f, 0f, h * 1.03f) }
-        if (detail > .3f) stroke(0x4D7A4B2A, .55f) { moveTo(-s * rx * .8f, -h * 1.02f); quadTo(s * rx * .2f, -h * 1.5f, s * rx * .98f, -h * .62f) }
-        lashes(p, s, rx, h, look[Trait.LASHES], detail, false, ink)
-        if (feel == Feeling.SAD) { val u = (t * .45f + (if (s > 0) .4f else 0f)) % 1f; dot(s * rx * .3f, h * 1.02f + u * 9f, 1.5f * (1f - u * .4f), 0xD98FD4FF.toInt()) }
-    }
-    private fun lashes(p: Pen, s: Int, rx: Float, h: Float, k: Float, detail: Float, shut: Boolean, ink: Int) { if (k < .06f) return; val n = 2 + (k * 3f + detail * 6f).toInt()
-        for (i in 0 until n) { val u = i / n.toFloat(); val a = (if (shut) (18f + u * 44f) else (-6f - u * 74f)) * rad; val x = s * cos(a) * rx * 1.0f; val y = if (shut) sin(a) * h * 1.1f else sin(a) * h * 1.16f; val l = (1.6f + 3.6f * k) * (1f - u * .45f); val d = if (shut) (42f - u * 12f) * rad else (-28f - u * 38f) * rad
-            p.stroke(ink, .95f - .35f * detail) { moveTo(x, y); quadTo(x + s * cos(d) * l * .7f, y + sin(d) * l * .4f, x + s * cos(d) * l, y + sin(d) * l) } } }
-    fun mouth(p: Pen, look: Look, feel: Feeling, t: Float, y: Float, detail: Float, ink: Int) = with(p) {
-        val w = 4.8f * look[Trait.MOUTH_WIDE]; val curl = look[Trait.MOUTH_CURL] * 2.6f
-        when {
-            feel == Feeling.HAPPY || feel == Feeling.LAUGH || feel == Feeling.PROUD && look.mouth == MouthShape.OPEN || feel == Feeling.SHOCK || feel == Feeling.EAT || look.mouth == MouthShape.OPEN && feel == Feeling.CALM -> { val o = when (feel) { Feeling.EAT -> .35f + .65f * abs(sin(t * 15f)); Feeling.SHOCK -> 1f; Feeling.LAUGH -> 1.05f + .15f * wave(t, .22f); Feeling.CALM -> .6f; else -> .95f }; val round = feel == Feeling.SHOCK; val ww = if (round) w * .52f else w * 1.12f; val hh = if (round) 5.2f else 6.4f * o
-                val make: android.graphics.Path.() -> Unit = { if (round) addOval(-ww, y - hh * .5f, ww, y + hh, android.graphics.Path.Direction.CW) else { moveTo(-ww, y - 1f); quadTo(0f, y + .6f, ww, y - 1f); cubicTo(ww * .96f, y + hh * 1.05f, -ww * .96f, y + hh * 1.05f, -ww, y - 1f); close() } }
-                shape(0xFF7A2036.toInt(), make); val n = c.save(); path.rewind(); path.make(); c.clipPath(path); oval(0f, y + hh * .86f, ww * .66f, hh * .42f, 0xFFFF7F96.toInt()); if (!round && o > .5f) rect(-ww * .6f, y - 2f, ww * .6f, y + .9f, -1, .8f); if (look.mouth == MouthShape.FANG) shape(-1) { moveTo(ww * .34f, y - .4f); lineTo(ww * .70f, y - .6f); lineTo(ww * .52f, y + 2.6f); close() }; c.restoreToCount(n); stroke(ink, 1.1f, make) }
-            feel == Feeling.FIERCE -> { stroke(ink, 1.7f) { moveTo(-w * .8f, y + 1.6f); quadTo(0f, y - 1.2f, w * .8f, y + 1.2f) }; if (look.mouth == MouthShape.FANG) shape(-1) { moveTo(w * .1f, y + .2f); lineTo(w * .5f, y + .5f); lineTo(w * .3f, y + 2.6f); close() } }
-            feel == Feeling.HURT || feel == Feeling.DIZZY -> stroke(ink, 1.6f) { moveTo(-w * .9f, y + 1f); quadTo(-w * .45f, y - 1.6f, 0f, y + 1f); quadTo(w * .45f, y + 3.4f, w * .9f, y + 1f) }
-            feel == Feeling.SAD -> stroke(ink, 1.6f) { moveTo(-w * .7f, y + 2.2f); quadTo(0f, y - 1.4f, w * .7f, y + 2.2f) }
-            feel == Feeling.SLEEPY -> oval(0f, y + 1f, 1.7f + .5f * wave(t, 3f), 1.4f + .8f * wave(t, 3f), 0xFF7A2036.toInt())
-            look.mouth == MouthShape.CAT -> { stroke(ink, 1.6f) { moveTo(-w, y - .4f); quadTo(-w * .5f, y + curl + 1.2f, 0f, y - .3f); quadTo(w * .5f, y + curl + 1.2f, w, y - .4f) } }
-            look.mouth == MouthShape.SMALL -> stroke(ink, 1.5f) { moveTo(-w * .36f, y); quadTo(0f, y + curl * .7f, w * .36f, y) }
-            look.mouth == MouthShape.SMIRK -> stroke(ink, 1.6f) { moveTo(-w * .7f, y + .8f); quadTo(w * .2f, y + curl * .9f + .6f, w * .95f, y - 1.6f) }
-            else -> { stroke(ink, 1.6f) { moveTo(-w * .85f, y); quadTo(0f, y + curl * 1.6f, w * .85f, y) }; if (look.mouth == MouthShape.FANG) shape(-1) { moveTo(w * .22f, y + curl * .62f); lineTo(w * .60f, y + curl * .40f); lineTo(w * .45f, y + curl * .5f + 2.6f); close() } }
-        }
-        if (detail > .5f) oval(0f, y + 5.6f, w * .5f, .9f, 0x337A2036)
-    }
-    fun marks(p: Pen, look: Look, gap: Float, high: Float) = with(p) { val k = look[Trait.MARKS]; if (k > .02f) faded(k) { when (look.mark) { Mark.NONE -> {}
-        Mark.FRECKLES -> for (s in intArrayOf(-1, 1)) for (i in 0..4) dot(s * (gap * .72f + i * 1.9f), high + 9.4f + (if (i % 2 == 0) 0f else 1.8f), .62f, 0xB38A5230.toInt())
-        Mark.STAR -> star(gap + 7f, high + 10f, 3.2f, 0xFFFFD34D.toInt(), turn = .2f); Mark.HEART -> heart(gap + 7f, high + 10f, 2.8f, 0xFFFF4F7E.toInt()); Mark.DROP -> { oval(gap + 6.6f, high + 11f, 1.9f, 2.6f, 0xFF4FB4FF.toInt()); dot(gap + 6f, high + 10.4f, .6f, -1) }
-        Mark.WHISKERS -> for (s in intArrayOf(-1, 1)) for (i in -1..1) line(s * (gap + 6f), high + 9.6f + i * 2.4f, s * (gap + 15f), high + 8.8f + i * 3.9f, .85f, 0xCC5A4436.toInt())
-        Mark.PLASTER -> with(gap + 5f, high + 9.6f, -24f) { rect(-5f, -1.9f, 5f, 1.9f, 0xFFF2C9A0.toInt(), 1.8f); rect(-1.8f, -1.9f, 1.8f, 1.9f, 0xFFFFE9D2.toInt()); for (i in 0..3) dot(-.8f + (i % 2) * 1.6f, -.8f + (i / 2) * 1.6f, .3f, 0xB3B07A4C.toInt()) }
-        Mark.STRIPES -> for (s in intArrayOf(-1, 1)) for (i in 0..1) shape(0xB35A4AA0.toInt()) { val y = high + 7.6f + i * 3.6f; moveTo(s * (gap + 13f), y); quadTo(s * (gap + 7f), y + .4f, s * (gap + 3.6f), y + 1.6f); quadTo(s * (gap + 8f), y + 2f, s * (gap + 13f), y + 2f); close() } } } }
+    fun draw(p: Pen, look: Look, feel: Feeling, t: Float, lx: Float, ly: Float, detail: Float = 0f, wide: Float = 1f, browInk: Int = 0) = FacePaint.draw(p, look, Mien.of(feel), null, false, t, lx, ly, detail, if (browInk != 0) browInk else 0xFF53363E.toInt(), wide)
 
     /** Everything on the skin of a close-up, over the body's own outline [form] in its 100-unit box. */
     fun skin(p: Pen, form: Form, k: Skin, t: Float) = with(p) {

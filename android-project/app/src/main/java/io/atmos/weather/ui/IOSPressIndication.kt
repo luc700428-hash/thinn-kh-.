@@ -47,30 +47,21 @@ private class OriginNode(private val source:InteractionSource):PressedNode() {
     override fun ContentDrawScope.draw() {drawPressed()}
 }
 
-/** Tells a page where it opens from, keeps a picture of the pressed thing for the way, and gives a little when the page comes back into it. */
+/** Tells a page where it opens from, and gives a little when the page comes back into it. */
 private abstract class PressedNode:Modifier.Node(),DrawModifierNode,TouchOrigin.Pressed {
-    private var layer:androidx.compose.ui.graphics.layer.GraphicsLayer?=null
-    private var asked=false
     private val give=Animatable(0f)
-    /** The page this press may open grows out of this very row or card (see [TouchOrigin]). */
+    /** The page this press may open spreads out of the spot under the finger, which lies on this (see [TouchOrigin]). */
     fun tellOrigin() {
         runCatching{
             val at=requireLayoutCoordinates().boundsInWindow();val view=requireView()
             val screen=IntArray(2);val window=IntArray(2);view.getLocationOnScreen(screen);view.getLocationInWindow(window)
             TouchOrigin.pressed(at.translate((screen[0]-window[0]).toFloat(),(screen[1]-window[1]).toFloat()),this)
         }
-        if(!LiquidGlassKit.softwareRenderedDevice){asked=true;invalidateDraw()}
     }
     fun ContentDrawScope.drawPressed() {
-        if(asked) {
-            asked=false
-            val into=layer?:runCatching{requireGraphicsContext().createGraphicsLayer()}.getOrNull()?.also{layer=it}
-            if(into!=null){into.record{this@drawPressed.drawContent()};drawLayer(into);return}
-        }
         val g=give.value
         if(g==0f)drawContent() else scale(1f+g){this@drawPressed.drawContent()}
     }
-    override fun picture()=layer?.takeIf{isAttached&&!it.isReleased}
     override fun land() {
         if(!isAttached)return
         coroutineScope.launch{
@@ -81,7 +72,6 @@ private abstract class PressedNode:Modifier.Node(),DrawModifierNode,TouchOrigin.
             androidx.compose.runtime.snapshotFlow{give.value}.collect{invalidateDraw()}
         }
     }
-    override fun onDetach() {layer?.let{l->runCatching{requireGraphicsContext().releaseGraphicsLayer(l)}};layer=null;asked=false}
 }
 
 private class HighlightNode(private val source:InteractionSource):PressedNode() {

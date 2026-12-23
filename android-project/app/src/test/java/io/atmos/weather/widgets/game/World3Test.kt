@@ -54,7 +54,9 @@ class World3Test {
     }
     @Test fun theTravellerIsKept() {
         val r = Random(11); repeat(40) { val s = BuddySave(); s.hero = HeroStyle.random(r); val b = BuddySave.from(s.json()).hero; val a = s.hero
-            assertEquals(a.json().toString(), b.json().toString()); assertEquals(listOf(a.hair, a.hairColor, a.skin, a.outfit, a.cape), listOf(b.hair, b.hairColor, b.skin, b.outfit, b.cape)) }
-        assertEquals(0, BuddySave.from("{}").hero.hair)
+            assertEquals(a.json().toString(), b.json().toString()); assertEquals(listOf(a.rear, a.bang, a.side, a.ears, a.tail, a.hairColor, a.skin, a.outfit, a.cape) + a.dye.toList(), listOf(b.rear, b.bang, b.side, b.ears, b.tail, b.hairColor, b.skin, b.outfit, b.cape) + b.dye.toList()) }
+        assertEquals(0, BuddySave.from("{}").hero.rear)
+        // A traveller from before the hair was made of pieces keeps the same style.
+        val old = HeroStyle.from(org.json.JSONObject("""{"hair":3,"hairColor":2}""")); assertEquals(listOf(3, 2, 2, 2), listOf(old.rear, old.bang, old.side, old.hairColor))
     }
 }

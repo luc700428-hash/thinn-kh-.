@@ -20,7 +20,7 @@ interface Gl {
     fun image(id: Int, kind: Int, w: Int, h: Int, data: ByteBuffer?, repeat: Boolean, mips: Boolean, near: Boolean = false)
     fun part(id: Int, x: Int, y: Int, w: Int, h: Int, data: ByteBuffer, mips: Boolean)
     fun frame(): Int; fun bindFrame(id: Int); fun attach(texture: Int, depth: Boolean); fun attachMulti(w: Int, h: Int, samples: Int, half: Boolean): IntArray
-    fun resolve(from: Int, to: Int, w: Int, h: Int); fun complete(): Boolean; fun noColor()
+    fun resolve(from: Int, to: Int, w: Int, h: Int); /** The same for how far away everything is; false where the chip cannot. */ fun resolveDepth(from: Int, to: Int, w: Int, h: Int): Boolean; fun complete(): Boolean; fun noColor()
     fun viewport(x: Int, y: Int, w: Int, h: Int); fun clear(r: Float, g: Float, b: Float, a: Float, color: Boolean = true, depth: Boolean = true)
     fun depth(test: Boolean, write: Boolean); /** 0 off, 1 alpha, 2 adding, 3 alpha into premultiplied. */ fun blend(mode: Int); /** 0 both sides, 1 front only, 2 back only. */ fun faces(mode: Int); fun offset(on: Boolean)
     fun forget(depthOnly: Boolean); fun delete(buffers: IntArray, textures: IntArray, frames: IntArray, vaos: IntArray, programs: IntArray, renderbuffers: IntArray)

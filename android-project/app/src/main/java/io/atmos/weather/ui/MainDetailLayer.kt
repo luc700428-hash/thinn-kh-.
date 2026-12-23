@@ -83,7 +83,6 @@ fun MainDetailLayer(visible:Boolean,onBack:()->Unit,inset:Dp=LocalWorkspaceDetai
     var shown by remember{mutableStateOf(visible)}
     var origin by remember{mutableStateOf(TouchOrigin.recentBox())}
     var source by remember{mutableStateOf<TouchOrigin.Pressed?>(null)}
-    var picture by remember{mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null)}
     // The page opened last is on top. Opening B while A is still going home used to depend on the
     // order of the two in the code, so A could shrink away over the new page.
     var depth by remember{mutableFloatStateOf(0f)}
@@ -94,7 +93,6 @@ fun MainDetailLayer(visible:Boolean,onBack:()->Unit,inset:Dp=LocalWorkspaceDetai
         if(visible) {
             if(!shown||travel.value<.02f) {
                 travel.liquid=liquid;origin=TouchOrigin.recentBox();source=TouchOrigin.recentSource();gesture.snapTo(0f)
-                picture=if(reduce)null else TouchOrigin.picture(source)
             } else launch{gesture.animateTo(0f,spring(.9f,340f))}
             depth=FluidMotion.nextDepth()
             shown=true
@@ -106,7 +104,7 @@ fun MainDetailLayer(visible:Boolean,onBack:()->Unit,inset:Dp=LocalWorkspaceDetai
             }
         } else {
             if(reduce)travel.snap(0f) else TopRate.during(view){travel.go(false){if(shown)source?.land()}}
-            shown=false;picture=null;source=null
+            shown=false;source=null
             gesture.snapTo(0f)
         }
     }
@@ -136,21 +134,26 @@ fun MainDetailLayer(visible:Boolean,onBack:()->Unit,inset:Dp=LocalWorkspaceDetai
     DisposableEffect(covering) { if (covering) DetailCover.add(); onDispose { if (covering) DetailCover.remove() } }
     val density=androidx.compose.ui.platform.LocalDensity.current
     var corner by remember{mutableStateOf(androidx.compose.ui.geometry.Offset.Zero)}
+    var screen by remember{mutableStateOf(ScreenCorners.of(view))}
     if(coversTabs&&inset==0.dp&&!reduce)DisposableEffect(origin) {
         val mine=DetailCover.Camera(travel,{gesture.value},origin?.center?.minus(corner));DetailCover.camera=mine
         onDispose{if(DetailCover.camera===mine)DetailCover.camera=null}
     }
-    BoxWithConstraints(Modifier.zIndex(depth).fillMaxSize().onGloballyPositioned{corner=it.positionInWindow()+view.windowOnScreen()}) {
+    BoxWithConstraints(Modifier.zIndex(depth).fillMaxSize().onGloballyPositioned{corner=it.positionInWindow()+view.windowOnScreen();screen=ScreenCorners.of(view)}) {
         val side=with(density){inset.toPx()}
         val whole=androidx.compose.ui.geometry.Size(constraints.maxWidth.toFloat(),constraints.maxHeight.toFloat())
         val frame=androidx.compose.ui.geometry.Rect(side,0f,whole.width,whole.height)
-        fun look()=FluidLook.of(travel,whole,frame,origin?.translate(-corner.x,-corner.y),density.density,gesture.value,pull,reduce)
-        // What lies behind steps back into the dark a little while a page travels over it.
-        Box(Modifier.fillMaxSize().padding(start=inset).drawBehind{val p=(travel.value*(1f-.55f*gesture.value)).coerceIn(0f,1f);if(p>.001f)drawRect(androidx.compose.ui.graphics.Color.Black,alpha=(if(reduce)0f else FluidMotion.DIM)*p)})
+        fun look()=FluidLook.of(travel,whole,frame,origin?.translate(-corner.x,-corner.y),density.density,gesture.value,pull,reduce,screen)
+        val ground=MaterialTheme.colorScheme.background
+        // What lies behind steps back into the dark a little while a page travels over it; the drop itself is paper first.
+        Box(Modifier.fillMaxSize().drawBehind{
+            val p=(travel.value*(1f-.55f*gesture.value)).coerceIn(0f,1f)
+            if(p>.001f&&!reduce)drawRect(androidx.compose.ui.graphics.Color.Black,androidx.compose.ui.geometry.Offset(side,0f),androidx.compose.ui.geometry.Size(size.width-side,size.height),alpha=FluidMotion.DIM*p)
+            if(p>0f&&!reduce)look().paper(this,ground)
+        })
         // A page on its way home is only a picture: it is laid out beside the screen and drawn back in
         // place, so a finger (and TalkBack) goes through it and the next page can be opened at once.
         val aside=if(visible)0 else constraints.maxWidth*3
-        val ground=MaterialTheme.colorScheme.background
         Box(Modifier.fillMaxSize().then(if(visible)Modifier else Modifier.clearAndSetSemantics{}).drawWithContent{if(aside==0)drawContent() else translate(left=-aside.toFloat()){this@drawWithContent.drawContent()}}
             .offset{androidx.compose.ui.unit.IntOffset(aside,0)}) {
         Box(Modifier.fillMaxSize().graphicsLayer{wear(look())}.padding(start=inset).background(ground)){
@@ -163,7 +166,6 @@ fun MainDetailLayer(visible:Boolean,onBack:()->Unit,inset:Dp=LocalWorkspaceDetai
                 else AdaptivePageFrame(Modifier.padding(bottom=bottom)){CompositionLocalProvider(LocalDetailPageHost provides true,LocalAppearInPlace provides true){content()}}
             }
         }
-        picture?.let{TappedPicture(it,ground,frame,{travel.liquid},{FluidMotion.morph(travel.value)},::look)}
         }
     }
 }
@@ -181,8 +183,8 @@ internal fun android.view.View.windowOnScreen():androidx.compose.ui.geometry.Off
  * link) comes from the middle of the screen.
  */
 object TouchOrigin {
-    /** A row, card or button that was pressed: what it looks like, and a small bounce when its page comes back into it. */
-    internal interface Pressed {fun picture():androidx.compose.ui.graphics.layer.GraphicsLayer?;fun land()}
+    /** A row, card or button that was pressed: it gives a small bounce when its page comes back into it. */
+    internal interface Pressed {fun land()}
     @Volatile private var x=0f
     @Volatile private var y=0f
     @Volatile private var at=0L
@@ -199,20 +201,13 @@ object TouchOrigin {
     /** The last touch if it was within [withinMs], else null. */
     fun recent(withinMs:Long=1200L):androidx.compose.ui.geometry.Offset? =
         if(at>0L&&android.os.SystemClock.uptimeMillis()-at<=withinMs)androidx.compose.ui.geometry.Offset(x,y) else null
-    /** What was tapped, or a small spot under the finger when it did not say how large it is. */
+    /** The small round spot of what was tapped that lies under the finger: pages spread out of this, not out of a whole row. */
     fun recentBox(withinMs:Long=1200L):androidx.compose.ui.geometry.Rect? {
-        val p=recent(withinMs)?:return null
-        return pressed?.takeIf{it.inflate(24f).contains(p)}?:androidx.compose.ui.geometry.Rect(p,SPOT)
+        val p=recent(withinMs)?:return null;val density=android.content.res.Resources.getSystem().displayMetrics.density
+        return FluidMotion.spot(pressed?.takeIf{it.inflate(24f).contains(p)}?:androidx.compose.ui.geometry.Rect(p,FluidMotion.SPOT_MAX_DP*density/2f),p,density)
     }
     internal fun recentSource(withinMs:Long=1200L):Pressed? {
         val p=recent(withinMs)?:return null
         return if(pressed?.inflate(24f)?.contains(p)==true)source?.get() else null
     }
-    /** The tapped thing as one picture, to turn into its page on the way. Null where pictures of layers are not to be had. */
-    internal suspend fun picture(of:Pressed?):androidx.compose.ui.graphics.ImageBitmap? {
-        if(of==null||LiquidGlassKit.softwareRenderedDevice)return null
-        return try{of.picture()?.takeIf{it.size.width in 1..6000&&it.size.height in 1..6000}?.toImageBitmap()}
-            catch(stop:CancellationException){throw stop}catch(_:Throwable){null}
-    }
-    private const val SPOT=72f
 }

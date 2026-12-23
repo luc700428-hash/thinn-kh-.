@@ -46,7 +46,7 @@ internal class Rig {
 /** What the buddy can do. [length]: seconds, 0 for something that goes on. [hit]: when a blow lands. */
 internal enum class Act(val length: Float, val hit: Float = 0f) {
     IDLE(0f), WALK(0f), RUN(0f), JUMP(0f), FALL(0f), LAND(.34f), READY(0f), WINDUP(0f), DASH(0f), PUNCH(.42f, .10f), CROSS(.42f, .10f), UPPER(.62f, .16f), SLAM(.70f, .20f), CAST(.95f, .55f), THROW(.55f, .26f),
-    GUARD(0f), PARRY(.45f), HURT(.55f), KO(1.4f), WIN(0f), EAT(1.7f), HUG(1.2f), WAVE(1.6f), SCRUB(0f), SLEEP(0f), PET(0f), SPIN(.75f), KICK(.6f, .18f), SHIVER(0f), SIT(0f), CHEER(1.3f)
+    GUARD(0f), PARRY(.45f), HURT(.55f), KO(1.4f), WIN(0f), EAT(1.7f), HUG(1.2f), WAVE(1.6f), SCRUB(0f), SLEEP(0f), PET(0f), SPIN(.75f), KICK(.6f, .18f), SHIVER(0f), SIT(0f), CHEER(1.3f), TALK(1.9f), THINK(0f), LAUGH(1.5f), CRY(0f), STARTLE(.9f), NOD(1.0f), SHY(0f), POINT(1.6f)
 }
 
 internal object Acts {
@@ -90,6 +90,14 @@ internal object Acts {
             Act.SLEEP -> { val b = wave(t, 3.8f); r.by = 11f - b * .8f; r.sy = .91f + b * .024f; r.sx = 1.06f - b * .016f; r.hands(27f, 78f - b, 73f, 78f - b); r.flx = 32f; r.frx = 68f; r.fly = 87f; r.fry = 87f; r.turn = 3f }
             Act.SPIN -> { val k = ease(t / .75f); r.turn = 360f * k; r.by = -30f * sin(k * pi); r.hands(27f, 57f, 73f, 57f); r.fist = 1f; r.sx = 1f - .06f * sin(k * pi); r.fly = 86f - 15f * sin(k * pi); r.fry = r.fly }
             Act.KICK -> { val a = keys(t, 0f, 0f, .12f, -1f, .18f, 1f, .32f, .8f, .6f, 0f); val u = max(0f, -a); val k = max(0f, a); r.turn = 9f * u - 15f * k; r.frx = 61f - 23f * u + 43f * k; r.fry = 86f - 5f * u - 26f * k; r.frr = 40f * u - 52f * k; r.hands(17f - 4f * k, 62f - 17f * k, 83f - 7f * k, 62f - 9f * k); r.by = -3f * k }
+            Act.TALK -> { val k = keys(t, 0f, 0f, .2f, 1f, 1.6f, 1f, 1.9f, 0f); val b = wave(t, .62f); r.hands(17f + 3f * k + b * 3f * k, 62f - 6f * k - b * 4f * k, 83f - 2f * k + b * 5f * k, 62f - 13f * k + b * 6f * k); r.turn = b * 4f * k; r.by = -abs(wave(t, .62f)) * 2.4f * k; r.sy = 1f + .02f * b * k; r.rr = b * 16f * k }
+            Act.THINK -> { val b = wave(t, 2.6f); r.turn = 7f + b * 1.6f; r.hands(27f, 69f, 62f, 58f + b); r.sy = 1f - b * .012f; r.sx = 1f + b * .01f; r.by = b * .8f }
+            Act.LAUGH -> { val k = keys(t, 0f, 0f, .12f, 1f, 1.25f, 1f, 1.5f, 0f); val b = abs(wave(t, .26f)); r.by = -3.4f * b * k; r.sy = 1f - .06f * b * k; r.sx = 1f + .05f * b * k; r.turn = -7f * k; r.hands(17f + 17f * k, 62f + 5f * k, 83f - 17f * k, 62f + 5f * k); r.flr = -10f * b * k; r.fly = 86f - 4f * b * k }
+            Act.CRY -> { val b = wave(t, .30f); r.by = 4f + b * .7f; r.sy = .95f + b * .012f; r.turn = wave(t, 2.1f) * 3f; r.hands(36f, 50f + b, 64f, 50f - b); r.fist = 1f }
+            Act.STARTLE -> { val k = keys(t, 0f, 0f, .07f, 1f, .30f, .9f, .9f, 0f); r.by = -13f * keys(t, 0f, 0f, .10f, 1f, .24f, 0f); r.sy = 1f + .13f * k; r.sx = 1f - .08f * k; r.bx = -4f * k; r.turn = -6f * k; r.hands(17f - 6f * k, 62f - 27f * k, 83f + 6f * k, 62f - 27f * k); r.flx = 39f - 4f * k; r.frx = 61f + 4f * k }
+            Act.NOD -> { val b = keys(t, 0f, 0f, .16f, 1f, .32f, 0f, .48f, 1f, .66f, 0f, 1f, 0f); r.by = 4.5f * b; r.sy = 1f - .07f * b; r.sx = 1f + .04f * b; r.turn = 2f * b }
+            Act.SHY -> { val b = wave(t, 1.5f); r.turn = 8f + b * 2f; r.hands(43f + b, 66f, 57f + b, 66f); r.sy = .97f; r.by = 1.5f; r.flx = 43f; r.frx = 57f + b * 2f; r.frr = 14f }
+            Act.POINT -> { val k = keys(t, 0f, 0f, .16f, 1.12f, .28f, 1f, 1.35f, 1f, 1.6f, 0f); r.rx = 83f + 18f * k; r.ry = 62f - 22f * k; r.rr = -30f * k; r.lx = 17f + 3f * k; r.turn = 7f * k; r.by = -2f * k }
             Act.SHIVER -> { val s = wave(t, .075f); r.bx = s * .9f; r.sy = .95f; r.sx = 1.02f; r.by = 3f; r.hands(33f + s, 66f, 67f + s, 66f) }
             Act.SIT -> { val b = wave(t, 2.8f); r.by = 9f + b * .5f; r.sy = .97f - b * .01f; r.hands(23f, 75f + b * .6f, 77f, 75f + b * .6f); r.flx = 33f; r.frx = 67f; r.flr = -28f; r.frr = 28f }
         }

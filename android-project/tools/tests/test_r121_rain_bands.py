@@ -16,7 +16,7 @@ class RainBandsAreToldAheadAndNumbered(unittest.TestCase):
   self.assertIn('waves.firstOrNull { it.minutes <= prefs.leadMinutes && it.mmPerHour >= prefs.minMmPerHour }',c)
   self.assertIn('ComfortStore.claimRainWave(ctx,',c)
   self.assertIn('fun claimRainWave(',c)
-  self.assertIn('val measured = reading.observed?.raining == true',c)
+  self.assertIn('val measured = seen?.rainingNow == true',c)
  def test_cards_and_sentences_number_the_bands(self):
   s=(SRC/'comfort/RainSoon.kt').read_text()
   self.assertIn('fun waveName(n: Int)',s)

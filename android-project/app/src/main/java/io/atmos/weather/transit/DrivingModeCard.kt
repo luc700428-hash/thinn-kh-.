@@ -285,7 +285,8 @@ fun DrivingModeCard(drive: DrivingMode.Drive?, ink: Color, motion: TransitMotion
             road = DrivingMode.aheads(d).map { a ->
                 val along = if (s != null && n != null) Freeways.pointAlong(n, s, d.speedKmh.coerceAtLeast(30) * a.minutes / 60.0 * 1000) else null
                 val target = along?.let { DrivingMode.Ahead(a.minutes, a.km, it.first, it.second) } ?: a
-                val slots = RainSoon.fetch(target.lat, target.lon)
+                // 26.1.006: radar and gauges where there are any; the forecast elsewhere.
+                val slots = io.atmos.weather.comfort.RainNow.outlook(target.lat, target.lon)?.slots ?: RainSoon.fetch(target.lat, target.lon)
                 val at = Instant.now().plusSeconds(a.minutes * 60L)
                 val slot = slots?.minByOrNull { kotlin.math.abs(it.at.epochSecond - at.epochSecond) }
                 val mm = slot?.mm?.times(4)

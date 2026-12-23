@@ -74,7 +74,7 @@ import kotlin.random.Random
 @Composable internal fun Portrait(house: House, me: Puppet, modifier: Modifier, near: Float = 0f, look: Look? = null, wear: Map<Slot, String>? = null, place: String? = null, tick: Int = 0, skin: Skin? = null, hero: HeroStyle? = null, shot: Shot3 = if (near > .5f) Shot3.MATE_FACE else Shot3.MATE) {
     if (Engine3.broken) { FlatPortrait(house, me, modifier, near, look, wear, place, tick, skin); return }
     val w = remember { Stage3World() }; w.shot = shot; house.fill(w, place, look = look, style = hero, wear = wear, tick = tick); val frame = remember { mutableIntStateOf(0) }
-    GameLoop(true, frame) { me.update(it); w.mateAct = me.act; w.mateSeq = me.plays; w.mateFeel = me.feeling?.name ?: if ((look ?: house.save.look).classic) null else "HAPPY"; w.heroFeel = me.feeling?.name; w.moving = me.face?.name }
+    GameLoop(true, frame) { me.update(it); w.mateAct = me.act; w.mateSeq = me.plays; w.mateFeel = me.mien?.key ?: me.feeling?.name ?: if ((look ?: house.save.look).classic) null else "HAPPY"; w.heroFeel = me.mien?.key ?: me.feeling?.name; w.moving = me.face?.name }
     Stage(w, modifier.orbit(w, true).pointerInput(Unit) { detectTapGestures { val a = listOf(Act.WAVE, Act.CHEER, Act.SPIN).random(); me.play(a); w.heroClip = listOf("wave", "cheer", "stretch", "look").random(); w.heroSeq++; house.play(Fx.BUBBLE, .6f) } })
 }
 @Composable private fun FlatPortrait(house: House, me: Puppet, modifier: Modifier, near: Float, look: Look?, wear: Map<Slot, String>?, place: String?, tick: Int, skin: Skin?) {

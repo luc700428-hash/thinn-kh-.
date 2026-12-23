@@ -78,7 +78,14 @@ internal fun say(text: String, vararg with: Pair<String, Any>): String { var t =
     /** Shows what came in, with its sound; a new level has its own. */
     fun earn(r: Reward?, quiet: Boolean = false) { r ?: return; if (r.empty && r.levels.isEmpty()) return; shown = r; shownAt++; if (r.levels.isNotEmpty()) { play(Fx.LEVEL); feel(HapticEngine.Event.CELEBRATE) } else if (!quiet) { play(Fx.COIN); feel(HapticEngine.Event.SUCCESS) } }
     fun care(c: BuddyMood.Care): String { val t = BuddyMood.care(ctx, c); mood = BuddyMood.now(ctx); return t }
-    fun play(fx: Fx, gain: Float = 1f, pitch: Float = 1f) { if (kept.sound) FxSound.play(fx, gain, pitch) }
+    fun play(fx: Fx, gain: Float = 1f, pitch: Float = 1f) { if (kept.sound) FxSound.play(fx, gain * kept.soundLoud * 1.25f, pitch) }
+    /** A syllable of whoever is speaking: each has a voice of their own, higher when glad and lower when sad. */
+    fun voice(who: Char, mien: Mien?, at: Int, guest: Int = 0) { if (!kept.sound || at % 4 != 0) return; val mood = when (mien?.key) { "sad", "regret", "tired", "lonely", "wistful", "sleepy", "worried", "sorry" -> .90f; "laugh", "beam", "excited", "giggle", "amazed", "happytears", "cheeky" -> 1.12f; "whisper", "shy" -> 1.04f; else -> 1f }; val sway = 1f + .07f * kotlin.math.sin(at * 1.7f) + .03f * kotlin.math.sin(at * 4.1f); val own = 1f + ((guest * 37) % 11 - 5) * .025f
+        when (who) { 'm' -> play(Fx.SAY_MATE, .75f, 1.06f * mood * sway); 'h' -> play(Fx.SAY_SELF, .75f, mood * sway); 'g' -> play(if (guest % 2 == 0) Fx.SAY_LOW else Fx.SAY_HIGH, .75f, own * mood * sway); 'b' -> if (at % 12 == 0) play(Fx.SAY_BEAST, .8f, .9f * sway) } }
+    /** What falls and rolls about: coins ring, stones thud, a ball bounces. */
+    fun knock(kind: Int, force: Float) { val r = .94f + .12f * kotlin.random.Random.nextFloat(); when (kind) { 0, 3 -> play(Fx.CLINK, .25f + .75f * force, r * (if (kind == 3) 1.25f else 1f)); 2 -> play(Fx.STONE, .3f + .7f * force, r); 9 -> play(Fx.PLOP, .3f + .7f * force, r); else -> play(Fx.BALL, .3f + .7f * force, r) } }
+    /** A foot comes down in place [id]. */
+    fun step(id: String, wet: Boolean, hard: Float) { val r = .92f + .16f * kotlin.random.Random.nextFloat(); play(if (wet) Fx.STEP_WATER else when (id) { "beach", "ocean", "desert" -> Fx.STEP_SAND; "frost", "aurora" -> Fx.STEP_SNOW; "market", "castle", "space", "station", "ruins", "temple", "onsen", "eye" -> Fx.STEP_STONE; "cabin" -> Fx.STEP_WOOD; else -> Fx.STEP_GRASS }, hard, r) }
     fun feel(e: HapticEngine.Event) { haptics?.play(e) }
     /** The buddy dressed as it is now. */
     fun dress(p: Puppet, armed: Boolean = false) { p.kind = kind; p.look = kept.look; p.worn.clear(); p.worn.putAll(kept.worn); p.weapon = if (armed) Journey.worn(kept, GearSlot.WEAPON)?.kind?.id ?: "stick" else null }

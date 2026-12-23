@@ -12,3 +12,13 @@ import android.provider.Settings
 fun stillAnimations(context: Context) {
     Settings.Global.putFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
 }
+
+/**
+ * Pictures that never rest (falling rain, seismic waves) ask for the next frame for ever, and Robolectric
+ * then hands them one at once and moves its clock along: idleFor() has no end but chance. With frames that
+ * come every 16 ms of its clock, as on a phone, it ends when its time is over.
+ */
+fun steadyFrames() {
+    org.robolectric.shadows.ShadowChoreographer.setPaused(true)
+    org.robolectric.shadows.ShadowChoreographer.setFrameDelay(java.time.Duration.ofMillis(16))
+}

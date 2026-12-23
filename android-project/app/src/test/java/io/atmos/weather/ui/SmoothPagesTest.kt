@@ -42,8 +42,9 @@ import java.time.Duration
 @LooperMode(LooperMode.Mode.PAUSED)
 class SmoothPagesTest : IPadFixture() {
     private val w = 824; private val h = 1830; private val step = 8L
-    private class Result(val changes: Long, val still: List<Float>, val scroll: List<Float>, val scrollChanges: Long)
+    private class Result(val changes: Long, val still: List<Float>, val scroll: List<Float>, val scrollChanges: Long, val opening: Float, val painting: Float)
 
+    private var brief = false
     private fun measure(name: String, content: @Composable () -> Unit): Result {
         val c = RuntimeEnvironment.getApplication(); c.getSharedPreferences("thinn_settings", 0).edit().putBoolean("reduce_motion", false).putBoolean("sound_enabled", false).commit()
         val ui = androidx.compose.ui.platform.AndroidUiDispatcher.Main[kotlin.coroutines.ContinuationInterceptor]!!
@@ -52,6 +53,7 @@ class SmoothPagesTest : IPadFixture() {
         ShadowChoreographer.setPaused(true); ShadowChoreographer.setFrameDelay(Duration.ofMillis(step))
         val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup(); val a = controller.get(); val view = ComposeView(a)
         try {
+            val opened = System.nanoTime(); var opening = 0f
             view.setContent { ThinnAppTheme { AdaptiveWindowProvider { content() } } }
             val parent = FrameLayout(a).apply { addView(view, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)) }; a.setContentView(parent)
             val sheet = android.graphics.RenderNode("page").apply { setPosition(0, 0, w, h) }
@@ -62,7 +64,10 @@ class SmoothPagesTest : IPadFixture() {
                 parent.draw(sheet.beginRecording()); sheet.endRecording(); return (System.nanoTime() - began) / 1e6f
             }
             fun changes() = Recomposer.runningRecomposers.value.sumOf { it.changeCount }
+            var sum = 0f; repeat(12) { val f = frame(); opening = maxOf(opening, f); sum += f }; if (brief || System.nanoTime() < opened) return Result(0, emptyList(), emptyList(), 0, opening, sum)
             repeat(600) { frame() }
+            // What the graphics chip has to paint for one frame, painted here by the processor: only good for comparing pages.
+            val painting = if (System.getenv("THINN_PAINT") != null) paint(parent) { frame() } else 0f
             val writers = java.util.TreeMap<String, Int>()
             val watch = if (System.getenv("THINN_WRITERS") == null) null else androidx.compose.runtime.snapshots.Snapshot.registerGlobalWriteObserver { s ->
                 val at = Throwable().stackTrace.filter { it.className.startsWith("io.atmos") && !it.className.contains("SmoothPages") }.take(2).joinToString(" < ") { it.className.substringAfterLast('.') + ":" + it.lineNumber }.ifEmpty { Throwable().stackTrace.drop(3).take(9).joinToString(" < ") { it.className.substringAfterLast('.') + "." + it.methodName } }
@@ -76,8 +81,14 @@ class SmoothPagesTest : IPadFixture() {
             if (System.getenv("THINN_HOME") != null) { val dir = File("build/motion-films/show-${name.replace(' ', '-')}").apply { deleteRecursively(); mkdirs() }; var n = 0
                 fun shot() = photograph(parent, File(dir, "%04d.jpg".format(n++)))
                 repeat(230) { frame(); frame(); shot() }; y = h * .8f; touch(MotionEvent.ACTION_DOWN); repeat(30) { y -= 13f; touch(MotionEvent.ACTION_MOVE); frame(); y -= 13f; touch(MotionEvent.ACTION_MOVE); frame(); shot() }; touch(MotionEvent.ACTION_UP); repeat(110) { frame(); frame(); shot() } }
-            swipe(); val mid = changes(); val scroll = swipe() + swipe(); return Result(idle, still, scroll, changes() - mid)
+            swipe(); val mid = changes(); val scroll = swipe() + swipe(); return Result(idle, still, scroll, changes() - mid, opening, painting)
         } finally { view.disposeComposition(); controller.pause().stop().destroy(); ShadowChoreographer.setFrameDelay(delay); ShadowChoreographer.setPaused(wasPaused) }
+    }
+    private fun paint(root: View, step: () -> Unit): Float {
+        val reader = android.media.ImageReader.newInstance(w, h, android.graphics.PixelFormat.RGBA_8888, 2); val node = android.graphics.RenderNode("paint").apply { setPosition(0, 0, w, h) }
+        val r = android.graphics.HardwareRenderer().apply { setSurface(reader.surface); setContentRoot(node); isOpaque = true }; val out = ArrayList<Float>()
+        repeat(9) { step(); root.draw(node.beginRecording()); node.endRecording(); val t = System.nanoTime(); r.createRenderRequest().setWaitForPresent(true).syncAndDraw(); out += (System.nanoTime() - t) / 1e6f; reader.acquireNextImage()?.close() }
+        r.destroy(); reader.close(); return out.sorted()[4]
     }
     /** For the design review (THINN_FILM=1): the page as a phone's own renderer draws it. */
     private fun photograph(root: View, to: File) {
@@ -115,8 +126,10 @@ class SmoothPagesTest : IPadFixture() {
         val only = System.getenv("THINN_PAGES")?.split(','); val lines = ArrayList<String>(); val restless = ArrayList<String>()
         for ((name, page) in pages) {
             if (only != null && name !in only) continue
+            // THINN_OPEN=1: only how long a page keeps the phone busy when it opens, once everything has been used before.
+            if (System.getenv("THINN_OPEN") != null) { repeat(5) { brief = true; measure(name, page) }; val r = measure(name, page); brief = false; lines += "%-12s opening %.1f ms, first twelve frames %.1f ms".format(name, r.opening, r.painting); continue }
             val r = measure(name, page)
-            lines += "%-12s idle recompositions in 240 frames: %4d   still %.2f / %.2f ms   scroll %.2f / %.2f / max %.2f ms, recompositions %d".format(name, r.changes, r.still.at(.5f), r.still.at(.95f), r.scroll.at(.5f), r.scroll.at(.95f), r.scroll.at(1f), r.scrollChanges)
+            lines += "%-12s idle recompositions in 240 frames: %4d   still %.2f / %.2f ms   scroll %.2f / %.2f / max %.2f ms, recompositions %d   opening %.1f ms   painting %.0f ms".format(name, r.changes, r.still.at(.5f), r.still.at(.95f), r.scroll.at(.5f), r.scroll.at(.95f), r.scroll.at(1f), r.scrollChanges, r.opening, r.painting)
             if (r.changes > 12) restless += "$name ${r.changes}"
         }
         stores.forEach { it.clear() }

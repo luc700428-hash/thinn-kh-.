@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -51,23 +52,24 @@ internal object TopRate {
     }
 }
 
-/** What was tapped, lying over the page it opened and dissolving into it on the way (and out of it on the way back). */
-@Composable internal fun TappedPicture(picture:ImageBitmap,ground:Color,frame:Rect,liquid:()->Boolean,morph:()->Float,look:()->FluidLook) {
-    Box(Modifier.fillMaxSize().graphicsLayer{val m=morph();if(m<=.001f){alpha=0f} else {wear(look());alpha*=m}}.drawBehind{drawTapped(picture,ground,frame,liquid())})
-}
-private fun DrawScope.drawTapped(picture:ImageBitmap,ground:Color,frame:Rect,liquid:Boolean) {
-    drawRect(ground,frame.topLeft,frame.size)
-    // As a card it keeps its shape at the head of the page; as liquid it is bent with the whole of it.
-    val high=if(liquid)frame.height else picture.height*frame.width/picture.width
-    drawImage(picture,dstOffset=IntOffset(frame.left.toInt(),frame.top.toInt()),dstSize=IntSize(frame.width.toInt().coerceAtLeast(1),high.toInt().coerceAtLeast(1)))
-}
-
 /** Where in a full-window page the sheet itself lies, told by the sheet ([fluidFrame]): only that grows out of what was tapped. */
-internal val LocalFluidFrame=staticCompositionLocalOf<((Rect)->Unit)?>{null}
+internal class FluidFrame(private val tell:(Rect)->Unit) {
+    var page:androidx.compose.ui.layout.LayoutCoordinates?=null
+    private var last:Rect?=null
+    fun found(sheet:androidx.compose.ui.layout.LayoutCoordinates) {
+        val on=page?.takeIf{it.isAttached&&sheet.isAttached}?:return
+        // Measured on the page itself, never on the screen: the page is being scaled meanwhile, and a
+        // place that follows the scale that follows the place would never come to rest.
+        val r=on.localBoundingBoxOf(sheet,clipBounds=false);val was=last
+        if(was!=null&&maxOf(kotlin.math.abs(was.left-r.left),kotlin.math.abs(was.top-r.top),maxOf(kotlin.math.abs(was.right-r.right),kotlin.math.abs(was.bottom-r.bottom)))<.5f)return
+        last=r;tell(r)
+    }
+}
+internal val LocalFluidFrame=staticCompositionLocalOf<FluidFrame?>{null}
 /** Marks the sheet inside a transparent full-window page. */
 @Composable internal fun Modifier.fluidFrame():Modifier {
-    val tell=LocalFluidFrame.current?:return this
-    return onGloballyPositioned{val a=it.localToWindow(Offset.Zero);val b=it.localToWindow(Offset(it.size.width.toFloat(),it.size.height.toFloat()));tell(Rect(a.x,a.y,b.x,b.y))}
+    val frame=LocalFluidFrame.current?:return this
+    return onGloballyPositioned{frame.found(it)}
 }
 
 /**
@@ -82,29 +84,31 @@ internal val LocalFluidFrame=staticCompositionLocalOf<((Rect)->Unit)?>{null}
     var pull by mutableStateOf(Offset.Zero)
     var origin by mutableStateOf<Rect?>(null)
     var source:TouchOrigin.Pressed?=null
-    var picture by mutableStateOf<ImageBitmap?>(null)
     /** The page's corner on the screen and its size, and the sheet's place in it. */
     var corner by mutableStateOf(Offset.Zero)
     var size=Size.Zero
     var frame by mutableStateOf<Rect?>(null)
     var density=1f
-    var ground=Color.Transparent
+    /** How round this screen is. */
+    var screen=ScreenCorners.NONE
     var reduce=false
     var layer:GraphicsLayer?=null
     var context:GraphicsContext?=null
+    /** What the page is written on, seen before the page itself. */
+    var paper=Color.White
     /** It had a window of its own, which takes a moment to vanish. */
     var windowed=false
     /** The landing place inside this page's own window, which leaves with it. */
     var own:FluidLanding.Host?=null
     private var gone=false
-    fun look(at:Offset=corner)=FluidLook.of(travel,size,frame,origin?.translate(-at.x,-at.y),density,gesture.value,pull,reduce)
+    fun look(at:Offset=corner)=FluidLook.of(travel,size,frame,origin?.translate(-at.x,-at.y),density,gesture.value,pull,reduce,screen)
     fun leave() {
         if(gone)return;gone=true
         val to=FluidLanding.under(own)
         if(to==null||reduce||layer==null||size.width<=0f||travel.value<.02f||LiquidGlassKit.softwareRenderedDevice||!to.take(this))release()
     }
     fun release() {
-        val c=context;val l=layer;layer=null;picture=null
+        val c=context;val l=layer;layer=null
         if(c!=null&&l!=null)runCatching{c.releaseGraphicsLayer(l)}
     }
 }
@@ -114,7 +118,6 @@ internal object FluidLanding {
     class Host(private val scope:CoroutineScope,private val view:View) {
         val homing=mutableStateListOf<FluidShot>()
         var corner by mutableStateOf(Offset.Zero)
-        private val cards=HashMap<FluidShot,GraphicsLayer>()
         fun take(shot:FluidShot):Boolean {
             if(!view.isAttachedToWindow)return false
             homing.add(shot)
@@ -128,7 +131,7 @@ internal object FluidLanding {
             }
             return true
         }
-        private fun drop(shot:FluidShot) {homing.remove(shot);cards.remove(shot)?.let{c->runCatching{shot.context?.releaseGraphicsLayer(c)}};shot.release()}
+        private fun drop(shot:FluidShot) {homing.remove(shot);shot.release()}
         fun clear() {homing.toList().forEach(::drop)}
         fun DrawScope.draw() {
             for(shot in homing) {
@@ -137,13 +140,7 @@ internal object FluidLanding {
                 drawRect(Color.Black,alpha=FluidMotion.DIM*(shot.travel.value*(1f-.55f*shot.gesture.value)).coerceIn(0f,1f))
                 val look=shot.look()
                 translate(by.x,by.y) {
-                    layer.wear(look);drawLayer(layer)
-                    val m=FluidMotion.morph(shot.travel.value);val tapped=shot.picture
-                    if(m>.001f&&tapped!=null) {
-                        val card=cards[shot]?:runCatching{shot.context?.createGraphicsLayer()}.getOrNull()?.also{c->
-                            cards[shot]=c;c.record(this,layoutDirection,IntSize(shot.size.width.toInt(),shot.size.height.toInt())){drawTapped(tapped,shot.ground,shot.frame?:Rect(Offset.Zero,shot.size),shot.travel.liquid)}}
-                        if(card!=null){card.wear(look,m);drawLayer(card)}
-                    }
+                    look.paper(this,shot.paper);layer.wear(look);drawLayer(layer)
                 }
             }
         }
@@ -168,13 +165,13 @@ internal object FluidLanding {
 
 @Composable internal fun FluidPage(onBack:(()->Unit)?,shot:FluidShot=remember{FluidShot()},content:@Composable ()->Unit) {
     val reduce=rememberAppleReduceMotion();val view=LocalView.current;val density=LocalDensity.current;val context=LocalGraphicsContext.current
-    val ground=androidx.compose.material3.MaterialTheme.colorScheme.background;val liquid=rememberLiquidPages();val scope=rememberCoroutineScope()
+    val liquid=rememberLiquidPages();val scope=rememberCoroutineScope()
     val haptics=io.atmos.weather.haptics.LocalHapticEngine.current
     val layer=remember{runCatching{context.createGraphicsLayer()}.getOrNull().also{shot.layer=it;shot.context=context;shot.origin=TouchOrigin.recentBox();shot.source=TouchOrigin.recentSource();shot.travel.liquid=liquid}}
-    SideEffect{shot.density=density.density;shot.reduce=reduce;shot.ground=ground}
+    val paper=androidx.compose.material3.MaterialTheme.colorScheme.background
+    SideEffect{shot.density=density.density;shot.reduce=reduce;shot.paper=paper}
     LaunchedEffect(Unit) {
         if(reduce)shot.travel.snap(1f) else {
-            shot.picture=if(shot.frame==null)TouchOrigin.picture(shot.source) else null
             repeat(2){withFrameNanos{}}
             TopRate.during(view){shot.travel.go(true){haptics?.play(io.atmos.weather.haptics.HapticEngine.Event.LAND)}}
         }
@@ -196,17 +193,21 @@ internal object FluidLanding {
             scope.launch{shot.gesture.animateTo(0f,spring(.82f,380f))};throw cancel
         }
     }
-    Box(Modifier.fillMaxSize().onGloballyPositioned{shot.corner=it.positionInWindow()+view.windowOnScreen();shot.size=it.size.toSize()}
+    Box(Modifier.fillMaxSize().onGloballyPositioned{shot.corner=it.positionInWindow()+view.windowOnScreen();shot.size=it.size.toSize();shot.screen=ScreenCorners.of(view)}
         .drawBehind {
             // Under a sheet the page below stays dimmed; a full page only needs it on the way.
             val sheet=shot.frame!=null;val p=if(reduce)1f else (shot.travel.value*(1f-.55f*shot.gesture.value)).coerceIn(0f,1f)
             if(p>.001f&&(sheet||!reduce&&(!shot.travel.grown.whole||shot.gesture.value>0f)))drawRect(Color.Black,alpha=FluidMotion.DIM*p)
+            if(!reduce&&p>0f)shot.look().paper(this,paper)
         }) {
         Box(Modifier.fillMaxSize().graphicsLayer{wear(shot.look())}.drawWithContent {
-            if(layer==null||layer.isReleased)drawContent() else {layer.record{this@drawWithContent.drawContent()};drawLayer(layer)}
+            // Its picture is only needed for the way home, which emulators that draw in software leave out.
+            if(layer==null||layer.isReleased||LiquidGlassKit.softwareRenderedDevice)drawContent() else {layer.record{this@drawWithContent.drawContent()};drawLayer(layer)}
         }) {
-            CompositionLocalProvider(LocalAppearInPlace provides true,LocalFluidFrame provides {r:Rect->shot.frame=r.translate(-(shot.corner-view.windowOnScreen()))}){content()}
+            val frame=remember{FluidFrame{shot.frame=it}}
+            Box(Modifier.fillMaxSize().onPlaced{frame.page=it}) {
+                CompositionLocalProvider(LocalAppearInPlace provides true,LocalFluidFrame provides frame){content()}
+            }
         }
-        shot.picture?.let{TappedPicture(it,ground,Rect(Offset.Zero,shot.size),{shot.travel.liquid},{FluidMotion.morph(shot.travel.value)}){shot.look()}}
     }
 }

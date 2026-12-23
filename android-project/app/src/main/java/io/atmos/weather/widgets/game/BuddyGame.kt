@@ -32,6 +32,8 @@ class BuddySave {
     var moved = false
     /** Its own name and looks, and the adventure. */
     var name = ""; var look = Look(); internal var hero = HeroStyle(); var trip = JourneySave(); var sound = true
+    /** How loud the game's music and its sounds are, 0…1. */ var musicLoud = .7f; var soundLoud = .8f
+    /** Looks put aside: what one has made and wants back some day. */ internal val shelf = ArrayList<SavedLook>()
 
     val level: Int get() = BuddyGame.levelAt(xp)
 
@@ -45,7 +47,7 @@ class BuddySave {
         put("today", today); put("done", map(done)); put("claimed", JSONArray(claimed.toList()))
         put("ever", map(ever)); put("medals", map(medals)); put("best", map(best))
         put("eventKey", eventKey); put("tokens", tokens); put("away", away); put("moved", moved)
-        put("name", name); put("look", look.json()); put("hero", hero.json()); put("trip", trip.json()); put("sound", sound)
+        put("name", name); put("look", look.json()); put("hero", hero.json()); put("trip", trip.json()); put("sound", sound); put("musicLoud", musicLoud.toDouble()); put("soundLoud", soundLoud.toDouble()); if (shelf.isNotEmpty()) put("shelf", org.json.JSONArray().also { a -> shelf.forEach { a.put(it.json()) } })
     }.toString()
     private fun map(m: Map<String, Int>) = JSONObject().also { o -> m.forEach { (k, v) -> o.put(k, v) } }
 
@@ -63,7 +65,7 @@ class BuddySave {
             s.sinceSsr = o.optInt("sinceSsr"); s.sinceSr = o.optInt("sinceSr"); s.pulls = o.optInt("pulls")
             s.today = o.optLong("today"); map("done", s.done); list("claimed", s.claimed); map("ever", s.ever); map("medals", s.medals); map("best", s.best)
             s.eventKey = o.optString("eventKey"); s.tokens = o.optInt("tokens").coerceAtLeast(0); s.away = o.optLong("away"); s.moved = o.optBoolean("moved")
-            s.name = BuddyGame.cleanName(o.optString("name")); s.look = Look.from(o.optJSONObject("look")); s.hero = HeroStyle.from(o.optJSONObject("hero")); s.trip = JourneySave.from(o.optJSONObject("trip")); s.sound = o.optBoolean("sound", true)
+            s.name = BuddyGame.cleanName(o.optString("name")); s.look = Look.from(o.optJSONObject("look")); s.hero = HeroStyle.from(o.optJSONObject("hero")); s.musicLoud = o.optDouble("musicLoud", .7).toFloat().takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: .7f; s.soundLoud = o.optDouble("soundLoud", .8).toFloat().takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: .8f; o.optJSONArray("shelf")?.let { a -> for (i in 0 until minOf(a.length(), SavedLook.MOST)) SavedLook.from(a.optJSONObject(i))?.let { s.shelf += it } }; s.trip = JourneySave.from(o.optJSONObject("trip")); s.sound = o.optBoolean("sound", true)
             return s
         }
     }

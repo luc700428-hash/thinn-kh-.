@@ -256,7 +256,31 @@ drag(-640f)
             fun drawOwn() { layout(own); android.graphics.RenderNode("own").apply { setPosition(0, 0, w, h); own.draw(beginRecording()); endRecording() } }
             repeat(90) { run(frameMs, 100_000); drawOwn() }
             open = false; run(40, 1); assertEquals("handed over", 1, FluidLanding.under(null)!!.homing.size)
-            run(700, 5); assertEquals("arrived", 0, FluidLanding.under(null)!!.homing.size); shot("home.png")
+            run(700, 5)
+            // The picture of the closed window is handed over beside the frames: a slow machine needs a few more of them.
+            var more = 0; while (FluidLanding.under(null)!!.homing.isNotEmpty() && more++ < 40) { Thread.sleep(25); run(100, 100_000) }
+            assertEquals("arrived", 0, FluidLanding.under(null)!!.homing.size); shot("home.png")
+        }
+    }
+
+    /** 26.1.005 on the emulator: the sheet measured itself inside the page that was still growing, and never came to rest. */
+    @Test fun aSheetComesToRest() {
+        var open by mutableStateOf(false)
+        film("sheet", dark = false, content = {
+            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) { EverydayToolsSheet(if (open) "氣象單位換算" else null) { open = false }; PagesComingHome() }
+        }) {
+            run(200, 100_000); open = true; run(32, 100_000)
+            val own = org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView
+            fun drawOwn() { layout(own); android.graphics.RenderNode("own").apply { setPosition(0, 0, w, h); own.draw(beginRecording()); endRecording() } }
+            var changes = 0; val seen = LinkedHashSet<String>()
+            val stop = androidx.compose.runtime.snapshots.Snapshot.registerApplyObserver { c, _ -> changes++; c.forEach { seen += it.toString().take(160) } }
+            try {
+                repeat(400) { run(frameMs, 100_000); drawOwn() }
+                println("changes on the way $changes"); changes = 0; seen.clear()
+                repeat(120) { run(frameMs, 100_000); drawOwn() }
+                println("changes at rest $changes: $seen")
+                assertTrue("$changes changes at rest: $seen", changes <= 2)
+            } finally { stop.dispose() }
         }
     }
 

@@ -38,15 +38,15 @@ def models(name):
 class BuddyWorld(unittest.TestCase):
     def test_every_shape_the_game_asks_for_is_packed(self):
         hero, folk, things, props = (models(n) for n in ('hero', 'folk', 'things', 'props'))
-        self.assertEqual({f'hair{i}' for i in range(8)} | {'body', 'cape', 'plates'}, hero['hero'][3])
+        self.assertEqual({'body', 'cape', 'plates', 'cap', 'capfull'} | {f'bang{i}' for i in range(10)} | {f'side{i}' for i in range(1, 6)} | {f'rear{i}' for i in range(16)} | {f'ear{i}' for i in range(1, 11)} | {f'tail{i}' for i in range(1, 4)}, hero['hero'][3] - {'side0', 'ear0'})
         self.assertEqual({'spirit', 'puff', 'drop', 'spike', 'ghost', 'snowball', 'hail', 'flame', 'twister', 'typhoon'}, set(folk))
         for weapon in ('stick', 'umbrella', 'hammer', 'ice', 'thunder', 'rainbow', 'blade'):
             self.assertIn(weapon, things)
         for prop in ('coin', 'gift', 'star', 'ball', 'tub', 'duck', 'cloud', 'crystal', 'machine', 'capsule'):
             self.assertIn(prop, props)
         self.assertIn('crank', props['machine'][2]); self.assertIn('glass', props['machine'][3])
-        # A phone draws one hero, one companion and one beast at a time.
-        self.assertLess(hero['hero'][0], 90_000)
+        # All styles together; only the parts somebody wears are shaped and drawn.
+        self.assertLess(hero['hero'][0], 160_000)
         for m in (folk, things, props):
             for name, (points, *_rest) in m.items():
                 self.assertLess(points, 40_000, name)

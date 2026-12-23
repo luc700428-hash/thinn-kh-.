@@ -378,7 +378,8 @@ class RenderingRegressionTest {
             compose.onAllNodes(clockResult).assertCountEquals(1)
             compose.onNode(clockResult).assertIsDisplayed()
             compose.onNodeWithText("海洋與天文").assertDoesNotExist()
-            compose.onNode(clockResult).performClick();frame()
+            // The sheet's window comes up in the first stretch and grows out of the result in the second.
+            compose.onNode(clockResult).performClick();frame();frame()
             compose.onNodeWithText("臺北").assertIsDisplayed()
             compose.onNodeWithText("東京").assertIsDisplayed()
             compose.onNodeWithText("×").performClick();frame()

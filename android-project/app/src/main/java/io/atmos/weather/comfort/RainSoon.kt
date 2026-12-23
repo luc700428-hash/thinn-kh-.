@@ -111,8 +111,20 @@ object RainSoon {
                        /** r120: raining by the gauges while the forecast expected no rain: when it stops is unknown. */
                        val stopUnknown: Boolean = false,
                        /** r121: bands of rain the gauges watched move this way, soonest first. */
-                       val waves: List<RainGauges.Approach> = emptyList()) {
-        val dry get() = !rainingNow && startsInMin == null
+                       val waves: List<RainGauges.Approach> = emptyList(),
+                       /** 26.1.006: the chance (%) of what is said here, where radar and gauges were asked. */
+                       val chance: Int? = null,
+                       /** Rain close by that may or may not reach this very spot. */
+                       val maybe: Boolean = false,
+                       /** Only a forecast says it rains now; nobody measured it. */
+                       val guess: Boolean = false,
+                       /** When the radar picture was taken that this rests on. */
+                       val radarAt: Instant? = null,
+                       /** When the two-minute rain radar last looked, where the minutes come from it. */
+                       val fastAt: Instant? = null,
+                       /** The person said what it is like where they are. */
+                       val told: Boolean = false) {
+        val dry get() = !rainingNow && startsInMin == null && !maybe
         /** The rain that starts first is the first band the gauges saw coming (not the forecast). */
         val waveLed get() = !rainingNow && waves.isNotEmpty() && startsInMin == waves.first().minutes
         /**
@@ -135,10 +147,16 @@ object RainSoon {
                 return if (later.isEmpty()) "雨帶正朝你這裡移動，約 ${roundTo5(first.minutes)} 分鐘後開始下${strength(first.mmPerHour)}"
                     else "第一波雨帶約 ${roundTo5(first.minutes)} 分鐘後到，下${strength(first.mmPerHour)}$later"
             }
+            // Minutes from the two-minute radar are said as they are, the others by fives.
+            fun minutes(m: Int) = if (fastAt != null) m.coerceAtLeast(1) else roundTo5(m)
             return when {
-                dry -> "接下來兩小時不會下雨"
+                guess -> "預報說這一帶可能有雨，還沒有量到"
+                maybe -> "附近有雨，這裡可能飄幾滴，機率 ${chance ?: 40}%"
+                dry -> if ((chance ?: 0) >= 25) "接下來兩小時降雨機率 $chance%" else "接下來兩小時不會下雨"
+                radarAt != null && stopUnknown -> "正在下${strength(peakMmPerHour)}，還看不出什麼時候停"
+                radarAt != null && !rainingNow -> "約 ${minutes(startsInMin!!)} 分鐘後可能開始下${strength(peakMmPerHour)}，機率 ${chance ?: 50}%"
                 stopUnknown -> "正在下${strength(peakMmPerHour)}，預報還看不出什麼時候停"
-                rainingNow && stopsInMin != null -> "正在下${strength(peakMmPerHour)}，約 ${roundTo5(stopsInMin)} 分鐘後停"
+                rainingNow && stopsInMin != null -> "正在下${strength(peakMmPerHour)}，約 ${minutes(stopsInMin)} 分鐘後停"
                 rainingNow -> "正在下${strength(peakMmPerHour)}，接下來兩小時都會持續"
                 stopsInMin != null -> "約 ${roundTo5(startsInMin!!)} 分鐘後開始下${strength(peakMmPerHour)}，持續約 ${roundTo5(stopsInMin - startsInMin)} 分鐘"
                 else -> "約 ${roundTo5(startsInMin!!)} 分鐘後開始下${strength(peakMmPerHour)}" + (if (horizon > 0) "，之後持續一陣子" else "")

@@ -7,7 +7,7 @@ import kotlin.random.Random
 enum class Belief(val label: String, val other: String) { MEMORY("記得", "遺忘"), FAITH("相信", "懷疑"), STAY("留下", "離開"), COMPANY("一起", "獨自") }
 
 /** One answer: what is said, which way it leans (+1 the first side, -1 the other), and what follows. */
-class Answer(val text: String, val belief: Belief, val way: Int, val echo: String = "")
+class Answer(val text: String, val belief: Belief, val way: Int, val echo: String = "", val stage: Story.Line? = null)
 /** A forecast that asks something. [key] never changes: it is how a save remembers the answer. */
 class Chapter(val key: String, val title: String, val place: String, val beasts: List<Beast>, val boss: Beast, val opening: List<String>, val question: String, val answers: List<Answer>, val closing: String)
 
@@ -17,8 +17,12 @@ class StorySave { var chapter = 0; val answers = LinkedHashMap<String, Int>(); v
 /**
  * 《沒有人看見的天氣》. Weather only happens once somebody has looked up; what nobody saw falls to the
  * back of the sky, and the buddy is one of those days. Twelve written chapters, each a question
- * without a right answer. After them the echoes: chapters put together from the person's own answers,
- * their beliefs and the answers they did not give, without end.
+ * without a right answer. After them the road: people met on it, each looking for something, for as
+ * long as one walks. Such a story has three chapters – the meeting, the clue, the answer – and is put
+ * together from who it is (84), what they look for (12), which weather is in the way (9) and what
+ * nobody knew (8): 72,576 stories, and none comes twice before all have been told. What was promised
+ * in the first chapter is remembered in the third, the clue and the hint of the second come true in
+ * it, and the one who was helped writes a card that arrives at the next beginning.
  */
 object Story {
     private fun a(text: String, belief: Belief, way: Int, echo: String = "") = Answer(text, belief, way, echo)
@@ -49,7 +53,6 @@ object Story {
         Chapter("day", "你是哪一天", "aurora", listOf(Beast.GHOST, Beast.HAIL), Beast.TYPHOON, listOf("門的最後面，是一個很普通的下午。沒有雨，也沒有特別的雲。", "{name}說：「我想起來了。我是你低頭的那一天。」", "「那天你很累，沒有抬頭。所以我一直在等，等你看我一眼。」"),
             "找回那一天之後，{name}要去哪裡？", listOf(a("留在我身邊。", S, 1, "牠說好，又補了一句：「可是偶爾也要看看今天的天空。」"), a("回到天上，當一場真正的天氣。", S, -1, "那天傍晚的雲特別像牠。隔天早上，牠又坐在你旁邊：「上班也可以通勤啊。」"), a("去找其他沒有被看見的日子。", F, 1, "牠背起小背包：「那要快一點，沒有人看見的天氣，比看見的多很多。」")), "門關上的時候，你聽見後面還有很多扇門，一扇一扇打開。"))
 
-    val echoTitles = listOf("第二次抬頭", "沒寄出的雷", "遲到的晴天", "一半的霧", "反過來的雨", "雲的遺失物", "多出來的一分鐘", "沒有方向的風", "夢見雪的沙漠", "替別人下的雨", "安靜的雷", "星星的草稿", "還沒發生的黃昏", "借住的月光", "忘記降落的雨", "倒著走的影子")
     val echoOpenings = listOf("有一扇門自己打開了。門後的天氣，沒有名字。", "今天的天空長得像一個問題。", "{name}撿到一張預報，日期是昨天，內容是明天。", "路邊有人在賣二手的晴天，標籤上寫著：用過一次，還很新。", "雨下到一半停在空中，像是忘了自己要說什麼。", "有一朵雲一直跟著你們。它說它迷路了，但不想回家。",
         "夜裡傳來敲門聲。門外是一陣風，它說它只是想確認有人在。", "天空少了一塊。缺口的形狀，剛好和你們認識的某個人一樣。", "所有的時鐘都停在同一刻，只有雲還在走。", "{name}說牠做了一個夢，夢見自己不是天氣，而是看天氣的人。", "山頂有一座郵筒，收信人都寫著：以後的我。", "地上的水窪裡，是另一片天空，而且正在下雪。")
     val echoQuestions = listOf(
@@ -71,28 +74,48 @@ object Story {
     val leaning = listOf("你記得的事太多，門認得你，自己先開了。" to "你走過的地方很乾淨，連腳印都沒有怨言。", "相信走在前面，替你們把霧推開。" to "懷疑走在後面，替你們數有沒有少了什麼。", "這裡的椅子都替你留著。" to "你的鞋子比你先醒來。", "影子比人還要多，沒有人問為什麼。" to "安靜是你帶來的客人，大家都對它很有禮貌。")
     /** The answers that were not given come back. */
     val returned = listOf("怪獸擋在路中央。它說：「我是你沒有選的那句話：{answer}」", "牆上有一行字，是很久以前你沒有說出口的：{answer}", "有人替你說出了另一個答案：{answer}", "{name}在口袋裡找到一張紙條，上面寫著：{answer}")
-    private val places = listOf("meadow", "beach", "castle", "mist", "frost", "valley", "desert", "market", "eye", "aurora", "sakura", "ocean", "space", "camp", "moon", "onsen")
+    internal val places = listOf("meadow", "beach", "castle", "mist", "frost", "valley", "desert", "market", "eye", "aurora", "sakura", "ocean", "space", "camp", "moon", "onsen")
 
-    /** One line of the story: the text as written, and the answer to be put into it, if any. */
-    class Line(val text: String, val answer: String? = null)
-    class Told(val chapter: Chapter, val lines: List<Line>, val echo: Boolean)
+    /**
+     * One line of the story: the text as written, and the answer to be put into it, if any. [who] says it
+     * or is what it is about – n the road itself, g the guest, m the companion, h the traveller, b the
+     * beast – with which expression ([mien]) and movement ([act]).
+     */
+    class Line(val text: String, val answer: String? = null, val who: Char = 'n', val mien: String? = null, val act: String? = null)
+    /** [before]: told after the last fight, before the question. [over]: the words over the title; [guest]: who walks along. */
+    class Told(val chapter: Chapter, val lines: List<Line>, val echo: Boolean, val before: List<Line> = emptyList(), val closing: Line = Line(chapter.closing), val over: String = "第 {n} 章", val guest: Int = -1, val foe: Beast? = null)
+
+    const val WRITTEN = 12
+    /** The parts of one story of the road. */
+    class Plot(val guest: Int, val wish: Int, val trouble: Int, val truth: Int)
+    val plots: Int get() = Tales.guests.size * Tales.wishes.size * Tales.troubles.size * Tales.truths.size
+    /** Story [i] of the road for this save: walks through every plot once, and nothing that made up one story is in the next. */
+    fun plot(seed: Long, i: Int): Plot { val r = Random(seed * 31 + 7); val size = intArrayOf(Tales.guests.size, Tales.wishes.size, Tales.troubles.size, Tales.truths.size); val all = plots
+        val first = (1 until size[0] - 1).filter { a -> size.all { gcd(a, it) == 1 } }.random(r); var step = first; var unit = size[0]; for (k in 1..3) { step += unit * (1 + r.nextInt(size[k] - 2)); unit *= size[k] }
+        var x = Math.floorMod(r.nextInt(all) + step.toLong() * i, all.toLong()).toInt(); val g = x % size[0]; x /= size[0]; val w = x % size[1]; x /= size[1]; val b = x % size[2]; x /= size[2]; return Plot(g, w, b, x) }
+    private fun gcd(a: Int, b: Int): Int = if (b == 0) a else gcd(b, a % b)
 
     /** Chapter [n] (0 the first) for this save. The same save always gets the same chapter, however often it is opened. */
     fun chapter(n: Int, s: StorySave): Told {
-        written.getOrNull(n)?.let { c -> return Told(c, c.opening.map { Line(it) }, false) }
-        val r = Random(s.seed xor (n * 0x9E3779B9L)); val before = Random(s.seed xor ((n - 1) * 0x9E3779B9L))
-        // Never the same question or opening twice in a row: each walks its list in an order of its own.
-        val order = Random(s.seed + (n - 12) / 12 * 977L); val q = echoQuestions.shuffled(order)[(n - 12) % 12]; val open = echoOpenings.shuffled(order)[(n - 12) % 12]; val title = echoTitles.shuffled(Random(s.seed + (n - 12) / 16 * 991L))[(n - 12) % 16]
-        before.nextInt(); val lines = arrayListOf(Line(open))
-        val strong = Belief.entries.maxByOrNull { abs(s.beliefs[it.ordinal]) }!!; val lean = s.beliefs[strong.ordinal]
-        if (abs(lean) >= 3 && r.nextInt(3) != 0) lines += Line(leaning[strong.ordinal].let { if (lean > 0) it.first else it.second })
-        unspoken(s).takeIf { it.isNotEmpty() && r.nextInt(4) != 0 }?.random(r)?.let { lines += Line(returned.random(r), it.text) }
-        // What stands in the way fits what the person believes: doubt brings mist, leaving brings wind, memory brings snow.
-        val kin = when { lean == 0 -> Beast.entries.toList(); strong == Belief.MEMORY -> listOf(Beast.SNOWBALL, Beast.HAIL, Beast.PUFF); strong == Belief.FAITH -> listOf(Beast.GHOST, Beast.SPIKE, Beast.FLAME); strong == Belief.STAY -> listOf(Beast.TWISTER, Beast.DROP, Beast.TYPHOON); else -> listOf(Beast.PUFF, Beast.GHOST, Beast.TYPHOON) }
-        val c = Chapter("echo$n", title, places.random(r), listOf(kin.random(r), Beast.entries.filter { it != Beast.TYPHOON }.random(r)), kin.random(r), lines.map { it.text }, q.first, q.second.map { Answer(it.text, it.belief, it.way, echoTurns.random(r)) }, echoClosings.random(r))
-        return Told(c, lines, true)
+        written.getOrNull(n)?.let { c -> return Told(c, c.opening.mapIndexed { i, x -> staged(x, c, i) }, false, closing = staged(c.closing, c, 3)) }
+        val arc = (n - WRITTEN) / 3; val part = (n - WRITTEN) % 3; val p = plot(s.seed, arc); val g = Tales.guests[p.guest]; val w = Tales.wishes[p.wish]; val b = Tales.troubles[p.trouble]; val t = Tales.truths[p.truth]; val r = Random(s.seed xor (n * 0x9E3779B9L)); val whole = Random(s.seed xor (arc * 0x51ED270BL)); val promise = Tales.promises[whole.nextInt(Tales.promises.size)]
+        // Each walks its list in an order of its own, so an opening or a farewell only comes back after all the others.
+        fun turn(all: List<String>, salt: Int): String { val k = n - WRITTEN; return all.shuffled(Random(s.seed + k / all.size * 977L + salt))[k % all.size] }
+        val where = places.shuffled(whole); val others = Beast.entries.filter { it != b.beast && it != Beast.TYPHOON }.shuffled(whole); val open = Line(turn(echoOpenings, 1)); val end = Line(turn(echoClosings, 2)); val key = "tale$arc.$part"
+        val strong = Belief.entries.maxByOrNull { abs(s.beliefs[it.ordinal]) }!!; val lean = s.beliefs[strong.ordinal]; val lines = ArrayList<Line>()
+        return when (part) {
+            0 -> { if (arc > 0) lines += Tales.guests[plot(s.seed, arc - 1).guest].card; lines += open; lines += g.met; lines += w.told; lines += b.cause
+                Told(Chapter(key, w.title, where[0], listOf(others[0], others[1]), others[2], lines.map { it.text }, promise.question, promise.answers, end.text), lines, true, closing = end, over = Tales.parts[0], guest = p.guest, foe = b.beast) }
+            1 -> { lines += open; if (abs(lean) >= 3) lines += Line(leaning[strong.ordinal].let { if (lean > 0) it.first else it.second }); lines += g.habit; lines += w.clue; unspoken(s).takeIf { it.isNotEmpty() && r.nextInt(3) == 0 }?.random(r)?.let { lines += Line(returned.random(r), it.text) }; lines += b.sign; lines += t.hint
+                val q = echoQuestions[p.wish]; val echoes = echoTurns.shuffled(r); Told(Chapter(key, w.title, where[1], listOf(others[3], others[0]), others[4], lines.map { it.text }, q.first, q.second.mapIndexed { i, x -> Answer(x.text, x.belief, x.way, echoes[i], staged(echoes[i], null, i)) }, end.text), lines, true, closing = end, over = Tales.parts[1], guest = p.guest, foe = b.beast) }
+            else -> { lines += promise.recalled[s.answers["tale$arc.0"] ?: 0]; lines += w.found; lines += b.faced
+                Told(Chapter(key, w.title, where[2], listOf(others[1], others[3]), b.beast, lines.map { it.text }, t.question, t.answers.map { Answer(it.text, it.belief, it.way, t.end.text, t.end) }, g.farewell.text), lines, true, before = listOf(b.after, t.told), closing = g.farewell, over = Tales.parts[2], guest = p.guest, foe = b.beast) } }
     }
+    /** How the written chapters are played: expression and movement for each line and the closing one. */
+    private val directions = mapOf("dawn" to "n h:look m:confused:look b n:look", "clock" to "n n b:roar n", "cloud" to "n b m:curious:look n", "rainbow" to "n n b n", "erase" to "n n:sad b n", "roads" to "b h:serious:look b n", "machine" to "n h:suspicious:look b n", "valley" to "n h:listen:look b n:look", "flake" to "n n:sad h:worried:look n:touched", "market" to "n h:suspicious:look g n", "eye" to "n b h:calm:sit n:curious", "day" to "n m:touched:give m:teary:look n:amazed:look")
+    private fun staged(x: String, c: Chapter?, i: Int): Line { val d = c?.let { directions[it.key] }?.split(' ')?.getOrNull(i)?.split(':'); if (d != null) return if (d[0].length == 1) Line(x, null, d[0][0], d.getOrNull(1)?.takeIf { Mien[it] != null }, d.getOrNull(2) ?: d.getOrNull(1)?.takeIf { Mien[it] == null }) else Line(x)
+        return if (x.startsWith("{name}")) Line(x, null, 'm', "smile", "talk") else Line(x) }
     /** Every answer that was possible and not given, of the written chapters already answered. */
     fun unspoken(s: StorySave): List<Answer> = written.flatMap { c -> val given = s.answers[c.key] ?: return@flatMap emptyList(); c.answers.filterIndexed { i, _ -> i != given } }
-    fun answer(s: StorySave, told: Told, i: Int): Answer { val x = told.chapter.answers[i]; if (told.chapter.key !in s.answers) { s.beliefs[x.belief.ordinal] = (s.beliefs[x.belief.ordinal] + x.way).coerceIn(-20, 20); s.answers[told.chapter.key] = i; while (s.answers.size > 60) s.answers.keys.firstOrNull { it.startsWith("echo") }?.let { s.answers.remove(it) } ?: break }; return x }
+    fun answer(s: StorySave, told: Told, i: Int): Answer { val x = told.chapter.answers[i]; if (told.chapter.key !in s.answers) { s.beliefs[x.belief.ordinal] = (s.beliefs[x.belief.ordinal] + x.way).coerceIn(-20, 20); s.answers[told.chapter.key] = i; while (s.answers.size > 60) s.answers.keys.firstOrNull { it.startsWith("echo") || it.startsWith("tale") && it != told.chapter.key && !it.startsWith(told.chapter.key.substringBefore('.') + ".") }?.let { s.answers.remove(it) } ?: break }; return x }
 }

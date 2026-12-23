@@ -45,9 +45,12 @@ internal class Puppet(var kind: Kind = Kind.SUN) {
         if (a == act && a.length == 0f) { then = next; return }
         plays++; from.set(rig); soft = 0f; softFor = blend; act = a; time = 0f; then = next
     }
+    /** One of the expressions, over what it feels by itself. */
+    var mien: Mien? = null; private val flow = MienFlow()
+    private fun wanted(): Mien = mien ?: Mien.of(feeling ?: Feeling.of(face))
     fun wearFace(f: BuddyFace?) { if (f != face) { faceWas = face; face = f; faceMix = 0f } }
     fun update(dt: Float) {
-        clock += dt; time += dt; faceTime += dt; faceMix = (faceMix + dt / .16f).coerceAtMost(1f); soft = (soft + dt / softFor.coerceAtLeast(.001f)).coerceAtMost(1f)
+        clock += dt; time += dt; faceTime += dt; flow.update(wanted(), dt); faceMix = (faceMix + dt / .16f).coerceAtMost(1f); soft = (soft + dt / softFor.coerceAtLeast(.001f)).coerceAtMost(1f)
         if (act.length > 0f && time >= act.length) { val over = time - act.length; if (act != Act.KO) { from.set(rig); soft = 0f; softFor = .13f; act = then; time = over } else time = act.length }
         Acts.pose(act, time, goal); if (soft < 1f) rig.blend(from, goal, ease(soft)) else rig.set(goal)
         lx += (lookX - lx) * (1f - exp(-dt * 11f)); ly += (lookY - ly) * (1f - exp(-dt * 11f)); flash = (flash - dt * 7f).coerceAtLeast(0f)
@@ -81,7 +84,7 @@ internal class Puppet(var kind: Kind = Kind.SUN) {
                 if (look.classic) {
                     if (faceMix < 1f) faceWas?.let { BuddyExpression.draw(pen.c, kind, it, t, lx * 6f + 1.5f, ly * 5f, (1f - faceMix) * pen.alpha) }
                     if (f != null) BuddyExpression.draw(pen.c, kind, f, t, lx * 6f + 1.5f, ly * 5f, faceMix * pen.alpha)
-                } else pen.with(form.eyeX + lx * 2.4f + 1.5f, form.eyeY + ly * 2f) { FreeFace.draw(pen, look, feeling ?: Feeling.of(f), faceTime, lx, ly, near, form.wide / 48f * .12f + .88f) }
+                } else pen.with(form.eyeX + lx * 2.4f + 1.5f, form.eyeY + ly * 2f) { FacePaint.draw(pen, look, wanted(), flow, false, faceTime, lx, ly, near, 0xFF53363E.toInt(), form.wide / 48f * .12f + .88f) }
                 skin?.let { FreeFace.skin(pen, form, it, clock) }
                 worn[Slot.GLASSES]?.let { g -> pen.with(form.eyeX + lx * 4f + 1.5f, form.eyeY + ly * 3f) { Wardrobe.glasses(pen, g, clock) } }
                 worn[Slot.HAT]?.let { h -> pen.with(form.headX, form.headY + 3f, (sway * .55f).coerceIn(-20f, 20f)) { Wardrobe.hat(pen, h, clock, sway) } }

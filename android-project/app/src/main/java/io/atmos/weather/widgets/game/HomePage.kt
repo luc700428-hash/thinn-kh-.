@@ -78,7 +78,8 @@ internal class HomeStage(val house: House) {
     val joking get() = prank >= 0f
     fun hearts(at: Offset, n: Int) { heartsN = n; heartsSeq++; if (!Engine3.broken) return; sparks.burst(Sparks.Kind.HEART, at.x, at.y, n, h * .34f, 0xFFFF5C86.toInt(), h * .018f, 1.1f, -90f, 80f, -h * .25f, 1.4f) }
     /** What goes on, for the world in the round. */
-    fun tell(o: Stage3World) { o.mateAct = puppet.act; o.mateSeq = puppet.plays; o.mateX = x; o.moving = puppet.face?.name; o.mateFeel = puppet.feeling?.name ?: if (house.save.look.classic) null else house.mood.let { m -> if (m.happy > 60f) "HAPPY" else "CALM" }; o.asleep = asleep; o.stroked = stroked; if (o.heartsSeq != heartsSeq) { o.heartsN = heartsN; o.heartsSeq = heartsSeq }; o.ball = ball; o.kicks = kicks; o.joke = if (joking) prankKind else -1; o.jokeAt = prank.coerceAtLeast(0f); o.lookX = puppet.lookX; o.lookY = puppet.lookY }
+    private var coinsAt = house.shownAt
+    fun tell(o: Stage3World) { o.mateAct = puppet.act; o.mateSeq = puppet.plays; o.mateX = x; o.moving = puppet.face?.name; o.mateFeel = puppet.feeling?.name ?: if (house.save.look.classic) null else house.mood.let { m -> if (m.happy > 60f) "HAPPY" else "CALM" }; o.asleep = asleep; o.stroked = stroked; if (o.heartsSeq != heartsSeq) { o.heartsN = heartsN; o.heartsSeq = heartsSeq }; o.ball = ball; o.kicks = kicks; if (coinsAt != house.shownAt) { coinsAt = house.shownAt; house.shown?.coins?.takeIf { it > 0 }?.let { n -> o.coinsN = 4 + n / 6; o.coinsSeq++; house.play(Fx.COINS, .6f) } }; o.joke = if (joking) prankKind else -1; o.jokeAt = prank.coerceAtLeast(0f); o.lookX = puppet.lookX; o.lookY = puppet.lookY }
     fun update(dt: Float) {
         clock += dt; busy -= dt; stroked = (stroked - dt * 2.2f).coerceAtLeast(0f); val s = house.save
         if (asleep) { puppet.play(Act.SLEEP); puppet.feeling = Feeling.SLEEPY; puppet.wearFace(BuddyFace.DOZE); snore -= dt; if (snore <= 0f) { snore = 1.5f; sparks.add(Sparks.Kind.BUBBLE, px + size * .2f * facing, ground - size * .62f, size * .04f, -size * .12f, -1, size * .035f, 2.2f) } }
@@ -124,7 +125,7 @@ internal object Foods {
     }
 }
 
-private enum class Room { FACE, NAME, FOOD, BATH, WALK, GAMES, CAPSULE, CLOSET, DAILY, STORY, BAG, ABILITY, MEDALS, EVENTS, FORTUNE }
+private enum class Room { FACE, NAME, SOUND, FOOD, BATH, WALK, GAMES, CAPSULE, CLOSET, DAILY, STORY, BAG, ABILITY, MEDALS, EVENTS, FORTUNE }
 
 /**
  * 我的 Q 版夥伴: its home. Above, the place it lives in with the weather outside; below, everything there
@@ -132,10 +133,11 @@ private enum class Room { FACE, NAME, FOOD, BATH, WALK, GAMES, CAPSULE, CLOSET, 
  */
 @Composable fun BuddyWorld(snapshot: io.atmos.weather.domain.model.WeatherSnapshot?, onClose: () -> Unit) {
     val ctx = androidx.compose.ui.platform.LocalContext.current; val haptics = io.atmos.weather.haptics.LocalHapticEngine.current
-    val house = remember { House(ctx, haptics) }; house.snapshot = snapshot; io.atmos.weather.haptics.FxSounds()
+    val house = remember { House(ctx, haptics) }; house.snapshot = snapshot; io.atmos.weather.haptics.FxSounds(); MusicStage()
     LaunchedEffect(Unit) { Engine3.warm(ctx); BuddyExpression.load(ctx); BuddyMood.visit(ctx); house.mood = BuddyMood.now(ctx); house.change { } }
     var touched by remember { mutableStateOf(false) }; DisposableEffect(Unit) { onDispose { if (touched) io.atmos.weather.widgets.WidgetSync.refreshCached(ctx) } }
     var room by rememberSaveable { mutableStateOf<Room?>(null) }; val stage = remember { HomeStage(house) }; val world = remember { Stage3World() }; val p = MaterialTheme.colorScheme
+    house.Song(if (stage.asleep || house.night) Tune.NIGHT else Tune.HOME, if (room == Room.CAPSULE || room == Room.EVENTS || room == Room.FACE || room == Room.CLOSET || room == Room.BATH) .85f else if (stage.ball >= 0f) 1f else 0f)
     var words by remember { mutableStateOf<String?>(null) }; var wordsAt by remember { mutableIntStateOf(0) }; fun speak(t: String) { words = t; wordsAt++ }
     LaunchedEffect(wordsAt) { delay(3600); words = null; stage.mind(); delay(9000); if (!stage.asleep) { val w = BuddyMood.Weather(house.snapshot?.condition, house.snapshot?.temperatureC); speak(BuddyMood.line(BuddyMood.face(house.mood, w), w, (System.currentTimeMillis() / 12_000L).toInt())) } }
     val s = house.save; val run = Event.on(java.time.LocalDate.ofEpochDay(s.today)); val april = run?.event == Event.APRIL_FOOLS || s.worn[Slot.SCENE] == "upside"
@@ -160,7 +162,7 @@ private enum class Room { FACE, NAME, FOOD, BATH, WALK, GAMES, CAPSULE, CLOSET, 
         Row(m.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.Top) {
             Pressable(onClose, Modifier.size(44.dp).clip(CircleShape).background(Color.White.copy(alpha = .78f)), label = "返回") { Icon(Icons.Rounded.ChevronLeft, null, Modifier.size(28.dp), tint = GameInk) }
             Pressable({ room = Room.NAME }, Modifier.weight(1f).padding(horizontal = 8.dp).clip(RoundedCornerShape(22.dp)).background(Color.White.copy(alpha = .78f)).padding(horizontal = 14.dp, vertical = 7.dp), label = "取名字") { Column(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) { Text(house.name, color = GameInk, fontSize = 17.sp, fontWeight = FontWeight.Black, maxLines = 1, modifier = Modifier.weight(1f, false)); Icon(Icons.Rounded.Edit, null, Modifier.padding(start = 4.dp).size(14.dp), tint = GameInk.copy(alpha = .45f)); Spacer(Modifier.weight(1f)); Text("Lv.${s.level}", color = Color(0xFF7A4BD8), fontSize = 16.sp, fontWeight = FontWeight.Black) }; Bar(BuddyGame.progress(s.xp), listOf(Color(0xFF7FD0FF), Color(0xFF8A6BFF)), Modifier.fillMaxWidth().padding(top = 4.dp), 8.dp) } }
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) { Purse({ CoinIcon() }, s.coins); Pressable({ house.change { it.sound = !it.sound }; house.play(Fx.TAP) }, Modifier.size(36.dp).clip(CircleShape).background(Color.White.copy(alpha = .72f)), label = "音效") { Icon(if (s.sound) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff, null, Modifier.size(20.dp), tint = GameInk) } }
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) { Purse({ CoinIcon() }, s.coins); Pressable({ room = Room.SOUND }, Modifier.size(36.dp).clip(CircleShape).background(Color.White.copy(alpha = .72f)), label = "音樂與音效") { Icon(if (s.sound) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff, null, Modifier.size(20.dp), tint = GameInk) } }
         }
     }
     val panel: @Composable ColumnScope.() -> Unit = {
@@ -190,7 +192,7 @@ private enum class Room { FACE, NAME, FOOD, BATH, WALK, GAMES, CAPSULE, CLOSET, 
     }
     val leave = { room = null; house.mood = BuddyMood.now(ctx); touched = true }
     when (room) {
-        Room.NAME -> NamePage(house, leave); Room.FACE -> FaceStudio(house, leave); Room.FOOD -> FoodPage(house, leave) { f -> leave(); val r = house.change { BuddyGame.feed(it, f) }; if (r != null) { stage.eat(f); val t = house.care(BuddyMood.Care.FEED); speak(if (f == Food.craving(house.save.today)) trd("這就是我今天想吃的！") else t); house.earn(r, quiet = true) } }
+        Room.NAME -> NamePage(house, leave); Room.SOUND -> SoundPage(house, leave); Room.FACE -> FaceStudio(house, leave); Room.FOOD -> FoodPage(house, leave) { f -> leave(); val r = house.change { BuddyGame.feed(it, f) }; if (r != null) { stage.eat(f); val t = house.care(BuddyMood.Care.FEED); speak(if (f == Food.craving(house.save.today)) trd("這就是我今天想吃的！") else t); house.earn(r, quiet = true) } }
         Room.BATH -> BathPage(house, leave); Room.WALK -> WalkPage(house, leave); Room.GAMES -> GamesPage(house, leave); Room.CAPSULE -> CapsulePage(house, leave); Room.CLOSET -> ClosetPage(house, leave); Room.DAILY -> DailyPage(house, leave); Room.STORY -> StoryPage(house, leave)
         Room.BAG -> BagPage(house, leave); Room.ABILITY -> AbilityPage(house, leave); Room.MEDALS -> MedalsPage(house, leave); Room.EVENTS -> EventsPage(house, leave); Room.FORTUNE -> FortunePage(house, leave); null -> {}
     }

@@ -10,6 +10,8 @@ class Model(val name: String, val bones: List<Bone>, val anchors: Map<String, An
     class Bone(val name: String, val parent: Int, val x: Float, val y: Float, val z: Float)
     class Anchor(val bone: Int, val x: Float, val y: Float, val z: Float)
     class Part(val name: String, val first: Int, val count: Int)
+    /** Counts up when the points were moved, so the chip gets them again. */ @Volatile var revision = 0; private set
+    fun touched() { revision++ }
     fun bone(n: String): Int = bones.indexOfFirst { it.name == n }
     fun part(n: String): Part? = parts.firstOrNull { it.name == n }
     companion object {
@@ -47,6 +49,7 @@ class Figure(val model: Model) {
     val at = M4.new(); val bones = FloatArray(BONES * 12); val palette = FloatArray(32 * 4) { 1f }; val tint = FloatArray(4); val rim = floatArrayOf(1f, 1f, 1f, .35f)
     /** Which parts are drawn; null: all of them. */
     var shown: Set<String>? = null; var face: Int = 0; var outline = 1f; var fade = 1f; var visible = true; var shadow = true; var halo = 0f; var cards = false
+    /** Hair: the colour of its ends and how much of it, streaks of that colour, and how much it shines. */ val tip = floatArrayOf(1f, 1f, 1f, 0f); val sheen = floatArrayOf(0f, 1f)
     private val world = Array(model.bones.size) { M4.new() }; private val rest = Array(model.bones.size) { i -> model.bones[i] }
     init { require(model.bones.size <= BONES); still() }
     fun color(i: Int, rgb: Int, light: Float = 1f) { palette[i * 4] = light * lin(rgb shr 16); palette[i * 4 + 1] = light * lin(rgb shr 8); palette[i * 4 + 2] = light * lin(rgb) }
@@ -65,7 +68,7 @@ class Figure(val model: Model) {
     companion object { const val BONES = 64 }
 }
 /** Many of the same thing at once. [data]: x, y, z, size, turn, height, warmth, freshness for each. */
-class Crowd(val model: Model, var data: FloatArray, var count: Int = data.size / 8, val cards: Boolean = false, val shadow: Boolean = true, val outline: Float = 0f, val palette: FloatArray? = null) { @Volatile var changed = true; var far = 1e9f
+class Crowd(val model: Model, var data: FloatArray, var count: Int = data.size / 8, val cards: Boolean = false, val shadow: Boolean = true, val outline: Float = 0f, val palette: FloatArray? = null) { @Volatile var changed = true; /** Grass: a phone that has to work hard draws fewer blades. */ var thins = false; var far = 1e9f
     constructor(model: Model, most: Int) : this(model, FloatArray(most * 8), 0)
     /** One of many: where, how large, turned how far; [warm] changes its colour a little. */
     fun set(i: Int, x: Float, y: Float, z: Float, size: Float, turn: Float = 0f, warm: Float = 0f) { val o = i * 8; if (o + 8 > data.size) return; data[o] = x; data[o + 1] = y; data[o + 2] = z; data[o + 3] = size; data[o + 4] = turn; data[o + 5] = 1f; data[o + 6] = warm; data[o + 7] = 0f } }
