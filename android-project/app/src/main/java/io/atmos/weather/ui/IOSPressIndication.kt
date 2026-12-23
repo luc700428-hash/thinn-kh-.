@@ -8,9 +8,13 @@ import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.node.DelegatableNode
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.invalidateDraw
+import androidx.compose.ui.node.requireDensity
+import androidx.compose.ui.node.requireGraphicsContext
 import androidx.compose.ui.node.requireLayoutCoordinates
 import androidx.compose.ui.node.requireView
 import androidx.compose.ui.layout.boundsInWindow
@@ -38,18 +42,49 @@ internal object PressOrigin:IndicationNodeFactory {
     override fun equals(other:Any?)=other===this
     override fun hashCode()=2
 }
-private class OriginNode(private val source:InteractionSource):Modifier.Node() {
+private class OriginNode(private val source:InteractionSource):PressedNode() {
     override fun onAttach() {coroutineScope.launch{source.interactions.collect{if(it is PressInteraction.Press)tellOrigin()}}}
+    override fun ContentDrawScope.draw() {drawPressed()}
 }
 
-/** The page this press may open grows out of this very row or card (see [TouchOrigin]). */
-private fun DelegatableNode.tellOrigin() {runCatching{
-    val at=requireLayoutCoordinates().boundsInWindow();val view=requireView()
-    val screen=IntArray(2);val window=IntArray(2);view.getLocationOnScreen(screen);view.getLocationInWindow(window)
-    TouchOrigin.pressed(at.translate((screen[0]-window[0]).toFloat(),(screen[1]-window[1]).toFloat()))
-}}
+/** Tells a page where it opens from, keeps a picture of the pressed thing for the way, and gives a little when the page comes back into it. */
+private abstract class PressedNode:Modifier.Node(),DrawModifierNode,TouchOrigin.Pressed {
+    private var layer:androidx.compose.ui.graphics.layer.GraphicsLayer?=null
+    private var asked=false
+    private val give=Animatable(0f)
+    /** The page this press may open grows out of this very row or card (see [TouchOrigin]). */
+    fun tellOrigin() {
+        runCatching{
+            val at=requireLayoutCoordinates().boundsInWindow();val view=requireView()
+            val screen=IntArray(2);val window=IntArray(2);view.getLocationOnScreen(screen);view.getLocationInWindow(window)
+            TouchOrigin.pressed(at.translate((screen[0]-window[0]).toFloat(),(screen[1]-window[1]).toFloat()),this)
+        }
+        if(!LiquidGlassKit.softwareRenderedDevice){asked=true;invalidateDraw()}
+    }
+    fun ContentDrawScope.drawPressed() {
+        if(asked) {
+            asked=false
+            val into=layer?:runCatching{requireGraphicsContext().createGraphicsLayer()}.getOrNull()?.also{layer=it}
+            if(into!=null){into.record{this@drawPressed.drawContent()};drawLayer(into);return}
+        }
+        val g=give.value
+        if(g==0f)drawContent() else scale(1f+g){this@drawPressed.drawContent()}
+    }
+    override fun picture()=layer?.takeIf{isAttached&&!it.isReleased}
+    override fun land() {
+        if(!isAttached)return
+        coroutineScope.launch{
+            val wide=runCatching{requireLayoutCoordinates().size.width}.getOrDefault(0).coerceAtLeast(1)
+            // Pushed in by the page as it arrives, then back: a few points, the same for a small icon and a wide card.
+            val push=(requireDensity().density*7f/wide).coerceAtMost(.09f)
+            launch{give.animateTo(0f,androidx.compose.animation.core.spring(.42f,360f,.0004f),initialVelocity=-push*24f)}
+            androidx.compose.runtime.snapshotFlow{give.value}.collect{invalidateDraw()}
+        }
+    }
+    override fun onDetach() {layer?.let{l->runCatching{requireGraphicsContext().releaseGraphicsLayer(l)}};layer=null;asked=false}
+}
 
-private class HighlightNode(private val source:InteractionSource):Modifier.Node(),DrawModifierNode {
+private class HighlightNode(private val source:InteractionSource):PressedNode() {
     private val level=Animatable(0f)
     override fun onAttach() {
         coroutineScope.launch {
@@ -70,7 +105,7 @@ private class HighlightNode(private val source:InteractionSource):Modifier.Node(
         }
     }
     override fun ContentDrawScope.draw() {
-        drawContent()
+        drawPressed()
         val a=level.value
         if(a>0f)drawRect(IOSPressIndication.HIGHLIGHT.copy(alpha=IOSPressIndication.PRESSED_ALPHA*a))
     }

@@ -178,7 +178,9 @@ object BuddyExpression {
     /**
      * Draws [face] at loop position [t] (0 to 1) in the 100-unit body box of [kind], shifted by
      * [lookX]/[lookY] (the eyes follow your finger) and faded by [fade]. Draws nothing before [load].
+     * One at a time: the widgets, a page and the game's face painter may all draw from their own threads.
      */
+    @Synchronized
     fun draw(canvas: Canvas, kind: WeatherBuddyArt.Kind, face: BuddyFace, t: Float, lookX: Float = 0f, lookY: Float = 0f, fade: Float = 1f) {
         val all = faces ?: return
         if (kind == WeatherBuddyArt.Kind.UNKNOWN || fade <= 0f) return

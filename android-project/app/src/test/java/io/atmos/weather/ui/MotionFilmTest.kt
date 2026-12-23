@@ -56,7 +56,7 @@ import kotlin.math.abs
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @LooperMode(LooperMode.Mode.PAUSED)
 class MotionFilmTest {
-    private val w = 800; private val h = 1720
+    private var w = 800; private var h = 1720
     private val frameMs = 8L
 
     private inner class Film(val root: View, name: String) {
@@ -226,6 +226,40 @@ drag(-640f)
         }
     }
 
+    /** A tablet held sideways: the page is pulled out of the tapped card like liquid and drawn back into it. */
+    @Test @Config(qualifiers = "zh-rTW-sw800dp-w1280dp-h800dp-land-mdpi") fun aTabletPullsPagesOutAndDrawsThemBackIn() {
+        w = 1280; h = 800; var open by mutableStateOf(false); val page = Probe(); assertTrue(FluidWarp.available)
+        film("tablet", dark = true, content = {
+            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                AppGlassSettingsPage(WeatherAppearance(), {}, false, {}, {}, {}, {}, { open = true }, onAdvancedCategory = {})
+                MainDetailLayer(open, { open = false }) { Box(Modifier.fillMaxSize().onGloballyPositioned { page.at = it }) { QuakeSetup {} } }
+            }
+        }) {
+            run(600, 100_000); val row = reveal("地震設定"); tap(row); run(1100, 6); assertTrue(open); shot("open.png")
+            open = false; run(1000, 6); assertFalse("gone home", page.at?.isAttached == true); shot("home.png")
+        }
+    }
+
+    /** A page with a window of its own: closed in any way, its last picture goes home in the window underneath. */
+    @Test fun aPageWithItsOwnWindowComesHomeToo() {
+        var open by mutableStateOf(false)
+        film("window", dark = false, content = {
+            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                AppGlassSettingsPage(WeatherAppearance(), {}, false, {}, {}, {}, {}, { open = true }, onAdvancedCategory = {})
+                if (open) ThinnDialog({ open = false }, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) { Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) { QuakeSetup {} } }
+                PagesComingHome()
+            }
+        }) {
+            run(600, 100_000); tap(reveal("地震設定")); run(900, 100_000); assertTrue(open)
+            // Its own window is drawn like any other: that is where its last picture comes from.
+            val own = org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView
+            fun drawOwn() { layout(own); android.graphics.RenderNode("own").apply { setPosition(0, 0, w, h); own.draw(beginRecording()); endRecording() } }
+            repeat(90) { run(frameMs, 100_000); drawOwn() }
+            open = false; run(40, 1); assertEquals("handed over", 1, FluidLanding.under(null)!!.homing.size)
+            run(700, 5); assertEquals("arrived", 0, FluidLanding.under(null)!!.homing.size); shot("home.png")
+        }
+    }
+
     @Test fun iconsSinkAndSpringBack() {
         film("icons", content = {
             Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
@@ -252,7 +286,7 @@ drag(-640f)
         }
         film("first-run-steps", content = { FirstRunGuide {} }) {
             run(900); shot("welcome.png"); tap(reveal("開始設定"), 60); run(1100); shot("permissions.png")
-            tap(reveal("下一步"), 60); run(1500); shot("quake.png"); tap(reveal("完成，開始使用"), 60); run(1000)
+            tap(reveal("下一步"), 60); run(1500); shot("choices.png"); reveal("觸感與聲音"); run(300); shot("choices-end.png"); tap(reveal("下一步"), 60); run(1500); shot("quake.png"); tap(reveal("完成，開始使用"), 60); run(1000)
         }
         film("first-run-dark", dark = true, content = { Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) { QuakeSetup {} } }) { run(1700, 400); shot("quake-dark.png") }
     }

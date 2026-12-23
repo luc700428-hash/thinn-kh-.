@@ -65,6 +65,7 @@ internal fun NaturalStage(engine: HapticEngine, modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
     val palette = MaterialTheme.colorScheme
     DisposableEffect(engine) { onDispose { engine.stop() } }
+    FxSounds()
     LaunchedEffect(pager.currentPage) { engine.stop() }
     // One card on a phone; on wide screens it keeps its size and the neighbours show.
     val card = remember { object : PageSize { override fun Density.calculateMainAxisPageSize(availableSpace: Int, pageSpacing: Int) = minOf(availableSpace, 420.dp.roundToPx()) } }
@@ -116,16 +117,18 @@ private fun NaturalCard(scene: NaturalScene, engine: HapticEngine, active: Boole
         val from = withFrameNanos { it }; val began = idle.floatValue
         if (run > started) {
             started = run; time.floatValue = 0f; engine.playScore(scene.score) }
+        var heard = 0
         while (true) {
             val s = withFrameNanos { (it - from) / 1e9f }
             idle.floatValue = began + s
-            if (time.floatValue >= 0f) { if (s >= scene.seconds) settle() else time.floatValue = s }
+            if (time.floatValue >= 0f) { if (s >= scene.seconds) settle() else time.floatValue = s
+                while (heard < scene.sounds.size && scene.sounds[heard].atMs <= s * 1000f) { scene.sounds[heard].let { FxSound.play(it.fx, it.gain, it.pitch) }; heard++ } }
             // With motion reduced the room is still again once nothing is being played or touched.
             if (reduce && time.floatValue < 0f && s > 3f) return@LaunchedEffect
         }
     }
     val detent = remember { listOf(Beat(HapticSignatures.TICK, 1f), Beat(HapticSignatures.LOW, .4f, 6)) }
-    fun turned(before: Float, after: Float) { touch.turn = after; if (NaturalScores.detent(before) != NaturalScores.detent(after)) engine.playBeats(detent) }
+    fun turned(before: Float, after: Float) { touch.turn = after; if (NaturalScores.detent(before) != NaturalScores.detent(after)) { engine.playBeats(detent); FxSound.play(Fx.GEAR, .8f) } }
     /** The object itself, struck by a finger at [at] on the stage. */
     fun struck(at: Offset): Boolean {
         val now = idle.floatValue
@@ -133,12 +136,12 @@ private fun NaturalCard(scene: NaturalScene, engine: HapticEngine, active: Boole
             NaturalScene.BUBBLE -> {
                 if (now - touch.popAt < 1.0f || at.getDistance() > NaturalScores.BUBBLE_R * 1.08f) return false
                 val n = at / NaturalScores.BUBBLE_R; val far = n.getDistance(); val k = if (far > .9f) .9f / far else 1f
-                halt(); touch.popAt = now; touch.popX = n.x * k; touch.popY = n.y * k; engine.playBeats(HapticSignatures.of(Event.BUBBLE))
+                halt(); touch.popAt = now; touch.popX = n.x * k; touch.popY = n.y * k; engine.playBeats(HapticSignatures.of(Event.BUBBLE)); FxSound.play(Fx.BUBBLE)
             }
-            NaturalScene.LATCH -> { if (abs(at.x) > .32f || abs(at.y) > .21f) return false; halt(); touch.on = !touch.on; touch.flipAt = now; engine.playBeats(HapticSignatures.of(Event.SNAP)) }
-            NaturalScene.HEART -> { if (at.getDistance() > .26f) return false; halt(); touch.beatAt = now; engine.playBeats(listOf(Beat(HapticSignatures.THUD, 1f), Beat(HapticSignatures.CLICK, .62f, 90))) }
-            NaturalScene.DROP -> { if (at.y > .56f) return false; halt(); touch.mark(at.x, at.y, now, 1f); engine.playBeats(listOf(Beat(HapticSignatures.CLICK, 1f), Beat(HapticSignatures.TICK, .5f, 60), Beat(HapticSignatures.LOW, .5f, 80), Beat(HapticSignatures.LOW, .3f, 100))) }
-            NaturalScene.RHYTHM -> { if (at.getDistance() > .48f) return false; halt(); touch.mark(at.x, at.y, now, .95f); engine.playBeats(listOf(Beat(HapticSignatures.THUD, 1f))) }
+            NaturalScene.LATCH -> { if (abs(at.x) > .32f || abs(at.y) > .21f) return false; halt(); touch.on = !touch.on; touch.flipAt = now; engine.playBeats(HapticSignatures.of(Event.SNAP)); FxSound.play(if (touch.on) Fx.TOGGLE_ON else Fx.TOGGLE_OFF) }
+            NaturalScene.HEART -> { if (at.getDistance() > .26f) return false; halt(); touch.beatAt = now; FxSound.play(Fx.HEART); engine.playBeats(listOf(Beat(HapticSignatures.THUD, 1f), Beat(HapticSignatures.CLICK, .62f, 90))) }
+            NaturalScene.DROP -> { if (at.y > .56f) return false; halt(); touch.mark(at.x, at.y, now, 1f); FxSound.play(Fx.RAIN); engine.playBeats(listOf(Beat(HapticSignatures.CLICK, 1f), Beat(HapticSignatures.TICK, .5f, 60), Beat(HapticSignatures.LOW, .5f, 80), Beat(HapticSignatures.LOW, .3f, 100))) }
+            NaturalScene.RHYTHM -> { if (at.getDistance() > .48f) return false; halt(); touch.mark(at.x, at.y, now, .95f); FxSound.play(Fx.DRUM); engine.playBeats(listOf(Beat(HapticSignatures.THUD, 1f))) }
             else -> return false
         }
         // Wakes a still room, so what was touched can be seen to move.

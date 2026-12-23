@@ -80,6 +80,7 @@ object LifeFeatures {
 fun LifeFeaturePage(id: String, snapshot: WeatherSnapshot?, onClose: () -> Unit) {
     // Christmas Eve has a night sky of its own.
     if (id == "santa") { io.atmos.weather.santa.SantaTrackerPage(snapshot, onClose); return }
+    if (id == "buddy") { WorkspacePageDialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false), adaptiveContentWidth = null, edgeToEdge = true) { io.atmos.weather.widgets.game.BuddyWorld(snapshot, onClose) }; return }
     if (id == "live") { io.atmos.weather.alerts.LiveNoticesPage(snapshot, onClose); return }
     LifePage(LifeFeatures.title(id), onClose) { LifeFeatureContent(id, snapshot, onClose) }
 }
@@ -99,7 +100,6 @@ internal fun ColumnScope.LifeFeatureContent(id: String, snapshot: WeatherSnapsho
             "shelter" -> ShelterPageV2()
             "disaster" -> DisasterSettingsV2(onClose)
             "transit" -> TransitPageV2()
-            "buddy" -> io.atmos.weather.widgets.BuddyPage(snapshot)
         }
 }
 

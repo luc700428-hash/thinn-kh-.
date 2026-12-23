@@ -1,6 +1,5 @@
 package io.atmos.weather.ui
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -30,8 +29,10 @@ internal val LocalDetailPageHost=androidx.compose.runtime.staticCompositionLocal
     /** r125: the page draws behind the status bar itself (full screen) and pads its own content. */
     edgeToEdge:Boolean=false,content:@Composable ()->Unit) {
     val hosted=LocalDetailPageHost.current
-    if(LocalWorkspaceLayout.current.tablet||hosted) {
-        if(!hosted)BackHandler{onDismissRequest()}
+    if(LocalWorkspaceLayout.current.tablet&&!hosted) {
+        // Over the workspace, out of what was tapped (and back into it).
+        FluidPage(onDismissRequest){Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)){content()}}
+    } else if(hosted) {
         // Editors opened from this page are real dialogs again.
         androidx.compose.runtime.CompositionLocalProvider(LocalDetailPageHost provides false) {
             // On a phone the page is full screen now: keep it clear of the status bar (consumed, so a
@@ -47,8 +48,11 @@ internal val LocalDetailPageHost=androidx.compose.runtime.staticCompositionLocal
     content:@Composable ColumnScope.()->Unit) {
     val hosted=LocalDetailPageHost.current
     val tablet=LocalWorkspaceLayout.current.tablet
-    if(tablet||hosted) {
-        if(!hosted)BackHandler{onDismissRequest()}
+    if(tablet&&!hosted) {
+        FluidPage(onDismissRequest){androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides contentColor) {
+            Column(Modifier.fillMaxSize().background(containerColor),content=content)
+        }}
+    } else if(hosted) {
         androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides contentColor,LocalDetailPageHost provides false) {
             // On a phone the page is full screen now, so it keeps clear of the status bar.
             Column(Modifier.fillMaxSize().background(containerColor).then(if(tablet)Modifier else Modifier.statusBarsPadding()),content=content)
@@ -61,9 +65,9 @@ internal val LocalDetailPageHost=androidx.compose.runtime.staticCompositionLocal
     if(!LocalWorkspaceLayout.current.tablet){ThinnDialog(onDismissRequest,properties,content=content);return}
     ThinnDialog(onDismissRequest,DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false),adaptiveContentWidth=null) {
         BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding().imePadding()
-            .background(Color.Black.copy(alpha=.32f)).clickable(onClick=onDismissRequest),contentAlignment=Alignment.Center) {
+            .clickable(interactionSource=remember{MutableInteractionSource()},indication=null,onClick=onDismissRequest),contentAlignment=Alignment.Center) {
             Box(Modifier.width(minOf(560.dp,(maxWidth-32.dp).coerceAtLeast(0.dp)))
-                .height(minOf(740.dp,(maxHeight-32.dp).coerceAtLeast(0.dp))).clip(RoundedCornerShape(28.dp))
+                .height(minOf(740.dp,(maxHeight-32.dp).coerceAtLeast(0.dp))).fluidFrame().clip(RoundedCornerShape(28.dp))
                 .background(MaterialTheme.colorScheme.background)
                 .clickable(interactionSource=remember{MutableInteractionSource()},indication=null,onClick={})) {
                 AdaptiveWindowProvider{content()}

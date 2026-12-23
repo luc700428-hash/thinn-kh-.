@@ -45,6 +45,9 @@ enum class NaturalScene(val title: String, val caption: String, val seconds: Flo
     RHYTHM("節奏", "鼓點落在哪裡，震動就到哪裡", 4.9f, "rhythm");
 
     val score: List<Cue> by lazy { NaturalScores.of(this) }
+    /** What is heard at which moment (ms), on the same beats: the sound, how loud and how high. */
+    val sounds: List<Heard> by lazy { NaturalScores.heard(this) }
+    class Heard(val atMs: Int, val fx: Fx, val gain: Float, val pitch: Float)
 }
 
 /** The moments of every scene, worked out from the same motion the pictures use. */
@@ -59,6 +62,15 @@ internal object NaturalScores {
         NaturalScene.RHYTHM -> DRUMS.map { d -> Cue(ms(d[2]), if (d[3] > .9f) THUD else if (d[3] > .6f) CLICK else TICK, d[3]) }
     }.sortedBy { it.atMs }
     private fun ms(s: Float) = (s * 1000f + .5f).toInt()
+    fun heard(s: NaturalScene): List<NaturalScene.Heard> = when (s) {
+        NaturalScene.DIAL -> dial().filter { it.scale > .9f }.mapIndexed { i, c -> NaturalScene.Heard(c.atMs, Fx.GEAR, .8f, 1f + (i % 3) * .02f) }
+        NaturalScene.BUBBLE -> POPS.mapIndexed { i, b -> NaturalScene.Heard(ms(b) - 14, Fx.BUBBLE, 1f, 1f + i * .08f) }
+        NaturalScene.LATCH -> FLIPS.mapIndexed { i, b -> NaturalScene.Heard(ms(b) + KNOCK_MS, if (i % 2 == 0) Fx.TOGGLE_ON else Fx.TOGGLE_OFF, 1f, 1f) }
+        NaturalScene.DROP -> DROPS.mapIndexed { i, d -> NaturalScene.Heard(ms(d[2]), Fx.RAIN, d[3], floatArrayOf(1f, 1.12f, .94f, 1.2f)[i % 4]) }
+        NaturalScene.HEART -> BEATS.mapIndexed { i, b -> NaturalScene.Heard(ms(b), Fx.HEART, beatPower(i), 1f) }
+        NaturalScene.BALL -> BOUNCES.mapIndexed { i, b -> NaturalScene.Heard(ms(b), Fx.DRUM, .82f.pow(i).coerceAtLeast(.16f), 1.25f + i * .05f) }
+        NaturalScene.RHYTHM -> DRUMS.map { d -> NaturalScene.Heard(ms(d[2]), Fx.DRUM, d[3], if (d[3] > .9f) .85f else if (d[3] > .6f) 1.2f else 1.6f) }
+    }.sortedBy { it.atMs }
 
     // ---- 旋鈕: turned hard, then slowing; it falls into a detent every tenth of a quarter turn.
     const val STEPS = 36

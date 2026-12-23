@@ -43,6 +43,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import io.atmos.weather.ui.AppText as Text
 import androidx.compose.runtime.*
+import io.atmos.weather.ui.fluidFrame
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -220,25 +221,13 @@ fun R10AlarmEditor(initial:WeatherAlarm?,onClose:()->Unit,onDelete:(WeatherAlarm
     val focusManager=androidx.compose.ui.platform.LocalFocusManager.current
     var uri by rememberSaveable(initial?.id) { mutableStateOf(initial?.ringtoneUri?:R10AlarmTones.prefix+(if(initial==null)"ring_bright_1" else "dawn")) }
     var choosing by remember { mutableStateOf(false) }
-    var sheetShown by remember {mutableStateOf(false)}
     var closingSheet by remember {mutableStateOf(false)}
-    val editorScope=rememberCoroutineScope()
-    val reduceEditorMotion=ctx.getSharedPreferences("thinn_settings",Context.MODE_PRIVATE).getBoolean("reduce_motion",false)
-    fun finishSheet(action:()->Unit) {
-        if(closingSheet)return
-        closingSheet=true;sheetShown=false
-        editorScope.launch {if(!reduceEditorMotion)kotlinx.coroutines.delay(260);action()}
-    }
-    LaunchedEffect(Unit) { sheetShown=true }
-    val hiddenSheetOffset=androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp+64.dp
-    val sheetOffset by animateDpAsState(if(sheetShown) 0.dp else hiddenSheetOffset,
-        animationSpec=if(reduceEditorMotion)tween(0) else if(closingSheet)tween(260,easing=io.atmos.weather.ui.AppleMotion.snap)
-            else spring(dampingRatio=io.atmos.weather.ui.AppleMotion.springDamping,
-                stiffness=io.atmos.weather.ui.AppleMotion.springStiffness),label="ios27-alarm-sheet-entry")
+    // Out of the alarm's row and back into it: the window itself does that (see FluidPage).
+    fun finishSheet(action:()->Unit) {if(!closingSheet){closingSheet=true;action()}}
     Dialog(onDismissRequest={finishSheet(onClose)},properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)) {
-        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha=.46f)),
+        Box(Modifier.fillMaxSize(),
             contentAlignment=Alignment.BottomCenter) {
-        Column(Modifier.fillMaxWidth().fillMaxHeight(.94f).offset {IntOffset(0,sheetOffset.roundToPx())}
+        Column(Modifier.fillMaxWidth().fillMaxHeight(.94f).fluidFrame()
             .clip(RoundedCornerShape(topStart=32.dp,topEnd=32.dp))
             .background(night).navigationBarsPadding().imePadding()) {
             Row(Modifier.fillMaxWidth().height(72.dp).padding(horizontal=20.dp),verticalAlignment=Alignment.CenterVertically) {

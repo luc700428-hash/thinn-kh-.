@@ -191,18 +191,20 @@ internal object PointScenes {
 
     /** A tablet lying on the sheet, its dock of four icons sliding in from [side]. */
     class Dock(private val g: PointGrid, private val side: String) : PointScene {
-        private val aspect = g.height / g.width; private val hw = .30f; private val hh = .205f; private val cv = .54f
+        private val aspect = g.height / g.width; private val cv = .5f
+        // As large as fits the board with room around it: on a wide, low board (a tablet's page) its height decides.
+        private val hh = min(.205f, aspect * .5f - .035f); private val k0 = hh / .205f; private val hw = .30f * k0; private val edge0 = max(.014f, 1.1f * g.cell)
         private val tiles = listOf(PointInk.blue, PointInk.orange, PointInk.green, PointInk.violet)
         override fun PointFrame.frame(t: Float) {
             val u = t % 4.6f; val k = arrive((u - .35f) / .7f) * (1f - smooth(4.15f, 4.5f, u)); pool(.5f, cv, .4f, .5f, PointInk.blue)
             for (i in 0 until g.size) {
                 val x = g.u[i] - .5f; val y = (g.v[i] - cv) * aspect
-                val qx = abs(x) - hw + .03f; val qy = abs(y) - hh + .03f; val out = sqrt(max(qx, 0f) * max(qx, 0f) + max(qy, 0f) * max(qy, 0f)) + min(max(qx, qy), 0f) - .03f
-                val edge = smooth(.25f, .6f, bell(out / .014f)); if (edge > .04f) add(i, edge * .55f, edge * .35f, .52f, .56f, .64f)
+                val round = .03f * k0; val qx = abs(x) - hw + round; val qy = abs(y) - hh + round; val out = sqrt(max(qx, 0f) * max(qx, 0f) + max(qy, 0f) * max(qy, 0f)) + min(max(qx, qy), 0f) - round
+                val edge = smooth(.25f, .6f, bell(out / edge0)); if (edge > .04f) add(i, edge * .55f, edge * .35f, .52f, .56f, .64f)
                 for (n in 0 until 4) {
-                    val along = (n - 1.5f) * .082f; val slide = (1f - k) * .16f
-                    val tx = when (side) { "left" -> -hw + .052f - slide; "right" -> hw - .052f + slide; else -> along * 1.15f }; val ty = when (side) { "top" -> -hh + .050f - slide; "bottom" -> hh - .050f + slide; else -> along }
-                    val dx = abs(x - tx); val dy = abs(y - ty); val inside = (if (max(dx, dy) < .031f) 1f else 0f) * k.coerceIn(0f, 1f)
+                    val along = (n - 1.5f) * .082f * k0; val slide = (1f - k) * .16f * k0
+                    val tx = when (side) { "left" -> -hw + .052f * k0 - slide; "right" -> hw - .052f * k0 + slide; else -> along * 1.15f }; val ty = when (side) { "top" -> -hh + .050f * k0 - slide; "bottom" -> hh - .050f * k0 + slide; else -> along }
+                    val dx = abs(x - tx); val dy = abs(y - ty); val inside = (if (max(dx, dy) < .031f * k0) 1f else 0f) * k.coerceIn(0f, 1f)
                     if (inside > .02f) add(i, inside * (.90f + .10f * sin(t * 2.4f - n * .9f)), 0f, tiles[n])
                 }
             }

@@ -36,9 +36,9 @@ class BuddyExpressions(unittest.TestCase):
             self.assertEqual(visible(g.expression('wide', mood, 0)), visible(g.expression('wide', mood, g.EXPR_FRAMES)), mood)
 
     def test_app_draws_every_frame_and_widgets_flip_the_loop(self):
-        page = (JAVA / 'BuddyPage.kt').read_text()
-        self.assertIn('BuddyExpression.draw(this, kind, it, t', page)
-        self.assertIn('fps = io.atmos.weather.ui.DecorFrames.PARTICLES', page)
+        # 26.1: the page became a game of its own (widgets/game); the faces are painted for the figures there.
+        self.assertIn('BuddyExpression.draw(c, WeatherBuddyArt.Kind.SUN, moving, t * 1000f / BuddyExpression.LOOP_MS', (JAVA / 'game/three/FaceArt.kt').read_text())
+        self.assertIn('BuddyExpression.draw(pen.c, kind, f, t', (JAVA / 'game/Puppet.kt').read_text())
         widget = (JAVA / 'WeatherBuddyWidget.kt').read_text()
         self.assertIn('(BuddyExpression.LOOP_MS/expression.size).toInt()', widget)
 

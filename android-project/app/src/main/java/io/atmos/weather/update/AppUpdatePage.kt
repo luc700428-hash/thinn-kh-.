@@ -169,20 +169,6 @@ fun AppUpdatePage(onClose: () -> Unit) {
         }
     }
 
-    // This scope owns only page dismissal; OTA jobs remain in OtaRetainedSession.
-    val uiScope=rememberCoroutineScope()
-    var pageShown by remember {mutableStateOf(false)}
-    var closingPage by remember {mutableStateOf(false)}
-    LaunchedEffect(Unit){pageShown=true}
-    val pageProgress by androidx.compose.animation.core.animateFloatAsState(
-        if(pageShown)1f else 0f,
-        if(reduceMotion)tween(0) else AppleMotion.push(),
-        label="software-update-navigation")
-    fun closeUpdatePage() {
-        if(closingPage)return
-        closingPage=true;pageShown=false
-        uiScope.launch {if(!reduceMotion)kotlinx.coroutines.delay(260);onClose()}
-    }
     var reminderStatus by remember {mutableStateOf("")}
     var showBuildDetails by remember { mutableStateOf(false) }
     val prefs=remember(context) {context.getSharedPreferences("thinn_settings", android.content.Context.MODE_PRIVATE)}
@@ -200,17 +186,18 @@ fun AppUpdatePage(onClose: () -> Unit) {
         checkedSuccessfully->NextOtaState.UpToDate
         else->NextOtaState.Idle
     }
-    Dialog(onDismissRequest={closeUpdatePage()},properties=DialogProperties(usePlatformDefaultWidth=false,decorFitsSystemWindows=false)) {
+    // The page itself, in the layer that opens it (a window of its own used to slide in on top of that).
+    io.atmos.weather.ui.WorkspacePageDialog(onClose,edgeToEdge=true) {
         val backdrop=io.atmos.weather.ui.rememberThinnBackdrop()
         CompositionLocalProvider(io.atmos.weather.ui.LocalThinnBackdrop provides backdrop) {
             val palette=MaterialTheme.colorScheme
-            Box(Modifier.fillMaxSize().graphicsLayer {translationX=(1f-pageProgress)*size.width}) {
+            Box(Modifier.fillMaxSize()) {
             io.atmos.weather.ui.ThinnBackdropCapture(backdrop,Modifier.matchParentSize()) {
                 Box(Modifier.matchParentSize().background(palette.background))
             }
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                 Box(Modifier.fillMaxWidth().height(64.dp).padding(horizontal=16.dp),contentAlignment=Alignment.Center) {
-                    io.atmos.weather.ui.IOS27RoundControl("‹",onClick={closeUpdatePage()},
+                    io.atmos.weather.ui.IOS27RoundControl("‹",onClick=onClose,
                         modifier=Modifier.align(Alignment.CenterStart),fill=palette.surface,foreground=palette.onSurface)
                     Text("軟體更新",fontSize=17.sp,fontWeight=FontWeight.SemiBold,color=palette.onSurface)
                 }

@@ -201,19 +201,24 @@ private fun Context.activity():Activity?=when(this) {
     adaptiveContentWidth:Dp?=960.dp,content:@Composable ()->Unit) {
     val readingDensity=LocalDensity.current
     val contentColor=LocalContentColor.current
+    val shot=remember{FluidShot()}
     Dialog(onDismissRequest,properties=properties){
         if(!properties.usePlatformDefaultWidth)FullPageWindow()
         CompositionLocalProvider(LocalDensity provides readingDensity,LocalContentColor provides contentColor){
             HighRefreshHost()
             if(!properties.usePlatformDefaultWidth) {
-                DevicePostureProvider { FoldSafeContent { FluidEnter {
+                // 一鏡到底: every page with a window of its own grows out of what was tapped, and goes back into it however it is closed.
+                DevicePostureProvider { FluidPage(if(properties.dismissOnBackPress)onDismissRequest else null,shot) { FoldSafeContent {
                     if(adaptiveContentWidth!=null) AdaptiveWindowProvider { AdaptivePageFrame(maxContentWidth=adaptiveContentWidth){content()} }
                     else content()
                 }}}
                 io.atmos.weather.festival.FestivalOverlay(host=false)
+                FluidLandingHost{shot.own=it;shot.windowed=true}
             } else content()
         }
     }
+    // Remembered after the window, so it is told first: the page's picture is handed over before its window goes.
+    DisposableEffect(shot){onDispose{shot.leave()}}
 }
 @Composable fun ThinnPopup(alignment:Alignment=Alignment.TopStart,offset:IntOffset=IntOffset.Zero,
     onDismissRequest:(()->Unit)?=null,properties:PopupProperties=PopupProperties(),content:@Composable ()->Unit) {
@@ -235,7 +240,7 @@ private fun Context.activity():Activity?=when(this) {
 /**
  * Full-screen pages are dialog windows. The platform dims everything behind a dialog, and while the
  * page animated away that dim showed as a grey sheet before the home screen came back. Pages draw
- * their own background, so the dim is removed, and they rise in and settle away with one motion.
+ * their own background, so the dim is removed, and [FluidPage] moves them both ways.
  */
 @Composable private fun FullPageWindow() {
     val view=LocalView.current
@@ -245,7 +250,8 @@ private fun Context.activity():Activity?=when(this) {
         window?.let {
             it.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
             it.setDimAmount(0f)
-            it.setWindowAnimations(if(rememberedReduce)io.atmos.weather.R.style.ThinnPageAnimation else io.atmos.weather.R.style.ThinnPageZoomAnimation)
+            it.setWindowAnimations(when{rememberedReduce->io.atmos.weather.R.style.ThinnPageAnimation
+                FluidLanding.any&&!LiquidGlassKit.softwareRenderedDevice->io.atmos.weather.R.style.ThinnPageHandOverAnimation;else->io.atmos.weather.R.style.ThinnPageZoomAnimation})
         }
         onDispose{}
     }

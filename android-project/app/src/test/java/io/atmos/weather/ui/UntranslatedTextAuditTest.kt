@@ -90,7 +90,7 @@ class UntranslatedTextAuditTest:IPadFixture() {
         "alarms" to {io.atmos.weather.alarm.WeatherAlarmPage{}},
         "sponsor" to {io.atmos.weather.support.SponsorPage{}},
         "updates" to {io.atmos.weather.update.AppUpdatePage{}},
-        "buddy" to {io.atmos.weather.widgets.BuddyPage(snapshot)},
+        "buddy" to {io.atmos.weather.widgets.game.BuddyWorld(snapshot){}},
         "tasks" to {io.atmos.weather.task.TaskCenterPage{}},
         "insights" to {io.atmos.weather.insights.WeatherInsightsPage(snapshot,false){}},
         "marine" to {io.atmos.weather.ocean.MarinePage(snapshot.city){}},

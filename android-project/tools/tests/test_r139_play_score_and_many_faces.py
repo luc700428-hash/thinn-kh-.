@@ -90,9 +90,8 @@ class ManyFaces(unittest.TestCase):
         for needed in ('fun pool(mood: BuddyMood.Face, weather: BuddyMood.Weather, hour: Int', 'fun reactions(doing: Doing',
                        'context.assets.open("buddy/faces.bin")', 'blendsWithNext', 'const val HOLD_LOOPS = 3'):
             self.assertIn(needed, kt)
-        page = (JAVA / 'BuddyPage.kt').read_text()
-        for needed in ('BuddyExpression.pool(face, weather, hour, day)', 'BuddyExpression.Doing.FEED', 'BuddyExpression.Doing.PET_A_LOT',
-                       'BuddyExpression.BLEND_MS', 'BuddyExpression.load(ctx)'):
+        page = (JAVA / 'game/HomePage.kt').read_text()
+        for needed in ('BuddyExpression.pool(BuddyMood.face(house.mood, weather), weather, hour', 'BuddyExpression.load(ctx)', 'BuddyMood.Care.FEED', 'BuddyMood.pet(ctx, now)'):
             self.assertIn(needed, page)
         widget = (JAVA / 'WeatherBuddyWidget.kt').read_text()
         self.assertIn('BuddyExpression.pool(face,weather,hour,d.day)', widget)

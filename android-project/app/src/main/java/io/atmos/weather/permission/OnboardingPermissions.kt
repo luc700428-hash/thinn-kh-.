@@ -25,6 +25,9 @@ internal object OnboardingPermissions {
         OVERLAY("跳出速報視窗", "使用其他 App 時，速報也能立刻跳出", false),
         EXACT_ALARM("準時鬧鐘", "天氣鬧鐘與提醒分秒不差", false),
         DND("勿擾模式例外", "開啟勿擾時，地震速報仍會響", false),
+        CALENDAR("行事曆", "行程要出門前，先看到那裡的天氣", false),
+        CAMERA("相機", "天氣相機拍照與錄影時使用", false),
+        MICROPHONE("麥克風", "錄影時一起收進雨聲和風聲", false),
     }
 
     /** Runtime permissions are asked in-app; the rest open a system page. */
@@ -33,7 +36,13 @@ internal object OnboardingPermissions {
         // Asked on its own, after 「位置」: Android 11+ then opens the page that offers 「一律允許」.
         Item.BACKGROUND_LOCATION to arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION),
         Item.NOTIFICATIONS to if (Build.VERSION.SDK_INT >= 33) arrayOf(Manifest.permission.POST_NOTIFICATIONS) else emptyArray(),
+        Item.CALENDAR to arrayOf(Manifest.permission.READ_CALENDAR),
+        Item.CAMERA to arrayOf(Manifest.permission.CAMERA),
+        Item.MICROPHONE to arrayOf(Manifest.permission.RECORD_AUDIO),
     )
+
+    /** The order of 「一次全部允許」: the system's own questions first (they come one after another), then what has a page of its own. */
+    fun run(sdk: Int = Build.VERSION.SDK_INT): List<List<Item>> = (listOf(listOf(Item.LOCATION, Item.NOTIFICATIONS, Item.CALENDAR, Item.CAMERA, Item.MICROPHONE)) + listOf(Item.BATTERY, Item.EXACT_ALARM, Item.OVERLAY, Item.FULL_SCREEN, Item.DND, Item.BACKGROUND_LOCATION).map { listOf(it) }).map { g -> g.filter { applicable(it, sdk) } }.filter { it.isNotEmpty() }
 
     fun applicable(item: Item, sdk: Int = Build.VERSION.SDK_INT): Boolean = when (item) {
         Item.NOTIFICATIONS -> sdk >= 33
@@ -55,6 +64,7 @@ internal object OnboardingPermissions {
             Item.OVERLAY -> Settings.canDrawOverlays(ctx)
             Item.EXACT_ALARM -> Build.VERSION.SDK_INT < 31 || (ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager).canScheduleExactAlarms()
             Item.DND -> (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).isNotificationPolicyAccessGranted
+            Item.CALENDAR, Item.CAMERA, Item.MICROPHONE -> runtime.getValue(item).all { ctx.checkSelfPermission(it) == android.content.pm.PackageManager.PERMISSION_GRANTED }
         }
     }.getOrDefault(false)
 
@@ -71,7 +81,7 @@ internal object OnboardingPermissions {
             Item.EXACT_ALARM -> if (Build.VERSION.SDK_INT >= 31) listOf(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, pkg), details) else listOf(details)
             Item.DND -> listOf(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS), details)
             Item.NOTIFICATIONS -> listOf(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName), details)
-            Item.LOCATION, Item.BACKGROUND_LOCATION -> listOf(details)
+            Item.LOCATION, Item.BACKGROUND_LOCATION, Item.CALENDAR, Item.CAMERA, Item.MICROPHONE -> listOf(details)
         }
     }
 

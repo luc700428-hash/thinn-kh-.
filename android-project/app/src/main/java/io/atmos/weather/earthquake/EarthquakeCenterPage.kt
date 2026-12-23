@@ -118,7 +118,7 @@ fun EarthquakeCenterPage(onClose: () -> Unit) {
         SeismicLiveMapPage(onClose = { monitorOpen = false }, onSettings = { settingsOpen = true },
             reports = reports, onRefreshReports = { refresh() },
             region = remember { SeismicRegion.choice ?: AbroadEew.place(context)?.let { SeismicRegion.auto(it.lat, it.lon) } ?: SeismicRegion.Kind.TAIWAN })
-    } else Dialog(onDismissRequest=onClose,properties=DialogProperties(usePlatformDefaultWidth=false)) {
+    } else io.atmos.weather.ui.WorkspacePageDialog(onClose) {
         Box(Modifier.fillMaxSize().background(io.atmos.weather.ui.ThinnOpticalMaterial.page)) {
             Box(Modifier.fillMaxWidth().height(300.dp).background(Brush.radialGradient(listOf(cyan.copy(alpha=.15f),Color.Transparent))))
             Column(Modifier.fillMaxSize().appleBouncingScroll().verticalScroll(rememberScrollState()).padding(horizontal=22.dp,vertical=28.dp)) {

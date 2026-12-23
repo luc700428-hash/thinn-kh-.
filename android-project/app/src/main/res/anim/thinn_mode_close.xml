@@ -1,0 +1,5 @@
+<!-- 搭車與駕車模式關閉時: the page gets smaller and lets the one underneath through. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android" android:interpolator="@android:interpolator/fast_out_slow_in" android:shareInterpolator="true">
+    <scale android:fromXScale="1" android:toXScale=".82" android:fromYScale="1" android:toYScale=".82" android:pivotX="50%" android:pivotY="56%" android:duration="320"/>
+    <alpha android:fromAlpha="1" android:toAlpha="0" android:startOffset="90" android:duration="230"/>
+</set>

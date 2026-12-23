@@ -1,0 +1,2 @@
+<!-- What lies underneath comes back to its full size. -->
+<scale xmlns:android="http://schemas.android.com/apk/res/android" android:fromXScale=".95" android:toXScale="1" android:fromYScale=".95" android:toYScale="1" android:pivotX="50%" android:pivotY="50%" android:duration="340" android:interpolator="@android:interpolator/fast_out_slow_in"/>

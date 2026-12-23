@@ -93,7 +93,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.ui.window.Dialog
+import io.atmos.weather.ui.ThinnDialog as Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import io.atmos.weather.ui.AppText as Text
@@ -642,7 +642,7 @@ internal fun CameraScreen(facts: LifeCards.SnapFacts, startTemplate: SnapRender.
     }
     fun Modifier.at(r: androidx.compose.ui.geometry.Rect) = this.offset { androidx.compose.ui.unit.IntOffset(r.left.roundToInt(), r.top.roundToInt()) }
         .size(with(density) { r.width.toDp() }, with(density) { r.height.toDp() })
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false), adaptiveContentWidth = null) {
         Box(Modifier.fillMaxSize().background(Color.Black).onSizeChanged { root = it }) {
             if (mode == CamMode.AUDIO) {
                 Column(Modifier.fillMaxSize().statusBarsPadding().padding(top = 86.dp).verticalScroll(rememberScrollState()).padding(bottom = 170.dp)) {

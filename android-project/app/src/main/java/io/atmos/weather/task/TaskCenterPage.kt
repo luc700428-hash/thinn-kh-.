@@ -44,7 +44,7 @@ fun TaskCenterPage(onClose:()->Unit) {
             .onSuccess{tasks=next;error=""}
             .onFailure{error="儲存失敗，請確認裝置空間是否足夠"}
     }
-    Dialog(onDismissRequest=onClose,properties=DialogProperties(usePlatformDefaultWidth=false)) {
+    io.atmos.weather.ui.WorkspacePageDialog(onClose) {
         AppSystemBars(MaterialTheme.colorScheme.background.red<.5f)
         // The same page frame as 地震報告: a fixed centred title with the round back control, then the content.
         Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().navigationBarsPadding()) {

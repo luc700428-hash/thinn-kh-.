@@ -52,8 +52,9 @@ class DrivingActivity : ComponentActivity() {
     private var pip by mutableStateOf(false)
 
     companion object {
-        fun open(ctx: Context) = ctx.startActivity(Intent(ctx, DrivingActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        fun open(ctx: Context) = ModeMotion.open(ctx, Intent(ctx, DrivingActivity::class.java))
     }
+    override fun finish() { super.finish(); ModeMotion.closing(this) }
 
     private fun params(): PictureInPictureParams? = runCatching {
         PictureInPictureParams.Builder().setAspectRatio(Rational(1, 1)).apply { if (Build.VERSION.SDK_INT >= 31) setAutoEnterEnabled(true); if (Build.VERSION.SDK_INT >= 31) setSeamlessResizeEnabled(true) }.build()

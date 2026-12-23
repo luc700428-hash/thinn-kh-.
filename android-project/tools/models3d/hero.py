@@ -1,0 +1,170 @@
+"""旅人 (the traveller): an original young adventurer in a linen shirt, tunic, scarf and boots; eight ways to wear the hair."""
+from kit import *
+SKIN, HAIR, CLOTH, TRIM, HIDE, SHIRT, SCARF, STEEL, PANTS, BOOTS, GEM = range(1, 12)
+HC = V(0, 1.300, -.004)                       # middle of the head
+def skeleton(s):
+    s.bone('root', None, (0, 0, 0)); s.bone('hips', 'root', (0, .74, 0)); s.bone('spine', 'hips', (0, .83, 0)); s.bone('chest', 'spine', (0, .94, 0)); s.bone('neck', 'chest', (0, 1.095, -.006)); s.bone('head', 'neck', (0, 1.145, -.002))
+    for n, x in (('L', 1), ('R', -1)): s.bone('arm' + n, 'chest', (.128 * x, 1.050, 0)); s.bone('fore' + n, 'arm' + n, (.128 * x, .885, 0)); s.bone('hand' + n, 'fore' + n, (.128 * x, .730, 0))
+    for n, x in (('L', 1), ('R', -1)): s.bone('leg' + n, 'hips', (.060 * x, .720, 0)); s.bone('shin' + n, 'leg' + n, (.060 * x, .405, 0)); s.bone('foot' + n, 'shin' + n, (.060 * x, .085, -.006))
+    s.bone('back1', 'head', (0, 1.300, -.150)); s.bone('back2', 'back1', (0, 1.130, -.175)); s.bone('back3', 'back2', (0, .950, -.185)); s.bone('sideL', 'head', (.135, 1.300, .02)); s.bone('sideR', 'head', (-.135, 1.300, .02)); s.bone('sideL2', 'sideL', (.150, 1.130, .01)); s.bone('sideR2', 'sideR', (-.150, 1.130, .01))
+    s.bone('cape1', 'chest', (0, 1.045, -.075)); s.bone('cape2', 'cape1', (0, .880, -.110)); s.bone('cape3', 'cape2', (0, .700, -.135)); s.bone('cape4', 'cape3', (0, .540, -.150)); s.bone('tail1', 'chest', (.045, 1.060, -.085)); s.bone('tail2', 'tail1', (.055, .930, -.125)); s.bone('skirtF', 'hips', (0, .770, .055)); s.bone('skirtB', 'hips', (0, .770, -.055))
+
+def head_shape(u):
+    x, y, z = u.T; t = np.clip(-y, 0, 1); up = np.clip(y, 0, 1); w = 1 - .47 * t ** 1.9 + .035 * np.exp(-((y + .28) / .22) ** 2); front = np.clip(z, 0, 1)
+    X = x * .1455 * w * (1 + .03 * up); Y = np.where(y > 0, y * .168, y * .166 * (1 - .05 * np.clip(-z, 0, 1) * t)); Z = z * .150 * (1 - .42 * t ** 1.6) * np.where(z > 0, .955, 1.03) + .058 * t ** 1.7
+    Y += np.where(z < 0, .060 * t ** 1.2 * np.clip(-z, 0, 1), 0)                 # the back of the head rises to the neck
+    Z += .0125 * np.exp(-((x / .085) ** 2 + ((y + .30) / .085) ** 2)) * (front > 0) + .006 * np.exp(-((x / .06) ** 2 + ((y + .16) / .14) ** 2)) * (front > 0)   # a small nose
+    Z += -.0045 * np.exp(-(((np.abs(x) - .42) / .20) ** 2 + ((y + .10) / .20) ** 2)) * (front > 0) + .0035 * np.exp(-(((np.abs(x) - .46) / .22) ** 2 + ((y + .52) / .18) ** 2)) * (front > 0)
+    return np.stack([X, Y, Z], 1)
+def scalp(az, el, r=1.):
+    a, e = np.radians(az), np.radians(el); return HC + V(np.sin(a) * np.cos(e) * .1555 * r, np.sin(e) * .1770 * r, np.cos(a) * np.cos(e) * .1600 * r)
+def head(s):
+    m = ball(1, n=22); u = m.p.copy(); m.p = head_shape(u) + HC; n = m.normals(); sm = norm(np.stack([u[:, 0] * 1.05, u[:, 1] * .75, u[:, 2]], 1)); N = norm(n * .28 + sm * .72); m.uv = np.stack([.5 + (m.p[:, 0]) / .306, 1 - (m.p[:, 1] - 1.135) / .330], 1); m.color((1, 1, 1), SKIN); m.nfix = N; m.sfix = n
+    f = u[m.t].mean(1); a = m.copy(); a.t = m.t[f[:, 2] > .12]; a.kind(mat=5, part='body'); b = m.copy(); b.t = m.t[f[:, 2] <= .12]; b.kind(mat=1, part='body'); b.uv[:] = 0; h = s.i('head')
+    for q in (a, b): q.ao = np.clip(1 - .40 * sstep(-.62, -.95, u[:, 1]) * (u[:, 2] < .75), .5, 1); s.add(q.bone(h))
+    for x in (1, -1):
+        e = ball((.012, .026, .018), n=8).rot(0, x * 18, x * -10).move(x * .1435, 1.283, -.008).color((1, 1, 1), SKIN).kind(mat=1); i = ball((.007, .015, .010), n=6).rot(0, x * 18, x * -10).move(x * .1505, 1.284, -.002).color((.93, .72, .68), SKIN).kind(mat=1, out=0); s.add([e.bone(h), i.bone(h)])
+    s.add(loft([(0, 1.045, -.010, .042, .038), (0, 1.09, -.008, .034, .033), (0, 1.150, -.004, .035, .036), (0, 1.185, .0, .040, .040)], 14, 3).color((.97, .90, .88), SKIN).kind(mat=1).chain([(0, 1.0, 0), (0, 1.095, 0), (0, 1.145, 0), (0, 1.25, 0)], [s.i('chest'), s.i('neck'), s.i('head')], .02))
+def torso_weights(s, m): return m.chain([(0, .60, 0), (0, .83, 0), (0, .94, 0), (0, 1.095, 0), (0, 1.2, 0)], [s.i('hips'), s.i('spine'), s.i('chest'), s.i('neck')], [.0, .04, .04, .012, 0])
+def leg_weights(s, m, side, top=.10): return m.chain([(.060 * side, .86, 0), (.060 * side, .720, 0), (.060 * side, .405, 0), (.060 * side, .085, 0), (.060 * side, -.05, 0)], [s.i('hips'), s.i('leg' + 'LR'[side < 0]), s.i('shin' + 'LR'[side < 0]), s.i('foot' + 'LR'[side < 0])], [0, .05, .045, .02, 0])
+def arm_weights(s, m, side): n = 'LR'[side < 0]; x = .128 * side; return m.chain([(x * .55, 1.06, 0), (x, 1.052, 0), (x, .885, 0), (x, .730, 0), (x, .60, 0)], [s.i('chest'), s.i('arm' + n), s.i('fore' + n), s.i('hand' + n)], [0, .022, .030, .014, 0])
+def hem(m, f): return m.mapx(f)
+
+def body(s):
+    # Shirt under everything
+    shirt = loft([(0, .70, 0, .082, .062), (0, .76, 0, .084, .063), (0, .84, 0, .066, .053), (0, .92, 0, .076, .058), (0, 1.00, .002, .094, .064), (0, 1.045, 0, .098, .060), (0, 1.078, -.002, .078, .050), (0, 1.100, -.004, .044, .042)], 26, 4).color((1, 1, 1), SHIRT); s.add(torso_weights(s, shirt))
+    for x in (1, -1):
+        X = .128 * x; n = 'LR'[x < 0]
+        # full sleeves, gathered above the elbow and again at the wrist
+        def crumple(P, X=X, x=x): a = np.arctan2(P[:, 2], P[:, 0] - X); k = np.exp(-((P[:, 1] - .955) / .075) ** 2); r = 1 + .055 * np.sin(a * 5 + P[:, 1] * 34 + x) * k; Q = P.copy(); Q[:, 0] = X + (P[:, 0] - X) * r; Q[:, 2] = P[:, 2] * r; return Q
+        up = loft([(X * .74, 1.076, 0, .030, .038), (X * .92, 1.066, 0, .042, .043), (X * 1.00, 1.025, 0, .049, .049), (X * 1.03, .970, 0, .053, .053), (X * 1.01, .918, 0, .047, .047), (X, .892, 0, .034, .034)], 20, 4).mapx(crumple).color((1, 1, 1), SHIRT); s.add(arm_weights(s, up, x))
+        low = loft([(X, .905, 0, .033, .033), (X, .870, 0, .036, .036), (X, .825, 0, .033, .033)], 16, 3).color((.97, .97, 1), SHIRT); s.add(arm_weights(s, low, x))
+        br = loft([(X, .845, 0, .036, .036), (X, .838, 0, .038, .038), (X, .800, 0, .035, .035), (X, .757, 0, .029, .029), (X, .750, 0, .030, .030)], 16, 2).color((1, 1, 1), HIDE); s.add(arm_weights(s, br, x))
+        for y in (.822, .782): s.add(arm_weights(s, loft([(X, y - .005, 0, .0375, .0375), (X, y + .005, 0, .0378, .0378)], 16, 1).color((.72, .66, .60), HIDE).kind(out=.4), x))
+        hand(s, x)
+    # tunic
+    def cut(P): Q = P.copy(); return Q
+    tun = loft([(0, .775, 0, .0815, .064), (0, .84, 0, .0735, .0595), (0, .92, 0, .083, .064), (0, 1.00, .003, .1005, .071), (0, 1.040, .001, .1030, .066), (0, 1.066, -.001, .0905, .057), (0, 1.080, -.002, .072, .052)], 30, 4, caps=(0, 0)).color((1, 1, 1), CLOTH).grade(1, .78, 1.05, (.88, .88, .94), (1.04, 1.04, 1.0)); s.add(torso_weights(s, tun))
+    s.add(torso_weights(s, loft([(0, 1.071, -.001, .0885, .058), (0, 1.080, -.002, .0755, .0545), (0, 1.0845, -.002, .0690, .0520)], 30, 2, caps=(0, 0)).color((1, 1, 1), TRIM)))
+    # front lacing and a stitched edge
+    for i in range(4): y = .905 + i * .034; z = .0655 + .0062 * sstep(.90, 1.0, y); s.add(torso_weights(s, loft([(-.016, y, z - .001, .0026, .0026), (0, y + .007, z + .0025, .0026, .0026), (.016, y + .014, z - .001, .0026, .0026)], 6, 2).color((1, 1, 1), TRIM).kind(out=.25))); s.add(torso_weights(s, loft([(.016, y, z - .001, .0026, .0026), (0, y + .007, z + .0035, .0026, .0026), (-.016, y + .014, z - .001, .0026, .0026)], 6, 2).color((1, 1, 1), TRIM).kind(out=.25)))
+    # skirt of the tunic, in folds, open below
+    def sk(u, v, r=1.):
+        a = u * 2 * np.pi; k = v ** .8; rx = lerp(.0795, .148, k); rz = lerp(.0625, .126, k); f = 1 + (.075 * np.cos(a * 9) + .03 * np.cos(a * 4 + 1)) * v ** 1.3; slit = np.exp(-(((a + np.pi) % (2 * np.pi) - np.pi) / .22) ** 2) * v; return (np.sin(a) * rx * f * r, .800 - .235 * v + .05 * slit + .010 * np.cos(a * 9) * v, np.cos(a) * rz * f * r)
+    m = sheet(sk, 72, 9, True, .005).color((1, 1, 1), CLOTH).grade(1, .56, .80, (.96, .96, 1.0), (.90, .90, .95)); band = sheet(lambda u, v: sk(u, .88 + v * .125, 1.014), 72, 2, True, .004).color((1, 1, 1), TRIM)
+    for q in (m, band):
+        x, y, z = q.p.T; d = np.clip((.80 - y) / .235, 0, 1); side = sstep(-.035, .035, x); fr = sstep(-.03, .03, z); W = np.stack([1 - d * .80, d * .80 * side * .62, d * .80 * (1 - side) * .62, d * .80 * .38 * fr, d * .80 * .38 * (1 - fr)], 1); s.add(q.weights(W, [s.i('hips'), s.i('legL'), s.i('legR'), s.i('skirtF'), s.i('skirtB')]))
+    # belt, buckle, pouch
+    s.add(torso_weights(s, loft([(0, .788, 0, .0850, .0675), (0, .790, 0, .0870, .0695), (0, .816, 0, .0830, .0670), (0, .818, 0, .0810, .0650)], 30, 1, caps=(0, 0)).color((.86, .80, .76), HIDE)))
+    b = join([box(.034, .030, .007, bevel=.002), box(.020, .016, .009, bevel=.001).color((.35, .25, .2))]).move(0, .803, .0705).kind(mat=3, pal=STEEL); s.add(b.bone(s.i('hips'))); p = join([box(.046, .048, .026, bevel=.008), box(.050, .022, .030, (0, .015, .001), .006).color((.80, .74, .70)), ball(.005, (0, .006, .017), 5).kind(mat=3).color((1.2, 1.0, .5))]).kind(pal=HIDE).rot(0, 62, 0).move(.083, .770, .036); s.add(p.bone(s.i('hips')))
+    # trousers and boots
+    for x in (1, -1):
+        X = .060 * x; n = 'LR'[x < 0]; t = loft([(X * .85, .780, 0, .056, .060), (X * .95, .725, 0, .060, .062), (X, .640, .002, .056, .058), (X, .540, .004, .050, .052), (X, .440, .006, .046, .047), (X, .365, .000, .042, .043), (X, .325, -.002, .038, .040)], 20, 4).color((1, 1, 1), PANTS); s.add(leg_weights(s, t, x))
+        sh = loft([(X, .100, -.006, .035, .038), (X, .165, -.008, .037, .040), (X, .255, -.010, .044, .047), (X, .325, -.006, .047, .049), (X, .352, -.004, .049, .051)], 20, 4, caps=(0, 0)).color((1, 1, 1), BOOTS).grade(1, .08, .34, (.80, .78, .78), (1.05, 1.05, 1.05)); cu = loft([(X, .322, -.005, .0515, .0535), (X, .326, -.005, .0555, .0575), (X, .358, -.003, .0580, .0600), (X, .372, -.003, .0560, .0580), (X, .368, -.003, .0480, .0500)], 20, 3, caps=(0, 0)).color((1.12, 1.08, 1.02), BOOTS)
+        ft = loft([(X, .040, -.052, .022, .026), (X, .052, -.035, .034, .044), (X, .052, .000, .036, .048), (X, .043, .040, .038, .038), (X, .036, .078, .037, .031), (X, .031, .106, .025, .023)], 18, 4, up=(0, 1, 0)).color((.92, .90, .90), BOOTS); so = loft([(X, .008, -.060, .024, .009), (X, .008, -.030, .037, .010), (X, .008, .040, .041, .010), (X, .008, .085, .038, .010), (X, .009, .114, .020, .009)], 14, 3, up=(0, 1, 0), exp=3).color((.45, .38, .36), BOOTS); st = loft([(X, .098, -.008, .0385, .0415), (X, .112, -.008, .0385, .0415)], 18, 1, caps=(0, 0)).color((.62, .55, .52), BOOTS)
+        for q in (sh, cu, ft, so, st): s.add(leg_weights(s, q, x))
+        s.add(box(.013, .016, .006, bevel=.002).move(X + x * .038, .105, -.004).rot(0, 0, 0).kind(mat=3, pal=STEEL).bone(s.i('shin' + n)))
+def hand(s, x):
+    n = 'LR'[x < 0]; X = .128 * x; h = s.i('hand' + n); Q = [loft([(0, .012, 0, .021, .017), (0, -.004, 0, .024, .018), (0, -.028, .001, .027, .018), (0, -.047, .002, .025, .017)], 14, 3)]
+    # fingers half closed, as round a handle
+    for i, z in enumerate((-.0185, -.0062, .0062, .0185)): l = (.86, 1., .98, .86)[i]; Q.append(loft([(-x * .006, -.044, z, .0074, .0072), (-x * .007, -.060 * l - .004, z, .0072, .0070), (-x * .018, -.071 * l - .003, z, .0068, .0066), (-x * .029, -.064 * l, z * .96, .0060, .0058)], 8, 3))
+    Q.append(loft([(-x * .006, -.010, .018, .0085, .0085), (-x * .013, -.026, .027, .0080, .0080), (-x * .022, -.041, .023, .0068, .0068)], 8, 3)); m = join(Q).move(X, .730, 0).color((1, 1, 1), SKIN).kind(mat=1); s.add(m.bone(h)); s.anchor('grip' + n, 'hand' + n, (X - x * .017, .730 - .052, .002))
+def scarf(s):
+    c = s.i('chest'); a = loft([(np.sin(t) * .066, 1.092 + .012 * np.cos(t) + .006 * np.sin(3 * t), -.004 + np.cos(t) * .063, .026 + .004 * np.sin(5 * t), .024) for t in np.linspace(0, 2 * np.pi, 15)], 12, 3, caps=(0, 0)).color((1, 1, 1), SCARF); a.p[:, 1] += .010 * np.sin(np.arctan2(a.p[:, 0], a.p[:, 2]) * 7) * .35; s.add(a.weights(np.stack([np.full(len(a.p), .75), np.full(len(a.p), .25)], 1), [c, s.i('neck')])); k = ball((.026, .024, .020), (.045, 1.078, -.070), 8).color((.94, .94, .94), SCARF).bone(c); s.add(k)
+    for w, dx, l in ((.036, 0, .30), (.030, .035, .22)):
+        t = sheet(lambda u, v: (.045 + dx * (.3 + v) + (u - .5) * w * (1 + .7 * v) + .012 * np.sin(v * 7), 1.075 - l * v, -.080 - .055 * v - .010 * np.sin(u * np.pi) + .014 * np.sin(v * 6 + dx * 20)), 5, 12, True, .007).color((1, 1, 1), SCARF); t.paint(lambda p, col: col * np.where((np.sin((1.075 - p[:, 1]) / l * 26) > .55)[:, None] & (p[:, 1] < 1.075 - l * .62)[:, None], V(1.25, 1.2, 1.1), 1.)); s.add(t.chain([(.045, 1.08, -.08), (.045, 1.05, -.085), (.055, .93, -.125), (.06, .70, -.15)], [c, s.i('tail1'), s.i('tail2')], .03))
+def cape(s):
+    def f(u, v): a = (u - .5) * lerp(2.0, 2.5, v); r = lerp(.088, .205, v ** .8); fold = 1 + .06 * np.sin(u * 34) * v; return (np.sin(a) * r * 1.12 * fold, 1.066 - .60 * v + .018 * np.cos(u * 34) * v, -np.cos(a) * r * .74 * fold - .012 - .05 * v)
+    m = sheet(f, 44, 16, True, .006).color((1, 1, 1), CLOTH); n = len(m.p) // 2; m.c[n:] *= V(.62, .60, .72); e = sheet(lambda u, v: tuple(V(*f(u, .955 + v * .045)) * V(1.012, 1, 1.012)), 44, 1, True, .005).color((1, 1, 1), TRIM); cl = loft([(np.sin(a) * .094, 1.070, -np.cos(a) * .068 - .004, .013, .013) for a in np.linspace(-1.5, 1.5, 12)], 8, 2).color((1, 1, 1), TRIM); b = [ball(.014, (x * .092, 1.066, .008), 7).kind(mat=3, pal=STEEL) for x in (1, -1)]
+    for q in [m, e, cl] + b: s.add(q.chain([(0, 1.10, -.06), (0, 1.045, -.075), (0, .880, -.110), (0, .700, -.135), (0, .540, -.150), (0, .3, -.17)], [s.i('chest'), s.i('cape1'), s.i('cape2'), s.i('cape3'), s.i('cape4')], [0, .03, .05, .05, .05, 0]), 'cape')
+def plates(s):
+    """Shoulder plates, a breast plate and knees: worn with the better armour."""
+    for x in (1, -1):
+        X = .128 * x; n = 'LR'[x < 0]
+        for i, (r, y, o) in enumerate(((.066, 1.050, .012), (.058, 1.012, .020))):
+            m = ball(1, n=12, f=lambda u: u); m.t = m.t[(m.p[m.t].mean(1)[:, 1] > -.25)]; m.p = m.p * V(r, r * .74, r * 1.02) + V(X + x * o, y, 0); m.color((1, 1, 1), STEEL).kind(mat=3); m.grade(1, y - .02, y + .04, (.72, .72, .80), (1.05, 1.05, 1.05)); s.add(arm_weights(s, m, x), 'plates'); s.add(arm_weights(s, loft([(X + x * o + np.sin(a) * r * 1.0, y - r * .18, np.cos(a) * r * 1.03, .0055, .0055) for a in np.linspace(0, 2 * np.pi, 20)], 6, 1, caps=(0, 0)).color((1, 1, 1), TRIM).kind(mat=3), x), 'plates')
+        s.add(ball((.040, .040, .030), (.060 * x, .400, .030), 8).color((1, 1, 1), STEEL).kind(mat=3).bone(s.i('shin' + n)), 'plates')
+    b = loft([(0, .872, .006, .078, .066), (0, .93, .008, .090, .074), (0, 1.00, .012, .103, .080), (0, 1.040, .006, .098, .070)], 26, 4, caps=(0, 0), start=.0).color((1, 1, 1), STEEL).kind(mat=3); b.t = b.t[b.p[b.t].mean(1)[:, 2] > .012]; s.add(torso_weights(s, b), 'plates'); s.add(ball((.016, .020, .010), (0, .985, .094), 8).color((1, 1, 1), GEM).kind(mat=6, glow=.35).bone(s.i('chest')), 'plates')
+
+# ------------------------------------------------------------------ hair
+def tress(s, part, path, w, t=.014, seg=6, sub=3, bones=None, shade=1., out=None):
+    P = np.array(path); r = RNG(int(abs(P).sum() * 1e5) % 99991); w = w * r.uniform(.86, 1.10); jig = r.normal(size=P.shape) * .0032; jig[0] = 0; P = P + jig * np.linspace(0, 1.6, len(P))[:, None]; shade = shade * r.uniform(.95, 1.05); O = norm(P - (HC + V(0, -.03, 0))) if out is None else np.asarray(out, float); m = strand(P, w, t, O, seg, sub); k = m.uv[:, 1]; m.color((1, 1, 1), HAIR).kind(mat=2, part=part, out=.85, crease=75); m.c = m.c * (lerp(.80, 1.06, sstep(.0, .55, k)) * shade)[:, None]; m.uv[:, 0] = (m.uv[:, 0] + (hash(tuple(np.round(P[0], 3))) % 97) / 97) % 1
+    if bones is None: m.bone(s.i('head'))
+    else: J, B, bl = bones; m.chain(J, [s.i(b) for b in B], bl)
+    s.parts.append(m)
+BACK = ([(0, 1.36, -.12), (0, 1.300, -.150), (0, 1.130, -.175), (0, .950, -.185), (0, .5, -.19)], ['head', 'back1', 'back2', 'back3'], [0, .03, .05, .05, 0])
+def SIDE(x): n = 'LR'[x < 0]; return ([(x * .12, 1.42, .02), (x * .135, 1.300, .02), (x * .150, 1.130, .01), (x * .15, .8, .0)], ['head', 'side' + n, 'side' + n + '2'], [0, .04, .05, 0])
+def cap(s, part, low=-22, back=-40, puff=1.0):
+    """The hair lying on the head, down to a line that runs higher over the forehead."""
+    m = ball(1, n=18); u = m.p.copy(); az = np.degrees(np.arctan2(u[:, 0], u[:, 2])); el = np.degrees(np.arcsin(np.clip(u[:, 1], -1, 1))); line = np.interp(np.abs(az), [0, 35, 62, 95, 140, 180], [44, 38, 12, low, back, back]); d = el - line; keep = (d[m.t] > -9).all(1); m.t = m.t[keep]; r = (1.012 + .028 * sstep(0, 25, d)) * puff; r = r * (1 + .012 * np.sin(np.radians(az) * 22 + el * .05) * sstep(80, 40, el)); m.p = HC + u * V(.1555, .1770, .1600) * r[:, None]; m.color((1, 1, 1), HAIR).kind(mat=2, part=part, out=.9); m.c = m.c * lerp(.86, 1.02, sstep(10, 75, el))[:, None]; m.uv = np.stack([(az / 360 + .5) * 3 % 1, el / 180 + .5], 1); s.parts.append(m.bone(s.i('head')))
+def bangs(s, part, kind, seed=1):
+    r = RNG(seed)
+    if kind == 'parted':
+        for a0, a1, e, w in ((8, -8, 19, .024), (4, -22, 15, .026), (0, -37, 9, .026), (-4, -53, -10, .025), (-8, -66, -26, .023), (11, 12, 21, .021), (14, 27, 15, .025), (18, 41, 7, .025), (23, 55, -10, .025), (27, 67, -25, .022)): c = a1 * .55 + a0 * .45; tress(s, part, [scalp(a0, 74, 1.03), scalp(c, 52, 1.10), scalp(a1 * .92, 28, 1.125), scalp(a1, e, 1.09), scalp(a1 * 1.04, e - 11, 1.055)], w)
+    elif kind == 'straight':
+        for i, a in enumerate(np.linspace(-62, 62, 12)): e = 16 - abs(a) * .10 - 26 * float(abs(a) > 47) + r.uniform(-2.5, 2.5); tress(s, part, [scalp(a * .35, 76, 1.03), scalp(a * .75, 54, 1.09), scalp(a * .97, 30, 1.115), scalp(a, e + 9, 1.095), scalp(a, e, 1.075)], .023)
+    elif kind == 'swept':
+        for a0, a1, e, w in ((22, 0, 22, .025), (24, -16, 17, .028), (24, -32, 11, .028), (26, -48, -6, .026), (26, -63, -24, .023), (28, 16, 23, .022), (32, 34, 13, .024), (36, 52, -8, .024), (40, 65, -24, .021)): tress(s, part, [scalp(a0, 70, 1.03), scalp(a0 * .5 + a1 * .5, 50, 1.12), scalp(a1 * .9, 27, 1.135), scalp(a1, e, 1.09), scalp(a1 * 1.06, e - 10, 1.06)], w)
+    elif kind == 'spiky':
+        for a0, a1, e, w in ((4, -6, 24, .022), (0, -20, 19, .024), (-6, -36, 13, .025), (-9, -54, -4, .024), (8, 12, 23, .022), (12, 26, 17, .024), (16, 42, 11, .025), (20, 58, -6, .024)): tress(s, part, [scalp(a0, 72, 1.03), scalp((a0 + a1) / 2, 56, 1.16), scalp(a1 * .85, 34, 1.22), scalp(a1 * 1.05, e, 1.15)], w, .017)
+def sides(s, part, drop=-34, wide=.024, free=False, curl=0.):
+    for x in (1, -1):
+        for i, a in enumerate((68, 82, 97)):
+            d = drop - i * 4; P = [scalp(a * x * .6, 70, 1.03), scalp(a * x * .9, 42, 1.095), scalp(a * x, 10, 1.105), scalp(a * x, d * .55, 1.09), scalp((a + curl) * x, d, 1.05)]
+            tress(s, part, P, wide, bones=SIDE(x) if free else None)
+def back(s, part, low=-52, n=11, r1=1.13, wide=.031, seed=3, flick=.0):
+    r = RNG(seed)
+    for ring, (e0, k) in enumerate(((66, 1.0), (40, 1.035))):
+        for i, a in enumerate(np.linspace(104, 256, n + ring)): l = low + r.uniform(-5, 5) + ring * 5; tress(s, part, [scalp(a, e0, 1.02 * k), scalp(a, e0 - 28, r1 * k), scalp(a, e0 * .3 - 14, (r1 + .01) * k), scalp(a, l + 12, 1.07 * k), scalp(a + r.uniform(-6, 6), l, (1.03 + flick) * k)], wide, .017)
+def top(s, part, n=9, seed=5, lift=1.10, wide=.030):
+    r = RNG(seed)
+    for i in range(n): a = 360 / n * i + r.uniform(-9, 9); tress(s, part, [scalp(a * .6 + 60, 88, 1.0), scalp(a, 70, lift), scalp(a, 46, lift + .025), scalp(a + r.uniform(-5, 5), 24, lift - .02)], wide, .016)
+def ahoge(s, part): tress(s, part, [scalp(10, 86, 1.0), scalp(20, 86, 1.14), HC + V(.035, .230, .030), HC + V(.075, .238, .070), HC + V(.092, .205, .088)], .011, .008, out=[(0, 0, 1)] * 5)
+def free(s, part, start, way, length, w, t=.016, wave=.0, n=7, bones=BACK, sway=0., taper=True, seed=0):
+    p = np.array(start, float); d = norm(np.array(way, float)); P = [p.copy()]; g = V(0, -1, 0)
+    for i in range(1, n): d = norm(d * .62 + g * .50); q = np.cross(d, V(0, 0, 1)); P.append(P[-1] + d * length / (n - 1) + norm(q + 1e-6) * wave * np.sin(i * 1.9 + seed)); 
+    O = norm(np.array([V(q[0], 0, q[2] + .02) for q in P]) + 1e-6); tress(s, part, P, w, t, bones=bones, out=O, sub=4)
+def styles(s):
+    # 0 breezy short
+    p = 'hair0'; cap(s, p); bangs(s, p, 'parted'); sides(s, p, -36); back(s, p, -50, flick=.03); top(s, p); ahoge(s, p)
+    # 1 bob
+    p = 'hair1'; cap(s, p, -30, -52, 1.02); bangs(s, p, 'straight'); r = RNG(8)
+    for x in (1, -1):
+        for a in np.linspace(66, 176, 9): tress(s, p, [scalp(a * x, 66, 1.03), scalp(a * x, 38, 1.12), scalp(a * x, 6, 1.17), HC + (scalp(a * x, -26, 1.24) - HC) * V(1, 1, 1), HC + (scalp(a * x, -50, 1.20) - HC) * V(.86, 1.04, .86)], .031, .018, bones=SIDE(x) if a < 95 else None)
+    top(s, p, 8, 6, 1.075)
+    # 2 long and straight
+    p = 'hair2'; cap(s, p); bangs(s, p, 'straight', 4); sides(s, p, -58, .022, True, 4); r = RNG(9); top(s, p, 8, 7, 1.075)
+    for i, a in enumerate(np.linspace(100, 260, 13)): q = scalp(a, 22, 1.10); tress(s, p, [scalp(a, 66, 1.03), scalp(a, 44, 1.10), q, q + V(np.sin(np.radians(a)) * .012, -.14, -.012), q + V(np.sin(np.radians(a)) * .022, -.31, -.020), q + V(np.sin(np.radians(a)) * .030, -.47, -.016), q + V(np.sin(np.radians(a)) * .026 + r.uniform(-.01, .01), -.60 + abs(a - 180) * .0012, .0)], .034, .017, bones=BACK)
+    # 3 high ponytail
+    p = 'hair3'; cap(s, p, -20, -38); bangs(s, p, 'swept'); sides(s, p, -46, .017, True); K = HC + V(0, .125, -.150)
+    for a in np.linspace(60, 300, 17): tress(s, p, [scalp(a, -14 if 95 < a < 265 else 6, 1.035), scalp(a, 18, 1.07), scalp(a * .35 + 117, 40, 1.08), K], .027, .012)
+    s.add(loft([tuple(K + V(np.sin(t) * .026, np.cos(t) * .026 * .6 + .004, np.cos(t) * -.022 - .006)) + (.010, .010) for t in np.linspace(0, 2 * np.pi, 12)], 8, 2, caps=(0, 0)).color((1, 1, 1), SCARF).bone(s.i('head')), p); r = RNG(12)
+    for i in range(12): a = r.uniform(-1, 1); free(s, p, K + V(a * .014, r.uniform(-.008, .012), -.008), (a * .55, .42 + r.uniform(-.2, .2), -.9), .56 + r.uniform(-.10, .06), .030, .018, .006, seed=i)
+    # 4 twin tails
+    p = 'hair4'; cap(s, p, -20, -40); bangs(s, p, 'straight', 7); sides(s, p, -40, .015); r = RNG(13)
+    for x in (1, -1):
+        K = HC + V(x * .150, .072, -.060)
+        for a in np.linspace(80, 178, 9): tress(s, p, [scalp(a * x, -28 if a > 110 else -4, 1.03), scalp(a * x * .97, 4, 1.07), scalp((a * .45 + 58) * x, 24, 1.075), K], .026, .012)
+        s.add(ball((.022, .024, .022), K, 8).color((1, 1, 1), SCARF).bone(s.i('head')), p)
+        for e in (-1, 1): s.add(ball((.026, .016, .009), n=8).rot(0, 0, 24 * e).move(e * .024, 0, 0).rot(0, 60 * x, 0).move(*(K + V(x * .012, .012, .022))).color((1, 1, 1), SCARF).bone(s.i('head')), p)
+        for i in range(8): free(s, p, K + V(x * .010, r.uniform(-.008, .008), r.uniform(-.01, .01)), (x * (1.0 + r.uniform(-.2, .3)), .10 + r.uniform(-.2, .3), r.uniform(-.6, .1)), .52 + r.uniform(-.08, .06), .028, .018, .008, bones=SIDE(x), seed=i)
+    # 5 braid over the shoulder
+    p = 'hair5'; cap(s, p); bangs(s, p, 'swept', 2); sides(s, p, -44, .018, True); back(s, p, -46, 10, 1.10); top(s, p, 8, 9, 1.08); K = HC + V(.105, -.115, -.075)
+    for i in range(9):
+        for e in (-1, 1): y = K[1] - i * .033; w = .023 * (1 - .045 * i); c = V(K[0] + .012 * np.sin(i * .5) + e * w * .55, y, K[2] + .085 * sstep(0, 5, i) + .002 * e); s.add(ball((w, .026, w * .95), n=8).rot(0, 0, e * 34).move(*c).color((lerp(.92, 1.04, i / 9),) * 3, HAIR).kind(mat=2, out=.8).chain(SIDE(1)[0], [s.i(b) for b in SIDE(1)[1]], SIDE(1)[2]), p)
+    y = K[1] - 9 * .033; s.add(ball((.014, .012, .014), (K[0], y + .012, K[2] + .085), 7).color((1, 1, 1), SCARF).bone(s.i('sideL2')), p); tress(s, p, [(K[0], y + .010, K[2] + .085), (K[0], y - .03, K[2] + .088), (K[0] + .004, y - .07, K[2] + .083)], .017, .014, bones=SIDE(1), out=[(0, 0, 1)] * 3)
+    # 6 wild
+    p = 'hair6'; cap(s, p, -26, -44, 1.02); bangs(s, p, 'spiky'); sides(s, p, -30, .022); r = RNG(21)
+    for e, n, l, a0, a1 in ((-24, 7, .11, 92, 268), (-2, 8, .15, 84, 276), (24, 8, .17, 78, 282), (48, 7, .16, 70, 290), (68, 5, .13, 60, 300)):
+        for i in range(n):
+            a = lerp(a0, a1, (i + .5) / n) + r.uniform(-7, 7); q = scalp(a, e, 1.0); o = norm(q - HC); d = norm(o * .75 + V(0, .30 if e > 10 else -.05, -.55)); g = V(0, -.020 if e < 30 else -.004, -.012); tress(s, p, [q - d * .030, q + d * l * .30 + o * .012, q + d * l * .66 + o * .010 + g * .5, q + d * l * 1.05 + g * 1.6], .036, .024, out=[norm(o + V(0, .5, 0))] * 4)
+    # 7 buns
+    p = 'hair7'; cap(s, p, -22, -44); bangs(s, p, 'parted', 3); sides(s, p, -48, .016, True, 3); back(s, p, -44, 10, 1.08, .030, 5)
+    for x in (1, -1):
+        K = HC + V(x * .105, .165, -.045); b = ball(1, n=14); u = b.p.copy(); a = np.arctan2(u[:, 0], u[:, 2]); b.p = u * .058 * (1 + .05 * np.sin(a * 3 + u[:, 1] * 9))[:, None] + K; s.add(b.color((1, 1, 1), HAIR).kind(mat=2).bone(s.i('head')), p); s.add(loft([tuple(K + V(np.sin(t) * .040, -.040, np.cos(t) * .040)) + (.009, .009) for t in np.linspace(0, 2 * np.pi, 14)], 8, 2, caps=(0, 0)).rot(0, 0, 0).color((1, 1, 1), SCARF).bone(s.i('head')), p)
+def build():
+    s = Shape('hero'); skeleton(s); head(s); body(s); scarf(s); cape(s); plates(s); styles(s); s.anchor('eyes', 'head', (0, 1.275, .13)); s.anchor('mouth', 'head', (0, 1.215, .135)); s.anchor('top', 'head', (0, 1.478, 0)); s.anchor('chest', 'chest', (0, .98, .08))
+    s.shade(.80, .15, 40, only=lambda m: m.part == 'body'); s.shade(.7, .15, 32, only=lambda m: m.part in ('cape', 'plates'), also=lambda m: m.part == 'body')
+    for i in range(8): s.shade(.80, .10, 32, only=lambda m: m.part == 'hair%d' % i, also=lambda m: m.part == 'body')
+    return s
+if __name__ == '__main__': pack([build()], '/tmp/hero.t3d')

@@ -48,21 +48,11 @@ import java.util.Locale
     }
     if(tool==null)return
     val palette=MaterialTheme.colorScheme
-    val reduced=rememberAppleReduceMotion()
-    var entered by remember(tool) {mutableStateOf(false)}
-    var closing by remember(tool) {mutableStateOf(false)}
-    val scope=rememberCoroutineScope()
-    LaunchedEffect(tool) {entered=true}
-    val reveal by animateFloatAsState(if(entered)1f else 0f,tween(if(reduced)0 else if(closing)200 else 380,easing=AppleMotion.snap),label="工具抽屜轉場")
-    fun closeSheet() {
-        if(closing)return
-        closing=true;entered=false
-        scope.launch {if(!reduced)delay(200);onDismiss()}
-    }
+    fun closeSheet()=onDismiss()
     Dialog(onDismissRequest={closeSheet()},properties=DialogProperties(usePlatformDefaultWidth=false)) {
         Box(Modifier.fillMaxSize(),contentAlignment=Alignment.BottomCenter) {
             Column(Modifier.fillMaxWidth().fillMaxHeight(.88f)
-                .graphicsLayer {translationY=(1f-reveal)*size.height;alpha=.8f+.2f*reveal}.clip(RoundedCornerShape(topStart=32.dp,topEnd=32.dp))
+                .fluidFrame().clip(RoundedCornerShape(topStart=32.dp,topEnd=32.dp))
                 .background(palette.background).thinnSpecularEdge(32.dp).navigationBarsPadding().imePadding().padding(20.dp)) {
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                     Text(tool,fontSize=23.sp,fontWeight=FontWeight.Bold,color=palette.onSurface,modifier=Modifier.weight(1f))

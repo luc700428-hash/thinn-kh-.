@@ -1,0 +1,2 @@
+<!-- The page's picture is already moving home in the window underneath: this window only has to vanish without a gap. -->
+<alpha xmlns:android="http://schemas.android.com/apk/res/android" android:fromAlpha="1" android:toAlpha="0" android:startOffset="28" android:duration="44" android:interpolator="@android:interpolator/linear"/>

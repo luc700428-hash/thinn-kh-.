@@ -96,7 +96,8 @@ object AlightReminder {
 /** 搭車中: the next stop, when, its weather, your speed and the train you are on; a floating window when you leave. */
 class TrainActivity : ComponentActivity() {
     private var pip by mutableStateOf(false)
-    companion object { fun open(ctx: Context) = ctx.startActivity(Intent(ctx, TrainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    companion object { fun open(ctx: Context) = ModeMotion.open(ctx, Intent(ctx, TrainActivity::class.java)) }
+    override fun finish() { super.finish(); ModeMotion.closing(this) }
     private fun params(): PictureInPictureParams? = runCatching {
         PictureInPictureParams.Builder().setAspectRatio(Rational(4, 3)).apply { if (Build.VERSION.SDK_INT >= 31) setAutoEnterEnabled(true) }.build()
     }.getOrNull()

@@ -44,27 +44,21 @@ private val glassBorder: Brush get() = ThinnOpticalMaterial.rim
 @Composable
 fun GlassModalBottomSheet(onDismissRequest:()->Unit,containerColor:Color=MaterialTheme.colorScheme.surface,
     contentColor:Color=MaterialTheme.colorScheme.onSurface,content:@Composable ColumnScope.()->Unit) {
-    val scope=rememberCoroutineScope()
     val reduceMotion=rememberAppleReduceMotion()
     val readingDensity=LocalDensity.current
-    var offsetPx by remember { mutableFloatStateOf(750f) }
+    // It comes out of what was tapped and goes back into it (see FluidPage); here only the finger on the handle moves it.
+    var offsetPx by remember { mutableFloatStateOf(0f) }
     var grabbing by remember {mutableStateOf(false)}
-    var closing by remember {mutableStateOf(false)}
     val animatedY by animateFloatAsState(offsetPx,
         animationSpec=if(reduceMotion || grabbing) androidx.compose.animation.core.snap() else
             AppleMotion.sheet(),
-        label="底部面板進退場")
-    LaunchedEffect(Unit) { offsetPx=0f }
-    fun dismissAnimated() {
-        if(closing) return
-        closing=true
-        scope.launch { offsetPx=900f; delay(if(reduceMotion)0 else 380);onDismissRequest() }
-    }
-    Dialog(onDismissRequest={dismissAnimated()},properties=DialogProperties(usePlatformDefaultWidth=false)) {
+        label="底部面板拖曳")
+    Dialog(onDismissRequest=onDismissRequest,properties=DialogProperties(usePlatformDefaultWidth=false)) {
         CompositionLocalProvider(LocalDensity provides readingDensity,LocalContentColor provides contentColor) {
         Box(Modifier.fillMaxSize(),contentAlignment=Alignment.BottomCenter) {
             Column(Modifier.fillMaxWidth().heightIn(max=780.dp)
                 .offset { IntOffset(0,animatedY.toInt()) }
+                .fluidFrame()
                 .clip(RoundedCornerShape(topStart=32.dp,topEnd=32.dp))
                 .background(containerColor)
                 .border(.5.dp,glassBorder,RoundedCornerShape(topStart=32.dp,topEnd=32.dp))
@@ -79,7 +73,7 @@ fun GlassModalBottomSheet(onDismissRequest:()->Unit,containerColor:Color=Materia
                             change.consume()
                         },onDragEnd={
                             grabbing=false
-                            if(dragged>100f) dismissAnimated() else offsetPx=0f
+                            if(dragged>100f) onDismissRequest() else offsetPx=0f
                             dragged=0f
                         },onDragCancel={grabbing=false;offsetPx=0f;dragged=0f})
                     },contentAlignment=Alignment.Center) {

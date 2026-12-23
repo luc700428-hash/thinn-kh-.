@@ -147,6 +147,8 @@ class MainActivity : ComponentActivity() {
             if (introComplete) io.atmos.weather.permission.PermissionPromptHost()
             io.atmos.weather.festival.FestivalOverlay(host=true)
             io.atmos.weather.earthquake.SeismicForegroundAlertHost()
+            // 一鏡到底: pages that had a window of their own are drawn here on their way home.
+            io.atmos.weather.ui.PagesComingHome()
             } // Current resizable app window; no physical-tablet or pixel-ratio flag.
             } // ThinnAppTheme
         }

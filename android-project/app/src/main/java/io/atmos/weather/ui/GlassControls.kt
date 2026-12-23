@@ -158,7 +158,9 @@ fun GlassIconButton(onClick:()->Unit,modifier:Modifier=Modifier,enabled:Boolean=
 /**
  * The Liquid Glass switch (github.com/zakisheriff/Liquid-Glass, GlassSwitch): a 64×28 track with a
  * 38×25 white pill. Touched, the pill inflates into a clear 58×38 lens hanging over the track,
- * which runs on through it thinner (the lens minifies it vertically) with a streaked rim. Drag it
+ * which runs on through it thinner (the lens minifies it vertically) with a streaked rim. At rest it
+ * is a bead of the same glass: the track's colour shows through its foot, light gathers along its
+ * rim, and the track is a groove of coloured glass. Drag it
  * with rubber-banding at the ends, or tap; the knob has to travel most of the way before it
  * flips, then drops back into a white pill with a gentle settle. TalkBack gets a real switch.
  */
@@ -274,6 +276,13 @@ fun GlassSwitch(checked:Boolean,onCheckedChange:((Boolean)->Unit)?,modifier:Modi
             val track=Rect(size.width/2-32f*u,size.height/2-14f*u,size.width/2+32f*u,size.height/2+14f*u)
             drawRoundRect(offColour,track.topLeft,track.size,CornerRadius(14f*u))
             drawRoundRect(onColour.copy(alpha=onColour.alpha*tint.value.coerceIn(0f,1f)),track.topLeft,track.size,CornerRadius(14f*u))
+            if(!opaque) {
+                // A groove of coloured glass: shaded under its upper lip, light pooling along the lower one.
+                drawRoundRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Black.copy(alpha=.20f),Color.Black.copy(alpha=.05f),Color.Transparent,Color.White.copy(alpha=.20f)),track.top,track.bottom),
+                    track.topLeft,track.size,CornerRadius(14f*u))
+                drawRoundRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Black.copy(alpha=.22f),Color.White.copy(alpha=if(dark).34f else .75f)),track.top,track.bottom),
+                    track.topLeft+Offset(.4f*u,.4f*u),Size(track.width-.8f*u,track.height-.8f*u),CornerRadius(13.6f*u),style=Stroke(.8f*u))
+            }
         }
         Canvas(Modifier.matchParentSize()) {
             val r=knob(size.width,size.height,density.density)
@@ -292,11 +301,19 @@ fun GlassSwitch(checked:Boolean,onCheckedChange:((Boolean)->Unit)?,modifier:Modi
                 LiquidRim.draw(this,r,r.minDimension/2,LiquidShape.lens(r.width/density.density,r.height/density.density).bezel*density.density,
                     light,lens=true,dispersion=0f,opacity=(g*1.3f).coerceAtMost(1f)*LiquidMaterial.rimOpacity(dark))
             }
-            // The white face, fading as the knob turns to glass.
+            // The milky face, clearing as the knob turns to a lens.
             val face=(1f-g*(if(dark).92f else 1f)).coerceIn(0f,1f)
             if(face>.001f) {
-                drawPath(path,(if(opaque)Color.White else Color.White).copy(alpha=face))
-                drawPath(path,Color.Black.copy(alpha=.06f*face),style=Stroke(.5f*density.density))
+                if(opaque)drawPath(path,Color.White.copy(alpha=face)) else {
+                    val u=density.density
+                    // A bead: white where the light falls in, clear towards its foot, where the track's colour comes through and gathers.
+                    drawPath(path,androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.White.copy(alpha=.97f*face),Color.White.copy(alpha=.90f*face),Color.White.copy(alpha=.58f*face)),r.top,r.bottom))
+                    drawPath(path,androidx.compose.ui.graphics.Brush.radialGradient(listOf(onColour.copy(alpha=.42f*face*tint.value.coerceIn(0f,1f)),Color.Transparent),Offset(r.center.x,r.bottom+2f*u),r.width*.52f))
+                    val shine=Rect(r.left+r.width*.16f,r.top+1.3f*u,r.right-r.width*.16f,r.top+r.height*.46f)
+                    drawRoundRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.White.copy(alpha=.95f*face),Color.White.copy(alpha=0f)),shine.top,shine.bottom),shine.topLeft,shine.size,CornerRadius(shine.height/2))
+                    LiquidRim.draw(this,r,r.minDimension/2,3.2f*u,light,lens=true,dispersion=.5f,opacity=.95f*face)
+                }
+                drawPath(path,Color.Black.copy(alpha=.08f*face),style=Stroke(.5f*density.density))
             }
         }
     }

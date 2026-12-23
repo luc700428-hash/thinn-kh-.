@@ -26,6 +26,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccessAlarm
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.PhotoCamera
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DoNotDisturbOn
@@ -81,6 +85,9 @@ internal fun icon(item: Item): ImageVector = when (item) {
     Item.OVERLAY -> Icons.Rounded.PictureInPicture
     Item.EXACT_ALARM -> Icons.Rounded.AccessAlarm
     Item.DND -> Icons.Rounded.DoNotDisturbOn
+    Item.CALENDAR -> Icons.Rounded.CalendarMonth
+    Item.CAMERA -> Icons.Rounded.PhotoCamera
+    Item.MICROPHONE -> Icons.Rounded.Mic
 }
 internal fun tint(item: Item): Color = when (item) {
     Item.LOCATION -> Color(0xFF007AFF)
@@ -91,6 +98,9 @@ internal fun tint(item: Item): Color = when (item) {
     Item.OVERLAY -> Color(0xFF5E5CE6)
     Item.EXACT_ALARM -> Color(0xFFFF2D55)
     Item.DND -> Color(0xFF5856D6)
+    Item.CALENDAR -> Color(0xFFFF453A)
+    Item.CAMERA -> Color(0xFF636366)
+    Item.MICROPHONE -> Color(0xFFAF52DE)
 }
 
 /**
@@ -104,7 +114,7 @@ fun FirstRunGuide(onContinue: () -> Unit) {
     val reduce = rememberAppleReduceMotion()
     ThinnAppTheme {
         AdaptivePageFrame(Modifier.background(ThinnOpticalMaterial.page), maxContentWidth = 640.dp) {
-            // 26.1: three steps (welcome, permissions, earthquake alerts); Back goes to the step before.
+            // 26.1: four steps (welcome, permissions, what you like, earthquake alerts); Back goes to the step before.
             androidx.activity.compose.BackHandler(enabled = step > 0) { step-- }
             Box(Modifier.fillMaxSize()) {
                 AnimatedContent(step, transitionSpec = {
@@ -113,9 +123,10 @@ fun FirstRunGuide(onContinue: () -> Unit) {
                     else (slideInHorizontally(spring(.86f, 380f)) { way * it / 3 } + fadeIn(tween(260)) + scaleIn(spring(.86f, 380f), .94f)) togetherWith
                         (slideOutHorizontally(tween(220)) { -way * it / 4 } + fadeOut(tween(180)) + scaleOut(tween(220), .96f))
                 }, label = "首次設定", modifier = Modifier.fillMaxSize().testTag("first-run")) { page ->
-                    when (page) { 0 -> Welcome { step = 1 }; 1 -> Checklist { step = 2 }; else -> QuakeSetup(onContinue) }
+                    when (page) { 0 -> Welcome { step = 1 }; 1 -> Checklist { step = 2 }; 2 -> SetupChoices { step = 3 }; else -> QuakeSetup(onContinue) }
                 }
-                SetupDots(step, 3, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 6.dp))
+                val page = MaterialTheme.colorScheme.background; Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().background(Brush.verticalGradient(0f to page, .62f to page, 1f to page.copy(alpha = 0f))).statusBarsPadding().height(26.dp))
+                SetupDots(step, 4, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 6.dp))
             }
         }
     }
@@ -134,6 +145,7 @@ internal fun Welcome(onNext: () -> Unit) {
         Spacer(Modifier.height(12.dp))
         Text("歡迎使用 thinn-khì", color = palette.onSurface, fontSize = 30.sp, fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center, modifier = Modifier.iosAppear(1).padding(top = 8.dp))
+        LanguageChips(Modifier.iosAppear(1).padding(top = 14.dp))
         Text("天氣、特報與地震速報，都在你需要的那一刻出現。", color = palette.onSurfaceVariant, fontSize = 16.sp,
             lineHeight = 24.sp, textAlign = TextAlign.Center, modifier = Modifier.iosAppear(2).padding(top = 8.dp, bottom = 28.dp))
         listOf(
@@ -182,8 +194,31 @@ private fun Checklist(onDone: () -> Unit) {
         if (count > lastCount) feedback?.play(if (count == items.size) io.atmos.weather.haptics.HapticEngine.Event.CELEBRATE else io.atmos.weather.haptics.HapticEngine.Event.SUCCESS)
         lastCount = count
     }
-    val runtimeLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { revision++ }
+    // 「一次全部允許」: one question after another. The system shows only one at a time; the next one is
+    // asked when the last was answered, or when the person comes back from its page.
+    val plan = remember { OnboardingPermissions.run() }
+    var at by rememberSaveable { mutableIntStateOf(-1) }
+    var away by rememberSaveable { mutableStateOf(false) }
     var disclose by remember { mutableStateOf(false) }
+    val running = at in plan.indices
+    val runtimeLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { revision++; if (at in plan.indices) at++ }
+    LaunchedEffect(at) {
+        if (at !in plan.indices) { if (at >= plan.size) at = -1; return@LaunchedEffect }
+        // A moment between them, so the green check of the last one is seen.
+        kotlinx.coroutines.delay(420)
+        val open = plan[at].filter { !OnboardingPermissions.granted(ctx, it) }
+        if (open.isEmpty()) { at++; return@LaunchedEffect }
+        val perms = open.flatMap { OnboardingPermissions.runtime[it]?.toList().orEmpty() }
+        when {
+            open == listOf(Item.BACKGROUND_LOCATION) -> if (OnboardingPermissions.granted(ctx, Item.LOCATION)) disclose = true else at++
+            perms.isNotEmpty() -> { note(prefs, open); runtimeLauncher.launch(perms.toTypedArray()) }
+            else -> { away = true; if (!OnboardingPermissions.open(ctx, open.first())) { away = false; at++ } }
+        }
+    }
+    DisposableEffect(owner) {
+        val o = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME && away) { away = false; if (at in plan.indices) at++ } }
+        owner.lifecycle.addObserver(o); onDispose { owner.lifecycle.removeObserver(o) }
+    }
     fun ask(item: Item, disclosed: Boolean = false) {
         // 「一律允許」 can only be asked once 「位置」 is allowed; ask for that first.
         if (item == Item.BACKGROUND_LOCATION && granted[Item.LOCATION] != true) { ask(Item.LOCATION); return }
@@ -193,14 +228,13 @@ private fun Checklist(onDone: () -> Unit) {
         val askedKey = "onboarding_asked_${item.name.lowercase()}"
         if (perms != null && perms.isNotEmpty() && !prefs.getBoolean(askedKey, false)) {
             // The home screen must not ask again for what was asked here.
-            prefs.edit().putBoolean(askedKey, true)
-                .putBoolean(when (item) { Item.LOCATION -> "location_permission_asked"; Item.BACKGROUND_LOCATION -> "background_location_asked"; else -> "alert_permission_asked" }, true).apply()
+            note(prefs, listOf(item))
             runtimeLauncher.launch(perms)
         } else OnboardingPermissions.open(ctx, item)
     }
     if (disclose) BackgroundLocationDisclosureDialog(
         onAgree = { disclose = false; ask(Item.BACKGROUND_LOCATION, disclosed = true) },
-        onDecline = { disclose = false })
+        onDecline = { disclose = false; if (at in plan.indices) at++ })
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().navigationBarsPadding()
         .padding(horizontal = 20.dp)) {
         Spacer(Modifier.height(24.dp))
@@ -213,7 +247,14 @@ private fun Checklist(onDone: () -> Unit) {
             Spacer(Modifier.width(12.dp))
             ProgressRing(count, items.size)
         }
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(18.dp))
+        AnimatedVisibility(count < items.size) { Column {
+            GlassButton(onClick = { if (running) at = -1 else at = 0 }, modifier = Modifier.fillMaxWidth().height(58.dp).testTag("first-run-all")) {
+                AnimatedContent(running, label = "一次全部允許") { on -> if (on) Text("正在一項一項詢問… {n}／{all}".let { io.atmos.weather.ui.trd(it).replace("{n}", "${at.coerceAtLeast(0) + 1}").replace("{all}", "${plan.size}") }, fontSize = 17.sp, fontWeight = FontWeight.SemiBold) else Text("一次全部允許", fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+            }
+            Text("Android 規定每項權限都要你親自確認。按一次就會接著問完；跳到系統頁面時，打開開關再按返回，就會繼續下一項。", color = palette.onSurfaceVariant,
+                fontSize = 14.sp, lineHeight = 21.sp, modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 10.dp, bottom = 16.dp))
+        } }
         IOSV25SettingsGroup {
             items.forEachIndexed { i, item ->
                 PermissionRow(item, granted[item] == true, last = i == items.lastIndex, index = i) { ask(item) }
@@ -229,6 +270,11 @@ private fun Checklist(onDone: () -> Unit) {
         Spacer(Modifier.height(20.dp))
     }
 }
+
+/** The home screen must not ask again for what was asked here. */
+private fun note(prefs: android.content.SharedPreferences, items: List<Item>) = prefs.edit().apply {
+    items.forEach { item -> putBoolean("onboarding_asked_${item.name.lowercase()}", true); when (item) { Item.LOCATION -> "location_permission_asked"; Item.BACKGROUND_LOCATION -> "background_location_asked"; Item.NOTIFICATIONS -> "alert_permission_asked"; else -> null }?.let { putBoolean(it, true) } }
+}.apply()
 
 /** Ring that fills as items are granted; the count in the middle rolls to the new number. */
 @Composable
