@@ -74,6 +74,7 @@ internal fun say(text: String, vararg with: Pair<String, Any>): String { var t =
     val night: Boolean get() = snapshot?.isDay == false
     val kind: WeatherBuddyArt.Kind get() = snapshot?.let { WeatherBuddyArt.kind(it.condition, it.isDay) }?.takeIf { it != WeatherBuddyArt.Kind.UNKNOWN } ?: WeatherBuddyArt.Kind.SUN
     val name: String get() = save.name.ifBlank { trd("小穹") }
+    /** The one who fights: the traveller by name, or as before the companion. */ val fighter: String get() = save.heroName.ifBlank { name }
     fun <T> change(what: (BuddySave) -> T): T { BuddyGame.advance(kept, System.currentTimeMillis()); val r = what(kept); BuddyGame.store(ctx, kept); tick++; return r }
     /** Shows what came in, with its sound; a new level has its own. */
     fun earn(r: Reward?, quiet: Boolean = false) { r ?: return; if (r.empty && r.levels.isEmpty()) return; shown = r; shownAt++; if (r.levels.isNotEmpty()) { play(Fx.LEVEL); feel(HapticEngine.Event.CELEBRATE) } else if (!quiet) { play(Fx.COIN); feel(HapticEngine.Event.SUCCESS) } }

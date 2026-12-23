@@ -89,11 +89,11 @@ class Fight(val me: Stats, val foe: Foe, val sky: Sky, val skills: List<Skill>, 
     var over = false; private set
     var won = false; private set
     // For the marks at the end.
-    var parries = 0; var dodges = 0; var taken = 0f; var best = 0
+    /** Blows thrown back, stepped out of, skills used, how often the enemy lost its balance, and great moves. */ var parries = 0; var dodges = 0; var arts = 0; var breaks = 0; var bursts = 0; var taken = 0f; var best = 0
     val events = ArrayList<Happening>()
     private var left = 0f
 
-    private fun tell(k: Happening.Kind, amount: Float = 0f, crit: Boolean = false, element: Element = Element.PLAIN, heavy: Boolean = false, words: String = "") { events += Happening(k, amount.toInt(), crit, element, heavy, words) }
+    private fun tell(k: Happening.Kind, amount: Float = 0f, crit: Boolean = false, element: Element = Element.PLAIN, heavy: Boolean = false, words: String = "") { when (k) { Happening.Kind.BREAK -> breaks++; Happening.Kind.BURST -> bursts++; Happening.Kind.SKILL -> arts++; else -> {} }; events += Happening(k, amount.toInt(), crit, element, heavy, words) }
     /** The time before a blow in which a raised guard throws it back. */
     val parryWindow: Float get() = (.17f + me.sense * .0012f).coerceAtMost(.27f) * easy
     private val cost: Float get() = (if (sky == Sky.SAND) 1.2f else 1f) / me.quick.coerceAtLeast(.5f).let { 1f + (it - 1f) * .5f }

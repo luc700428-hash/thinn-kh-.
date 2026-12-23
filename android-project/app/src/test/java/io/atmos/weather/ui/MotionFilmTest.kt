@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -255,6 +256,8 @@ drag(-640f)
             val own = org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView
             fun drawOwn() { layout(own); android.graphics.RenderNode("own").apply { setPosition(0, 0, w, h); own.draw(beginRecording()); endRecording() } }
             repeat(90) { run(frameMs, 100_000); drawOwn() }
+            // A finger that rests on a button takes the page's photo; that is what comes home.
+            val t0 = android.os.SystemClock.uptimeMillis(); own.dispatchTouchEvent(android.view.MotionEvent.obtain(t0, t0, 0, w / 2f, h / 2f, 0)); run(120, 100_000); drawOwn(); own.dispatchTouchEvent(android.view.MotionEvent.obtain(t0, t0 + 120, 1, w / 2f, h / 2f, 0)); run(60, 100_000)
             open = false; run(40, 1); assertEquals("handed over", 1, FluidLanding.under(null)!!.homing.size)
             run(700, 5)
             // The picture of the closed window is handed over beside the frames: a slow machine needs a few more of them.
@@ -281,6 +284,29 @@ drag(-640f)
                 println("changes at rest $changes: $seen")
                 assertTrue("$changes changes at rest: $seen", changes <= 2)
             } finally { stop.dispose() }
+        }
+    }
+
+    /** The clock on its wheel, in the sheet that holds it everywhere: there at once, whole, every time it is opened, and turning without being put together again. */
+    @Test fun theClockWheelIsThereAtOnceEveryTime() {
+        var open by mutableStateOf(false); var hour by mutableIntStateOf(22); var minute by mutableIntStateOf(0)
+        film("clock", dark = true, content = {
+            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                androidx.compose.material3.Text("開始", Modifier.padding(top = 300.dp).clickable { open = true }.padding(20.dp), color = MaterialTheme.colorScheme.onSurface)
+                if (open) IOSFormSheet("勿擾開始", onDismiss = { open = false }, onDone = { open = false }) { IOSClockDrums(hour, minute, { hour = it }, { minute = it }) }; PagesComingHome()
+            }
+        }) {
+            run(200, 100_000)
+            repeat(3) { round ->
+                tap(find("開始")); assertTrue(open); run(40, 100_000); val own = org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView
+                val sheet = Film(own, "clock-$round"); sheet.run(720, 6)
+                val first = all(own).filter { it.config.contains(SemanticsProperties.Text) && it.boundsInRoot.width > 0 }.flatMap { n -> n.config[SemanticsProperties.Text].map { it.text } }
+                println("round $round: $first"); for (t in listOf("AM", "PM", "59")) assertTrue("$t is missing in round $round: $first", t in first)
+                // A finger on the hours.
+                val y0 = h * .82f; val x = w * .52f; fun touch(kind: Int, y: Float) = own.dispatchTouchEvent(MotionEvent.obtain(android.os.SystemClock.uptimeMillis(), android.os.SystemClock.uptimeMillis(), kind, x, y, 0))
+                val was = hour; touch(MotionEvent.ACTION_DOWN, y0); var y = y0; repeat(24) { y -= 9f; sheet.run(8, 3); touch(MotionEvent.ACTION_MOVE, y) }; touch(MotionEvent.ACTION_UP, y); sheet.run(900, 12); println("hour $was -> $hour"); assertNotEquals(was, hour)
+                open = false; run(60, 100_000); run(900, 100_000)
+            }
         }
     }
 

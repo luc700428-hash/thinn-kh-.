@@ -172,7 +172,7 @@ object SantaRoute {
         val gap = (nextAt.epochSecond - arrive[i].epochSecond).coerceAtLeast(1)
         // On the roof for a little under half the gap (at most six minutes), then on the way.
         val dwell = min(gap * .45, 360.0)
-        val t = (now.epochSecond - arrive[i].epochSecond).toDouble()
+        val t = (now.toEpochMilli() - arrive[i].toEpochMilli()) / 1000.0
         val legKm = km(s.lat, s.lon, nLat, nLon)
         val before = distanceTo(i)
         val giftsHere = s.weight / totalWeight * TOTAL_GIFTS

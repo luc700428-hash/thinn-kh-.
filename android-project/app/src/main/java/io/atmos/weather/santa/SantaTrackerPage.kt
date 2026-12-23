@@ -36,6 +36,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTransformGestures
@@ -107,7 +109,8 @@ internal fun SantaTrackerContent(now: Instant, home: Pair<Double, Double>?, home
             Box(Modifier.fillMaxSize().appleBouncingScroll().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
                 Column(Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = 16.dp).padding(top = 4.dp, bottom = 48.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    GlobeCard(now, fix, home, reduce)
+                    if (io.atmos.weather.widgets.game.three.Engine3.broken || io.atmos.weather.ui.LiquidGlassKit.softwareRenderedDevice) GlobeCard(now, fix, home, reduce)
+                    else SkyCard(fix, home, zone)
                     Headline(now, fix, zone)
                     when (fix.phase) {
                         SantaRoute.Phase.PREPARING -> PrepCard(now, fix)
@@ -125,6 +128,114 @@ internal fun SantaTrackerContent(now: Instant, home: Pair<Double, Double>?, home
 private fun Panel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(CardFill).border(1.dp, CardEdge, RoundedCornerShape(22.dp)).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
+}
+
+/**
+ * The world by night with Santa flying over it, painted by the graphics chip on a thread of its own: the
+ * page below may do what it likes, the flight goes on evenly. One finger looks round him (or turns the whole
+ * world, when it is seen whole), two fingers go nearer or farther, all the way from the sleigh to the ball.
+ */
+@Composable
+private fun SkyCard(fix: SantaRoute.Fix, home: Pair<Double, Double>?, zone: ZoneId) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    val world = remember(home) { santaWorld(ctx, home, zone) }
+    var far by remember { mutableFloatStateOf(0f) }
+    var moved by remember { mutableStateOf(false) }
+    fun back() { world.round = 0f; world.rise = 0f; world.overLat = 0f; world.overLon = 0f; world.turn = 0f; moved = false }
+    fun go(f: Float) { far = f; world.far = f }
+    val flying = fix.phase == SantaRoute.Phase.FLYING
+    // Counts the pictures, so that the names keep to their places; read only where they are drawn.
+    val beat = remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) { while (true) { withFrameNanos { beat.intValue++ } } }
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer(80)
+    val style = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium, shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = .85f), Offset(0f, 1f), 7f))
+    val names = remember(I18n.revision) { HashMap<Int, androidx.compose.ui.text.TextLayoutResult>() }
+    val high = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * .60f).coerceIn(300f, 640f).dp
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.fillMaxWidth().height(high).clip(RoundedCornerShape(30.dp)).background(Color(0xFF050A1A)).border(1.dp, CardEdge, RoundedCornerShape(30.dp)).pointerInput(world) {
+            detectTransformGestures { _, pan, zoom, rotation ->
+                val near = 1f - far; val dp = density
+                if (zoom != 1f) go((far - kotlin.math.ln(zoom) * .40f).coerceIn(0f, 1f))
+                if (pan != Offset.Zero || rotation != 0f) moved = true
+                world.round -= pan.x / dp * .42f * near; world.rise = (world.rise + pan.y / dp * .20f * near).coerceIn(-15f, 58f)
+                val k = 62f / size.width * far
+                val a = Math.toRadians(world.turn.toDouble()); val dx = (pan.x * cos(a) - pan.y * sin(a)).toFloat(); val dy = (pan.x * sin(a) + pan.y * cos(a)).toFloat()
+                world.overLon -= dx * k * 1.5f; world.overLat = (world.overLat + dy * k).coerceIn(-85f, 85f); world.turn -= rotation * far
+            }
+        }) {
+            io.atmos.weather.widgets.game.three.WorldView(world, Modifier.matchParentSize()) {
+                Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color(0xFF050A1A), Color(0xFF10225C))))) }
+            // The names of places, home first; one that would lie on another is left out.
+            Canvas(Modifier.matchParentSize()) {
+                beat.intValue; val placed = ArrayList<androidx.compose.ui.geometry.Rect>(); val sx = world.santaX * size.width; val sy = world.santaY * size.height
+                if (far > .5f) placed += androidx.compose.ui.geometry.Rect(sx - 60f * density, sy - 16f * density, sx + 60f * density, sy + 16f * density)
+                var shown = 0; val most = if (far > .8f) 9 else 14
+                for (l in world.labels) { if (shown >= most) break; val text = names.getOrPut(l.id) { measurer.measure(I18n.t(if (l.id < 0) "你家" else SantaRoute.stops[l.id].name), style) }
+                    val x = l.x * size.width; val y = l.y * size.height; val box = androidx.compose.ui.geometry.Rect(x - 5f * density, y - text.size.height - 6f * density, x + text.size.width + 12f * density, y + 6f * density)
+                    if (box.right > size.width || placed.any { it.overlaps(box) }) continue; placed += box; shown++
+                    drawText(text, alpha = l.seen, topLeft = Offset(x + 8f * density, y - text.size.height - 3f * density)) }
+            }
+            Row(Modifier.align(Alignment.TopStart).padding(12.dp).clip(RoundedCornerShape(99.dp)).background(Color.Black.copy(alpha = .38f)).padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(7.dp).clip(CircleShape).background(if (flying) Holly else Soft)); Spacer(Modifier.width(6.dp))
+                Text(when (fix.phase) { SantaRoute.Phase.FLYING -> "即時位置"; SantaRoute.Phase.PREPARING -> "北極"; else -> "已回到北極" }, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+            }
+            Box(Modifier.align(Alignment.TopEnd).padding(12.dp).size(38.dp).clip(CircleShape).background(Color.Black.copy(alpha = .38f)).clickable(onClickLabel = "朝北") { world.turn = 0f; world.overLat = 0f; world.overLon = 0f; go(1f) }, contentAlignment = Alignment.Center) {
+                Canvas(Modifier.size(21.dp)) { beat.intValue; val c = center; val l = size.height / 2
+                    rotate(world.north, c) { val up = androidx.compose.ui.graphics.Path().apply { moveTo(c.x, c.y - l); lineTo(c.x + l * .34f, c.y); lineTo(c.x - l * .34f, c.y); close() }; val down = androidx.compose.ui.graphics.Path().apply { moveTo(c.x, c.y + l); lineTo(c.x + l * .34f, c.y); lineTo(c.x - l * .34f, c.y); close() }; drawPath(up, Holly); drawPath(down, Color.White.copy(alpha = .85f)) } }
+            }
+            Instruments(Modifier.align(Alignment.BottomCenter).padding(10.dp), zone)
+            androidx.compose.animation.AnimatedVisibility(moved, Modifier.align(Alignment.BottomCenter).padding(bottom = 92.dp), enter = fadeIn() + slideInVertically { it }, exit = fadeOut() + slideOutVertically { it }) {
+                Row(Modifier.clip(RoundedCornerShape(99.dp)).background(Color(0xCC16224A)).border(1.dp, CardEdge, RoundedCornerShape(99.dp)).clickable { back() }.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.MyLocation, null, tint = Gold, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("回到聖誕老人身邊", color = Ink, fontSize = 14.sp) }
+            }
+        }
+        CameraSwitch(if (far < .5f) Camera.FOLLOW else Camera.GLOBE) { c -> back(); go(if (c == Camera.FOLLOW) 0f else 1f) }
+    }
+}
+
+/** What a pilot reads: how fast, how high, which way and exactly where, ten times a second, on glass over the picture. */
+@Composable
+internal fun Instruments(modifier: Modifier, zone: ZoneId, clock: () -> Instant = { Instant.now() }) {
+    var now by remember { mutableStateOf(clock()) }
+    LaunchedEffect(Unit) { while (true) { delay(100); now = clock() } }
+    val f = SantaRoute.fix(now, zone); val nf = remember(I18n.current) { NumberFormat.getIntegerInstance(I18n.current.locale) }
+    // Off the roof he gathers way, and comes down again before the next one.
+    val spot = santaSpot(now, zone); val speed = if (f.delivering || f.phase != SantaRoute.Phase.FLYING) 0.0 else f.speedKmh * (.35 + .65 * spot.air)
+    val high = if (f.phase != SantaRoute.Phase.FLYING) 0 else if (f.delivering) 12 else f.altitudeM
+    Row(modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color(0xB30A1330)).border(1.dp, CardEdge, RoundedCornerShape(22.dp)).padding(horizontal = 13.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Gauge("時速", nf.format(speed.roundToLong()), "km/h", Modifier.weight(1f))
+        Gauge("高度", nf.format(high.toLong()), "m", Modifier.weight(.85f))
+        Gauge("經緯度", santaPlace(f.lat, true), santaPlace(f.lon, false), Modifier.weight(1.35f), true)
+    }
+}
+@Composable
+private fun Gauge(label: String, value: String, unit: String, modifier: Modifier, two: Boolean = false) {
+    val figures = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum")
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(1.dp)) {
+        Text(label, color = Soft, fontSize = 14.sp, maxLines = 1)
+        if (two) { Text(value, color = Ink, fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, style = figures); Text(unit, color = Ink, fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, style = figures) }
+        else { Text(value, color = Ink, fontSize = 17.sp, lineHeight = 23.sp, fontWeight = FontWeight.Bold, maxLines = 1, style = figures); Text(unit, color = Gold, fontSize = 14.sp, lineHeight = 16.sp, maxLines = 1) }
+    }
+}
+/** 24.1532° N, 120.6601° E: read the same everywhere. */
+internal fun santaPlace(d: Double, latitude: Boolean): String = "%.4f° %s".format(java.util.Locale.US, abs(d), if (latitude) (if (d < 0) "S" else "N") else if (d < 0) "W" else "E")
+
+/** The world for the flight: where he is at every moment, his way over the places in order, and the person's home. */
+internal fun santaWorld(ctx: android.content.Context, home: Pair<Double, Double>?, zone: ZoneId): io.atmos.weather.widgets.game.three.SantaWorld {
+    val stops = SantaRoute.stops; val p = FloatArray(3); fun ball(la: Double, lo: Double): FloatArray { io.atmos.weather.widgets.game.three.WorldMap.ball(la.toFloat(), lo.toFloat(), p); return p }
+    val marks = FloatArray(stops.size * 3); stops.forEachIndexed { i, s -> ball(s.lat, s.lon).copyInto(marks, i * 3) }
+    // Pole, every stop, pole again; twenty steps or more on each leg.
+    val places = listOf(SantaRoute.POLE_LAT to 0.0) + stops.map { it.lat to it.lon } + (SantaRoute.POLE_LAT to 0.0); val way = ArrayList<Float>(places.size * 90); val along = ArrayList<Float>(places.size * 30)
+    for (i in 1 until places.size) { val (a, b) = places[i - 1]; val (c, d) = places[i]; val n = (SantaRoute.km(a, b, c, d) / 160.0).toInt().coerceIn(4, 60); for (k in 0..n) { val f = k / n.toDouble(); val (la, lo) = SantaRoute.slerp(a, b, c, d, f); ball(la, lo).forEach { way += it }; along += (i - 1 + f).toFloat() } }
+    return io.atmos.weather.widgets.game.three.SantaWorld({ ctx.assets.open("maps/santa_world.bin") }, { ctx.assets.open("buddy3d/santa.t3d") }, { ms -> santaSpot(Instant.ofEpochMilli(ms), zone) },
+        { ms -> val (la, lo) = subsolar(Instant.ofEpochMilli(ms)); FloatArray(3).also { io.atmos.weather.widgets.game.three.WorldMap.ball(la.toFloat(), lo.toFloat(), it) } }, way.toFloatArray(), along.toFloatArray(), marks, home?.let { ball(it.first, it.second).copyOf() })
+}
+internal fun santaSpot(now: Instant, zone: ZoneId): io.atmos.weather.widgets.game.three.SantaSpot {
+    val f = SantaRoute.fix(now, zone); val stops = SantaRoute.stops; val at = f.lastStop + 1
+    if (f.phase != SantaRoute.Phase.FLYING) return io.atmos.weather.widgets.game.three.SantaSpot(90f, 0f, 180f, 0f, false, false, if (f.phase == SantaRoute.Phase.HOME) stops.size + 1f else 0f, if (f.phase == SantaRoute.Phase.HOME) stops.size else 0)
+    val (a, b) = if (f.lastStop < 0) SantaRoute.POLE_LAT to 0.0 else stops[f.lastStop].let { it.lat to it.lon }; val (c, d) = stops.getOrNull(at)?.let { it.lat to it.lon } ?: (SantaRoute.POLE_LAT to 0.0)
+    val part = if (f.delivering) 0.0 else (SantaRoute.km(a, b, f.lat, f.lon) / SantaRoute.km(a, b, c, d).coerceAtLeast(1.0)).coerceIn(0.0, 1.0)
+    return io.atmos.weather.widgets.game.three.SantaSpot(f.lat.toFloat(), f.lon.toFloat(), f.heading.toFloat(), (kotlin.math.min(part, 1 - part) / .12).coerceIn(0.0, 1.0).toFloat(), true, f.delivering, (at + part).toFloat(), at)
 }
 
 private enum class Camera { FOLLOW, GLOBE }

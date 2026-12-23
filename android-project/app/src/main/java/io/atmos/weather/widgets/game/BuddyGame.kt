@@ -30,8 +30,12 @@ class BuddySave {
     /** Since when the buddy has been collecting coins by itself. */
     var away = 0L
     var moved = false
+    /** The beginning this belongs to ([BuddyGame.SEASON]). */ var season = BuddyGame.SEASON
+    /** Somebody who played before the last new beginning. */ var again = false
     /** Its own name and looks, and the adventure. */
     var name = ""; var look = Look(); internal var hero = HeroStyle(); var trip = JourneySave(); var sound = true
+    /** What the traveller is called, and whether the two of them have been made: before that, nobody plays. */ var heroName = ""; var born = false
+    /** How it is growing up. */ internal var growth = GrowthSave()
     /** How loud the game's music and its sounds are, 0…1. */ var musicLoud = .7f; var soundLoud = .8f
     /** Looks put aside: what one has made and wants back some day. */ internal val shelf = ArrayList<SavedLook>()
 
@@ -47,7 +51,7 @@ class BuddySave {
         put("today", today); put("done", map(done)); put("claimed", JSONArray(claimed.toList()))
         put("ever", map(ever)); put("medals", map(medals)); put("best", map(best))
         put("eventKey", eventKey); put("tokens", tokens); put("away", away); put("moved", moved)
-        put("name", name); put("look", look.json()); put("hero", hero.json()); put("trip", trip.json()); put("sound", sound); put("musicLoud", musicLoud.toDouble()); put("soundLoud", soundLoud.toDouble()); if (shelf.isNotEmpty()) put("shelf", org.json.JSONArray().also { a -> shelf.forEach { a.put(it.json()) } })
+        put("name", name); put("heroName", heroName); put("born", born); put("season", season); put("again", again); put("growth", growth.json()); put("look", look.json()); put("hero", hero.json()); put("trip", trip.json()); put("sound", sound); put("musicLoud", musicLoud.toDouble()); put("soundLoud", soundLoud.toDouble()); if (shelf.isNotEmpty()) put("shelf", org.json.JSONArray().also { a -> shelf.forEach { a.put(it.json()) } })
     }.toString()
     private fun map(m: Map<String, Int>) = JSONObject().also { o -> m.forEach { (k, v) -> o.put(k, v) } }
 
@@ -65,7 +69,7 @@ class BuddySave {
             s.sinceSsr = o.optInt("sinceSsr"); s.sinceSr = o.optInt("sinceSr"); s.pulls = o.optInt("pulls")
             s.today = o.optLong("today"); map("done", s.done); list("claimed", s.claimed); map("ever", s.ever); map("medals", s.medals); map("best", s.best)
             s.eventKey = o.optString("eventKey"); s.tokens = o.optInt("tokens").coerceAtLeast(0); s.away = o.optLong("away"); s.moved = o.optBoolean("moved")
-            s.name = BuddyGame.cleanName(o.optString("name")); s.look = Look.from(o.optJSONObject("look")); s.hero = HeroStyle.from(o.optJSONObject("hero")); s.musicLoud = o.optDouble("musicLoud", .7).toFloat().takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: .7f; s.soundLoud = o.optDouble("soundLoud", .8).toFloat().takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: .8f; o.optJSONArray("shelf")?.let { a -> for (i in 0 until minOf(a.length(), SavedLook.MOST)) SavedLook.from(a.optJSONObject(i))?.let { s.shelf += it } }; s.trip = JourneySave.from(o.optJSONObject("trip")); s.sound = o.optBoolean("sound", true)
+            s.name = BuddyGame.cleanName(o.optString("name")); s.heroName = BuddyGame.cleanName(o.optString("heroName")); s.born = o.optBoolean("born"); s.season = o.optInt("season"); s.again = o.optBoolean("again"); s.growth = GrowthSave.from(o.optJSONObject("growth")); s.look = Look.from(o.optJSONObject("look")); s.hero = HeroStyle.from(o.optJSONObject("hero")); s.musicLoud = o.optDouble("musicLoud", .7).toFloat().takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: .7f; s.soundLoud = o.optDouble("soundLoud", .8).toFloat().takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: .8f; o.optJSONArray("shelf")?.let { a -> for (i in 0 until minOf(a.length(), SavedLook.MOST)) SavedLook.from(a.optJSONObject(i))?.let { s.shelf += it } }; s.trip = JourneySave.from(o.optJSONObject("trip")); s.sound = o.optBoolean("sound", true)
             return s
         }
     }
@@ -92,6 +96,7 @@ object BuddyGame {
     const val MAX_LEVEL = 99
     private const val PREFS = "thinn_buddy_game"
     private const val KEY = "save"
+    /** Raised when everybody starts again from the beginning. */ const val SEASON = 2; private const val BEFORE = "save_before_2"; private const val BEFORE_BOND = "bond_before_2"
 
     // ---------------------------------------------------------------- levels
     /** Experience from [level] to the next. */
@@ -156,30 +161,31 @@ object BuddyGame {
     }
 
     // ---------------------------------------------------------------- things done together
-    /** Full pay for the first few of a day, a little after that: it is earned over days, not by tapping. */
+    /** Full pay for the first few of a day. After that, what only takes a tap pays nothing at all, and a whole walk or game a little: it is earned over days, not by tapping. */
+    private fun first(s: BuddySave, key: String, free: Int): Int = if (doneToday(s, key) < free) 1 else 0
     private fun worth(s: BuddySave, key: String, free: Int): Float = if (doneToday(s, key) < free) 1f else .2f
-    fun pet(s: BuddySave): Reward { val w = worth(s, "pet", 20); count(s, "pet"); return gain(s, Reward(coins = if (w == 1f) 1 else 0, xp = if (w == 1f) 2 else 0)) }
-    fun hug(s: BuddySave): Reward { val w = worth(s, "hug", 6); count(s, "hug"); return gain(s, Reward(coins = (3 * w).toInt(), xp = (5 * w).toInt())) }
-    fun ball(s: BuddySave): Reward { val w = worth(s, "ball", 5); count(s, "ball"); s.full = (s.full - 3f).coerceAtLeast(5f); return gain(s, Reward(coins = (6 * w).toInt(), xp = (8 * w).toInt())) }
-    fun sleep(s: BuddySave): Reward { val w = worth(s, "sleep", 1); count(s, "sleep"); return gain(s, Reward(coins = (5 * w).toInt(), xp = (6 * w).toInt())) }
+    fun pet(s: BuddySave): Reward { count(s, "pet"); return Reward() }
+    fun hug(s: BuddySave): Reward { val w = first(s, "hug", 6); count(s, "hug"); Growth.care(s, "hug"); return gain(s, Reward(coins = 3 * w, xp = 5 * w)) }
+    fun ball(s: BuddySave): Reward { val w = first(s, "ball", 5); count(s, "ball"); Growth.care(s, "ball"); s.full = (s.full - 3f).coerceAtLeast(5f); return gain(s, Reward(coins = 6 * w, xp = 8 * w)) }
+    fun sleep(s: BuddySave): Reward { val w = first(s, "sleep", 1); count(s, "sleep"); Growth.care(s, "sleep"); return gain(s, Reward(coins = 5 * w, xp = 6 * w)) }
     /** Null: not enough coins, or it is full. */
     fun feed(s: BuddySave, food: Food): Reward? {
         if (s.coins < food.price || s.full >= 99f) return null
-        s.coins -= food.price; val w = worth(s, "feed", 8); count(s, "feed"); s.full = (s.full + food.fills).coerceAtMost(100f)
+        s.coins -= food.price; val w = worth(s, "feed", 8); count(s, "feed"); Growth.care(s, "feed"); s.full = (s.full + food.fills).coerceAtMost(100f)
         return gain(s, Reward(xp = (8 * w).toInt() + if (food == Food.craving(s.today)) 6 else 0))
     }
-    fun bath(s: BuddySave): Reward { val dusty = s.clean < 90f; val w = worth(s, "bath", 2); count(s, "bath"); s.clean = 100f
-        return gain(s, Reward(coins = (if (dusty) 25 * w else 5 * w).toInt(), xp = (if (dusty) 20 * w else 5 * w).toInt())) }
+    fun bath(s: BuddySave): Reward { val dusty = s.clean < 90f; val w = first(s, "bath", 2); count(s, "bath"); Growth.care(s, "bath"); s.clean = 100f
+        return gain(s, Reward(coins = if (dusty) 25 * w else 0, xp = if (dusty) 20 * w else 0)) }
     /** A walk: what was picked up on the way ([coins], [tokens]) and how far it went, in metres. */
     fun walk(s: BuddySave, coins: Int, tokens: Int, metres: Int): Reward {
-        val w = worth(s, "walk", 3); count(s, "walk"); count(s, "coin", coins); count(s, "metres", metres)
+        val w = worth(s, "walk", 3); count(s, "walk"); Growth.care(s, "walk"); count(s, "coin", coins); count(s, "metres", metres)
         s.full = (s.full - 8f).coerceAtLeast(5f); s.clean = (s.clean - 14f).coerceAtLeast(5f)
         val event = Event.on(LocalDate.ofEpochDay(s.today))
         return gain(s, Reward(coins = (coins.coerceIn(0, 90) * w).toInt(), xp = (30 * w).toInt(), tokens = if (event != null) (tokens.coerceIn(0, 30) * w).toInt() else 0))
     }
     /** One round of a small game: [score] out of what a very good round makes ([good]). */
     fun play(s: BuddySave, game: String, score: Int, good: Int): Reward {
-        val w = worth(s, "game_$game", 3); count(s, "game_$game"); count(s, "game"); s.full = (s.full - 3f).coerceAtLeast(5f)
+        val w = worth(s, "game_$game", 3); count(s, "game_$game"); count(s, "game"); Growth.care(s, "game"); s.full = (s.full - 3f).coerceAtLeast(5f)
         s.best[game] = maxOf(s.best[game] ?: 0, score); s.ever["best_$game"] = s.best[game]!!
         if (game == "stars") count(s, "star", score)
         return gain(s, Reward(coins = ((10 + 50f * (score / good.toFloat()).coerceIn(0f, 1f)) * w).toInt(), xp = (20 * w).toInt()))
@@ -266,16 +272,18 @@ object BuddyGame {
 
     // ---------------------------------------------------------------- keeping it
     fun load(ctx: Context, now: Long = System.currentTimeMillis()): BuddySave {
-        val s = BuddySave.from(ctx.getSharedPreferences(PREFS, 0).getString(KEY, null))
-        if (!s.moved) {
-            // Before this game the buddy had five affection levels: what was earned there carries over.
-            s.moved = true; val affection = BuddyMood.read(ctx).affection
-            s.xp = maxOf(s.xp, startOf((1 + (affection / 10f).toInt()).coerceIn(1, 11)))
-            BuddyItems.all.filter { it.level in 1..s.level }.forEach { own(s, it) }
+        val prefs = ctx.getSharedPreferences(PREFS, 0); val text = prefs.getString(KEY, null); var s = BuddySave.from(text)
+        if (s.season < SEASON) {
+            // 26.1.007: the game begins anew for everybody, so that all start alike. What was there is put aside
+            // on the phone, unseen, and only how loud the game is stays as it was.
+            val before = s; s = BuddySave().apply { season = SEASON; moved = true; again = text != null; sound = before.sound; musicLoud = before.musicLoud; soundLoud = before.soundLoud }
+            if (text != null) { prefs.edit().putString(BEFORE, text).putFloat(BEFORE_BOND, BuddyMood.read(ctx).affection).apply(); BuddyMood.anew(ctx) }
+            advance(s, now); store(ctx, s); return s
         }
+        s.moved = true
         advance(s, now); return s
     }
     fun store(ctx: Context, s: BuddySave) = ctx.getSharedPreferences(PREFS, 0).edit().putString(KEY, s.json()).apply()
     /** What it wears, for the widgets. */
-    fun worn(ctx: Context): Map<Slot, String> = BuddySave.from(ctx.getSharedPreferences(PREFS, 0).getString(KEY, null)).worn
+    fun worn(ctx: Context): Map<Slot, String> = BuddySave.from(ctx.getSharedPreferences(PREFS, 0).getString(KEY, null)).takeIf { it.season >= SEASON }?.worn ?: emptyMap()
 }

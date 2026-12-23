@@ -53,6 +53,19 @@ object ComfortStore {
         LocalTime.of(it.getInt("quiet_from_h", 22).coerceIn(0, 23), it.getInt("quiet_from_m", 0).coerceIn(0, 59)) to
             LocalTime.of(it.getInt("quiet_to_h", 7).coerceIn(0, 23), it.getInt("quiet_to_m", 0).coerceIn(0, 59))
     }
+    /** Whether there are quiet hours at all: 勿擾 can be turned off, and then rain is told of by night too. */
+    fun quietOn(ctx: Context): Boolean = p(ctx).getBoolean("quiet_on", true)
+    fun setQuietOn(ctx: Context, on: Boolean) = p(ctx).edit().putBoolean("quiet_on", on).apply()
+    fun quietNow(ctx: Context, time: LocalTime = LocalTime.now()): Boolean = quietOn(ctx) && quiet(ctx).let { (a, b) -> ComfortMessages.quiet(time, a, b) }
+    /** Rain that has begun without having been told of before: once for each spell of rain. */
+    fun claimRainNow(ctx: Context, now: Long = System.currentTimeMillis()): Boolean {
+        val seen = p(ctx).getLong("rain_seen_at", 0L); p(ctx).edit().putLong("rain_seen_at", now).apply()
+        // The last check saw rain too: the same spell. And 雨來了 was said a moment ago: it has been told.
+        if (seen in 1..now && now - seen < 50 * 60_000L && p(ctx).getBoolean("rain_now_told", false)) return false
+        p(ctx).edit().putBoolean("rain_now_told", true).apply()
+        val soon = p(ctx).getLong("rain_soon_at", 0L); if (soon in 1..now && now - soon < 90 * 60_000L) return false
+        p(ctx).edit().putLong("rain_soon_at", now).apply(); return true
+    }
     fun setQuiet(ctx: Context, fromHour: Int, toHour: Int) = setQuiet(ctx, LocalTime.of(fromHour.coerceIn(0, 23), 0), LocalTime.of(toHour.coerceIn(0, 23), 0))
     fun setQuiet(ctx: Context, from: LocalTime, to: LocalTime) = p(ctx).edit().putInt("quiet_from_h", from.hour).putInt("quiet_from_m", from.minute)
         .putInt("quiet_to_h", to.hour).putInt("quiet_to_m", to.minute).apply()
@@ -151,6 +164,8 @@ object ComfortScheduler {
             .setInitialDelay(delay, TimeUnit.MILLISECONDS)
             .setInputData(Data.Builder().putString("kind", kind).putLong("planned", at.toInstant().toEpochMilli()).build()).build())
     }
+    /** Looks at the rain right away, once: when the quiet hours were just turned off. */
+    fun checkNow(ctx: Context) { val app = ctx.applicationContext; if (ComfortStore.smart(app).isNotEmpty()) once(app, "thinn_comfort_now", "smart", ZonedDateTime.now(ZoneId.systemDefault()).plusSeconds(3)) }
     fun reschedule(ctx: Context) {
         val app = ctx.applicationContext
         runCatching {
@@ -194,8 +209,7 @@ class ComfortWorker(context: Context, params: WorkerParameters) : CoroutineWorke
                 }
                 "smart" -> {
                     val enabled = ComfortStore.smart(ctx); if (enabled.isEmpty()) return Result.success()
-                    val (from, to) = ComfortStore.quiet(ctx)
-                    if (ComfortMessages.quiet(now.atZone(zone).toLocalTime(), from, to)) return Result.success()
+                    if (ComfortStore.quietNow(ctx, now.atZone(zone).toLocalTime())) return Result.success()
                     val city = ComfortStore.current(ctx) ?: return Result.success()
                     val w = load(ctx, city) ?: return Result.success()
                     val day = now.atZone(zone).toLocalDate()
@@ -231,6 +245,12 @@ class ComfortWorker(context: Context, params: WorkerParameters) : CoroutineWorke
                             val live = runCatching { io.atmos.weather.notifications.IslandEventPublisher.publishRainSoon(ctx, text.title, text.body,
                                 city.name, start, end) }.getOrDefault(false)
                             if (!live) post(ctx, 39150 + n.coerceAtMost(9), ThinnNotificationChannels.Type.SMART, text, XiaomiFocusBridge.Kind.WEATHER_BRIEFING, openLive = true)
+                            return Result.success()
+                        }
+                        // It rains already and nobody was told (it began between two checks, or in the quiet hours): say so, once.
+                        if (measured && seen!!.peakMmPerHour >= (if (prefs.level == 0) 0.0 else prefs.minMmPerHour) && ComfortStore.claimRainNow(ctx)) {
+                            val text = RainSoon.nowText(seen.stopsInMin)
+                            post(ctx, 39100 + ComfortMessages.Smart.RAIN_SOON.ordinal, ThinnNotificationChannels.Type.SMART, text, XiaomiFocusBridge.Kind.WEATHER_BRIEFING, openLive = true)
                             return Result.success()
                         }
                         // 雨快停了: raining now and dry within twenty minutes.

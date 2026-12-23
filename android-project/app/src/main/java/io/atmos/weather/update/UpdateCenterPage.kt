@@ -91,6 +91,14 @@ internal fun UpdateCenterContent(
     SettingsPageScaffold("軟體更新", onClose) {
         UpdateHero(state, installed, offered, sizeBytes, outsideStore, onCheck, onDownload, onInstall, onOpenStore)
 
+        // A big version tells its news in picture cards, right under the state of the update.
+        val story = remember(installed) { ReleaseStory.of(installed) }
+        if (story != null) ReleaseStoryCards(story, installed)
+        else if (notes.isNotEmpty()) {
+            io.atmos.weather.ui.SettingsSectionTitle("thinn-khì ${installed.removePrefix("v")} 的新功能")
+            ReleaseNotesCard(notes)
+        }
+
         io.atmos.weather.ui.SettingsSectionTitle("更新方式")
         IOSV25SettingsGroup {
             IconToggleRow(Icons.Rounded.Autorenew, IOSColors.blue, "自動檢查更新", automatic, onAutomatic)
@@ -101,11 +109,6 @@ internal fun UpdateCenterContent(
             if (outsideStore) "這份 thinn-khì 不是從 Google Play 安裝的。打開 Play 商店頁面，之後的更新就會由 Google Play 完成，不用重新安裝。"
             else if (automatic) "有新版本時會通知你。更新由 Google Play 下載，下載時可以繼續使用 App。"
             else "不會自動檢查。需要時回到這裡按「檢查更新」。")
-
-        if (notes.isNotEmpty()) {
-            io.atmos.weather.ui.SettingsSectionTitle("thinn-khì ${installed.removePrefix("v")} 的新功能")
-            ReleaseNotesCard(notes)
-        }
 
         IOSV25SettingsGroup {
             SettingsDisclosure("版本詳情") {

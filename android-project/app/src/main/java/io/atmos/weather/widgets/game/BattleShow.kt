@@ -75,7 +75,7 @@ internal class BattleShow(val fight: Fight, val buddy: Puppet, var place: String
         // Camera: leans in while charging and for the last blow, freezes and shakes with force.
         val wish = when { closeUp > 0f -> 1.16f; d == Doing.BURST -> 1.10f; d == Doing.CHARGING -> 1f + .13f * ease(fight.charge); fight.foeState == Fight.FoeState.BROKEN -> 1.06f; slow > 0f -> 1.12f; fight.over && fight.won -> 1.14f; else -> 1f }
         zoom += (wish - zoom) * (1f - exp(-dt * 7f)); val look = when { d == Doing.CHARGING || fight.over && fight.won -> (bx - w / 2f) * .55f; fight.foeState == Fight.FoeState.BROKEN || slow > 0f -> (foeX - w / 2f) * .4f; else -> 0f }; camX += (look - camX) * (1f - exp(-dt * 6f))
-        shake *= exp(-dt * 9f); bolt = (bolt - dt * 5f).coerceAtLeast(0f); white = (white - dt * 3.4f).coerceAtLeast(0f); red = (red - dt * 2.4f).coerceAtLeast(0f); dark += ((if (d == Doing.BURST) .62f else if (d == Doing.CHARGING) .22f * fight.charge else 0f) - dark) * (1f - exp(-dt * 9f))
+        shake *= exp(-dt * 10f); bolt = (bolt - dt * 5f).coerceAtLeast(0f); white = (white - dt * 3.4f).coerceAtLeast(0f); red = (red - dt * 2.4f).coerceAtLeast(0f); dark += ((if (d == Doing.BURST) .62f else if (d == Doing.CHARGING) .22f * fight.charge else 0f) - dark) * (1f - exp(-dt * 9f))
         sparks.update(t); fun <T> age(l: ArrayList<T>, f: (T) -> Boolean) { var i = 0; while (i < l.size) if (f(l[i])) l.removeAt(i) else i++ }
         age(shade) { it.age += t; it.age > .24f }; age(arcs) { it.age += t; it.age > .26f }; age(rings) { it.age += t; it.age > it.life }; age(numbers) { it.age += dt; it.age > .95f }; age(shots) { it.age += t; it.age > it.life }
         if (d == Doing.CHARGING) { val (hx, hy) = buddy.hand(bx, ground, size, 1f); if ((clock * 60f).toInt() % 2 == 0) { val a = (clock * 37f) % 6.28f; val r = size * (.62f - .2f * fight.charge); sparks.add(Sparks.Kind.EMBER, hx + cos(a) * r, hy + sin(a) * r, -cos(a) * r * 3f, -sin(a) * r * 3f, if (fight.charge >= .98f) 0xFFFF8A3C.toInt() else 0xFFFFD34D.toInt(), size * .022f, .30f) }; if (fight.charge >= .98f) shake = max(shake, 2f) }
@@ -105,7 +105,7 @@ internal class BattleShow(val fight: Fight, val buddy: Puppet, var place: String
     private fun heed() {
         for (e in fight.events) { val fx = foeX - size * .10f; val fy = up(.46f); val tint = e.element.color.toInt()
             when (e.kind) {
-                Happening.Kind.HIT -> { val hard = e.heavy || e.crit; stop = max(stop, if (e.heavy && e.crit) .135f else if (e.heavy) .10f else if (e.crit) .085f else .045f); shake = max(shake, if (e.heavy) 17f else if (e.crit) 12f else 6f); foe.hit(if (hard) 1.5f else .8f)
+                Happening.Kind.HIT -> { val hard = e.heavy || e.crit; stop = max(stop, if (e.heavy && e.crit) .135f else if (e.heavy) .10f else if (e.crit) .085f else .045f); shake = max(shake, if (e.heavy) 17f else if (e.crit) 11f else 3f); foe.hit(if (hard) 1.5f else .8f)
                     sparks.burst(Sparks.Kind.SPARK, fx, fy, if (hard) 26 else 13, size * (if (hard) 7.5f else 5f), if (e.element == Element.PLAIN) 0xFFFFD98A.toInt() else tint, size * .020f, .34f, 0f, if (hard) 220f else 130f, size * 5f, 3.4f); sparks.add(Sparks.Kind.GLOW, fx, fy, 0f, 0f, if (e.element == Element.PLAIN) 0xFFFFE9B8.toInt() else tint, size * (if (hard) .62f else .36f), .15f); rings += Ring(fx, fy, size * (if (hard) .74f else .40f), if (e.element == Element.PLAIN) -1 else tint, if (hard) .32f else .22f, 1f)
                     if (e.element == Element.ICE) sparks.burst(Sparks.Kind.SHARD, fx, fy, 9, size * 3.6f, 0xFFD6F4FF.toInt(), size * .045f, .55f, -90f, 220f, size * 7f, 1f); if (e.element == Element.RAIN) sparks.burst(Sparks.Kind.DROP, fx, fy, 9, size * 3.2f, 0xFF8FD4FF.toInt(), size * .026f, .5f, -90f, 200f, size * 8f, 1f); if (e.element == Element.STAR) sparks.burst(Sparks.Kind.STAR, fx, fy, 5, size * 3f, 0xFFFFF0B0.toInt(), size * .05f, .5f, -90f, 300f, size * 3f, 2f)
                     if (e.element == Element.PLAIN) { val i = arcs.size; arcs += Arc(fx - size * .16f, fy, size * (if (e.heavy) .66f else .46f), if (e.heavy) 62f else if (i % 2 == 0) -24f else 22f, if (i % 2 == 0) 1f else -1f, if (e.crit) 0xFFFFC04D.toInt() else -1, if (e.heavy) 1.5f else 1f) }
@@ -139,8 +139,8 @@ internal class BattleShow(val fight: Fight, val buddy: Puppet, var place: String
 
     fun draw(p: Pen, back: android.graphics.Bitmap?, night: Boolean) = with(p) {
         if (bx.isNaN()) return@with
-        val n = c.save(); val sx = sin(clock * 91f) * shake; val sy = cos(clock * 77f) * shake * .7f
-        c.translate(w / 2f + sx, ground + sy); c.scale(zoom, zoom); c.rotate(sin(clock * 53f) * shake * .035f); c.translate(-w / 2f - camX, -ground)
+        val n = c.save(); val sx = sin(clock * 47f) * shake * .8f; val sy = cos(clock * 39f) * shake * .55f
+        c.translate(w / 2f + sx, ground + sy); c.scale(zoom, zoom); c.rotate(sin(clock * 33f) * shake * .025f); c.translate(-w / 2f - camX, -ground)
         if (back != null) with(-camX * .35f, 0f) { picture(back, -w * .06f, -h * .06f, w * 1.06f, h * 1.02f) } else rect(-w, -h, w * 2f, h * 2f, 0xFF7FB4E0.toInt())
         Scenes.live(this, place, w, h, clock, night)
         if (dark > .01f) rect(-w, -h, w * 2f, h * 2f, ((255 * dark).toInt() shl 24) or 0x0A0A24)

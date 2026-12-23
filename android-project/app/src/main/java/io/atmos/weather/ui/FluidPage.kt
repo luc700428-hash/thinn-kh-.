@@ -4,18 +4,19 @@ import android.view.View
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.GraphicsContext
-import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
@@ -23,6 +24,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalConfiguration
@@ -30,6 +32,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalGraphicsContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.toSize
 import kotlinx.coroutines.CancellationException
@@ -55,6 +58,8 @@ internal object TopRate {
 /** Where in a full-window page the sheet itself lies, told by the sheet ([fluidFrame]): only that grows out of what was tapped. */
 internal class FluidFrame(private val tell:(Rect)->Unit) {
     var page:androidx.compose.ui.layout.LayoutCoordinates?=null
+    /** It was pushed away by hand: nothing flies home any more. */
+    var plain:()->Unit={}
     private var last:Rect?=null
     fun found(sheet:androidx.compose.ui.layout.LayoutCoordinates) {
         val on=page?.takeIf{it.isAttached&&sheet.isAttached}?:return
@@ -92,6 +97,10 @@ internal val LocalFluidFrame=staticCompositionLocalOf<FluidFrame?>{null}
     /** How round this screen is. */
     var screen=ScreenCorners.NONE
     var reduce=false
+    /** The page as it was last seen, taken the moment a finger came down or a back swipe began: what goes home when its window is gone. */
+    var photo:android.graphics.Bitmap?=null
+    var photoAt=0L
+    /** The picture on its way home, on the window that shows it. */
     var layer:GraphicsLayer?=null
     var context:GraphicsContext?=null
     /** What the page is written on, seen before the page itself. */
@@ -105,27 +114,62 @@ internal val LocalFluidFrame=staticCompositionLocalOf<FluidFrame?>{null}
     fun leave() {
         if(gone)return;gone=true
         val to=FluidLanding.under(own)
-        if(to==null||reduce||layer==null||size.width<=0f||travel.value<.02f||LiquidGlassKit.softwareRenderedDevice||!to.take(this))release()
+        if(to==null||reduce||photo==null||android.os.SystemClock.uptimeMillis()-photoAt>PageCamera.FRESH||size.width<=0f||travel.value<.02f||LiquidGlassKit.softwareRenderedDevice||!to.take(this))release()
     }
     fun release() {
         val c=context;val l=layer;layer=null
-        if(c!=null&&l!=null)runCatching{c.releaseGraphicsLayer(l)}
+        photo=null;if(c!=null&&l!=null)runCatching{c.releaseGraphicsLayer(l)}
     }
+}
+
+/**
+ * Photographs a page off its window, everything on it included: the round worlds too, which no layer can
+ * keep. Drawing lists cannot be kept instead: when a window goes, the system empties them, and all that
+ * came home was a bare drop in the page's colour.
+ */
+internal class PageCamera(private val view:View) {
+    private var spare:android.graphics.Bitmap?=null;private var busy=false
+    private fun window():android.view.Window? {
+        (view.parent as? androidx.compose.ui.window.DialogWindowProvider)?.let{return it.window}
+        var c=view.context;while(c is android.content.ContextWrapper){if(c is android.app.Activity)return c.window;c=c.baseContext};return null
+    }
+    fun take(shot:FluidShot,done:()->Unit={}) {
+        val w=shot.size.width.toInt();val h=shot.size.height.toInt()
+        if(busy||android.os.Build.VERSION.SDK_INT<26||shot.reduce||LiquidGlassKit.softwareRenderedDevice||!shot.travel.grown.whole||shot.gesture.value>0f||w<8||h<8){done();return}
+        val window=window();if(window==null||!view.isAttachedToWindow){done();return}
+        val k=minOf(1f,WIDE/minOf(w,h).toFloat());val bw=(w*k).toInt();val bh=(h*k).toInt()
+        val b=spare?.takeIf{it.width==bw&&it.height==bh&&!it.isRecycled}?:runCatching{android.graphics.Bitmap.createBitmap(bw,bh,android.graphics.Bitmap.Config.ARGB_8888)}.getOrNull()
+        if(b==null){done();return}
+        spare=null;busy=true
+        val at=IntArray(2).also{window.decorView.getLocationOnScreen(it)};val x=(shot.corner.x-at[0]).toInt().coerceAtLeast(0);val y=(shot.corner.y-at[1]).toInt().coerceAtLeast(0)
+        runCatching {android.view.PixelCopy.request(window,android.graphics.Rect(x,y,x+w,y+h),b,{result->
+            busy=false
+            if(result==android.view.PixelCopy.SUCCESS){val old=shot.photo;shot.photo=b;shot.photoAt=android.os.SystemClock.uptimeMillis();spare=old}
+            done()
+        },android.os.Handler(android.os.Looper.getMainLooper()))}.onFailure{busy=false;done()}
+    }
+    /** The same, waited for: before a back swipe draws the page in. */
+    suspend fun now(shot:FluidShot)=kotlinx.coroutines.withTimeoutOrNull(110){kotlinx.coroutines.suspendCancellableCoroutine<Unit>{go->take(shot){if(go.isActive)go.resumeWith(Result.success(Unit))}}}
+    companion object {/** So long a finger must rest before it counts as a press. */ const val STILL=40L;const val FRESH=2600L;private const val WIDE=1080}
 }
 
 /** Closed pages on their way home, drawn by the window that lies underneath them. */
 internal object FluidLanding {
-    class Host(private val scope:CoroutineScope,private val view:View) {
+    class Host(private val scope:CoroutineScope,private val view:View,private val graphics:GraphicsContext) {
         val homing=mutableStateListOf<FluidShot>()
         var corner by mutableStateOf(Offset.Zero)
         fun take(shot:FluidShot):Boolean {
             if(!view.isAttachedToWindow)return false
+            // The page's own drawings die with its window; its photo is laid on a layer of this one.
+            val photo=shot.photo?.takeIf{!it.isRecycled}?:return false;val layer=runCatching{graphics.createGraphicsLayer()}.getOrNull()?:return false
+            val whole=IntSize(shot.size.width.toInt().coerceAtLeast(1),shot.size.height.toInt().coerceAtLeast(1))
+            layer.record(androidx.compose.ui.unit.Density(shot.density),androidx.compose.ui.unit.LayoutDirection.Ltr,whole){drawImage(photo.asImageBitmap(),dstSize=whole,filterQuality=androidx.compose.ui.graphics.FilterQuality.Medium)}
+            shot.layer=layer;shot.context=graphics
             homing.add(shot)
             scope.launch(start=CoroutineStart.UNDISPATCHED) {
                 try {
                     // The page's own window goes away first; its picture lies exactly where it was.
-                    if(shot.windowed)delay(40)
-                    repeat(2){withFrameNanos{}}
+                    if(shot.windowed)repeat(3){withFrameNanos{}}
                     TopRate.during(view){shot.travel.go(false){shot.source?.land()}}
                 } finally {drop(shot)}
             }
@@ -140,7 +184,8 @@ internal object FluidLanding {
                 drawRect(Color.Black,alpha=FluidMotion.DIM*(shot.travel.value*(1f-.55f*shot.gesture.value)).coerceIn(0f,1f))
                 val look=shot.look()
                 translate(by.x,by.y) {
-                    look.paper(this,shot.paper);layer.wear(look);drawLayer(layer)
+                    // It melts into what was tapped; no bare drop is left over.
+                    layer.wear(look);layer.alpha=((shot.travel.value-.015f)/.15f).coerceIn(0f,1f);drawLayer(layer)
                 }
             }
         }
@@ -155,7 +200,7 @@ internal object FluidLanding {
 /** The place where closed pages are drawn on their way home: the last thing in each window, untouchable. */
 @Composable internal fun FluidLandingHost(told:(FluidLanding.Host)->Unit={}) {
     val view=LocalView.current;val scope=rememberCoroutineScope()
-    val host=remember{FluidLanding.Host(scope,view)}
+    val graphics=LocalGraphicsContext.current;val host=remember{FluidLanding.Host(scope,view,graphics)}
     DisposableEffect(host){FluidLanding.add(host);told(host);onDispose{FluidLanding.remove(host);host.clear()}}
     Box(Modifier.fillMaxSize().onGloballyPositioned{host.corner=it.positionInWindow()+view.windowOnScreen()}.drawBehind{with(host){draw()}})
 }
@@ -164,10 +209,11 @@ internal object FluidLanding {
 @Composable fun PagesComingHome()=FluidLandingHost()
 
 @Composable internal fun FluidPage(onBack:(()->Unit)?,shot:FluidShot=remember{FluidShot()},content:@Composable ()->Unit) {
-    val reduce=rememberAppleReduceMotion();val view=LocalView.current;val density=LocalDensity.current;val context=LocalGraphicsContext.current
+    val reduce=rememberAppleReduceMotion();val view=LocalView.current;val density=LocalDensity.current
     val liquid=rememberLiquidPages();val scope=rememberCoroutineScope()
     val haptics=io.atmos.weather.haptics.LocalHapticEngine.current
-    val layer=remember{runCatching{context.createGraphicsLayer()}.getOrNull().also{shot.layer=it;shot.context=context;shot.origin=TouchOrigin.recentBox();shot.source=TouchOrigin.recentSource();shot.travel.liquid=liquid}}
+    remember{shot.origin=TouchOrigin.recentBox();shot.source=TouchOrigin.recentSource();shot.travel.liquid=liquid;shot}
+    val camera=remember(view){PageCamera(view)}
     val paper=androidx.compose.material3.MaterialTheme.colorScheme.background
     SideEffect{shot.density=density.density;shot.reduce=reduce;shot.paper=paper}
     LaunchedEffect(Unit) {
@@ -179,6 +225,7 @@ internal object FluidLanding {
     DisposableEffect(shot){onDispose{shot.leave()}}
     if(onBack!=null)PredictiveBackHandler {events ->
         try {
+            camera.now(shot)
             TopRate.during(view){
                 var from:Offset?=null
                 events.collect {
@@ -194,17 +241,25 @@ internal object FluidLanding {
         }
     }
     Box(Modifier.fillMaxSize().onGloballyPositioned{shot.corner=it.positionInWindow()+view.windowOnScreen();shot.size=it.size.toSize();shot.screen=ScreenCorners.of(view)}
+        .pointerInput(camera){awaitEachGesture{
+            val first=androidx.compose.ui.input.pointer.PointerEventPass.Initial;val down=awaitFirstDown(requireUnconsumed=false,pass=first);val edge=32.dp.toPx()
+            // A swipe from the edge may be going back: at once. Otherwise only a finger that stays put, for that is a
+            // button being pressed; the start of a scroll is never held up by a photo.
+            if(down.position.x>edge&&down.position.x<size.width-edge){
+                val slop=viewConfiguration.touchSlop
+                val moved=withTimeoutOrNull(PageCamera.STILL){var gone=false;while(!gone){val e=awaitPointerEvent(first);val c=e.changes.firstOrNull{it.id==down.id};if(c==null||!c.pressed)break;gone=(c.position-down.position).getDistance()>slop};gone}
+                if(moved==true)return@awaitEachGesture
+            }
+            camera.take(shot)
+        }}
         .drawBehind {
             // Under a sheet the page below stays dimmed; a full page only needs it on the way.
             val sheet=shot.frame!=null;val p=if(reduce)1f else (shot.travel.value*(1f-.55f*shot.gesture.value)).coerceIn(0f,1f)
             if(p>.001f&&(sheet||!reduce&&(!shot.travel.grown.whole||shot.gesture.value>0f)))drawRect(Color.Black,alpha=FluidMotion.DIM*p)
             if(!reduce&&p>0f)shot.look().paper(this,paper)
         }) {
-        Box(Modifier.fillMaxSize().graphicsLayer{wear(shot.look())}.drawWithContent {
-            // Its picture is only needed for the way home, which emulators that draw in software leave out.
-            if(layer==null||layer.isReleased||LiquidGlassKit.softwareRenderedDevice)drawContent() else {layer.record{this@drawWithContent.drawContent()};drawLayer(layer)}
-        }) {
-            val frame=remember{FluidFrame{shot.frame=it}}
+        Box(Modifier.fillMaxSize().graphicsLayer{wear(shot.look())}) {
+            val frame=remember{FluidFrame{shot.frame=it}.also{it.plain={shot.photo=null}}}
             Box(Modifier.fillMaxSize().onPlaced{frame.page=it}) {
                 CompositionLocalProvider(LocalAppearInPlace provides true,LocalFluidFrame provides frame){content()}
             }

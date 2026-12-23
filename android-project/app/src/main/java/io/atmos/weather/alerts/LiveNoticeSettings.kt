@@ -8,6 +8,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.rounded.Umbrella
+import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material.icons.rounded.Masks
 import androidx.compose.material.icons.rounded.Thermostat
@@ -173,11 +175,24 @@ private fun MinutesSheet(title: String, values: List<Int>, value: Int, onDismiss
 
 /** A clock time on the alarm's hour:minute wheel, in the shared form sheet. */
 @Composable
-private fun ClockSheet(title: String, time: java.time.LocalTime, onDismiss: () -> Unit, onDone: (java.time.LocalTime) -> Unit) {
+private fun ClockSheet(title: String, time: java.time.LocalTime, onDismiss: () -> Unit, off: () -> Unit, onDone: (java.time.LocalTime) -> Unit) {
     var hour by remember { mutableIntStateOf(time.hour) }
     var minute by remember { mutableIntStateOf(time.minute) }
     io.atmos.weather.ui.IOSFormSheet(title, onDismiss = onDismiss, onDone = { onDone(java.time.LocalTime.of(hour, minute)) }) {
         io.atmos.weather.ui.IOSClockDrums(hour, minute, { hour = it }, { minute = it })
+        QuietOffButton(off)
+    }
+}
+
+/** At the foot of the quiet hours' wheels: no quiet hours at all. */
+@Composable
+internal fun QuietOffButton(off: () -> Unit) {
+    val p = androidx.compose.material3.MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(p.onSurface.copy(alpha = .08f)).clickable(onClickLabel = "關閉勿擾模式") { off() }.testTag("quiet-off").padding(16.dp),
+        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+        Icon(androidx.compose.material.icons.Icons.Rounded.NotificationsActive, null, tint = Color(0xFFFF9F0A), modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(8.dp))
+        Text("關閉勿擾模式", color = p.onSurface, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -193,6 +208,8 @@ internal fun LiveNoticeSettingsSection() {
     var smart by remember { mutableStateOf(ComfortStore.smart(ctx)) }
     var rain by remember { mutableStateOf(ComfortStore.rainPrefs(ctx)) }
     var quiet by remember { mutableStateOf(ComfortStore.quiet(ctx)) }
+    var quietOn by remember { mutableStateOf(ComfortStore.quietOn(ctx)) }
+    fun turnQuiet(on: Boolean) { quietOn = on; ComfortStore.setQuietOn(ctx, on); if (!on) runCatching { ComfortScheduler.checkNow(ctx) } }
     var editing by remember { mutableStateOf<String?>(null) }
     fun setSmart(s: ComfortMessages.Smart, on: Boolean) { ComfortStore.setSmart(ctx, s, on); smart = ComfortStore.smart(ctx) }
     fun setRain(r: ComfortRain) { rain = r; ComfortStore.setRainPrefs(ctx, r) }
@@ -225,9 +242,12 @@ internal fun LiveNoticeSettingsSection() {
             ComfortMessages.Smart.TEMP_SWING in smart, "live-setting-swing") { setSmart(ComfortMessages.Smart.TEMP_SWING, it) }
     }
     Group("勿擾時段") {
-        WheelRow("開始", clock(quiet.first), tag = "live-setting-quiet-from") { editing = "quiet-from" }
+        SwitchRow(androidx.compose.material.icons.Icons.Rounded.Bedtime, Color(0xFF5E5CE6), "勿擾模式",
+            if (quietOn && ComfortMessages.quiet(java.time.LocalTime.now(), quiet.first, quiet.second)) "現在是勿擾時段，下雨也不會通知。" else if (quietOn) null else "整天都會通知，半夜也會。", quietOn, "live-setting-quiet") { turnQuiet(it) }
         Hair()
-        WheelRow("結束", clock(quiet.second), tag = "live-setting-quiet-to") { editing = "quiet-to" }
+        WheelRow("開始", clock(quiet.first), quietOn, "live-setting-quiet-from") { editing = "quiet-from" }
+        Hair()
+        WheelRow("結束", clock(quiet.second), quietOn, "live-setting-quiet-to") { editing = "quiet-to" }
         Text("這段時間不會發出降雨與天氣通知。地震速報與中央氣象署特報不受影響。", color = Faint, fontSize = 14.sp, lineHeight = 19.sp,
             modifier = Modifier.padding(horizontal = 14.dp).padding(bottom = 10.dp))
     }
@@ -235,10 +255,10 @@ internal fun LiveNoticeSettingsSection() {
         "lead" -> MinutesSheet("提前多久", minutes, rain.leadMinutes, { editing = null }) { setRain(rain.copy(leadMinutes = it)); editing = null }
         "stop" -> MinutesSheet("雨停前多久提醒", minutes, rain.stopMinutes, { editing = null }) { setRain(rain.copy(stopMinutes = it)); editing = null }
         "gap" -> MinutesSheet("兩次通知至少相隔", gaps, rain.gapMinutes, { editing = null }) { setRain(rain.copy(gapMinutes = it)); editing = null }
-        "quiet-from" -> ClockSheet("勿擾開始", quiet.first, { editing = null }) {
+        "quiet-from" -> ClockSheet("勿擾開始", quiet.first, { editing = null }, { turnQuiet(false); editing = null }) {
             quiet = it to quiet.second; ComfortStore.setQuiet(ctx, quiet.first, quiet.second); editing = null
         }
-        "quiet-to" -> ClockSheet("勿擾結束", quiet.second, { editing = null }) {
+        "quiet-to" -> ClockSheet("勿擾結束", quiet.second, { editing = null }, { turnQuiet(false); editing = null }) {
             quiet = quiet.first to it; ComfortStore.setQuiet(ctx, quiet.first, quiet.second); editing = null
         }
     }

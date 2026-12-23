@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import io.atmos.weather.ui.AppText as Text
@@ -62,9 +63,10 @@ fun IOSDrumColumn(value:Int,count:Int,onValue:(Int)->Unit,modifier:Modifier=Modi
    }
   },onDragCancel={motion=scope.launch{if(!reduced)Animatable(offset).animateTo(0f,spring(.86f,420f)){offset=this.value};offset=0f}})
  },contentAlignment=Alignment.Center){
-  Layout(content={for(i in -3..3){val candidate=selected+i;val valid=wrap||candidate in 0 until count;val item=if(wrap)Math.floorMod(candidate,count) else candidate;val d=i+offset
-   Box(Modifier.fillMaxWidth().height(row).graphicsLayer{rotationX=(-d*20f).coerceIn(-62f,62f);cameraDistance=12.dp.toPx();scaleX=(1-abs(d)*.06f).coerceAtLeast(.78f);alpha=(1-abs(d)*.35f).coerceIn(.025f,1f)}
-    .then(if(valid&&enabled)Modifier.clickable{motion?.cancel();offset=0f;choose(item)} else Modifier),contentAlignment=Alignment.Center){if(valid)Text(display(item),color=MaterialTheme.colorScheme.onSurface,fontSize=22.sp,maxLines=1,style=TextStyle(fontFeatureSettings="tnum"))}
+  Layout(content={for(i in -3..3){val candidate=selected+i;val valid=wrap||candidate in 0 until count;val item=if(wrap)Math.floorMod(candidate,count) else candidate
+   // How far it has turned is read only where it is drawn: turning the drum puts nothing together again.
+   Box(Modifier.fillMaxWidth().height(row).graphicsLayer{val d=i+offset;rotationX=(-d*20f).coerceIn(-62f,62f);cameraDistance=12.dp.toPx();scaleX=(1-abs(d)*.06f).coerceAtLeast(.78f);alpha=(1-abs(d)*.35f).coerceIn(.025f,1f)}
+    .then(if(valid&&enabled)Modifier.clickable(remember{MutableInteractionSource()},null){motion?.cancel();offset=0f;choose(item)} else Modifier),contentAlignment=Alignment.Center){if(valid)Text(display(item),color=MaterialTheme.colorScheme.onSurface,fontSize=22.sp,maxLines=1,style=TextStyle(fontFeatureSettings="tnum"))}
   }},modifier=Modifier.fillMaxSize()){items,c->val h=row.roundToPx();val cells=items.map{it.measure(Constraints.fixed(c.maxWidth,h))};layout(c.maxWidth,c.maxHeight){val center=(c.maxHeight-h)/2;cells.forEachIndexed{i,p->p.placeRelative(0,center+(i-3)*h+(offset*h).roundToInt())}}}
  }
 }

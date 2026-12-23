@@ -3,7 +3,9 @@ package io.atmos.weather.widgets.game.three
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.max
+import kotlin.math.pow
 import kotlin.math.sin
 
 /** Where the traveller's body is: hips, back, head, hands, blade and feet; arms and legs follow by themselves. */
@@ -45,14 +47,22 @@ object Moves {
     val stand = pose { hips(0f, 0f, 0f, 0f, 0f, 0f); back(0f, 1f, 0f); head(0f, 0f, 0f); right(-.172f, -.200f, .035f); left(.172f, -.200f, .035f); blade(-.05f, -.55f, .84f); footR(-.068f, 0f, .0f); footL(.068f, 0f, .012f); elbows(.35f) }
     val ready = pose { hips(0f, -.055f, 0f, -22f, 4f, 0f); back(-6f, 7f, 0f); head(24f, -5f, 0f); right(-.175f, -.115f, .215f); left(.185f, -.055f, .175f); blade(.28f, .62f, .73f); footR(-.115f, 0f, -.155f); footL(.095f, 0f, .165f); elbows(.7f) }
     private fun make() = Maker()
+    /** How fast (metres a second) each way of going really goes, so that no foot slides: [Hero3] steps quicker or slower to match. */ val pace = HashMap<String, Float>()
     val clips: Map<String, Clip> by lazy { val m = LinkedHashMap<String, Clip>(); fun add(c: Clip) { m[c.name] = c }
         add(make().from(stand).at(1.5f) { hips(y = -.007f); back(pitch = -1.5f); right(-.175f, -.194f, .035f); left(.175f, -.194f, .035f) }.at(3f) { hips(y = 0f); back(pitch = 1f); right(-.172f, -.200f, .035f); left(.172f, -.200f, .035f) }.clip("idle", true))
         add(make().from(ready).at(.62f) { hips(y = -.075f); back(pitch = 9f); right(-.178f, -.128f, .213f); left(.187f, -.068f, .172f) }.at(1.24f) { set(ready) }.clip("ready", true))
         // going
-        fun stride(name: String, T: Float, len: Float, lift: Float, bob: Float, lean: Float, arm: Float, dip: Float, armed: Boolean) { val k = make(); val n = 8; for (i in 0..n) { val a = i / n.toFloat() * 2f * PI.toFloat(); k.at(T * i / n, Go.STRAIGHT) { set(stand); hips(sin(a) * .010f, dip + bob * abs(cos(a)) - bob * .5f, 0f, sin(a) * -7f, lean, sin(a) * 1.5f); back(sin(a) * 13f, lean * .5f, 0f); head(sin(a) * -6f, -lean * 1.1f, 0f)
-            fun leg(q: Float, r: Boolean) { val z = cos(q) * len; val up = max(0f, -sin(q)); val y = up * lift; val p = if (up > 0f) 18f + 34f * up * (if (cos(q) < 0f) 1f else -.5f) else if (cos(q) > .6f) -16f * cos(q) else 14f * max(0f, -cos(q)); if (r) footR(-.055f, y, z, p) else footL(.055f, y, z, p) }; leg(a + PI.toFloat() * .5f, true); leg(a + PI.toFloat() * 1.5f, false)
-            val s = -sin(a); if (arm > .5f) { right(-.165f, -.07f - .02f * s, .06f - s * .17f); left(.165f, -.07f + .02f * s, .06f + s * .17f) } else { right(-.178f, -.185f, .03f - s * .10f); left(.178f, -.185f, .03f + s * .10f) }; if (armed) { right(-.21f, -.14f, -.04f - s * .05f); blade(-.35f, -.18f, -.92f) }; elbows(.5f) } }; add(k.clip(name, true)) }
-        stride("walk", .92f, .145f, .055f, .014f, 3f, 0f, -.012f, false); stride("run", .50f, .235f, .17f, .050f, 13f, 1f, -.045f, false); stride("rush", .42f, .25f, .18f, .045f, 20f, 1f, -.065f, true)
+        // [on]: the part of a round trip a foot spends on the ground, where it goes back exactly as fast as the ground does; it lands [front] before the hips, heel first, and leaves [behind] them over the toes.
+        fun stride(name: String, T: Float, on: Float, front: Float, behind: Float, lift: Float, bob: Float, dip: Float, lean: Float, toe: Float, running: Boolean, armed: Boolean) { pace[name] = (front + behind) / (on * T); val k = make(); val n = 28; val pi = PI.toFloat(); val heel = if (running) 7f else 20f
+            for (i in 0..n) { val a = i / n.toFloat(); k.at(T * i / n, Go.STRAIGHT) { set(stand); val s = cos(2f * pi * a); val low = if (running) .17f else .05f; val hip = if (running) 7f else 5f; val chest = if (running) 11f else 7f
+                hips(-.013f * cos(2f * pi * (a - on * .5f)), dip - bob * cos(4f * pi * (a - low)), 0f, hip * s, lean, -2.2f * cos(2f * pi * (a - on * .5f))); back(-(hip + chest) * s, lean * .45f, 1.6f * cos(2f * pi * (a - on * .5f))); head(chest * s, -lean * 1.25f + (if (running) 0f else 1.5f * cos(4f * pi * a)), 0f)
+                fun leg(at: Float, r: Boolean) { val f = at - floor(at); val y: Float; val z: Float; val p: Float; fun tip(q: Float) = if (q > 0f) .115f * sin(q * RAD) else .045f * sin(-q * RAD)
+                    if (f < on) { val u = f / on; z = front + (-behind - front) * u; val from = if (running) .42f else .55f; p = if (u < .22f) -heel * (1f - u / .22f) else if (u > from) toe * smooth((u - from) / (1f - from)) else 0f; y = tip(p) }
+                    else { val u = (f - on) / (1f - on); val m = -(front + behind) / on * (1f - on) * (if (running) .42f else .75f); val u2 = u * u; val u3 = u2 * u; z = (2f * u3 - 3f * u2 + 1f) * -behind + (u3 - 2f * u2 + u) * m + (-2f * u3 + 3f * u2) * front + (u3 - u2) * m; p = toe + (-heel - toe) * smooth(u) + (if (running) 26f else 10f) * sin(pi * u) * (1f - u); y = tip(toe) * (1f - u) * (1f - u) + tip(-heel) * u2 + lift * sin(pi * u.pow(.78f)) }
+                    if (r) footR(-.050f, y, z, p) else footL(.050f, y, z, p) }; leg(a, true); leg(a + .5f, false)
+                val l = cos(2f * pi * (a - .03f)); if (running) { right(-.170f + .045f * max(0f, -l), -.095f - .075f * l, .055f - .175f * l); left(.170f - .045f * max(0f, l), -.095f + .075f * l, .055f + .175f * l); elbows(.42f) } else { right(-.180f + .015f * max(0f, -l), -.186f - .014f * l, .045f - .115f * l); left(.180f - .015f * max(0f, l), -.186f + .014f * l, .045f + .115f * l); elbows(.30f) }
+                if (armed) { right(-.21f, -.14f, -.04f + l * .05f); blade(-.35f, -.18f, -.92f) } } }; add(k.clip(name, true)) }
+        stride("walk", .88f, .61f, .165f, .205f, .045f, .013f, -.026f, 2.5f, 34f, false, false); stride("run", .50f, .34f, .165f, .345f, .150f, .036f, -.060f, 9f, 48f, true, false); stride("rush", .42f, .32f, .18f, .35f, .150f, .034f, -.075f, 19f, 50f, true, true)
         add(make().from(stand).at(.14f, Go.FAST) { hips(y = .06f, pitch = -4f); back(pitch = -6f); right(-.25f, .08f, .08f); left(.25f, .08f, .08f); footR(-.06f, .02f, -.10f, 40f); footL(.06f, .16f, .08f, 24f); head(pitch = -8f) }.at(.5f) { }.clip("jump")); add(make().at(0f) { set(stand); hips(y = .04f, pitch = 4f); back(pitch = 6f); right(-.30f, .14f, .02f); left(.30f, .14f, .02f); footR(-.07f, .13f, -.06f, 26f); footL(.07f, .08f, .10f, 18f); head(pitch = 10f) }.at(.4f) { right(-.31f, .11f, .0f); left(.31f, .11f, .0f) }.at(.8f) { right(-.30f, .14f, .02f); left(.30f, .14f, .02f) }.clip("fall", true))
         add(make().at(0f) { set(stand); hips(y = -.05f) }.at(.07f, Go.FAST) { hips(y = -.21f, pitch = 14f); back(pitch = 18f); right(-.24f, -.13f, .12f); left(.24f, -.13f, .12f); footR(-.12f, 0f, -.03f); footL(.12f, 0f, .04f) }.back(.36f, stand, Go.SOFT).clip("land"))
         // the blade: out of the guard, through, and home again

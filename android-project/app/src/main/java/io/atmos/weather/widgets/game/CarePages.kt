@@ -63,11 +63,22 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /** Its name: written by hand, or thrown. */
-@Composable internal fun NamePage(house: House, onClose: () -> Unit) = GamePage(house, "取名字", onClose, purse = false) {
-    var text by rememberSaveable { mutableStateOf(house.save.name) }; val p = MaterialTheme.colorScheme; val me = remember { Puppet().apply { wearFace(BuddyFace.CURIOUS) } }; Portrait(house, me, Modifier.fillMaxWidth().height(230.dp).clip(RoundedCornerShape(28.dp)))
-    Body("想叫牠什麼都可以，之後隨時能改。", Modifier.fillMaxWidth(), align = TextAlign.Center)
-    androidx.compose.foundation.text.BasicTextField(text, { text = BuddyGame.cleanName(it) }, Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.surface).padding(18.dp).testTag("buddy-name").semantics { contentDescription = trd("夥伴的名字") }, singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(color = p.onSurface, fontSize = 24.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center), cursorBrush = androidx.compose.ui.graphics.SolidColor(p.primary), decorationBox = { inner -> Box(contentAlignment = Alignment.Center) { if (text.isEmpty()) Text("小穹", color = p.onSurfaceVariant.copy(alpha = .5f), fontSize = 24.sp, fontWeight = FontWeight.Bold); inner() } })
-    val ideas = listOf("小穹", "小晴", "阿雲", "雷雷", "霧霧", "雪球", "星星", "雨果", "彩彩", "朝朝", "晚風", "毛毛雨"); Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) { Act("幫我想一個", { text = BuddyGame.cleanName(trd(ideas.filter { trd(it) != text }.random())); me.play(Act.SPIN); house.play(Fx.CARD) }, Modifier.weight(1f), colors = listOf(Color(0xFF8E93A6), Color(0xFF6E748C))); Act("就叫這個", { house.change { it.name = BuddyGame.cleanName(text) }; house.play(Fx.SUCCESS); house.feel(HapticEngine.Event.SUCCESS); onClose() }, Modifier.weight(1f)) }
+/** What the two are called. [first]: they have just been made, and the game begins after this. */
+@Composable internal fun NamePage(house: House, onClose: () -> Unit, first: Boolean = false, done: () -> Unit = onClose) = GamePage(house, if (first) "替你們取名字" else "取名字", onClose, purse = false) {
+    var self by rememberSaveable { mutableStateOf(house.save.heroName) }; var text by rememberSaveable { mutableStateOf(house.save.name) }; val me = remember { Puppet().apply { wearFace(BuddyFace.CURIOUS) } }; val two = !Engine3.broken
+    if (first) Steps(2); Portrait(house, me, Modifier.fillMaxWidth().height(250.dp).clip(RoundedCornerShape(28.dp)), shot = if (two) Shot3.TALE else Shot3.MATE)
+    Body("想叫什麼都可以，之後隨時能改。", Modifier.fillMaxWidth(), align = TextAlign.Center)
+    val ideas = listOf("小穹", "小晴", "阿雲", "雷雷", "霧霧", "雪球", "星星", "雨果", "彩彩", "朝朝", "晚風", "毛毛雨"); fun idea(vararg not: String) = BuddyGame.cleanName(trd(ideas.filter { trd(it) !in not }.random()))
+    if (two) NameField("旅人的名字", self, "你的名字", "hero-name", { self = it }) { self = idea(self, text); house.play(Fx.CARD) }
+    NameField("夥伴的名字", text, "小穹", "buddy-name", { text = it }) { text = idea(self, text); me.play(Act.SPIN); house.play(Fx.CARD) }
+    Act(if (first) "開始遊玩" else "就叫這個", { house.change { it.heroName = BuddyGame.cleanName(self); it.name = BuddyGame.cleanName(text) }; house.play(Fx.SUCCESS); house.feel(HapticEngine.Event.SUCCESS); done() }, Modifier.fillMaxWidth().testTag("names-done"))
+}
+/** One name: written by hand, or thrown with the die. */
+@Composable private fun NameField(what: String, now: String, hint: String, tag: String, put: (String) -> Unit, throwDie: () -> Unit) { val p = MaterialTheme.colorScheme
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { Text(what, color = p.onSurface, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.surface).padding(start = 18.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            androidx.compose.foundation.text.BasicTextField(now, { put(BuddyGame.cleanName(it)) }, Modifier.weight(1f).padding(vertical = 16.dp).testTag(tag).semantics { contentDescription = trd(what) }, singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(color = p.onSurface, fontSize = 21.sp, fontWeight = FontWeight.Bold), cursorBrush = androidx.compose.ui.graphics.SolidColor(p.primary), decorationBox = { inner -> Box(contentAlignment = Alignment.CenterStart) { if (now.isEmpty()) Text(hint, color = p.onSurfaceVariant.copy(alpha = .5f), fontSize = 21.sp, fontWeight = FontWeight.Bold); inner() } })
+            Pressable(throwDie, Modifier.size(46.dp).clip(CircleShape).background(p.onSurface.copy(alpha = .08f)), label = "幫我想一個") { Icon(Icons.Rounded.Casino, null, Modifier.align(Alignment.Center).size(24.dp), tint = p.onSurface) } } }
 }
 
 /** The buddy on its own, alive, in its place. [near]: 0 whole, 1 a close-up of the face. */

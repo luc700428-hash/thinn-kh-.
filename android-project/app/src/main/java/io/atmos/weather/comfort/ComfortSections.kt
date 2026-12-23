@@ -81,6 +81,7 @@ private fun hm(h: Int, m: Int) = "%02d:%02d".format(h, m)
     var evening by remember { mutableStateOf(ComfortStore.evening(ctx)) }
     var smart by remember { mutableStateOf(ComfortStore.smart(ctx)) }
     var quiet by remember { mutableStateOf(ComfortStore.quiet(ctx)) }
+    var quietOn by remember { mutableStateOf(ComfortStore.quietOn(ctx)) }
     var home by remember { mutableStateOf(ComfortStore.place(ctx, "home")) }
     var work by remember { mutableStateOf(ComfortStore.place(ctx, "work")) }
     var commute by remember { mutableStateOf(ComfortStore.commute(ctx)) }
@@ -134,7 +135,7 @@ private fun hm(h: Int, m: Int) = "%02d:%02d".format(h, m)
             }
             Divider()
             Row2(Icons.Rounded.DoNotDisturbOn, Color(0xFF5856D6), "安靜時段", "這段時間不發智慧提醒（早晚報與速報不受影響）") {
-                TimeChip("%02d:%02d–%02d:%02d".format(quiet.first.hour, quiet.first.minute, quiet.second.hour, quiet.second.minute)) { editing = "quiet" }
+                TimeChip(if (quietOn) "%02d:%02d–%02d:%02d".format(quiet.first.hour, quiet.first.minute, quiet.second.hour, quiet.second.minute) else "已關閉") { editing = "quiet" }
             }
         } }
 
@@ -195,7 +196,7 @@ private fun hm(h: Int, m: Int) = "%02d:%02d".format(h, m)
                 "evening" -> { evening = evening.copy(hour = h, minute = m); ComfortStore.setEvening(ctx, evening) }
                 "out" -> { commute = commute.copy(outHour = h, outMinute = m); ComfortStore.setCommute(ctx, commute) }
                 "back" -> { commute = commute.copy(backHour = h, backMinute = m); ComfortStore.setCommute(ctx, commute) }
-                else -> { ComfortStore.setQuiet(ctx, java.time.LocalTime.of(h, qm), java.time.LocalTime.of(m, qtm)); quiet = ComfortStore.quiet(ctx) }
+                else -> { ComfortStore.setQuiet(ctx, java.time.LocalTime.of(h, qm), java.time.LocalTime.of(m, qtm)); quiet = ComfortStore.quiet(ctx); ComfortStore.setQuietOn(ctx, true); quietOn = true }
             }
             editing = null
         }) {
@@ -205,6 +206,7 @@ private fun hm(h: Int, m: Int) = "%02d:%02d".format(h, m)
                 io.atmos.weather.ui.IOSClockDrums(h, qm, { h = it }, { qm = it })
                 Text("結束", color = MaterialTheme.colorScheme.onSurface, fontSize = 17.sp)
                 io.atmos.weather.ui.IOSClockDrums(m, qtm, { m = it }, { qtm = it })
+                io.atmos.weather.alerts.QuietOffButton { ComfortStore.setQuietOn(ctx, false); quietOn = false; editing = null }
             } else io.atmos.weather.ui.IOSClockDrums(h, m, { h = it }, { m = it })
         }
     }

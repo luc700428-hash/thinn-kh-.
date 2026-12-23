@@ -69,6 +69,8 @@ internal object Engine3 {
     private val stages = ArrayList<Stage>(); private var ticking = false; private var last = 0L; private var fails = 0
     /** How finely the world is painted: steps down when the chip cannot keep up. */
     @Volatile var fine = 0f; private var slow = 0f; private var calm = 0f; private var good = 0f; private var tries = 0; private var beat = 1f / 60f
+    /** The chip cannot fill every beat of a fast screen even when painting coarsely: every second beat then, evenly, which looks far calmer than one long and one short. */
+    private var half = false; private var odd = false; private var late = 1f; private const val FLOOR = .62f
 
     class Stage(val world: World3, private val opaque: Boolean) {
         internal var surface: EGLSurface? = null; internal var texture: SurfaceTexture? = null; internal var w = 0; internal var h = 0; internal var generation = 0; internal var shown = 0; internal var faces = LiveFaces(); internal val todo = ConcurrentLinkedQueue<() -> Unit>()
@@ -79,8 +81,8 @@ internal object Engine3 {
 
     private fun start(c: Context): Handler { app = c.applicationContext; hand?.let { return it }; val t = HandlerThread("buddy-stage", android.os.Process.THREAD_PRIORITY_DISPLAY); t.start(); thread = t; return Handler(t.looper).also { hand = it } }
     /** Reads the shapes ahead of time, so the first page opens at once. */
-    fun warm(c: Context) { if (broken || models != null) return; start(c).post { load() } }
-    private fun load(): Models3? { models?.let { return it }; val c = app ?: return null; return runCatching { val f = { n: String -> c.assets.open("buddy3d/$n.t3d").use { Model.read(it) } }; Models3(f("hero"), f("folk"), f("things"), f("props")) }.onFailure { Log.e(TAG, "shapes", it); fail() }.getOrNull()?.also { models = it } }
+    fun warm(c: Context) { if (broken || models != null) return; start(c).post { runCatching { load()?.all() }.onFailure { Log.e(TAG, "shapes", it); fail() } } }
+    private fun load(): Models3? { models?.let { return it }; val c = app ?: return null; return runCatching { val f = { n: String -> c.assets.open("buddy3d/$n.t3d").use { Model.read(it) } }; Models3({ f("hero") }, { f("folk") }, { f("things") }, { f("props") }) }.onFailure { Log.e(TAG, "shapes", it); fail() }.getOrNull()?.also { models = it } }
     private fun fail() { ui.post { broken = true } }
     /** Draws flat although the chip could do more: for the tests, and for a phone that asks for it. */
     fun flat(on: Boolean) { broken = on }
@@ -99,16 +101,20 @@ internal object Engine3 {
     private fun close() { painter = null; if (display != null) { EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT); for (s in stages) if (s.surface != null) { EGL14.eglDestroySurface(display, s.surface); s.surface = null }; if (tiny != null) EGL14.eglDestroySurface(display, tiny); if (context != null) EGL14.eglDestroyContext(display, context); EGL14.eglReleaseThread() }; context = null; tiny = null; display = null; ui.post { ready = false } }
 
     private fun tick() { if (!ticking) { ticking = true; last = 0L; Choreographer.getInstance().postFrameCallback(frame) } }
-    private val frame = object : Choreographer.FrameCallback { override fun doFrame(now: Long) { val s = stages.lastOrNull { it.surface != null }; if (s == null) { ticking = false; return }; Choreographer.getInstance().postFrameCallback(this); if (!s.running && s.shown > 2) { last = 0L; return }
+    private val frame = object : Choreographer.FrameCallback { override fun doFrame(now: Long) { val s = stages.lastOrNull { it.surface != null }; if (s == null) { ticking = false; return }; Choreographer.getInstance().postFrameCallback(this); if (!s.running && s.shown > 2) { last = 0L; return }; if (half && s.shown > 2) { odd = !odd; if (odd) return }
         val dt = if (last == 0L) 1f / 60f else (now - last) / 1e9f; last = now; runCatching { draw(s, dt) }.onFailure { Log.e(TAG, "frame", it); if (++fails > 3) { fail(); close() } } } }
     private fun draw(s: Stage, dt: Float) { val p = painter ?: return; val m = models ?: return; if (s.w < 2 || s.h < 2) return; if (!EGL14.eglMakeCurrent(display, s.surface, s.surface, context)) { lost(s); return }
         if (s.generation != generation) { s.generation = generation; s.faces = LiveFaces(); s.world.enter(m, s.faces) }; s.faces.take(p)
-        while (true) (s.todo.poll() ?: break)(); s.world.step(dt.coerceIn(.001f, .05f), s.w, s.h); val dots = s.w.toFloat() * s.h; if (fine == 0f) fine = 1f; val cap = sqrt(1_750_000f / dots).coerceAtMost(1f); pace(dt); s.world.scene.grass = if (fine > .97f) 1f else fine * fine; p.paint(s.world.scene, s.w, s.h, min(cap, 1f) * fine)
+        while (true) (s.todo.poll() ?: break)(); s.world.step(dt.coerceIn(.001f, .05f), s.w, s.h); val dots = s.w.toFloat() * s.h; if (fine == 0f) recall(); val cap = sqrt(1_750_000f / dots).coerceAtMost(1f); pace(dt); s.world.scene.grass = if (fine > .97f) 1f else fine * fine; p.paint(s.world.scene, s.w, s.h, min(cap, 1f) * fine)
         if (!EGL14.eglSwapBuffers(display, s.surface)) { val e = EGL14.eglGetError(); if (e == EGL14.EGL_CONTEXT_LOST) lost(s) else if (e == EGL14.EGL_BAD_SURFACE || e == EGL14.EGL_BAD_NATIVE_WINDOW) { EGL14.eglMakeCurrent(display, tiny, tiny, context); EGL14.eglDestroySurface(display, s.surface); s.surface = null } } else if (++s.shown == 2) s.onFirst?.let { ui.post(it) }; fails = 0 }
     /** The chip forgot everything (it may, when another app needs it): build it all again. */
     private fun lost(s: Stage) { Log.w(TAG, "context lost"); close(); if (open()) stages.forEach { surface(it) } }
+    /** What this phone could keep up with last time: the next visit starts there instead of stuttering its way down again. */
+    private fun recall() { val f = app?.getSharedPreferences("stage3", 0); fine = (f?.getFloat("fine", 1f) ?: 1f).coerceIn(FLOOR, 1f); half = beat < 1f / 80f && System.currentTimeMillis() - (f?.getLong("half_at", 0L) ?: 0L) < 3 * 86_400_000L }
+    private fun keep() { app?.getSharedPreferences("stage3", 0)?.edit()?.putFloat("fine", fine)?.putLong("half_at", if (half) System.currentTimeMillis() else 0L)?.apply() }
     /** Watches the time between pictures; when it stays longer than the screen's own beat, the world is painted a little coarser, and finer again once there is time to spare. */
-    private fun pace(dt: Float) { if (dt > .2f) { calm = 0f; return }; beat = if (dt < beat) beat + (dt - beat) * .2f else beat + (dt - beat) * .002f; calm += dt; if (calm < 2.5f) return; slow += ((if (dt > beat * 1.45f) 1f else 0f) - slow) * .03f; if (slow > .40f && fine > .63f) { fine = (fine * .88f).coerceAtLeast(.62f); slow = 0f; calm = 1f; good = 0f; if (tries > 0) tries = 3 } else if (slow < .05f && fine < 1f && tries < 3) { good += dt; if (good > 8f) { good = 0f; tries++; fine = (fine * 1.12f).coerceAtMost(1f) } } else good = 0f }
+    private fun pace(dt: Float) { if (dt > .2f) { calm = 0f; return }; if (!half) beat = if (dt < beat) beat + (dt - beat) * .2f else beat + (dt - beat) * .002f; val due = if (half) beat * 2f else beat; calm += dt; if (calm < 1.2f) return; late += (dt / due - late) * .06f; slow += ((if (dt > due * 1.45f) 1f else 0f) - slow) * .05f
+        if (slow > .35f && (fine > FLOOR + .01f || !half && beat < 1f / 80f)) { if (fine > FLOOR + .01f) fine = (fine * (if (late > 1.8f) .78f else .88f)).coerceAtLeast(FLOOR) else half = true; slow = 0f; late = 1f; calm = .5f; good = 0f; if (tries > 0) tries = 3; keep() } else if (slow < .05f && fine < 1f && tries < 3) { good += dt; if (good > 8f) { good = 0f; tries++; fine = (fine * 1.12f).coerceAtMost(1f); keep() } } else good = 0f }
     internal fun atPace(rate: Float) { if (rate > 20f) beat = min(beat, 1f / rate) }
 }
 

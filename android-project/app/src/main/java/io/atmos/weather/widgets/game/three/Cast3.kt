@@ -10,7 +10,8 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /** All shapes from the workshop, once they are read. */
-class Models3(val hero: Map<String, Model>, val folk: Map<String, Model>, val things: Map<String, Model>, val props: Map<String, Model>)
+class Models3(hero: () -> Map<String, Model>, folk: () -> Map<String, Model>, things: () -> Map<String, Model>, props: () -> Map<String, Model>) { constructor(hero: Map<String, Model>, folk: Map<String, Model>, things: Map<String, Model>, props: Map<String, Model>) : this({ hero }, { folk }, { things }, { props })
+    /** Each is read when it is first asked for: a stage that needs none of them opens at once. */ val hero by lazy(hero); val folk by lazy(folk); val things by lazy(things); val props by lazy(props); fun all() { hero.size; folk.size; things.size; props.size } }
 
 /** What a face shows; the app paints it beside the stage's thread. Names as in Feeling and BuddyFace. */
 class FaceCue(val hero: Boolean) { @Volatile var look: Any? = null; @Volatile var feel: String? = null; @Volatile var moving: String? = null; @Volatile var lx = 0f; @Volatile var ly = 0f; @Volatile var detail = .4f; @Volatile var hair = 0; @Volatile var time = 0f; @Volatile var middle = .46f; /** Is saying something right now. */ @Volatile var talk = false }
@@ -71,7 +72,7 @@ internal abstract class Base3 : World3 { override val scene = Scene3(); protecte
     /** Told when something knocks on the ground: which kind, and how hard (0…1). */ @Volatile var knock: ((Int, Float) -> Unit)? = null
     private val loose = ArrayList<Figure>(); private val dice = Random(31)
     /** Told at every footfall: is it in water, and how hard (0…1). */ @Volatile var stepped: ((Boolean, Float) -> Unit)? = null; private var footAt = 0
-    private fun feet() { val h = cast.hero; val long = when (h.doing) { "walk" -> .92f; "run" -> .50f; "rush" -> .42f; else -> 0f }; if (long == 0f || h.y > .02f) { footAt = -1; return }; val n = ((h.at / long) * 2f + .5f).toInt(); if (n != footAt) { if (footAt >= 0) stepped?.invoke(scene.physics.ground(h.x, h.z) < scene.physics.water, if (long > .6f) .45f else .8f); footAt = n } }
+    private fun feet() { val h = cast.hero; val long = when (h.doing) { "walk", "run", "rush" -> Moves.clips[h.doing]!!.length; else -> 0f }; if (long == 0f || h.y > .02f) { footAt = -1; return }; val n = ((h.at / long) * 2f + .02f).toInt(); if (n != footAt) { if (footAt >= 0) stepped?.invoke(scene.physics.ground(h.x, h.z) < scene.physics.water, if (long > .6f) .45f else .8f); footAt = n } }
     /** A handful of coins (0), stars (3) or whatever else is loose, thrown up from (x, y, z). */
     protected fun spill(kind: Int, n: Int, x: Float, y: Float, z: Float, force: Float = 1f) = scene.physics.toss(kind, n, x, y, z, if (kind == 0) .062f else .075f, 1.5f * force, 3.3f * force, 5f, if (kind == 2) .25f else .5f, if (kind == 0) .55f else .8f)
     // The eye.
@@ -89,6 +90,10 @@ enum class Shot3 { HOME, MATE, MATE_FACE, HERO, HERO_FACE, TALE, FOE, TIRED, MAP
  * says what is going on; here it becomes movement, glances and light.
  */
 internal class Stage3World : Base3() {
+    /** How much of the picture at the top is covered (0…1): at home the two stand under it. */ @Volatile var top = 0f; private var fitFor = 0; private var fitFar = 4f; private var fitUp = 0f
+    /** Steps back and looks higher until the head is under what covers the top and the feet are still in the picture. */
+    private fun fit(a: Float, far: Float, cx: Float, cy: Float, tall: Float) { val key = listOf(a, top, tall).hashCode(); if (key == fitFor) return; fitFor = key; fitFar = far; fitUp = 0f; val e = Eye(); val q = FloatArray(4); val head = 1.50f * tall + .13f
+        repeat(24) { e.x = cx; e.y = 1.12f + fitUp; e.z = fitFar; e.tx = cx; e.ty = cy + fitUp; e.tz = 0f; e.fov = 38f; e.ready(a); if (!e.see(cast.hero.x, head, -.35f, q)) return; val h = q[1]; if (!e.see(.36f, -.02f, .30f, q)) return; val f = q[1]; val low = .925f; val t = maxOf(top + .025f, .04f); if (h >= t - .003f && f <= low + .003f) return; val span = f - h; if (span > low - t) fitFar = (fitFar * (1f + .7f * (span / (low - t) - 1f))).coerceAtMost(9f); val m = head / span.coerceAtLeast(.05f); fitUp += (if (h < t) t - h else 0f) * m * .8f - (if (f > low) f - low else 0f) * m * .8f } }
     @Volatile var shot = Shot3.HOME; @Volatile var orbit = 0f; @Volatile var orbitUp = 0f; @Volatile var bottom = 0f; @Volatile var side = 0f
     @Volatile var mateAct = Act.IDLE; @Volatile var mateSeq = 0; private var mateSeen = -1; @Volatile var heroClip = "idle"; @Volatile var heroSeq = 0; private var heroSeen = 0; @Volatile var mateFeel: String? = null; @Volatile var heroFeel: String? = null; @Volatile var moving: String? = null; @Volatile var lookX = 0f; @Volatile var lookY = 0f
     @Volatile var mateX = 0f; @Volatile var asleep = false; @Volatile var stroked = 0f; @Volatile var heartsSeq = 0; private var heartsSeen = 0; @Volatile var heartsN = 1; @Volatile var ball = -1f; @Volatile var kicks = 0; @Volatile var joke = -1; @Volatile var jokeAt = 0f; @Volatile var beastId = "puff"; @Volatile var bossy = true; @Volatile var foodAt = -1f; /** Coins that rain down when something was earned. */ @Volatile var coinsSeq = 0; private var coinsSeen = 0; @Volatile var coinsN = 0; private var ballWas = false; private var ballX = 0f; private var ballY = 0f
@@ -121,7 +126,7 @@ internal class Stage3World : Base3() {
     /** What the eye is set on in each view, and how soft the rest is. */
     private fun depth() { val e = scene.eye; val face = shot == Shot3.MATE_FACE || shot == Shot3.HERO_FACE; val x = when (shot) { Shot3.HOME -> cast.mate.x * .7f; Shot3.FOE -> .3f; else -> e.tx }; val z = if (shot == Shot3.HOME) .3f else e.tz; scene.sharpAt = kotlin.math.sqrt((e.x - x) * (e.x - x) + (e.y - e.ty) * (e.y - e.ty) + (e.z - z) * (e.z - z)); scene.soft = if (face) .9f else if (shot == Shot3.MAP) .8f else .55f; scene.depthOf = if (face) .5f else if (shot == Shot3.HOME) 1.6f else 1.4f }
     private fun view(dt: Float, a: Float, o: Float, wide: Float) { val up = orbitUp; fun ring(cx: Float, cy: Float, cz: Float, far: Float, high: Float, turn: Float, f: Float, k: Float = 5f) { val q = turn + o; eye(cx + sin(q) * far, high + up * far, cz + cos(q) * far, cx, cy, cz, f, dt, if (o != 0f || up != 0f) 14f else k) }; val b = bottom; val tall = 1f - wide
-        when (shot) { Shot3.HOME -> ring(lerp(-.10f, -.28f, wide), .74f - .34f * b, 0f, lerp(4.0f, 3.7f, wide) + .35f * b, 1.12f, .04f + .03f * sin(clock * .2f), 38f)
+        when (shot) { Shot3.HOME -> { fit(a, lerp(4.0f, 3.7f, wide), lerp(-.10f, -.28f, wide), .74f, cast.hero.tall); ring(lerp(-.10f, -.28f, wide), .74f - .34f * b + fitUp, 0f, fitFar + .35f * b, 1.12f + fitUp, .04f + .03f * sin(clock * .2f), 38f) }
             Shot3.MATE -> ring(0f, .56f, 0f, 3.0f + .5f * tall, .95f, .16f * sin(clock * .3f), 36f); Shot3.MATE_FACE -> ring(0f, .555f, .1f, 2.05f, .66f, .10f * sin(clock * .3f), 30f); Shot3.HERO -> ring(0f, .80f, 0f, 3.7f + .3f * tall, 1.12f, .20f * sin(clock * .25f), 32f); Shot3.HERO_FACE -> ring(0f, 1.24f, 0f, 1.75f, 1.30f, .12f * sin(clock * .3f), 26f)
             Shot3.TALE -> { val d = lerp(4.0f, 4.2f, wide); eye(-1.0f + .5f * sin(clock * .10f), .92f + .10f * sin(clock * .13f), d, .02f + side, .74f - .50f * tall, 0f, 40f, dt, 2f) }; Shot3.FOE -> eye(-.35f + .4f * sin(clock * .12f), .62f, 5.0f + 1.1f * tall, .10f, 1.0f - .45f * tall, 0f, 42f, dt, 2f); Shot3.TIRED -> eye(.9f, 1.8f, 3.2f, 0f, .10f - .35f * tall, 0f, 40f, dt, 2f); Shot3.MAP -> eye(1.9f * sin(clock * .06f), 2.1f, 6.2f, 0f, 1.0f, 0f, 42f, dt, 2f); Shot3.CAMP -> eye(.2f + .4f * sin(clock * .1f), 1.05f, 4.0f, .95f + side, .72f - .5f * tall, -.9f, 42f, dt, 2f) } }
 }

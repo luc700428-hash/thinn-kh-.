@@ -142,6 +142,7 @@
 047ba37c	Tunjuk di widget
 04817487	Tiada kamera laju di hadapan
 04825da4	Rambut pacak
+04a4aac1	Jangan Ganggu kini boleh dimatikan
 04a5564e	Bentuk kening
 04a7f908	Semasa anda menggunakan apl lain, penggera hanya menunjukkan pemberitahuan. Benarkan "Papar di atas apl lain" untuk membuka skrin penggera terus.
 04af2784	Peringatan kebenaran
@@ -223,12 +224,14 @@
 0718d37e	ketik rakan dan ia terus melompat dan bercakap dengan lebih lancar
 071def85	Cuaca ialah ramalan; ikut amaran rasmi tempatan anda.
 071e38fa	Patung Liberty, New York
+072027ba	paparan permainan lebih stabil dan lancar
 0727c604	Kereta Salji 1
 0730e6d3	Lokasi semasa · {0}, {1}
 0735bad2	Hujan beku
 0735e5f6	Bola api matahari
 0742d315	Kening lurus
 0759c2a8	Kulit
+076b1890	Datang semula selepas gelap.
 077c5962	{name} terhenti: “Pelik, rasanya saya pernah ke sini. Cuma tidak ingat hari apa.”
 077f3d59	Hmm… saya bangun
 07832b9c	Termengah kepanasan
@@ -271,6 +274,7 @@
 08f43aeb	Hantar ujian aktiviti langsung
 08f7ad63	Bola dah keluar!
 08ffaab9	{0}. Berhati-hati dengan ais di jalan tinggi dan jambatan, dan elakkan perjalanan tanpa persediaan anti-gelincir.
+0909384e	roda masa kelihatan sebaik dibuka
 090d406e	Susur keluar seterusnya
 0919a38a	Kritikal dan hasil
 091b2acc	Bersorak
@@ -350,6 +354,7 @@
 0b293eb3	Angin
 0b2c8f38	Matahari terbenam
 0b2cad85	 · anggaran keamatan maks {0}
+0b2f4d04	10 muzik asli yang naik turun mengikut cerita
 0b338d76	Kemas kini tidak selesai
 0b431ef5	Kemas kini ramalan marin
 0b6c9559	Bersiul
@@ -524,6 +529,7 @@
 11680b34	Talian amaran disambungkan; mungkin tiada mesej apabila tiada gempa bumi
 11689419	Tempoh ramalan: {0}
 116bf10f	Setuju dan teruskan
+116ca807	Enjin Fizik Bendalir
 11809ee8	Data daerah ini belum lengkap; sila semak pengumuman rasmi.
 118f297d	Kembangkan menu
 1192f847	km ke perhentian seterusnya
@@ -553,6 +559,7 @@
 12506dd4	{0} hPa
 1256ee9f	{0} keamatan {1}
 12589468	Kelengkapan hujan
+125b1e65	Medan titik cahaya dan sentuhan semula jadi
 126195a1	Jenis Ming seperti buku
 126a85a4	Memantau secara langsung; henti atau nyahsemat daripada pemberitahuan
 12830bf8	Sedang berlaku {0}
@@ -602,6 +609,7 @@
 13ace787	Hari ini
 13acfca4	Dikemas kini ke senarai terkini
 13b6746f	Licinkan kulit
+13c7bc99	Pembetulan yang lebih halus
 13ca4a36	Hujan
 13cc3869	Mencukupi
 13d0492b	Carian tempat disusun ikut padanan, dibahagi Taiwan dan tempat lain, dan mengingati carian terkini; Hong Kong dan Macau dipapar dengan nama
@@ -724,12 +732,14 @@
 178eb7cb	Gegaran dikesan · keamatan {0}
 17937943	Pakaian:
 1797c2e6	Amaran air berkuat kuasa
+17999f5c	Kelajuan
 1799b067	❄ Hujan salji
 17a5dea2	Data amaran daerah seluruh negara tidak lengkap
 17a6cb62	Raksasa guruh
 17ab8020	Pulau Guishan
 17b00936	Jambatan bukan untuk menyeberang, katanya, tetapi untuk berhenti di tengah.
 17b718c3	Semak kategori amaran kecemasan
+17c0f9e2	{name} melukis tanda X di tempat kosong dan berkata pasti ada sesuatu di situ.
 17d2321c	Laut tenang
 17d654eb	Dimainkan selepas semua dimuatkan {0}/{1}
 17ddcc41	Masa yang sama tidak boleh berulang pada hari yang sama. Sila laraskan.
@@ -747,11 +757,13 @@
 1828dd2e	Cadangan lapisan kalis angin
 182f78f7	Risiko masuk angin
 183196b2	Dijangka berterusan kira-kira {0} minit
+18378ef6	Membesarkan dan kehidupan harian
 183b9bc9	Dasar laut
 1843cd20	Pusat pemberitahuan
 184931b7	Kenting
 185179ba	Setiap pertarungan bermula dengan 30% resonans hari ini
 1851f625	Amaran
+1854b60f	Apabila gempa berlaku, lembu bumi kembali ke widget
 185bc4fb	Lokasi belum tersedia
 1861c3e0	Hachi Maru Pop
 1865df36	Taiwan
@@ -780,6 +792,7 @@
 194edf49	Set semula peta
 1950cb1d	Snap
 195296b1	Kantung senyum
+19534086	Sifat yang dibesarkan menjadi kekuatan sebenar dalam pengembaraan.
 1956e8b7	“Dua puluh tahun lalu saya tersilap simpang. Saya mencari simpang itu, mahu melihat sebelah sana.”
 1959c4ab	Dicerap 
 19846fec	Data empangan tidak tersedia sekarang
@@ -801,6 +814,7 @@
 1a15a1ba	Luodong
 1a1a43d6	Hujan meteor Ursid
 1a20e464	Pengumpul kapsul
+1a23dc10	Mod Jangan Ganggu boleh dimatikan
 1a30b986	Keamatan maks {0}
 1a35b12a	Pengumuman suara laporan
 1a365044	Bukan data langsung yang sah · tiada keamatan dikira
@@ -904,6 +918,7 @@
 1d7189d0	{0} minit
 1d770031	Pemain layang-layang berlari paling depan. Bila penat, layang-layang yang menariknya.
 1d7a8b08	☂ Hujan dalam 1 jam
+1d7c2455	Kelajuan serangan dan stamina
 1d8bce5a	Seorang konduktor mengangkat kedua-dua tangan ke arah hutan, dan burung-burung senyap.
 1d984d12	Pantau
 1d9be99e	Rehat sekejap
@@ -978,6 +993,7 @@
 1fb5a55c	Laporan gempa bumi: {0}
 1fbda2b3	Kamera laju tetap di hadapan
 1fc6da12	Lebih kurang sama seperti waktu ini semalam
+1fc700f0	{name} sudah membesar!
 1fcf4421	Penerangan cuaca
 1fd07fc9	\nID binaan · 
 1fd64323	Mata dua warna
@@ -985,6 +1001,7 @@
 1fe10b41	Titik radian belum terbit
 1ff65e36	Ikon setiap jam
 1ffe6399	Digunakan pada laman utama, tempat, widget, pemberitahuan, kemas kini langsung dan suara; perbezaan suhu turut ditukar.
+20034a4c	Dengar bunyi hujan
 201a59ee	Setiap beberapa langkah dia mengetuk tanah dan bertanya sama ada ia dahaga.
 201b5777	Solekan mata
 201f4ed0	Keamatan stesen pihak ketiga 4+ · memerlukan tiga bacaan berturut-turut
@@ -1059,6 +1076,7 @@
 228a5aeb	Botol dibuka; di dalamnya “helo” yang kamu sebut tadi.
 228b94ba	Penternak lebah membuka sarangnya. Kata-kata itu terbang pulang ke rumah masing-masing.
 22a2250e	Rumah api pelabuhan
+22a68678	Diari pembesaran
 22acfe2e	Perjalanan pagi
 22bbc985	Cetek
 22ce15ae	Rakan
@@ -1067,6 +1085,7 @@
 22de2b4f	Apa yang baharu dalam thinn-khì {0}
 22dffd35	Tahap UV diramal tinggi dalam beberapa jam akan datang. Jangan lupa perlindungan matahari.
 22e40dd4	Keamatan dan struktur pusat
+22e41c3c	Hanya menyatakan hujan apabila hujan benar-benar diukur
 22e97884	Pembaikan widget skrin utama diteruskan, terjemahan semua bahasa dilengkapkan dan beberapa pepijat dibaiki
 22f1a26c	Lagu terhenti, tinggal gema awak sahaja.
 22f57ff2	Uji sekarang
@@ -1112,6 +1131,7 @@
 2425fc1c	Celesta jatuh perlahan
 24294e17	Terasa seperti {0}°
 242ce217	Tidak dibenarkan · pemberitahuan sahaja
+2438330a	Cipta pengembara anda
 243ae76d	Komet Encke
 244c7b6d	Mengumumkan apabila laporan gempa bumi baharu tiba
 24552f49	New York
@@ -1131,6 +1151,7 @@
 24cb2200	Menyanyi
 24cc7305	Masa Bermain
 24e2c92e	Posmen itu menamakan setiap pintu yang dilalui, termasuk pintu tanpa rumah.
+2513485a	Tempat yang tidak kelihatan pun sudah dikemaskan
 254a4b84	Moscow
 25577e69	Keamatan maks sejarah 921 mengikut daerah (skala lama);
 255f1c7b	Hasil carian · ketik untuk simpan dan lihat
@@ -1150,6 +1171,7 @@
 25a12aa3	Sumber APK OTA tidak dipercayai
 25afa58e	Nama pekan dan koordinat: GeoNames (CC BY 4.0) · Tarikan dan mercu tanda: OpenStreetMap (ODbL)\nNama pentadbiran: NLSC, Kementerian Dalam Negeri. Koordinat ialah lokasi wakil.
 25bddd0d	Tiada kamera
+25c193b8	ia membesar dan membentuk personaliti sendiri
 25cbace3	Model Open-Meteo menganggarkan AQI AS kira-kira {0} ({1}){2}. Golongan sensitif patut mengurangkan aktiviti luar yang lama. Ini bukan AQI rasmi Kementerian Alam Sekitar Taiwan.
 25e71cb4	Cuaca baik hujung minggu ini untuk mencuci kereta atau berkhemah
 25eba015	(anggaran ulang tayang)
@@ -1192,6 +1214,7 @@
 2755f18a	Ada orang tertinggal bayangnya di sini. Bayang itu nampak cemas.
 27600e9f	Perisai yang dipakai akan kelihatan di sini.
 27610ef1	Laporkan cuaca
+2761bbef	Pemberitahuan, tepat pada masanya
 2766761b	Memberitahu anda apabila hujan hampir sampai ke tempat anda
 276c4c15	Terasa seperti
 27740b9f	Ketukan lembut apabila melebihi had
@@ -1206,6 +1229,7 @@
 27aa77b3	Laporan gempa bumi yang dikeluarkan CWA
 27bdb4b8	Muat turun dijeda; anda boleh meneruskan
 27c58389	Udara baik
+27c72a54	Di puncak, {name} tidak berkata apa-apa, hanya menghulurkan tangan.
 27ea8ae8	Tujuh tahi bintang jatuh dari langit
 280c4335	Pencari herba mencangkung di tepi jalan, menyukat suhu sehelai rumput.
 2814f868	animasi lebih lancar
@@ -1268,6 +1292,7 @@
 29ad8e28	Seterusnya, pilih "Benarkan sepanjang masa" dalam tetapan sistem. Anda boleh menukarnya semula dalam Tetapan pada bila-bila masa.
 29e2d01f	Hujan batu
 29eb3ba2	Raksasa bola salji berhenti, menggoncang badannya dan meletakkan semuanya kembali perlahan-lahan.
+29f0a9f5	Membesarkan
 29f72e9b	Salin
 29fb8e21	antara
 29fcdcab	Sembunyi di skrin kunci sahaja
@@ -1311,6 +1336,7 @@
 2b235b13	Dawu
 2b3de1b0	dan beberapa jalur dilabel gelombang pertama, gelombang kedua
 2b4e22d9	Tiga nada vibrafon menaik
+2b4eccb4	Tekan, lantun dan patah balik di tengah jalan semuanya mengikut kadar segar tertinggi skrin
 2b5131b1	{n} pasang dijumpai
 2b529f32	Memberitahu untuk keamatan 1+, semua amaran, pengesanan stesen dan laporan
 2b52eba6	Satu syot membuka dari tempat kamu ketik
@@ -1358,6 +1384,7 @@
 2cd120c4	Amaran sebelum hujan
 2cda7776	{0} · kedalaman {1}
 2cdb4019	Protokol sistem {0}
+2ce3f221	Pada Lv.{n}: {word}
 2ce76dd2	Soda pic
 2cf1c2d5	Resolusi
 2cf80b68	Daerah Chiayi
@@ -1377,6 +1404,7 @@
 2d8b2231	Hilangkan imbangan musuh {n} kali
 2d97bb0d	Tingkatkan kontras teks
 2da38e3e	Dijangka seterusnya: {0}
+2db1f36c	Penat hari ini? Mari, sandar pada saya.
 2dbbfd07	{name} mengutip satu ramalan. Tarikhnya semalam, isinya esok.
 2dc07dce	Kemas kini Langsung Android 16 (Fluid Cloud pada ColorOS 16+)
 2dc46788	Poskad daripada posmen hanya ada setem, tanpa sepatah kata. {name} faham dan ketawa sepanjang hari.
@@ -1408,6 +1436,7 @@
 2ea8a19b	Menunggu penyegerakan
 2eaee054	Seret langit dengan jari; cubit untuk zum
 2eb9494f	Bandar Kaohsiung
+2ebcf715	Medan Graviti dan Enjin Bendalir Ruang Masa
 2ed53642	Gempa bumi terkini
 2ed865f5	Tukang kebun menabur benih di tapak kaki, supaya jalan pulang berbunga.
 2ed87445	Kesunyian ialah tetamu yang awak bawa, semua sopan kepadanya.
@@ -1509,6 +1538,7 @@
 3262ab52	Hujan meteor Draconid
 327945ba	suis kini kaca cecair
 327ebe83	Maj
+3282235e	Apa-apa nama pun boleh, boleh ditukar bila-bila masa.
 32857a57	Highlight
 3290b0e2	Mendung
 3296d259	Sedikit wang tunai (termasuk syiling)
@@ -1711,7 +1741,7 @@
 38633aa2	Pemantauan dimatikan
 38746141	Penatnya… nak rehat
 38770f18	Amaran memainkan nada dan suara pada kelantangan penggera, kedengaran walaupun dalam Jangan Ganggu (kecuali senyap sepenuhnya)
-388483e8	Langkah berjaga-jaga
+388483e8	Perkara penting
 38851232	Kandungan pengumuman belum tersedia.
 3887b09f	Mengemas kini radar…
 38898225	Teks hitam
@@ -1755,7 +1785,7 @@
 39f1afcd	Apabila automatik dihidupkan, penampilan mengikut tetapan sistem telefon; mod manual mengekalkan pilihan anda.
 39f25a43	{0} lagi
 39f2dbaa	Bahan atau syiling tidak cukup
-39f37c96	Logo dan animasi pembukaan baharu
+39f37c96	Logo baharu dan animasi pembukaan
 39f50c86	Hembus nafas berwap
 39f63752	Tidak, ia berubah bila diucapkan.
 39fb2c8c	Kelembapan relatif
@@ -1792,6 +1822,7 @@
 3afcaca2	Amaran gempa bumi memerlukan empat item pertama untuk timbul dengan pasti pada skrin kunci dan di latar belakang.
 3b032ad5	Bacakan tindakan dengan kuat
 3b0850a8	Terbuai
+3b0a2bb7	Bentuk hingga setiap helai rambut dan hantar kepada rakan dengan kod
 3b0cf02c	Radar hujan dua jam lalu, dalam aplikasi
 3b145066	Selamat Hari Dongzhi · jangan lupa makan tangyuan
 3b1e0b24	Terdapat amaran sebenar sekarang; latihan dihentikan
@@ -1828,6 +1859,7 @@
 3c213786	Tindakan keselamatan
 3c21b6a0	Google Play memuat turun dan memasang kemas kini. Anda boleh terus guna apl semasa memuat turun.
 3c312738	Cape Town
+3c3b951c	tetapan cuaca dan penggera kekal
 3c4b8116	Terdapat tempoh di bawah 4°C; berhati-hati dengan sejuk. Pastikan kepala, leher dan anggota badan hangat; warga emas dan kanak-kanak kecil tidak patut lama di luar.
 3c537aea	Item peribadi seterusnya dalam jam rakan
 3c66c9cd	Bila dibelah, angin laut meluru keluar dan mengusutkan rambut semua.
@@ -1835,6 +1867,7 @@
 3c7b82c5	Tukang basikal menghantar loceng. Bunyikan, dan bintang memberi laluan.
 3c8630a9	Ketik Tambah dan ikut arahan, atau tekan lama skrin utama › Widget › thinn-khì.
 3c92389e	dan jika muat turun gagal, sebabnya diberitahu
+3c94f01c	Sentiasa utamakan orang lain
 3c9b55a8	Zhiben
 3cab196d	Malaysia tiada stesen langsung awam; gempa dari EMSC dan MetMalaysia, keamatan negeri dianggar di telefon
 3cad5857	Tripod dikesan · Astro
@@ -1916,6 +1949,7 @@
 3ebf6748	Pilihan semasa
 3ebf68e3	Dajia
 3ec55580	Eterik · kaca dan gesekan · 90 BPM
+3ecec1a2	Pemberitahuan sepanjang hari, malam juga.
 3eddbf1d	 · {0}/{1} {2}:00
 3eeba415	Teka-teki tanglung
 3eeed3be	Kebarangkalian {0}%
@@ -1929,6 +1963,7 @@
 3f212c4d	Bertanya
 3f21caa3	Ucapan perayaan tidak lagi menutup skrin; bunga api lebih besar dan berkilau, ucapan muncul bersama kerlipan bintang
 3f22d545	Kurangkan ketelusan
+3f23b0b2	Sesuai dengan cuaca hari ini
 3f28a9cd	Terpinga
 3f347777	Laluan taufan
 3f38230c	“Saya beritahu satu rahsia kepada awan. Sekarang saya mahu mengambilnya semula.”
@@ -2012,6 +2047,7 @@
 421242b6	Kekuatan haptik {0}%
 4213e8c5	“Dahulu saya berbohong untuk melindungi seseorang. Saya mahu mencarinya dan berkata: rehatlah.”
 42155be2	Warna rambut
+42184f55	Mula bermain
 4218e6ab	Titik embun {0}°
 421bb059	Taklimat pagi & petang harian
 42284d7f	Cermin mata
@@ -2068,6 +2104,7 @@
 43e12fce	Tinggi {0}°
 43e90843	Pantai basalt
 43e99985	Kekerapan kemas kini data
+43ebeacd	Saya sudah faham sesuatu. Mahu dengar?
 43efe5ea	Fon sistem
 43eff72b	{0} item
 43f07e5e	Langganan semula FCM gagal: {0}
@@ -2090,6 +2127,7 @@
 446a7519	Demam rumput itu sudah reda, dan kamu diberi sehelai daun tanda terima kasih.
 4477b0bd	Sanggul dua
 447f60fb	Laporan gempa bumi (bukan amaran)
+4486c2b9	Perjalanan baharu bermula. Semua orang bermula semula dari tahap 1.
 4492ada3	Data selepas gempa bumi, bukan amaran awal gempa bumi
 4495bf14	Rendah
 44970505	Vienna
@@ -2098,6 +2136,7 @@
 44a5d037	Langit sekarang
 44ae55a2	Jumlah hujan
 44afa021	Maklumat gempa bumi
+44b16e53	Perlahan-lahan. Awan pun lalu satu demi satu.
 44bf7585	Tiga nada
 44d23a7b	Tunjukkan tugasan akan datang
 44d479bd	Hujan beku lebat
@@ -2108,6 +2147,7 @@
 44ee4dac	Peta laporan CWA
 44f364d5	“Tuah saya tercicir di jalan. Lebih kurang sebesar ini, bercahaya sendiri dan bersembunyi sendiri.”
 44fab4b3	Cuaca
+44ffefc4	Koordinat
 450b9d74	Pengembara itu membuka buku nota dan memadam tanda soal selepas “Mungkin saya”.
 4526672b	Mula {0}:00　Tamat {1}:00
 4531cbc6	Jarak mata
@@ -2117,6 +2157,7 @@
 455064e8	\nPenurunan terpantas sekitar {0}:00
 4553769e	Animasi kemasukan amaran
 455fac36	Belum ada data kelembapan
+456244c9	Pandang seluruh planet dari atas
 4562d2be	Tatal ke bawah untuk memuatkan laporan terdahulu
 4562d410	Kecerahan
 4569ab50	Daerah/bandar
@@ -2170,6 +2211,7 @@
 473517a9	Masa taklimat petang
 47352d93	Edit penggera
 473c6596	Dengar rentaknya
+4741641a	menidurkan berulang kali tidak lagi memberi syiling
 4766255e	Di Tepi Unggun Api
 47829240	Lebih mudah dibaca pada kertas dinding cerah
 47a049af	Awasi ais dan ketinggian; guna rantai salji dan semak penutupan jalan.
@@ -2223,6 +2265,7 @@
 4975181e	Bungkusan itu berkata “Hei!” apabila dibuka, dan {name} terlompat.
 49792f73	Warna lengkung suhu
 4979ea54	Ini model ringkas, bukan ramalan rasmi.
+498abfc3	Suka bertanya kenapa
 498e2248	Kelim
 499912c4	Jam dan kiraan detik widget dikemas kini oleh pelancar; pengembangan, animasi dan paparan Super Island diuruskan oleh sistem Xiaomi. Kemas kini data masih tertakluk pada had latar belakang.
 499ab256	Kunci simpanan
@@ -2286,13 +2329,16 @@
 4be9b06a	Akan datang · berkuat kuasa mulai {0} (waktu Taiwan)
 4c060d83	Pintu Timur
 4c061a8e	Jarak terbang
+4c089f1b	Baru sahaja tidur, langsung tidak mengantuk.
 4c08c087	Tangkap bintang
 4c1094e1	Gelisah
+4c119c05	Halaman tetapan dan ciri dilukis langsung daripada ribuan titik cahaya
 4c137f91	Gandum
 4c185bb2	Perkhidmatan radar tidak tersedia sekarang; peta masih berfungsi dan anda boleh mencuba lagi
 4c231f06	Cuaca sejuk: pakai pakaian tebal dan jaga warga emas serta kanak-kanak.
 4c2c02d1	Hujan tidak mungkin dalam 12 jam akan datang
 4c303181	Tetapkan tarikh tamat tempoh
+4c36b618	Kombo, serangan cas, elakan dan tangkisan tepat masa
 4c3732dc	Ribut petir
 4c3c8314	Source Han Sans JP
 4c55839b	Warna: anggaran keamatan sumber · gelang gelombang ialah ilustrasi, bukan ramalan ketibaan
@@ -2302,6 +2348,7 @@
 4c8cc32f	Mulut
 4c8d0be1	USGS · dalam 2,000 km dan gempa besar dunia
 4c8d100e	Dikeluarkan {0}
+4c8d2d4f	dan anda diberitahu apabila hujan sudah turun
 4c96e0f2	Di sebalik ruang kosong tersembunyi harta yang disimpan orang.
 4c9d3195	Tinggi {0}°
 4ca89625	Apabila dibaca kuat dalam angin di sini, surat itu difahami. Ia bukan untuk dibaca dengan mata.
@@ -2314,12 +2361,14 @@
 4d0e6928	{0} s selepas gempa
 4d16756d	Suhu tinggi dan rendah belum disegerakkan
 4d204162	Pengecualian Jangan Ganggu
+4d24cee4	Lebih 70,000 cerita bersambung yang mengingati setiap pilihan anda
 4d2d73ea	Pegang kaki meja sehingga gegaran berhenti
 4d331f8f	Di setiap simpang ketua stesen mengumumkan nama hentian. Semuanya “Belum Sampai”.
 4d57552f	Terjemahan lengkap dalam semua bahasa; nama tempat dipaparkan seragam, Hong Kong dan Macau dengan nama
 4d6ee09b	Suara menggunakan teks-ke-pertuturan terbina dalam telefon. Fokus pada jalan; amaran hanya untuk rujukan.
 4d7c7f2b	Aiskrim
 4d7cb39e	{0} orang
+4d804129	cubit keluar untuk melihat seluruh Bumi
 4d844939	Ya. Kasih sayang tidak perlukan resit.
 4d8e079a	Salji sedang turun
 4d8f2cfc	Sila semak amaran rasmi terkini.
@@ -2338,6 +2387,7 @@
 4e093c69	Amaran & nasihat
 4e0a5c89	Tempat & perjalanan
 4e0e1532	Jalur kemajuan
+4e1021e5	Lebih dekat dengan bahasa anda
 4e268da9	Saiz anak mata
 4e2883d8	Jambatan Xiluo
 4e2f9f9b	Tetapkan penggera dan peringatan sebelum keluar
@@ -2363,6 +2413,7 @@
 4ecf8e45	Pengumuman DGPA
 4edba05c	Hujan lebat
 4edf4c89	Tunduk, lindung dan bertahan sekarang.
+4eee5ade	Bersiar, mandi, menangkap bintang, melompat awan, daftar harian, kapsul dan perayaan
 4ef638d3	{n} berturut-turut
 4ef6b040	Dihentikan
 4ef7ac72	Inilah dia: hari mendung yang biasa, sedikit berangin, sesuai untuk bersiar-siar.
@@ -2429,6 +2480,7 @@
 50992cc0	 · imej lebih lama
 50a1a295	Kemas kini Langsung Android 16
 50aa64b1	Tiada data
+50af2dd6	Satu aktiviti setiap pagi, petang dan malam. Yang paling kerap akan membentuk personalitinya.
 50b4dec7	Rekod {n}
 50bb8192	Ketakutan
 50bffecc	Lokasi ditemui. Mengenal pasti bandar dan daerah anda…
@@ -2447,6 +2499,7 @@
 513d131e	Gunung Hehuan
 51510f62	Bintang pagi
 515a86be	6 jam akan datang
+51886182	Baharu: Fluid Physics Engine
 5199d8b5	Latar belakang
 51a0d7d8	Mula persediaan
 51a1357d	Saya telah berlindung
@@ -2456,6 +2509,7 @@
 51b427a1	Teks rasmi penuh
 51b50416	Menunggu data cuaca; ketik Pratonton untuk menyemak bunyi
 51b860b9	Stesen pihak ketiga ≥ 8 gal · disahkan oleh tiga bacaan berturut-turut
+51c2a0cb	Terjemahan dilengkapkan dalam setiap bahasa
 51c7e906	Perpustakaan nada dering
 51cf3669	Latihan gempa bumi 921 Taiwan
 51dce338	1 pusingan · {n}
@@ -2484,7 +2538,7 @@
 528ad181	Penilai meneliti seketul batu dengan kanta: “Ini batu tulen.”
 528af34b	Dikemas kini {0} · dimuat semula setiap 5 minit
 528edd0c	Perhatikan kualiti udara
-5290e395	Belum dapat dipastikan bila akan berhenti
+5290e395	Belum pasti bila akan berhenti
 52a07c20	{0} {1}
 52a493ec	Hujan batu
 52a4ecec	Sumber tiada koordinat pusat gempa yang sah
@@ -2508,6 +2562,7 @@
 53126687	Tashkent
 531927af	Visor masa depan
 531b71f5	Sentiasa papar cuaca semasa, atau peristiwa apabila ada
+53227b00	Selesai. Jumpa esok.
 532469c6	Di tengah-tengah taufan tiada angin. Ada orang meletakkan meja dan dua cawan teh di situ.
 5324c8cb	Sintesis aurora
 533691dc	Merentasi hidung
@@ -2525,6 +2580,7 @@
 53be7edd	Almari penuh
 53c45e87	Buat tak tahu
 53ce0d72	 Pusat gempa
+53ebfa6c	gaya berjalan dan berlari lebih semula jadi
 53ed7dc0	Lubang hidung kecil
 53f7e463	Hampir tamat tempoh
 53fe795f	“Ais hari ini ialah salji semalam,” tertulis di kereta tolak, dan penjual ais melambai.
@@ -2573,6 +2629,7 @@
 5576f332	Kadar segar semula tertinggi
 5585f367	Gempa bumi magnitud {1} pernah melanda {0}.
 5587c53f	Lalai sistem (telefon bukan Samsung)
+55a66225	Sudah membesar
 55a6b2e7	Muka kucing
 55a8ce60	Tehran
 55aa3854	Tetapkan rumah dan tempat kerja (atau sekolah) untuk melihat cuaca kedua-duanya bersebelahan, dengan peringatan 15 minit sebelum keluar.
@@ -2582,6 +2639,7 @@
 55d53d25	Buletin sebelum
 55e43d07	Sakitnya
 55f47ffd	Selendang merah
+55fda64d	Cipta rakan anda
 56072393	Buang syarat ini
 560a37e5	Sumber melaporkan penyelenggaraan
 5611cd2c	Daerah di bawah amaran darat
@@ -2917,6 +2975,7 @@
 5f781fbc	Tempat kerja
 5f839adf	Hantar contoh taklimat pagi atau petang dengan cuaca semasa
 5f949a5f	Ciuman terbang
+5f9bec4a	Cipta pengembara dan teman anda dahulu, kemudian beri nama
 5f9c160e	Selamat Hari Kekasih ♥
 5fa58d82	Hati mendung
 5faa4c1f	Pengembara itu tidak pernah bertanya jalan, tetapi sentiasa tahu di mana tidak perlu dicari.
@@ -3020,6 +3079,7 @@
 62de8f3f	Berlindung berdekatan sebelum ia tiba
 62f47301	Awak perasan ada ukiran “maaf” yang kecil pada batu di setiap simpang.
 630016dd	Tinggal komen dulu~
+63011961	Permainan bermula semula
 63025276	Cth. “Kamera laju tetap di hadapan, had 80 km/j”; zon purata mengumumkan permulaan, penghujung dan “Anda melebihi had, masih dalam zon”.
 630ac261	Pusat pemindahan terdekat
 6315cf58	Bandar Chiayi
@@ -3075,6 +3135,7 @@
 64e3649b	Purata · had {0}
 64e96cc9	Raksasa bola salji
 64ebe5c5	Burj Khalifa, Dubai
+65016a13	Sudah menjadi lagenda
 650720ea	Mmm~
 650c164e	Waktu senyap
 651260e9	Tiga denyut
@@ -3105,6 +3166,7 @@
 659e64c9	Kenali ia semula dari mula.
 65a073db	Nada gempa bumi berasingan daripada lapan bunyi pemberitahuan cuaca; setiap jenis boleh dipratonton dan bunyi serta pemberitahuannya dikawal. Amaran automatik daripada keamatan stesen dan gal masih disahkan.
 65a123ce	Hari
+65a31752	Nama pengembara
 65b0f339	Kabus
 65c24b7d	Log paparan thinn-khì
 65c48268	Kira-kira 1 minit
@@ -3121,12 +3183,14 @@
 6612f678	Berat
 6614c88a	Gesekan kabus gunung
 663780c8	Arah selatan
+663f5624	Halaman terbuka sebaik anda menyentuh dan kembali ke tempat asal
 6643b33e	Sangat tidak sihat
 664a1b35	Tetapan tersuai
 664ba4b9	Separuh kabus
 66526246	Cuaca, datang sekejap-sekejap.
 66540360	Peluang salji tertinggi dalam tempoh ini {0}%
 66587e9f	Corak api
+665aa17b	Kini boleh membesarkan rakan
 6675643a	Kualiti udara
 668017ae	Kerana awak percaya kepada kami dahulu.
 668c6879	Dewa Singa Angin Kinmen
@@ -3222,6 +3286,7 @@
 697e6b2b	Warna asal
 697ebaad	Log ranap thinn-khì
 698085d2	Cahaya tepi
+69907f4b	Hujan sedang turun di tempat anda dan belum pasti bila berhenti. Bawa payung.
 699434b4	Daerah & Bandar Chiayi
 69947749	Merah muka
 6996a43b	Seawal: {0}
@@ -3282,6 +3347,7 @@
 6b3379ee	thinn-khì 26.1 kini tiba
 6b3d2205	Syarat dipenuhi sekarang; anda akan diberitahu pada masa ditetapkan
 6b3e5933	Amaran & nasihat CWA
+6b5512e7	Gerakan dan rupa
 6b579250	Rumah lama Minnan
 6b58b135	Jernih
 6b5d9669	Bob
@@ -3335,6 +3401,7 @@
 6cdd8d9b	Angin menyelinap ke petak terakhir, dan album itu bernafas lembut bila ditutup.
 6ce37000	Amaran esok lebih sejuk
 6cf47d4e	 · gegaran mungkin sudah tiba
+6d11ebef	Baring melihat awan
 6d18eb74	Muzium Buddha Fo Guang Shan
 6d26c1ab	Hidupkan pemberitahuan dalam tetapan telefon dahulu, kemudian jadualkan peringatan kemas kini.
 6d286a4f	Ujian tidak dihantar: sila benarkan pemberitahuan dahulu
@@ -3361,6 +3428,7 @@
 6dfe3cc3	Baru bertolak dari Kutub Utara
 6dffdbb8	Mengemas kini
 6e0104b7	Anggur
+6e080906	Bermula petang nanti. Nikmati pagi dahulu.
 6e0add0c	Carta bar hujan
 6e0eb964	Butiran penggera dan cuaca
 6e15da3c	Set data CWA tidak disokong
@@ -3420,11 +3488,13 @@
 7001d3df	{0} / {1} stesen
 701306d6	Tunjuk cuaca semasa, atau perkara yang berlaku bila ada
 702ac602	Mencebik
+702b63a2	Membetulkan tompok hitam semasa menutup tetingkap
 7037a148	Pusat versi & kemas kini dibuka
 7038d0a2	“Harganya? Sudah sepuluh ribu tahun ia di sini. Biadab bertanya begitu.”
 704db509	dirasai meluas
 704fc6a8	Bingkai perantaraan radar hujan dan imej satelit
 7058a291	Menyalakan skrin apabila tahap dicapai
+7059cd74	demi keadilan, semua bermula dari tahap 1
 706ec8c5	Lagu cinta matahari terbit
 70737df1	Risiko strok haba rendah, aktiviti seperti biasa
 707e3d48	Kecantikan potret · pelicinan dan pencerahan kulit langsung; penipisan wajah dan pembesaran mata semasa disimpan
@@ -3467,12 +3537,14 @@
 71c1b699	Semua laporan
 71c4db53	Atasan lengan panjang atau kait
 71cd33eb	Bintang & Bima Sakti
+71d996cb	Tidak boleh duduk diam
 71e01567	Mungkin hujan
 71e5820b	Memberi amaran tentang hujan lebat, angin kencang, penurunan 8°, sejuk atau panas, dan membolehkan anda menghantar kad ucapan ke LINE dengan satu ketikan.
 71e66c64	Dikemas kini {0}
 71f2f9f3	Payung tidak begitu perlu
 72039c58	Ya, kerana angin akan tahu.
 720d51e2	Sorotan
+72160d1e	Hilang kurang 35% nyawa dalam pertarungan ini
 7226806f	Jin gelombang haba mendepakan tangan. Bayang pun tiada tempat bersembunyi.
 722d0819	di sini
 7231034e	Laju
@@ -3480,6 +3552,7 @@
 7231e60f	Rekod stesen ({0} stesen)
 72442a87	“Jadi?” Pengembara itu mengenyit mata. “Sudah sampai sini, kamu percaya saya belum?”
 724ad598	Hujung zon
+72525a69	Gaya tersendiri
 725e1ab7	Mencari rekod amaran gempa bumi ini…
 726016e0	{name} berhenti. Ada orang ketawa dalam angin, dan di tengahnya seperti terlupa sebabnya.
 7261139c	Kekal hangat dan bawa jaket.
@@ -3518,6 +3591,7 @@
 73bb1f16	Dua nada kaca, ringan
 73c3b09d	Perubahan suhu ketara
 73d0535d	Pusat tetapan gempa bumi
+73d12438	Satu pusingan lagi, satu saja!
 73d9163f	Kad tertutup
 73e1bdc8	Kandungan
 73eb0302	Jam dan rakan
@@ -3640,6 +3714,7 @@
 7885a457	Pengembara gurun
 788d2049	Cari tetapan
 7892dbee	RGB jisim udara: merah = udara atas kering dan sejuk; hijau = udara tropika hangat dan lembap; biru = udara kutub sejuk
+78953645	Baharu: Gravity Field Architecture
 78a05b35	Sambungan SSE gempa bumi langsung
 78a32f91	Alamat pusat pemindahan
 78a609dd	Gerakan berterusan pada lebih banyak halaman
@@ -3680,6 +3755,7 @@
 79a626f2	Dimatikan
 79a68973	Mengikut tetapan pelancar, penjimatan bateri dan kurangkan gerakan
 79aa1bf9	Laut Kuning
+79ab4659	Tiga bintang kini ada syarat yang jelas
 79c40a26	Yilan
 79ca94b7	Kumpul haba dan lontar; terbakar beberapa saat
 79cddf65	Pelancar ini tidak boleh menambah dari aplikasi. Tekan lama skrin utama › Widget › thinn-khì.
@@ -3712,6 +3788,7 @@
 7b130401	Zongzi
 7b3d0527	Bentuk kipas
 7b3feb2d	Ada satu lagu yang tidak bersambung. Kata pemain itu, ada seseorang yang hilang di tengahnya.
+7b470996	Dikira daripada radar CWA dan semua tolok hujan di Taiwan
 7b47e811	Menyemak kemas kini
 7b486c76	Ada. Walaupun tahu hasilnya, kita masih boleh pilih cara ke sana.
 7b4a2e99	Digunakan pada laman utama dan widget; kembali ke data rasmi selepas {0}. Terima kasih!
@@ -3800,6 +3877,7 @@
 7da436b5	Pakar buih
 7da5c004	Saiz corak 2
 7da69425	Amaran suhu rendah
+7da6d1f0	{name} membesar menjadi si {word}.
 7daf701c	 · hujan jam seterusnya {0}%
 7dbcf214	 · {0} {1} kali
 7dc3d85c	Tekanan
@@ -3919,6 +3997,7 @@
 81e84f26	Agensi Meteorologi Jepun
 81ea4218	Pilih perairan
 81f1bd31	Pengatup berbunyi. Gambarnya ialah kamu berdua berdiri bersama.
+81f44571	Pembukaan dilukis secara langsung dan memenuhi setiap jenis skrin
 81f9813b	Hari hujan, perasaan pun basah
 82028cc9	Kualiti audio
 82041d8a	Tuntut
@@ -3945,6 +4024,7 @@
 82a87640	Acara akan dipaparkan di sini
 82baedb3	Sesetengah kategori amaran dimatikan
 82c7cd1c	Salinan ini tidak dipasang dari Google Play. Kemas kini di Play Store.
+82df24ac	Bagusnya
 82f4a409	Bawa payung lipat atau baju hujan ringan; hujan mungkin dalam enam jam akan datang
 82f67948	Tiga gol berturut-turut!
 82f89cd3	Cahaya
@@ -4017,6 +4097,7 @@
 8545c6b7	Luar pantai Daerah Hualien (simulasi)
 855e70a2	Siang 6–21
 8573ff33	Zuoying
+857ed698	Kaji peta pengembaraan
 857f44d4	Tiada laluan ramalan yang sah ditemui
 85800153	Sejuk
 8585fd2b	Cuaca Yang Tidak Dilihat
@@ -4026,7 +4107,9 @@
 85a1bae4	Kepala Ratu, Yehliu
 85a6aec2	Pakaian hangat dan baju hujan
 85a99b6b	Amaran darat
+85ac58d2	Pengembaraan 3D
 85aeac4e	Tetapan FCM tidak lengkap
+85ba07c9	beralih sisi dan lompat lopak air
 85ba2175	Kepulauan Diaoyutai (kedudukan anggaran)
 85bda05c	Terkumpul.
 85bf0727	{0} dipasang
@@ -4060,6 +4143,7 @@
 86e3f808	Awal pagi
 86e59d6a	“Sebenarnya bosan juga, tetapi nak keluar sekarang pun segan.”
 86f67c0e	Kebenaran ini dimatikan. Hidupkan supaya amaran gempa dan penggera muncul dengan pasti pada skrin kunci dan di latar belakang.
+871d07f3	Rancangan hari ini
 8720d29e	Hengchun
 87287247	Senarai tugasan dan peringatan peribadi
 87315a96	{0} · kira-kira {1} sejam ketika puncak (langit gelap ideal)
@@ -4119,6 +4203,7 @@
 895f4b74	Pengesanan automatik
 896c6553	Pada hari-hari itu, ketik rakan untuk gurauan tak terduga. Pakai “Dunia terbalik” untuk cuba sekarang.
 8970b332	Harbin
+897ba291	Anda juga diberitahu apabila hujan sudah turun
 89920500	Mulai Android 16, Pixel dan telefon Android asli boleh meletakkan widget pada skrin kunci: semua widget thinn-khì berfungsi dan menyembunyikan kandungan peribadi mengikut tetapan di atas. Xiaomi, OPPO dan lain-lain mengurus skrin kunci sendiri; gunakan status cuaca skrin kunci dalam Pulau dan Kemas kini Langsung.
 899811e9	, {0} dipilih
 8998f655	Hari ini kering dan cerah, jemur selimut
@@ -4159,6 +4244,7 @@
 8a8f53cb	Celsius °C
 8a9486f9	Radar tidak selesai dimuatkan; cuba lagi, atau buka radar interaktif di bawah.
 8a94d1ff	Sans gaya penanda yang ceria
+8a999402	Matikan Jangan Ganggu
 8a9b4237	{0} berhampiran
 8a9c3f60	minum air
 8ab04287	Amaran laut
@@ -4282,6 +4368,7 @@
 8dfc7838	Penambahbaikan
 8dff4345	Senja yang belum berlaku
 8e08f2b8	Tera air
+8e0a7029	Rancangan hari ini selesai
 8e0ddd6f	Peta, {0} tempat
 8e16b1a5	Pengembara itu terus duduk. Selepas seketika, katanya: “Baik, mari kita pergi.”
 8e2f2fc1	Hampir! Kelengkapan tidak rosak.
@@ -4300,6 +4387,7 @@
 8e796312	Tulis satu ayat, cth. Hujung minggu bersama keluarga
 8e7a05bf	Perairan selatan Taiwan
 8e81f1d6	Pilih gempa bumi untuk melihat semula amaran dan gelombang seismiknya
+8e932f6f	Bercakap seperti anda bercakap
 8ea1f15f	{0} min
 8eb02941	No. {0} 
 8eb528c8	Tahun baharu, teruskan bersama ya!
@@ -4328,6 +4416,7 @@
 8fd56d52	Cukup tidur!
 8fd5cf68	Mungkin hujan malam, bawa payung.
 8fe264af	Kamera tera air langit
+8fea7896	Setiap pilihan getaran ada bunyi dan rentaknya sendiri
 8ffb81a0	Taipei
 9005f44d	Kira-kira {0} cm salji dalam 24 jam (ketebalan salji, bukan hujan)
 900e06fe	Isn
@@ -4337,6 +4426,7 @@
 90273f4a	Sebatang kunci tiba: “Pintu tak pernah berkunci. Ini cenderamata.”
 902afacd	Versi ini sudah dipasang. Semak kemas kini sekali lagi.
 904996a1	Teks sahaja
+905f5256	Sekarang waktu senyap: hujan tidak akan diberitahu.
 90636f72	Wellington
 90652098	Koloseum, Rom
 90680009	Kasut
@@ -4362,9 +4452,11 @@
 91428948	Bulatan merah tidak boleh ditahan: berguling!
 9145d90f	Hujan {0}%
 914a8cfb	Eterik · denyut kaca · 104 BPM
+915e1dfa	disenaraikan selepas setiap pertarungan
 91658bb3	Bawah
 91704344	Bergenang air mata
 9180d560	Hari ini {0}–{1}°
+918132ba	84 orang pejalan berkongsi jalan dengan anda
 9182092a	Ada mesin layan diri rosak di tepi jalan, lampunya masih menyala.
 918807e1	{0} jam {1} min
 91900eff	Nama pakej OTA tidak sepadan
@@ -4413,6 +4505,7 @@
 92e5cc93	Rakaman terlalu pendek; tidak disimpan
 92f4750e	Lebih tujuh puluh ribu cerita bersambung
 92fb63b6	Memerlukan kebenaran lokasi tepat, digunakan hanya semasa halaman cuaca dibuka; lokasi anda tidak sekali-kali dijejaki di latar belakang. Tetapkan rumah dan tempat kerja untuk peringatan payung dalam Amaran & pemberitahuan cuaca.
+93094aa0	{name} mengira sampai titisan keseratus lalu tertidur.
 93266fc0	Pengatup
 932dfb24	Bandar Tainan
 93408688	Pilih masa
@@ -4442,6 +4535,7 @@
 93ce0f17	AQI {0}; tutup tingkap
 93db2059	Termenung
 93de01be	Kemas Kini Langsung pada telefon Samsung kembali ke Now Bar; tiada lagi sekatan semasa dibuka, menukar tab atau widget dikemas kini
+93ec1335	mula dengan mencipta dan menamakan pengembara serta rakan
 93f3aa13	HSR
 93fd377f	Mungkin hujan malam esok, bawa payung.
 9400f55c	Tugasan seterusnya
@@ -4696,6 +4790,7 @@
 9be36aee	Memuatkan data model
 9bf3cc88	Keamatan minimum 1 · lalai 3. Keamatan tidak sama dengan magnitud M.
 9c02985b	Masih diperlukan: {0}
+9c072ef4	Satu gerakan hebat: tangkis tepat, elak, goyahkan musuh, kemahiran atau jurus utama
 9c108e8e	Bulan penuh, jom tengok bersama
 9c11a1a4	Belum ada nota keluaran untuk versi ini; lihat halaman keluaran.
 9c126b17	Menyediakan peta vektor Taiwan…
@@ -4772,6 +4867,7 @@
 9e283017	Tiga gaya lembut — Lembut, Hangat dan Eterik — serta nada klasik. Terpakai pada amaran, taklimat, amaran pintar dan pemberitahuan perjalanan.
 9e2f8502	Kedudukan matahari dan bulan tidak dapat dikira untuk tempat ini sekarang; cuba tarikh atau tempat lain.
 9e369508	Misai
+9e3c01d4	{name} sudah membesar. Peringkat baharu: {word}.
 9e56520c	Belum ada tugasan
 9e5aeabb	☼ Cerah berselang berawan
 9e5b9e2a	Surat penyala lampu hanya nampak dalam gelap, dan malap selepas dibaca.
@@ -4811,6 +4907,7 @@
 9f5faa41	Telah tiba
 9f697304	Neptun
 9f6af06c	Cerah berselang berawan
+9f7a4e14	Hanya yang benar
 9f7c2446	Kuching
 9f834b73	Sambung {0}
 9f8d2bec	Laut & langit
@@ -4888,6 +4985,7 @@ a276669e	Natural Earth · NLSC
 a285c15c	Garang
 a298106d	Gemini
 a29e2923	Strim langsung disambungkan · {0}
+a2aba828	Personaliti
 a2b07917	Acara perayaan
 a2b833e4	Awak di mata orang lain
 a2bbc277	Sahkan
@@ -5019,6 +5117,7 @@ a68156b6	Paparkan
 a68d671b	Atas
 a6941e5b	Google Play akan menghantar resit melalui e-mel
 a6967c9c	Klasik
+a699e539	Tolong siram bunga
 a6aea56d	Semak {2} pada {0} {1}
 a6b3982a	0% ialah nilai rasmi; nilai titik rujukan tidak bermakna alamat tepat dan bukan kebarangkalian mendarat.
 a6b514e3	Tentang pembayaran
@@ -5208,6 +5307,7 @@ ac14b271	Roh kabus melepaskan tangannya. Apabila kabus hilang, ia dapati semua m
 ac19fdef	Makluman cuaca lain
 ac27424f	Tunjuk skrin penggera walaupun di atas apl lain
 ac398f1f	Hujan {0} · angin {1}
+ac40a1d2	Kali pertama: {what}.
 ac46dcd1	Nak tidur dah…
 ac4ec78a	Pilih tempat kerja / sekolah
 ac53542e	Kelopak
@@ -5326,6 +5426,7 @@ af6cb6e9	 imej dikemas kini
 af6e87ab	Mulakan pengembaraan
 af804cb9	Menunggu penyegerakan
 af86af7a	Hujan lebat mungkin untuk {0}
+af928348	Lukis langit hari ini
 af9989c3	Teruja
 afa828f6	Data tidak tersedia
 afa8d3fa	Taoyuan
@@ -5347,6 +5448,7 @@ b01a9f6e	menggunakan data dan bateri
 b01bbbd6	Rawat peralatan: +30% ketahanan
 b01ee4b9	Jaket hangat dan lengan panjang
 b02e2bb8	S
+b032072c	{name} guna tujuh jenis biru dan kata masih tidak cukup.
 b04f03e0	Houlong
 b04f9ee4	Amaran taufan laut
 b06e3749	Setiap baris cerita menggunakannya.
@@ -5476,6 +5578,7 @@ b43f60d5	AQI AS · anggaran model
 b444ce51	Senyum nakal
 b447945d	Memudahkan peralihan, kilauan dan pergerakan
 b447afce	Nama peraturan
+b452d568	Remaja
 b45438e1	Selamat Hari Perayaan Bot Naga
 b45fe1de	Denyar
 b46afbf9	Peta asas © penyumbang OpenStreetMap
@@ -5504,6 +5607,7 @@ b5365618	Akan tiba di {0}
 b53fcc0a	{name} menemui nota di dalam poket. Tertulis: {answer}
 b543a018	lebih lancar dan lebih terasa.
 b5483e35	Sistem & data
+b54959b2	Hari ini mahu buat apa bersama?
 b551cbdc	Di luar kawasan resolusi tinggi Taiwan; tukar ke radar global
 b55374a8	Okinawa
 b566e699	Selamat petang.
@@ -5534,9 +5638,11 @@ b6166837	Hidangan enak bulanan
 b62afe25	; untuk menjemur, semak juga kelembapan
 b62b8919	Mimpi indah
 b631499f	semuanya pada kadar segar semula tertinggi skrin
+b648eda2	Pertarungan hingga tahap 99
 b6559780	Nada: hidup
 b6690501	Syarat tidak dipenuhi sekarang; anda tidak akan diberitahu
 b679d5cc	Ruisui
+b68cdcc2	Halaman pertama masih kosong.
 b694dd6f	Bandar Guatemala
 b6a091f1	Syarat {0}
 b6bb76d3	Acara dipaparkan di Super Island
@@ -5546,6 +5652,7 @@ b6d7302b	Tiada cuaca (amaran gempa dan pemanduan tetap dipapar)
 b6d8b82e	Kepekatan bibir
 b6e5a654	Iansui
 b6e87331	{0} lagi diumumkan
+b6f33581	Penjejak Santa dibuat semula sepenuhnya
 b6fec86c	kampung, gunung salji dan istana awan ada cahaya, bayang dan cuaca
 b711aa9a	Tidak dapat mendapatkan lokasi semasa. Pergi ke kawasan lapang, semak GPS dan rangkaian, kemudian cuba lagi.
 b713f409	Kerisauan dimasukkan ke dalam beg pasir; setiap kali naik, dibuang satu.
@@ -5560,6 +5667,7 @@ b751ebb5	Penggera yang anda tetapkan. Bunyi dimainkan oleh perkhidmatan penggera
 b76368de	Pandangan peta
 b76c7f42	Tempat popular
 b7711e4f	Doktor gigi
+b77b1004	Teman anda membesar, dan cara berjalan serta berlari lebih semula jadi
 b77d6030	Potongan puteri
 b794f32e	Hari ini semua syiling jatuh bahagian kepala, termasuk yang masuk longkang. Pasti ia lalu di sini.
 b79b75dd	Pengutip mimpi menjemur dan melipat setiap mimpi, diasingkan antara yang diingat dan yang dilupakan.
@@ -5588,6 +5696,7 @@ b8399f6d	Catat dulu
 b83be995	Semoga hari anda selesa.
 b840eb28	Kira-kira {0} sejam pada puncak (langit gelap ideal)
 b847b01c	Belum ada dalam almari
+b84f5748	Kelajuan, ketinggian dan koordinat dikemas kini secara langsung
 b8505456	Lagi tindakan
 b8519858	Pengesanan stesen
 b85af5bd	Enjin fizik bendalir (Fluid Physics Engine)
@@ -5642,11 +5751,13 @@ b9f0eb60	Push awan (sandaran)
 b9f92401	Doha
 ba074882	{0} · No. {1}
 ba0d94fe	Latihan keselamatan setempat thinn-khì
+ba1bd6ff	Demi keadilan, semua kemajuan permainan bermula semula: setiap orang bermula dari tahap 1.
 ba1c2159	Komet NEAT
 ba1ed335	Halaman Tempat baharu: setiap tempat ada langit, waktu tempatan dan suhu semasa; hasil carian turut memaparkan cuaca
 ba22a5be	setiap bahasa diterjemahkan sepenuhnya
 ba307704	Pingtung
 ba4312c7	Tiada rekod amaran awal untuk gempa ini
+ba483b76	Tidak takut apa-apa
 ba4cc535	600 m
 ba4fd454	Sangat panas; minum air dan gunakan perlindungan matahari
 ba53df5c	Langit
@@ -5674,6 +5785,7 @@ bad1ea71	Muat turun dan semakan keselamatan selesai; ketik Pasang sekarang
 bad2bad4	“Setiap herba menyembuhkan satu jenis sedih, asalkan tepat waktunya.”
 bad9a7df	Dua nada ringan, hangat dan jelas
 bae50ae5	Seret ke waktu itu untuk cuba lagi
+bae6cc64	Latih serangan
 baef4fc1	Gempa bumi magnitud {1} di {0}
 baf6c806	Kebenaran mikrofon diperlukan
 bafe4fdf	Hangat · kalimba dan dram berus · 90 BPM
@@ -5700,6 +5812,7 @@ bb664eb5	Pusat Galaksi
 bb6cd4eb	Jam langsung, tarikh, penggera dan cuaca
 bb7542f1	Berlin
 bb85207c	Semula jadi
+bb9779a2	ikut jalan yang tiada penghujung
 bbaaf255	Lompatan awan
 bbb0903d	Belum tentu; itu jawapan jujur.
 bbc1e8ff	Tamak
@@ -5723,13 +5836,14 @@ bc37d9e2	Tidak dapat menyimpan; pastikan peranti mempunyai ruang yang mencukupi
 bc3b6873	dan menu mendapat gaya kaca baharu
 bc4d3ccf	Edit peraturan
 bc4ee894	Kuih bulan
+bc5a16c4	Beri nama untuk kamu berdua
 bc5f320a	Menunjukkan garis aras semasa mengambil gambar; bertukar kuning apabila rata
 bc60bf0a	Telefon dalam mod senyap atau Jangan Ganggu, jadi latihan tiada bunyi
 bc64df70	Kad mata ganjaran tiba, sudah penuh. Di belakang: “Datang sajalah lagi.”
 bc6a9292	Kemasukan dialog
 bc6c99f1	Peta asas © NLSC
 bc7f27a8	Laporan rasmi CWA · yang lebih awal dihimpun oleh ExpTech
-bc832401	Hujan masa nyata dibina semula sepenuhnya
+bc832401	Hujan masa nyata dibina semula
 bc87b898	Calgary
 bc895621	Maksimum
 bc8ff4bf	Topi besbol
@@ -5892,6 +6006,7 @@ c0d66bde	Pilih satu lagu untuk didengar
 c0e0f70c	Suku pertama
 c0ed0204	Wanhua
 c0f149a3	Apia
+c0f3a610	Tombol putar, buih dan riak air semuanya membalas hujung jari anda
 c0fbfa17	Surat itu cuma sebaris: “Giliran kamu menyorok. Saya kira sampai sejuta.”
 c0fe0b60	, patuhi had laju
 c11004bc	Diwarnakan mengikut keamatan daerah daripada sumber;
@@ -5960,6 +6075,9 @@ c2ec65d5	Pemberitahuan untuk thinn-khì dimatikan pada peranti ini, jadi aktivit
 c2f792af	Mandi
 c2fc11b5	Beri nama
 c306a0bc	{0}° lebih panas daripada semalam
+c3185898	Nama anda
+c320d090	Leret kiri kanan untuk bergerak, ketik untuk lompat
+c322ae52	Syarat tiga bintang ditulis jelas di halaman keputusan
 c3350da3	Ralat
 c33f18ae	Jam
 c33fe600	Bintang
@@ -5999,6 +6117,7 @@ c441d663	Sambung rakaman
 c4532504	Parut salib
 c45f185a	Bawa jaket
 c46274a2	Pedang dicabut, kemudian dicacak semula: “Giliran kamu. Jalan perlahan-lahan.”
+c46429fa	Setiap sentuhan, ditakrif semula
 c48b0b9d	Sarung tangan kerja dan but hujan
 c48ddd10	Udara baik untuk larian pagi
 c48e912f	Status talian amaran tidak diketahui
@@ -6009,6 +6128,7 @@ c4bb1ef2	Sangat kekurangan
 c4ca36a0	Senarai semak pakaian
 c4d27076	Malam ini
 c4d406bb	Gerakkan jari ke kiri dan kanan; ia melompat sendiri
+c4d6edd3	Bijak
 c4d84efb	Coklat
 c4e0d452	Sepanjang laluan HSR
 c4e95ba9	Senarai kosong
@@ -6062,6 +6182,7 @@ c67c5754	Kereta api dan masa berjadual: MOTC TDX. Ikut pengumuman stesen dan dal
 c67d1d2c	Kesatria itu tidak takut raksasa, hanya takut mengejutkan burung.
 c67d5672	Dijadualkan {0}
 c680fcc5	Tak mahu
+c68484cc	Pemasangan pertama meminta semua kebenaran sekali dan membolehkan anda menetapkan amaran gempa
 c68ccf0c	Tempat disimpan · {0}/30
 c6a4cf96	Masa mula dan tamat hujan serta amaran
 c6b5dabb	Dikeluarkan
@@ -6091,6 +6212,7 @@ c779151a	Guruh
 c78278e1	Malam 18–23
 c78853b4	
 c78dc8a9	Tukang jam merapatkan telinga ke batu: “Yang ini lambat empat ratus tahun.”
+c7937d09	Hujan sedang turun di tempat anda dan akan berhenti dalam kira-kira {0} minit. Bawa payung.
 c795460f	Mendung atau berawan
 c7965e3a	Mata tajam
 c7ad5998	Lepaskan semua kuasa sekali gus
@@ -6154,6 +6276,7 @@ c98e6a5c	Perhentian akan datang
 c996cd92	Pendayung itu mencacak dayungnya ke tanah. Tidak lama kemudian, air mengalir dari situ.
 c999011d	Jambatan Patah Longteng
 c99cf143	Cari bandar, pekan, mercu tanda atau koordinat
+c9a2f477	Kalahkan musuh
 c9aa9e16	Kekuatan
 c9aafb50	Kecil
 c9abc2ff	Kebarangkalian hujan batu
@@ -6214,6 +6337,7 @@ cb311740	Batu bulan
 cb32a9ad	Menunjukkan kesemua {0} laporan gempa bumi
 cb3a0267	Pilih suara yang paling semula jadi. Suara "dalam talian" paling mirip manusia tetapi memerlukan internet; amaran gempa bumi sentiasa menggunakan suara terbina dalam telefon supaya dimainkan serta-merta.
 cb550690	Dalam had
+cb6b767a	Baca buku bergambar bersama
 cb6c8ce7	Hujan lebat sekejap mungkin
 cb6e063a	Bandar neon
 cb73d6e5	{0}% peluang salji dalam tempoh ramalan seterusnya
@@ -6281,6 +6405,7 @@ cd6b2129	Dalam kecemasan, hubungi 119 (bomba dan ambulans) atau 110 (polis). Mak
 cd6d9324	Butiran cuaca
 cd6e9510	Perjalanan petang
 cd6f1bf5	Ramalan CWA: menghampiri Taiwan, Penghu, Kinmen dan Matsu
+cd7a2ed9	Kami membina semula terasnya dari bawah supaya kegunaan harian lebih lancar, lebih tenang dan lebih boleh dipercayai.
 cd7e2b6e	Kongsi rakaman
 cd7fb9b3	Amaran kamera laju
 cd93a581	Amaran cuaca
@@ -6339,6 +6464,7 @@ cf791117	Kebenaran mikrofon diperlukan untuk merakam
 cf7c3ed7	+3 jam
 cf814502	Tanda belum selesai
 cfa3aaab	Raksasa menghalang jalan. Katanya: “Akulah kata-kata yang awak tidak pilih: {answer}”
+cfb07dfd	Kereta salji 3D dan sembilan rusa kutub merentasi malam
 cfbd9a0f	Bima Sakti · arah Sagittarius
 cfc3ea12	Kurangkan keluar, pakai pelitup apabila keluar
 cfd3d0ea	Dalam enam jam ia menjadi lebih sejuk sekitar {0}, dengan suhu atau suhu ketara kira-kira {1}°C; bawa jaket untuk perjalanan pulang.
@@ -6450,6 +6576,7 @@ d2ba4f78	Malam ini, langit sangat tenang
 d2c4d94c	Tidak dapat menjadualkan pemberitahuan sekarang
 d2caa87f	Tokyo Skytree
 d2cf9481	Sembunyikan untuk hari ini
+d2d5d18c	Latih berlari
 d2e2cf0a	{name} tidak berkata apa-apa, hanya meletakkan tangan di atas tangan awak.
 d2e65842	Dua tocang
 d2eb6c6f	Lap kering dengan tuala
@@ -6484,6 +6611,7 @@ d4045b4b	Rumah batu Matsu
 d407a858	Hujan batu boleh mencederakan; elak kawasan terbuka.
 d4186af9	Putih
 d4188bf9	{0}:{1} · ketik untuk membuka skrin penggera
+d420399e	Berhenti dalam kira-kira {0} minit
 d421bab4	Bermula {0}
 d4262ca9	Fajar
 d42a28ef	Hujan meteor · puncak sekitar {1}/{0}
@@ -6537,6 +6665,7 @@ d5a8641b	Panjang anak mata
 d5bc7c4c	Hujan mungkin turun; jangan lupa payung
 d5c1b46d	Hujan yang tepat masa
 d5c4d419	Sasaran animasi sehingga {0} Hz
+d5c65c25	Bermula semula dari tahap 1
 d5c72ad3	Peta stesen dan pusat gempa Taiwan; cubit untuk zum dan ketik stesen
 d5d15a8b	Sederhana
 d5d5075d	Ya. Cukuplah aku tahu.
@@ -6559,6 +6688,7 @@ d66f122f	Saiz iris
 d67f7c00	Pakaian
 d6821cef	Ekor kuda dua
 d6842592	Terapung, berkelip, titisan hujan dan lompat apabila diusap; dijeda dalam penjimat bateri
+d6851f5f	Masih mengenali dunia. Buat beberapa perkara bersama dan personalitinya akan terserlah.
 d69b2152	Kawasan
 d6a31bb2	Acara Perahu Naga
 d6ab0ba5	Penternak lebah menghantar madu, dengan secebis senja di dasar balang.
@@ -6597,10 +6727,13 @@ d7a6d6d1	d MMM HH:mm
 d7bc139e	Lebih kurang sama dengan suhu udara
 d7d27cc3	Popcorn dulu
 d7d76268	Ikut langkahnya
+d7f2a5e3	Jalan di atas palang imbangan
 d7fef2e8	Apl kini
+d811bb66	Dan beberapa ralat lain dibaiki
 d828af6a	Marikh
 d82ef7f0	Pengumuman rasmi tidak memberikan senarai kawasan amaran yang boleh disahkan; sila buka peta amaran rasmi.
 d830d64f	Laporan gempa Jepun, Malaysia dan Indonesia kini memaparkan peta tempatan, bukan Taiwan
+d83bbd8b	Jatuh tiga kali, kali keempat {name} sampai ke hujung.
 d8508c95	Enjin Gerakan Cecair
 d853a80f	{0}:00
 d85c58b6	Penyokong
@@ -6658,11 +6791,13 @@ da7272b5	Kembali kepada Santa
 da79edcc	, had {0}
 da7ddb53	Lagos
 da8318ac	Jom Bersiar
+da8e37b4	{name} kata awan itu macam anda. Lama anda pandang, memang ada iras.
 da9eae30	Matikan untuk pulihkan tetapan
 daa2aefb	Perubahan suhu besar dalam beberapa jam akan datang
 daa317bc	Tiada penutupan sekarang
 daa89a7c	{1} bermula dalam kira-kira {0} minit, kemudian berterusan
 dab84ff7	Taring kecil
+dad05b74	Bunyi apa di depan? Jom kita tengok!
 dad5ead0	thinn-khi-rakaman-
 daff5d73	Awak mahu diingati, atau difahami?
 db1a74ea	Taiwan · Kaohsiung
@@ -6804,6 +6939,8 @@ df80b7e1	Beg kecemasan lengkap
 df874ca6	Jambul
 df9021f2	Peringatan sebelum keluar
 df907d73	Di tengah salji ada mesin dengan satu butang: Padam hari paling sedih.
+dfa4c1f5	terbang di belakang kereta salji merentas dunia malam
+dfac5daf	Baharu: Hyper-Spacetime Fluid Engine
 dfb250f0	Cahaya matahari yang indah
 dfb77e49	Ketik kad untuk pratonton, kemudian ketik tanda semak di atas kanan untuk menggunakannya. Logo kekal hijau pudina.
 dfb7c9cf	Hidupkan amaran suara
@@ -6835,9 +6972,11 @@ e06c317e	M {0}  ·  keamatan maks {1}
 e076aca5	bunyi persekitaran dihasilkan semula
 e077b58d	BL
 e07b31d5	Taufan {0}: amaran laut
+e099017b	Logo di halaman utama berubah perlahan mengikut cuaca
 e0a03483	Habiskan satu bab, jawapan awak akan tersimpan di sini.
 e0a84681	Belum ada pengumuman penutupan kerja atau sekolah
 e0b40218	Semak secara automatik
+e0b82424	Hujan yang bakal turun ada kebarangkaliannya, dan anda boleh melaporkan hujan di tempat anda
 e0bdf088	{0}
 e0d2a6a0	Kasut berjalan / sukan yang selesa dan tidak licin
 e0dd7a7d	Gelak guling
@@ -6860,6 +6999,7 @@ e16f28c4	Format data daerah tidak lengkap
 e172344e	Pelukis itu membingkai pemandangan dengan jari. Katanya, yang dibingkai tidak akan pergi.
 e176372f	Enjin: {0}
 e1782bee	Cuaca salah? Laporkan cuaca semasa
+e17bc815	{name} menjerit pada pokok. Pokok itu tidak lari. Puas hati.
 e17beea1	Di luar julat model keamatan · menunggu sumber
 e181805d	Fail tiada laluan yang boleh digunakan
 e191d90f	Satu Cuaca Sahaja
@@ -6887,6 +7027,7 @@ e25b5f63	Tak sihat
 e261170d	Letusan pelangi
 e26fae57	{0} item lagi
 e272e0ad	Lihat makluman penuh
+e273a9ff	Bucu bulat sepadan tepat dengan setiap telefon, tablet dan peranti lipat
 e27effe7	Karachi
 e28369ff	Kedudukan kening
 e2878b68	Sebelum keluar, buka thinn-khì untuk mengemas kini ramalan dan semak sebarang amaran daripada Pentadbiran Cuaca Pusat (CWA).
@@ -6952,6 +7093,7 @@ e523a732	Jisim udara sejuk
 e5276234	Kongsi kad cuaca hari ini
 e5277828	Pemandu salji menepuk dada: “Ikut saya. Kalau sesat pun, ada teman.”
 e539a952	Perairan Pulau Dongsha
+e54b1e43	Mulai hari ini, peringkat baharu: {word}.
 e54db1d6	Kaca
 e54eb356	Lengkung suhu
 e5673f52	Komet Halley
@@ -7026,6 +7168,7 @@ e7c87e24	Mulakan latihan keselamatan 12 saat
 e7e4dbb1	Tidak, tetapi ia mengajar aku membelok.
 e7ec011d	Brisbane
 e7f51905	Mod penjimatan kuasa bencana
+e7f63dd1	satu aktiviti setiap pagi, petang dan malam
 e7ffc923	Poskad daripada penjaga rumah api: “Tujuh kapal pulang malam tadi.”
 e800f94e	Lihat carta rasmi dan halaman penuh dalam aplikasi
 e8174e25	Anak mata
@@ -7035,6 +7178,7 @@ e8391689	Tiada sentuhan diperlukan
 e859cc72	Tatal roda untuk memilih masa. Pemberitahuan latar belakang mungkin lewat kerana penjimatan bateri Android, jadi minit tepat tidak dijamin.
 e86d2ca9	Kuasa kemahiran
 e870dd42	Senyap pada waktu senyap
+e8745148	Belia
 e8750a02	Tepat
 e87a4e0c	Ramalan 7 hari
 e8814c0f	Lokasi semasa
@@ -7101,6 +7245,7 @@ eaebd963	Versi baharu ada di Google Play. Buka Kemas Kini Perisian untuk memuat 
 eaf3f1ec	“Cara awak berjalan seperti seorang budak yang pernah saya jumpa. Dia suka memijak lopak air.”
 eb158387	Jurugambar mencangkung sehari suntuk demi merakam belakang angin.
 eb19d5a1	Pengumuman, bunyi dan peta
+eb1ac0fa	Si kecil
 eb3e2381	Peluang hujan beberapa jam akan datang, kira detik apabila hampir hujan
 eb3eef32	Cari bandar atau kawasan
 eb460508	Ketahanan badan
@@ -7137,14 +7282,17 @@ ecab5491	 · keamatan maks {0}
 ecabab6c	di sini akan senyap sendiri.
 ecaec85b	Hujan renyai sekejap
 ecaf3517	Betul tu~
+ecb20ff4	Peringkat: {word}
 ecb48518	Salji sedang turun; pakai lebih banyak lapisan hari ini
 ecba26c3	Saya ada di sini bersama awak
 ecbceaac	Sebahagian berawan
 ecc5e378	Pautan ini bukan halaman rasmi CWA, jadi ia kekal dalam aplikasi.
 ecc9c8ca	Azimat kilat
 ecccd73d	Karamel
+eccd34f6	Matang
 eccd7f62	Laporan hanya digunakan pada telefon anda: dalam 8 km cuaca yang anda lihat dipaparkan dahulu, dan kembali ke data rasmi apabila tamat masa.
 ecd0d9a5	Tiada kepingan itu. Garis itu kita yang lukis.
+ecd5e0a3	Bersiar-siar dibuat semula sepenuhnya
 ecf40a00	Kabus fros
 ecf6ec09	Dibatalkan
 ecfe67c8	Menyediakan bunyi suasana cuaca…
@@ -7250,6 +7398,7 @@ f065a067	Pari titis hujan menitiskan air mata terakhir lalu tersenyum. Sungai su
 f06743a6	Semakan seterusnya
 f067a86f	Halaman cuaca dan widget Mercu Tanda Bandar mendapat mercu tanda berwarna penuh yang baharu
 f072477c	Perlindungan matahari sederhana pada waktu siang
+f0873b36	Tangkas
 f08a799b	Cip bar status
 f0947971	Murka
 f0957257	Hingga {0}
@@ -7287,6 +7436,7 @@ f184a3f0	Cerah berselang berawan · Taipei
 f1a2b414	Muat semula
 f1a4c1ec	{0} · sambungan langsung
 f1b232e0	Baju hujan
+f1b5f61f	{name} simpan titisan air terakhir untuk bunga yang paling kecil.
 f1c53635	Cahaya butang
 f1c6313d	☁ Berawan
 f1cb6699	{0} kali skrin kaku lebih 0.7 saat. Salin dan hantar kepada pembangun untuk mencari puncanya.
@@ -7338,6 +7488,7 @@ f375f6f0	Nairobi
 f378977b	Kemas kini gagal; masih menggunakan senarai terbina dalam
 f37a4143	Membaca kalendar
 f38332db	Bawa jaket simpanan; akan lebih sejuk nanti atau di luar bawah 21°C
+f384294a	{word} mencapai {n} bintang.
 f38f1503	Posmen itu menulis nama kamu pada sampul: “Rupa-rupanya untuk ke sini.”
 f38fc01e	Maklumat cuaca dibakar ke dalam video
 f39342ab	Kesemua 20 bunyi pemberitahuan dihasilkan semula dalam stereo tanpa kehilangan
@@ -7426,6 +7577,7 @@ f65f028c	Ketiadaannya.
 f65f86de	Hitam burung hantu
 f661c852	12 jam akan datang
 f66987f0	Awan berarak pergi, langit kosong. “Halaman hari ini paling cantik,” katanya.
+f674d1c2	beri nama, kemudian bertolak
 f6754c6a	{1} mungkin sekitar {0} ({2} {3}%)
 f67a2e27	Anda penaja bulanan
 f67d8e03	Terasa sepanas {0}°; awas strok haba
@@ -7439,12 +7591,14 @@ f6a8d45a	bunyi tapak kaki, suara dan pertarungan
 f6a9c32d	Seseorang membaiki basikal yang rodanya dua bulan purnama kecil.
 f6abb359	Selesa
 f6ac74d1	Hantar pemberitahuan ujian dengan bunyi yang dipilih
+f6b0b699	Lagenda
 f6c71041	Malu
 f6cd4919	Gempa kuat sahaja
 f6d04718	Ais
 f6d497a3	Gempa bumi
 f6e460cf	Kebarangkalian tidak disediakan
 f6eb2769	Terkejut dengan guruh
+f6fbbbdb	Pada pelancaran pertama, sistem mengoptimumkan teras baharu di latar belakang selama kira-kira 30 minit. Respons mungkin sedikit berubah sehingga selesai, kemudian semuanya kembali paling lancar.
 f70b8d63	Rasa macam curi-curi…
 f70bd1f9	Su'ao New
 f70d3780	Raksasa awan gelap bersendawa kuat, lalu memulangkan cahaya yang ditelannya sedikit demi sedikit.
@@ -7454,6 +7608,7 @@ f72aa701	Sedih
 f72dd05d	Ketik di sini untuk melihat perkara baharu dalam kemas kini ini
 f73b9e78	Tunduk, lindung, bertahan
 f740a0d0	Di tepi jalan duduk penjaga rumah api, lampu yang belum menyala di riba.
+f743d8b2	Separuh jalan, {name} menoleh untuk memastikan anda masih ada.
 f74f0cad	Teh boba
 f7508245	Hari ini {0}° ~ {1}°, {2}
 f75f041b	Demam
@@ -7473,6 +7628,7 @@ f7d02a4a	Pusingan {0}
 f7dd3661	Hitam malam
 f7ded0ac	Susur keluar {0}
 f7e098a0	daftar masuk harian, kapsul dan acara perayaan menanti
+f7eb2130	Tenang
 f7f1c56e	Lembut · arpeggio celesta · 96 BPM
 f7fd9894	Salji
 f803f1c0	Lebih 1.2 km dari landasan kereta api
@@ -7485,8 +7641,10 @@ f836b0f9	Matcha
 f840f663	Kedalaman
 f8436de8	Sedang hujan, dan hujan mungkin sepanjang 12 jam akan datang
 f847dfb1	Amaran dan nasihat untuk daerah anda
+f84fb72d	Tenang walau langit runtuh
 f85236d0	Senyum berseri
 f859baaa	Koordinat · {0}, {1}
+f866a5ed	Jejaki Santa
 f8763e06	{0} dan tempat lain
 f878442b	Model buat masa ini tidak memberikan kebarangkalian salji berasingan yang boleh dipercayai
 f881b5c1	Belum ada pengumuman
@@ -7530,6 +7688,7 @@ f974a670	Awak hari yang mana
 f981fcc6	UV {0}
 f98fd96b	Plaster
 f991217d	City Pop · piano elektrik dan bes melantun · 104 BPM
+f994a9d5	Diari pembesaran {name} bermula.
 f9984428	Pencahayaan & komunikasi
 f9ab1e92	asteroid Phaethon
 f9ae2d41	Komet Tuttle
@@ -7556,6 +7715,7 @@ fa6e54ce	Muat turun gagal; semak rangkaian dan cuba lagi
 fa6fa053	Melihat bintang
 fa845972	Keletihan
 fa865c76	, {0}° lebih panas daripada hari ini
+fa94fe7a	Mulakan dengan mencipta pengembara dan rakan
 fa95fcfc	Amaran taufan rasmi dikeluarkan · ketik untuk melihat
 fa9a0917	Sentiasa tunjuk cuaca
 fa9cadf4	Kawasan utara berhati-hati
@@ -7567,6 +7727,7 @@ facfe0dc	Taklimat pagi dan petang, pakaian dan tip cuaca
 fad0b751	Baru dikemas kini
 fad72258	Pedang kristal ais
 faecfac3	Pilih tema anda
+faeddee1	Daki bukit kecil
 faefb970	Bawa jaket; tambah lapisan awal pagi dan malam
 faf2bd30	Gerakan lebih memakan stamina, peralatan cepat haus
 faf795c5	Natural Earth 10m · © NLSC
@@ -7640,6 +7801,7 @@ fd3d3803	Putih kabus
 fd3ecea9	Terbaik malam ini sekitar {0} ({1}° tinggi)
 fd42dcf0	Surat itu berkata burung itu sudah pandai terbang, dan pandai berdiri kaku.
 fd4f2761	Faham
+fd5bfb20	Zum keluar dan Bumi yang bercahaya muncul
 fd5c0bdb	Kilauan
 fd5f9b8f	Ketua stesen menghantar dua tiket. Tiada tempat, hanya tertulis “Bila-bila masa”.
 fd60bd0b	Pratonton {0}
@@ -7693,6 +7855,7 @@ fef0237f	Peralihan laci alat
 feffb044	Hujan batu dan perolakan teruk
 fefff47b	Di belakang langit, ruang kosong berkurang satu.
 ff03892e	Cerah palsu yang memberi bahagia sebenar; mahukah awak tinggal di situ?
+ff0efd39	{name} membaca halaman yang sama tiga kali, kerana ada awan di situ.
 ff1b19be	Kereta
 ff1bf77c	dan amaran gempa boleh ditetapkan semasa pemasangan pertama
 ff228739	Peluk

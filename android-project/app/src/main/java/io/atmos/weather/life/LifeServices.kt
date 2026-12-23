@@ -300,8 +300,7 @@ class LifeWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
                         listOfNotNull(line, inputData.getString("advice")?.ifBlank { null }).joinToString("\n"))
                 }
                 "hourly" -> {
-                    val (from, to) = ComfortStore.quiet(ctx)
-                    val quiet = io.atmos.weather.comfort.ComfortMessages.quiet(now.atZone(zone).toLocalTime(), from, to)
+                    val quiet = ComfortStore.quietNow(ctx, now.atZone(zone).toLocalTime())
                     if (LifeStore.hazardAlerts(ctx)) hazards(ctx, now)
                     watch(ctx, now, zone)
                     if (quiet) return Result.success()

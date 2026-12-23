@@ -35,6 +35,8 @@ object BuddyMood {
             p.getLong("last_visit", 0L), p.getInt("pets_today", 0), p.getLong("day", 0L), p.getLong("updated", 0L))
     }
 
+    /** As when they first met: the game has begun again. */
+    fun anew(ctx: Context) = write(ctx, State())
     private fun write(ctx: Context, s: State) {
         ctx.getSharedPreferences(FILE, 0).edit().putFloat("happy", s.happy).putFloat("energy", s.energy).putFloat("affection", s.affection)
             .putLong("last_pet", s.lastPet).putLong("last_visit", s.lastVisit).putInt("pets_today", s.petsToday).putLong("day", s.day)
@@ -75,24 +77,28 @@ object BuddyMood {
     /** Things to do together in 我的 Q 版夥伴, beyond a pat. */
     enum class Care { FEED, PLAY, SLEEP, WAKE, HUG, TICKLE }
 
+    /** It slept not long ago: more of it does nothing for now. */
+    fun rested(ctx: Context, now: Long = System.currentTimeMillis()): Boolean { val last = ctx.getSharedPreferences(FILE, 0).getLong("last_sleep", 0L); return last in 1..now && now - last < 4 * 3_600_000L }
+
     /** Feed, play, tuck in, wake, hug or tickle. Each moves the needs a little; returns the reply. */
     fun care(ctx: Context, what: Care, now: Long = System.currentTimeMillis()): String {
         val s = advance(read(ctx), now)
-        val tired = s.energy < 30
+        val tired = s.energy < 30; val sleepless = what == Care.SLEEP && rested(ctx, now)
         val next = when (what) {
             Care.FEED -> s.copy(happy = s.happy + 6f, energy = s.energy + 12f, affection = s.affection + 1f)
             Care.PLAY -> s.copy(happy = s.happy + (if (tired) 2f else 12f), energy = s.energy - 8f, affection = s.affection + 1.5f)
-            Care.SLEEP -> s.copy(energy = s.energy + 25f, happy = s.happy + 2f)
-            Care.WAKE -> s.copy(energy = s.energy + 5f)
+            // Rest is had by sleeping, not by being tucked in again and again: once in a while, and then no more.
+            Care.SLEEP -> if (rested(ctx, now)) s else s.copy(energy = s.energy + 25f, happy = s.happy + 2f).also { ctx.getSharedPreferences(FILE, 0).edit().putLong("last_sleep", now).apply() }
+            Care.WAKE -> s
             Care.HUG -> s.copy(happy = s.happy + 8f, affection = s.affection + 3f)
-            Care.TICKLE -> s.copy(happy = s.happy + 5f, energy = s.energy + 2f)
+            Care.TICKLE -> s.copy(happy = s.happy + 5f)
         }.let { it.copy(happy = it.happy.coerceIn(0f, 100f), energy = it.energy.coerceIn(0f, 100f), affection = it.affection.coerceIn(0f, 100f),
             lastPet = now) }
         write(ctx, next)
         return when (what) {
             Care.FEED -> listOf("好好吃！", "嚼嚼嚼～", "還有嗎？", "謝謝招待！").random()
             Care.PLAY -> if (tired) "好累…想休息了" else listOf("接到了！", "再一次！", "好好玩～").random()
-            Care.SLEEP -> "晚安…Zzz"
+            Care.SLEEP -> if (sleepless) "剛剛才睡過，現在一點都不睏。" else "晚安…Zzz"
             Care.WAKE -> listOf("早安！", "嗯…我醒了", "睡飽了！").random()
             Care.HUG -> listOf("抱抱～好溫暖", "最喜歡你了", "不要放開我").random()
             Care.TICKLE -> listOf("好癢～哈哈哈！", "不要啦～", "哈哈停不下來").random()

@@ -49,10 +49,13 @@ class Hero3(private val folk: Map<String, Model>, private val things: Map<String
     fun hold(id: String?) { if (id == weaponId) return; weaponId = id; weapon = id?.let { things[it] }?.let { Figure(it).apply { outline = .8f } }; ribbon.clear() }
     fun play(name: String, next: String? = null, blend: Float = .11f, again: Boolean = false) { if (clip.name == name && clip.round && !again) { if (next != null) then = next; return }; from.set(pose); soft = 0f; softFor = blend.coerceAtLeast(.001f); clip = Moves.clips[name] ?: Moves.clips["idle"]!!; time = 0f; then = next ?: (if (weaponId != null) "ready" else "idle") }
     /** A soft give in the knees when it lands. */ private val knees = Jelly(170f, 13f); private var wasY2 = 0f
+    private var beat = 1f
     fun still() { first = true; hangs.forEach { it.still() } }
     /** Goes on for [dt] seconds. */
     fun update(dt: Float) {
-        clock += dt; time += dt; soft = (soft + dt / softFor).coerceAtMost(1f); flash = (flash - dt * 6f).coerceAtLeast(0f)
+        // On its feet the steps keep up with the way it really covers; treading on the spot goes at its own beat.
+        val own = Moves.pace[clip.name]; if (own != null && !first && dt > 1e-4f) { val way = sqrt((x - wasX) * (x - wasX) + (z - wasZ) * (z - wasZ)) / dt / (size * legLong).coerceAtLeast(.2f); val want = if (way < .12f || way > 14f) 1f else (way / own).coerceIn(.45f, 1.65f); beat += (want - beat) * (1f - exp(-dt * 14f)) } else beat = 1f
+        clock += dt; time += dt * beat; soft = (soft + dt / softFor).coerceAtMost(1f); flash = (flash - dt * 6f).coerceAtLeast(0f)
         if (!clip.round && time >= clip.length && clip.name != "down") { val over = time - clip.length; from.set(pose); val spun = Math.round(from.v[3] / 360f) * 360f; from.v[3] -= spun; val tumbled = Math.round(from.v[4] / 360f) * 360f; from.v[4] -= tumbled; soft = 0f; softFor = .14f; clip = Moves.clips[then] ?: clip; time = over }
         clip.at(time, goal); if (soft < 1f) pose.blend(from, goal, smooth(soft)) else pose.set(goal); ly += (lookYaw - ly) * (1f - exp(-dt * 9f)); lp += (lookPitch - lp) * (1f - exp(-dt * 9f)); run { val fell = (wasY2 - y) / dt.coerceAtLeast(1e-4f); if (y <= .02f && wasY2 > .03f) knees.kick((fell * .9f).coerceIn(.3f, 2.6f)); wasY2 = y; knees.update(dt) }; place()
         // What hangs follows, in small steps.
