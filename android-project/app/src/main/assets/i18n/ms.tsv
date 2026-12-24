@@ -2058,6 +2058,7 @@
 40d3a7e6	Bar angin
 40d57d6a	Suara cuaca pintar
 40d6a63a	Angin kencang
+40dafdc9	setiap pilihan wajah boleh ditekan
 40e45e51	Pelayan CWA tamat masa
 40e6e38e	Penggera skrin penuh belum dibenarkan; skrin kunci mungkin hanya menunjukkan pemberitahuan.
 40ebdd4e	Terbang pulang ke Kutub Utara
@@ -4922,6 +4923,7 @@
 9bca9f15	HSR dan TRA: hentian seterusnya, masa tiba, cuaca di laluan
 9bcc695c	Belum ada penggera
 9bcf178c	Madu
+9bd97d64	Widget tidak lagi hilang tiba-tiba, teman pun lebih besar
 9bdae664	Pemantauan menunjukkan pemberitahuan berterusan; penjimatan bateri Android masih boleh memutuskan sambungan.
 9bdbe195	Berkhemah
 9be36aee	Memuatkan data model
@@ -5357,6 +5359,7 @@ a8f4a398	Percaya
 a8fc7952	Kemerahan
 a90e411d	Helsinki
 a911c9f0	Kedai serbaneka
+a912a6b4	Setiap pilihan membentuk wajah kini boleh ditekan
 a91b440c	semua mata dilukis semula
 a91ec5bd	Seseorang memberi jawapan lain bagi pihak awak: {answer}
 a9351af9	U
@@ -6440,6 +6443,7 @@ c8c1b776	Peringatan turun: {0}
 c8c3d725	Penutupan jalan
 c8d02b6a	Gelembung hingus
 c8d260f6	Titisan hujan
+c8d297b9	widget tidak lagi hilang tiba-tiba
 c8d489d7	Cerah hari ini, 25°, hari yang baik untuk berjalan-jalan
 c8d7dc88	Menyediakan muat turun…
 c8db6291	Telinga beruang
@@ -7852,7 +7856,7 @@ f7a5d640	Status taufan
 f7a80286	Jadikan widget, animasi dan amaran lebih baik
 f7a86529	Big Ben, London
 f7ac2b16	Bangga
-f7cd636d	Kurang
+f7cd636d	Kurangkan
 f7d02a4a	Pusingan {0}
 f7dd3661	Hitam malam
 f7ded0ac	Susur keluar {0}

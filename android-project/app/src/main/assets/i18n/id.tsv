@@ -2058,6 +2058,7 @@
 40d3a7e6	Bendera angin
 40d57d6a	Suara cuaca pintar
 40d6a63a	Angin kencang
+40dafdc9	setiap pilihan wajah bisa diketuk
 40e45e51	Server CWA kehabisan waktu
 40e6e38e	Alarm layar penuh belum diizinkan; layar kunci mungkin hanya menampilkan notifikasi.
 40ebdd4e	Terbang pulang ke Kutub Utara
@@ -4922,6 +4923,7 @@
 9bca9f15	HSR dan TRA: stasiun berikut, waktu tiba, cuaca sepanjang jalur
 9bcc695c	Belum ada alarm
 9bcf178c	Madu
+9bd97d64	Widget tak lagi hilang tiba-tiba, dan temannya lebih besar
 9bdae664	Pemantauan menampilkan notifikasi tetap; penghemat baterai Android tetap dapat memutus koneksi.
 9bdbe195	Berkemah
 9be36aee	Memuat data model
@@ -5357,6 +5359,7 @@ a8f4a398	Percaya
 a8fc7952	Rona merah
 a90e411d	Helsinki
 a911c9f0	Minimarket
+a912a6b4	Setiap pilihan saat membentuk wajah kini bisa diketuk
 a91b440c	semua mata digambar ulang
 a91ec5bd	Seseorang mengucapkan jawaban lain untukmu: {answer}
 a9351af9	U
@@ -6440,6 +6443,7 @@ c8c1b776	Pengingat turun: {0}
 c8c3d725	Penutupan jalan
 c8d02b6a	Gelembung ingus
 c8d260f6	Tetes hujan
+c8d297b9	widget tak lagi hilang tiba-tiba
 c8d489d7	Hari ini cerah, 25°, cocok untuk jalan-jalan
 c8d7dc88	Menyiapkan unduhan…
 c8db6291	Telinga beruang

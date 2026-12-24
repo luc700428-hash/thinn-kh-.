@@ -36,7 +36,7 @@ class BoysGardenAndOneTake(unittest.TestCase):
         self.assertIn('stages.firstOrNull { it.surface != null && it.shown < 2 && it.w > 1 && it.h > 1 }', t)
 
     def test_the_widgets_show_the_companion_of_the_game(self):
-        self.assertIn('BuddyFrames.remote(context, kind, act, motion) ?: return q3Remote(', read('widgets/CardWidgets.kt'))
+        self.assertIn('BuddyFrames.remote(context, kind, act, motion, sideDp, down, other) ?: return q3Remote(', read('widgets/CardWidgets.kt'))
         for name in ('widget_buddy3', 'widget_buddy3_act', 'widget_buddy3_frame'):
             self.assertTrue((ROOT / f'app/src/main/res/layout/{name}.xml').is_file())
 

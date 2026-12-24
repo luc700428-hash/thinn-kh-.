@@ -17,8 +17,8 @@ class HourlyWidgetBiggerIconsAndBuddy(unittest.TestCase):
  def test_buddy_is_larger_in_the_corner_and_clear_of_words(self):
   h=self.h
   self.assertNotIn('character(w -',h)
-  self.assertIn('cornerCharacter(s(8f), s(66f), wordsRight + s(8f))',h)
-  self.assertIn('cornerCharacter(s(6f), s(52f), wordsRight + s(6f))',h)
+  self.assertIn('cornerCharacter(s(6f), s(82f), wordsRight + s(6f))',h)
+  self.assertIn('cornerCharacter(s(6f), s(62f), wordsRight + s(6f))',h)
   self.assertEqual(h.count('wordsRight = max(wordsRight'),4)
   self.assertIn('width = w - pad - tw - s(8f) - s(60f)',h)
 if __name__=='__main__':unittest.main()

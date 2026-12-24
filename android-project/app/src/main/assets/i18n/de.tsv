@@ -2058,6 +2058,7 @@
 40d3a7e6	Windfahnen
 40d57d6a	Intelligente Wetterstimme
 40d6a63a	Starkwind
+40dafdc9	jede Gesichtsauswahl reagiert
 40e45e51	Der CWA-Server antwortet nicht
 40e6e38e	Vollbild-Wecker noch nicht erlaubt; auf dem Sperrbildschirm erscheint evtl. nur eine Benachrichtigung.
 40ebdd4e	Auf dem Heimweg zum Nordpol
@@ -4922,6 +4923,7 @@
 9bca9f15	HSR und TRA: nächster Halt, Ankunft, Wetter entlang der Strecke
 9bcc695c	Noch kein Wecker
 9bcf178c	Honig
+9bd97d64	Widgets verschwinden nicht mehr, und der Begleiter ist größer
 9bdae664	Während der Überwachung wird eine dauerhafte Benachrichtigung angezeigt; der Android-Energiesparmodus kann die Verbindung trotzdem trennen.
 9bdbe195	Lager
 9be36aee	Modelldaten laden
@@ -5357,6 +5359,7 @@ a8f4a398	Vertrauen
 a8fc7952	Rosiger Teint
 a90e411d	Helsinki
 a911c9f0	Supermärkte
+a912a6b4	Jede Auswahl im Gesichtseditor reagiert jetzt
 a91b440c	alle Augen neu gezeichnet
 a91ec5bd	Jemand gibt für dich eine andere Antwort: {answer}
 a9351af9	N
@@ -6440,6 +6443,7 @@ c8c1b776	Ausstiegserinnerung: {0}
 c8c3d725	Straßensperrung
 c8d02b6a	Rotzblase
 c8d260f6	Regentropfen
+c8d297b9	Widgets verschwinden nicht mehr
 c8d489d7	Heute sonnig, 25°, ideal für einen Spaziergang
 c8d7dc88	Download wird vorbereitet …
 c8db6291	Bärenohren

@@ -2058,6 +2058,7 @@
 40d3a7e6	Wind barbs
 40d57d6a	Smart weather voice
 40d6a63a	Strong wind
+40dafdc9	every face option responds
 40e45e51	The CWA server timed out
 40e6e38e	Full-screen alarms aren't allowed yet; the lock screen may only show a notification.
 40ebdd4e	Flying home to the North Pole
@@ -4922,6 +4923,7 @@
 9bca9f15	HSR and TRA: next stop, arrival time, weather along the line
 9bcc695c	No alarms yet
 9bcf178c	Honey
+9bd97d64	Widgets no longer vanish, and the companion on them is larger
 9bdae664	Monitoring shows a persistent notification; Android battery saving may still drop the connection.
 9bdbe195	Camp
 9be36aee	Loading model data
@@ -5357,6 +5359,7 @@ a8f4a398	Trust
 a8fc7952	Rosy
 a90e411d	Helsinki
 a911c9f0	Convenience stores
+a912a6b4	Every option in the face editor now responds
 a91b440c	with all eyes drawn anew
 a91ec5bd	Someone gives another answer for you: {answer}
 a9351af9	N
@@ -6440,6 +6443,7 @@ c8c1b776	Alight reminder: {0}
 c8c3d725	Road closures
 c8d02b6a	Snot bubble
 c8d260f6	Raindrop
+c8d297b9	widgets no longer vanish
 c8d489d7	Sunny today, 25°, a good day for a walk
 c8d7dc88	Preparing the download…
 c8db6291	Bear ears

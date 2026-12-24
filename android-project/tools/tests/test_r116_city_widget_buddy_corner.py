@@ -11,7 +11,7 @@ class CityWidgetBuddyInCorner(unittest.TestCase):
   self.assertNotIn('scene.width() * .45f',self.city)
   self.assertNotIn('character(',self.city.replace('cornerCharacter(',''))
  def test_character_is_top_right_and_larger(self):
-  self.assertIn('cornerCharacter(s(10f), s(68f), wordsRight + s(10f))',self.city)
+  self.assertIn('cornerCharacter(s(8f), s(88f), wordsRight + s(8f))',self.city)
   self.assertIn('val buddyTop = s(38f); val side = s(58f)',self.city)
   corner=self.s.split('fun cornerCharacter(',1)[1].split('\n        }\n',1)[0]
   self.assertIn('val right = w - s(10f)',corner)

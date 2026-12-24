@@ -2058,6 +2058,7 @@
 40d3a7e6	Barbules de vent
 40d57d6a	Voix météo intelligente
 40d6a63a	Vent fort
+40dafdc9	chaque option du visage répond
 40e45e51	Le serveur de la CWA ne répond pas
 40e6e38e	Alarmes plein écran non autorisées ; l’écran verrouillé n’affichera peut-être qu’une notification.
 40ebdd4e	Retour vers le pôle Nord
@@ -4922,6 +4923,7 @@
 9bca9f15	HSR et TRA : prochain arrêt, arrivée, météo sur la ligne
 9bcc695c	Aucune alarme
 9bcf178c	Miel
+9bd97d64	Les widgets ne disparaissent plus et le compagnon y est plus grand
 9bdae664	La surveillance affiche une notification permanente ; l’économie d’énergie d’Android peut toutefois couper la connexion.
 9bdbe195	Camp
 9be36aee	Chargement du modèle
@@ -5357,6 +5359,7 @@ a8f4a398	Confiance
 a8fc7952	Teint rosé
 a90e411d	Helsinki
 a911c9f0	Supérettes
+a912a6b4	Chaque option de l’éditeur de visage répond désormais
 a91b440c	les yeux sont tous redessinés
 a91ec5bd	Quelqu’un donne une autre réponse à ta place : {answer}
 a9351af9	N
@@ -6440,6 +6443,7 @@ c8c1b776	Rappel de descente : {0}
 c8c3d725	Routes fermées
 c8d02b6a	Bulle de sommeil
 c8d260f6	Goutte de pluie
+c8d297b9	les widgets ne disparaissent plus
 c8d489d7	Ensoleillé aujourd’hui, 25°, idéal pour une promenade
 c8d7dc88	Préparation du téléchargement…
 c8db6291	Oreilles d’ours

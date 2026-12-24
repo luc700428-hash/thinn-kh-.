@@ -2058,6 +2058,7 @@
 40d3a7e6	Barbas de viento
 40d57d6a	Voz meteorológica inteligente
 40d6a63a	Viento fuerte
+40dafdc9	todas las opciones del rostro responden
 40e45e51	El servidor de la CWA no responde
 40e6e38e	Aún no se permiten alarmas a pantalla completa; la pantalla de bloqueo podría mostrar solo una notificación.
 40ebdd4e	Volviendo al Polo Norte
@@ -4922,6 +4923,7 @@
 9bca9f15	HSR y TRA: próxima parada, llegada y tiempo en la ruta
 9bcc695c	Aún no hay alarmas
 9bcf178c	Miel
+9bd97d64	Los widgets ya no desaparecen y el compañero es más grande
 9bdae664	El monitoreo muestra una notificación persistente; el ahorro de batería de Android aún puede cortar la conexión.
 9bdbe195	Acampada
 9be36aee	Cargando datos del modelo
@@ -5357,6 +5359,7 @@ a8f4a398	Confianza
 a8fc7952	Rubor
 a90e411d	Helsinki
 a911c9f0	Tiendas de conveniencia
+a912a6b4	Todas las opciones del editor de rostro ya responden
 a91b440c	con todos los ojos redibujados
 a91ec5bd	Alguien da otra respuesta por ti: {answer}
 a9351af9	N
@@ -6440,6 +6443,7 @@ c8c1b776	Aviso de bajada: {0}
 c8c3d725	Carretera cortada
 c8d02b6a	Burbuja de moco
 c8d260f6	Gota de lluvia
+c8d297b9	los widgets ya no desaparecen
 c8d489d7	Hoy está soleado, 25°, un buen día para pasear
 c8d7dc88	Preparando la descarga…
 c8db6291	Orejas de oso

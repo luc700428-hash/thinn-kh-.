@@ -402,7 +402,7 @@ internal object CardPainter {
             val headH = s(100f)
             place(pad + s(2f), s(30f), s(15f), w * .45f)
             hero(pad, s(36f), s(48f))
-            character(w * .49f, s(16f), s(66f))
+            character(w * .48f, s(12f), s(80f))
             listOf(tr(if (d.day) "今天白天" else "今晚") to c.sub, range(cd) to c.fg, (if (o.showCondition) tr(d.description()) else "") to c.fg).forEachIndexed { i, (t, col) ->
                 ink.text(t, w - pad, s(30f) + s(19f) * i, s(if (i == 0) 12f else 13f), col, if (i == 0) 0 else 1, Paint.Align.RIGHT, w * .3f)
             }
@@ -620,7 +620,7 @@ internal object CardPainter {
             // r116: the Q character keeps watch from the top-right corner, a little larger than before
             // (it used to stand on the ground among the landmarks, over the skyline). It sits level with
             // the place and the temperature, so it only has to keep clear of those words.
-            cornerCharacter(s(10f), s(68f), wordsRight + s(10f))
+            cornerCharacter(s(8f), s(88f), wordsRight + s(8f))
             if (large) hours(pad, w - pad, h - s(72f), s(64f), min(o.hours, ((w - pad * 2) / s(48f)).toInt().coerceAtLeast(3)))
         }
 
@@ -741,7 +741,7 @@ internal object CardPainter {
                 place(pad, s(28f), s(14f), w - pad * 2 - s(54f))
                 wordsRight = max(wordsRight, s(14f) + ink.text(d.temperature, s(14f), s(70f), s(38f), c.fg, number = true))
                 // r117: a little larger (46 → 52), held to the top-right corner, clear of the words.
-                cornerCharacter(s(6f), s(52f), wordsRight + s(6f))
+                cornerCharacter(s(6f), s(62f), wordsRight + s(6f))
                 hours(s(8f), w - s(8f), h - s(76f), s(68f), 3, iconShare = .58f)
                 return
             }
@@ -757,7 +757,8 @@ internal object CardPainter {
             // then takes what is left in the corner, up to a little larger than before (58 → 66),
             // never less than its old size.
             wordsRight = max(wordsRight, pad + tw + s(8f) + ink.text(line, pad + tw + s(8f), s(74f), s(12f), c.sub, width = w - pad - tw - s(8f) - s(60f)))
-            cornerCharacter(s(8f), s(66f), wordsRight + s(8f))
+            // 26.1.009 (「小工具的Q版夥伴也太小」): all the height above the hours.
+            cornerCharacter(s(6f), s(82f), wordsRight + s(6f))
             val hours = d.hours.take(min(o.hours, ((w - pad * 2) / s(46f)).toInt().coerceAtLeast(3)))
             if (hours.size < 2) { hours(pad, w - pad, h - s(70f), s(64f), 6); return }
             val left = pad; val right = w - pad

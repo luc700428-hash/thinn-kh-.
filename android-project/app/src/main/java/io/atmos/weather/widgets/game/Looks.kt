@@ -48,6 +48,12 @@ class Look {
     var ownBody = false; var ownHair = false
     /** The seventy moving faces from the widgets instead of a face of its own. */
     var classic = false
+    /** Chosen by hand it must be seen: whoever has hardly any lashes, or cheeks without colour, gets enough of it to tell the styles apart. */
+    fun choose(l: LashShape) { lash = l; if (l != LashShape.NONE && this[Trait.LASHES] < .5f) { this[Trait.LASHES] = .6f; left(Trait.LASHES, null) } }
+    fun choose(b: BlushShape) { blush = b; if (this[Trait.BLUSH] < .4f) this[Trait.BLUSH] = .55f }
+    /** Before a slider is moved whose subject is not there at all. */
+    fun ready(t: Trait) { if (t == Trait.LASHES && lash == LashShape.NONE) lash = LashShape.SOFT; if (t == Trait.LASH_THICK || t == Trait.LASH_LOW) { if (lash == LashShape.NONE || this[Trait.LASHES] < .3f) choose(if (lash == LashShape.NONE) LashShape.SOFT else lash) }; if (t == Trait.BLUSH_SIZE || t == Trait.BLUSH_HUE || t == Trait.BLUSH_OUT || t == Trait.BLUSH_HIGH) choose(blush)
+        if ((t == Trait.LIP_HUE || t == Trait.LIP_LIGHT || t == Trait.LIP_GLOSS) && this[Trait.LIP_RICH] < .3f) this[Trait.LIP_RICH] = .55f; if ((t == Trait.SHADOW_HUE || t == Trait.SHADOW_HIGH) && this[Trait.SHADOW] < .3f) this[Trait.SHADOW] = .55f; if (t == Trait.IRIS_MIX && kotlin.math.abs(this[Trait.IRIS_TWO]) < 20f) this[Trait.IRIS_TWO] = 90f; if (t == Trait.TIP_HUE && this[Trait.TIP_MIX] < .2f) this[Trait.TIP_MIX] = .5f }
     operator fun get(t: Trait) = v[t.ordinal]
     operator fun set(t: Trait, x: Float) { v[t.ordinal] = clean(t, x) }
     private fun clean(t: Trait, x: Float) = if (x.isFinite()) x.coerceIn(t.low, t.high) else t.usual

@@ -67,15 +67,26 @@ object WidgetSync {
             val appId=manager.getAppWidgetId(id)
             val state=androidx.glance.appwidget.state.getAppWidgetState(context,androidx.glance.state.PreferencesGlanceStateDefinition,id)
             val sizes=manager.getAppWidgetSizes(id).distinct().take(4)
-            val views=if(sizes.isEmpty()) widget.compose(context,id,state=state)
-                else if(sizes.size==1) widget.compose(context,id,size=sizes[0],state=state)
-                else android.widget.RemoteViews(sizes.associate { s ->
-                    android.util.SizeF(s.width.value,s.height.value) to widget.compose(context,id,size=s,state=state) })
-            android.appwidget.AppWidgetManager.getInstance(context).updateAppWidget(appId,views)
+            // A widget the phone refuses is taken off the home screen until the next one comes (its views are
+            // thrown away): so it is tried again at once with fewer pictures of the companion, then with one.
+            var last:Throwable?=null
+            for(light in 0..2) {
+                val views=synchronizedLight(light) {
+                    if(sizes.isEmpty()) widget.compose(context,id,state=state)
+                    else if(sizes.size==1) widget.compose(context,id,size=sizes[0],state=state)
+                    else android.widget.RemoteViews(sizes.associate { s ->
+                        android.util.SizeF(s.width.value,s.height.value) to widget.compose(context,id,size=s,state=state) })
+                }
+                try {android.appwidget.AppWidgetManager.getInstance(context).updateAppWidget(appId,views);last=null;break}
+                catch(error:RuntimeException){last=error}
+            }
+            last?.let{throw it}
             true
         }
     } catch(cancel:CancellationException){throw cancel}
     catch(error:Throwable){false}
+
+    private suspend fun <T> synchronizedLight(light:Int,make:suspend()->T):T {BuddyFrames.light=light;try {return make()} finally {BuddyFrames.light=0}}
 
     fun updateVisible(context:Context) { refreshCached(context) }
     /** Bumped by every cached-refresh request; a render in progress repeats once if it moved. */

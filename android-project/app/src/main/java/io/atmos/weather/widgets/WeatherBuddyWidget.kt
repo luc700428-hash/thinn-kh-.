@@ -255,10 +255,13 @@ internal object BuddyPatInstant {
             .flatMap{manager.getAppWidgetIds(it.provider).toList()}.distinct()
         if(ids.isEmpty())return
         val views=RemoteViews(context.packageName,R.layout.widget_q3_still).apply {
-            removeAllViews(R.id.card_buddy)
             val kind=Q3Resources.Kind.entries.firstOrNull{it.name==intent.getStringExtra(KIND)}
-            addView(R.id.card_buddy,if(kind==null)q3ReactionRemote(context,q3Pick(context,reactions),line,side,place-SPEECH_EDGE)
-                else buddyRemote(context,kind,Q3Resources.Entry(0,0,0,reactions,IntArray(0)),line,true,side,place-SPEECH_EDGE))
+            // 26.1.009: a change in place is added to what the phone keeps of the widget, pictures and all. A few pats
+            // with a round of pictures each were more than a widget may weigh, and the whole widget disappeared. So
+            // only the words come at once; what it does follows with the full redraw, which replaces everything.
+            if(kind!=null&&BuddyFrames.get(context,kind,null)!=null){saying(context,line,side,place-SPEECH_EDGE,false);return@apply}
+            removeAllViews(R.id.card_buddy)
+            addView(R.id.card_buddy,q3ReactionRemote(context,q3Pick(context,reactions),line,side,place-SPEECH_EDGE))
         }
         // A widget whose launcher view cannot take it simply waits for the full redraw.
         for(id in ids)runCatching{manager.partiallyUpdateAppWidget(id,views)}

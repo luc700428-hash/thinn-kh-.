@@ -28,15 +28,18 @@ import kotlin.math.sqrt
  * Until they are there (the first moments after it was changed) the widgets show what they showed before.
  */
 internal object BuddyFrames {
-    const val COUNT = 36; private const val ACROSS = 6; private const val VERSION = 1; private const val KEEP = 4; private const val WORK = "thinn-buddy-frames"
-    /** One round of pictures. */ class Clip(val frames: List<Bitmap>)
+    const val COUNT = 36; private const val ACROSS = 6; private const val VERSION = 2; private const val KEEP = 4; private const val WORK = "thinn-buddy-frames"
+    /** One round of pictures. [box]: left, top, right and bottom of what they hold, of the whole scene (0…1); the empty rest is not kept. */ class Clip(val frames: List<Bitmap>, val box: FloatArray)
+    /** The whole scene as it is filmed. */ private const val SCENE = 300
     private val held = object : LinkedHashMap<String, Clip>(8, .75f, true) { override fun removeEldestEntry(e: MutableMap.MutableEntry<String, Clip>?) = size > 3 }
-    /** So large that all of them together stay well under what a widget may weigh (one and a half screens). */
-    fun side(ctx: Context): Int { val d = ctx.resources.displayMetrics; return side(d.widthPixels, d.heightPixels) }
-    fun side(w: Int, h: Int): Int = sqrt(1.5f * w * h * .26f / COUNT).toInt().coerceIn(96, 208)
+    /** What one widget may weigh in all, in bytes; a heavier one is refused and leaves an empty place on the home screen. */
+    fun most(ctx: Context): Long { val d = ctx.resources.displayMetrics; return most(d.widthPixels, d.heightPixels) }
+    fun most(w: Int, h: Int): Long = 6L * w * h
+    /** Dots for one picture, so that a whole round is a quarter of that. */
+    fun dots(most: Long): Int = (most / 4 / COUNT / 4).toInt().coerceAtMost(210 * 210)
     private fun root(ctx: Context) = File(ctx.filesDir, "buddy3")
     /** What it looks like, in a word: other clothes, another face or another size mean new pictures. */
-    fun key(ctx: Context, s: BuddySave, kind: Q3Resources.Kind): String { val worn = s.worn.entries.filter { it.key.name != "SCENE" }.sortedBy { it.key.name }.joinToString { it.key.name + it.value }; val text = "$VERSION|${side(ctx)}|$kind|${s.look.json()}|$worn|${s.level.let { l -> io.atmos.weather.widgets.game.grownSize(l) }}"; return java.security.MessageDigest.getInstance("SHA-1").digest(text.toByteArray()).take(9).joinToString("") { "%02x".format(it) } }
+    fun key(ctx: Context, s: BuddySave, kind: Q3Resources.Kind): String { val worn = s.worn.entries.filter { it.key.name != "SCENE" }.sortedBy { it.key.name }.joinToString { it.key.name + it.value }; val text = "$VERSION|${dots(most(ctx))}|$kind|${s.look.json()}|$worn|${s.level.let { l -> io.atmos.weather.widgets.game.grownSize(l) }}"; return java.security.MessageDigest.getInstance("SHA-1").digest(text.toByteArray()).take(9).joinToString("") { "%02x".format(it) } }
     private fun file(ctx: Context, key: String, act: String?) = File(File(root(ctx), key), (act ?: "IDLE") + ".webp")
 
     /** The pictures for [act] (null: standing about), or null while they are still to be made, which this sets going. */
@@ -45,16 +48,17 @@ internal object BuddyFrames {
     }.onFailure { Log.w("BuddyFrames", "read", it) }.getOrNull()
     private fun saved(ctx: Context) = BuddyGame.peek(ctx)
     @Synchronized private fun read(ctx: Context, key: String, act: String?): Clip? { val name = "$key/$act"; held[name]?.let { return it }; val f = file(ctx, key, act); if (!f.exists()) return null
-        val sheet = BitmapFactory.decodeFile(f.path) ?: run { f.delete(); return null }; val n = sheet.width / ACROSS; val clip = Clip(List(COUNT) { i -> Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888).also { b -> val x = i % ACROSS * n; val y = i / ACROSS * n; Canvas(b).drawBitmap(sheet, Rect(x, y, x + n, y + n), Rect(0, 0, n, n), null) } }); sheet.recycle(); f.parentFile?.setLastModified(System.currentTimeMillis()); held[name] = clip; return clip }
+        val sheet = BitmapFactory.decodeFile(f.path) ?: run { f.delete(); return null }; val box = runCatching { File(f.path + ".box").readText().split(' ').map { it.toFloat() }.toFloatArray() }.getOrNull()?.takeIf { it.size == 4 } ?: run { sheet.recycle(); f.delete(); return null }
+        val w = sheet.width / ACROSS; val h = sheet.height / (COUNT / ACROSS); val clip = Clip(List(COUNT) { i -> Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { b -> val x = i % ACROSS * w; val y = i / ACROSS * h; Canvas(b).drawBitmap(sheet, Rect(x, y, x + w, y + h), Rect(0, 0, w, h), null) } }, box); sheet.recycle(); f.parentFile?.setLastModified(System.currentTimeMillis()); held[name] = clip; return clip }
     private fun notes(ctx: Context) = ctx.getSharedPreferences("thinn_buddy_frames", 0)
     /** A phone whose chip cannot do it is asked three times, not for ever. */
     private fun want(ctx: Context, kind: Q3Resources.Kind) { if (notes(ctx).getInt("failed$VERSION", 0) >= 3) return; runCatching { WorkManager.getInstance(ctx).enqueueUniqueWork(WORK, ExistingWorkPolicy.KEEP, OneTimeWorkRequestBuilder<Film>().setInputData(androidx.work.workDataOf("kind" to kind.name)).build()) }.onFailure { Log.w("BuddyFrames", "want", it) } }
 
     /** Films what is missing for [kind], standing about first. True: something new is there. */
     fun film(ctx: Context, kind: Q3Resources.Kind, told: () -> Unit): Boolean { if (Engine3.busy) return false; val s = saved(ctx); val key = key(ctx, s, kind); val todo = (listOf<String?>(null) + Q3Resources.Reaction.entries.map { it.name }).filter { !file(ctx, key, it).exists() }; if (todo.isEmpty()) return false
-        val n = side(ctx); val dress = widgetDress(s, kind.name); var made = false
+        val n = SCENE; val dots = dots(most(ctx)); val dress = widgetDress(s, kind.name); var made = false
         Shoot3.run(ctx, n) { shoot -> for (act in todo) { if (Engine3.busy) return@run; val sheet = Bitmap.createBitmap(n * ACROSS, n * (COUNT / ACROSS), Bitmap.Config.ARGB_8888); val c = Canvas(sheet); shoot.clip(dress, kind.name, act, COUNT) { i, b -> c.drawBitmap(b, (i % ACROSS * n).toFloat(), (i / ACROSS * n).toFloat(), null) }
-            val f = file(ctx, key, act); f.parentFile?.mkdirs(); val half = File(f.path + ".part"); half.outputStream().use { @Suppress("DEPRECATION") sheet.compress(Bitmap.CompressFormat.WEBP, 92, it) }; sheet.recycle(); if (!half.renameTo(f)) half.delete(); made = true; if (act == null) told() } }
+            val f = file(ctx, key, act); f.parentFile?.mkdirs(); val half = File(f.path + ".part"); val (small, box) = trim(sheet, n, dots); if (small !== sheet) sheet.recycle(); File(f.path + ".box").writeText(box.joinToString(" ")); half.outputStream().use { @Suppress("DEPRECATION") small.compress(Bitmap.CompressFormat.WEBP, 92, it) }; small.recycle(); if (!half.renameTo(f)) half.delete(); made = true; if (act == null) told() } }
         // Only the last few looks and weathers are kept.
         root(ctx).listFiles()?.filter { it.isDirectory }?.sortedByDescending { it.lastModified() }?.drop(KEEP)?.forEach { it.deleteRecursively() }; return made }
 
@@ -62,10 +66,30 @@ internal object BuddyFrames {
         if (Engine3.busy) return if (runAttemptCount < 8) Result.retry() else Result.success()
         val notes = notes(applicationContext); runCatching { film(applicationContext, kind) { WidgetSync.refreshCached(applicationContext) } }.onSuccess { if (it) notes.edit().remove("failed$VERSION").apply() }.onFailure { Log.w("BuddyFrames", "film", it); notes.edit().putInt("failed$VERSION", notes.getInt("failed$VERSION", 0) + 1).apply() }; return if (Engine3.busy && runAttemptCount < 8) Result.retry() else Result.success() } }
 
-    /** The widget's view of it; [act] null: standing about. Null: no pictures yet. */
-    fun remote(ctx: Context, kind: Q3Resources.Kind, act: String?, motion: Boolean): RemoteViews? { val clip = get(ctx, kind, act) ?: (if (act != null) get(ctx, kind, null) else null) ?: return null
-        if (!motion) return RemoteViews(ctx.packageName, R.layout.widget_q3_still).apply { setImageViewBitmap(R.id.q3_still, clip.frames[0]) }
-        return RemoteViews(ctx.packageName, if (act == null) R.layout.widget_buddy3 else R.layout.widget_buddy3_act).apply { removeAllViews(R.id.q3_actor); clip.frames.forEach { b -> addView(R.id.q3_actor, RemoteViews(ctx.packageName, R.layout.widget_buddy3_frame).apply { setImageViewBitmap(R.id.buddy3_frame, b) }) } } }
+    /** Cuts away what is empty in all pictures of the round, and brings each down to at most [dots]. */
+    internal fun trim(sheet: Bitmap, n: Int, dots: Int): Pair<Bitmap, FloatArray> { var l = n; var t = n; var r = -1; var b = -1; val row = IntArray(sheet.width)
+        for (y in 0 until sheet.height) { sheet.getPixels(row, 0, sheet.width, 0, y, sheet.width, 1); val v = y % n; for (x in row.indices) if ((row[x] ushr 24) > 10) { val u = x % n; if (u < l) l = u; if (u > r) r = u; if (v < t) t = v; if (v > b) b = v } }
+        if (r < l || b < t) { l = 0; t = 0; r = n - 1; b = n - 1 }; l = (l - 1).coerceAtLeast(0); t = (t - 1).coerceAtLeast(0); r = (r + 2).coerceAtMost(n); b = (b + 2).coerceAtMost(n); val k = sqrt(dots / ((r - l) * (b - t)).toFloat()).coerceAtMost(1f); val w = ((r - l) * k).toInt().coerceAtLeast(1); val h = ((b - t) * k).toInt().coerceAtLeast(1)
+        val out = Bitmap.createBitmap(w * ACROSS, h * (COUNT / ACROSS), Bitmap.Config.ARGB_8888); val c = Canvas(out); val p = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG); for (i in 0 until COUNT) { val x = i % ACROSS; val y = i / ACROSS; c.drawBitmap(sheet, Rect(x * n + l, y * n + t, x * n + r, y * n + b), Rect(x * w, y * h, x * w + w, y * h + h), p) }
+        return out to floatArrayOf(l / n.toFloat(), t / n.toFloat(), r / n.toFloat(), b / n.toFloat()) }
+
+    /** Where a round of pictures goes on a place [side] wide, in dp: standing about, it fills the place; whatever it does, it keeps that size, its feet stay on the ground, and arms, balls and hops reach beyond. [down]: room kept free above for its words. */
+    internal class Spot(val x: Float, val y: Float, val w: Float, val h: Float)
+    internal fun spot(idle: FloatArray, box: FloatArray, side: Float, down: Float = 0f): Spot { val u = (side - down) / maxOf(idle[2] - idle[0], idle[3] - idle[1]).coerceAtLeast(.05f); return Spot(side / 2f + (box[0] - (idle[0] + idle[2]) / 2f) * u, side - (idle[3] - box[1]) * u, (box[2] - box[0]) * u, (box[3] - box[1]) * u) }
+
+    /**
+     * The widget's view of it; [act] null: standing about. Null: no pictures yet. [other]: what else the widget
+     * weighs, in bytes. When all pictures would be too much every third is taken, or one that stands still:
+     * a widget over the limit is thrown out by the phone, and its place on the home screen stays empty.
+     */
+    fun remote(ctx: Context, kind: Q3Resources.Kind, act: String?, motion: Boolean, side: Float, down: Float = 0f, other: Long = 0L): RemoteViews? { val idle = get(ctx, kind, null) ?: return null; val clip = (if (act != null) get(ctx, kind, act) else null) ?: idle
+        val each = clip.frames[0].byteCount.toLong(); val room = most(ctx) * 85 / 100 - other; val skip = if (each * COUNT <= room && light < 1) 1 else if (each * COUNT / 3 <= room && light < 2) 3 else 0
+        if (!motion || skip == 0) return RemoteViews(ctx.packageName, R.layout.widget_q3_still).apply { setImageViewBitmap(R.id.q3_still, idle.frames[0]) }
+        val at = spot(idle.box, clip.box, side, down); val dip = android.util.TypedValue.COMPLEX_UNIT_DIP
+        return RemoteViews(ctx.packageName, if (clip === idle) R.layout.widget_buddy3 else R.layout.widget_buddy3_act).apply { setViewLayoutMargin(R.id.q3_actor, RemoteViews.MARGIN_LEFT, at.x, dip); setViewLayoutMargin(R.id.q3_actor, RemoteViews.MARGIN_TOP, at.y, dip); setViewLayoutWidth(R.id.q3_actor, at.w, dip); setViewLayoutHeight(R.id.q3_actor, at.h, dip); if (skip > 1) setInt(R.id.q3_actor, "setFlipInterval", (if (clip === idle) 66 else 53) * skip)
+            removeAllViews(R.id.q3_actor); clip.frames.filterIndexed { i, _ -> i % skip == 0 }.forEach { b -> addView(R.id.q3_actor, RemoteViews(ctx.packageName, R.layout.widget_buddy3_frame).apply { setImageViewBitmap(R.id.buddy3_frame, b) }) } } }
+    /** 0: every picture; 1: every third; 2: one. Raised for another try when the phone has refused a widget. */
+    @Volatile var light = 0
     /** For the preview in the app: the same pictures as a drawable. */
     fun drawable(ctx: Context, kind: Q3Resources.Kind, act: String?): android.graphics.drawable.AnimationDrawable? { val clip = get(ctx, kind, act) ?: return null; return android.graphics.drawable.AnimationDrawable().apply { isOneShot = false; clip.frames.forEach { addFrame(android.graphics.drawable.BitmapDrawable(ctx.resources, it).apply { setFilterBitmap(true) }, if (act == null) 66 else 53) } } }
     fun forget() { synchronized(this) { held.clear() } }

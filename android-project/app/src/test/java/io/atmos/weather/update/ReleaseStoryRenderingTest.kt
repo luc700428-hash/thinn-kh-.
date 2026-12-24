@@ -35,6 +35,7 @@ class ReleaseStoryRenderingTest {
     @Test fun theStoryOfThisVersionHasItsPictures() {
         val ctx = RuntimeEnvironment.getApplication(); val story = ReleaseStory.of("26.1.007")!!
         for (p in story.cards.flatMap { it.parts }.mapNotNull { it.picture }) ctx.assets.open("story/$p.webp").use { val b = android.graphics.BitmapFactory.decodeStream(it); assertTrue(p, b != null && b.width == 1200 && b.height == 660) }
+        assertTrue("the owner's order: movement and looks first", story.cards.map { it.title } == listOf("動效與外觀", "天氣", "追蹤聖誕老人", "立體冒險", "更貼近在地語言", "更細膩的修正"))
         assertTrue(ReleaseStory.of("26.2.000") == null)
         val out = File("build/update-center").apply { mkdirs() }
         for ((name, w, mode) in listOf(Triple("story-dark", 360, "dark"), Triple("story-light", 360, "light"), Triple("story-tablet", 800, "dark"))) {
