@@ -110,6 +110,8 @@ internal fun q3Kind(condition: WeatherCondition, day: Boolean, tempC: Int? = nul
 internal object CardPainter {
     private class Ink(val ctx: Context, val cv: Canvas, val u: Float, val c: CardTheme.Colors, val numbers: Typeface) {
         val shadow = c.clear
+        /** Where words, numbers and icons stand, in dp: the companion keeps clear of all of them. */
+        val taken = ArrayList<RectF>()
         fun paint(size: Float, color: Int, weight: Int = 0, align: Paint.Align = Paint.Align.LEFT, number: Boolean = false) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             textSize = size * u; this.color = color; textAlign = align
             typeface = if (number) numbers else when (weight) {
@@ -131,13 +133,16 @@ internal object CardPainter {
                 shown = "$shown…"
             }
             cv.drawText(shown, x * u, y * u, p)
-            return p.measureText(shown) / u
+            val wide = p.measureText(shown) / u
+            if (shown.isNotBlank()) { val l = when (align) { Paint.Align.CENTER -> x - wide / 2; Paint.Align.RIGHT -> x - wide; else -> x }; taken += RectF(l, y - size * .92f, l + wide, y + size * .13f) }
+            return wide
         }
         fun measure(s: String, size: Float, weight: Int = 0, number: Boolean = false) = paint(size, 0, weight, number = number).measureText(s) / u
         fun pill(x: Float, y: Float, w: Float, h: Float, color: Int) {
             if (w <= 0f) return
             val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
             cv.drawRoundRect(RectF(x * u, y * u, (x + max(w, h)) * u, (y + h) * u), h * u / 2, h * u / 2, p)
+            taken += RectF(x, y, x + max(w, h), y + h)
         }
         fun round(x: Float, y: Float, w: Float, h: Float, r: Float, color: Int) {
             cv.drawRoundRect(RectF(x * u, y * u, (x + w) * u, (y + h) * u), r * u, r * u, Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color })
@@ -152,11 +157,13 @@ internal object CardPainter {
             fill.color = color
             if (shadow) fill.setShadowLayer(2f * u, 0f, .5f * u, 0x73000000)
             cv.drawPath(p, fill)
+            taken += RectF(x, y, x + s, y + s)
         }
         fun q3(kind: Q3Resources.Kind, x: Float, y: Float, side: Float) {
             val dr = ctx.getDrawable(Q3Resources.of(kind, c.palette).still)?.mutate() ?: return
             dr.setBounds((x * u).roundToInt(), (y * u).roundToInt(), ((x + side) * u).roundToInt(), ((y + side) * u).roundToInt())
             dr.draw(cv)
+            taken += RectF(x + side * .1f, y + side * .1f, x + side * .9f, y + side * .85f)
         }
     }
 
@@ -203,6 +210,7 @@ internal object CardPainter {
             CardKind.AIR -> out.air()
         }
         }
+        if (kind != CardKind.ALERT) out.keepClear()
         val description = listOf(cd.place.name.ifBlank { cd.d.city }, cd.d.temperature, cd.d.description()).filter { it.isNotBlank() }.joinToString(" · ")
         return CardPicture(bmp, out.buddy, out.buddyKind, out.time, out.date, out.countdown, out.badge, theme.clear, tr(description), theme.palette)
     }
@@ -238,13 +246,44 @@ internal object CardPainter {
          * never reaches left of [minLeft] (where the words end), even at a larger 角色大小, so no
          * word is ever under it; with too little room it gets smaller, or is left out.
          */
-        fun cornerCharacter(top: Float, side: Float, minLeft: Float, kind: Q3Resources.Kind = buddyKind) {
+        fun cornerCharacter(top: Float, side: Float, minLeft: Float, kind: Q3Resources.Kind = buddyKind, floor: Float = h - s(6f)) {
             if (!buddyOn) return
             val right = w - s(10f)
-            val sized = min(side * o.buddyScale, min(right - minLeft, h - top - s(6f)))
+            // 26.1.009 stood on the hours at 角色大小 大: never below [floor], where the next words begin.
+            val sized = min(side * o.buddyScale, min(right - minLeft, floor - top))
             if (sized < 22f) return
             buddyKind = kind
             buddy = CardSpot(right - sized, top, sized, sized)
+        }
+
+        /**
+         * 26.1.010 (「我的小工具？？？」): the companion fills its place since 26.1.009 and at 角色大小 大 stood on
+         * the hours. Now that everything is drawn, it takes the largest place at or near its own that covers
+         * no word, number or icon, whatever the card, its size, the language and the size chosen.
+         */
+        fun keepClear() {
+            val b = buddy ?: return
+            val no = ink.taken + listOfNotNull(badge, countdown).map { RectF(it.x, it.y, it.x + it.w, it.y + it.h) } +
+                listOfNotNull(time, date).map { RectF(it.x, it.y, it.x + min(it.w, it.font * 2.9f), it.y + it.h) }
+            fun free(x: Float, y: Float, a: Float) = x >= 0f && y >= 0f && x + a <= w && y + a <= h && no.none { r -> r.left < x + a * .97f && r.right > x + a * .03f && r.top < y + a && r.bottom > y + a * .02f }
+            if (free(b.x, b.y, b.w)) return
+            val cx = b.x + b.w / 2; val cy = b.y + b.h / 2
+            var a = b.w
+            while (a > 22f) {
+                var best: CardSpot? = null; var far = Float.MAX_VALUE; val reach = b.w * .45f; val step = max(1.5f, reach / 9f)
+                var dy = -reach
+                while (dy <= reach) {
+                    var dx = -reach
+                    while (dx <= reach) {
+                        val x = (cx + dx - a / 2).coerceIn(s(4f), max(s(4f), w - a - s(4f))); val y = (cy + dy - a / 2).coerceIn(s(4f), max(s(4f), h - a - s(4f))); val d = abs(x + a / 2 - cx) + abs(y + a / 2 - cy)
+                        if (d < far && free(x, y, a)) { far = d; best = CardSpot(x, y, a, a) }
+                        dx += step
+                    }
+                    dy += step
+                }
+                if (best != null) { buddy = best; return }
+                a *= .95f
+            }
         }
 
         /** Where the words drawn so far end on the right (r116, so the corner character keeps clear of them). */
@@ -758,12 +797,14 @@ internal object CardPainter {
             // never less than its old size.
             wordsRight = max(wordsRight, pad + tw + s(8f) + ink.text(line, pad + tw + s(8f), s(74f), s(12f), c.sub, width = w - pad - tw - s(8f) - s(60f)))
             // 26.1.009 (「小工具的Q版夥伴也太小」): all the height above the hours.
-            cornerCharacter(s(6f), s(82f), wordsRight + s(6f))
+            // A larger one (大) moves the hours down as far as the icons and the curve allow, and is never larger than that.
+            val lowest = max(s(88f), h - s(if (large) 50f else 16f) - s(10f) - s(20f) - s(if (large) 40f else 30f) - s(16f))
+            cornerCharacter(s(6f), s(82f), wordsRight + s(6f), floor = lowest - s(1f))
             val hours = d.hours.take(min(o.hours, ((w - pad * 2) / s(46f)).toInt().coerceAtLeast(3)))
             if (hours.size < 2) { hours(pad, w - pad, h - s(70f), s(64f), 6); return }
             val left = pad; val right = w - pad
             val col = (right - left) / hours.size
-            val rowTop = s(88f)
+            val rowTop = max(s(88f), buddy?.let { it.y + it.h + s(1f) } ?: 0f)
             val bottom = h - s(10f)
             // Times on top, the icon, then a temperature curve whose dots carry the numbers.
             // r117: larger weather icons (24 → 34, large cards 34 → 44). They take the room the card

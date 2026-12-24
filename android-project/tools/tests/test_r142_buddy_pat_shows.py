@@ -25,7 +25,7 @@ class BuddyPatShows(unittest.TestCase):
 
     def test_tap_answers_at_once_in_place(self):
         receiver = self.widget.split('class BuddyPetReceiver', 1)[1].split('    private fun feel(', 1)[0]
-        self.assertIn('BuddyPatInstant.show(app,intent,line)', receiver)
+        self.assertIn('BuddyPatInstant.show(app,intent,line,resting)', receiver)
         self.assertLess(receiver.index('BuddyPatInstant.show('), receiver.index('BuddyPetRedraw.schedule(app)'))
         instant = self.widget.split('internal object BuddyPatInstant', 1)[1].split('\n}\n', 1)[0]
         self.assertIn('partiallyUpdateAppWidget', instant)

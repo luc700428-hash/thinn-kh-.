@@ -2,5 +2,6 @@
 <!-- 26.1.008: the companion of the game on the home screen, a round of pictures the launcher turns by itself. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/q3_root" android:layout_width="match_parent" android:layout_height="match_parent" android:clipChildren="false" android:clipToPadding="false">
  <ViewFlipper android:id="@+id/q3_actor" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_gravity="top|left" android:autoStart="true" android:flipInterval="53" android:animateFirstView="false" android:importantForAccessibility="no"/>
- <TextView android:id="@+id/q3_say" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|center_horizontal" android:background="@drawable/widget_buddy_bubble" android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:maxLines="2" android:gravity="center" android:ellipsize="end" android:textColor="#FF2B2F38" android:textSize="11sp" android:textStyle="bold" android:visibility="gone"/>
+ <!-- Words and bubble are one picture: a phone that lost the words showed an empty bubble (2026-12-24). -->
+ <ImageView android:id="@+id/buddy3_say" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|left" android:scaleType="fitCenter" android:adjustViewBounds="true" android:visibility="gone"/>
 </FrameLayout>

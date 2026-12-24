@@ -18,7 +18,7 @@ class CityWidgetBuddyInCorner(unittest.TestCase):
   self.assertIn('buddy = CardSpot(right - sized, top, sized, sized)',corner)
  def test_character_never_reaches_the_words(self):
   corner=self.s.split('fun cornerCharacter(',1)[1].split('\n        }\n',1)[0]
-  self.assertIn('min(side * o.buddyScale, min(right - minLeft, h - top - s(6f)))',corner)
+  self.assertIn('min(side * o.buddyScale, min(right - minLeft, floor - top))',corner)
   self.assertIn('if (sized < 22f) return',corner)
   hero=self.s.split('fun hero(',1)[1].split('fun hours(',1)[0]
   self.assertEqual(hero.count('wordsRight = max(wordsRight'),2)

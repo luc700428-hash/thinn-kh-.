@@ -75,6 +75,7 @@ internal object BuddyFrames {
 
     /** Where a round of pictures goes on a place [side] wide, in dp: standing about, it fills the place; whatever it does, it keeps that size, its feet stay on the ground, and arms, balls and hops reach beyond. [down]: room kept free above for its words. */
     internal class Spot(val x: Float, val y: Float, val w: Float, val h: Float)
+    internal fun RemoteViews.put(at: Spot) { val dip = android.util.TypedValue.COMPLEX_UNIT_DIP; setViewLayoutMargin(R.id.q3_actor, RemoteViews.MARGIN_LEFT, at.x, dip); setViewLayoutMargin(R.id.q3_actor, RemoteViews.MARGIN_TOP, at.y, dip); setViewLayoutWidth(R.id.q3_actor, at.w, dip); setViewLayoutHeight(R.id.q3_actor, at.h, dip) }
     internal fun spot(idle: FloatArray, box: FloatArray, side: Float, down: Float = 0f): Spot { val u = (side - down) / maxOf(idle[2] - idle[0], idle[3] - idle[1]).coerceAtLeast(.05f); return Spot(side / 2f + (box[0] - (idle[0] + idle[2]) / 2f) * u, side - (idle[3] - box[1]) * u, (box[2] - box[0]) * u, (box[3] - box[1]) * u) }
 
     /**
@@ -85,8 +86,8 @@ internal object BuddyFrames {
     fun remote(ctx: Context, kind: Q3Resources.Kind, act: String?, motion: Boolean, side: Float, down: Float = 0f, other: Long = 0L): RemoteViews? { val idle = get(ctx, kind, null) ?: return null; val clip = (if (act != null) get(ctx, kind, act) else null) ?: idle
         val each = clip.frames[0].byteCount.toLong(); val room = most(ctx) * 85 / 100 - other; val skip = if (each * COUNT <= room && light < 1) 1 else if (each * COUNT / 3 <= room && light < 2) 3 else 0
         if (!motion || skip == 0) return RemoteViews(ctx.packageName, R.layout.widget_q3_still).apply { setImageViewBitmap(R.id.q3_still, idle.frames[0]) }
-        val at = spot(idle.box, clip.box, side, down); val dip = android.util.TypedValue.COMPLEX_UNIT_DIP
-        return RemoteViews(ctx.packageName, if (clip === idle) R.layout.widget_buddy3 else R.layout.widget_buddy3_act).apply { setViewLayoutMargin(R.id.q3_actor, RemoteViews.MARGIN_LEFT, at.x, dip); setViewLayoutMargin(R.id.q3_actor, RemoteViews.MARGIN_TOP, at.y, dip); setViewLayoutWidth(R.id.q3_actor, at.w, dip); setViewLayoutHeight(R.id.q3_actor, at.h, dip); if (skip > 1) setInt(R.id.q3_actor, "setFlipInterval", (if (clip === idle) 66 else 53) * skip)
+        val at = spot(idle.box, clip.box, side, down)
+        return RemoteViews(ctx.packageName, if (clip === idle) R.layout.widget_buddy3 else R.layout.widget_buddy3_act).apply { put(at); if (skip > 1) setInt(R.id.q3_actor, "setFlipInterval", (if (clip === idle) 66 else 53) * skip)
             removeAllViews(R.id.q3_actor); clip.frames.filterIndexed { i, _ -> i % skip == 0 }.forEach { b -> addView(R.id.q3_actor, RemoteViews(ctx.packageName, R.layout.widget_buddy3_frame).apply { setImageViewBitmap(R.id.buddy3_frame, b) }) } } }
     /** 0: every picture; 1: every third; 2: one. Raised for another try when the phone has refused a widget. */
     @Volatile var light = 0

@@ -93,7 +93,7 @@ internal fun rememberSantaClock(): Instant {
 /** The Christmas Eve page, a night sky of its own whatever the app's appearance. */
 @Composable
 fun SantaTrackerPage(snapshot: WeatherSnapshot?, onClose: () -> Unit) {
-    WorkspacePageDialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    WorkspacePageDialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false), edgeToEdge = true) {
         AppSystemBars(true)
         val now = rememberSantaClock()
         val zone = remember(snapshot?.timeZoneId) { runCatching { ZoneId.of(snapshot?.timeZoneId) }.getOrNull() ?: ZoneId.systemDefault() }
@@ -254,12 +254,14 @@ internal fun santaWorld(ctx: android.content.Context, home: Pair<Double, Double>
     return io.atmos.weather.widgets.game.three.SantaWorld({ ctx.assets.open("maps/santa_world.bin") }, { ctx.assets.open("buddy3d/santa.t3d") }, { ms -> santaSpot(Instant.ofEpochMilli(ms), zone) },
         { ms -> val (la, lo) = subsolar(Instant.ofEpochMilli(ms)); FloatArray(3).also { io.atmos.weather.widgets.game.three.WorldMap.ball(la.toFloat(), lo.toFloat(), it) } }, way.toFloatArray(), along.toFloatArray(), marks, home?.let { ball(it.first, it.second).copyOf() })
 }
+/** Up at his height some 25 seconds after he leaves (on the shortest hops: an eighth of the way), and down again as late. */
+private fun climb(f: SantaRoute.Fix, part: Double, now: Instant): Float { if (f.delivering) return 0f; val left = f.nextAt?.let { (it.toEpochMilli() - now.toEpochMilli()) / 1000.0 } ?: return 1f; val whole = left / (1 - part).coerceAtLeast(1e-6); val edge = (25.0 / whole).coerceIn(1e-6, .12); return (kotlin.math.min(part, 1 - part) / edge).coerceIn(0.0, 1.0).toFloat() }
 internal fun santaSpot(now: Instant, zone: ZoneId): io.atmos.weather.widgets.game.three.SantaSpot {
     val f = SantaRoute.fix(now, zone); val stops = SantaRoute.stops; val at = f.lastStop + 1
     if (f.phase != SantaRoute.Phase.FLYING) return io.atmos.weather.widgets.game.three.SantaSpot(90f, 0f, 180f, 0f, false, false, if (f.phase == SantaRoute.Phase.HOME) stops.size + 1f else 0f, if (f.phase == SantaRoute.Phase.HOME) stops.size else 0)
     val (a, b) = if (f.lastStop < 0) SantaRoute.POLE_LAT to 0.0 else stops[f.lastStop].let { it.lat to it.lon }; val (c, d) = stops.getOrNull(at)?.let { it.lat to it.lon } ?: (SantaRoute.POLE_LAT to 0.0)
     val part = if (f.delivering) 0.0 else (SantaRoute.km(a, b, f.lat, f.lon) / SantaRoute.km(a, b, c, d).coerceAtLeast(1.0)).coerceIn(0.0, 1.0)
-    return io.atmos.weather.widgets.game.three.SantaSpot(f.lat.toFloat(), f.lon.toFloat(), f.heading.toFloat(), (kotlin.math.min(part, 1 - part) / .12).coerceIn(0.0, 1.0).toFloat(), true, f.delivering, (at + part).toFloat(), at)
+    return io.atmos.weather.widgets.game.three.SantaSpot(f.lat.toFloat(), f.lon.toFloat(), f.heading.toFloat(), climb(f, part, now), true, f.delivering, (at + part).toFloat(), at)
 }
 
 /** What the globe calls the place the weather is shown for: a globe has countries on it, so 台灣, and abroad the city by its name. */

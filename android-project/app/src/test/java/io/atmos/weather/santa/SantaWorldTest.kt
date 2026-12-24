@@ -23,6 +23,11 @@ class SantaWorldTest {
             assertTrue("he is at ${w.santaX}, ${w.santaY} at $k from $far", w.santaX in .04f..(.96f) && w.santaY in .10f..(.90f)); w.labels.forEach { assertTrue(it.x in 0f..1f && it.y in 0f..1f && it.seen in 0f..1f) } }
         assertTrue("names to read: $names in $n", names > n)
     }
+    /** 2026-12-24, 17:00: 「完全沒移動」. Close by, the clouds and the ground stream past from the first second, his home is left behind within the first quarter of a minute, and where he is stays true. */
+    @Test fun oneSeesThatHeFlies() { val w = world(); w.enter(Models3(emptyMap(), emptyMap(), emptyMap(), emptyMap()), NoFaces); val off = SantaRoute.takeoff(2026).toEpochMilli(); var ms = off - 1000; w.time = { ms }; repeat(30) { w.step(1 / 30f, 390, 520) }; val g = w.scene.globe!!; assertEquals("still before he leaves", 1f, g.flow[0] + 0f, 1e-3f)
+        val before = g.flow.copyOf(); for (i in 0 until 300) { ms = off + i * 33L; w.step(1 / 30f, 390, 520) }; fun turned(a: FloatArray, b: FloatArray): Float { var t = 0f; for (k in 0..2) for (i in 0..2) t += a[k * 4 + i] * b[k * 4 + i]; return kotlin.math.acos(((t - 1f) / 2f).coerceIn(-1f, 1f)) }
+        assertTrue("streams ${turned(before, g.flow)}", turned(before, g.flow) > .15f); val spot = santaSpot(Instant.ofEpochMilli(off + 30_000), zone); assertEquals("up after half a minute", 1f, spot.air, 1e-3f); assertTrue("the place is the true one", spot.lat > 89f)
+        w.far = 1f; repeat(120) { ms += 33; w.step(1 / 30f, 390, 520) }; val far = g.flow.copyOf(); repeat(60) { ms += 33; w.step(1 / 30f, 390, 520) }; assertTrue("the whole ball stands still", turned(far, g.flow) < .01f) }
     @Test fun heMovesEvenlyNotOnceASecond() {
         val s = SantaRoute.arrivals(2026)[20].toEpochMilli() + 400_000L; val a = (0..20).map { santaSpot(Instant.ofEpochMilli(s + it * 50L), zone) }.zipWithNext { x, y -> y.done - x.done }
         assertEquals("24.1532° N", santaPlace(24.15321, true)); assertEquals("157.4000° W", santaPlace(-157.4, false)); if (a.all { it == 0f }) return; assertTrue("steps $a", a.count { it > 0f } >= a.size * .4f || a.maxOrNull()!! < 1e-4f)

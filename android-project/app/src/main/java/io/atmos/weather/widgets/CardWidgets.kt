@@ -184,7 +184,7 @@ internal fun buddyRemote(context: Context, kind: Q3Resources.Kind, entry: Q3Reso
     val act = if (reaction == null || !motion) null else Q3Resources.Reaction.entries[entry.reactions.indexOf(q3Pick(context, entry.reactions)).coerceAtLeast(0)].name
     val down = if (reaction == null || sideDp < 60f) 0f else Speech.of(tr(reaction), sideDp, roomDp).down
     val own = BuddyFrames.remote(context, kind, act, motion, sideDp, down, other) ?: return q3Remote(context, entry, reaction, motion, sideDp, roomDp)
-    return if (reaction == null || !motion) own else own.apply { if (layoutId != R.layout.widget_q3_still) saying(context, reaction, sideDp, roomDp, false) }
+    return if (reaction == null || !motion) own else own.apply { if (layoutId != R.layout.widget_q3_still) telling(context, reaction, sideDp, roomDp) }
 }
 
 /** The Q character: idle animation, one of six tap reactions (with a reply when there is room), or standing still. */
@@ -236,7 +236,7 @@ internal fun q3ReactionRemote(context: Context, layout: Int, reaction: String, s
     RemoteViews(context.packageName, layout).apply { saying(context, reaction, sideDp, roomDp) }
 
 /** Puts the reply over whoever stands there. */
-internal fun RemoteViews.saying(context: Context, reaction: String, sideDp: Float, roomDp: Float, shrink: Boolean = true) {
+internal fun RemoteViews.saying(context: Context, reaction: String, sideDp: Float, roomDp: Float) {
         if (sideDp >= 60f) {
             val words = tr(reaction); val s = Speech.of(words, sideDp, roomDp); val px = context.resources.displayMetrics.density
             setTextViewText(R.id.q3_say, words)
@@ -244,7 +244,7 @@ internal fun RemoteViews.saying(context: Context, reaction: String, sideDp: Floa
             setInt(R.id.q3_say, "setMaxLines", s.lines)
             setViewVisibility(R.id.q3_say, View.VISIBLE)
             // The buddy stays where it stood, a little smaller, its head just under the words.
-            if (shrink) setViewPadding(R.id.q3_actor, 0, (s.down * px).toInt(), 0, 0)
+            setViewPadding(R.id.q3_actor, 0, (s.down * px).toInt(), 0, 0)
             // Margins below zero let the reply be wider than the buddy's place, its right end kept over the buddy.
             if (s.reach > .5f) {
                 setViewLayoutMargin(R.id.q3_say, RemoteViews.MARGIN_LEFT, -s.reach * .75f, TypedValue.COMPLEX_UNIT_DIP)
@@ -252,6 +252,24 @@ internal fun RemoteViews.saying(context: Context, reaction: String, sideDp: Floa
             }
         }
     }
+
+/** The reply of the filmed companion: bubble and words in one picture, so that neither is ever there without the other. */
+internal fun RemoteViews.telling(context: Context, reaction: String, sideDp: Float, roomDp: Float) {
+    val words = tr(reaction).trim(); if (sideDp < 60f || words.isEmpty()) return
+    val s = Speech.of(words, sideDp, roomDp); val b = bubble(words, s, sideDp + s.reach, context.resources.displayMetrics.density); val px = context.resources.displayMetrics.density; val dip = TypedValue.COMPLEX_UNIT_DIP; val w = b.width / px
+    setImageViewBitmap(R.id.buddy3_say, b); setViewLayoutWidth(R.id.buddy3_say, w, dip); setViewLayoutHeight(R.id.buddy3_say, b.height / px, dip)
+    // Over the middle of the companion, reaching out to the left when it is wider than its place.
+    setViewLayoutMargin(R.id.buddy3_say, RemoteViews.MARGIN_LEFT, if (w <= sideDp) (sideDp - w) / 2 else -s.reach * .75f - (w - sideDp - s.reach) / 2, dip)
+    setViewVisibility(R.id.buddy3_say, View.VISIBLE)
+}
+internal fun bubble(words: String, s: Speech, mostDp: Float, px: Float): android.graphics.Bitmap {
+    val p = android.text.TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { textSize = s.font * px; color = 0xFF2B2F38.toInt(); typeface = android.graphics.Typeface.DEFAULT_BOLD }
+    val inner = ((mostDp - 16f) * px).toInt().coerceAtLeast(1); if (s.lines == 1) { val wide = p.measureText(words); if (wide > inner) p.textSize *= inner / wide }
+    fun lay(w: Int) = android.text.StaticLayout.Builder.obtain(words, 0, words.length, p, w).setAlignment(android.text.Layout.Alignment.ALIGN_CENTER).setMaxLines(s.lines).setEllipsize(android.text.TextUtils.TruncateAt.END).setIncludePad(false).build()
+    val first = lay(kotlin.math.ceil(p.measureText(words)).toInt().coerceIn(1, inner) + 1); val w = first.width + (16f * px).toInt(); val h = first.height + (6f * px).toInt()
+    return android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888).also { b -> val c = android.graphics.Canvas(b); val r = android.graphics.RectF(px / 2, px / 2, w - px / 2, h - px / 2); val q = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG); val round = minOf(h / 2f, 12f * px)
+        q.color = 0xF2FFFFFF.toInt(); c.drawRoundRect(r, round, round, q); q.style = android.graphics.Paint.Style.STROKE; q.strokeWidth = px; q.color = 0x1F000000; c.drawRoundRect(r, round, round, q); c.translate(8f * px, 3f * px); first.draw(c) }
+}
 
 /** The reply keeps this far from the card's edge. */
 internal const val SPEECH_EDGE = 6f

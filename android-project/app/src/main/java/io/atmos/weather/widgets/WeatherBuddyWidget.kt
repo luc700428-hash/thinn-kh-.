@@ -204,9 +204,10 @@ class BuddyPetReceiver:android.content.BroadcastReceiver(){
                 kotlinx.coroutines.withTimeoutOrNull(PAT_BUDGET_MS) {
                     runCatching{feel(app,io.atmos.weather.haptics.HapticSignatures.of(io.atmos.weather.haptics.HapticEngine.Event.TAP))}
                     val line=runCatching{BuddyActs.pat(app)}.getOrNull()?:return@withTimeoutOrNull
+                    val resting=BuddyMood.reactionLeft(app)==0L
                     runCatching{BuddyMood.startReaction(app,line)}
                     // r142: the buddy jumps and answers right away, before the full redraw.
-                    runCatching{BuddyPatInstant.show(app,intent,line)}
+                    runCatching{BuddyPatInstant.show(app,intent,line,resting)}
                     runCatching{Q3Resources.Reaction.entries.getOrNull(BuddyActs.current(app))?.let{act->
                         if(app.getSharedPreferences("thinn_settings",Context.MODE_PRIVATE).getBoolean("widget_pet_haptic",true))
                             io.atmos.weather.haptics.HapticEngine(app).playScore(BuddyActs.score(act),background=true)}}
@@ -247,7 +248,7 @@ internal object BuddyPatInstant {
             android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE)
     }
     /** Shows the reaction in place in every widget that has a card buddy; the rest of each widget is left as it is. */
-    fun show(context:Context,intent:android.content.Intent,line:String) {
+    fun show(context:Context,intent:android.content.Intent,line:String,resting:Boolean=true) {
         val reactions=intent.getIntArrayExtra(Q3_REACTIONS)?.takeIf{it.isNotEmpty()}?:return
         val side=intent.getFloatExtra(SIDE,0f);val place=intent.getFloatExtra(PLACE,0f)
         val manager=android.appwidget.AppWidgetManager.getInstance(context)
@@ -259,7 +260,13 @@ internal object BuddyPatInstant {
             // 26.1.009: a change in place is added to what the phone keeps of the widget, pictures and all. A few pats
             // with a round of pictures each were more than a widget may weigh, and the whole widget disappeared. So
             // only the words come at once; what it does follows with the full redraw, which replaces everything.
-            if(kind!=null&&BuddyFrames.get(context,kind,null)!=null){saying(context,line,side,place-SPEECH_EDGE,false);return@apply}
+            val idle=if(kind!=null)BuddyFrames.get(context,kind,null) else null
+            if(idle!=null) {
+                telling(context,line,side,place-SPEECH_EDGE)
+                // Standing about, it makes room for the words at once; in the middle of an act the redraw does it.
+                if(resting&&side>=60f){val at=BuddyFrames.spot(idle.box,idle.box,side,Speech.of(io.atmos.weather.ui.I18n.t(line),side,place-SPEECH_EDGE).down);BuddyFrames.run{put(at)}}
+                return@apply
+            }
             removeAllViews(R.id.card_buddy)
             addView(R.id.card_buddy,q3ReactionRemote(context,q3Pick(context,reactions),line,side,place-SPEECH_EDGE))
         }
