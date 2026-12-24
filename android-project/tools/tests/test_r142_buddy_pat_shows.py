@@ -31,7 +31,7 @@ class BuddyPatShows(unittest.TestCase):
         self.assertIn('partiallyUpdateAppWidget', instant)
         self.assertIn('runCatching{manager.partiallyUpdateAppWidget(id,views)}', instant)
         cards = (SRC / 'CardWidgets.kt').read_text(encoding='utf-8')
-        self.assertIn('BuddyPatInstant.q3Pat(context, entry.reactions, spot.w, motion, spot.x)', cards)
+        self.assertIn('BuddyPatInstant.q3Pat(context, entry.reactions, spot.w, motion, spot.x, pic.buddyKind)', cards)
 
     def test_q3_variant_does_not_use_the_raw_end_time(self):
         cards = (SRC / 'CardWidgets.kt').read_text(encoding='utf-8')

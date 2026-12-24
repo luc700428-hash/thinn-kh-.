@@ -19,31 +19,44 @@ class FluidMotionTest {
         assertEquals(FluidMotion.SPOT_MAX_DP * 3f, FluidMotion.spot(androidx.compose.ui.geometry.Rect(0f, 0f, 900f, 900f), at, 3f).width, .01f)
         assertEquals(FluidMotion.SPOT_MIN_DP * 3f, FluidMotion.spot(androidx.compose.ui.geometry.Rect(280f, 690f, 320f, 710f), at, 3f).width, .01f)
         val closed = pose(0f, box = spot)
-        assertEquals(spot.left, closed.left, 0f); assertEquals(spot.bottom, closed.bottom, 0f); assertEquals(0f, closed.alpha, 0f); assertEquals(1f, closed.roundLT, 0f); assertEquals(1f, closed.roundRB, 0f)
+        assertEquals(spot.left, closed.left, .1f); assertEquals(spot.bottom, closed.bottom, .1f); assertEquals(0f, closed.alpha, 0f); assertEquals(80f, closed.corners.most, .1f)
         val open = pose(1f, box = spot)
         assertEquals(0f, open.left, 0f); assertEquals(0f, open.top, 0f); assertEquals(1000f, open.right, 0f); assertEquals(2000f, open.bottom, 0f); assertEquals(1f, open.scale, 0f); assertEquals(0f, open.x, 0f); assertEquals(0f, open.y, 0f)
-        assertEquals(1f, open.alpha, 0f); assertEquals(0f, open.roundLT + open.roundRT + open.roundRB + open.roundLB + open.corners.most, 0f); assertTrue(open.still)
-        // Early on it is a round drop, not a strip: as tall as it is wide, and round in every quarter.
-        for (i in 4..36) { val p = pose(i / 200f, box = spot); assertTrue("a strip at $i: ${p.width} x ${p.height}", p.width / p.height in .55f..1.35f); assertTrue(p.roundLT > .25f && p.roundRB > .55f) }
-        // Nothing jumps, no edge goes back on its way out, and it comes nearer, a little past its size, as it lands.
+        assertEquals(1f, open.alpha, 0f); assertEquals(0f, open.corners.most, 0f); assertTrue(open.still)
+        // Nothing jumps, the page only ever grows, and the whole width of it is in the picture at every moment.
         var last = closed
-        for (i in 1..200) { val now = pose(i / 200f, box = spot); assertTrue("jump at $i", kotlin.math.abs(last.left - now.left) < 20f && kotlin.math.abs(now.bottom - last.bottom) < 45f && kotlin.math.abs(now.roundRB - last.roundRB) < .08f); assertTrue(now.left <= last.left + .01f && now.right >= last.right - .01f && now.bottom >= last.bottom - .01f && now.top <= last.top + .01f); last = now }
-        val past = FluidMotion.pose(FluidMotion.Grown(1.15f, 1f, 1.05f, 1.03f), spot, androidx.compose.ui.geometry.Rect(0f, 0f, 1000f, 2000f), 3f)
-        assertTrue(past.scale in 1.01f..1.04f && past.left <= 0f && past.right >= 1000f && past.x <= 0f && past.y <= 0f && past.x + 1000f * past.scale >= 1000f)
-        // The curve closes on itself inside its edges. Without a recent tap it opens from the middle; with reduced motion it only fades.
+        for (i in 1..200) { val now = pose(i / 200f, box = spot); assertTrue("jump at $i", kotlin.math.abs(last.left - now.left) < 20f && kotlin.math.abs(now.bottom - last.bottom) < 45f && kotlin.math.abs(now.corners.most - last.corners.most) < 12f)
+            assertTrue(now.scale >= last.scale); assertEquals(1000f * now.scale, now.width, .1f); assertEquals(now.left, now.x, .1f); assertEquals(now.top, now.y, .1f); if (i > 9) assertEquals("it is the page, not a blank drop", 1f, now.alpha, 0f); last = now }
+        // As it lands it swings a little past its size and covers the screen all the while.
+        val past = FluidMotion.pose(FluidMotion.Grown(1f, 1.02f), spot, androidx.compose.ui.geometry.Rect(0f, 0f, 1000f, 2000f), 3f)
+        assertTrue(past.scale in 1.005f..1.02f && past.left <= 0f && past.right >= 1000f && past.top <= 0f && past.bottom >= 2000f)
+        // Without a recent tap it opens from the middle; with reduced motion it only fades.
         assertEquals(500f, pose(.05f, box = null).let { (it.left + it.right) / 2 }, .5f)
         pose(.3f, reduce = true).let { assertEquals(0f, it.left, 0f); assertEquals(1000f, it.width, 0f); assertEquals(.3f, it.alpha, 0f) }
+    }
+
+    /** 2026-12-24: 「拋物線不見了」: from any place on the screen the page flies along a parabola, up and over, and home along the same one. */
+    @Test fun aPageFliesAlongAParabola() {
+        val whole = androidx.compose.ui.geometry.Rect(0f, 0f, 1000f, 2000f); val middle = whole.center
+        for (a in listOf(120f to 1800f, 880f to 1700f, 500f to 1900f, 200f to 200f, 900f to 300f, 480f to 100f).map { androidx.compose.ui.geometry.Offset(it.first, it.second) }) {
+            val p = List(101) { FluidMotion.arc(a, middle, it / 100f, whole) }; val d = middle - a; val far = d.getDistance()
+            assertEquals(a, p[0]); assertTrue((p[100] - middle).getDistance() < .01f)
+            val off = p.maxOf { q -> kotlin.math.abs((q.x - a.x) * d.y - (q.y - a.y) * d.x) / far }; assertTrue("a straight line from $a: $off", off > 60f)
+            // A parabola: its second difference never changes.
+            val bend = p[2] - p[1] * 2f + p[0]; for (i in 1..99) assertTrue((p[i + 1] - p[i] * 2f + p[i - 1] - bend).getDistance() < .01f)
+        }
+        val v = FluidTravel(); val seen = FluidMotion.pose(FluidMotion.Grown(.5f, .2f), FluidMotion.spot(row, androidx.compose.ui.geometry.Offset(100f, 700f), 3f), whole, 3f); assertEquals(0f, v.value, 0f)
+        assertTrue("small while it flies", seen.width < 400f && seen.alpha == 1f)
     }
 
     /** 2026-12-23: the page's edge runs parallel to the edge of the glass on every phone, tablet and foldable, corner by corner. */
     @Test fun aPageWearsTheScreensOwnCorners() {
         val window = androidx.compose.ui.geometry.Size(1000f, 2000f); val phone = ScreenCorners(130f, 130f, 90f, 90f); val whole = androidx.compose.ui.geometry.Rect(0f, 0f, 1000f, 2000f)
-        val near = FluidMotion.pose(FluidMotion.Grown(.99f), null, whole, 3f, screen = phone.of(whole, window)).corners
+        val near = FluidMotion.pose(FluidMotion.Grown(1f), null, whole, 3f, screen = phone.of(whole, window)).corners
         assertEquals(phone, near)
-        // Held back it keeps them; a square screen rounds off a little instead; before Android 13 one radius has to do.
+        // Held back it keeps them; a square screen rounds off a little instead.
         assertEquals(phone, FluidMotion.pose(FluidMotion.Grown(1f), null, whole, 3f, held = .5f, screen = phone.of(whole, window)).corners)
         assertEquals(FluidMotion.HELD_CORNER_DP * 3f, FluidMotion.pose(FluidMotion.Grown(1f), null, whole, 3f, held = .5f).corners.rb, .01f)
-        assertEquals(130f, FluidMotion.pose(FluidMotion.Grown(1f), null, whole, 3f, held = .5f, screen = phone.of(whole, window)).plainCorner, .01f)
         // Beside a sidebar only the outer corners are the screen's; a sheet in the middle has none of them.
         assertEquals(ScreenCorners(0f, 130f, 90f, 0f), phone.of(androidx.compose.ui.geometry.Rect(300f, 0f, 1000f, 2000f), window))
         assertEquals(ScreenCorners.NONE, phone.of(androidx.compose.ui.geometry.Rect(200f, 300f, 800f, 1500f), window))
@@ -58,8 +71,8 @@ class FluidMotionTest {
         }
         // Let go, it carries on from exactly there into the row it came from.
         val held = pose(1f, 1f, 300f, 200f); val on = pose(.995f, 1f, 300f, 200f)
-        assertTrue(kotlin.math.abs(held.left - on.left) < 4f && kotlin.math.abs(held.top - on.top) < 12f && kotlin.math.abs(held.corners.lt - on.corners.lt) < 6f)
-        assertEquals(row.left, pose(0f, 1f, 300f, 200f).left, .01f); assertEquals(row.bottom, pose(0f, 1f, 300f, 200f).bottom, .01f)
+        assertTrue(kotlin.math.abs(held.left - on.left) < 14f && kotlin.math.abs(held.top - on.top) < 30f && kotlin.math.abs(held.corners.lt - on.corners.lt) < 6f)
+        pose(0f, 1f, 300f, 200f).let { assertEquals(row.center.x, (it.left + it.right) / 2, .1f); assertEquals(row.center.y, (it.top + it.bottom) / 2, .1f) }
     }
 
     /** Tablets and foldables held sideways: the page is pulled out of what was tapped, the near side first, and ends exactly there. */

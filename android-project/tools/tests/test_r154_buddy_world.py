@@ -38,7 +38,7 @@ def models(name):
 class BuddyWorld(unittest.TestCase):
     def test_every_shape_the_game_asks_for_is_packed(self):
         hero, folk, things, props = (models(n) for n in ('hero', 'folk', 'things', 'props'))
-        self.assertEqual({'body', 'cape', 'plates', 'cap', 'capfull'} | {f'bang{i}' for i in range(10)} | {f'side{i}' for i in range(1, 6)} | {f'rear{i}' for i in range(16)} | {f'ear{i}' for i in range(1, 11)} | {f'tail{i}' for i in range(1, 4)}, hero['hero'][3] - {'side0', 'ear0'})
+        self.assertEqual({'body', 'cape', 'plates', 'cap', 'capfull', 'her', 'his', 'capshort'} | {f'bang{i}' for i in range(14)} | {f'side{i}' for i in range(1, 8)} | {f'rear{i}' for i in range(22)} | {f'ear{i}' for i in range(1, 11)} | {f'tail{i}' for i in range(1, 4)}, hero['hero'][3] - {'side0', 'ear0'})
         self.assertEqual({'spirit', 'puff', 'drop', 'spike', 'ghost', 'snowball', 'hail', 'flame', 'twister', 'typhoon'}, set(folk))
         for weapon in ('stick', 'umbrella', 'hammer', 'ice', 'thunder', 'rainbow', 'blade'):
             self.assertIn(weapon, things)
@@ -46,7 +46,7 @@ class BuddyWorld(unittest.TestCase):
             self.assertIn(prop, props)
         self.assertIn('crank', props['machine'][2]); self.assertIn('glass', props['machine'][3])
         # All styles together; only the parts somebody wears are shaped and drawn.
-        self.assertLess(hero['hero'][0], 160_000)
+        self.assertLess(hero['hero'][0], 220_000)
         for m in (folk, things, props):
             for name, (points, *_rest) in m.items():
                 self.assertLess(points, 40_000, name)

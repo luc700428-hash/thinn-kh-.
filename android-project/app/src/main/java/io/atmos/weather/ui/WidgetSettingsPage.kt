@@ -285,7 +285,9 @@ private val WidgetSpring = spring<Float>(dampingRatio = .82f, stiffness = 380f)
                                         else -> entry.moving
                                     }
                                     if (iv.tag != "$res/$taps") {
-                                        iv.tag = "$res/$taps"; iv.setImageResource(res)
+                                        // The game's own companion, as the widget shows it; the drawn one until it has been filmed.
+                                        val own = if (!motion) null else io.atmos.weather.widgets.BuddyFrames.drawable(iv.context, pic.buddyKind, if (taps > 0) io.atmos.weather.widgets.Q3Resources.Reaction.entries[(taps - 1) % entry.reactionDrawables.size].name else null)
+                                        iv.tag = "$res/$taps"; if (own != null) iv.setImageDrawable(own) else iv.setImageResource(res)
                                         (iv.drawable as? android.graphics.drawable.Animatable)?.start()
                                     }
                                 })

@@ -114,6 +114,7 @@
 0383af58	Chọn "Cập nhật tối nay" sẽ nhắc bạn cài đặt vào tối nay. Khi cài Android vẫn cần bạn xác nhận.
 03869109	Người bán hoa bảo hôm nay không bán, chỉ tặng người trông có tâm sự.
 038b58ee	Thợ sửa ô che chiếc ô đầy miếng vá, dưới ô đang có một cơn mưa rất nhỏ.
+03946df8	Nó thắng, rồi đứng đợi tớ ở vạch đích.
 0399fab8	Bất ngờ ngày lễ
 039f9bd7	Làng gỗ bách Hinoki, Gia Nghĩa
 03ae0727	Chưa có vị trí của bạn nên chưa xác nhận được cường độ dự kiến tại chỗ.
@@ -177,6 +178,7 @@
 05b0ede7	Tia chớp hóa pha lê trong lòng bàn tay.
 05b695f5	Đạp xe đi làm dễ chịu
 05bcb746	Cần quyền camera
+05c18616	Chuyến tàu về hôm qua
 05d93b05	Mở Cài đặt
 05e7a7ae	Bật để nhận cảnh báo và dữ liệu trạm
 05f9982f	Chợ đêm
@@ -186,6 +188,7 @@
 060cb59b	Đang lấy…
 060f7852	Eo biển Bashi
 06181adf	Cắt
+0618612e	Đã học được “{what}”.
 0619c4a2	Bạn ngoảnh lại, con đường đã đi nở đầy hoa.
 061d5fc9	Chữ tùy chỉnh
 063693c0	Cỡ mũi
@@ -198,6 +201,7 @@
 066a7e5f	Quần đảo Điếu Ngư Đài (vị trí minh họa)
 066bae5a	Thất Tịch
 066e2130	Chế độ đêm gốc của điện thoại
+067299c6	Chiếc giếng biết hát
 0699626d	La Paz
 06a29a43	Tạm thời không cập nhật được báo cáo động đất, vui lòng thử lại sau
 06a2f4da	Tự tin
@@ -326,12 +330,15 @@
 0a42353e	Colombo
 0a42594e	Huyện Nam Đầu
 0a4de7f8	Ngon quá
+0a4ec020	Khéo tính toán
 0a5210f3	Dùng cho máy tính bảng và màn hình gập khi mở. Điện thoại giữ dock phía dưới; khi cửa sổ hẹp hoặc thấp sẽ tạm dùng phía dưới, phóng to lại thì về vị trí bạn chọn.
 0a55f2d0	Lễ Vu Lan
 0a5c82f8	Gió {0}
+0a769767	Sách cho biển mượn hết, hạn trả ghi “đợi bạn lớn”.
 0a778f03	Độ rộng miệng
 0a7c226e	Chữ lớn: mưa phía trước, tốc độ và camera bắn tốc độ
 0a85fa97	Lửa đã nhóm lên. {name} ngồi tựa vào bạn.
+0a8f536e	Điều ước mỗi ngày, khu vườn và giấc mơ, cùng nó lớn lên
 0aa4a608	Đang kết nối hoặc thử lại
 0aabf6c5	Mức
 0ab6d884	tại {0}
@@ -381,6 +388,7 @@
 0c563c7b	Hộp nhạc lấp lánh · 108 BPM
 0c5be95e	Mất thăng bằng!
 0c5d18f5	Gắn bó
+0c66dc90	Bậc sau nhẹ hơn bậc trước, cuối cùng chẳng cần giày.
 0c699914	Đài Đông
 0c6de739	Báo cáo động đất
 0c7459c1	Thấp nhất {0}°
@@ -409,6 +417,7 @@
 0d4ae2b8	Các khoảng thời gian dưới đây là dữ liệu huyện/thành phố cho {0}
 0d4b7eaa	Dự báo 24 giờ
 0d511f5b	Độ F °F
+0d55affe	Tớ mua tiếng cười của bạn, ông chủ bảo miễn phí.
 0d5c4c49	Oáp~ buồn ngủ quá
 0d73da5e	Khi chạm tiện ích
 0d7d8f86	Mầm cây nhỏ
@@ -431,6 +440,7 @@
 0e18d3a8	Ngụm này đỉnh
 0e1c94bc	thinn-khì 26.1 mang đến chuyển động mượt mà hoàn toàn mới
 0e203906	Cảnh báo động đất · rung lắc mạnh
+0e244f08	Xoay ngang máy, bản đồ phiêu lưu tự sắp xếp lại
 0e429e0e	 · bản tin {0}
 0e456aed	Đồng ý
 0e4929df	Qingshui
@@ -511,6 +521,7 @@
 10b116da	Đang kết nối
 10b134e7	Hoàn tất, bắt đầu dùng
 10b72f2e	Chỉ số UV vài giờ tới khoảng {0} ({1}). Hãy bôi kem chống nắng, đội mũ và đi chỗ râm khi có thể.
+10b894ff	{name} ăn vụng ba miếng, miếng thứ ba nhường cho bạn.
 10d46478	Đừng đứng ở nơi trống trải hoặc dưới cây
 10e83211	 · còn {0} tin
 10f0f361	Rung phản hồi · Haptic Engine
@@ -630,6 +641,7 @@
 143c04aa	Chạm
 144817ca	Sét đánh
 1449af58	Về Đài Loan
+144d6645	Tuần trò chơi
 14560a0c	Thông báo tức thì
 14607740	Chụp thiên văn thất bại, vui lòng thử lại
 1466a44c	Chuyển giữa vùng biển gần bờ Đài Loan, bờ đông và đảo xa
@@ -640,6 +652,7 @@
 148cdf1c	Buông rủ
 148eb568	Xong
 149af7a2	Vuốt khung ngắm sang trái hoặc phải để đổi chế độ. Ở chế độ Đêm, đặt điện thoại lên chân máy sẽ tự vào chế độ thiên văn (tối đa cộng dồn 5 phút). Chân dung làm mịn và trắng da trực tiếp, khi lưu sẽ thon mặt và to mắt. Ảnh tự lưu vào thư viện; nhấn ảnh thu nhỏ ở góc dưới trái để chỉnh sửa.
+149cc46a	Trang điểm
 14b3e48a	Bản đồ tâm chấn
 14ba39c6	Hơi ẩm
 14cda423	Tiếp tục cập nhật
@@ -652,6 +665,7 @@
 14f70ecb	Điều tìm được là người đã cùng bạn đi tìm.
 14fad8cf	Khi được nói ra, nó là của tất cả.
 14fef697	Bo góc
+15233ef5	Tài năng
 1535074d	Y tế & vệ sinh
 153ff5be	Tốc độ km/h
 154f6410	Bạn Q giờ có cảm xúc riêng
@@ -666,6 +680,7 @@
 15857417	Bị gió thổi
 159086b4	Các huyện/thành phố khác hiện chưa có dữ liệu cường độ dự kiến đáng tin cậy.
 159418eb	Bé Mưa
+159b21cb	Nó tỉnh rồi, có chuyện muốn kể
 159cc5b4	Dịch vụ vệ tinh tạm thời không kết nối được
 15a1e7c8	Dưới {0}%
 15a8aa7e	Thỏ gửi bánh nếp, cách dùng: mỗi ngày một miếng, cùng bạn bè.
@@ -682,6 +697,7 @@
 15f7eadf	Đếm ngược đến khi rung và cường độ dự kiến
 16191902	Sự kiện năm mới
 161e30f9	đám mây gửi cảnh báo tới điện thoại
+1622ad04	Mới lần này
 1629d811	Cường độ ước tính tại vị trí của bạn: {0}.
 162a080a	Cảnh báo
 162df092	Áo giữ nhiệt + áo dài tay dày
@@ -689,6 +705,7 @@
 1644b775	Mới
 1648f0e3	Ủ rũ
 164c5054	Vui lòng nhập tên việc
+1674f383	Chấm đỏ đã xem không còn ở lại
 1683b11f	Hướng
 16857ea8	Nhiệt độ cao nhất, Nhiệt độ thấp nhất, Chỉ số UV, Xác suất mưa 12 giờ, Hiện tượng thời tiết
 1688dbf9	Chúng tôi đã xây dựng lại nền tảng của ứng dụng
@@ -722,6 +739,7 @@
 173bb4b7	dài {0}
 173c1408	Ra ngoài nhớ mang đồ đi mưa
 173cc07b	Hãy đặt tên cho mục này
+173f9d18	Hôm nay muốn đi xa hơn một chút.
 17440768	Hằng tuần
 17480fee	Đến cuối
 174f8f14	Mây vẫn nói: “Tôi là tôi.”
@@ -729,6 +747,7 @@
 17641681	Kiểu má hồng
 176d4978	Kính trái tim
 177f15c6	Penang
+17871d8d	Thanh trượt tạo hình không còn bị chạm nhầm
 178eb7cb	Phát hiện rung lắc · cường độ {0}
 17937943	Trang phục:
 1797c2e6	Đang có cảnh báo nguồn nước
@@ -796,6 +815,7 @@
 1956e8b7	“Hai mươi năm trước tôi rẽ nhầm ở một ngã rẽ. Tôi tìm lại ngã rẽ ấy để xem phía bên kia.”
 1959c4ab	Quan trắc 
 19846fec	Tạm thời không lấy được dữ liệu hồ chứa
+1989c1fe	Ban đêm nhìn nhiều gấp đôi ban ngày.
 19987220	Xóa {0}?
 19a2b2a0	Rửa xe
 19af73f4	Marina Bay Sands, Singapore
@@ -850,6 +870,7 @@
 1b0ff6bf	Cảnh báo sương mù dày
 1b1489b3	Sóng lừng
 1b174935	Má
+1b17b470	Khu chợ bán âm thanh
 1b1a05d9	Ghi âm thanh
 1b1ee3d9	Mô hình Open-Meteo ước tính PM2.5 khoảng {0} μg/m³. Nhóm nhạy cảm có thể hạn chế hoạt động ngoài trời lâu. Đây không phải AQI đo chính thức.
 1b2235b9	Dùng vé quay 10 lần
@@ -864,6 +885,7 @@
 1b78c2f9	Khoảng cách mày
 1b82061a	Người lữ hành hỏi: “Dựa vào đâu mà các bạn tin một người lạ?”
 1b99a21e	Đổi camera
+1b9ade56	Muốn trồng gì đó rồi xem nó mọc lên.
 1b9ec171	Trang động đất
 1bbef931	Kính ria mép
 1bc0a0ca	Tải xuống bị gián đoạn
@@ -973,8 +995,10 @@
 1ee29f9a	Mã Tổ
 1ee362b4	Thêm vào địa điểm của tôi
 1ee8b5a0	Ở đây có:
+1eedd9c1	Chơi bóng {n} lần
 1efe8033	Gửi thiệp hỏi thăm qua LINE chỉ với một chạm
 1f027981	“Tôi không phải người. Tôi cũng là một ngày. Giống {name}, là ngày chẳng ai nhìn thấy.”
+1f0f467f	Ngồi yên mười lăm phút
 1f10f2f8	No bụng
 1f1592aa	Khoảng {0} sao/giờ
 1f1f5021	Một việc không ai thấy, không ai nhớ, có tính là đã xảy ra không?
@@ -983,6 +1007,7 @@
 1f56155c	Nhiệt độ sáu giờ tới
 1f5a2f2b	Có, phong cảnh là thật.
 1f5a5d2c	Thông báo
+1f5ed37d	{h} giờ
 1f5fd9fb	Bíp bíp
 1f66ac32	Trước khi ra ngoài
 1f750838	Chưa có xác suất mưa sắp tới; hãy xem radar và dự báo chính thức trước khi đi
@@ -999,6 +1024,7 @@
 1fd64323	Hai màu mắt
 1fdaff03	Khóe mắt trong
 1fe10b41	Điểm phát xạ chưa mọc
+1fed62a0	Bảy vị, mỗi ngày một thứ tự.
 1ff65e36	Biểu tượng theo giờ
 1ffe6399	Áp dụng cho trang chủ, địa điểm, tiện ích, thông báo, cập nhật trực tiếp và giọng đọc; chênh lệch nhiệt độ cũng được quy đổi.
 20034a4c	Nghe tiếng mưa
@@ -1016,6 +1042,7 @@
 208ed0e7	Lì xì
 208f31d8	Người lữ hành gật đầu: “Vậy bắt đầu từ tôi. Thật ra tôi rất sợ bóng tối.”
 20acd482	Kathmandu
+20b89c8c	Bông tuyết đầu tiên
 20c02fe7	Cảnh báo mưa lớn: mưa to buổi chiều
 20c27cc8	Người lái đò chào từng vũng nước, bảo đó là những bến cảng tí hon.
 20cc7574	Sức chứa {0} người
@@ -1114,6 +1141,7 @@
 236b005b	Thiếu trạng thái cảnh báo huyện thị
 2372542f	Cơn mưa quên rơi
 2379ea84	Tím bầu trời sao
+237b68c5	Lữ khách có thể là nam hoặc nữ
 237ed67c	Dubai
 238fa169	Giọng đọc phát lại lịch sử
 23935a6d	Theo dự báo mưa 15 phút
@@ -1131,6 +1159,7 @@
 2425fc1c	Celesta nhẹ nhàng rơi xuống
 24294e17	Cảm giác {0}°
 242ce217	Chưa cho phép · chỉ nhận thông báo
+2435cc85	Phòng thủ thêm 8%
 2438330a	Tạo lữ khách của bạn
 243ae76d	sao chổi Encke
 244c7b6d	Đọc khi nhận báo cáo động đất mới
@@ -1151,6 +1180,8 @@
 24cb2200	Hát
 24cc7305	Giờ chơi
 24e2c92e	Người đưa thư đặt tên cho mọi cánh cửa đi qua, kể cả cửa không có nhà.
+24e4ae7c	Dâu cầu vồng
+2502e932	Muốn chơi bóng, lần này cho tớ đá trước.
 2513485a	Cả những chỗ không thấy cũng đã dọn gọn
 254a4b84	Moskva
 25577e69	Cường độ lớn nhất lịch sử 921 theo huyện/thành phố (thang cũ);
@@ -1197,6 +1228,7 @@
 26b72399	Nắng có mây 26°
 26cb20f0	{1} sau {0} phút
 26cbd776	Ngày Nhà giáo
+26d2f0c6	Ưa sạch sẽ
 26d39db8	Địa điểm hiện tại
 26d8d400	Cuối cùng cậu cũng đến!
 26fca797	Kết thúc minh họa
@@ -1220,6 +1252,7 @@
 27740b9f	Gõ nhẹ khi vượt tốc độ
 277ca67f	Thực tế
 277e03e2	Viên nang kính
+27871231	Ngọn núi biết thở
 279653f1	Kết liễu!
 279d7e66	Đi dạo
 27a18a9c	Cảm động
@@ -1257,8 +1290,10 @@
 28997088	{0}: {1} · giám sát bên thứ ba ExpTech
 2899a49c	Đó là lời mời, không phải đồ vật.
 28a5d30e	Zhi Mang Xing
+28ac46fd	Nó không đến để đánh nhau, chỉ là lạc đường.
 28bbb65e	Nguyên bản
 28bcf4e1	Phát hiện · yếu
+28bfad31	Chạy đua với cái bóng
 28d50bcd	Fukuoka
 28d5f901	{name} giơ tay lên, ánh sáng lọt qua kẽ ngón, rơi xuống thành bảy màu.
 28d797cf	Cường độ ước tính tại chỗ cho buổi diễn tập này: {0}{1}.
@@ -1373,6 +1408,7 @@
 2c52b90b	Cảm nhận
 2c586662	Báo cáo động đất là ghi nhận chính thức sau khi động đất xảy ra, không phải cảnh báo.
 2c71640b	Cầu tám vòm Tam Tiên Đài
+2c830279	Trời mưa, khu vườn tự uống no rồi
 2c83c321	Hướng di chuyển
 2c96e7d8	Cân bằng trắng
 2c97a70b	Ngày mai hợp phơi đồ
@@ -1474,6 +1510,7 @@
 30119f25	Tháp kiểm soát sân bay Đào Viên
 301ce729	Sau khi báo cáo, màn hình chính, hoạt ảnh thời tiết và widget sẽ đổi thành thời tiết bạn thấy trong một giờ, đồng thời lấy lại quan trắc mới nhất.
 301ef0ae	Tối đa {0}
+30266755	Điều ước hôm nay
 3028330e	Hướng sóng đến
 302fc9d5	Huyện
 30352b86	Perth
@@ -1497,6 +1534,7 @@
 30d8880c	Thời gian đến ước tính trên máy
 30df89ec	Vui lòng chọn ít nhất một ngày
 30e1863a	Theo hệ thống
+30f9c9a6	Bóng bay khắp trời
 31030fee	Nhìn kìa, đám mây đó đi theo mình.
 310d4d33	{0}:{1} báo thức đang reo
 3112359a	hãy chấp hành đèn tín hiệu
@@ -1515,6 +1553,7 @@
 31878d6b	Mã hồ chứa
 319d5cb1	Diễn tập mô phỏng tình huống thật bằng màn hình cảnh báo toàn màn hình và âm cảnh báo, luôn ghi rõ là diễn tập và không thông báo cho người khác.
 31a3e0bf	đang mở dở vẫn quay lại và mở ngay trang khác
+31a8833c	Cả phố toàn bong bóng, bác đưa thư cũng trượt ngã.
 31ac914b	Ngày kia mới biết.
 31adb6fa	Thích bạn nhất!
 31af9849	Gần như lặng gió
@@ -1559,6 +1598,7 @@
 331ccd96	Âm nền thời tiết
 332b133c	Xác suất mưa khoảng {0} giờ là khoảng {1}%. Ra ngoài lâu nên mang đồ đi mưa gọn nhẹ.
 332fa6d7	Nhạc chuông hệ thống
+33307c78	Cỏ sao
 33343f3b	{0} ngày mai giảm mạnh {1}°
 33359a8c	Khôi phục mặc định
 3338c88f	Quái cầu tuyết dừng lại, trả bạn một mẩu tuyết nhỏ. Bên trong có một bài hát.
@@ -1581,6 +1621,7 @@
 339631bf	Khoảng {0} phút
 33a174f6	Có thể chuyển đơn vị nhiệt độ giữa °C và °F
 33a27ed2	Người thợ nhặt những lỗ thủng dọc đường cho vào túi: “Lỗ thủng cũng từng có người dùng.”
+33a48d00	Ngậm trong miệng sẽ nhớ mùa đông.
 33a8eb90	Hiệu lực đến {0}
 33aaa75f	Bụi bay
 33b7592e	Tốc độ gió gần đây khoảng {0} ki-lô-mét một giờ.
@@ -1606,6 +1647,7 @@
 345a6d6e	Cường độ và thời gian đến tại chỗ là ước tính trên máy. Hãy theo cảnh báo chính thức tại địa phương.
 345d2edb	Âm báo
 345ed071	Thông báo thử
+345efc1d	Muốn được ôm ba cái, không nói vì sao.
 34734b4d	Dự phòng khi ứng dụng không mở; truyền chủ đề FCM miễn phí có thể trễ do tiết kiệm pin, ngoại tuyến hoặc mạng
 3478938b	Trên đường có một hàng dấu chân, đúng cỡ chân người lữ hành, cả thảy bốn trăm lượt.
 347c8947	Rung siêu mạnh
@@ -1670,6 +1712,7 @@
 36a069c7	Nhà · {0}
 36a5d6e4	Giảm trong 24 giờ
 36ba4593	Ở nơi râm mát, tạm dừng hoạt động mạnh ngoài trời
+36bb961e	Sợ cũng không sao, cứ bước qua.
 36cdbac4	Ông đã ghé {0} rồi!
 36d1d48e	Bảng chia sẻ vào / ra
 36da9f5d	“Người kia là bóng trong gương của tôi, nó không chịu quay về gương.”
@@ -1696,6 +1739,7 @@
 3761a69a	Lạnh quá
 376b3414	Đọc cường độ, số giây và hướng dẫn tránh trú cho nơi bạn ở
 376e3bb2	Thời điểm mô hình hiện tại
+3770f611	Bẩn chậm hơn 30%
 37722ad9	Ngoài khơi Bố Đại, Gia Nghĩa
 377766de	Cảm nhận nóng lạnh của bạn
 377aa9b7	Âm nền thời tiết đã tắt
@@ -1714,6 +1758,7 @@
 37b582ca	Sợ nóng
 37bb0842	Baku
 37bb4078	Bắt đầu diễn tập
+37be52de	Lâu đói
 37c643b8	Nói chuyện
 37cb3864	Tần suất cập nhật thời tiết
 37cfad8d	Giao thừa dương lịch
@@ -1726,6 +1771,7 @@
 380e0389	Bạn giẫm phải dây giày, nó giận bỏ đi.
 38107ed2	Nóng chảy mỡ!
 3810e25f	Không mưa
+38267e23	Lá sương
 38269224	Himawari-9 kênh 3 khả kiến · khoảng 1 km · chỉ ban ngày
 38279b60	Thương nhân cáo trải đuôi làm khăn bàn, bày đầy hàng vô hình.
 382c58cd	{0} nơi trên toàn Đài Loan (dữ liệu mở của Cục Phòng cháy Bộ Nội vụ), tích hợp sẵn trong ứng dụng nên tra được cả khi mất điện, mất mạng; việc mở cửa thực tế theo thông báo của chính quyền các huyện/thành phố.
@@ -1756,6 +1802,7 @@
 38dd0611	Di chuyển bạn đồng hành hứng sao, né mây sấm
 38dd0e69	Tiếp theo: {0}
 39280750	Tết Trung thu
+3928ffd8	15 tài năng, nó thành thế nào là do bạn
 392f4fd4	Cảnh báo động đất · nguồn bên thứ ba · bản tin {0}
 39313b4c	Thời gian giữa các con sóng
 393188de	Kiểu thông báo
@@ -1956,6 +2003,7 @@
 3ef09a71	Nhắc mang ô khi khả năng mưa {0}%
 3efcbf72	Thông báo của ứng dụng ưu tiên thông báo tiêu điểm / Super Island; có lên đảo hay không vẫn do quyền hệ thống và kịch bản được Xiaomi duyệt quyết định. Khi không hỗ trợ sẽ hiển thị như thông báo thường để không bỏ lỡ cảnh báo.
 3eff85b0	Huyện Bành Hồ
+3f0ca52d	Mây đánh trống ở trên, người ở dưới vỗ tay.
 3f0ee424	Khâm phục
 3f185a75	Hiện không có bão nên chưa có xác suất ảnh hưởng. Khi có bão, đây sẽ hiện khả năng gió cấp 7 tại nơi bạn ở và từng huyện thị.
 3f1b9c76	Đọc quyền thực tế của hệ thống và trạng thái tác vụ nền. ENQUEUED chỉ có nghĩa đã lên lịch, không bảo đảm thông báo đúng giờ.
@@ -2001,8 +2049,10 @@
 40630d62	Không tìm thấy địa điểm. Hãy thử cách viết khác
 40644fca	Người chăn mây huýt sáo, ba đám mây thong thả bước ra sau núi.
 4082735b	Thông tin phiên bản OTA không hợp lệ hoặc quá lớn
+408836e9	Sổ hạt giống {n} / {all}
 409ee9b5	 · đã hết hiệu lực
 40a82f6f	Bản cập nhật này gồm một ngôn ngữ mới, tìm kiếm địa điểm tốt hơn và sửa lỗi:
+40b9708f	Sao băng rơi rồi
 40c1c404	☾ Đêm nhiều mây
 40d0f9df	Cường độ dự kiến theo khu vực
 40d3a7e6	Ký hiệu gió
@@ -2038,6 +2088,7 @@
 41c2e958	xoay góc nhìn bằng ngón tay
 41c884aa	Giao diện
 41cb8c8d	Nhìn xuống
+41cb9dae	Tóc vuốt phồng
 41cdd306	Buồn ngủ
 41d97e6c	Chưa có vị trí · hãy chọn khu vực trong cài đặt động đất
 41d9f07d	Có sẵn trên điện thoại, tốn ít dung lượng nhất
@@ -2091,6 +2142,7 @@
 43832b19	Mang áo chống nắng, mũ hoặc ô
 438ae61f	Còn {n} ngày
 438c4946	giới hạn {0} km/h
+439b5222	Thêm 1 trái tim mỗi điều ước
 43a20e4d	Chọn vị trí
 43a9885e	Có thể bị tiết kiệm pin ngắt · nên đặt Không hạn chế
 43adc62b	CWA · Cảnh báo bão trên biển
@@ -2128,6 +2180,7 @@
 4477b0bd	Tóc búi đôi
 447f60fb	Báo cáo động đất (không phải cảnh báo sớm)
 4486c2b9	Hành trình mới bắt đầu. Mọi người đều đi lại từ cấp 1.
+4489c774	Cắm trại hồi thêm 20% máu
 4492ada3	Dữ liệu sau động đất, không phải cảnh báo sớm động đất
 4495bf14	Thiếu
 44970505	Viên
@@ -2154,6 +2207,7 @@
 4535bd3a	Thời tiết, cảnh báo và cảnh báo động đất xuất hiện đúng lúc bạn cần.
 453aff39	cùng ngày năm ngoái {0}°
 4543d88e	Năng lượng
+4545fd1e	Muốn hứng sao đến mỏi tay.
 455064e8	\nGiảm nhanh nhất khoảng {0} giờ
 4553769e	Hiệu ứng xuất hiện cảnh báo
 455fac36	Chưa có dữ liệu độ ẩm
@@ -2188,10 +2242,13 @@
 4658adb1	6 mạnh
 465f8ebc	Cầu Tình Nhân Đạm Thủy
 468b729e	Phóng to bản đồ bão
+468c318a	Dã ngoại bất ngờ
 46904e11	Ngày nắng hoàn hảo
 46948708	Đau đau
+46c37c7a	{h} giờ {m} phút
 46c65bc4	Bạn đồng hành sao sáng
 46c86819	{0} · dòng thời gian dự báo
+46cdeeb7	Nhạc do gió mở.
 46cf4c00	Vũ khí
 46de705c	Đang tải bản đồ nền…
 46df2841	Tuyết Giáng sinh và ông già Noel, pháo hoa đếm ngược năm mới, đèn lồng Tết và nhiều hơn nữa
@@ -2302,10 +2359,13 @@
 4adec52f	Đo tốc độ trung bình
 4af0c837	Cơ quan Khí tượng Nhật Bản JMA
 4b051d07	Giọt mưa (cổ điển)
+4b091bcd	Chưa xong
 4b1083b7	Rất oi bức
 4b12161f	Hoàng hôn
+4b1efe6a	Thư viện cá voi
 4b3610a5	Hai bên
 4b3c4b06	Đánh thức mọi người, cùng đối mặt.
+4b44e78c	Đánh bại {n} quái vật
 4b455bb8	\nNước ngoài: {0}
 4b4ff0bb	Dự báo mới nhất của CWA · nhấn vào bão để xem dòng thời gian
 4b568b9f	Dưới đáy giếng có người hát giai điệu bạn ngân nga hôm qua.
@@ -2336,6 +2396,7 @@
 4c137f91	Lúa mì
 4c185bb2	Dịch vụ radar tạm thời không kết nối được; bản đồ vẫn thao tác được và bạn có thể thử lại
 4c231f06	Trời lạnh: giữ ấm và chú ý người già, trẻ nhỏ.
+4c24d840	Tóc đuôi sói
 4c2c02d1	12 giờ tới hầu như không mưa
 4c303181	Đặt ngày hết hạn
 4c36b618	Liên hoàn, tụ lực, né đòn và đỡ đúng thời điểm
@@ -2362,6 +2423,7 @@
 4d16756d	Nhiệt độ cao thấp chưa đồng bộ
 4d204162	Ngoại lệ Không làm phiền
 4d24cee4	Hơn 70.000 câu chuyện liền mạch, nhớ từng lựa chọn của bạn
+4d24e276	Hòn đảo không tên
 4d2d73ea	Giữ chặt chân bàn đến khi hết rung
 4d331f8f	Đến mỗi ngã rẽ trưởng ga lại xướng tên ga, ga nào cũng là “Chưa Tới”.
 4d57552f	Hoàn thiện bản dịch mọi ngôn ngữ; tên địa điểm hiển thị thống nhất, Hồng Kông và Ma Cao theo tên
@@ -2384,6 +2446,7 @@
 4de6e9c3	Sự kiện Tết
 4df5022d	Thử rung 10 giây · thay đổi như thực tế
 4dfa65d9	giúp thao tác hằng ngày mượt mà và ổn định hơn
+4e062a59	Cánh cửa bầu trời
 4e093c69	Cảnh báo & tin cảnh báo
 4e0a5c89	Địa điểm & đi lại
 4e0e1532	Dải sáng tiến độ
@@ -2402,6 +2465,7 @@
 4e5dec98	cảm giác oi ẩm
 4e6749ae	Kết thúc minh họa sớm
 4e6927f7	Quái cầu tuyết là những ngày bị xóa, lăn vào nhau mà lớn lên.
+4e6f4e61	Dấu chân đi nửa đường thì rẽ lên trời.
 4e7db582	Đã nhận cảnh báo động đất · đề phòng rung lắc mạnh
 4e8f8631	Tỷ lệ trữ nước hồ chứa, cảnh báo ngập lụt và lũ bùn đá
 4eaa2e0f	Chấm xanh dương là bạn, chấm xanh lá là nơi sơ tán; nhấn để xem. Kéo để di chuyển, chụm hai ngón hoặc nhấn đúp để phóng to; góc trên bên phải đổi được kiểu chuẩn, vệ tinh, địa hình và chồng lớp AED, cửa hàng tiện lợi, trụ cứu hỏa.
@@ -2423,6 +2487,7 @@
 4f0ba5bf	Đông chí
 4f0d6792	Chữ điểm ảnh trò chơi cổ điển
 4f1654a9	Độ cao trung bình của một phần ba số sóng lớn nhất
+4f20b9f4	Hái được rồi
 4f23456b	Hiện không có rung lắc rõ ở đâu
 4f2a7d08	Chia sẻ
 4f2ae91e	Mưa vừa
@@ -2433,7 +2498,9 @@
 4f57e6d0	Cài đặt camera
 4f67ed94	Rực rỡ
 4f6b11ba	Tên
+4f7871d4	15 sự kiện bất ngờ, nói đến là đến
 4f79f40e	Tên nơi sơ tán
+4f812dc0	Tuần làm vườn
 4f839bb7	Vuốt ve mình thêm đi~
 4f86c8fd	Độ dày ngực
 4f87ebb8	Năm trăm ngọn đèn lần lượt sáng lên. Ngọn hải đăng cũng quay lại, soi đường về nhà.
@@ -2479,6 +2546,7 @@
 50898d52	Áo vải bông
 50992cc0	 · ảnh cũ hơn
 50a1a295	Live Updates Android 16
+50a6cd81	Nuôi dưỡng có thêm điều ước, khu vườn và giấc mơ
 50aa64b1	Không có dữ liệu
 50af2dd6	Sáng, chiều, tối mỗi buổi một việc. Việc làm nhiều nhất sẽ thành tính cách.
 50b4dec7	Kỷ lục {n}
@@ -2524,6 +2592,7 @@
 520e4089	Xinzuoying
 520f3cdf	{0} đến {1}
 52126c71	Thời điểm đỡ và né rộng hơn
+52137576	Hứng {n} ngôi sao
 52142a0f	Trạng thái EEW/RTS, cường độ trạm, gia tốc, tâm chấn và sự kiện trước đây
 5226e40d	Ghi chú (không bắt buộc)
 5232ffe7	Báo cáo động đất mới nhất · {0}
@@ -2577,8 +2646,10 @@
 53994f3a	Chuyển màu đuôi tóc
 53ab7788	Thành phố sân bay
 53b6d6cc	Độ dài cánh tay
+53b7e560	Áo choàng và tóc đung đưa tự nhiên theo bước chân
 53be7edd	Tủ đồ đầy ắp
 53c45e87	Giả vờ vô tội
+53ca5c72	Tóc mai ngắn
 53ce0d72	 Tâm chấn
 53ebfa6c	dáng đi và chạy tự nhiên hơn
 53ed7dc0	Lỗ mũi nhỏ
@@ -2617,6 +2688,7 @@
 54f00368	Khí áp giảm nhanh, nguy cơ đau đầu, đau khớp cao; người hen suyễn hoặc chấn thương cũ dễ tái phát hãy chuẩn bị trước và tránh quá sức.
 54f1a938	Mày mảnh
 54f6c21a	CWA · báo cáo động đất mới nhất
+54fe9394	Nó chưa từng mơ.
 550de5ee	Dùng ở hầu hết nơi, gồm Đài Loan, Hồng Kông, Nhật Bản, châu Âu
 551b93d1	Người lữ hành lại ngẩng lên chào bầu trời. Hôm nay trời đáp lại bằng một cơn gió.
 552b6244	Khó nhìn: đôi bên đôi lúc hụt, báo trước ngắn hơn
@@ -2639,6 +2711,8 @@
 55d53d25	Bản tin trước
 55e43d07	Đau quá
 55f47ffd	Khăn đỏ
+55fa7902	Dàn hợp xướng đèn đường
+55fbe114	Tuần bong bóng
 55fda64d	Tạo bạn đồng hành
 56072393	Xóa điều kiện này
 560a37e5	Nguồn báo đang bảo trì
@@ -2656,6 +2730,7 @@
 5672fb1d	Hiện đầy đủ màn hình báo thức cả khi khóa máy
 56731f91	Da
 5673797f	Thời tiết hôm nay: 
+56813703	Muốn gặp chuyện lạ.
 568983d2	Bạn giơ lá thư lên ánh sáng. Khoảng trống giữa các chữ dường như nhiều hơn cả chữ.
 5696436c	Có thể mưa trong 1 giờ tới
 569a1a3b	Phi công khinh khí cầu đeo kính râm hô to: “Thiếu một người ngắm cảnh!”
@@ -2679,6 +2754,7 @@
 56fe890c	Ủng hộ thinn-khì
 5704bdb5	Khi cánh cửa khép lại, bạn nghe phía sau còn rất nhiều cánh cửa lần lượt mở ra.
 570634ff	Bóc quả cuối cùng, bên trong đúng ba múi to hơn hẳn.
+570a4eba	Xu và kinh nghiệm từ trùm nhiều hơn 30%
 57188db4	Đã kết thúc minh họa thời tiết 10 giây
 5726b439	Khăn đan xong, vừa đủ cho ba người quàng chung.
 5729a6e8	Dừng chụp liên tiếp
@@ -2702,6 +2778,7 @@
 57b01995	Hơi mát; thêm một lớp là đủ
 57b20d0b	Ngày mai · hôm nay mặt trời lặn {0}
 57b5335a	Đang có hiệu lực
+57b7e784	Nhật ký
 57ba1a51	Kiểu Nhật
 57bcc91d	“Không tới cũng phải quét, lỡ có ai muốn quay về.”
 57c53945	Ước tính mô hình trên máy · chưa hiệu chỉnh địa điểm
@@ -2800,6 +2877,7 @@
 5a2d720d	Diễn tập động đất máng Nankai
 5a2f2a31	Rung lắc mạnh
 5a4cdc1b	Đông Đông Bắc
+5a4ecf2a	Đã nhận quà
 5a54d100	Bảng đối chiếu
 5a5689cd	Giữ chỗ trước đã
 5a57b174	Sắp đi rồi: {0}
@@ -2857,6 +2935,7 @@
 5b84d4f2	Chưa chọn
 5b8ca00b	Đây là đếm ngược minh họa một phút, tự biến mất khi kết thúc
 5b920fa0	Nhìn là nhớ
+5b942e21	Cầu thang trên mây
 5b9c6c6a	Đen trắng
 5ba17b08	Ngoài phạm vi mô hình thời gian truyền · chờ nguồn
 5ba9e8a0	Đang dùng: {0} · áp dụng cho thông báo mới sau khi đổi
@@ -3023,6 +3102,7 @@
 61283f0e	Quay 4K
 612bbaa5	Huyện/thành phố cho nghỉ học
 6130120b	chữ số và biểu tượng tạo từ các điểm sáng rõ nét hơn
+61320336	Tuần ẩm thực
 613c3bef	Ô cửa sổ
 614a8551	Chú ý sấm sét và mưa lớn
 615403e1	Nơi làm việc / trường học
@@ -3031,6 +3111,7 @@
 617d9ec2	Sợ cả lạnh và nóng
 61817f9c	Tiết Thanh minh · tưởng nhớ tổ tiên
 6183f557	Báo cáo {0}
+61947bae	Nó rơi thật chậm, như đang tìm ai đó.
 6199be10	Quận Tín Nghĩa · Mưa 60%, mang ô
 61a25e84	Đường đi của bão & quỹ đạo chính thức
 61a34c5f	Hạt
@@ -3048,6 +3129,7 @@
 61f2a227	Đang lấy dự báo khí áp…
 61f7b4df	Bo tròn
 61fba7fe	Đã nhận bữa ngon, no bụng code tiếp!
+62163283	Người nhận là hai chúng mình.
 62187a27	Vị trí người dùng
 621e77e5	Không cần
 62210943	Nhạc trưởng gửi tấm vé: “Sáng sớm mai, buổi diễn đầu của bầy chim.”
@@ -3113,9 +3195,12 @@
 63fd4139	Phòng chống thiên tai & nguồn nước
 63fe661f	Đồng hồ, ngày và vài giờ tới
 6403f1bc	Chiều nay
+641d3d7f	Tìm hiểu chòm sao
 64350ddc	Cường độ {0} trở lên
+643bdb80	Dễ nhặt được trang bị hơn
 64427ce4	Đêm có tiếng gõ cửa. Ngoài cửa là một làn gió, nó bảo chỉ muốn chắc rằng có người.
 64575192	Nhân viên nhà ga quét dọn sân ga không có tàu nào tới.
+645c3957	Trồng gì đó
 647967f0	Guangfu
 647bcf7e	Cập nhật thời tiết tiện ích ngay
 648126cd	Ngân nga
@@ -3178,6 +3263,7 @@
 65d3b3e9	Bộ máy mặc định của hệ thống (có thể là Google)
 65dd5e94	Kết thúc phát lại
 65e05c1c	Hạt dẻ
+65e802f0	Tuần dũng cảm
 65f92759	Cười toe toét
 65fcbd09	Xóa
 6612f678	Đòn mạnh
@@ -3319,6 +3405,7 @@
 6a810d8c	, giới hạn đoạn này {0} km/h, chạy đúng tốc độ
 6a88716b	Long Cang
 6a8ef22d	Đang tải dự báo mưa 15 phút…
+6a91242b	Luống hoa trống
 6a948097	07:00 Chạy bộ sáng
 6a97e505	30 phút
 6a997537	Jazz bên cửa sổ mưa
@@ -3415,6 +3502,7 @@
 6d7fb886	Cảnh báo toàn màn hình
 6d8490d2	Quan trắc: CWA · Dự báo: Open-Meteo
 6d85c9fd	C:{0}° T:{1}°
+6d886583	Chủ đề tuần này
 6d89d771	Xúc cảm tự nhiên
 6d902357	Đóng cài đặt
 6d9e00a9	Lo lắng
@@ -3435,6 +3523,7 @@
 6e1e334e	Lần thứ hai ngẩng lên
 6e2088ea	Tây Tây Bắc
 6e2d00c7	Bật · {0}
+6e33523a	Cùng bộ tạo hình chi tiết từng sợi tóc, thêm sáu kiểu tóc ngắn
 6e338c90	Buổi sáng không ai nhớ
 6e3e39bf	Áo giữ nhiệt + áo len hoặc áo dài tay dày
 6e49f753	Chưa đặt khóa API của CWA
@@ -3451,6 +3540,7 @@
 6e9bb9bd	−1 giờ
 6eb5d5d8	nâng cao hiệu năng và tốc độ phản hồi
 6eb9315f	Tắt nhắc bằng giọng nói
+6ec13b76	Lúc gieo xuống, hoa đã nở một nửa.
 6ec34c06	Cơn gió không phương hướng
 6ec6e386	Tây Bắc Thái Bình Dương
 6ed176de	Thủ thư có cặp gạc treo đầy thẻ đánh dấu sách, khẽ nói “suỵt”.
@@ -3461,6 +3551,7 @@
 6ee5a1d0	Không gửi được, hãy bật thông báo.
 6ee90d79	Nơi bạn ở nằm trong vùng cảnh báo: hạn chế ra ngoài, cố định cửa sổ và đồ ở ban công.
 6ef217d3	Zhuifen
+6ef76b63	Nhận quà
 6efcff4b	Độ đậm chữ
 6f07026d	Rèn thành công!
 6f0ddae5	Sắp xong.
@@ -3493,6 +3584,7 @@
 7038d0a2	“Giá bao nhiêu? Nó nằm đây một vạn năm rồi, hỏi thế thất lễ quá.”
 704db509	lần cảm nhận rõ
 704fc6a8	Khung hình trung gian của radar mưa và ảnh vệ tinh
+704fc9ec	Lữ khách cũng có thể là nam
 7058a291	Bật sáng màn hình khi đạt ngưỡng
 7059cd74	để công bằng, ai cũng đi từ cấp 1
 706ec8c5	Tình ca bình minh
@@ -3506,6 +3598,7 @@
 70c321ae	Loại mưa cần báo
 70c67874	Nội dung thông báo
 70cacae9	Ba tiếng thủy tinh lên xuống
+70d1d8ec	Tuần mơ mộng
 70d751d0	Cảnh báo EEW nhận gần đây
 70e935e1	Quan trắc radar trực tiếp · dự báo mô hình ba giờ
 70eac51f	Giọt mưa có thể đóng băng khi chạm đất. Đường ướt và cầu rất nguy hiểm; tránh lái xe khi không cần thiết.
@@ -3584,6 +3677,7 @@
 736f7624	Hướng dòng chảy
 73868d91	Của người đã quên, chỉ là gửi nhờ thôi.
 738d646a	Ví dụ: Mẹ, Ông
+7397450d	Tối nay muốn mơ thấy gì?
 739ba771	Đã cài 
 73a12cd7	Cập nhật toàn quốc chưa xong; đang hiện dữ liệu bộ nhớ đệm. Hãy kiểm tra thời gian thông báo.
 73a79a44	Đuôi ngựa lệch
@@ -3629,6 +3723,7 @@
 74fe3b91	Báo thức toàn màn hình
 75081094	Gò má
 750b6da1	Tự động đổi màu theo từng tiện ích và bầu trời lúc này; Kính mờ và Màu đơn áp dụng cho mọi tiện ích.
+753072bb	Nó đã ghi nhớ, tối nay sẽ ngủ ngon.
 753fb0c3	Chấm nhỏ
 755017c9	Bám chặt
 7567ef6c	Hiển thị trên kính lái (phản chiếu)
@@ -3643,8 +3738,10 @@
 75bbf12f	Chống rung
 75bc145b	Th 3, 17 thg 11
 75c371c3	Đang dừng tại {0}
+75cbd073	Điều ước
 75d35f10	Màn hình chính & đời sống
 75dc1a92	Seattle
+75dd7096	{name} nói không sợ, rồi nắm tay áo bạn cả đêm.
 75e74a4d	Nhiệt độ thấp nhất ngày mai ở {0} khoảng {1}°, thấp hơn hôm nay {2}°, nhắc mặc thêm áo.
 75ebc7e1	Tập trung
 75ee2dbc	Trên bản đồ có một chỗ trống, la bàn chỉ vào đó và cười mãi.
@@ -3667,6 +3764,7 @@
 76b34bb8	Mở ứng dụng để đồng bộ dự báo theo giờ
 76b37c1a	Tinh tế
 76b65ad6	Bụi sao ngân hà
+76bc26a5	Muốn học một điều mới.
 76c26e25	Đường sắt rừng A Lý Sơn
 76cfc8e5	Cùng nguồn dữ liệu
 76d066ea	Khả năng mưa
@@ -3751,6 +3849,7 @@
 796674b6	Đã nhận cảnh báo động đất
 797275f0	Một phút dư ra
 7985045b	Sóng thần
+79919cb5	Vườn
 799ef867	Bố
 79a626f2	Chưa bật
 79a68973	Theo cài đặt màn hình chính, tiết kiệm pin và giảm hiệu ứng chuyển động
@@ -3781,11 +3880,13 @@
 7ab0ee85	Người chăn mây viết: “Mây con biết mưa rồi, chỉ ba giọt, mà tự hào lắm.”
 7ab90808	Mát hơn hôm nay {0}°; mang thêm một lớp áo
 7ac8fd84	Dùng phương thức thanh toán trong tài khoản Google của bạn
+7ad7ae35	Khắc tinh của trùm
 7ade249f	Người sưu tầm gửi thư, trên tem in bóng lưng của chúng ta.
 7afd5888	Báo cáo chính thức của CWA
 7affd689	Âm lượng âm nền là 0%, kéo sang phải để bật
 7b0c07f2	Phát nhạc ngày lễ vào Giáng sinh, Năm mới, Tết, Trung thu và Halloween
 7b130401	Bánh ú
+7b1d84e1	Muốn tắm cho thơm tho.
 7b3d0527	Hình quạt
 7b3feb2d	Có một đoạn nhạc kéo mãi không liền, người chơi đàn bảo ở giữa thiếu một người.
 7b470996	Tính từ radar của cơ quan khí tượng và mọi trạm đo mưa ở Đài Loan
@@ -3867,6 +3968,7 @@
 7d59cf7f	{name} nói: “Mình nhớ ra rồi. Mình là ngày bạn cúi đầu.”
 7d5ade6d	Đã xong
 7d61a4ab	Điểm sáng
+7d61f7e1	Ngoài trời mưa, khu vườn cũng được uống nước
 7d812fcd	8K quay theo số khung hình điện thoại cung cấp
 7d8cd1ab	Hãy định vị hoặc thêm thành phố trên màn hình chính trước.
 7d917df6	cất giữ diện mạo bạn thích
@@ -3878,6 +3980,7 @@
 7da5c004	Cỡ hoa văn 2
 7da69425	Cảnh báo nhiệt độ thấp
 7da6d1f0	{name} trở thành một bé {word}.
+7da9cd33	Đầu đinh
 7daf701c	 · mưa giờ tới {0}%
 7dbcf214	 · {0} {1} lần
 7dc3d85c	Khí áp
@@ -3934,8 +4037,10 @@
 7f981aed	hoạt ảnh ở phần cài đặt và các trang tính năng nay được vẽ trực tiếp bằng hàng nghìn điểm sáng
 7f985c7b	Nghiêm túc
 7fa1341c	Kết thúc giờ yên lặng
+7fb2febb	Chơi {n} ván trò chơi nhỏ
 7fbdddcd	Bắc Đông Bắc
 7fbe3eca	Tinh linh giọt mưa ôm gối ngồi giữa đường, thấy có người đến thì nước mắt lại rưng rưng.
+7fc11022	Tắm {n} lần
 7fc20de5	Thành phố
 7fc549b7	Nó cắn bạn một miếng, thật đấy.
 7fc8aee0	Xác suất mưa trong {0}: {1}%
@@ -3967,6 +4072,7 @@
 80bdec22	7 ngày tới
 80c1453f	Trung bình
 80c649c6	Trên đất có một vệt lăn rất rộng, in hình chiếc chìa khóa, nửa cái bàn và một chiếc giày.
+80cd6958	Vuốt ngược
 80d3ad23	Google Play hiện không thể hoàn tất thanh toán. Vui lòng thử lại sau.
 80d4fcc8	Tóc mai vểnh
 80dcc616	Nhiệt đới
@@ -4031,6 +4137,7 @@
 82fbc33e	Trăng khuyết
 82fee977	Đã định vị tại {0}, cập nhật thời tiết xong
 8300942d	Xóa
+8300c092	 {n} trái tim
 83079118	Chùa Wat Arun, Bangkok
 831f56fb	Trang phục hôm nay
 83206960	Khí áp tâm bão
@@ -4044,6 +4151,7 @@
 8363a68a	Thông báo trạng thái
 836b57de	Đường đẳng nhiệt
 83769e07	Khoảnh khắc Vua Bão ngồi xuống, gió bên ngoài lặng hết. Hóa ra ngài chỉ cứ đứng suốt.
+837bdd22	Lá thư gửi tương lai
 83873fb3	Đã tạm dừng tải, có thể tiếp tục
 83aff03f	Khi khóa màn hình, cảnh báo động đất và báo thức sáng lên ngay
 83b1efd0	Mơ
@@ -4053,6 +4161,7 @@
 83da056a	Vĩ độ
 83de4464	Đang bay
 83e9ba79	Âm báo: tắt tiếng
+83f7e26e	Hãy chọn một lữ khách. Gương mặt, tóc, vóc dáng và quần áo đều chỉnh được ở bước sau.
 83fa72e0	Oi hơn thực tế {0}°
 84017356	Chênh lệch nhiệt
 84018731	Đường cảnh báo
@@ -4119,9 +4228,11 @@
 85d86262	Vận may đánh rơi
 85dd54be	Cầu vồng không ai thấy có từng tồn tại không?
 85e3c921	{0} giây
+85e9b318	Một cú máy, từ đầu đến cuối vẫn là trang đó
 85f59300	Áo khoác dày và khăn quàng; giữ ấm
 85ffbf0d	Đài Bắc 101
 860a002e	Gangshan
+8612e328	Nghe nó kể
 8617cffe	Không quảng cáo
 861bb694	Người thắp đèn thắp từng ngọn một, nhưng là thắp cho đom đóm.
 8621647a	San Juan
@@ -4165,9 +4276,11 @@
 87ee9e67	Đổi đơn vị khí tượng
 87eec75c	Mở ứng dụng
 87f2f73c	Đang kiểm tra
+87fa68be	Mái ngắn rẽ lệch
 87feb240	Duy trì vận hành và phát triển
 880be027	Miệng nhỏ
 880f0d12	Đợt thứ hai mưa đến sau khoảng {0} phút
+8814f5ed	Tuần này, con đường tự dài ra.
 88218876	Đã phát hết quà
 882a198a	{0} cường độ dự kiến {1}.
 882f4d41	Philippines
@@ -4193,6 +4306,7 @@
 88ca72b4	Dữ liệu thời tiết
 88e8e75d	Trăng trốn sau mây rồi, nghỉ ngơi đi nhé
 88e95f7a	Vùng biển Kim Môn
+88eaadf8	Thương nhân lữ hành
 8904044f	Má cháy nắng
 890596fa	Gần Đài Loan
 89140033	Tinh thể sấm
@@ -4204,6 +4318,7 @@
 896c6553	Mấy ngày đó chạm bạn đồng hành sẽ gặp trò đùa bất ngờ. Đổi sang “Thế giới đảo ngược” để thử ngay.
 8970b332	Cáp Nhĩ Tân
 897ba291	Đang mưa rồi vẫn báo cho bạn
+897e17c5	Không biết ai đổ cả túi bóng ra.
 89920500	Từ Android 16, Pixel và các máy Android gốc có thể đặt tiện ích trên màn hình khóa: mọi tiện ích thinn-khì đều dùng được và ẩn nội dung riêng tư theo cài đặt trên. Xiaomi, OPPO… tự quản lý màn hình khóa; hãy dùng trạng thái thời tiết trên màn hình khóa trong Đảo và Live Updates.
 899811e9	, đã chọn {0}
 8998f655	Hôm nay khô ráo và nắng, phơi chăn thôi
@@ -4240,6 +4355,7 @@
 8a73a155	Chưa nhận cảnh báo mới
 8a750915	Bản sao giấy tờ tùy thân, sổ tiết kiệm và hợp đồng bảo hiểm
 8a872171	Bên phải
+8a8ce8a9	Học thêm được 20% mỗi bài
 8a8d0e51	Saipan
 8a8f53cb	Độ C °C
 8a9486f9	Kết nối radar chưa hoàn tất, hãy thử lại hoặc mở radar tương tác bên dưới.
@@ -4290,6 +4406,7 @@
 8ba590f8	Trời âm u
 8bb0bd7b	Đi làm bằng xe máy hãy mang áo mưa vừa người, đi chậm khi đường trơn; khi có dông hoặc gió mạnh nên cân nhắc lùi giờ đi.
 8bb6d3a3	Bờ biển
+8bb9a7cd	Nó bảo thời gian không hỏng, chỉ mệt thôi.
 8bbcbb33	Cùng một đám mây
 8bc65aaa	hãy chú ý tốc độ
 8bc7058d	Không mở được trình cài đặt
@@ -4308,6 +4425,7 @@
 8c37a11e	Đang kiểm tra cập nhật phần mềm…
 8c387905	Không mở được cài đặt báo thức chính xác
 8c3ba62d	Chòm sao
+8c3ce630	Tóc xoăn ngắn
 8c4ad244	Vị trí miệng
 8c4ff3cc	Thợ pháo hoa cầm que pháo bông: “Cái lớn để Tết, cái nhỏ để hôm nay.”
 8c7afb62	Tóc ngắn
@@ -4320,6 +4438,7 @@
 8c99dccb	Sống thông minh
 8c9eff25	Đang chờ dữ liệu hợp lệ
 8ca6c333	Mũ mưa vàng
+8caa6ff3	Hòa nhạc sấm
 8cb5b456	Reo sau {0} giờ {1} phút
 8cc07a7b	Thời tiết tại địa điểm và giờ của lịch
 8cde7e25	✚ Tâm chấn
@@ -4350,6 +4469,7 @@
 8d6cb842	Điện thoại này không có giọng tiếng Trung dùng được. Vào Cài đặt hệ thống › Chuyển văn bản thành giọng nói để cài giọng tiếng Trung (Đài Loan) của Dịch vụ giọng nói của Google.
 8d7d4eb3	Hai giọt nước tròn trịa
 8d873b66	Tiếng sấm nhẹ dần, như có ai vỗ tay bên cạnh.
+8d9196df	{n} trái tim
 8d9259e4	Dữ liệu đã cũ
 8d9a59ad	tính trực tiếp từ radar CWA và mọi trạm đo mưa ở Đài Loan
 8d9f291c	Người yêu
@@ -4367,6 +4487,7 @@
 8df36ed4	Mang áo khoác mỏng, dùng trong phòng lạnh và buổi tối
 8dfc7838	Cải tiến
 8dff4345	Hoàng hôn chưa xảy ra
+8e040ca7	Hoa chuông mưa
 8e08f2b8	Hình mờ
 8e0a7029	Đã xong kế hoạch hôm nay
 8e0ddd6f	Bản đồ, {0} địa điểm
@@ -4391,6 +4512,7 @@
 8ea1f15f	{0} phút
 8eb02941	Số {0} 
 8eb528c8	Năm mới cũng mong được giúp đỡ nhé!
+8eb5da21	Lòng hiểu lòng
 8eb8baa5	Sau {0} giờ
 8ec0c0ad	Cập nhật trực tiếp cho cảnh báo, mưa sắp đến và chế độ lái xe, không phát âm thanh
 8ec42652	{0} / {1} vạn tấn
@@ -4426,6 +4548,7 @@
 90273f4a	Người gác gửi chiếc chìa khóa: “Cổng chưa bao giờ khóa, đây là quà lưu niệm.”
 902afacd	Phiên bản này đã được cài. Hãy kiểm tra cập nhật lại.
 904996a1	Chỉ lấy chữ
+905811bd	Kỹ năng mạnh hơn 8%
 905f5256	Đang trong giờ yên lặng: trời mưa cũng không báo.
 90636f72	Wellington
 90652098	Đấu trường La Mã, Rome
@@ -4433,6 +4556,7 @@
 9069d8e9	Giám sát động đất trực tiếp vẫn tiếp tục; đã bỏ ghim
 9077a01f	Các bạn đi qua cùng một cái cây lần thứ ba. Cây hơi ngượng, lấy lá che mặt.
 907b6b91	Hôm nay hơi nóng, mặc thoáng mát
+907ed34d	Ngày lễ
 908ab9cd	Thêm thời tiết lưu gần nhất vào đảo
 90a2f829	Sở thích: {0}
 90aa280c	{food}, ăn vào được thêm kinh nghiệm
@@ -4455,6 +4579,7 @@
 915e1dfa	được liệt kê sau mỗi trận
 91658bb3	Dưới
 91704344	Rưng rưng
+91768268	Gục xuống rồi đứng dậy với 85% máu
 9180d560	Hôm nay {0}–{1}°
 918132ba	84 người qua đường cùng bạn lên đường
 9182092a	Bên đường có máy bán hàng hỏng, bên trong vẫn sáng đèn.
@@ -4529,6 +4654,7 @@
 93ae4bc5	Thời tiết đẹp
 93b34cda	Chạm để tiếp tục
 93b75007	Hứng bông tuyết
+93bc7391	Tưới nước
 93c14ecb	Công cụ
 93c5f1f9	Reykjavík
 93cc91e4	Tạm thời không lấy được dự báo 11 ngày
@@ -4568,6 +4694,7 @@
 94de23a7	Âm lượng bằng 0
 94e03d98	Chim công
 94e0901a	Gửi lời hỏi thăm thời tiết
+94e51266	Tớ ngồi trên bụng nó, nhấp nhô suốt đêm.
 94e9f741	Truy vấn thất bại
 94eb754a	Seoul
 94fd8ede	Chất lượng {0} · {1}
@@ -4576,6 +4703,7 @@
 950f0cda	Live Window
 9517b7d2	Khoảng {0} phút nữa có thể bắt đầu {1}, xác suất {2}%
 951c40f9	Hiện không có đường đi xoáy thuận nhiệt đới chính thức để hiển thị
+951d8e05	Tiện ích chính là người bạn bạn đã nặn ra
 95248df6	Nháy mắt
 9528e621	Thông báo trực tiếp trên Samsung hiển thị lại thinn-khì; sửa chồng chữ tiện ích, mượt hơn, và bắt được vài con bọ
 9535dd54	Sau khi tìm, nhấn vào tên địa điểm để chọn; chọn xong mới nhấn được "Xong".
@@ -4608,7 +4736,9 @@
 95fab0fe	Hiện không có cảnh báo cho huyện/thành phố của bạn.
 961527ae	Độ ẩm tương đối hiện khoảng {0}%. Ra ngoài nên uống thêm nước.
 961b09a9	Đã bật, sẽ báo trước khi thay đổi
+96220ff4	Gió bong bóng
 9623a2ae	Mèo con
+962ac93b	Dấu chân trong sương
 96302cfa	Cường độ trạm bên thứ ba từ 2 · cần 3 lần xác nhận liên tiếp
 963335b6	Sáng mai có thể mưa, mang ô khi ra ngoài.
 9637d64b	Đường đi của bão & cảnh báo
@@ -4651,6 +4781,7 @@
 9764e87d	Pin còn 1%…
 976a6fad	Thân
 976c9f2c	Ngày lặp, nhạc chuông và báo lại
+9773e4ce	Đi dạo {n} lần
 977631e5	Số giờ giông
 9787c51a	Một con diều bay ngang cửa sổ, đuôi buộc mẩu giấy: “Mình khỏe. Trên này gió lớn lắm.”
 979520ef	Đang dùng
@@ -4683,6 +4814,7 @@
 98325fef	Chữ POP vẽ tay dễ thương
 98345ce5	Sáng tối chênh {0}°, dễ bị cảm lạnh; mang thêm áo khoác
 9835b101	Ai cũng mang ô, nhưng không ai ngẩng lên nữa.
+983fce41	{name} uống mấy ngụm nước mà vẫn nói: lần nữa đi.
 984c9b08	Mô hình Open-Meteo cho thấy độ dày quang học sol khí hoặc tín hiệu bụi có thể cao. Sol khí là các hạt li ti lơ lửng trong không khí; điều này không có nghĩa đang có bão bụi. Hãy kiểm tra trạm của Bộ Môi trường để xác nhận.
 984df104	Lịch
 9850fce4	{0} địa điểm · chạm để lưu và xem
@@ -4692,6 +4824,7 @@
 98737519	Âm thông báo hoạt động trở lại
 98837327	Chọn mẫu hoặc tự tạo
 98870871	Vị trí mũi
+9889a945	Không chịu thua
 9890752e	Tròng mắt
 9899d683	Phát lại
 989f06ac	Mắt sói
@@ -4711,8 +4844,10 @@
 99173b66	nên cảnh báo chưa thể hiện.
 99395945	Trở lại cân xứng
 99397a4a	Ổn định
+993ec41e	Bác soát vé bảo lỡ ga cũng không sao, hôm qua dài lắm.
 994a03c9	Thời điểm dự báo
 995f25b8	Rio de Janeiro
+997bddee	Nữ
 99926dc4	Xem xu hướng mưa trước khi ra ngoài
 999e598e	Mở
 999f5008	“Chúng bảo gạc của tôi giống cành cây, tôi vui lắm.”
@@ -4745,8 +4880,10 @@
 9a91655c	Học tập nghiêm túc
 9a96b50f	Bình minh thành phố
 9a9bbd07	Tạm dừng hoạt ảnh
+9aa1fb96	Hôm nay gió rất khỏe và rất vui.
 9aa2ef68	Ngày {n}
 9aa2ff31	Độ trong suốt
+9aa5a920	Đói chậm hơn 30%
 9aacecb6	Kể cho mây là để nó trôi đi.
 9abff013	Cùng nhau
 9ac001d6	Dự báo theo giờ chưa đủ nên tạm thời không so sánh được khung giờ.
@@ -4835,6 +4972,7 @@
 9d486748	Theo dõi thông tin chất lượng không khí mới nhất
 9d4e3538	Màu: cường độ ước tính theo độ lớn, độ sâu và khoảng cách (không phải đo thực)
 9d53b43a	Đang chờ bản tin đầu
+9d596558	Đang mơ
 9d64b06d	Cao nhất
 9d651617	Động đất có cảm cục bộ
 9d6af222	Ngoài khơi Đạm Thủy
@@ -4842,6 +4980,7 @@
 9d6c3767	Đây là bộ nhớ đệm ngoại tuyến; lời khuyên dưới đây có thể đã cũ.
 9d72ac32	Ở góc phố có ai ngân nga bài đàn xếp ấy, đến người lạ cũng thuộc.
 9d744721	Dẫn đường đến {0}
+9d80c756	Tiệc mây
 9d8f33fe	Nấp dưới gầm bàn chắc chắn, bảo vệ đầu và cổ
 9d921056	Nếu vẫn quá tốc độ khi đến gần, nói "Vui lòng giảm tốc"
 9d97652c	Cảnh báo mực nước
@@ -4860,6 +4999,7 @@
 9dfe99af	Tự động
 9e0c8881	Nhấn giữ màn hình chính để thêm widget, có năm bạn Q: Thời tiết, Đồng hồ, Dự báo tuần, Trợ lý ra ngoài, An tâm động đất. Kéo từ 2×2 đến 10×10, càng lớn càng hiện nhiều thông tin.
 9e0db2b3	Cực quang
+9e12fd14	Nồi canh luôn nóng, như biết trước tớ sẽ đến.
 9e1a0a32	Một mình
 9e1d4c40	Kênh cập nhật
 9e226303	Âm thanh
@@ -4868,10 +5008,12 @@
 9e2f8502	Hiện không tính được vị trí mặt trời, mặt trăng tại đây; hãy đổi ngày hoặc địa điểm.
 9e369508	Ria
 9e3c01d4	{name} đã lớn. Giai đoạn mới: {word}.
+9e3c25d9	Đã cùng nó làm xong
 9e56520c	Chưa có việc nào
 9e5aeabb	☼ Nắng xen mây
 9e5b9e2a	Thư của người thắp đèn chỉ hiện trong bóng tối, đọc xong thì mờ dần.
 9e5eaef9	Đang lấy thời tiết…
+9e6c2ff1	{m} phút
 9e75d801	Đang dùng
 9e7efca4	Chạm vào bạn nhỏ trên màn hình chính để vuốt ve.
 9e81f72e	Mỗi lần một yêu cầu nhỏ
@@ -4910,6 +5052,7 @@
 9f7a4e14	Chỉ nói điều có thật
 9f7c2446	Kuching
 9f834b73	Kết nối {0}
+9f8cc218	Bàn tay ấm
 9f8d2bec	Biển & thiên văn
 9f988179	Dữ liệu CWA đã cũ
 9f9a8df9	Vị trí má hồng
@@ -4944,10 +5087,12 @@ a09284ed	{0} km/giây · từ {1}
 a0abcb02	Kết thúc diễn tập
 a0b038f6	{0} trạm tạm dừng cập nhật
 a0d5c170	Tuyết lớn
+a0d7ec8f	Nuôi dưỡng, bén rễ sâu
 a0da9c98	Cảnh báo đã bị hủy
 a0eca8f7	Chúc ngủ ngon, bầu trời đêm nay để mình lo
 a0f41180	 nhắc cập nhật; khi cài vẫn cần hệ thống xác nhận.
 a0fc4c9b	Trạng thái giọng nói gần nhất:
+a109d805	Cầu vồng xuất hiện
 a10c2fb3	Thường không cần áo dày; ở lâu trong phòng lạnh có thể mang áo khoác mỏng
 a10cc5a3	Trắng da
 a10eb260	Vòng gỗ
@@ -4955,6 +5100,7 @@ a11049a7	Áo sơ mi hoặc áo dài tay có cổ mỏng, tùy cảm nhận thêm
 a1106a75	Hiện bạn nhỏ
 a113a700	Trăng non
 a11d9e10	Đã gửi đếm ngược minh họa một phút, hãy kéo thanh thông báo xuống hoặc xem thanh trạng thái.
+a1223ef3	Hở trán
 a1248832	Tuyết vừa
 a1405e88	Cập nhật trực tiếp (Live Updates)
 a161d2e1	{0} trạm đang cập nhật trực tiếp
@@ -4970,6 +5116,7 @@ a1d23bf5	Đã kiểm tra cả 22 huyện/thành phố
 a1dba421	Không đọc được ảnh, vui lòng chụp lại
 a1ef742c	Gần đây chưa nhận cảnh báo nào.
 a2007845	Đã hết hạn {0} ngày
+a21227b1	Tớ đặt tên cho nó, tỉnh dậy thì quên, nhưng hòn đảo nhớ.
 a21ac726	{0}\nCúi xuống, che chắn, bám chặt · {1} bản tin {2}\nCường độ và thời gian đến là ước tính trên máy; hãy theo cảnh báo của chính quyền
 a22435bd	Trực tiếp
 a22b8a50	Đang tắt
@@ -4999,14 +5146,17 @@ a2edd1f1	Tai tinh linh
 a2f4bc88	Sẽ báo ngay khi phát hiện camera tốc độ, đoạn đo tốc độ trung bình hoặc camera giao thông
 a2fb4436	Câu chuyện không hồi kết ghi nhớ lựa chọn của bạn
 a304d85f	Người thợ bánh gửi một gói nhỏ, mở ra còn nóng.
+a31176a1	Chân dài
 a3171040	chạy ở tần số quét cao nhất màn hình hỗ trợ
 a322089f	Cập nhật tự động
 a32df625	Mỗi trò chơi có thưởng đủ trong ba lượt đầu mỗi ngày, sau đó chỉ một chút.
 a32e7b42	Minh họa tuần trăng · tính theo địa điểm và thời gian đã chọn
+a333500d	Muốn thay bộ đồ khác, như sắp ra ngoài.
 a33bd176	Đang kiểm tra khả năng tương thích của thiết bị
 a341c611	Tàu hỏa, đường sắt cao tốc & chế độ lái xe
 a343a398	trang Cài đặt được sắp xếp lại
 a34a7e5c	Ngắm mây trôi
+a3539bce	Hôm nay nó hát tên bạn.
 a360d9eb	Người lữ hành hỏi: “Nếu thứ tìm thấy không giống tôi nghĩ thì sao?”
 a366a6f7	Quần dài ấm, tránh hở mắt cá chân
 a369b2e3	Lật ngang
@@ -5034,6 +5184,7 @@ a412d8dc	Cập nhật dữ liệu bão chính thức
 a4174c14	Mũ rơm
 a4301295	Sóng đến từ đâu
 a436209e	Bạn đồng hành: chạm để chào, vuốt để hiện tim, chạm hai lần để nhào lộn, giữ để ôm
+a44eb364	Bộ sưu tập giấc mơ {n} / {all}
 a453b785	Cảnh báo bản tin {0}
 a462c907	Miệng trước sau
 a465aff6	tránh nắng buổi trưa
@@ -5074,6 +5225,7 @@ a552a767	Camera xử phạt tại giao lộ
 a56362f2	Chiếc mũ sinh nhật đến nơi: “Lần sau trời đẹp, đến lượt bạn.”
 a56635b3	Bạn bước ra, sớm hơn lúc vào năm phút.
 a56a9500	Hằng tháng
+a576d27b	Chú thỏ sửa đồng hồ
 a5770ea2	Sợ quá
 a57b2427	Tiến độ phát lại
 a57b5bdb	Người ngắm mây tai nhọn nằm trên cành: “Đám kia giống bạn, đám kia giống điều bạn quên.”
@@ -5101,6 +5253,7 @@ a5efd947	Khung giờ ra ngoài & chỉ số đời sống
 a601ef1e	Tính năng và hiệu ứng mới
 a60b6deb	Không hiển thị được mô hình: {0}
 a6124282	Halifax
+a6145285	Đổi với ông
 a6152439	Bánh răng
 a61faef1	Lời nói dối cũ kỹ
 a62aa82a	Dải dài
@@ -5167,6 +5320,7 @@ a7ebedfa	Gói nuôi định kỳ
 a7f987da	Cỡ chữ
 a805ab15	Hiệu năng cao
 a80d7a95	Hôm nay đã điểm danh
+a80f15ee	Ngày thả diều
 a8207b43	 Bạn
 a82604ef	Dùng được cho cả sáng và tối
 a82aaff9	Ủy thác
@@ -5215,6 +5369,7 @@ a9571b48	Gợn nước
 a9604972	Bạn đã đạt giới hạn 5 thông báo
 a963a93d	Năm
 a9776dcf	Một số khu vực trong thông báo chưa khớp với huyện/thành phố: {0}
+a984439f	Tuần khám phá
 a98664f8	Thích bạn nhất
 a98a3fa7	Mũi tên bản đồ
 a994b2ad	Tê liệt
@@ -5223,6 +5378,7 @@ a9b98381	Độ đậm thân
 a9be3f9c	Chú ý bụi lơ lửng và tầm nhìn
 a9c4a79d	Phát lại {0} {1}
 a9cbfe2e	Điện thoại này dùng thông báo ghim cập nhật trực tiếp, nội dung đầy đủ.
+a9d00a73	Sự kiện
 a9d4bbc7	Không mở được ảnh này
 a9de8f75	Sóng chính
 a9deeb03	Cảnh sát thường xuất hiện
@@ -5270,6 +5426,7 @@ ab0dbd08	Cường độ dự kiến của các huyện/thành phố khác do ngu
 ab131f98	8 ảnh
 ab15844a	Trời nắng giờ là gió nhẹ và thỉnh thoảng tiếng chim, không còn ồn ào
 ab16f7cf	Trung Quốc
+ab1bb699	Nấm ánh trăng
 ab1ce788	Bao gồm cả cảnh báo lũ bùn đá, ngập lụt, mực nước sông cao và hồ chứa xả lũ.
 ab1ec534	Thông báo dùng âm bạn chọn trong Cài đặt › Thông báo (20 lựa chọn) và thử thông báo tiêu điểm trên thiết bị hỗ trợ; không đảm bảo hiện trên Super Island.
 ab21845a	Không cần
@@ -5282,6 +5439,7 @@ ab3b2f32	Đang hủy đăng ký…
 ab3d45be	Không khởi động được bộ máy giọng đã chọn; không tự chuyển sang Google
 ab443b0a	Nhanh nhẹn
 ab4e5b73	Âm lượng âm nền
+ab513b28	Tinh mắt
 ab53a185	Mở bản đồ
 ab5cdfbf	UV {0}
 ab66c61d	Cỡ bàn tay
@@ -5358,6 +5516,7 @@ adb9f689	Chiron Sung HK
 adbd0413	Còi
 adbfb242	Quần dài (jean / quần cotton)
 adc29ea6	Bố mẹ
+adcf2558	Tuần đi dạo
 add2a824	Bánh ra lò, bẻ đôi thấy bên trong lấp lánh.
 add2d106	Không
 add49a2c	Tuyết Cầu
@@ -5445,6 +5604,7 @@ b00a1982	Thiếu dữ liệu thời tiết
 b0102a55	Bùng cháy
 b015bbec	Chảy nước miếng
 b01a9f6e	tốn dữ liệu và pin
+b01abd77	Trò chơi bắt đầu lại lần cuối
 b01bbbd6	Bảo dưỡng trang bị, hồi 30% độ bền
 b01ee4b9	Áo khoác ấm và áo dài tay
 b02e2bb8	Nam
@@ -5456,6 +5616,7 @@ b075a1de	Quyền hệ thống
 b07e9b75	Phát lại xong (không phải cảnh báo thật)
 b0a0c3c9	Bạn đồng hành vĩnh hằng
 b0a1d355	Về trang phục, nên mặc đồ thoáng khí, uống nước và tránh nắng lâu.
+b0a1ef62	Hai bên cạo cao
 b0aac6ea	Quần áo
 b0b517d1	Mười bản nhạc gốc lên xuống theo tình tiết
 b0bd7598	Ông chủ nói: “Cái bạn mua về sẽ dần trở thành bạn.”
@@ -5471,6 +5632,7 @@ b0f5f5b6	Chú ý rung lắc
 b0fbba7b	{0} phút
 b0ff3d10	Thời tiết Đài Loan
 b1022534	Tết Đoan ngọ
+b111c611	{t} nữa sẽ thức
 b1131e76	Độ đậm phấn mắt
 b114698f	Sợ run
 b122d1a6	Chỉ số UV
@@ -5520,6 +5682,7 @@ b265e0cf	Trình xem biểu đồ chính thức đã dừng. Bạn có thể tả
 b2660485	Quần dài mỏng hoặc quần âu thoải mái, co giãn
 b26630ab	Nguồn ExpTech công khai cung cấp báo cáo động đất; ExpTech SSE cung cấp dữ liệu trạm và cảnh báo thời gian thực của bên thứ ba. Dạng sóng ở đây chỉ minh họa gia tốc. Chưa có ước tính thời gian đến đáng tin cậy.
 b26b4d3e	Người lữ hành dần sáng lên, hóa thành màu chiều tối: “Hôm nay là một ngày có người nhìn thấy.”
+b27352d1	Muốn mơ một giấc thật dài.
 b273f98d	Thử thông báo
 b27ce4dc	UV {0}; bôi kem chống nắng và đội mũ
 b2938cb4	Không xác định được huyện/thành phố của bạn. Vui lòng định vị lại
@@ -5533,6 +5696,7 @@ b2dccd88	Sắp hết đoạn đo tốc độ trung bình
 b2df5783	Vòng nguyệt quế
 b2dfacf7	Xác nhận rồi mới thanh toán
 b2e4e0b9	Dự báo: Viện Khí tượng Na Uy MET Norway · CC BY 4.0 (nguồn dự phòng)
+b2e68cb7	Ông đeo một chiếc hòm to và chỉ dừng một lát.
 b2e861c8	Đông Nam
 b2efc59d	Lưu việc thất bại
 b2f672ed	Kích thước bạn đồng hành
@@ -5571,6 +5735,7 @@ b40f2339	Bạn sẽ được báo khi có phiên bản mới. Google Play tải 
 b40f2352	Trời tối, không ai phân biệt được đám mây nào là ban đầu. Mọi người vẫn về nhà.
 b415f016	Nhiệt độ lớn
 b42664f9	Khi tắt, khu vực của bạn không hiện trên màn hình khóa
+b42f4e59	Chú sư tử sợ bóng tối
 b4337b85	Gió phương xa
 b43d8505	Áo dài tay hoặc áo len mỏng
 b43e7e13	Canh giữ mãi thứ của người khác mà không ai nói cảm ơn, đó có phải là yêu thương?
@@ -5587,6 +5752,7 @@ b47eeefe	Ngoài trời
 b484fa73	Thợ đồng hồ dừng một chiếc và tặng bạn: “Khi cần thêm thời gian, hãy nhìn nó.”
 b48ee540	Vẫn reo cảnh báo động đất khi bật Không làm phiền
 b499c6c7	Tầm nhìn kém
+b4a34a8e	Cùng nấu ăn
 b4a86a97	Mưa phùn vừa
 b4af5cba	Chưa cấp quyền
 b4b062ae	Cảm giác khoảng {0}°C; mặc áo khoác ấm và nhiều lớp.
@@ -5603,6 +5769,7 @@ b50d2253	Hãy đến nơi nhìn thấy bầu trời, thường mất vài giây 
 b519cb30	Xóa việc
 b51d325e	Bán kính gió mạnh
 b51ddf6c	Đang dùng bộ nhớ đệm ngoại tuyến, thông tin có thể đã cũ
+b530e09c	Hôm nay muốn ngủ sớm.
 b5365618	Sắp đến {0}
 b53fcc0a	{name} tìm thấy mẩu giấy trong túi, trên đó viết: {answer}
 b543a018	đều liền mạch và có cảm giác hơn.
@@ -5622,6 +5789,7 @@ b592735d	Có thể chuyển giữa °C và °F, thêm tiếng Trung Phồn thể
 b598154b	Banqiao
 b5a7dcb7	Thông báo báo cáo động đất; không phải cảnh báo sớm
 b5aa08be	Nhấn tấn công ba lần để liên hoàn, giữ để tụ lực
+b5b1be97	Xu khi đi dạo thêm 25%
 b5b938a7	Giày kín mũi, tránh dép lê
 b5bb32e5	Nghe thử bộ máy đã chọn  ▷
 b5e092af	Trưởng đoàn kịch bóng cúi chào, những chiếc bóng phía sau cũng cúi theo.
@@ -5632,6 +5800,7 @@ b5fdcb97	Trợ lý ra ngoài
 b600718c	Báo thức chính xác
 b600d54c	Người thợ làm chuông gió ngồi dưới gốc cây, chỉnh âm cho từng làn gió.
 b6011f5e	Đến quyền hệ thống
+b603d238	Đổi {n} xu lấy một món quà
 b6103a7d	Chu kỳ sóng
 b6155df4	Đang lấy thông báo mới nhất
 b6166837	Một bữa ngon mỗi tháng
@@ -5645,6 +5814,7 @@ b679d5cc	Ruisui
 b68cdcc2	Trang đầu vẫn còn trống.
 b694dd6f	Thành phố Guatemala
 b6a091f1	Điều kiện {0}
+b6b37e8d	Sửa lỗi văng ứng dụng khi dùng lâu
 b6bb76d3	Sự kiện hiển thị trên Siêu Đảo
 b6bd02ce	Cập nhật phần mềm
 b6c46a8f	“Chính là bạn. Đứa trẻ ấy gửi tôi giữ, bảo lớn lên sẽ đến lấy. Bạn trễ nhiều năm rồi đấy.”
@@ -5654,6 +5824,7 @@ b6e5a654	Iansui
 b6e87331	Thêm {0} thông báo trước
 b6f33581	Trình theo dõi Ông già Noel hoàn toàn mới
 b6fec86c	làng mạc, núi tuyết và lâu đài trên mây có ánh sáng, bóng đổ và thời tiết
+b6ff9deb	Ra tay trước
 b711aa9a	Không lấy được vị trí hiện tại. Hãy ra chỗ thoáng, kiểm tra GPS và mạng rồi thử lại.
 b713f409	Anh nhét nỗi lo vào bao cát, mỗi lần bay lên lại thả một bao.
 b71c8f33	Xóa. Trước hết hãy để mình dễ chịu hơn.
@@ -5704,6 +5875,7 @@ b864255e	{0} · {1} · cách {2} km · cường độ ước tính {3}
 b867bae4	Giám sát trực tiếp
 b86e9e25	Stockholm
 b87dc6be	Cẩn thận khi đi xe đạp hoặc che ô
+b88aef96	Ôm {n} lần
 b88b2dea	Kẻ địch mạnh
 b8969012	Có người đứng yên giỏi đến mức quạ tưởng là bù nhìn.
 b899f8f9	Hiện thời gian dữ liệu
@@ -5717,11 +5889,14 @@ b8e2b001	T6
 b8f497fc	Marimba ba nốt, tròn và nhẹ
 b8fc0553	Yuanlin
 b8fcf994	Nhận tạo hình: {name}
+b905a075	Độ khó và phần thưởng lớn lên cùng bạn
+b906ea07	Chúng chỉ hát khi có người nghe.
 b9089f45	Đèn sợi đốt
 b908afc3	Mô phỏng màn hình cảnh báo, cường độ 22 huyện/thành phố, hoạt ảnh sóng P/S, âm và giọng diễn tập. Luôn ghi rõ là diễn tập; không gửi thông báo đẩy hay cảnh báo thật.
 b90d5383	Nhịp xung
 b91768ef	Áo choàng lá đỏ
 b92bb1ca	Nhà tưởng niệm Tưởng Giới Thạch
+b93487fa	Ai bắt được trước thì ước trước.
 b93a196e	Cùng bạn xem thời tiết~
 b93efaf9	Diễn tập động đất
 b93efd43	Ở nơi không có sông, một người lái đò đứng cầm mái chèo.
@@ -5759,6 +5934,7 @@ ba307704	Bình Đông
 ba4312c7	Trận động đất này không có bản ghi cảnh báo
 ba483b76	Chẳng sợ gì cả
 ba4cc535	600 m
+ba4f8f79	Sắp mưa là tự reo.
 ba4fd454	Rất nóng; uống nước và chống nắng
 ba53df5c	Bầu trời
 ba57a824	Phát lại
@@ -5861,11 +6037,14 @@ bcca60c0	Vị trí mắt
 bccf5db0	Miễn phí
 bcd0f43d	Màu đuôi tóc
 bcd68ce7	Thang màu cường độ
+bce626a0	Ăn vào sẽ nói thật lòng.
 bcea9d19	Bạn ở {0}
 bcee4404	Thông báo động đất Đài Loan
+bcf94df0	Học bơi
 bcfddbc3	Đã báo · sửa
 bd1a0d42	Quá đỉnh luôn!
 bd1ff865	Xử lý ảnh thất bại, vui lòng chụp lại
+bd33d860	Rèn tốn ít hơn 20% xu
 bd356b6f	Màu chủ đề
 bd3f53bf	Người ngắm sao chỉ lên trời: “Ngôi kia trước đây không có.” Nó sáng ngay trên đầu các bạn.
 bd4f2a88	từ {0}
@@ -5930,6 +6109,7 @@ bea299e6	Tỉ lệ thành công {n}%
 bea49006	Chín con tuần lộc
 beac71f9	Dáng miệng
 beb44132	Kem
+bec22e99	Chỉ lớn khi không ai nhìn.
 bed4d5df	Bắt đầu quay
 bed68126	Chuông vàng
 bed8ea4a	Mumbai
@@ -5999,6 +6179,7 @@ c091db3c	Piano nhẹ với nhịp rõ · theo thời tiết
 c09334e4	Thức dậy là biết thời tiết hôm nay
 c0952f11	Đợt thứ năm mưa đến sau khoảng {0} phút
 c0a3c5c5	Chỉ khi dùng ứng dụng: khi đóng, cảnh báo động đất không thể ước tính theo vị trí hiện tại
+c0a70088	Chúng tớ đếm đến mười thì trời sáng. Nó xin tớ đừng kể.
 c0bffb29	trong {0} bước
 c0ca6877	Bản đồ cường độ theo huyện/thành phố:
 c0cfe179	Có khi điều bạn nghĩ mới là nhớ nhầm.
@@ -6034,6 +6215,7 @@ c19e599c	Ga Đài Trung
 c19fc72d	Vượt đường ngang trái phép
 c1a316e8	Ăn mừng
 c1b0e4dc	báo cho bạn thế nào
+c1b453d4	Dùng trái tim từ điều ước và sự kiện để học bản lĩnh theo nó mãi mãi.
 c1b91ec4	Ảnh phản hồi radar của CWA; hiển thị quan trắc, không phải dự báo ba giờ
 c1c18173	Ứng dụng không phản hồi
 c1c6f6dd	Tông da lạnh ấm
@@ -6051,6 +6233,7 @@ c213e133	Chào mừng
 c2147987	Lật thẻ nhớ
 c21e2f84	Dạo sáng trong rừng
 c22322cd	Mưa sao băng Eta Aquariids
+c223ec0d	Nhẹ như én
 c2255923	Mũ len xanh
 c229f933	{0} bây giờ {1}°
 c22d00ee	Thợ may cắt chỉ. Gió mặc áo vào, lặng lẽ xoay một vòng cho mọi người xem.
@@ -6072,16 +6255,19 @@ c2c694aa	rồi giúp bạn chọn ngôn ngữ, đơn vị và nhắc nhở
 c2cae6ca	Hai giờ tới không mưa
 c2d43c0a	Cao nhất hôm nay vs năm ngoái
 c2ec65d5	Thiết bị này đang tắt thông báo của thinn-khì nên hoạt động trực tiếp và các nhắc nhở khác không hiện được. Hãy bật thông báo trước.
+c2f0b0d5	Kế hoạch
 c2f792af	Tắm
 c2fc11b5	Đặt tên
 c306a0bc	Cao hơn hôm qua {0}°
 c3185898	Tên của bạn
 c320d090	Vuốt trái phải để đổi làn, chạm để nhảy
 c322ae52	Điều kiện của ba ngôi sao ghi rõ ở trang kết quả
+c329519c	Hái phải nhẹ tay, kẻo bay mất.
 c3350da3	Lỗi
 c33f18ae	Đồng hồ
 c33fe600	Đốm sao
 c344354a	Đặt lại bản đồ
+c3489a2b	Tóc undercut
 c34b35dc	hãy chạy đúng tốc độ cho phép
 c34bec9c	Mày chữ bát
 c3505edd	Dáng mắt
@@ -6212,6 +6398,7 @@ c779151a	Bé Sấm
 c78278e1	Tối 18–23
 c78853b4	Hướng
 c78dc8a9	Thợ đồng hồ áp tai vào hòn đá: “Hòn này chậm bốn trăm năm.”
+c7907a84	Nam
 c7937d09	Nơi bạn đang ở có mưa, khoảng {0} phút nữa tạnh. Nhớ mang ô.
 c795460f	Âm u hoặc nhiều mây
 c7965e3a	Mắt sắc
@@ -6288,6 +6475,7 @@ c9bb8042	Đọc cảnh báo bằng giọng nói
 c9c158bb	Đổi tạo hình
 c9d9e5de	Người lái đò kéo thuyền trên cỏ: “Hễ mưa là tôi đi trước tiên.”
 c9e5891e	Thông báo sau khi CWA ban hành báo cáo; không phải cảnh báo sớm
+c9e9829c	Giấc mơ mới
 c9f5dfc8	Lời hỏi thăm thời tiết gửi {0}
 c9fb00a8	Nhấn nút xuống, chẳng có tiếng gì. {name} nói sẽ thay bạn nhớ rằng bạn rất dũng cảm.
 ca0106db	“Chính tôi đã giấu nó. Giấu kỹ quá, đến mức muốn có người cùng đi tìm lại.”
@@ -6369,16 +6557,21 @@ cc366c61	Đang tải ảnh quan trắc radar của CWA…
 cc38445a	Bán kính trung bình vùng gió cấp 7
 cc3f6877	Xem gần đây
 cc44c281	Báo thức
+cc637c10	Tấn công thêm 5%
 cc6b7e91	Bắc Kinh
 cc6bbd58	Mặt Trăng
 cc70ad58	Sóng dài truyền đến từ xa
+cc74378c	Thể lực thêm 12
 cc7b520f	Áo ngắn tay, sáng tối thêm áo khoác mỏng
+cc826938	Trang mở theo đường cong rồi trở về lối cũ
 cc877783	Nhiệt độ
 cc8b555f	Tự động
+cc8f6fdd	Câu hỏi đáng yêu hơn câu trả lời.
 cc9b3f0f	May mắn
 cc9edb68	Ngoài khơi Hoa Liên
 cca7a385	Điếu Ngư Đài
 cca84a4f	Thông báo của CWA
+ccb616f4	Muốn chơi trò chơi nhỏ, hai ván thôi.
 ccbb787d	Giới hạn {0}
 ccbc68b4	Mục tiêu hoạt ảnh 166 Hz
 ccd90b28	Vòng hoa cổ
@@ -6399,6 +6592,7 @@ cd4ba2d5	Hoài nghi
 cd52f0f3	Nơi khác
 cd562381	CWA không phản hồi
 cd57fd61	Mũi nhọn
+cd5e72eb	Trồng gì đây?
 cd5fedbf	Màu theo ngưỡng
 cd61232b	Tủ đồ
 cd6b2129	Khi khẩn cấp hãy gọi 119 (cứu hỏa, cấp cứu) hoặc 110 (cảnh sát). Thông tin chính thức theo CWA và chính quyền các huyện/thành phố.
@@ -6422,6 +6616,7 @@ cddd4a24	Ban hành chính thức {0}
 cde96097	Radar
 cde9ecd7	Thích lắm
 cdfe47e7	Chưa có độ lớn.
+ce03a2b7	Cho ăn {n} lần
 ce0b0556	, xác suất mưa {0}%
 ce0dc073	Chọn cách ủng hộ
 ce222312	Sút!
@@ -6465,6 +6660,7 @@ cf7c3ed7	+3 giờ
 cf814502	Đánh dấu chưa xong
 cfa3aaab	Quái vật chắn giữa đường. Nó nói: “Ta là câu bạn đã không chọn: {answer}”
 cfb07dfd	Cỗ xe trượt 3D và chín chú tuần lộc băng qua màn đêm
+cfbd8af3	Bây giờ yên ắng lắm. Sự kiện sẽ bất ngờ xuất hiện, ngày mưa, tuyết hay sương mù còn có khách khác.
 cfbd9a0f	Ngân Hà · hướng chòm Nhân Mã
 cfc3ea12	Hạn chế ra ngoài, nhớ đeo khẩu trang khi đi
 cfd3d0ea	Trong sáu giờ tới khoảng {0} sẽ mát hơn, nhiệt độ hoặc cảm nhận khoảng {1}°C; nhớ mang áo khoác cho lúc về.
@@ -6473,6 +6669,7 @@ cfe878e5	Khi sắp mưa
 cfeb4703	Huyền ảo · groove piano điện · 100 BPM
 cff5d749	Ôm tớ đi…
 cffc5190	Đường xéo
+d005ed34	Căn bếp của bà
 d0079610	Giao diện widget
 d01ebebb	Tây
 d02494f3	Hơi kém
@@ -6497,6 +6694,7 @@ d0926aae	Bắt đầu
 d0947d4a	Wow! Bạn là siêu anh hùng của thinn-khì
 d0a053f3	Sáng 5–11
 d0ad0d76	Đang lấy dòng thời gian radar…
+d0ad8907	Chuyện có thể đến bất cứ lúc nào
 d0afd86e	Khi dùng ứng dụng, cảnh báo hiện ngay; cho phép "Bật cửa sổ cảnh báo" để cảnh báo cũng hiện khi dùng ứng dụng khác.
 d0b1f0a7	Nhắc áo khoác: dưới 21°C mang áo khoác; dưới 10°C giữ ấm đầy đủ; dưới 4°C đặc biệt giữ ấm đầu, cổ và tay chân. Nếu cảm nhận lạnh hơn sẽ nhắc sớm hơn.
 d0b25f30	Sở thích cá nhân
@@ -6544,6 +6742,7 @@ d205c2f5	Melbourne
 d20de597	Hợp âm piano điện đi lên
 d21f6838	Bạn được trả lại một giấc mơ rất nhỏ: “Cái này là của bạn hồi sáu tuổi.”
 d224719a	Người có vầng hào quang đang phơi nắng: “Tôi nghỉ phép, đừng ước gì nhé.”
+d227ddf0	Giấc mơ
 d22aca92	Khó chịu do khí áp
 d22b3ada	Quan trắc trạm
 d236ab46	Đứa bé thổi một bong bóng thật to, bên trong là cả một buổi chiều.
@@ -6569,6 +6768,7 @@ d2a2e146	Đang kết nối Google Play
 d2a345f0	Thông báo & cảnh báo
 d2a9906d	Con đường đi nhầm
 d2acdac2	Nhịp trống rơi vào đâu, rung theo đến đó
+d2b0d5df	Mái tỉa lộn xộn
 d2b184ff	Lớn
 d2b80405	Xanh là yên tâm, cam cần lưu ý, đỏ nên tránh; nguy cơ cảm lạnh và chống nắng cho biết hôm nay cần chuẩn bị gì.
 d2b9cec8	Động đất toàn cầu USGS · trong vòng 2.000 km quanh bạn
@@ -6602,6 +6802,7 @@ d3adb721	Độ lớn 7,3, độ sâu 8 ki-lô-mét. Báo cáo lịch sử ghi nh
 d3ba8ed8	Trung bình {0} km/h
 d3c6bc78	Đồng bằng Lan Dương
 d3ce6373	Chia hết bánh, thỏ bảo đây là liều thuốc tốt nhất.
+d3d35119	Bổ ra vẫn còn ấm.
 d3e071c3	Còn, mây không nói đâu.
 d3e0b905	Mái thưa
 d3e58133	Căng thẳng
@@ -6627,6 +6828,7 @@ d457f75c	Hiệu ứng kính
 d458b567	Tiệm cầm đồ gửi biên nhận: “Nợ bạn một nụ cười, cuối tháng trả.”
 d46bb9ba	Cẩn thận mưa đá và đối lưu mạnh
 d473efee	Chiếc ô cuối cùng cô giữ cho mình. Mưa cũng vừa tạnh.
+d4772738	Đã mơ thấy “{what}”.
 d480d6b2	Quay video
 d4841e75	Giữ không quảng cáo
 d4866e5e	Để sau
@@ -6673,6 +6875,7 @@ d5d665d6	Độ to chân
 d5e30084	Hiện không có bản cập nhật thử nghiệm mới hơn
 d5e7a2a9	Tính kế
 d5f0ab93	Căn giữa
+d5f2148c	Tiện ích hiện người bạn bạn đã nặn
 d5fb8417	Tiếp tục phiêu lưu
 d62f010e	Chân dung
 d635845b	Người đào giếng gửi một chai nước, lắc lên là thấy dải Ngân Hà.
@@ -6705,6 +6908,7 @@ d6d43ac9	Kết thúc
 d6f92cbb	Khuôn mặt cổ điển
 d70b0eda	Cập nhật lần cuối {0}
 d712870c	Mình không chọn. Mình không nên quyết định đèn của ai tắt.
+d71c5510	Thư ướt hết, mà chữ lại rõ hơn.
 d7253c6d	Thư viện
 d7257ed6	Dọc
 d72644f0	Không đồng tử
@@ -6722,14 +6926,17 @@ d7750dd1	Nhà thờ Giày cao gót
 d77ef47e	Eo
 d79f8a49	Tránh khoảng {0} {1}: {2}
 d7a03b97	Thời tiết dễ chịu giờ đi làm, hợp đạp xe
+d7a38cfc	Miếng nào cũng ăn thật chậm.
 d7a45bf8	Nhặt {token} khi dạo chơi, điểm danh cũng được 20
 d7a6d6d1	d MMM HH:mm
 d7bc139e	Gần bằng nhiệt độ không khí
+d7cf02eb	Mỗi ngày một điều ước. Hoàn thành sẽ được thêm trái tim.
 d7d27cc3	Bỏng ngô trước đã
 d7d76268	Theo bước nhảy của nó
 d7f2a5e3	Đi cầu thăng bằng
 d7fef2e8	App hiện tại
 d811bb66	Và sửa nhiều lỗi khác
+d81a3e7e	Lần đầu được gọi là thầy, {name} đi đứng cũng khác hẳn.
 d828af6a	Sao Hỏa
 d82ef7f0	Thông báo chính thức không có danh sách khu vực cảnh báo có thể đối chiếu; hãy mở bản đồ cảnh báo chính thức.
 d830d64f	Báo cáo động đất ở Nhật Bản, Malaysia và Indonesia nay dùng bản đồ địa phương thay vì Đài Loan
@@ -6747,6 +6954,7 @@ d8bce001	Khả năng mưa cao, đừng quên đồ đi mưa
 d8ca6b6f	Tra nơi sơ tán gần nhất cả khi ngoại tuyến
 d8cbab0d	Một họa sĩ thẫn thờ trước tấm toan trắng, bảng màu chỉ có một màu: hôm qua.
 d8dbe8bd	Bảy ngày tới
+d8fa9c41	Đây là lần bắt đầu lại cuối cùng. Các bản cập nhật sau đều giữ tiến trình của bạn.
 d906a1dc	Đã dỡ bỏ / hủy
 d913e8b7	Tải bản cập nhật phần mềm, đếm ngược cảnh báo động đất, sắp mưa, hẹn giờ và báo thức báo lại sẽ cập nhật trực tiếp bằng viên nang trên thanh trạng thái và thẻ màn hình khóa.
 d919eb0e	Hiện chưa có dữ liệu mô hình biển
@@ -6766,6 +6974,7 @@ d998e968	Fulong
 d99d3bd1	Đang chờ quan trắc hợp lệ
 d9a13d42	Đài Loan và các đảo xa
 d9a14546	Báo cáo này không kèm cường độ theo khu vực
+d9a6be86	Bình tĩnh
 d9b45cf4	Dự báo theo giờ
 d9be6fae	Hoa Liên
 d9d28577	Nhật Bản · Cảnh báo động đất JMA
@@ -6839,6 +7048,7 @@ dc1bbf1f	Đã lưu {0}, lần sau đi qua sẽ nhắc
 dc1ddf83	Tệp cài đặt đã sẵn sàng, hãy nhấn Cài đặt ngay
 dc1f65c3	Mỉm cười
 dc28f13c	Báo cáo động đất
+dc29270c	Bạn muốn là ai?
 dc2d7375	UV khá mạnh
 dc443e60	Mở rộng tầm nhìn!
 dc46cae6	Gió bỗng ngừng. {name} bảo sự yên ắng này là có ai đang hít vào.
@@ -6909,6 +7119,7 @@ de58c88c	Minh họa cảm biến chuyển động điện thoại
 de59477e	{0}\nNguồn: {1}
 de59c07a	Mày chấm
 de6e2116	“Nồi nước dùng ninh ba mươi năm, giữa chừng tôi chỉ ngủ gật một lần.”
+de70f749	Muốn thắng một trận cho bạn xem.
 de72764a	Bông tuyết
 de74eb0b	Màu: cường độ lớn nhất thực đo theo huyện/thành phố (báo cáo động đất)
 de7f2742	“Hoa không giải quyết vấn đề, nhưng sẽ ngồi nghĩ cùng bạn.”
@@ -6956,6 +7167,7 @@ dfe7c5f6	Thời gian hoặc giá trị dữ liệu thời tiết bất thường
 dfeaa42c	Độ cao tai
 dfef0815	Ước tính theo bảng thời gian truyền
 dffcfca1	San hô
+dfffac5c	Ớt sấm
 e004fa13	Mỗi hạt trên bàn tính của ông chủ là một khoảng thời gian đi mượn.
 e0059c64	“Thật ra tôi tìm thấy từ lâu rồi. Chỉ là nói ra thì con đường này sẽ kết thúc.”
 e00bcfc5	Chuông nhỏ
@@ -6968,6 +7180,7 @@ e049f7d1	Nhắc nhở theo quy tắc tạo từ thông báo của CWA, không ph
 e0500dd4	Đã ghi nhớ, {0}.
 e0506408	Còn nữa không?
 e054e467	Báo cáo động đất của CWA
+e05a8252	Mát tay trồng cây
 e06c317e	M {0}  ·  cường độ lớn nhất {1}
 e076aca5	âm thanh môi trường được làm lại
 e077b58d	Tây Bắc
@@ -6987,6 +7200,7 @@ e114af4b	Người chăn mây bảo mây đen không hư, chỉ là uống nhiề
 e11a6972	Đánh dấu đã xong
 e11e4938	Bạn sợ cả lạnh lẫn nóng: mặc nhiều lớp mỏng dễ cởi.
 e12711aa	Tắt thì hiển thị biểu tượng thời tiết
+e12d2267	Sự kiện bất ngờ nói đến là đến
 e1390037	Chỗ bạn có thể lất phất vài giọt
 e13dd0e5	Cua mưa đá giơ càng đứng trên vạch cuối: “Qua chỗ này là không quay lại được đâu.”
 e14453c8	Đang tải…
@@ -7005,6 +7219,7 @@ e181805d	Tệp không có đường đi hợp lệ
 e191d90f	Chỉ giữ một thời tiết
 e1b30d2d	{name} hỏi: “Hồi nhỏ bạn cũng nghĩ vậy à?”
 e1c2df09	Giám sát trực tiếp đang tắt
+e1d1245a	{name} tự nối một chòm sao và bảo đó là nhà mình.
 e1dbb41a	8K không hỗ trợ hình mờ trực tiếp
 e1f029df	Chú ý nhiệt độ thấp và mưa
 e2008415	Sắp mưa
@@ -7013,6 +7228,7 @@ e2063895	Đã cất
 e20f6512	Nhắc khi trạm bên thứ ba đạt ngưỡng 3 lần liên tiếp, mặc định tắt. Đây không phải cảnh báo sớm động đất.
 e2114e67	Trạm cường độ từ 1
 e21952bb	Nhiệt độ mặt biển
+e225f8d9	Quả mặt trời
 e227bf6d	Quyền & hệ thống
 e22d6709	Gần giới hạn tốc độ
 e22ec60f	Khi trời nóng, hãy uống nước và tránh nắng lâu.
@@ -7076,6 +7292,7 @@ e46eaddb	Nguồn thiếu độ sâu hợp lệ
 e48758b7	Denver
 e491253a	(còn {0} tin)
 e49a9dd3	Mức cao · nhớ chống nắng
+e49b70c7	Chạy nhanh chút, biết đâu tới được cuối.
 e49f7587	Buổi chiều
 e4c245dc	Dừng vị trí ánh sáng
 e4c51dee	Nhắc nhở & thông báo thời tiết
@@ -7123,6 +7340,7 @@ e61f3968	Tường chỉnh xong, gió thổi qua như ai khẽ bấm một hợp 
 e62315f0	Góc hoa văn
 e6259ea9	Màu hoa văn
 e626b35e	Cách nhắc
+e62bc410	Chụm phóng trình theo dõi ông già Noel giữ yên dưới đầu ngón tay
 e63d6c15	Dublin
 e6596216	Chưa cấp quyền, có thể không lấy được thông tin liên quan vị trí
 e6645030	{0} ngày mai rất lạnh
@@ -7136,6 +7354,7 @@ e69ac17e	Đã ghi nhận tùy chọn khu vực; thông báo chủ đề bao ph�
 e6a1ec18	Đi. Bình yên là thứ mang theo được.
 e6a5635c	{name} kiệt sức rồi
 e6a8838b	Khoảng cách Trái Đất – Mặt Trăng khoảng {0} km\nThời gian hiển thị theo {1}; địa hình, mây và khí quyển ảnh hưởng đến khả năng quan sát thực tế. Bản đồ phương vị lấy hướng bắc làm phía trên.
+e6addbdc	Cần {n} sao {what}
 e6b58580	Đây là tin nhắn thử, không phải cảnh báo của CWA
 e6d9022b	Chưa có quyền vị trí. Hãy cho phép trong Cài đặt hoặc tìm thành phố.
 e6ef81d7	Lắc thật mạnh
@@ -7260,6 +7479,7 @@ eb7670c6	Cáo gửi tờ rơi, mặt trước trắng, mặt sau ghi “Không t
 eb828f78	Radar mưa
 eb8aa555	Toronto
 eb92f930	Malaysia
+eb939b3d	Vườn lớn nhanh hơn một phần tư
 eb97c38d	{0} lịch trình có thể gặp mưa, nhớ mang ô
 ebadb508	Ngày Thiếu nhi
 ebb0f552	Động đất!
@@ -7307,6 +7527,7 @@ ed4324a4	Tắt thiên văn
 ed4f6367	Mưa rõ trở lên
 ed5fc53b	Một món ăn vặt mỗi tháng
 ed6b0973	Chiếc máy đậy nắp lên nút. Trên nắp ghi: Không vội.
+ed7d40fa	Ngủ ngoài trời
 ed7fe585	Nhiệt độ, trang phục, có cần ô, chất lượng không khí và UV hôm nay
 ed917ff9	Kè đá Song Tâm, Thất Mỹ
 eda53c62	Sắc đêm
@@ -7336,8 +7557,10 @@ ee712792	Nhắc việc
 ee882074	Đang kết nối…
 ee8a778b	Làng người Khách Gia
 ee8fdaef	Đã ban hành · khoảng thời gian sắp tới
+ee92d406	Thắng cũng vui, thua cũng vui.
 eea455c9	Bà gửi một trang truyện về {name} và bạn, cuối trang ghi “còn tiếp”.
 eea8b34c	Mây
+eeacc7bf	Tắm sạch, ôm càng thơm.
 eeb57d13	Phát lại
 eeba3b96	Kết quả lần này
 eebc5eea	Dự báo có thể thay đổi. Nếu có cảnh báo chính thức, hãy theo thông báo mới nhất.
@@ -7384,6 +7607,7 @@ efdb23fb	Đang định vị
 efdc47ea	Nhật ký giật lag thinn-khì
 efe1786c	Năng lực và kỹ năng
 efe206ba	Tải lại radar toàn cầu
+efea1ff7	Tóc ngắn gọn
 eff94b98	Nhiệt độ dự báo khoảng {0}–{1}°C
 eff9c2a1	mưa sắp tới được hiển thị kèm xác suất
 f0029b5b	Ba nốt ruồi
@@ -7458,6 +7682,7 @@ f26d847e	Đuôi cáo
 f27385ec	Papeete
 f2776d4e	Thư kể bông hoa bên đường giờ có ba mươi bảy hàng xóm.
 f27cabfd	Ấm hơn hôm nay
+f27f6f4c	{name} nói: hóa ra yên lặng cũng có âm thanh.
 f286a63e	Đầy đủ
 f299b1df	Ngẩn ngơ
 f2bba934	Lỗi mã gốc
@@ -7508,6 +7733,7 @@ f3f7f27a	Khô ráo ít mưa, mau khô
 f3fbd9d4	Hai màu trên dưới
 f3fffa31	Khả năng mưa tuyết hạt
 f40072b5	Sao chép nhật ký hiển thị
+f419e1f1	Sâu hơn, ổn định hơn
 f41a9c78	Đến sau {0} giây
 f430ed0b	Mở cài đặt thông báo
 f434c451	Thành phố Tân Bắc
@@ -7528,6 +7754,7 @@ f4c307f3	Thông tin nắng nóng
 f4c79d9c	Đồng hồ bấm giờ
 f4cd43b8	Dung tích hữu hiệu hiện tại
 f4d0110d	Chỉ báo khi sắp xảy ra, mỗi loại tối đa một lần mỗi ngày
+f4d133b5	Sau cánh cửa vẫn là bầu trời, chỉ là có cả bạn.
 f4d228e4	Cứ từ từ thôi
 f4d22f0d	Mình nhặt được mấy thứ này, cho bạn hết!
 f4d334b9	Chiếc ủng hài lòng cúi chào, để lại món quà.
@@ -7572,6 +7799,7 @@ f621432e	Chưa có dữ liệu xác suất mưa
 f63f6acc	Suỵt~ lén thôi
 f64cb9cb	Khởi động lại và cài đặt
 f64ec914	Mắt
+f653a1a0	Khu vườn nhỏ
 f65d2f7c	Đen mun
 f65f028c	Là sự vắng mặt.
 f65f86de	Áo đen cú đêm
@@ -7617,6 +7845,7 @@ f77951e9	Số hiệu
 f779fc90	Một dải mưa đang đến: {1} bắt đầu sau khoảng {0} phút
 f77e451c	Bức thư trong chai trôi vào xô nước nhà mình, báo đã đến biển.
 f77f1856	Khá tốt; người rất nhạy cảm nên lưu ý
+f784affb	Xoay máy không còn bị vỡ hình
 f7895408	Aa Nắng 26°
 f7907fb6	phát hành {0} {1}
 f7a5d640	Diễn biến bão
@@ -7630,6 +7859,7 @@ f7ded0ac	Lối ra {0}
 f7e098a0	điểm danh, quay trứng và sự kiện ngày lễ đang chờ
 f7eb2130	Điềm tĩnh
 f7f1c56e	Nhẹ nhàng · hợp âm rải celesta · 96 BPM
+f7fa21aa	Bông mây
 f7fd9894	Tuyết
 f803f1c0	Cách đường sắt hơn 1,2 km
 f8041091	Nắng và mây đang đi dạo
@@ -7648,6 +7878,7 @@ f866a5ed	Theo dấu ông già Noel
 f8763e06	{0} và nơi khác
 f878442b	Mô hình hiện không cung cấp xác suất tuyết riêng đáng tin cậy
 f881b5c1	Chưa có thông báo
+f891c4b9	Quái vật đi lạc
 f898e6a4	Có thể mang ô gấp dự phòng, dự báo có khả năng mưa
 f8a152e5	Mệt mỏi
 f8a2686c	Màu mày
@@ -7671,6 +7902,7 @@ f933d17f	Góc hoa văn 2
 f9355a26	Màu hoa văn 2
 f9366cd5	Nằm xuống, che chắn, bám chặt! Tâm chấn tại thị trấn Tập Tập, huyện Nam Đầu, 23,85 độ vĩ bắc, 120,82 độ kinh đông.
 f9387377	Vị trí tâm
+f943accd	Muốn ăn hai bữa, bữa sau cũng phải nóng.
 f9443751	Tất cả việc cần làm
 f949f4fe	Giám sát động đất
 f94adb2a	Độ đậm tròng mắt
@@ -7696,6 +7928,7 @@ f9b14b5a	Đang mưa tuyết, giữ ấm và chú ý đường
 f9b3845d	☂ Chiều có giông, nhớ mang ô
 f9bf811b	Sừng tuần lộc
 f9c08758	Đây là thời tiết mới nhất tại {0}, cập nhật khoảng {1} phút trước.
+f9c45a96	Mỗi tuần một chủ đề, năm bậc phần thưởng
 f9d0aa11	Tính theo dự báo theo giờ
 f9d12187	Năm nay mình rất ngoan!
 f9d45de8	Người thợ bảo gió mùa đông hơi lạc điệu, phải nghe thật khẽ.
@@ -7708,6 +7941,7 @@ fa031046	Hủy nhắc
 fa15bcdb	Tiêu chuẩn · 44,1 kHz 128 kbps
 fa19f841	Thông tin phiên bản OTA quá lớn
 fa2335a5	Áo khoác ấm
+fa2d9520	Sửa lỗi
 fa618bf2	Kiểm tra dữ liệu mỗi 20 phút; dự báo chính thức cập nhật theo giờ ban hành. Đường dự báo có độ bất định; cảnh báo theo CWA.
 fa674538	Danh sách chỉ lưu trên điện thoại này.
 fa6a96f4	Một học trò tai mèo đeo cặp, bảo đang trốn học đi tìm mùa xuân.
@@ -7761,6 +7995,7 @@ fbb04af6	Thời gian phát lại {0} (giờ Đài Loan)
 fbb375a1	Đơn cách
 fbb9d301	Hiện ngày
 fbbe1df1	Tất cả thời gian theo giờ Đài Loan
+fbc1c000	Thảm đã trải, chỉ còn thiếu hai bạn.
 fbdaa6c1	Đến cài đặt quyền ứng dụng
 fbddf31b	Chưa có xác suất chính thức
 fbeb3a2d	Anh vỗ vỗ rồi áp tai: “Trong quả này có người đang nghịch nước.”
@@ -7788,9 +8023,10 @@ fcb42534	Chưa tạo
 fcb54600	Bắt đầu
 fcc38fd0	Hoa văn thứ hai
 fcc88f90	Cảnh báo: {0}
+fcce216c	Phải ngủ mới tới được.
 fcd1368c	“Tôi đợi nó nở hoa mới biết mình là gì.”
 fcd536ac	Đã đi {0}, toàn tuyến khoảng {1}
-fcda87fc	Hằng ngày
+fcda87fc	Mỗi ngày
 fcdeba8c	Tiếng mưa ồn quá…
 fce43c82	Quần short mỏng
 fce551d8	Văng khỏi sân!
@@ -7818,6 +8054,7 @@ fdb267bb	“Đầu tháng đừng đạp, bánh xe sẽ cong thành lưỡi li�
 fdb761e4	Tự động kiểm tra cập nhật phiên bản
 fdc143ad	Mời nhà phát triển một tách cà phê
 fdc42b1a	Tuyết
+fddac005	Dạy mây nhỏ hát
 fde702ae	Không mở được trang ECPay, hãy kiểm tra điện thoại có trình duyệt dùng được.
 fdeaa062	Âm thanh ngày lễ
 fdf0a1d7	Tỉ lệ và luật
@@ -7872,6 +8109,7 @@ ff7c3fa3	Tuyệt vọng
 ff83494c	CWA · 
 ff849f40	Dữ liệu động đất của bên thứ ba; cảnh báo không được bảo đảm đến nơi, diễn tập và sự kiện thật được phân biệt rõ. Có thể thay đổi trong cài đặt thông báo Android.
 ff8de0ad	Gia Nghĩa
+ff93441c	Người đưa thư trong mưa
 ff949a07	Cơ Long
 ff99d8ee	Đang lấy dòng thời gian vệ tinh…
 ff9c3d7d	Thượng Hải

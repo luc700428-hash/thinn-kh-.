@@ -66,6 +66,7 @@ internal object Engine3 {
     var ready by mutableStateOf(false); private set
     @Volatile private var models: Models3? = null; private val ui = Handler(Looper.getMainLooper()); private var thread: HandlerThread? = null; private var hand: Handler? = null
     private var display: EGLDisplay? = null; private var context: EGLContext? = null; private var config: EGLConfig? = null; private var tiny: EGLSurface? = null; private var painter: Painter? = null; private var gl: Gl? = null; private var app: Context? = null
+    /** A stage of the game is open: nothing else may use the chip meanwhile. */ @Volatile var busy = false; private set
     private val stages = ArrayList<Stage>(); private var ticking = false; private var last = 0L; private var fails = 0
     /** How finely the world is painted: steps down when the chip cannot keep up. */
     @Volatile var fine = 0f; private var slow = 0f; private var calm = 0f; private var good = 0f; private var tries = 0; private var beat = 1f / 60f
@@ -87,10 +88,15 @@ internal object Engine3 {
     /** Draws flat although the chip could do more: for the tests, and for a phone that asks for it. */
     fun flat(on: Boolean) { broken = on }
 
-    fun add(c: Context, s: Stage, t: SurfaceTexture, w: Int, h: Int) { val q = start(c); q.removeCallbacks(rest); q.post { s.texture = t; s.w = w; s.h = h; stages.remove(s); stages.add(s); if (open() && surface(s)) tick() } }
-    fun size(s: Stage, w: Int, h: Int) { hand?.post { s.w = w; s.h = h } }
+    fun add(c: Context, s: Stage, t: SurfaceTexture, w: Int, h: Int) { val q = start(c); q.removeCallbacks(rest); q.post { s.texture = t; s.w = w; s.h = h; stages.remove(s); stages.add(s); busy = true; if (open() && surface(s)) tick() } }
+    /**
+     * The phone was turned or folded: the surface is made anew in its new shape and painted at once, also for
+     * a stage that rests or lies under another page. Left as it was, it showed the old picture pulled out of
+     * shape, or whatever the chip had lying in that memory (26.1.007, 橫向轉回直向).
+     */
+    fun size(s: Stage, w: Int, h: Int) { hand?.post { if (s.w == w && s.h == h) return@post; s.w = w; s.h = h; s.shown = 0; if (s.surface != null) { EGL14.eglMakeCurrent(display, tiny, tiny, context); EGL14.eglDestroySurface(display, s.surface); s.surface = null }; if (s.texture != null && open() && surface(s)) tick() } }
     /** Takes the stage away and waits until nothing draws on its surface any more. */
-    fun remove(s: Stage, t: SurfaceTexture?) { val q = hand; if (q == null) { t?.release(); return }; q.post { stages.remove(s); if (s.surface != null) { EGL14.eglMakeCurrent(display, tiny, tiny, context); gl?.let { g -> if (s.generation == generation) { s.faces.drop(g); s.generation = 0 } }; EGL14.eglDestroySurface(display, s.surface); s.surface = null }; s.texture = null; t?.release(); if (stages.isEmpty()) q.postDelayed(rest, 12_000) } }
+    fun remove(s: Stage, t: SurfaceTexture?) { val q = hand; if (q == null) { t?.release(); return }; q.post { stages.remove(s); busy = stages.isNotEmpty(); if (s.surface != null) { EGL14.eglMakeCurrent(display, tiny, tiny, context); gl?.let { g -> if (s.generation == generation) { s.faces.drop(g); s.generation = 0 } }; EGL14.eglDestroySurface(display, s.surface); s.surface = null }; s.texture = null; t?.release(); if (stages.isEmpty()) q.postDelayed(rest, 12_000) } }
     private val rest = Runnable { if (stages.isEmpty()) { close(); models = null; Places.forget() } }
 
     private fun open(): Boolean { if (broken) return false; if (context != null) return true
@@ -101,7 +107,7 @@ internal object Engine3 {
     private fun close() { painter = null; if (display != null) { EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT); for (s in stages) if (s.surface != null) { EGL14.eglDestroySurface(display, s.surface); s.surface = null }; if (tiny != null) EGL14.eglDestroySurface(display, tiny); if (context != null) EGL14.eglDestroyContext(display, context); EGL14.eglReleaseThread() }; context = null; tiny = null; display = null; ui.post { ready = false } }
 
     private fun tick() { if (!ticking) { ticking = true; last = 0L; Choreographer.getInstance().postFrameCallback(frame) } }
-    private val frame = object : Choreographer.FrameCallback { override fun doFrame(now: Long) { val s = stages.lastOrNull { it.surface != null }; if (s == null) { ticking = false; return }; Choreographer.getInstance().postFrameCallback(this); if (!s.running && s.shown > 2) { last = 0L; return }; if (half && s.shown > 2) { odd = !odd; if (odd) return }
+    private val frame = object : Choreographer.FrameCallback { override fun doFrame(now: Long) { val s = stages.firstOrNull { it.surface != null && it.shown < 2 && it.w > 1 && it.h > 1 } ?: stages.lastOrNull { it.surface != null }; if (s == null) { ticking = false; return }; Choreographer.getInstance().postFrameCallback(this); if (!s.running && s.shown > 2) { last = 0L; return }; if ((half || io.atmos.weather.ui.FluidMotion.busy) && s.shown > 2) { odd = !odd; if (odd) return }
         val dt = if (last == 0L) 1f / 60f else (now - last) / 1e9f; last = now; runCatching { draw(s, dt) }.onFailure { Log.e(TAG, "frame", it); if (++fails > 3) { fail(); close() } } } }
     private fun draw(s: Stage, dt: Float) { val p = painter ?: return; val m = models ?: return; if (s.w < 2 || s.h < 2) return; if (!EGL14.eglMakeCurrent(display, s.surface, s.surface, context)) { lost(s); return }
         if (s.generation != generation) { s.generation = generation; s.faces = LiveFaces(); s.world.enter(m, s.faces) }; s.faces.take(p)
@@ -125,7 +131,7 @@ internal object Engine3 {
     // A new world gets a new view: the old one belongs to the stage before.
     androidx.compose.runtime.key(stage) { AndroidView(factory = { TextureView(it).apply { isOpaque = true; surfaceTextureListener = object : TextureView.SurfaceTextureListener {
         override fun onSurfaceTextureAvailable(t: SurfaceTexture, w: Int, h: Int) { Engine3.add(c, stage, t, w, h) }
-        override fun onSurfaceTextureSizeChanged(t: SurfaceTexture, w: Int, h: Int) { Engine3.size(stage, w, h) }
+        override fun onSurfaceTextureSizeChanged(t: SurfaceTexture, w: Int, h: Int) { there = false; Engine3.size(stage, w, h) }
         override fun onSurfaceTextureDestroyed(t: SurfaceTexture): Boolean { Engine3.remove(stage, t); return false }
         override fun onSurfaceTextureUpdated(t: SurfaceTexture) {} } } }, modifier = modifier.fillMaxSize()) }
     if (!there) cover()

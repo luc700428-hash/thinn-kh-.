@@ -94,8 +94,10 @@ class TabletToolsRenderingTest:TabletRenderingFixture() {
             render(dark,scale,"tablet-tools",{AdaptiveWindowProvider {AppGlassToolsPage({}, {}, {}, {},onRadar={radar++})}}){view,_->
                 for((w,h) in listOf(1280 to 800,768 to 1024,600 to 960,480 to 800)) {
                     resize(view,w,h)
-                    val first=nodes(view).single{text(it,"日常生活")}.boundsInRoot
-                    val second=nodes(view).single{text(it,"天氣與防災")}.boundsInRoot
+                    // On Christmas Eve the tracker's group leads the list, and the others move on by one place.
+                    val eve=nodes(view).any{text(it,"節日限定")}
+                    val first=nodes(view).single{text(it,if(eve)"節日限定" else "日常生活")}.boundsInRoot
+                    val second=nodes(view).single{text(it,if(eve)"日常生活" else "天氣與防災")}.boundsInRoot
                     if(w==1280||(w==768&&scale==1f))assertTrue(second.left>first.right)
                     else assertEquals(first.left,second.left,1f)
                     val row=nodes(view).single{text(it,"降雨雷達")&&it.config.contains(SemanticsActions.OnClick)}

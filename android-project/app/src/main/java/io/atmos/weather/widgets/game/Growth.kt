@@ -15,7 +15,7 @@ internal enum class Virtue(val label: String, val nature: String, val saying: St
 internal enum class Age(val label: String, val from: Int, val size: Float) { BABY("幼年", 1, .80f), CHILD("少年", 10, .90f), YOUTH("青年", 25, 1f), GROWN("成熟", 50, 1.07f), LEGEND("傳說", 80, 1.14f);
     companion object { fun of(level: Int): Age = entries.last { it.from <= level } } }
 /** Something to do with a part of the day. [gives]: what it teaches; [sky]: the weather in which it teaches half as much again. */
-internal class Lesson(val id: String, val label: String, val tale: String, val act: Act, val gives: Map<Virtue, Int>, val skies: Set<Sky> = emptySet())
+internal class Lesson(val id: String, val label: String, val tale: String, val act: Act, val gives: Map<Virtue, Int>, val skies: Set<Sky> = emptySet(), /** The stars it takes before this one is offered. */ val need: Pair<Virtue, Int>? = null)
 /** What came of a lesson. */
 internal class Learned(val lesson: Lesson, val points: Map<Virtue, Int>, val suited: Boolean, val reward: Reward)
 
@@ -38,24 +38,30 @@ internal object Growth {
         Lesson("moves", "練習出招", "{name}對著樹喊了一聲，樹沒有逃走。牠很滿意。", Act.CROSS, mapOf(Virtue.BRAVE to 9), setOf(Sky.CLEAR, Sky.SAND)), Lesson("water", "幫忙澆花", "{name}把最後一點水留給最小的那朵。", Act.CHEER, mapOf(Virtue.GENTLE to 9), setOf(Sky.CLEAR)),
         Lesson("clouds", "躺著看雲", "{name}說那朵像你。你看了很久，真的有點像。", Act.SIT, mapOf(Virtue.STEADY to 9), setOf(Sky.CLEAR, Sky.FOG)), Lesson("draw", "畫今天的天空", "{name}用了七種藍色，說還是不夠。", Act.THINK, mapOf(Virtue.CLEVER to 5, Virtue.GENTLE to 5), setOf(Sky.NIGHT, Sky.SNOW)),
         Lesson("climb", "爬上小山坡", "到山頂的時候，{name}沒有說話，只是把手伸給你。", Act.JUMP, mapOf(Virtue.BRAVE to 5, Virtue.NIMBLE to 5), setOf(Sky.CLEAR)), Lesson("rain", "聽雨的聲音", "{name}數到第一百滴就睡著了。", Act.SLEEP, mapOf(Virtue.STEADY to 5, Virtue.GENTLE to 5), setOf(Sky.RAIN)),
-        Lesson("map", "研究探險地圖", "{name}在空白的地方畫了一個叉，說那裡一定有什麼。", Act.POINT, mapOf(Virtue.CLEVER to 5, Virtue.BRAVE to 5), setOf(Sky.FOG, Sky.NIGHT)), Lesson("balance", "走平衡木", "掉下來三次，第四次{name}走到了底。", Act.WALK, mapOf(Virtue.NIMBLE to 5, Virtue.STEADY to 5), setOf(Sky.CLEAR, Sky.SNOW)))
+        Lesson("map", "研究探險地圖", "{name}在空白的地方畫了一個叉，說那裡一定有什麼。", Act.POINT, mapOf(Virtue.CLEVER to 5, Virtue.BRAVE to 5), setOf(Sky.FOG, Sky.NIGHT)), Lesson("balance", "走平衡木", "掉下來三次，第四次{name}走到了底。", Act.WALK, mapOf(Virtue.NIMBLE to 5, Virtue.STEADY to 5), setOf(Sky.CLEAR, Sky.SNOW)),
+        Lesson("cook", "一起做飯", "{name}偷吃了三口，第三口分給你。", Act.EAT, mapOf(Virtue.GENTLE to 9, Virtue.CLEVER to 4), setOf(Sky.RAIN, Sky.SNOW), Virtue.GENTLE to 2), Lesson("star", "認識星座", "{name}自己連了一個，說那是我們家。", Act.POINT, mapOf(Virtue.CLEVER to 9, Virtue.STEADY to 4), setOf(Sky.NIGHT), Virtue.CLEVER to 2),
+        Lesson("swim", "學游泳", "{name}喝了好幾口水，還是說再一次。", Act.JUMP, mapOf(Virtue.NIMBLE to 9, Virtue.BRAVE to 4), setOf(Sky.CLEAR), Virtue.NIMBLE to 2), Lesson("camp", "在外面過夜", "{name}說不怕，然後整晚抓著你的袖子。", Act.SIT, mapOf(Virtue.BRAVE to 9, Virtue.STEADY to 4), setOf(Sky.NIGHT, Sky.CLEAR), Virtue.BRAVE to 2),
+        Lesson("still", "靜靜坐一刻鐘", "{name}說，原來安靜也有聲音。", Act.SIT, mapOf(Virtue.STEADY to 9, Virtue.GENTLE to 4), setOf(Sky.FOG, Sky.RAIN), Virtue.STEADY to 2), Lesson("teach", "教小雲朵唱歌", "{name}第一次被叫老師，走路都不一樣了。", Act.CHEER, mapOf(Virtue.GENTLE to 9, Virtue.CLEVER to 9), setOf(Sky.CLEAR, Sky.NIGHT), Virtue.GENTLE to 3))
     val parts = listOf("早上", "下午", "晚上")
     /** Which part of the day the clock [hour] belongs to. */
     fun part(hour: Int): Int = if (hour in 4..11) 0 else if (hour in 12..17) 1 else 2
     fun stage(s: BuddySave): Age = Age.of(s.level)
     /** Four lessons to choose from for each part, others every day. */
-    fun offers(s: BuddySave, part: Int): List<Lesson> = lessons.shuffled(Random(s.today * 31L + part * 7L + 5L)).take(4)
+    fun offers(s: BuddySave, part: Int): List<Lesson> { val rand = Random(s.today * 31L + part * 7L + 5L); val (more, plain) = lessons.filter { l -> l.need == null || rank(s.growth.points[l.need.first.ordinal]) >= l.need.second }.shuffled(rand).partition { it.need != null }; return more.take(1) + plain.take(4 - more.take(1).size) }
+    /** How well it knows a lesson, 1 to 5: after 3, 8, 15 and 25 times. Each step teaches a tenth more. */
+    fun mastery(s: BuddySave, l: Lesson): Int = 1 + intArrayOf(3, 8, 15, 25).count { (s.ever["lesson_${l.id}"] ?: 0) >= it }
     private fun turn(s: BuddySave) { val g = s.growth; if (g.day != s.today) { g.day = s.today; g.plan.fill(null) } }
     fun done(s: BuddySave, part: Int): Lesson? = if (s.growth.day != s.today) null else s.growth.plan[part]?.let { id -> lessons.first { it.id == id } }
     /** A part can be used once, from when it begins until the day is over. */
     fun open(s: BuddySave, part: Int, hour: Int): Boolean = done(s, part) == null && part <= part(hour)
     fun waiting(s: BuddySave, hour: Int): Int = (0..2).count { open(s, it, hour) }
     fun learn(s: BuddySave, part: Int, l: Lesson, sky: Sky, hour: Int, r: Random = Random.Default): Learned? { turn(s); if (!open(s, part, hour) || l !in offers(s, part)) return null; s.growth.plan[part] = l.id; val suited = sky in l.skies
-        val got = l.gives.mapValues { (_, n) -> ((n + r.nextInt(4)) * (if (suited) 1.5f else 1f)).toInt() }; got.forEach { (v, n) -> add(s, v, n) }; if (s.ever["lesson_${l.id}"] == null) write(s, "lesson", l.id); BuddyGame.count(s, "lesson"); BuddyGame.count(s, "lesson_${l.id}")
+        val well = (.9f + .1f * mastery(s, l)) * (if (Nurture.has(s, Talent.LEARN)) 1.2f else 1f); val got = l.gives.mapValues { (_, n) -> ((n + r.nextInt(4)) * (if (suited) 1.5f else 1f) * well).toInt() }; got.forEach { (v, n) -> add(s, v, n) }; if (s.ever["lesson_${l.id}"] == null) write(s, "lesson", l.id); BuddyGame.count(s, "lesson"); BuddyGame.count(s, "lesson_${l.id}")
         return Learned(l, got, suited, BuddyGame.gain(s, Reward(xp = 26))) }
     /** What everyday care teaches, a little and only the first times of a day. */
     fun care(s: BuddySave, key: String) { val (v, n, free) = when (key) { "feed" -> Triple(Virtue.GENTLE, 1, 3); "bath" -> Triple(Virtue.STEADY, 2, 1); "walk" -> Triple(Virtue.NIMBLE, 3, 2); "ball" -> Triple(Virtue.BRAVE, 1, 3); "hug" -> Triple(Virtue.GENTLE, 1, 3); "sleep" -> Triple(Virtue.STEADY, 2, 1); "game" -> Triple(Virtue.CLEVER, 2, 2); "won" -> Triple(Virtue.BRAVE, 3, 3); else -> return }; if (BuddyGame.doneToday(s, "care_$key") >= free) return; BuddyGame.count(s, "care_$key"); add(s, v, n) }
-    private fun add(s: BuddySave, v: Virtue, n: Int) { val g = s.growth; val before = rank(g.points[v.ordinal]); g.points[v.ordinal] = (g.points[v.ordinal] + n).coerceIn(0, MOST); if (rank(g.points[v.ordinal]) > before) write(s, "rank${rank(g.points[v.ordinal])}", v.name); val now = nature(s)?.name ?: ""; if (now.isNotEmpty() && now != g.nature) { g.nature = now; write(s, "nature", now) } }
+    /** What the garden and the dreams teach. */ fun teach(s: BuddySave, v: Virtue, n: Int) = add(s, v, n)
+    private fun add(s: BuddySave, v: Virtue, n: Int) { val g = s.growth; val before = rank(g.points[v.ordinal]); g.points[v.ordinal] = (g.points[v.ordinal] + n).coerceIn(0, MOST); if (rank(g.points[v.ordinal]) > before) { write(s, "rank${rank(g.points[v.ordinal])}", v.name); s.nurture.hearts += rank(g.points[v.ordinal]) - before }; val now = nature(s)?.name ?: ""; if (now.isNotEmpty() && now != g.nature) { g.nature = now; write(s, "nature", now) } }
     /** Stars of a virtue, 0 to 5: 30, 90, 200, 400 and 750 points. */
     fun rank(points: Int): Int = intArrayOf(30, 90, 200, 400, 750).count { points >= it }
     /** What it has been taught most, once it is more than a whim and clearly ahead. */
@@ -65,8 +71,9 @@ internal object Growth {
     /** The size it has reached and nobody has seen yet. The first look only takes note. */
     fun grew(s: BuddySave): Age? { val now = stage(s); if (s.growth.seen < 0) { s.growth.seen = now.ordinal; write(s, "met", now.name); return null }; return if (now.ordinal > s.growth.seen) now else null }
     fun celebrated(s: BuddySave) { val now = stage(s); if (now.ordinal > s.growth.seen) { s.growth.seen = now.ordinal; write(s, "stage", now.name) } }
+    fun note(s: BuddySave, what: String, word: String) = write(s, what, word)
     private fun write(s: BuddySave, what: String, word: String) { s.growth.diary += GrowthSave.Page(s.days.coerceAtLeast(1), what, word); while (s.growth.diary.size > DIARY) s.growth.diary.removeAt(0) }
     /** A diary line in words. */
     fun tell(p: GrowthSave.Page, name: String): String { val v = trd(Virtue.entries.firstOrNull { it.name == p.word }?.label ?: ""); val st = trd(Age.entries.firstOrNull { it.name == p.word }?.label ?: "")
-        return when { p.what == "met" -> say("開始寫{name}的成長日記。", "name" to name); p.what == "stage" -> say("{name}長大了，現在是{word}期。", "name" to name, "word" to st); p.what == "nature" -> say("{name}變成{word}的孩子。", "name" to name, "word" to v); p.what.startsWith("rank") -> say("{word}到了 {n} 顆星。", "word" to v, "n" to p.what.removePrefix("rank")); p.what == "lesson" -> say("第一次{what}。", "what" to trd(lessons.firstOrNull { it.id == p.word }?.label ?: "")); else -> "" } }
+        return when { p.what == "met" -> say("開始寫{name}的成長日記。", "name" to name); p.what == "stage" -> say("{name}長大了，現在是{word}期。", "name" to name, "word" to st); p.what == "nature" -> say("{name}變成{word}的孩子。", "name" to name, "word" to v); p.what.startsWith("rank") -> say("{word}到了 {n} 顆星。", "word" to v, "n" to p.what.removePrefix("rank")); p.what == "talent" -> say("學會了「{what}」。", "what" to trd(Talent.entries.firstOrNull { it.name == p.word }?.label ?: "")); p.what == "dream" -> say("夢見了「{what}」。", "what" to trd(Dream.entries.firstOrNull { it.name == p.word }?.label ?: "")); p.what == "lesson" -> say("第一次{what}。", "what" to trd(lessons.firstOrNull { it.id == p.word }?.label ?: "")); else -> "" } }
 }

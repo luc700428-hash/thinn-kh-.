@@ -1,4 +1,4 @@
-"""旅人 (the traveller): an original young adventurer in a linen shirt, tunic, scarf and boots; ten fringes, six sides and sixteen backs of hair, ears, horns and tails."""
+"""旅人 (the traveller): an original young adventurer in a linen shirt, tunic, scarf and boots; fourteen fringes, eight sides and twenty-two backs of hair, a girl's tunic and a boy's coat, ears, horns and tails."""
 from kit import *
 SKIN, HAIR, CLOTH, TRIM, HIDE, SHIRT, SCARF, STEEL, PANTS, BOOTS, GEM = range(1, 12)
 HC = V(0, 1.300, -.004)                       # middle of the head
@@ -44,16 +44,16 @@ def body(s):
         hand(s, x)
     # tunic
     def cut(P): Q = P.copy(); return Q
-    tun = loft([(0, .775, 0, .0815, .064), (0, .84, 0, .0735, .0595), (0, .92, 0, .083, .064), (0, 1.00, .003, .1005, .071), (0, 1.040, .001, .1030, .066), (0, 1.066, -.001, .0905, .057), (0, 1.080, -.002, .072, .052)], 30, 4, caps=(0, 0)).color((1, 1, 1), CLOTH).grade(1, .78, 1.05, (.88, .88, .94), (1.04, 1.04, 1.0)); s.add(torso_weights(s, tun))
-    s.add(torso_weights(s, loft([(0, 1.071, -.001, .0885, .058), (0, 1.080, -.002, .0755, .0545), (0, 1.0845, -.002, .0690, .0520)], 30, 2, caps=(0, 0)).color((1, 1, 1), TRIM)))
+    tun = loft([(0, .775, 0, .0815, .064), (0, .84, 0, .0735, .0595), (0, .92, 0, .083, .064), (0, 1.00, .003, .1005, .071), (0, 1.040, .001, .1030, .066), (0, 1.066, -.001, .0905, .057), (0, 1.080, -.002, .072, .052)], 30, 4, caps=(0, 0)).color((1, 1, 1), CLOTH).grade(1, .78, 1.05, (.88, .88, .94), (1.04, 1.04, 1.0)); s.add(torso_weights(s, tun), 'her')
+    s.add(torso_weights(s, loft([(0, 1.071, -.001, .0885, .058), (0, 1.080, -.002, .0755, .0545), (0, 1.0845, -.002, .0690, .0520)], 30, 2, caps=(0, 0)).color((1, 1, 1), TRIM)), 'her')
     # front lacing and a stitched edge
-    for i in range(4): y = .905 + i * .034; z = .0655 + .0062 * sstep(.90, 1.0, y); s.add(torso_weights(s, loft([(-.016, y, z - .001, .0026, .0026), (0, y + .007, z + .0025, .0026, .0026), (.016, y + .014, z - .001, .0026, .0026)], 6, 2).color((1, 1, 1), TRIM).kind(out=.25))); s.add(torso_weights(s, loft([(.016, y, z - .001, .0026, .0026), (0, y + .007, z + .0035, .0026, .0026), (-.016, y + .014, z - .001, .0026, .0026)], 6, 2).color((1, 1, 1), TRIM).kind(out=.25)))
+    for i in range(4): y = .905 + i * .034; z = .0655 + .0062 * sstep(.90, 1.0, y); s.add(torso_weights(s, loft([(-.016, y, z - .001, .0026, .0026), (0, y + .007, z + .0025, .0026, .0026), (.016, y + .014, z - .001, .0026, .0026)], 6, 2).color((1, 1, 1), TRIM).kind(out=.25)), 'her'); s.add(torso_weights(s, loft([(.016, y, z - .001, .0026, .0026), (0, y + .007, z + .0035, .0026, .0026), (-.016, y + .014, z - .001, .0026, .0026)], 6, 2).color((1, 1, 1), TRIM).kind(out=.25)), 'her')
     # skirt of the tunic, in folds, open below
     def sk(u, v, r=1.):
         a = u * 2 * np.pi; k = v ** .8; rx = lerp(.0795, .148, k); rz = lerp(.0625, .126, k); f = 1 + (.075 * np.cos(a * 9) + .03 * np.cos(a * 4 + 1)) * v ** 1.3; slit = np.exp(-(((a + np.pi) % (2 * np.pi) - np.pi) / .22) ** 2) * v; return (np.sin(a) * rx * f * r, .800 - .235 * v + .05 * slit + .010 * np.cos(a * 9) * v, np.cos(a) * rz * f * r)
     m = sheet(sk, 72, 9, True, .005).color((1, 1, 1), CLOTH).grade(1, .56, .80, (.96, .96, 1.0), (.90, .90, .95)); band = sheet(lambda u, v: sk(u, .88 + v * .125, 1.014), 72, 2, True, .004).color((1, 1, 1), TRIM)
     for q in (m, band):
-        x, y, z = q.p.T; d = np.clip((.80 - y) / .235, 0, 1); side = sstep(-.035, .035, x); fr = sstep(-.03, .03, z); W = np.stack([1 - d * .80, d * .80 * side * .62, d * .80 * (1 - side) * .62, d * .80 * .38 * fr, d * .80 * .38 * (1 - fr)], 1); s.add(q.weights(W, [s.i('hips'), s.i('legL'), s.i('legR'), s.i('skirtF'), s.i('skirtB')]))
+        x, y, z = q.p.T; d = np.clip((.80 - y) / .235, 0, 1); side = sstep(-.035, .035, x); fr = sstep(-.03, .03, z); W = np.stack([1 - d * .80, d * .80 * side * .62, d * .80 * (1 - side) * .62, d * .80 * .38 * fr, d * .80 * .38 * (1 - fr)], 1); s.add(q.weights(W, [s.i('hips'), s.i('legL'), s.i('legR'), s.i('skirtF'), s.i('skirtB')]), 'her')
     # belt, buckle, pouch
     s.add(torso_weights(s, loft([(0, .788, 0, .0850, .0675), (0, .790, 0, .0870, .0695), (0, .816, 0, .0830, .0670), (0, .818, 0, .0810, .0650)], 30, 1, caps=(0, 0)).color((.86, .80, .76), HIDE)))
     b = join([box(.034, .030, .007, bevel=.002), box(.020, .016, .009, bevel=.001).color((.35, .25, .2))]).move(0, .803, .0705).kind(mat=3, pal=STEEL); s.add(b.bone(s.i('hips'))); p = join([box(.046, .048, .026, bevel=.008), box(.050, .022, .030, (0, .015, .001), .006).color((.80, .74, .70)), ball(.005, (0, .006, .017), 5).kind(mat=3).color((1.2, 1.0, .5))]).kind(pal=HIDE).rot(0, 62, 0).move(.083, .770, .036); s.add(p.bone(s.i('hips')))
@@ -69,6 +69,32 @@ def hand(s, x):
     # fingers half closed, as round a handle
     for i, z in enumerate((-.0185, -.0062, .0062, .0185)): l = (.86, 1., .98, .86)[i]; Q.append(loft([(-x * .006, -.044, z, .0074, .0072), (-x * .007, -.060 * l - .004, z, .0072, .0070), (-x * .018, -.071 * l - .003, z, .0068, .0066), (-x * .029, -.064 * l, z * .96, .0060, .0058)], 8, 3))
     Q.append(loft([(-x * .006, -.010, .018, .0085, .0085), (-x * .013, -.026, .027, .0080, .0080), (-x * .022, -.041, .023, .0068, .0068)], 8, 3)); m = join(Q).move(X, .730, 0).color((1, 1, 1), SKIN).kind(mat=1); s.add(m.bone(h)); s.anchor('grip' + n, 'hand' + n, (X - x * .017, .730 - .052, .002))
+def his(s):
+    """What a boy wears instead of the tunic: a straight coat to the hip, wider at the shoulders, a strap across the chest, a stronger neck."""
+    s.add(loft([(0, 1.045, -.010, .050, .044), (0, 1.09, -.008, .0430, .0410), (0, 1.140, -.004, .0425, .0420), (0, 1.170, .0, .043, .041)], 16, 3).color((.97, .90, .88), SKIN).kind(mat=1).chain([(0, 1.0, 0), (0, 1.095, 0), (0, 1.145, 0), (0, 1.25, 0)], [s.i('chest'), s.i('neck'), s.i('head')], .02), 'his')
+    C = [(0, .775, .000, .0900, .0690), (0, .84, .001, .0875, .0680), (0, .92, .003, .0965, .0730), (0, 1.00, .006, .1130, .0800), (0, 1.040, .003, .1165, .0745), (0, 1.066, -.001, .1010, .0625), (0, 1.082, -.002, .078, .055)]
+    s.add(torso_weights(s, loft(C, 32, 4, caps=(0, 0)).color((1, 1, 1), CLOTH).grade(1, .78, 1.05, (.88, .88, .94), (1.04, 1.04, 1.0))), 'his')
+    def front(x, y): i = max(0, min(len(C) - 2, sum(c[1] <= y for c in C) - 1)); p, q = C[i], C[i + 1]; k = (y - p[1]) / (q[1] - p[1]); rx = lerp(p[3], q[3], k); rz = lerp(p[4], q[4], k); return lerp(p[2], q[2], k) + rz * np.sqrt(max(0, 1 - (x / rx) ** 2))
+    # the edge where it closes, a little to the side, and three toggles
+    s.add(torso_weights(s, loft([(lerp(.030, .014, t), lerp(.785, 1.072, t), front(lerp(.030, .014, t), lerp(.785, 1.072, t)) + .0015, .0062, .0030) for t in np.linspace(0, 1, 12)], 8, 2).color((1, 1, 1), TRIM).kind(out=.3)), 'his')
+    for y in (.868, .930, .992): z = front(.012, y) + .004; s.add(torso_weights(s, loft([(-.012, y, front(-.012, y) + .003, .0040, .0036), (.012, y, z + .002, .0052, .0046), (.034, y, front(.034, y) + .003, .0040, .0036)], 8, 2).color((1.1, 1.0, .8), STEEL).kind(mat=3, out=.4)), 'his')
+    # a collar that stands, and the caps of the sleeves
+    s.add(torso_weights(s, loft([(0, 1.071, -.001, .0985, .0640), (0, 1.082, -.002, .0840, .0600), (0, 1.0890, -.002, .0770, .0575)], 30, 2, caps=(0, 0)).color((1, 1, 1), TRIM)), 'his')
+    for x in (1, -1):
+        X = .128 * x; s.add(arm_weights(s, loft([(X * .70, 1.080, 0, .032, .044), (X * .90, 1.071, 0, .045, .050), (X * 1.00, 1.036, 0, .0535, .0540), (X * 1.03, 1.000, 0, .0560, .0565), (X * 1.03, .975, 0, .0555, .0560)], 22, 4, caps=(0, 0)).color((1, 1, 1), CLOTH).grade(1, .97, 1.06, (.90, .90, .95), (1.04, 1.04, 1.0)), x), 'his')
+        s.add(arm_weights(s, loft([(X * 1.03, .981, 0, .0580, .0585), (X * 1.03, .970, 0, .0580, .0585)], 22, 1, caps=(0, 0)).color((1, 1, 1), TRIM), x), 'his')
+    # the strap: over the right shoulder, down to the left hip, and round the back
+    for sgn in (1, -1):
+        P = []
+        for t in np.linspace(0, 1, 14): x = lerp(-.074, .080, t); y = lerp(1.066, .815, t); P.append((x, y, (front(x, y) + .0035 if sgn > 0 else -front(x, y) + .004), .0130, .0032))
+        s.add(torso_weights(s, loft(P, 8, 2, up=(1, 0, 0)).color((.90, .84, .80), HIDE).kind(out=.5)), 'his')
+    s.add(box(.026, .030, .007, bevel=.002).rot(0, 0, 32).move(.004, .940, front(.004, .940) + .008).kind(mat=3, pal=STEEL).bone(s.i('chest')), 'his')
+    # short tails, straight, open in front
+    def sk(u, v, r=1.):
+        a = u * 2 * np.pi; k = v ** .9; rx = lerp(.0885, .1120, k); rz = lerp(.0680, .0980, k); f = 1 + .022 * np.cos(a * 6) * v; slit = np.exp(-(((a + np.pi) % (2 * np.pi) - np.pi - .22) / .16) ** 2) * v; return (np.sin(a) * rx * f * r, .800 - .145 * v + .045 * slit, np.cos(a) * rz * f * r)
+    m = sheet(sk, 64, 6, True, .006).color((1, 1, 1), CLOTH).grade(1, .64, .80, (.93, .93, .98), (.90, .90, .95)); band = sheet(lambda u, v: sk(u, .86 + v * .145, 1.014), 64, 2, True, .004).color((1, 1, 1), TRIM)
+    for q in (m, band):
+        x, y, z = q.p.T; d = np.clip((.80 - y) / .20, 0, 1); side = sstep(-.035, .035, x); fr = sstep(-.03, .03, z); W = np.stack([1 - d * .80, d * .80 * side * .66, d * .80 * (1 - side) * .66, d * .80 * .34 * fr, d * .80 * .34 * (1 - fr)], 1); s.add(q.weights(W, [s.i('hips'), s.i('legL'), s.i('legR'), s.i('skirtF'), s.i('skirtB')]), 'his')
 def scarf(s):
     c = s.i('chest'); a = loft([(np.sin(t) * .066, 1.092 + .012 * np.cos(t) + .006 * np.sin(3 * t), -.004 + np.cos(t) * .063, .026 + .004 * np.sin(5 * t), .024) for t in np.linspace(0, 2 * np.pi, 15)], 12, 3, caps=(0, 0)).color((1, 1, 1), SCARF); a.p[:, 1] += .010 * np.sin(np.arctan2(a.p[:, 0], a.p[:, 2]) * 7) * .35; s.add(a.weights(np.stack([np.full(len(a.p), .75), np.full(len(a.p), .25)], 1), [c, s.i('neck')])); k = ball((.026, .024, .020), (.045, 1.078, -.070), 8).color((.94, .94, .94), SCARF).bone(c); s.add(k)
     for w, dx, l in ((.036, 0, .30), (.030, .035, .22)):
@@ -221,6 +247,52 @@ def styles(s):
         for a, e in ((66, 34), (82, 26), (100, 22)): tress(s, p, [scalp(a * x, e, 1.04), scalp((a * .6 + 58) * x, e + 6, 1.10), scalp((a * .3 + 124) * x, 24, 1.10), K], .022, .013)
     for e in (-1, 1): s.add(ball((.040, .024, .012), n=8).rot(0, 0, 26 * e).move(*(K + V(e * .036, .006, -.010))).color((1, 1, 1), SCARF).bone(s.i('head')), p)
     s.add(ball((.014, .016, .012), K + V(0, 0, -.014), 7).color((.92, .92, .92), SCARF).bone(s.i('head')), p)
+LINE = ([0, 30, 50, 60, 67, 72, 79, 84, 99, 105, 112, 140, 180], [45, 43, 34, 24, 8, -9, -10, 9, 10, 0, -16, -30, -32])      # where short hair begins, all round the head; the ears are free
+def edge(a): return float(np.interp(abs((a + 180) % 360 - 180), *LINE))
+def short(s):
+    """Hair as many boys wear it: four fringes, two sides, six backs, all close to the head, over a cap with a clean edge."""
+    def close(p, puff, rough=0., tint=1., turns=3, dip=0.):
+        def f(u, v): a = (u - .5) * 360; e = lerp(edge(a), 90, v ** .9); r = 1.002 + (puff - 1.002) * sstep(0, .16, v) + rough * np.sin(np.radians(a) * 40) * np.sin(np.radians(e) * 36); A, E = np.radians(a), np.radians(e); return tuple(HC + V(np.sin(A) * np.cos(E) * .1555, np.sin(E) * .1770, np.cos(A) * np.cos(E) * .1600) * r)
+        m = sheet(f, 156, 18, False, .0).color((1, 1, 1), HAIR).kind(mat=2, part=p, out=.7) ; m.c = m.c * tint; q = m.p - HC; az = np.degrees(np.arctan2(q[:, 0], q[:, 2])); m.uv = np.stack([(az / 360 + .5) * turns % 1, q[:, 1] / .36 + .5], 1); s.parts.append(m.bone(s.i('head')))
+    close('capshort', 1.022)
+    def over(p, azs, start, end, lift, front, wide, seed, tail=1.02, rows=1):
+        """Strands that run from the forehead over the top to the back: [front] how high they stand over the brow."""
+        r = RNG(seed)
+        for a in azs:
+            j = r.uniform(-4, 4); P = []; b = np.radians(a * .92); stop = end + r.uniform(-8, 8)
+            for t in np.linspace(0, 1, 8):
+                e = np.radians(lerp(start - abs(a) * .30, stop, t)); q = norm(V(np.sin(b) * (.80 + .20 * np.sin(e)), np.sin(e) * np.cos(b * .6), np.cos(e) * np.cos(b * .8))); h = 1.01 + lift * np.sin(np.pi * min(1, t * .95 + .05)) ** .8 + front * np.exp(-((t - .20) / .17) ** 2) * np.cos(b * .8); P.append(HC + q * V(.1555, .1770, .1600) * (h if t < 1 else tail))
+            tress(s, p, P, wide, .017)
+    p = 'bang10'; over(p, np.linspace(-44, 44, 10), 43, 96, .11, .22, .026, 61, 1.10); over(p, np.linspace(-34, 34, 7), 50, 92, .15, .27, .024, 62, 1.13)   # brushed up from the forehead
+    p = 'bang11'                                                                                     # parted at the side, short
+    for a0, a1, e, w in ((30, 10, 35, .024), (32, -6, 32, .027), (32, -22, 28, .027), (33, -38, 22, .026), (34, -52, 14, .023), (35, 24, 35, .021), (38, 40, 28, .022), (42, 54, 16, .020)): tress(s, p, [scalp(a0, 66, 1.03), scalp(a0 * .5 + a1 * .5, 56, 1.12), scalp(a1 * .9, 42, 1.135), scalp(a1, e, 1.075)], w, .016)
+    p = 'bang12'; over(p, np.linspace(-56, 56, 15), 44, 84, .045, .02, .022, 64, 1.03)                # forehead free: a neat hairline
+    p = 'bang13'; r = RNG(63)                                                                        # broken strands over the forehead
+    for ring in (0, 1):
+        for a in np.linspace(-54, 54, 10 + ring): e = 23 + ring * 10 - abs(a) * .10 + r.uniform(-6, 6); j = r.uniform(-7, 7); tress(s, p, [scalp(a * .4 + 8, 76, 1.03), scalp(a * .8, 58, 1.10 + .03 * ring), scalp(a, e + 13, 1.105 + .02 * ring), scalp(a + j, e, 1.07 + .025 * ring)], .020, .014)
+    for x in (1, -1):
+        for i, a in enumerate((69, 75, 92)): d = edge(a) + (0 if i < 2 else 3); tress(s, 'side6', [scalp(a * x * .8, 56, 1.03), scalp(a * x * .95, 36, 1.055), scalp(a * x, lerp(36, d, .55), 1.045), scalp(a * x, d, 1.008)], .016, .010)
+        for i, a in enumerate((70, 82, 94)): tress(s, 'side7', [scalp(a * x, 44, 1.02), scalp(a * x, 34, 1.036), scalp(a * x, 22, 1.026), scalp(a * x, 14, 1.012)], .017, .007)
+    def crown(p, n, seed, lift, wide, low=30):
+        r = RNG(seed)
+        for ring, e0 in enumerate((84, 66, 50)):
+            for i in range(n - ring): a = 360 / (n - ring) * i + ring * 17 + r.uniform(-9, 9); tress(s, p, [scalp(a * .8 + 20, min(88, e0 + 8), 1.01), scalp(a, e0 - 6, lift), scalp(a + r.uniform(-8, 8), e0 - 20, lift + .010), scalp(a + r.uniform(-12, 12), max(low, e0 - 36), lift - .040)], wide, .016)
+    def nape(p, seed, k=1.05, wide=.022):
+        r = RNG(seed)
+        for ring, e0 in enumerate((44, 22, 0)):
+            for a in np.linspace(104, 256, 12 - ring): e = max(edge(a) + 1, e0 - 30); tress(s, p, [scalp(a, e0 + 10, 1.02), scalp(a, e0 - 2, k - ring * .008), scalp(a + r.uniform(-3, 3), lerp(e0, e, .6), k - .012 - ring * .008), scalp(a + r.uniform(-4, 4), e, 1.010)], wide, .011)
+    p = 'rear16'; crown(p, 10, 65, 1.075, .025, 18); nape(p, 66)                                     # neat and short
+    p = 'rear17'; over(p, np.linspace(-48, 48, 11), 74, 142, .125, .0, .028, 67, 1.045); over(p, np.linspace(-38, 38, 8), 84, 134, .155, .0, .026, 68, 1.07)   # shaved below, full on top
+    p = 'rear18'; over(p, np.linspace(-60, 60, 15), 66, 196, .060, .0, .026, 71, 1.012); nape(p, 72, 1.04)   # combed back over the top
+    p = 'rear19'; crown(p, 10, 69, 1.10, .026, 20); nape(p, 70, 1.065, .024); r = RNG(74)              # short above, long at the nape
+    for a in np.linspace(136, 224, 9): q = scalp(a, -24, 1.03); d = V(np.sin(np.radians(a)), 0, np.cos(np.radians(a))); tress(s, p, [scalp(a, -2, 1.045), q, q + d * .010 + V(0, -.050, .004), q + d * .018 + V(0, -.095 + r.uniform(-.02, .02), .012), q + d * .036 + V(0, -.125 + r.uniform(-.02, .02), .012)], .019, .012, bones=BACK)
+    close('rear20', 1.032, .0030, .90, 9)                                                            # cropped to the skin
+    p = 'rear21'; r = RNG(73)                                                                        # short curls
+    for i in range(66):
+        e = np.degrees(np.arcsin(1 - .80 * (i + .5) / 66)); a = i * 137.508 % 360
+        if e < edge(a) + 5: continue
+        R = .029 + .009 * r.uniform(); b = ball(1, n=7); u = b.p.copy(); b.p = u * R * (1 + .08 * np.sin(u[:, 0] * 9 + i) * np.sin(u[:, 1] * 9))[:, None] + scalp(a, e, 1.065 + .05 * r.uniform()); s.add(b.color((r.uniform(.90, 1.06),) * 3, HAIR).kind(mat=2, out=.8).bone(s.i('head')), p)
+    nape(p, 75, 1.04)
 def ears(s):
     """What else can sit on a head."""
     h = s.i('head')
@@ -251,10 +323,11 @@ def ears(s):
     q = [(0, .770, -.070), (0, .720, -.150), (.02, .700, -.250), (.05, .770, -.350), (.06, .880, -.390), (.055, .950, -.385)]; m = loft([(a, b, z, w, w * .92) for (a, b, z), w in zip(q, (.018, .040, .062, .066, .042, .006))], 14, 4).color((1, 1, 1), HAIR).kind(mat=2); m.paint(lambda p, col: np.where((p[:, 1] > .86)[:, None], V(1.6, 1.6, 1.6), col)); s.add(m.bone(s.i('skirtB')), 'tail2')
     s.add(ball((.042, .040, .040), (0, .765, -.100), 9).color((1.1, 1.1, 1.1), HAIR).kind(mat=2).bone(s.i('skirtB')), 'tail3')
 def build():
-    s = Shape('hero'); skeleton(s); head(s); body(s); scarf(s); cape(s); plates(s); styles(s); ears(s); s.anchor('eyes', 'head', (0, 1.275, .13)); s.anchor('mouth', 'head', (0, 1.215, .135)); s.anchor('top', 'head', (0, 1.478, 0)); s.anchor('chest', 'chest', (0, .98, .08))
-    s.shade(.80, .15, 40, only=lambda m: m.part == 'body'); s.shade(.7, .15, 32, only=lambda m: m.part in ('cape', 'plates'), also=lambda m: m.part == 'body')
-    HAIRY = ['cap', 'capfull'] + ['bang%d' % i for i in range(10)] + ['side%d' % i for i in range(6)] + ['rear%d' % i for i in range(16)]
-    for i in HAIRY: s.shade(.80, .10, 24, only=lambda m: m.part == i, also=lambda m: m.part == 'body' or m.part == 'cap' and i not in ('cap', 'capfull'))
+    s = Shape('hero'); skeleton(s); head(s); body(s); his(s); scarf(s); cape(s); plates(s); styles(s); short(s); ears(s); s.anchor('eyes', 'head', (0, 1.275, .13)); s.anchor('mouth', 'head', (0, 1.215, .135)); s.anchor('top', 'head', (0, 1.478, 0)); s.anchor('chest', 'chest', (0, .98, .08))
+    s.shade(.80, .15, 40, only=lambda m: m.part in ('body', 'her'), also=lambda m: m.part in ('body', 'her')); s.shade(.80, .15, 40, only=lambda m: m.part == 'his', also=lambda m: m.part == 'body'); s.shade(.7, .15, 32, only=lambda m: m.part in ('cape', 'plates'), also=lambda m: m.part == 'body')
+    SHORT = ['rear%d' % i for i in range(16, 22)] + ['bang%d' % i for i in range(10, 14)] + ['side6', 'side7']
+    HAIRY = ['cap', 'capfull', 'capshort'] + ['bang%d' % i for i in range(14)] + ['side%d' % i for i in range(8)] + ['rear%d' % i for i in range(22)]
+    for i in HAIRY: s.shade(.80, .10, 24, only=lambda m: m.part == i, also=lambda m: m.part == 'body' or m.part == ('capshort' if i in SHORT else 'cap') and i not in ('cap', 'capfull', 'capshort'))
     s.shade(.85, .10, 20, only=lambda m: m.part.startswith(('ear', 'tail')))
     return s
 if __name__ == '__main__': pack([build()], '/tmp/hero.t3d')

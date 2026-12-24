@@ -103,8 +103,8 @@ internal val LocalFluidFrame=staticCompositionLocalOf<FluidFrame?>{null}
     /** The picture on its way home, on the window that shows it. */
     var layer:GraphicsLayer?=null
     var context:GraphicsContext?=null
-    /** What the page is written on, seen before the page itself. */
-    var paper=Color.White
+    /** A newer picture came while the page was already on its way: it carries on with that. */
+    var renew:(()->Unit)?=null
     /** It had a window of its own, which takes a moment to vanish. */
     var windowed=false
     /** The landing place inside this page's own window, which leaves with it. */
@@ -118,7 +118,7 @@ internal val LocalFluidFrame=staticCompositionLocalOf<FluidFrame?>{null}
     }
     fun release() {
         val c=context;val l=layer;layer=null
-        photo=null;if(c!=null&&l!=null)runCatching{c.releaseGraphicsLayer(l)}
+        photo=null;renew=null;if(c!=null&&l!=null)runCatching{c.releaseGraphicsLayer(l)}
     }
 }
 
@@ -144,13 +144,13 @@ internal class PageCamera(private val view:View) {
         val at=IntArray(2).also{window.decorView.getLocationOnScreen(it)};val x=(shot.corner.x-at[0]).toInt().coerceAtLeast(0);val y=(shot.corner.y-at[1]).toInt().coerceAtLeast(0)
         runCatching {android.view.PixelCopy.request(window,android.graphics.Rect(x,y,x+w,y+h),b,{result->
             busy=false
-            if(result==android.view.PixelCopy.SUCCESS){val old=shot.photo;shot.photo=b;shot.photoAt=android.os.SystemClock.uptimeMillis();spare=old}
+            if(result==android.view.PixelCopy.SUCCESS){val old=shot.photo;shot.photo=b;shot.photoAt=android.os.SystemClock.uptimeMillis();spare=old;shot.renew?.invoke()}
             done()
         },android.os.Handler(android.os.Looper.getMainLooper()))}.onFailure{busy=false;done()}
     }
     /** The same, waited for: before a back swipe draws the page in. */
     suspend fun now(shot:FluidShot)=kotlinx.coroutines.withTimeoutOrNull(110){kotlinx.coroutines.suspendCancellableCoroutine<Unit>{go->take(shot){if(go.isActive)go.resumeWith(Result.success(Unit))}}}
-    companion object {/** So long a finger must rest before it counts as a press. */ const val STILL=40L;const val FRESH=2600L;private const val WIDE=1080}
+    companion object {/** So long a finger must rest before it counts as a press. */ const val STILL=40L;/** The page's own picture is always better than none. */ const val FRESH=600_000L;private const val WIDE=1080}
 }
 
 /** Closed pages on their way home, drawn by the window that lies underneath them. */
@@ -163,13 +163,14 @@ internal object FluidLanding {
             // The page's own drawings die with its window; its photo is laid on a layer of this one.
             val photo=shot.photo?.takeIf{!it.isRecycled}?:return false;val layer=runCatching{graphics.createGraphicsLayer()}.getOrNull()?:return false
             val whole=IntSize(shot.size.width.toInt().coerceAtLeast(1),shot.size.height.toInt().coerceAtLeast(1))
-            layer.record(androidx.compose.ui.unit.Density(shot.density),androidx.compose.ui.unit.LayoutDirection.Ltr,whole){drawImage(photo.asImageBitmap(),dstSize=whole,filterQuality=androidx.compose.ui.graphics.FilterQuality.Medium)}
+            fun put(b:android.graphics.Bitmap)=layer.record(androidx.compose.ui.unit.Density(shot.density),androidx.compose.ui.unit.LayoutDirection.Ltr,whole){drawImage(b.asImageBitmap(),dstSize=whole,filterQuality=androidx.compose.ui.graphics.FilterQuality.Medium)}
+            put(photo);shot.renew={shot.photo?.takeIf{shot.layer===layer&&!it.isRecycled}?.let(::put)}
             shot.layer=layer;shot.context=graphics
             homing.add(shot)
             scope.launch(start=CoroutineStart.UNDISPATCHED) {
                 try {
                     // The page's own window goes away first; its picture lies exactly where it was.
-                    if(shot.windowed)repeat(3){withFrameNanos{}}
+                    if(shot.windowed)repeat(2){withFrameNanos{}}
                     TopRate.during(view){shot.travel.go(false){shot.source?.land()}}
                 } finally {drop(shot)}
             }
@@ -184,8 +185,8 @@ internal object FluidLanding {
                 drawRect(Color.Black,alpha=FluidMotion.DIM*(shot.travel.value*(1f-.55f*shot.gesture.value)).coerceIn(0f,1f))
                 val look=shot.look()
                 translate(by.x,by.y) {
-                    // It melts into what was tapped; no bare drop is left over.
-                    layer.wear(look);layer.alpha=((shot.travel.value-.015f)/.15f).coerceIn(0f,1f);drawLayer(layer)
+                    // The page itself, all the way: only at the very end does it melt into what was tapped.
+                    layer.wear(look);drawLayer(layer)
                 }
             }
         }
@@ -214,12 +215,13 @@ internal object FluidLanding {
     val haptics=io.atmos.weather.haptics.LocalHapticEngine.current
     remember{shot.origin=TouchOrigin.recentBox();shot.source=TouchOrigin.recentSource();shot.travel.liquid=liquid;shot}
     val camera=remember(view){PageCamera(view)}
-    val paper=androidx.compose.material3.MaterialTheme.colorScheme.background
-    SideEffect{shot.density=density.density;shot.reduce=reduce;shot.paper=paper}
+    SideEffect{shot.density=density.density;shot.reduce=reduce}
     LaunchedEffect(Unit) {
         if(reduce)shot.travel.snap(1f) else {
-            repeat(2){withFrameNanos{}}
+            withFrameNanos{}
             TopRate.during(view){shot.travel.go(true){haptics?.play(io.atmos.weather.haptics.HapticEngine.Event.LAND)}}
+            // From now on there is always a picture of it, also when it is closed by a tap too quick to be photographed.
+            delay(220);if(shot.photo==null)camera.take(shot)
         }
     }
     DisposableEffect(shot){onDispose{shot.leave()}}
@@ -256,7 +258,6 @@ internal object FluidLanding {
             // Under a sheet the page below stays dimmed; a full page only needs it on the way.
             val sheet=shot.frame!=null;val p=if(reduce)1f else (shot.travel.value*(1f-.55f*shot.gesture.value)).coerceIn(0f,1f)
             if(p>.001f&&(sheet||!reduce&&(!shot.travel.grown.whole||shot.gesture.value>0f)))drawRect(Color.Black,alpha=FluidMotion.DIM*p)
-            if(!reduce&&p>0f)shot.look().paper(this,paper)
         }) {
         Box(Modifier.fillMaxSize().graphicsLayer{wear(shot.look())}) {
             val frame=remember{FluidFrame{shot.frame=it}.also{it.plain={shot.photo=null}}}

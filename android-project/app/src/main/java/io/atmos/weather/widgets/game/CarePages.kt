@@ -66,7 +66,7 @@ import kotlin.random.Random
 /** What the two are called. [first]: they have just been made, and the game begins after this. */
 @Composable internal fun NamePage(house: House, onClose: () -> Unit, first: Boolean = false, done: () -> Unit = onClose) = GamePage(house, if (first) "替你們取名字" else "取名字", onClose, purse = false) {
     var self by rememberSaveable { mutableStateOf(house.save.heroName) }; var text by rememberSaveable { mutableStateOf(house.save.name) }; val me = remember { Puppet().apply { wearFace(BuddyFace.CURIOUS) } }; val two = !Engine3.broken
-    if (first) Steps(2); Portrait(house, me, Modifier.fillMaxWidth().height(250.dp).clip(RoundedCornerShape(28.dp)), shot = if (two) Shot3.TALE else Shot3.MATE)
+    if (first) Steps(3); Portrait(house, me, Modifier.fillMaxWidth().height(250.dp).clip(RoundedCornerShape(28.dp)), shot = if (two) Shot3.TALE else Shot3.MATE)
     Body("想叫什麼都可以，之後隨時能改。", Modifier.fillMaxWidth(), align = TextAlign.Center)
     val ideas = listOf("小穹", "小晴", "阿雲", "雷雷", "霧霧", "雪球", "星星", "雨果", "彩彩", "朝朝", "晚風", "毛毛雨"); fun idea(vararg not: String) = BuddyGame.cleanName(trd(ideas.filter { trd(it) !in not }.random()))
     if (two) NameField("旅人的名字", self, "你的名字", "hero-name", { self = it }) { self = idea(self, text); house.play(Fx.CARD) }

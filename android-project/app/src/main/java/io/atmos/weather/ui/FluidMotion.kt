@@ -9,7 +9,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.GraphicsLayerScope
@@ -25,23 +24,24 @@ import kotlinx.coroutines.withContext
 /**
  * 一鏡到底: how a page travels between the thing that was tapped and the whole screen.
  *
- * A page spreads out of the small round spot under the finger, never out of the whole row that was
- * tapped: a drop that grows the same way in all directions, reaches the near edges first and the far
- * ones last, stays round for as long as it can, and lands with a bounce. It closes back into the same
- * spot. On a tablet or an unfolded foldable held sideways the page is instead pulled out of that spot
- * like liquid, and drawn back into it ([FluidWarp]).
+ * The page itself makes the whole way, never a blank drop in its place: it leaves the spot under the
+ * finger as a small picture of itself, flies along a parabola like something thrown and grows into
+ * the screen; closed, the same page flies back along the same curve and melts into what was tapped.
+ * On a tablet or an unfolded foldable held sideways the page is instead pulled out of that spot like
+ * liquid, and drawn back into it ([FluidWarp]).
  *
  * Only layer properties change per frame, and while it moves the page is one picture on the graphics
  * chip, so it is never laid out, recomposed or drawn again and runs at the top refresh rate.
  */
 object FluidMotion {
-    /** The page's springs: [x] is its breath (how near it is), [w] and [h] how far the drop has spread sideways and up and down. */
-    internal class Springs(val x:SpringSpec<Float>,val y:SpringSpec<Float>,val w:SpringSpec<Float>,val h:SpringSpec<Float>)
+    /** The page's springs: [at] carries it along its curve, [size] makes it larger. */
+    internal class Springs(val at:SpringSpec<Float>,val size:SpringSpec<Float>)
     private fun s(damping:Float,stiffness:Float,near:Float=.0006f)=spring(damping,stiffness,near)
-    internal val opening=Springs(s(.48f,205f),s(1f,280f),s(.66f,150f),s(.70f,128f))
-    internal val closing=Springs(s(1f,300f,.0012f),s(1f,300f,.0012f),s(.98f,290f,.0012f),s(1f,250f,.0012f))
-    internal val pulling=s(1f,118f).let{Springs(it,it,it,it)}
-    internal val sucking=s(1f,140f,.0012f).let{Springs(it,it,it,it)}
+    internal val opening=Springs(s(1f,300f),s(.80f,190f))
+    /** Going home it is small first and then flies, so the curve is seen. It arrives with speed and is gone at once: a spring that creeps to its end looks stuck. */
+    internal val closing=Springs(s(.86f,215f,.0012f),s(.84f,265f,.0012f))
+    internal val pulling=s(1f,118f).let{Springs(it,it)}
+    internal val sucking=s(1f,140f,.0012f).let{Springs(it,it)}
 
     /** How far the back swipe draws the page in, and how round its corners get (dp). */
     const val HELD=.10f
@@ -49,9 +49,11 @@ object FluidMotion {
     /** The spot under the finger a page comes out of (dp): never smaller, never larger. */
     const val SPOT_MIN_DP=44f
     const val SPOT_MAX_DP=76f
-    /** How small the page starts inside the drop, and how far it swings past its size as it lands. */
-    const val DEPTH=.12f
-    const val BOUNCE=.16f
+    /** How far the page's way bows out of the straight line, of its length, and at least of the screen's width. */
+    const val BOW=.30f
+    const val BOW_LEAST=.21f
+    /** How much of the spring's swing past the end is seen as the page lands. */
+    const val BOUNCE=.55f
     /** What lies behind comes a little closer while a page opens over it, as if the camera moved in. */
     const val CAMERA=.05f
     const val DIM=.32f
@@ -60,7 +62,7 @@ object FluidMotion {
     /** A layer order that only grows: whatever opens now lies over everything opened before. */
     internal fun nextDepth():Float {depth+=1f;return depth}
 
-    private var travelling=0
+    @Volatile private var travelling=0
     /** While a page travels its pictures hold still, so the page stays one finished picture. */
     val busy:Boolean get()=travelling>0
     /**
@@ -76,38 +78,18 @@ object FluidMotion {
         } finally {travelling--}
     }
 
-    /**
-     * The drop at one moment, in the layer's pixels: its four edges, the point ([cx], [cy]) it spreads
-     * from, how round each quarter is (1 an ellipse, 0 as round as the screen: [corners]), and the page inside it ([scale], [x], [y]).
-     */
-    data class Pose(val left:Float,val top:Float,val right:Float,val bottom:Float,val cx:Float,val cy:Float,
-        val roundLT:Float,val roundRT:Float,val roundRB:Float,val roundLB:Float,val corners:ScreenCorners,
-        val scale:Float,val x:Float,val y:Float,val alpha:Float,val still:Boolean,
-        /** How solid the bare drop is under the page. */
-        val paper:Float=1f) {
+    /** The page at one moment, in the layer's pixels: the card's four edges, its corners, and the page inside it ([scale], [x], [y]). */
+    data class Pose(val left:Float,val top:Float,val right:Float,val bottom:Float,val corners:ScreenCorners,
+        val scale:Float,val x:Float,val y:Float,val alpha:Float,val still:Boolean) {
         val width:Float get()=right-left
         val height:Float get()=bottom-top
-        /** The same drop as the page's own pixels see it, before it is scaled. */
-        fun inside():Pose=copy(left=(left-x)/scale,top=(top-y)/scale,right=(right-x)/scale,bottom=(bottom-y)/scale,cx=(cx-x)/scale,cy=(cy-y)/scale,corners=corners.let{ScreenCorners(it.lt/scale,it.rt/scale,it.rb/scale,it.lb/scale)})
-        /** One radius for phones that can only cut round rectangles on the chip (before Android 13). */
-        val plainCorner:Float get()=maxOf(corners.most,minOf(width,height)/2f*(roundLT+roundRT+roundRB+roundLB)/4f).coerceIn(0f,minOf(width,height).coerceAtLeast(0f)/2f)
-        fun path(to:androidx.compose.ui.graphics.Path=androidx.compose.ui.graphics.Path()):androidx.compose.ui.graphics.Path {
-            val l=cx-left;val r=right-cx;val t=cy-top;val b=bottom-cy
-            // A quarter of an ellipse in each corner, as large as that corner is still far from its place.
-            fun rx(e:Float,k:Float,c:Float)=maxOf(e*k,c).coerceIn(0f,e.coerceAtLeast(0f))
-            val c=corners
-            val ax=rx(l,roundLT,c.lt);val ay=rx(t,roundLT,c.lt);val bx=rx(r,roundRT,c.rt);val by=rx(t,roundRT,c.rt);val dx=rx(r,roundRB,c.rb);val dy=rx(b,roundRB,c.rb);val ex=rx(l,roundLB,c.lb);val ey=rx(b,roundLB,c.lb);val q=1f-.5523f
-            to.reset();to.moveTo(left+ax,top);to.lineTo(right-bx,top);to.cubicTo(right-bx*q,top,right,top+by*q,right,top+by)
-            to.lineTo(right,bottom-dy);to.cubicTo(right,bottom-dy*q,right-dx*q,bottom,right-dx,bottom)
-            to.lineTo(left+ex,bottom);to.cubicTo(left+ex*q,bottom,left,bottom-ey*q,left,bottom-ey)
-            to.lineTo(left,top+ay);to.cubicTo(left,top+ay*q,left+ax*q,top,left+ax,top);to.close()
-            return to
-        }
+        /** The same card as the page's own pixels see it, before it is scaled. */
+        fun inside():Pose=copy(left=(left-x)/scale,top=(top-y)/scale,right=(right-x)/scale,bottom=(bottom-y)/scale,corners=corners.let{ScreenCorners(it.lt/scale,it.rt/scale,it.rb/scale,it.lb/scale)})
     }
     /** How far along each spring is: 0 in the tapped thing, 1 the whole page (a little more as it lands). */
-    data class Grown(val x:Float,val y:Float,val w:Float,val h:Float) {
-        constructor(all:Float):this(all,all,all,all)
-        val whole:Boolean get()=x==1f&&y==1f&&w==1f&&h==1f
+    data class Grown(val at:Float,val size:Float) {
+        constructor(all:Float):this(all,all)
+        val whole:Boolean get()=at==1f&&size==1f
     }
 
     /** Where a page rests: the whole of [frame], or drawn in like a held card while a back swipe is under way. */
@@ -131,38 +113,41 @@ object FluidMotion {
         fun put(v:Float,a:Float,b:Float)=if(b-a<=side)(a+b)/2f else v.coerceIn(a+r,b-r)
         return Rect(Offset(put(at.x,box.left,box.right),put(at.y,box.top,box.bottom)),r)
     }
-    /** Grows like a drop: as fast in every direction until an edge is near, then easing into it. */
-    private fun reach(k:Float,far:Float,most:Float):Float {
-        if(far<=.5f)return if(k>0f)1f else 0f
-        fun q(u:Float):Float {val v=u*u;return u/kotlin.math.sqrt(kotlin.math.sqrt(1f+v*v))}
-        val a=1.30f*most/far;return q(k*a)/q(a)
+    /**
+     * Where the page's middle is at [u] of its way from [a] to [b]: a parabola, for it is drawn by three
+     * points with the middle one lifted off the straight line, upwards, as a thing is thrown.
+     */
+    fun arc(a:Offset,b:Offset,u:Float,frame:Rect):Offset {
+        val d=b-a;val far=d.getDistance();if(far<1f)return b
+        // The side of the line that looks up; straight up and down it bows to the side the page has room on.
+        val up=if(kotlin.math.abs(d.x)<frame.width*.02f)Offset(if(a.x<=frame.center.x)1f else -1f,0f) else if(d.x>0f)Offset(d.y,-d.x)/far else Offset(-d.y,d.x)/far
+        val bow=2f*maxOf(far*BOW,frame.width*BOW_LEAST*(far/(frame.height*.12f)).coerceAtMost(1f))
+        val c=((a+b)/2f+up*bow).let{Offset(it.x.coerceIn(minOf(a.x,frame.left),maxOf(a.x,frame.right)),it.y.coerceIn(minOf(a.y,frame.top),maxOf(a.y,frame.bottom)))}
+        val v=1f-u;return a*(v*v)+c*(2f*u*v)+b*(u*u)
     }
     /** The corners a page wears on its way: the screen's own, so the two run parallel; on a square screen it rounds off once it is held back. */
     internal fun worn(screen:ScreenCorners,density:Float,held:Float):ScreenCorners {
         val soft=HELD_CORNER_DP*density*(held*5f).coerceIn(0f,1f);fun c(own:Float)=if(own>=4f*density)own else maxOf(own,soft)
         return ScreenCorners(c(screen.lt),c(screen.rt),c(screen.rb),c(screen.lb))
     }
-    /** The springs swing back a little after they land; the edges and the page's size no longer follow them there. */
-    private const val EARLY=1.05f
-
     /**
      * The page at [g] between [box], the spot it comes out of (null: the middle), and [frame], where
      * the page belongs. [held] is the back swipe's progress and [pullX], [pullY] how far the finger went.
      */
     fun pose(g:Grown,box:Rect?,frame:Rect,density:Float,held:Float=0f,pullX:Float=0f,pullY:Float=0f,reduce:Boolean=false,screen:ScreenCorners=ScreenCorners.NONE):Pose {
-        if(reduce)return Pose(frame.left,frame.top,frame.right,frame.bottom,frame.center.x,frame.center.y,0f,0f,0f,0f,screen,1f,0f,0f,g.w.coerceIn(0f,1f),g.w>=1f)
-        val from=source(box,frame);val to=rest(frame,held,pullX,pullY);val cx=from.center.x.coerceIn(to.left,to.right);val cy=from.center.y.coerceIn(to.top,to.bottom)
-        fun mix(a:Float,b:Float,k:Float)=a+(b-a)*k
-        val w=(g.w*EARLY).coerceAtLeast(0f).let{if(g.w<=1f)it.coerceAtMost(1f) else 1f};val h=(g.h*EARLY).coerceAtLeast(0f).let{if(g.h<=1f)it.coerceAtMost(1f) else 1f}
-        val dl=from.left-to.left;val dr=to.right-from.right;val dt=from.top-to.top;val db=to.bottom-from.bottom;val most=maxOf(maxOf(dl,dr),maxOf(dt,db),1f)
-        val kl=reach(w,dl,most);val kr=reach(w,dr,most);val kt=reach(h,dt,most);val kb=reach(h,db,most)
-        fun round(a:Float,b:Float):Float {val q=((a*b-.30f)/.70f).coerceIn(0f,1f);return 1f-q*q*(3f-2f*q)}
-        // The page inside comes nearer while the drop opens, swings a little past its size and settles.
-        val near=if(g.x<1f)1f-DEPTH*(1f-(g.x*EARLY).coerceIn(0f,1f)) else 1f+(g.x-1f)*BOUNCE
-        val hold=to.width/frame.width.coerceAtLeast(1f);val scale=near*hold
-        return Pose(mix(from.left,to.left,kl),mix(from.top,to.top,kt),mix(from.right,to.right,kr),mix(from.bottom,to.bottom,kb),cx,cy,
-            round(kl,kt),round(kr,kt),round(kr,kb),round(kl,kb),worn(screen,density,held),
-            scale,cx+(to.left-frame.left*hold-cx)*near,cy+(to.top-frame.top*hold-cy)*near,FluidWarp.ease((g.w-.03f)/.30f),g.whole&&held<=0f,(g.w/.045f).coerceIn(0f,1f))
+        if(reduce)return Pose(frame.left,frame.top,frame.right,frame.bottom,screen,1f,0f,0f,g.size.coerceIn(0f,1f),g.size>=1f)
+        val to=rest(frame,held,pullX,pullY);val hold=to.width/frame.width.coerceAtLeast(1f)
+        if(g.whole)return Pose(to.left,to.top,to.right,to.bottom,worn(screen,density,held),hold,to.left-frame.left*hold,to.top-frame.top*hold,1f,held<=0f)
+        val from=source(box,frame);val k=g.size.coerceAtLeast(0f)
+        fun mix(a:Float,b:Float,q:Float)=a+(b-a)*q
+        // One picture, larger and smaller in all directions alike: what is on the page stays in proportion all the way.
+        val first=minOf(from.width/frame.width.coerceAtLeast(1f),hold);val scale=if(k<=1f)mix(first,hold,k) else hold*(1f+(k-1f)*BOUNCE)
+        // Its foot unrolls in the first moments, so it leaves the spot as round as the spot is.
+        val open=mix((from.height/(frame.height*first).coerceAtLeast(1f)).coerceAtMost(1f),1f,FluidWarp.ease(k/.42f))
+        val w=frame.width*scale;val h=frame.height*scale*open;val mid=arc(from.center,to.center,g.at.coerceIn(0f,1f),frame)
+        val left=mid.x-w/2f;val top=mid.y-h/2f;val near=worn(screen,density,held);val round=minOf(from.width,from.height)/2f;val q=FluidWarp.ease(k);val most=minOf(w,h)/2f
+        fun corner(end:Float)=mix(round,end,q).coerceIn(0f,most)
+        return Pose(left,top,left+w,top+h,ScreenCorners(corner(near.lt),corner(near.rt),corner(near.rb),corner(near.lb)),scale,left-frame.left*scale,top-frame.top*scale,(k/.045f).coerceIn(0f,1f),false)
     }
     fun pose(p:Float,box:Rect?,width:Float,height:Float,density:Float,held:Float=0f,pullX:Float=0f,pullY:Float=0f,reduce:Boolean=false,screen:ScreenCorners=ScreenCorners.NONE)=
         pose(Grown(p),box,Rect(0f,0f,width,height),density,held,pullX,pullY,reduce,screen)
@@ -178,39 +163,30 @@ internal class SteadyClock(private val real:MonotonicFrameClock):MonotonicFrameC
     companion object {const val LEAP=24_000_000L}
 }
 
-/** One page's way out and back: its four springs, which can be sent the other way at any moment. */
+/** One page's way out and back: its two springs, which can be sent the other way at any moment. */
 @Stable internal class FluidTravel(start:Float=0f) {
-    private val x=Animatable(start);private val y=Animatable(start);private val w=Animatable(start);private val h=Animatable(start)
+    private val at=Animatable(start).apply{updateBounds(lowerBound=0f)};private val size=Animatable(start).apply{updateBounds(lowerBound=0f)}
     /** Pulled out and drawn back in like liquid ([FluidWarp]) instead of growing as a card. */
     var liquid by mutableStateOf(false)
-    val value:Float get()=w.value
-    val target:Float get()=w.targetValue
-    val running:Boolean get()=w.isRunning||h.isRunning||x.isRunning||y.isRunning
-    val grown:FluidMotion.Grown get()=FluidMotion.Grown(x.value,y.value,w.value,h.value)
-    suspend fun snap(to:Float) {x.snapTo(to);y.snapTo(to);w.snapTo(to);h.snapTo(to)}
+    val value:Float get()=size.value
+    val target:Float get()=size.targetValue
+    val running:Boolean get()=size.isRunning||at.isRunning
+    val grown:FluidMotion.Grown get()=FluidMotion.Grown(at.value,size.value)
+    suspend fun snap(to:Float) {at.snapTo(to);size.snapTo(to)}
     /** [arrived] is told once, when the eye sees the page land (the springs settle a little later). */
     suspend fun go(open:Boolean,arrived:()->Unit={}) {
         val to=if(open)1f else 0f
         val s=if(liquid)if(open)FluidMotion.pulling else FluidMotion.sucking else if(open)FluidMotion.opening else FluidMotion.closing
         FluidMotion.moving{coroutineScope {
-            launch{x.animateTo(to,s.x)};launch{y.animateTo(to,s.y)};launch{h.animateTo(to,s.h)}
+            launch{at.animateTo(to,s.at)}
             var told=false
-            launch{w.animateTo(to,s.w){if(!told&&kotlin.math.abs(value-to)<.035f){told=true;arrived()}};if(!told)arrived()}
+            launch{size.animateTo(to,s.size){if(!told&&kotlin.math.abs(value-to)<.035f){told=true;arrived()}};if(!told)arrived()}
         }}
     }
 }
 
 /** What a page's layer has to look like right now. Worn by the page itself and, once it has closed, by its picture. */
-internal class FluidLook(val alpha:Float,val scale:Float,val x:Float,val y:Float,val drop:FluidMotion.Pose?,val effect:RenderEffect?,val still:Boolean,private val sheet:FluidMotion.Pose?=null) {
-    /**
-     * The drop is a clean sheet of [colour] before it is a page: what is written on it only appears
-     * once there is room to read it, so two texts never lie on top of each other. Drawn under the page.
-     */
-    fun paper(on:DrawScope,colour:androidx.compose.ui.graphics.Color) {
-        val p=sheet?:return;if(alpha>=1f||p.paper<=0f||p.width<=0f||p.height<=0f)return
-        if(DropShape.free)on.drawPath(p.path(),colour,p.paper)
-        else on.drawRoundRect(colour,Offset(p.left,p.top),Size(p.width,p.height),androidx.compose.ui.geometry.CornerRadius(p.plainCorner),alpha=p.paper)
-    }
+internal class FluidLook(val alpha:Float,val scale:Float,val x:Float,val y:Float,val drop:FluidMotion.Pose?,val effect:RenderEffect?,val still:Boolean) {
     companion object {
         /**
          * [size] is the layer's, [frame] the page's place in it (the whole layer for a full page, the
@@ -221,10 +197,10 @@ internal class FluidLook(val alpha:Float,val scale:Float,val x:Float,val y:Float
             val pose=FluidMotion.pose(g,box,place,density,held,pull.x,pull.y,reduce,corners)
             if(pose.still||size.width<=0f||place.width<=0f)return FluidLook(pose.alpha,1f,0f,0f,null,null,true)
             if(reduce)return FluidLook(pose.alpha,1f,0f,0f,null,null,false)
-            if(travel.liquid)FluidWarp.effect(1f-g.w.coerceIn(0f,1f),size,place,FluidMotion.rest(place,held,pull.x,pull.y),FluidMotion.source(box,place),
-                maxOf(FluidMotion.worn(corners,density,held).most,16f*density*((1f-g.w)*8f).coerceIn(0f,1f)))?.let{
+            if(travel.liquid)FluidWarp.effect(1f-g.size.coerceIn(0f,1f),size,place,FluidMotion.rest(place,held,pull.x,pull.y),FluidMotion.source(box,place),
+                maxOf(FluidMotion.worn(corners,density,held).most,16f*density*((1f-g.size)*8f).coerceIn(0f,1f)))?.let{
                 return FluidLook(1f,1f,0f,0f,null,it,false)}
-            return FluidLook(pose.alpha,pose.scale,pose.x,pose.y,pose.inside(),null,false,pose)
+            return FluidLook(pose.alpha,pose.scale,pose.x,pose.y,pose.inside(),null,false)
         }
     }
 }
@@ -246,17 +222,15 @@ internal fun androidx.compose.ui.graphics.layer.GraphicsLayer.wear(look:FluidLoo
     alpha=look.alpha*fade;scaleX=look.scale;scaleY=look.scale;translationX=look.x;translationY=look.y;pivotOffset=Offset.Zero
     val drop=look.drop
     if(drop==null){setRectOutline();clip=false} else {
-        if(DropShape.free)setPathOutline(drop.path()) else setRoundRectOutline(Offset(drop.left,drop.top),Size(drop.width.coerceAtLeast(0f),drop.height.coerceAtLeast(0f)),drop.plainCorner)
+        setRoundRectOutline(Offset(drop.left,drop.top),Size(drop.width.coerceAtLeast(0f),drop.height.coerceAtLeast(0f)),drop.corners.most)
         clip=true
     }
     renderEffect=look.effect;compositingStrategy=androidx.compose.ui.graphics.layer.CompositingStrategy.Offscreen
 }
-/** The part of a page that shows. From Android 13 on the chip cuts along any curve; before that, along a round rectangle. */
+/** The part of a page that shows: a round rectangle, which every graphics chip cuts by itself. (A free curve is painted by the processor, a full screen of it for every frame.) */
 private data class DropShape(val drop:FluidMotion.Pose):androidx.compose.ui.graphics.Shape {
     override fun createOutline(size:Size,layoutDirection:androidx.compose.ui.unit.LayoutDirection,density:androidx.compose.ui.unit.Density)=
-        if(free)androidx.compose.ui.graphics.Outline.Generic(drop.path())
-        else androidx.compose.ui.graphics.Outline.Rounded(androidx.compose.ui.geometry.RoundRect(Rect(drop.left,drop.top,drop.right,drop.bottom),androidx.compose.ui.geometry.CornerRadius(drop.plainCorner)))
-    companion object {val free:Boolean get()=android.os.Build.VERSION.SDK_INT>=33}
+        androidx.compose.ui.graphics.Outline.Rounded(androidx.compose.ui.geometry.RoundRect(Rect(drop.left,drop.top,drop.right,drop.bottom),androidx.compose.ui.geometry.CornerRadius(drop.corners.most)))
 }
 
 /**

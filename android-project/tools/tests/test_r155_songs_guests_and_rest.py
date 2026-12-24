@@ -26,7 +26,7 @@ class SongsGuestsAndRest(unittest.TestCase):
         rows = [r for f in ('people1', 'people2', 'people3')
                 for r in (ROOT / f'tools/stories/{f}.tsv').read_text(encoding='utf-8').splitlines() if r.strip()]
         self.assertEqual(84 * 4, len(rows))
-        looks = re.findall(r'^\s*(?:rear|bang|hat|outfit|tail|ears|skin|dye|tall|cape|glasses|hold|plates)=.*$', read('widgets/game/Folk.kt'), re.M)
+        looks = re.findall(r'^\s*(?:boy|rear|bang|hat|outfit|tail|ears|skin|dye|tall|cape|glasses|hold|plates)=.*$', read('widgets/game/Folk.kt'), re.M)
         self.assertEqual(84, len(looks))
         self.assertEqual(84, len({x.strip() for x in looks}))
 

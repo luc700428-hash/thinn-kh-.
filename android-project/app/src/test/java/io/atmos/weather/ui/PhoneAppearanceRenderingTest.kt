@@ -26,6 +26,8 @@ internal fun unmergedTag(view:android.view.View,tag:String):SemanticsNode {
 class PhoneAppearanceRenderingTest:IPadFixture() {
  override val reduceTransparency=false
  @Test fun realPhoneShowsSquarePastelsAndReadableWeatherAboveItsDock() {
+  // The advice for the day is longer in the morning; the check is made at nine in the evening whenever it runs.
+  val zone=java.util.TimeZone.getDefault();java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("GMT%+d:00".format(Math.floorMod(21-java.time.ZonedDateTime.now(java.time.ZoneOffset.UTC).hour+11,24)-11)))
   installOfflineWorkspaceNetwork();val context=RuntimeEnvironment.getApplication();initializeWorkspaceWorkers(context)
   val repo=object:WeatherDataRepository{override suspend fun load(city:WeatherCity,forceRefresh:Boolean)=WeatherLoadResult.Success(weather().copy(city=city,condition=WeatherCondition.CLEAR,isDay=true),false,false)}
   val store=ViewModelStore();val vm=WeatherViewModel(repo,context);store.put("weather",vm)
@@ -54,6 +56,6 @@ class PhoneAppearanceRenderingTest:IPadFixture() {
    val leave=nodes(view).first{it.config.contains(SemanticsProperties.ContentDescription)&&"返回" in it.config[SemanticsProperties.ContentDescription]&&it.config.contains(SemanticsActions.OnClick)}
    assertTrue(leave.config[SemanticsActions.OnClick].action!!.invoke());pump(view).recycle();pump(view).recycle()
    tapVisible(view,"天氣")
-  }}finally{store.clear()}
+  }}finally{store.clear();java.util.TimeZone.setDefault(zone)}
  }
 }

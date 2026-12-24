@@ -10,7 +10,7 @@ class QuakeBullOnCards(unittest.TestCase):
         block = cards.split('pic.buddy?.let { spot ->', 1)[1].split('setContentDescription(R.id.card_buddy, tr("天氣夥伴，輕點摸摸頭"))', 1)[0]
         self.assertIn('if (quakeBull(d)) {', block)
         self.assertIn('addView(R.id.card_buddy, bullRemote(context, d, motion))', block)
-        self.assertLess(block.index('quakeBull(d)'), block.index('q3Remote('))
+        self.assertLess(block.index('quakeBull(d)'), block.index('buddyRemote('))
         self.assertIn('it.kind == WidgetEvent.Kind.EEW || it.kind == WidgetEvent.Kind.QUAKE', cards)
         # Every widget on a home screen is a card.
         for name, cls in (('WeatherBuddyWidget.kt', 'class WeatherBuddyWidget:CardWidget'), ('PictureWidgets.kt', 'class ThinnCityWidget : CardWidget'),

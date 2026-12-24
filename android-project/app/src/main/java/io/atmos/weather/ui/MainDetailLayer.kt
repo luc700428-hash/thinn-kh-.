@@ -98,7 +98,7 @@ fun MainDetailLayer(visible:Boolean,onBack:()->Unit,inset:Dp=LocalWorkspaceDetai
             shown=true
             if(reduce)travel.snap(1f) else {
                 // The page is built first (that frame is a long one) and only then sets out, so its way is seen from the start.
-                if(travel.value<.02f)repeat(2){withFrameNanos{}}
+                if(travel.value<.02f)withFrameNanos{}
                 // It lands: one soft low tick as it settles into place.
                 TopRate.during(view){travel.go(true){haptics?.play(io.atmos.weather.haptics.HapticEngine.Event.LAND)}}
             }
@@ -145,11 +145,10 @@ fun MainDetailLayer(visible:Boolean,onBack:()->Unit,inset:Dp=LocalWorkspaceDetai
         val frame=androidx.compose.ui.geometry.Rect(side,0f,whole.width,whole.height)
         fun look()=FluidLook.of(travel,whole,frame,origin?.translate(-corner.x,-corner.y),density.density,gesture.value,pull,reduce,screen)
         val ground=MaterialTheme.colorScheme.background
-        // What lies behind steps back into the dark a little while a page travels over it; the drop itself is paper first.
+        // What lies behind steps back into the dark a little while a page travels over it.
         Box(Modifier.fillMaxSize().drawBehind{
             val p=(travel.value*(1f-.55f*gesture.value)).coerceIn(0f,1f)
             if(p>.001f&&!reduce)drawRect(androidx.compose.ui.graphics.Color.Black,androidx.compose.ui.geometry.Offset(side,0f),androidx.compose.ui.geometry.Size(size.width-side,size.height),alpha=FluidMotion.DIM*p)
-            if(p>0f&&!reduce)look().paper(this,ground)
         })
         // A page on its way home is only a picture: it is laid out beside the screen and drawn back in
         // place, so a finger (and TalkBack) goes through it and the next page can be opened at once.

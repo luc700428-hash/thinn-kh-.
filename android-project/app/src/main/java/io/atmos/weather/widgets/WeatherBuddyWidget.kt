@@ -236,10 +236,11 @@ internal object BuddyPatInstant {
     internal const val Q3_REACTIONS="q3_reactions"
     internal const val SIDE="side_dp"
     internal const val PLACE="place_dp"
+    internal const val KIND="buddy_kind"
     /** The tap on a card's Q character: it carries that character's reactions and its size. */
-    fun q3Pat(context:Context,reactions:IntArray,sideDp:Float,motion:Boolean,xDp:Float=0f):android.app.PendingIntent {
+    fun q3Pat(context:Context,reactions:IntArray,sideDp:Float,motion:Boolean,xDp:Float=0f,kind:Q3Resources.Kind?=null):android.app.PendingIntent {
         val intent=android.content.Intent(context,BuddyPetReceiver::class.java)
-        if(motion&&reactions.isNotEmpty())intent.putExtra(Q3_REACTIONS,reactions).putExtra(SIDE,sideDp).putExtra(PLACE,xDp)
+        if(motion&&reactions.isNotEmpty())intent.putExtra(Q3_REACTIONS,reactions).putExtra(SIDE,sideDp).putExtra(PLACE,xDp).putExtra(KIND,kind?.name)
         // One PendingIntent per kind of buddy and size; the same request code would share one set of extras.
         val code=7302+Math.floorMod(31*(31*reactions.contentHashCode()+(sideDp*10f).toInt())+(xDp*10f).toInt()*2+(if(motion)1 else 0),40_000)
         return android.app.PendingIntent.getBroadcast(context,code,intent,
@@ -255,7 +256,9 @@ internal object BuddyPatInstant {
         if(ids.isEmpty())return
         val views=RemoteViews(context.packageName,R.layout.widget_q3_still).apply {
             removeAllViews(R.id.card_buddy)
-            addView(R.id.card_buddy,q3ReactionRemote(context,q3Pick(context,reactions),line,side,place-SPEECH_EDGE))
+            val kind=Q3Resources.Kind.entries.firstOrNull{it.name==intent.getStringExtra(KIND)}
+            addView(R.id.card_buddy,if(kind==null)q3ReactionRemote(context,q3Pick(context,reactions),line,side,place-SPEECH_EDGE)
+                else buddyRemote(context,kind,Q3Resources.Entry(0,0,0,reactions,IntArray(0)),line,true,side,place-SPEECH_EDGE))
         }
         // A widget whose launcher view cannot take it simply waits for the full redraw.
         for(id in ids)runCatching{manager.partiallyUpdateAppWidget(id,views)}

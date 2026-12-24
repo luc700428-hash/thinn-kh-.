@@ -91,9 +91,10 @@ internal suspend fun awaitSystemMotion() {
 
 /** Waits for the next display frame that is at least 1/[fps] after [last] (frame time in ns). */
 suspend fun awaitDecorFrame(last: Long, fps: Int = DecorFrames.AMBIENT): Long {
-    val step = 1_000_000_000L / fps.coerceAtLeast(1) - 2_000_000L
     while (true) {
         val now = withFrameNanos { it }
+        // While a page travels, what moves behind it goes on at 60 at most: every frame of the display belongs to the page.
+        val step = 1_000_000_000L / (if (FluidMotion.busy) minOf(fps, 60) else fps).coerceAtLeast(1) - 2_000_000L
         if (now - last >= step || now < last) return now
     }
 }

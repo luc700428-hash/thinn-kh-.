@@ -165,9 +165,10 @@ internal fun cardRemote(context: Context, d: OpticalWidgetData, pic: CardPicture
                 return@let
             }
             val entry = Q3Resources.of(pic.buddyKind, palette(pic))
-            addView(R.id.card_buddy, q3Remote(context, entry, reaction, motion, spot.w, spot.x - SPEECH_EDGE))
+            // 26.1.008: the companion from the game, as it was shaped there; the drawn one only until its pictures are made.
+            addView(R.id.card_buddy, buddyRemote(context, pic.buddyKind, entry, reaction, motion, spot.w, spot.x - SPEECH_EDGE))
             // r142: the tap carries this buddy's reactions, so the receiver can show one at once.
-            setOnClickPendingIntent(R.id.card_buddy, BuddyPatInstant.q3Pat(context, entry.reactions, spot.w, motion, spot.x))
+            setOnClickPendingIntent(R.id.card_buddy, BuddyPatInstant.q3Pat(context, entry.reactions, spot.w, motion, spot.x, pic.buddyKind))
             setContentDescription(R.id.card_buddy, tr("天氣夥伴，輕點摸摸頭"))
         }
     }
@@ -177,6 +178,13 @@ private fun palette(pic: CardPicture) = pic.palette
 /** An earthquake warning, or an earthquake report from the last half hour, is showing on the widgets. */
 internal fun quakeBull(d: OpticalWidgetData): Boolean =
     d.events.any { it.kind == WidgetEvent.Kind.EEW || it.kind == WidgetEvent.Kind.QUAKE }
+
+/** The game's companion, or the drawn character where its pictures are not there yet: everything it does and says stays the same. */
+internal fun buddyRemote(context: Context, kind: Q3Resources.Kind, entry: Q3Resources.Entry, reaction: String?, motion: Boolean, sideDp: Float, roomDp: Float = 0f): RemoteViews {
+    val act = if (reaction == null || !motion) null else Q3Resources.Reaction.entries[entry.reactions.indexOf(q3Pick(context, entry.reactions)).coerceAtLeast(0)].name
+    val own = BuddyFrames.remote(context, kind, act, motion) ?: return q3Remote(context, entry, reaction, motion, sideDp, roomDp)
+    return if (reaction == null || !motion) own else own.apply { saying(context, reaction, sideDp, roomDp) }
+}
 
 /** The Q character: idle animation, one of six tap reactions (with a reply when there is room), or standing still. */
 internal fun q3Remote(context: Context, entry: Q3Resources.Entry, reaction: String?, motion: Boolean, sideDp: Float, roomDp: Float = 0f): RemoteViews {
@@ -224,7 +232,10 @@ internal data class Speech(val font: Float, val lines: Int, val reach: Float, va
  * of the buddy's own place, up to [roomDp] to the left.
  */
 internal fun q3ReactionRemote(context: Context, layout: Int, reaction: String, sideDp: Float, roomDp: Float = 0f): RemoteViews =
-    RemoteViews(context.packageName, layout).apply {
+    RemoteViews(context.packageName, layout).apply { saying(context, reaction, sideDp, roomDp) }
+
+/** Puts the reply over whoever stands there. */
+private fun RemoteViews.saying(context: Context, reaction: String, sideDp: Float, roomDp: Float) {
         if (sideDp >= 60f) {
             val words = tr(reaction); val s = Speech.of(words, sideDp, roomDp); val px = context.resources.displayMetrics.density
             setTextViewText(R.id.q3_say, words)

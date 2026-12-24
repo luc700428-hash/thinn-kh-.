@@ -58,10 +58,10 @@ import kotlin.math.abs
  * lens track). At rest the selection is a flat pill. Touch the control and it swells while the
  * pill inflates into a clear lens that rises 12 dp past the bar, follows the finger (stretching
  * with speed), magnifies and tints the label under it, then drops into the nearest segment with a
- * wobble. Every segment stays a selectable tab for TalkBack and keyboards.
+ * wobble. With [dock] the drop at rest is the Dock's own. Every segment stays a selectable tab for TalkBack and keyboards.
  */
 @Composable
-internal fun LiquidSegmented(labels: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+internal fun LiquidSegmented(labels: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier, dock: Boolean = false) {
     require(labels.isNotEmpty())
     val palette = MaterialTheme.colorScheme
     val dark = palette.background.red < .5f
@@ -157,8 +157,10 @@ internal fun LiquidSegmented(labels: List<String>, selected: Int, onSelect: (Int
             val cx = pad + slot * (x.value + .5f)
             return Rect(cx - lw / 2, h / 2 - lh / 2, cx + lw / 2, h / 2 + lh / 2)
         }
-        // The resting pill: a flat selection tint, giving way to the lens while held.
-        Canvas(Modifier.fillMaxSize()) {
+        // The resting pill: on request the very drop of the Dock (tinted glass with its own light and rim) …
+        if (dock) AppleLiquidDockPaint(selected, labels.size, dragging, 0f, reduce, darkBackdrop = dark, engaged = lift.targetValue > .5f, reduceTransparency = opaque, position = x.value)
+        // … otherwise a flat selection tint, giving way to the lens while held.
+        else Canvas(Modifier.fillMaxSize()) {
             val r = lensRect(size.width, size.height)
             val pillA = (1f - lift.value * 2f).coerceIn(0f, 1f)
             if (pillA > .01f) drawRoundRect(LiquidMaterial.segmentSelection(dark).copy(alpha = LiquidMaterial.segmentSelection(dark).alpha * pillA),

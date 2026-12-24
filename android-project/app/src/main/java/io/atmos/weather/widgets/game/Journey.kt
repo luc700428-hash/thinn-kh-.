@@ -79,8 +79,8 @@ object Journey {
         val style = s.worn.values.sumOf { id -> when (BuddyItems[id]?.rarity) { Rarity.R -> .005; Rarity.SR -> .01; Rarity.SSR -> .02; Rarity.UR -> .035; else -> .0 } }.toFloat()
         // What it was taught while it grew up helps too.
         val g = { v: Virtue -> Growth.help(s, v) }
-        return Stats(hp = (88f + 7f * l + 9f * a(Ability.VIT) + sum(s) { it.hp }) * spirit * (if (f == 1) 1.1f else 1f) * (1f + g(Virtue.GENTLE)), attack = (9f + 1.7f * l + 2.1f * a(Ability.STR) + sum(s) { it.attack }) * (spirit + style) * (if (f == 0) 1.1f else 1f) * (1f + g(Virtue.BRAVE)), magic = (9f + 1.6f * l + 2.3f * a(Ability.INT) + sum(s) { it.magic }) * (spirit + style) * (1f + g(Virtue.CLEVER)),
-            defence = (4f + .9f * l + .9f * a(Ability.VIT) + sum(s) { it.defence }) * (if (f == 7) 1.1f else 1f) * (1f + g(Virtue.STEADY)), crit = (.05f + .0028f * (a(Ability.LCK) + sum(s) { it.luck }) + (if (f == 2) .08f else 0f)).coerceAtMost(.6f), stamina = 96f + .8f * a(Ability.AGI) + (if (f == 5) 25f else 0f) + 60f * g(Virtue.NIMBLE), quick = (.98f + .6f * g(Virtue.NIMBLE) + .004f * a(Ability.AGI)).coerceAtMost(1.6f), sense = a(Ability.PER) + (if (f == 3) 25f else 0f), luck = a(Ability.LCK) + sum(s) { it.luck })
+        return Stats(hp = (88f + 7f * l + 9f * a(Ability.VIT) + sum(s) { it.hp }) * spirit * (if (f == 1) 1.1f else 1f) * (1f + g(Virtue.GENTLE)), attack = (9f + 1.7f * l + 2.1f * a(Ability.STR) + sum(s) { it.attack }) * (spirit + style) * (if (f == 0) 1.1f else 1f) * (1f + g(Virtue.BRAVE)) * (if (Nurture.has(s, Talent.FIRST)) 1.05f else 1f), magic = (9f + 1.6f * l + 2.3f * a(Ability.INT) + sum(s) { it.magic }) * (spirit + style) * (1f + g(Virtue.CLEVER)) * (if (Nurture.has(s, Talent.SPARK)) 1.08f else 1f),
+            defence = (4f + .9f * l + .9f * a(Ability.VIT) + sum(s) { it.defence }) * (if (f == 7) 1.1f else 1f) * (1f + g(Virtue.STEADY)) * (if (Nurture.has(s, Talent.CALM)) 1.08f else 1f), crit = (.05f + .0028f * (a(Ability.LCK) + sum(s) { it.luck }) + (if (f == 2) .08f else 0f)).coerceAtMost(.6f), stamina = 96f + .8f * a(Ability.AGI) + (if (f == 5) 25f else 0f) + 60f * g(Virtue.NIMBLE) + (if (Nurture.has(s, Talent.FEATHER)) 12f else 0f), quick = (.98f + .6f * g(Virtue.NIMBLE) + .004f * a(Ability.AGI)).coerceAtMost(1.6f), sense = a(Ability.PER) + (if (f == 3) 25f else 0f), luck = a(Ability.LCK) + sum(s) { it.luck })
     }
     fun power(s: BuddySave): Int = stats(s).let { (it.hp * .6f + it.attack * 7f + it.magic * 5f + it.defence * 6f + it.crit * 300f).toInt() }
     fun known(level: Int) = Skill.entries.filter { it.level <= level }
@@ -91,8 +91,10 @@ object Journey {
     class Bill(val coins: Int, val stuff: Stuff, val count: Int, val chance: Int)
     fun bill(g: Gear): Bill = Bill(40 + 45 * g.plus * (1 + g.kind.rarity.ordinal), Stuff.entries[(g.kind.id.length + g.plus / 3) % Stuff.entries.size], 1 + g.plus / 2, when { g.plus < 5 -> 100; g.plus < 8 -> 85; g.plus < 11 -> 65; g.plus < 13 -> 45; else -> 30 })
     enum class Forged { DONE, FAILED, SHORT, FULL }
+    /** What it costs this player. */
+    fun bill(s: BuddySave, g: Gear): Bill = bill(g).let { if (Nurture.has(s, Talent.THRIFT)) Bill(it.coins * 8 / 10, it.stuff, it.count, it.chance) else it }
     /** Forging never breaks a piece: when it fails, only what was put in is gone. */
-    fun forge(s: BuddySave, g: Gear, r: Random): Forged { if (g.plus >= MOST_PLUS) return Forged.FULL; val b = bill(g); if (s.coins < b.coins || s.trip.stuff[b.stuff.ordinal] < b.count) return Forged.SHORT; s.coins -= b.coins; s.trip.stuff[b.stuff.ordinal] -= b.count; BuddyGame.count(s, "forge"); return if (r.nextInt(100) < b.chance) { g.plus++; Forged.DONE } else Forged.FAILED }
+    fun forge(s: BuddySave, g: Gear, r: Random): Forged { if (g.plus >= MOST_PLUS) return Forged.FULL; val b = bill(s, g); if (s.coins < b.coins || s.trip.stuff[b.stuff.ordinal] < b.count) return Forged.SHORT; s.coins -= b.coins; s.trip.stuff[b.stuff.ordinal] -= b.count; BuddyGame.count(s, "forge"); return if (r.nextInt(100) < b.chance) { g.plus++; Forged.DONE } else Forged.FAILED }
     fun mendPrice(g: Gear): Int = ((100 - g.shape) * (1 + g.kind.rarity.ordinal) * .8f).toInt().coerceAtLeast(if (g.shape < 100) 1 else 0)
     fun mend(s: BuddySave, g: Gear): Boolean { val p = mendPrice(g); if (g.shape >= 100 || s.coins < p) return false; s.coins -= p; g.shape = 100; return true }
     /** Taking a piece apart gives stuff back; what is worn cannot be. */
@@ -110,7 +112,14 @@ object Journey {
     fun begin(s: BuddySave) { val t = s.trip; if (t.story.seed == 0L) t.story.seed = (s.xp + 1) * 0x9E3779B97F4A7C15uL.toLong() xor s.updated or 1L; t.on = true; t.col = 0; t.row = 0; t.life = 1f; t.asked = false }
     fun open(s: BuddySave): List<Int> = map(s.trip.story).getOrNull(s.trip.col)?.getOrNull(s.trip.row)?.next ?: emptyList()
     fun step(s: BuddySave, row: Int): Node? { if (!s.trip.on || row !in open(s)) return null; s.trip.col++; s.trip.row = row; return map(s.trip.story)[s.trip.col][row] }
-    fun foe(s: BuddySave, told: Story.Told, node: Node): Foe { val n = s.trip.story.chapter; val level = (1 + n * 1.75f + node.col * .28f).toInt().coerceAtLeast(1); val r = Random(s.trip.story.seed xor (n * 31L + node.col * 7L + node.row)); return when (node.spot) { Spot.BOSS -> Foe(told.chapter.boss, level, boss = true); Spot.ELITE -> Foe(told.chapter.beasts.random(r), level, elite = true); else -> Foe(told.chapter.beasts.random(r), level) } }
+    /**
+     * How strong what waits there is. It rises with the chapter, and it keeps up with the traveller too: whoever
+     * has grown past a chapter meets beasts a fifth weaker than himself at the start, and his equals later on.
+     */
+    fun foeLevel(chapter: Int, col: Int, level: Int): Int = maxOf(1 + chapter * 1.75f, level * (.70f + .03f * chapter).coerceAtMost(1f) - 1f).plus(col * .28f).toInt().coerceAtLeast(1)
+    /** How long a beast shows what it is about to do: they get quicker from chapter to chapter. */
+    fun patience(chapter: Int): Float = (1.10f - .02f * chapter).coerceAtLeast(.84f)
+    fun foe(s: BuddySave, told: Story.Told, node: Node): Foe { val n = s.trip.story.chapter; val level = foeLevel(n, node.col, s.level); val r = Random(s.trip.story.seed xor (n * 31L + node.col * 7L + node.row)); return when (node.spot) { Spot.BOSS -> Foe(told.chapter.boss, level, boss = true); Spot.ELITE -> Foe(told.chapter.beasts.random(r), level, elite = true); else -> Foe(told.chapter.beasts.random(r), level) } }
 
     /** [goals]: which of the three stars were won, in the order of [GOALS]; null where no fight was fought. */
     class Spoils(val reward: Reward, val stuff: List<Pair<Stuff, Int>>, val gear: Gear?, val stars: Int, val goals: List<Boolean>? = null)
@@ -121,28 +130,30 @@ object Journey {
     fun won(s: BuddySave, fight: Fight, r: Random): Spoils { Growth.care(s, "won");
         val f = fight.foe; val k = if (f.boss) 4f else if (f.elite) 2f else 1f; val rich = if (fortune(s) == 6) 1.2f else 1f; s.trip.life = (fight.hp / fight.me.hp).coerceIn(.01f, 1f)
         val goals = goals(fight).let { listOf(true) + it.drop(1) }; val stars = goals.count { it }
+        // The first dozen fights of a day pay in full; what a beast teaches never shrinks.
+        val tired = BuddyGame.doneToday(s, "beast") >= 12; val much = if (f.boss && Nurture.has(s, Talent.BOSS)) 1.3f else 1f
         BuddyGame.count(s, "beast"); BuddyGame.count(s, "parry", fight.parries); BuddyGame.count(s, "dodge", fight.dodges); if (f.boss) BuddyGame.count(s, "boss")
         for (slot in GearSlot.entries) worn(s, slot)?.let { it.shape = (it.shape - (if (fight.sky == Sky.SAND) 3 else 2) - (if (f.boss) 2 else 0)).coerceAtLeast(0) }
         val stuff = HashMap<Stuff, Int>(); repeat((1 + k).toInt() + (if (stars == 3) 1 else 0)) { val x = when (f.beast.element) { Element.BOLT -> Stuff.SPARK; Element.ICE -> Stuff.RIME; Element.FIRE, Element.WIND -> Stuff.SAND; else -> Stuff.FLUFF }.let { if (r.nextInt(5) == 0) Stuff.DUST else it }; stuff[x] = (stuff[x] ?: 0) + 1; s.trip.stuff[x.ordinal]++ }
-        val gear = if (f.boss || r.nextInt(100) < (if (f.elite) 55 else 20)) drop(s, r, f.boss) else null
-        return Spoils(BuddyGame.gain(s, Reward(coins = ((14 + 3 * f.level) * k * rich).toInt() + stars * 4, xp = ((14 + 4 * f.level) * k).toInt(), tickets = if (f.boss) 1 else 0)), stuff.toList(), gear, stars, goals)
+        val gear = if (f.boss || r.nextInt(100) < (if (f.elite) 55 else 20) + (if (Nurture.has(s, Talent.KEEN)) 10 else 0)) drop(s, r, f.boss) else null
+        return Spoils(BuddyGame.gain(s, Reward(coins = ((9 + 1.5f * f.level) * k * rich * much * (if (tired) .4f else 1f)).toInt() + stars * 2, xp = ((14 + 4 * f.level) * k * much).toInt(), tickets = if (f.boss) 1 else 0)), stuff.toList(), gear, stars, goals)
     }
     /** Beaten: nothing is lost. It gets up again with six tenths of its life, at the place before. */
-    fun lost(s: BuddySave) { s.trip.life = .6f }
-    fun rest(s: BuddySave) { s.trip.life = (s.trip.life + .4f).coerceAtMost(1f); BuddyGame.count(s, "camp") }
+    fun lost(s: BuddySave) { s.trip.life = if (Nurture.has(s, Talent.AGAIN)) .85f else .6f }
+    fun rest(s: BuddySave) { s.trip.life = (s.trip.life + (if (Nurture.has(s, Talent.WARM)) .6f else .4f)).coerceAtMost(1f); BuddyGame.count(s, "camp") }
     fun polish(s: BuddySave) { for (slot in GearSlot.entries) worn(s, slot)?.let { it.shape = (it.shape + 30).coerceAtMost(100) }; BuddyGame.count(s, "camp") }
     /** A throw of a twenty-sided die plus the ability against what the place asks. */
     class Throw(val die: Int, val plus: Int, val need: Int) { val good: Boolean get() = die == 20 || die != 1 && die + plus >= need }
     fun roll(s: BuddySave, a: Ability, r: Random): Throw = Throw(1 + r.nextInt(20), (ability(s, a) - 5) / 3, (11 + s.trip.story.chapter / 3).coerceAtMost(26))
-    fun chest(s: BuddySave, r: Random): Spoils { val x = Stuff.entries.random(r); s.trip.stuff[x.ordinal] += 3; return Spoils(BuddyGame.gain(s, Reward(coins = 30 + 6 * s.trip.story.chapter.coerceAtMost(40) + r.nextInt(20))), listOf(x to 3), if (r.nextInt(100) < 45) drop(s, r, false) else null, 0) }
+    fun chest(s: BuddySave, r: Random): Spoils { val x = Stuff.entries.random(r); s.trip.stuff[x.ordinal] += 3; return Spoils(BuddyGame.gain(s, Reward(coins = 20 + 3 * s.trip.story.chapter.coerceAtMost(40) + r.nextInt(15))), listOf(x to 3), if (r.nextInt(100) < 45) drop(s, r, false) else null, 0) }
     /** What an encounter leaves: something good, or a scratch and a story to tell. */
     fun event(s: BuddySave, good: Boolean, r: Random): Spoils { BuddyGame.count(s, "event"); if (!good) { s.trip.life = (s.trip.life - .08f).coerceAtLeast(.1f); return Spoils(BuddyGame.gain(s, Reward(xp = 10 + 2 * s.level)), emptyList(), null, 0) }
-        val x = Stuff.entries.random(r); s.trip.stuff[x.ordinal] += 3; return Spoils(BuddyGame.gain(s, Reward(coins = 35 + 5 * s.trip.story.chapter.coerceAtMost(40), xp = 20 + 4 * s.level)), listOf(x to 3), if (r.nextInt(100) < 35) drop(s, r, true) else null, 0) }
+        val x = Stuff.entries.random(r); s.trip.stuff[x.ordinal] += 3; return Spoils(BuddyGame.gain(s, Reward(coins = 20 + 3 * s.trip.story.chapter.coerceAtMost(40), xp = 20 + 4 * s.level)), listOf(x to 3), if (r.nextInt(100) < 35) drop(s, r, true) else null, 0) }
     /** The chapter is answered: the next one opens. */
-    fun finish(s: BuddySave, told: Story.Told, answer: Int): Pair<Answer, Reward> { val a = Story.answer(s.trip.story, told, answer); s.trip.story.chapter++; s.trip.on = false; s.trip.asked = false; BuddyGame.count(s, "chapter"); return a to BuddyGame.gain(s, Reward(coins = 80 + 10 * s.trip.story.chapter.coerceAtMost(60), xp = 60 + 8 * s.trip.story.chapter.coerceAtMost(80), tickets = if (s.trip.story.chapter % 3 == 0) 2 else 1)) }
+    fun finish(s: BuddySave, told: Story.Told, answer: Int): Pair<Answer, Reward> { val a = Story.answer(s.trip.story, told, answer); s.trip.story.chapter++; s.trip.on = false; s.trip.asked = false; BuddyGame.count(s, "chapter"); return a to BuddyGame.gain(s, Reward(coins = 60 + 6 * s.trip.story.chapter.coerceAtMost(60), xp = 60 + 8 * s.trip.story.chapter.coerceAtMost(80), tickets = if (s.trip.story.chapter % 3 == 0) 2 else 1)) }
 
     // ---------------------------------------------------------------- errands: three at a time, a new one for each that is done
     fun refill(s: BuddySave) { val t = s.trip; while (t.errands.size < 3) { val free = errands.indices.filter { i -> t.errands.none { it[0] == i } }; val i = free[Random(t.errandCount * 7919L + 5).nextInt(free.size)]; val e = errands[i]; val goal = e.base * (1 + t.errandCount / 6).coerceAtMost(6); t.errands += intArrayOf(i, s.ever[e.key] ?: 0, goal); t.errandCount++ } }
     fun progress(s: BuddySave, e: IntArray): Int = ((s.ever[errands[e[0]].key] ?: 0) - e[1]).coerceIn(0, e[2])
-    fun hand(s: BuddySave, e: IntArray, r: Random): Spoils? { if (e !in s.trip.errands || progress(s, e) < e[2]) return null; s.trip.errands.remove(e); refill(s); val x = Stuff.entries.random(r); s.trip.stuff[x.ordinal] += 2; return Spoils(BuddyGame.gain(s, Reward(coins = 60 + 12 * s.level.coerceAtMost(50), xp = 40 + 4 * s.level)), listOf(x to 2), null, 0) }
+    fun hand(s: BuddySave, e: IntArray, r: Random): Spoils? { if (e !in s.trip.errands || progress(s, e) < e[2]) return null; s.trip.errands.remove(e); refill(s); val x = Stuff.entries.random(r); s.trip.stuff[x.ordinal] += 2; return Spoils(BuddyGame.gain(s, Reward(coins = 40 + 4 * s.level.coerceAtMost(50), xp = 40 + 4 * s.level)), listOf(x to 2), null, 0) }
 }

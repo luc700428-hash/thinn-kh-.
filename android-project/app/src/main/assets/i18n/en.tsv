@@ -114,6 +114,7 @@
 0383af58	Choose "Update tonight" and you'll be reminded to install tonight. Android still needs you to confirm the install.
 03869109	The flower seller isn’t selling today, only giving to those who look troubled.
 038b58ee	An umbrella mender holds an umbrella full of patches. Beneath it falls a very small rain.
+03946df8	It won, then waited for me at the finish.
 0399fab8	Festival surprises
 039f9bd7	Hinoki Village, Chiayi
 03ae0727	Your location isn't known yet, so local estimated intensity can't be confirmed.
@@ -177,6 +178,7 @@
 05b0ede7	The lightning turns to crystal in your palm.
 05b695f5	Comfortable bike commute
 05bcb746	Camera permission needed
+05c18616	The train to yesterday
 05d93b05	Open Settings
 05e7a7ae	Turn on to receive alerts and station data
 05f9982f	Night market
@@ -186,6 +188,7 @@
 060cb59b	Loading…
 060f7852	Bashi Channel
 06181adf	Crop
+0618612e	Learned “{what}”.
 0619c4a2	You look back. The way you came is full of flowers.
 061d5fc9	Custom text
 063693c0	Nose size
@@ -198,6 +201,7 @@
 066a7e5f	Diaoyutai Islands (indicative position)
 066bae5a	Qixi Festival
 066e2130	Phone's built-in Night mode
+067299c6	The singing well
 0699626d	La Paz
 06a29a43	Earthquake reports can't be updated right now; please try again later
 06a2f4da	Confident
@@ -326,12 +330,15 @@
 0a42353e	Colombo
 0a42594e	Nantou County
 0a4de7f8	Yummy
+0a4ec020	Thrifty
 0a5210f3	For tablets and unfolded foldables. Phones keep the dock at the bottom; narrow or short windows use the bottom temporarily and return to your choice when larger.
 0a55f2d0	Ghost Festival
 0a5c82f8	{0} wind
+0a769767	All the books are lent to the sea, due back “when you are grown”.
 0a778f03	Mouth width
 0a7c226e	Big type: rain on the road ahead, your speed and speed cameras
 0a85fa97	The fire is burning. {name} sits down close to you.
+0a8f536e	Daily wishes, a garden and dreams while it slowly grows up
 0aa4a608	Connecting or retrying
 0aabf6c5	Level
 0ab6d884	at {0}
@@ -381,6 +388,7 @@
 0c563c7b	Crystal music box · 108 BPM
 0c5be95e	Off balance!
 0c5d18f5	Bond
+0c66dc90	Every step was lighter than the last; in the end I needed no shoes.
 0c699914	Taitung
 0c6de739	Earthquake reports
 0c7459c1	Low {0}°
@@ -409,6 +417,7 @@
 0d4ae2b8	The periods below are county data for {0}
 0d4b7eaa	24-hour forecast
 0d511f5b	Fahrenheit °F
+0d55affe	I bought your laugh, and the owner said it was free.
 0d5c4c49	Yawn~ so sleepy
 0d73da5e	Tapping the widget
 0d7d8f86	Little sprout
@@ -431,6 +440,7 @@
 0e18d3a8	Best sip ever
 0e1c94bc	thinn-khì 26.1 brings all-new fluid motion
 0e203906	Earthquake warning · strong shaking expected
+0e244f08	Turn the phone sideways and the adventure map lays itself out anew
 0e429e0e	 · report {0}
 0e456aed	Agreed
 0e4929df	Qingshui
@@ -511,6 +521,7 @@
 10b116da	Connecting
 10b134e7	All done — let's start
 10b72f2e	UV index about {0} ({1}) for the next few hours. Wear sunscreen and a hat, and stay in the shade where you can.
+10b894ff	{name} sneaked three bites and gave you the third.
 10d46478	Don't stay in open areas or under trees
 10e83211	 · {0} more
 10f0f361	Haptic feedback · Haptic Engine
@@ -630,6 +641,7 @@
 143c04aa	Tap
 144817ca	Lightning strike
 1449af58	Back to Taiwan
+144d6645	Game week
 14560a0c	Live alerts
 14607740	Astro shot failed; please try again
 1466a44c	Switch between Taiwan's coastal, east coast and outlying island waters
@@ -640,6 +652,7 @@
 148cdf1c	Hanging
 148eb568	Done
 149af7a2	Swipe the viewfinder left or right to switch modes. In Night mode, put the phone on a tripod to enter astro mode automatically (up to 5 minutes total). Portrait smooths and brightens skin live, and slims faces and enlarges eyes when saved. Photos save to your gallery automatically; tap the thumbnail at bottom left to edit.
+149cc46a	Style
 14b3e48a	Epicentre map
 14ba39c6	Slightly humid
 14cda423	Continue update
@@ -652,6 +665,7 @@
 14f70ecb	What you found is who looked with you.
 14fad8cf	Once it is told, it is everyone’s.
 14fef697	Corners
+15233ef5	Talents
 1535074d	Medical & hygiene
 153ff5be	Speed km/h
 154f6410	The Q buddy now has feelings of its own
@@ -666,6 +680,7 @@
 15857417	Blown by the wind
 159086b4	There is currently no reliable estimated intensity for other counties.
 159418eb	Hugo
+159b21cb	It is awake and has something to tell
 159cc5b4	Satellite service unavailable right now
 15a1e7c8	Below {0}%
 15a8aa7e	The rabbit sends rice cakes. Directions: one a day, with a friend.
@@ -682,6 +697,7 @@
 15f7eadf	Countdown to shaking and expected intensity
 16191902	New Year event
 161e30f9	the cloud sends the alert to your phone
+1622ad04	New this time
 1629d811	Estimated intensity at your location: {0}.
 162a080a	Warning
 162df092	Thermal base layer + thick long sleeves
@@ -689,6 +705,7 @@
 1644b775	New
 1648f0e3	Gloomy
 164c5054	Please enter a task name
+1674f383	Red dots go once you have looked
 1683b11f	Direction
 16857ea8	High, Low, UV index, 12-hour chance of rain, Weather
 1688dbf9	We rebuilt the app's foundations
@@ -722,6 +739,7 @@
 173bb4b7	length {0}
 173c1408	Take rain gear when you go out
 173cc07b	Give the item a name
+173f9d18	I want to walk a little further today.
 17440768	Weekly
 17480fee	To the end
 174f8f14	Still the cloud says, “I am I.”
@@ -729,6 +747,7 @@
 17641681	Blush style
 176d4978	Heart glasses
 177f15c6	Penang
+17871d8d	No more accidental touches on the face sliders
 178eb7cb	Shaking detected · intensity {0}
 17937943	What to wear:
 1797c2e6	Water warnings in effect
@@ -796,6 +815,7 @@
 1956e8b7	“Twenty years ago I took a wrong turn at a crossing. I’m looking for it, to see the other side.”
 1959c4ab	Observed 
 19846fec	Reservoir data unavailable right now
+1989c1fe	There is twice as much of it at night.
 19987220	Remove {0}?
 19a2b2a0	Car washing
 19af73f4	Marina Bay Sands, Singapore
@@ -850,6 +870,7 @@
 1b0ff6bf	Dense fog advisory
 1b1489b3	High swells
 1b174935	Cheeks
+1b17b470	The market of sounds
 1b1a05d9	Record sound
 1b1ee3d9	The Open-Meteo model puts PM2.5 at about {0} μg/m³. Sensitive groups may want to limit long outdoor activity. This is not an official measured AQI.
 1b2235b9	10 turns with tickets
@@ -864,6 +885,7 @@
 1b78c2f9	Brow spacing
 1b82061a	The traveller asks, “Why would you trust a stranger?”
 1b99a21e	Switch camera
+1b9ade56	I want to plant something and watch it come up.
 1b9ec171	Earthquake page
 1bbef931	Moustache glasses
 1bc0a0ca	Download interrupted
@@ -973,8 +995,10 @@
 1ee29f9a	Matsu
 1ee362b4	Add to my places
 1ee8b5a0	Here:
+1eedd9c1	Play ball {n} times
 1efe8033	Send a caring card to LINE in one tap
 1f027981	“I’m not a person. I’m a day, too. Like {name}, one of those nobody saw.”
+1f0f467f	Sit quietly for fifteen minutes
 1f10f2f8	Full
 1f1592aa	About {0} an hour
 1f1f5021	If no one saw a thing and no one remembers it, did it happen?
@@ -983,6 +1007,7 @@
 1f56155c	Temperature next six hours
 1f5a2f2b	Yes. The view was real.
 1f5a5d2c	Notifications
+1f5ed37d	{h} h
 1f5fd9fb	Beep
 1f66ac32	Before you go
 1f750838	No upcoming rain probability yet; check the radar and official forecast before you go
@@ -999,6 +1024,7 @@
 1fd64323	Odd eyes
 1fdaff03	Inner corner
 1fe10b41	Radiant not up yet
+1fed62a0	Seven flavours, in a different order every day.
 1ff65e36	Hourly icons
 1ffe6399	Applies to the home page, places, widgets, notifications, live updates and spoken weather; temperature differences are converted too.
 20034a4c	Listen to the rain
@@ -1016,6 +1042,7 @@
 208ed0e7	Red envelope
 208f31d8	The traveller nods. “Then I’ll go first. I’m afraid of the dark.”
 20acd482	Kathmandu
+20b89c8c	The first snowflake
 20c02fe7	Heavy rain warning: downpours this afternoon
 20c27cc8	The boatman greets every puddle; each is a tiny harbour, he says.
 20cc7574	Capacity {0}
@@ -1114,6 +1141,7 @@
 236b005b	County warning status missing
 2372542f	The rain that forgot to fall
 2379ea84	Starry violet
+237b68c5	The traveller can be a boy or a girl
 237ed67c	Dubai
 238fa169	Historical replay voice
 23935a6d	From the 15-minute rain forecast
@@ -1131,6 +1159,7 @@
 2425fc1c	Celesta gently falling
 24294e17	Feels like {0}°
 242ce217	Not allowed · notifications only
+2435cc85	8% more defence
 2438330a	Create your traveller
 243ae76d	Comet Encke
 244c7b6d	Announces when a new earthquake report arrives
@@ -1151,6 +1180,8 @@
 24cb2200	Singing
 24cc7305	Playtime
 24e2c92e	The carrier gives a name to every door along the way, even the ones without a house.
+24e4ae7c	Rainbow berry
+2502e932	I want to play ball, and I kick first.
 2513485a	The places you cannot see are tidied up, too
 254a4b84	Moscow
 25577e69	921 historical max intensity by county (old scale);
@@ -1197,6 +1228,7 @@
 26b72399	Partly cloudy 26°
 26cb20f0	{1} in {0} min
 26cbd776	Teachers' Day
+26d2f0c6	Tidy
 26d39db8	Current place
 26d8d400	You're finally here!
 26fca797	End demo
@@ -1220,6 +1252,7 @@
 27740b9f	Soft knock when over the limit
 277ca67f	Actual
 277e03e2	Glass capsule
+27871231	The mountain that breathes
 279653f1	Finish!
 279d7e66	Walking
 27a18a9c	Touched
@@ -1257,8 +1290,10 @@
 28997088	{0}: {1} · ExpTech third-party monitoring
 2899a49c	It is an invitation, not a thing.
 28a5d30e	Zhi Mang Xing
+28ac46fd	It did not come to fight, it only lost its way.
 28bbb65e	Original
 28bcf4e1	Detection · weak
+28bfad31	Racing my shadow
 28d50bcd	Fukuoka
 28d5f901	{name} raises a hand. Light slips through the fingers and falls in seven colours.
 28d797cf	Estimated local intensity for this drill: {0}{1}.
@@ -1373,6 +1408,7 @@
 2c52b90b	Perception
 2c586662	Earthquake reports are official records made after an earthquake, not warnings.
 2c71640b	Sanxiantai Eight-Arch Bridge
+2c830279	It is raining, so the garden has had its fill
 2c83c321	Direction of movement
 2c96e7d8	White balance
 2c97a70b	Good laundry day tomorrow
@@ -1474,6 +1510,7 @@
 30119f25	Taoyuan Airport control tower
 301ce729	After you report, the home screen, weather animation and widgets switch to what you see for one hour, and the latest observations are fetched again.
 301ef0ae	Max {0}
+30266755	Today’s wish
 3028330e	Wave direction (from)
 302fc9d5	County
 30352b86	Perth
@@ -1497,6 +1534,7 @@
 30d8880c	Local estimated arrival
 30df89ec	Please choose at least one day
 30e1863a	Follow system
+30f9c9a6	Balls everywhere
 31030fee	Look, that cloud is following us.
 310d4d33	{0}:{1} alarm ringing
 3112359a	please follow the signals
@@ -1515,6 +1553,7 @@
 31878d6b	Reservoir code
 319d5cb1	The drill simulates a real alert with the full-screen alert screen and tone. It's marked as a drill throughout and doesn't notify anyone else.
 31a3e0bf	go back half way through an opening and open the next page at once
+31a8833c	The whole street is bubbles; even the postman slipped.
 31ac914b	We’ll know the day after tomorrow.
 31adb6fa	I like you best!
 31af9849	Almost calm
@@ -1559,6 +1598,7 @@
 331ccd96	Weather ambience
 332b133c	Chance of rain around {0}:00 is about {1}%. For a long outing, take light rain gear.
 332fa6d7	System ringtone
+33307c78	Star grass
 33343f3b	Temperature drops {1}° tomorrow for {0}
 33359a8c	Restore defaults
 3338c88f	The snowball beast stops and gives you back a bit of snow. There is a song in it.
@@ -1581,6 +1621,7 @@
 339631bf	About {0} min
 33a174f6	Switch the temperature unit between Celsius °C and Fahrenheit °F
 33a27ed2	The mender collects holes found on the way: “Holes have been used by someone, too.”
+33a48d00	Hold it in your mouth and you remember winter.
 33a8eb90	Valid until {0}
 33aaa75f	Blowing dust
 33b7592e	Recent wind speed is about {0} kilometres per hour.
@@ -1606,6 +1647,7 @@
 345a6d6e	Local intensity and arrival time are estimated on this phone. Follow official local alerts.
 345d2edb	Tone
 345ed071	Test notification
+345efc1d	Three hugs please, and don’t ask why.
 34734b4d	Backup for when the app isn't open; free FCM topic delivery may be delayed by battery saving, being offline or the network
 3478938b	A line of footprints crosses the road, exactly the traveller’s size. There are four hundred sets.
 347c8947	Extra-strong haptics
@@ -1670,6 +1712,7 @@
 36a069c7	Home · {0}
 36a5d6e4	Drop within 24 hours
 36ba4593	Stay in the shade and pause strenuous outdoor activity
+36bb961e	It is fine to be afraid; just walk on.
 36cdbac4	He's already been to {0}!
 36d1d48e	Shared sheet in/out
 36da9f5d	“The other one is my reflection. It won’t go back into the mirror.”
@@ -1696,6 +1739,7 @@
 3761a69a	So cold
 376b3414	Announces intensity, seconds and safety actions for where you are
 376e3bb2	Current model time
+3770f611	Gets dirty 30% slower
 37722ad9	Off Budai, Chiayi
 377766de	How you feel heat and cold
 377aa9b7	Weather ambience is off
@@ -1714,6 +1758,7 @@
 37b582ca	Feel the heat
 37bb0842	Baku
 37bb4078	Start drill
+37be52de	Slow to hunger
 37c643b8	Talking
 37cb3864	Weather update frequency
 37cfad8d	New Year's Eve
@@ -1726,6 +1771,7 @@
 380e0389	You step on its lace, and it stomps off.
 38107ed2	Scorching hot!
 3810e25f	No rain
+38267e23	Frost leaf
 38269224	Himawari-9 Band 3 visible · about 1 km · daytime only
 38279b60	A fox merchant spreads his tail like a cloth, covered with invisible goods.
 382c58cd	{0} shelters nationwide (National Fire Agency open data), built into the app so you can look them up without power or internet. Actual openings follow county government announcements.
@@ -1756,6 +1802,7 @@
 38dd0611	Move your buddy to catch stars and dodge thunderclouds
 38dd0e69	Next: {0}
 39280750	Mid-Autumn Festival
+3928ffd8	15 talents, and you decide what it becomes
 392f4fd4	Earthquake warning · third-party source · bulletin {0}
 39313b4c	Time between waves
 393188de	Announcements
@@ -1956,6 +2003,7 @@
 3ef09a71	Umbrella reminder at {0}% chance of rain
 3efcbf72	App notifications prefer focus notifications / Super Island; whether they appear on the island depends on system permission and Xiaomi-approved scenarios. Unsupported notifications show as regular notifications so you never miss a warning.
 3eff85b0	Penghu County
+3f0ca52d	The clouds drum up there; down here we clap.
 3f0ee424	Admiring
 3f185a75	There's no typhoon right now, so there are no strike probabilities. When one forms, this shows the chance of gale-force winds where you are and in each county.
 3f1b9c76	Reads the system's actual permissions and background work status. ENQUEUED only means scheduled; on-time notifications aren't guaranteed.
@@ -2001,8 +2049,10 @@
 40630d62	Place not found. Try another spelling
 40644fca	A cloud herder whistles, and three clouds stroll out from behind the hill.
 4082735b	OTA version info is invalid or too large
+408836e9	Seeds found {n} / {all}
 409ee9b5	 · expired
 40a82f6f	This update includes a new language, better place search and bug fixes:
+40b9708f	Falling stars
 40c1c404	☾ Cloudy night
 40d0f9df	Estimated intensity by area
 40d3a7e6	Wind barbs
@@ -2038,6 +2088,7 @@
 41c2e958	turn the view with your finger
 41c884aa	Appearance
 41cb8c8d	Looking down
+41cb9dae	Quiff
 41cdd306	Sleepy
 41d97e6c	Location unknown · choose your area in earthquake settings
 41d9f07d	Built into the phone; uses the least space
@@ -2091,6 +2142,7 @@
 43832b19	Bring sun protection: a cover-up, hat or parasol
 438ae61f	In {n} days
 438c4946	limit {0} km/h
+439b5222	1 more heart for each wish
 43a20e4d	Choose location
 43a9885e	May be interrupted by battery saving · set to Unrestricted
 43adc62b	CWA · Sea typhoon warning
@@ -2128,6 +2180,7 @@
 4477b0bd	Space buns
 447f60fb	Earthquake reports (not warnings)
 4486c2b9	A new journey begins. Everyone starts again from level 1.
+4489c774	Camping restores 20% more life
 4492ada3	Post-earthquake data, not an early earthquake warning
 4495bf14	Low
 44970505	Vienna
@@ -2154,6 +2207,7 @@
 4535bd3a	Weather, warnings and earthquake alerts, right when you need them.
 453aff39	this day last year {0}°
 4543d88e	Energy
+4545fd1e	I want to catch stars till my hands ache.
 455064e8	\nFastest drop around {0}:00
 4553769e	Alert entrance animation
 455fac36	No humidity data yet
@@ -2188,10 +2242,13 @@
 4658adb1	6 Upper
 465f8ebc	Tamsui Lover's Bridge
 468b729e	Zoom in typhoon map
+468c318a	Pop-up picnic
 46904e11	The perfect sunny day
 46948708	Ouch
+46c37c7a	{h} h {m} min
 46c65bc4	Starlit buddy
 46c86819	{0} · forecast timeline
+46cdeeb7	The wind is playing the music.
 46cf4c00	Weapon
 46de705c	Loading base map…
 46df2841	Christmas snow and Santa, New Year fireworks countdown, Lunar New Year lanterns and more
@@ -2302,10 +2359,13 @@
 4adec52f	Average speed check
 4af0c837	Japan Meteorological Agency (JMA)
 4b051d07	Raindrop (classic)
+4b091bcd	Not yet
 4b1083b7	Very muggy
 4b12161f	Sunset
+4b1efe6a	The whale library
 4b3610a5	Sides
 4b3c4b06	Wake everyone and face it together.
+4b44e78c	Beat {n} monsters
 4b455bb8	\nAbroad: {0}
 4b4ff0bb	Latest CWA forecast · tap a typhoon to see its timeline
 4b568b9f	Someone is singing at the bottom of the well: the tune you hummed yesterday.
@@ -2336,6 +2396,7 @@
 4c137f91	Wheat
 4c185bb2	Radar service unavailable right now; the map still works and you can retry
 4c231f06	Cold weather: dress warmly and look after older people and young children.
+4c24d840	Wolf tail
 4c2c02d1	Rain unlikely in the next 12 hours
 4c303181	Set expiry date
 4c36b618	Combos, charged blows, dodges and well-timed blocks
@@ -2362,6 +2423,7 @@
 4d16756d	Highs and lows not synced yet
 4d204162	Do Not Disturb exception
 4d24cee4	Over 70,000 connected stories that remember every choice you make
+4d24e276	The island without a name
 4d2d73ea	Hold on to the table legs until the shaking stops
 4d331f8f	At every crossing the stationmaster calls the stop. Each one is called “Not Yet”.
 4d57552f	Translations completed in every language; place names shown consistently, with Hong Kong and Macau by name
@@ -2384,6 +2446,7 @@
 4de6e9c3	Lunar New Year event
 4df5022d	10-second haptic test · real-world variations
 4dfa65d9	making everyday use smoother and more reliable
+4e062a59	The door in the sky
 4e093c69	Warnings & alerts
 4e0a5c89	Places & commute
 4e0e1532	Progress band
@@ -2402,6 +2465,7 @@
 4e5dec98	feels muggy
 4e6749ae	End demo early
 4e6927f7	The snowball beast is all the deleted days, rolled together and grown.
+4e6f4e61	Halfway along, the footprints turn up into the sky.
 4e7db582	Earthquake alert received · brace for strong shaking
 4e8f8631	Reservoir storage, flood and debris flow warnings
 4eaa2e0f	The blue dot is you; green dots are shelters, tap one to see it. Drag to move, pinch or double-tap to zoom; switch between standard, satellite and terrain at top right, and overlay AEDs, convenience stores and fire hydrants.
@@ -2423,6 +2487,7 @@
 4f0ba5bf	Winter Solstice
 4f0d6792	Retro video-game pixels
 4f1654a9	Average height of the highest third of waves
+4f20b9f4	Ready to pick
 4f23456b	No noticeable shaking anywhere right now
 4f2a7d08	Share
 4f2ae91e	Moderate rain
@@ -2433,7 +2498,9 @@
 4f57e6d0	Camera settings
 4f67ed94	Vivid
 4f6b11ba	Name
+4f7871d4	15 surprise events that come unannounced
 4f79f40e	Shelter name
+4f812dc0	Gardener week
 4f839bb7	Pet me more~
 4f86c8fd	Chest depth
 4f87ebb8	Five hundred lamps light up one by one. The lighthouse turns, too, and shows the way home.
@@ -2479,6 +2546,7 @@
 50898d52	Cotton clothes
 50992cc0	 · older imagery
 50a1a295	Android 16 Live Updates
+50a6cd81	Raising it now has wishes, a garden and dreams
 50aa64b1	No data
 50af2dd6	One activity each morning, afternoon and evening. What you do most shapes its personality.
 50b4dec7	Best {n}
@@ -2524,6 +2592,7 @@
 520e4089	Xinzuoying
 520f3cdf	{0} to {1}
 52126c71	More time to parry and dodge
+52137576	Catch {n} stars
 52142a0f	EEW/RTS status, station intensity, acceleration, epicentre and past events
 5226e40d	Notes (optional)
 5232ffe7	Latest earthquake report · {0}
@@ -2577,8 +2646,10 @@
 53994f3a	Faded tips
 53ab7788	Aerotropolis
 53b6d6cc	Arm length
+53b7e560	Cape and hair sway naturally with every step
 53be7edd	Full wardrobe
 53c45e87	Playing innocent
+53ca5c72	Short sideburns
 53ce0d72	 Epicentre
 53ebfa6c	walking and running look natural
 53ed7dc0	Little nostrils
@@ -2617,6 +2688,7 @@
 54f00368	Pressure is dropping fast, with a high risk of headaches and joint pain. If you have asthma or old injuries that flare up, prepare ahead and avoid overexertion.
 54f1a938	Thin brows
 54f6c21a	CWA · latest earthquake report
+54fe9394	It has not dreamed yet.
 550de5ee	Used in most places, including Taiwan, Hong Kong, Japan and Europe
 551b93d1	The traveller greets the sky again. Today it answers with a breeze.
 552b6244	Hard to see: both sides sometimes miss, warnings are shorter
@@ -2639,6 +2711,8 @@
 55d53d25	Previous bulletin
 55e43d07	That hurts
 55f47ffd	Red scarf
+55fa7902	The streetlamp choir
+55fbe114	Bubble week
 55fda64d	Create your companion
 56072393	Remove this condition
 560a37e5	Source reports maintenance
@@ -2656,6 +2730,7 @@
 5672fb1d	Full ringing screen even on the lock screen
 56731f91	Skin
 5673797f	Weather today: 
+56813703	I want something strange to happen.
 568983d2	You hold the letter to the light. There seems to be more between the words than in them.
 5696436c	Rain likely within the hour
 569a1a3b	A balloon pilot in dark glasses shouts: “One seat left, for looking at the view!”
@@ -2679,6 +2754,7 @@
 56fe890c	Support thinn-khì
 5704bdb5	As the door closes you hear many more behind it, opening one by one.
 570634ff	The last pomelo opens, and three segments are bigger than the rest.
+570a4eba	30% more coins and experience from bosses
 57188db4	10-second weather demo finished
 5726b439	The scarf is finished, just long enough for three.
 5729a6e8	Stop burst
@@ -2702,6 +2778,7 @@
 57b01995	Cool; just add a layer
 57b20d0b	Tomorrow · sunset today {0}
 57b5335a	In effect
+57b7e784	Diary
 57ba1a51	Japanese
 57bcc91d	“I sweep anyway. Someone might want to come back.”
 57c53945	Local model estimate · site not calibrated
@@ -2800,6 +2877,7 @@
 5a2d720d	Nankai Trough megaquake drill
 5a2f2a31	Strong shaking
 5a4cdc1b	ENE
+5a4ecf2a	Present received
 5a54d100	Comparison
 5a5689cd	Saving my spot here
 5a57b174	Almost time: {0}
@@ -2857,6 +2935,7 @@
 5b84d4f2	Not selected
 5b8ca00b	A one-minute demo countdown; it disappears when finished
 5b920fa0	Photographic memory
+5b942e21	Stairs above the clouds
 5b9c6c6a	Black & white
 5ba17b08	Beyond the travel-time model's range · awaiting source
 5ba9e8a0	Current: {0} · changes apply to new notifications
@@ -3023,6 +3102,7 @@
 61283f0e	Video 4K
 612bbaa5	County class closures
 6130120b	numbers and icons made of points are sharper
+61320336	Food week
 613c3bef	Window
 614a8551	Watch for lightning and heavy rain
 615403e1	Work / school
@@ -3031,6 +3111,7 @@
 617d9ec2	Both cold and heat
 61817f9c	Tomb Sweeping Day · remembering our ancestors
 6183f557	Report {0}
+61947bae	It falls slowly, as if looking for someone.
 6199be10	Xinyi · 60% rain, take an umbrella
 61a25e84	Typhoon track & official path
 61a34c5f	Grain
@@ -3048,6 +3129,7 @@
 61f2a227	Getting the pressure forecast…
 61f7b4df	Rounded
 61fba7fe	Feast received, back to coding with a full belly!
+62163283	It is addressed to the two of us.
 62187a27	Your location
 621e77e5	Not needed
 62210943	The conductor sends a ticket: “Tomorrow at dawn, the birds’ first night.”
@@ -3113,9 +3195,12 @@
 63fd4139	Safety & water
 63fe661f	Clock, date and the next few hours
 6403f1bc	This afternoon
+641d3d7f	Learn the constellations
 64350ddc	Intensity {0}+
+643bdb80	Finds gear more often
 64427ce4	A knock in the night. Outside is a breeze; it only wanted to be sure someone was there.
 64575192	A stationkeeper sweeps a platform where no train will come.
+645c3957	Plant something
 647967f0	Guangfu
 647bcf7e	Update widget weather now
 648126cd	Humming
@@ -3178,6 +3263,7 @@
 65d3b3e9	System default engine (may be Google)
 65dd5e94	End replay
 65e05c1c	Chestnut
+65e802f0	Brave week
 65f92759	Grin
 65fcbd09	Remove
 6612f678	Heavy
@@ -3319,6 +3405,7 @@
 6a810d8c	, limit on this section {0} km/h, keep to the limit
 6a88716b	Long Cang
 6a8ef22d	Loading the 15-minute rain forecast…
+6a91242b	Empty bed
 6a948097	07:00 Morning run
 6a97e505	30 min
 6a997537	Rainy window jazz
@@ -3415,6 +3502,7 @@
 6d7fb886	Full-screen alerts
 6d8490d2	Observations: CWA · Forecast: Open-Meteo
 6d85c9fd	H:{0}° L:{1}°
+6d886583	This week
 6d89d771	Natural Haptics
 6d902357	Close settings
 6d9e00a9	Worried
@@ -3435,6 +3523,7 @@
 6e1e334e	Looking up a second time
 6e2088ea	WNW
 6e2d00c7	On · {0}
+6e33523a	The same finely detailed face studio, plus six short haircuts
 6e338c90	A morning no one remembers
 6e3e39bf	Thermal base layer + sweater or thick long sleeves
 6e49f753	CWA API key not set
@@ -3451,6 +3540,7 @@
 6e9bb9bd	−1 hour
 6eb5d5d8	for better performance and faster responses
 6eb9315f	Turn off voice alerts
+6ec13b76	The moment it is planted, the flower is half open.
 6ec34c06	The wind without direction
 6ec6e386	Northwest Pacific
 6ed176de	A librarian with bookmarks hanging from the antlers says a soft “shh”.
@@ -3461,6 +3551,7 @@
 6ee5a1d0	Couldn’t send — make sure notifications are on.
 6ee90d79	Your county is under warning: avoid going out unless needed and secure windows and balcony items.
 6ef217d3	Zhuifen
+6ef76b63	Take the present
 6efcff4b	Font weight
 6f07026d	Forged!
 6f0ddae5	Almost done.
@@ -3493,6 +3584,7 @@
 7038d0a2	“Its price? It has lain here ten thousand years. How rude to ask.”
 704db509	widely felt
 704fc6a8	The in-between frames of the rain radar and satellite images
+704fc9ec	Your traveller can be a boy, too
 7058a291	Lights the screen when the level is reached
 7059cd74	to be fair, everyone begins at level 1
 706ec8c5	Sunrise love song
@@ -3506,6 +3598,7 @@
 70c321ae	Which rain
 70c67874	Notification text
 70cacae9	Three rising and falling glass tones
+70d1d8ec	Dream week
 70d751d0	Most recent EEW alerts received
 70e935e1	Live radar observations · three-hour model forecast
 70eac51f	Raindrops may freeze on contact. Wet roads and bridges are high risk; avoid unnecessary driving.
@@ -3584,6 +3677,7 @@
 736f7624	Current direction
 73868d91	It belongs to the one who forgot. It was only left in keeping.
 738d646a	e.g. Mum, Grandpa
+7397450d	What shall it dream of tonight?
 739ba771	Installed 
 73a12cd7	Nationwide update didn't finish; showing cached data. Check announcement times.
 73a79a44	Side ponytail
@@ -3629,6 +3723,7 @@
 74fe3b91	Full-screen alarm
 75081094	Cheekbones
 750b6da1	Auto changes colour with each widget and the sky right now; Frosted glass and Solid apply to every widget.
+753072bb	It will remember this and sleep well tonight.
 753fb0c3	Small dot
 755017c9	Hold on
 7567ef6c	Head-up display (mirrored)
@@ -3643,8 +3738,10 @@
 75bbf12f	Stabilisation
 75bc145b	Tue, Nov 17
 75c371c3	At {0}
+75cbd073	Wishes
 75d35f10	Home & life
 75dc1a92	Seattle
+75dd7096	{name} said it was not scared, then held your sleeve all night.
 75e74a4d	Tomorrow's low for {0} is about {1}°, {2}° lower than today; a reminder to dress warmer.
 75ebc7e1	Focused
 75ee2dbc	One patch of the map is blank. The compass points at it and keeps giggling.
@@ -3667,6 +3764,7 @@
 76b34bb8	Open the app to sync the hourly forecast
 76b37c1a	Refined
 76b65ad6	Galaxy dust
+76bc26a5	I want to learn something new.
 76c26e25	Alishan Forest Railway
 76cfc8e5	Same source
 76d066ea	Chance of precipitation
@@ -3751,6 +3849,7 @@
 796674b6	Earthquake warning
 797275f0	The extra minute
 7985045b	Tsunami
+79919cb5	Garden
 799ef867	Dad
 79a626f2	Off
 79a68973	Follows launcher, battery saving and reduce motion settings
@@ -3781,11 +3880,13 @@
 7ab0ee85	The herder writes: “The little one can rain now. Three drops. So proud.”
 7ab90808	{0}° cooler than today; bring an extra layer
 7ac8fd84	Uses the payment method on your Google account
+7ad7ae35	Boss breaker
 7ade249f	A letter comes from the collector. On the stamp are the two of us, from behind.
 7afd5888	CWA official report
 7affd689	Ambience volume is 0%; drag right to turn it on
 7b0c07f2	Plays holiday music on Christmas, New Year, Lunar New Year, Mid-Autumn and Halloween
 7b130401	Rice dumpling
+7b1d84e1	I want to smell lovely and clean.
 7b3d0527	Fan
 7b3feb2d	One tune will not join up. Someone is missing in the middle, says the player.
 7b470996	Worked out from CWA radar and every rain gauge in Taiwan
@@ -3867,6 +3968,7 @@
 7d59cf7f	{name} says, “I remember now. I am the day you kept your head down.”
 7d5ade6d	Done
 7d61a4ab	Highlight
+7d61f7e1	When it rains outside, the garden drinks too
 7d812fcd	8K records at the frame rate your phone provides
 7d8cd1ab	Locate yourself or add a city on the home screen first.
 7d917df6	keep the looks you like
@@ -3878,6 +3980,7 @@
 7da5c004	Second marking size
 7da69425	Low temperature warning
 7da6d1f0	{name} is growing up {word}.
+7da9cd33	Buzz cut
 7daf701c	 · next hour rain {0}%
 7dbcf214	 · {0} {1} times
 7dc3d85c	Pressure
@@ -3934,8 +4037,10 @@
 7f981aed	settings and feature pages are now animated live with thousands of points of light
 7f985c7b	Serious
 7fa1341c	Quiet hours end
+7fb2febb	Play {n} mini games
 7fbdddcd	NNE
 7fbe3eca	The raindrop sprite sits in the road, hugging its knees. Seeing you come, its eyes fill again.
+7fc11022	Take {n} baths
 7fc20de5	City
 7fc549b7	It bites you. Really.
 7fc8aee0	{1}% chance of rain within {0}
@@ -3967,6 +4072,7 @@
 80bdec22	Next 7 days
 80c1453f	Moderate
 80c649c6	A broad track runs along the ground, stamped with a key, half a table and one shoe.
+80cd6958	Slicked back
 80d3ad23	Google Play can't complete the payment right now. Please try again later.
 80d4fcc8	Flicked sides
 80dcc616	Tropical
@@ -4000,7 +4106,7 @@
 81f44571	The opening is drawn live and fills every kind of screen exactly
 81f9813b	Rainy day, soggy mood
 82028cc9	Audio quality
-82041d8a	Claim
+82041d8a	Collect
 820a9016	Locate yourself on the home screen first to find the places nearest you.
 8217a0b5	Critical
 822114f7	Take a folding umbrella when you go out.
@@ -4031,6 +4137,7 @@
 82fbc33e	Crescent
 82fee977	Located in {0}; weather updated
 8300942d	Delete
+8300c092	 {n} hearts
 83079118	Wat Arun, Bangkok
 831f56fb	Today's outfit
 83206960	Central pressure
@@ -4044,6 +4151,7 @@
 8363a68a	Status notification
 836b57de	Isotherms
 83769e07	The moment the Typhoon King sits down, the wind outside stops. It had only been standing all this time.
+837bdd22	A letter to the future
 83873fb3	Download paused; you can continue
 83aff03f	Earthquake alerts and alarms light up the lock screen directly
 83b1efd0	Apricot
@@ -4053,6 +4161,7 @@
 83da056a	Latitude
 83de4464	In flight
 83e9ba79	Tone: muted
+83f7e26e	Choose a traveller. Face, hair, build and clothes can all be changed next.
 83fa72e0	{0}° muggier than actual
 84017356	Temperature range
 84018731	Alert line
@@ -4119,9 +4228,11 @@
 85d86262	Luck, Lost on the Road
 85dd54be	Did a rainbow no one saw ever exist?
 85e3c921	{0} s
+85e9b318	One take, and always the very page
 85f59300	Heavy coat and scarf; keep warm
 85ffbf0d	Taipei 101
 860a002e	Gangshan
+8612e328	Listen
 8617cffe	No ads
 861bb694	A lamplighter goes from light to light, but the lights are fireflies.
 8621647a	San Juan
@@ -4165,9 +4276,11 @@
 87ee9e67	Weather unit converter
 87eec75c	Open the app
 87f2f73c	Checking
+87fa68be	Short side part
 87feb240	Keeps it running and growing
 880be027	Small
 880f0d12	Second rain band in about {0} min
+8814f5ed	This week the roads grow longer by themselves.
 88218876	All gifts delivered
 882a198a	{0} estimated intensity {1}.
 882f4d41	Philippines
@@ -4193,6 +4306,7 @@
 88ca72b4	Weather data
 88e8e75d	The moon is hiding behind clouds; get some rest
 88e95f7a	Kinmen waters
+88eaadf8	Travelling merchant
 8904044f	Sunburn blush
 890596fa	Near Taiwan
 89140033	Thunder crystal
@@ -4204,6 +4318,7 @@
 896c6553	Tap your buddy on those days for unexpected pranks. Put on “Upside-down world” to try one now.
 8970b332	Harbin
 897ba291	You are told when it is already raining, too
+897e17c5	Somebody tipped out the whole bag of balls.
 89920500	From Android 16, Pixel and other stock Android phones can put widgets on the lock screen: every thinn-khì widget works there and hides private content as set above. Xiaomi, OPPO and other custom systems manage their own lock screens; use the lock-screen weather status in Island and Live Updates instead.
 899811e9	, {0} selected
 8998f655	Dry and sunny today: air the bedding
@@ -4240,6 +4355,7 @@
 8a73a155	No new alerts received
 8a750915	Copies of ID, bank books and insurance policies
 8a872171	Right
+8a8ce8a9	Learns 20% more from every lesson
 8a8d0e51	Saipan
 8a8f53cb	Celsius °C
 8a9486f9	Radar didn't finish loading; retry, or open the interactive radar below.
@@ -4290,6 +4406,7 @@
 8ba590f8	Overcast
 8bb0bd7b	If you commute by scooter, take a well-fitting raincoat and slow down on wet roads; in thunderstorms or strong wind, consider leaving later.
 8bb6d3a3	Seaside
+8bb9a7cd	It said time is not broken, only tired.
 8bbcbb33	The same cloud
 8bc65aaa	watch your speed
 8bc7058d	Can't open the installer
@@ -4308,6 +4425,7 @@
 8c37a11e	Checking for software updates…
 8c387905	Couldn't open exact alarm settings
 8c3ba62d	Constellations
+8c3ce630	Short curls
 8c4ad244	Mouth height
 8c4ff3cc	A firework maker holds a sparkler: “Big ones for New Year, small ones for today.”
 8c7afb62	Short
@@ -4320,6 +4438,7 @@
 8c99dccb	Smart living
 8c9eff25	Waiting for valid data
 8ca6c333	Yellow rain hat
+8caa6ff3	Thunder concert
 8cb5b456	Rings in {0} h {1} min
 8cc07a7b	Weather at each event's place and time
 8cde7e25	✚ Epicentre
@@ -4350,6 +4469,7 @@
 8d6cb842	This phone has no usable Chinese voice. Install the Chinese (Taiwan) voice from Speech Services by Google in Settings › Text-to-speech.
 8d7d4eb3	Two round water drops
 8d873b66	The thunder grows soft, like someone clapping beside you.
+8d9196df	{n} hearts
 8d9259e4	Data is out of date
 8d9a59ad	worked out live from CWA radar and every rain gauge in Taiwan
 8d9f291c	Partner
@@ -4367,6 +4487,7 @@
 8df36ed4	Take a light jacket for air-conditioning and the evening
 8dfc7838	Improvements
 8dff4345	The dusk that has not happened yet
+8e040ca7	Rain bell
 8e08f2b8	Watermark
 8e0a7029	Today’s plan is done
 8e0ddd6f	Map, {0} places
@@ -4391,6 +4512,7 @@
 8ea1f15f	{0} min
 8eb02941	No. {0} 
 8eb528c8	Here’s to another year together!
+8eb5da21	Heart to heart
 8eb8baa5	In {0} h
 8ec0c0ad	Live Updates for warnings, rain on the way and driving mode, without sound
 8ec42652	{0} / {1} × 10,000 t
@@ -4426,6 +4548,7 @@
 90273f4a	A key arrives: “The gate was never locked. This is a souvenir.”
 902afacd	This version is already installed. Check for updates again.
 904996a1	Text only
+905811bd	8% stronger skills
 905f5256	Quiet hours now: rain will not be announced.
 90636f72	Wellington
 90652098	Colosseum, Rome
@@ -4433,6 +4556,7 @@
 9069d8e9	Live earthquake monitoring continues; unpinned
 9077a01f	You pass the same tree for the third time. A little embarrassed, it covers its face with leaves.
 907b6b91	Hot today; dress light
+907ed34d	Holidays
 908ab9cd	Add the latest cached weather to the island
 90a2f829	Preference: {0}
 90aa280c	{food}: extra EXP when eaten
@@ -4455,6 +4579,7 @@
 915e1dfa	listed after every fight
 91658bb3	Below
 91704344	Teary-eyed
+91768268	Gets up again with 85% of its life
 9180d560	Today {0}–{1}°
 918132ba	84 passers-by share the road with you
 9182092a	A broken vending machine stands by the road, still lit inside.
@@ -4529,6 +4654,7 @@
 93ae4bc5	Nice weather
 93b34cda	Tap to go on
 93b75007	Catching snowflakes
+93bc7391	Water
 93c14ecb	Tools
 93c5f1f9	Reykjavík
 93cc91e4	11-day forecast unavailable right now
@@ -4568,6 +4694,7 @@
 94de23a7	Volume is zero
 94e03d98	Peacock
 94e0901a	Send a weather check-in
+94e51266	I sat on its belly, up and down, all night long.
 94e9f741	Lookup failed
 94eb754a	Seoul
 94fd8ede	Quality {0} · {1}
@@ -4576,6 +4703,7 @@
 950f0cda	Live Window
 9517b7d2	{1} may start in about {0} min, {2}% chance
 951c40f9	No official tropical cyclone tracks to show right now
+951d8e05	The widget shows the very companion you shaped
 95248df6	Wink
 9528e621	Live updates on Samsung phones show thinn-khì again; more widget text-overlap fixes, smoother performance, and we squashed a few bugs
 9535dd54	Search, then tap a place name to choose it; you can tap Done once it's chosen.
@@ -4608,7 +4736,9 @@
 95fab0fe	No warnings for your county right now.
 961527ae	Relative humidity is about {0}%. Drink some water when you go out.
 961b09a9	On: you'll hear before it changes
+96220ff4	Bubble breeze
 9623a2ae	Kitty
+962ac93b	Footprints in the fog
 96302cfa	Third-party station intensity 2+ · needs three readings in a row
 963335b6	Rain possible tomorrow morning; take an umbrella.
 9637d64b	Typhoon track & warnings
@@ -4651,6 +4781,7 @@
 9764e87d	Battery at 1%…
 976a6fad	Body
 976c9f2c	Repeat days, ringtone and snooze
+9773e4ce	Take {n} walks
 977631e5	Thunderstorm hours
 9787c51a	A kite flew past the window with a note on its tail: “I’m fine. Windy up here.”
 979520ef	In use
@@ -4683,6 +4814,7 @@
 98325fef	Cute hand-drawn POP lettering
 98345ce5	{0}° swing between morning and evening; easy to catch a chill, take a jacket
 9835b101	Everyone carries an umbrella, but no one looks up any more.
+983fce41	{name} swallowed a lot of water and still said, once more.
 984c9b08	The Open-Meteo model shows aerosol optical depth or dust signals may be high. Aerosols are tiny particles suspended in the air; this doesn't mean a dust storm is happening. Check Ministry of Environment stations to confirm.
 984df104	Calendar
 9850fce4	{0} places · tap to save and view
@@ -4692,6 +4824,7 @@
 98737519	Notification sounds work again
 98837327	Pick a template or build your own
 98870871	Nose position
+9889a945	Never gives in
 9890752e	Iris
 9899d683	Replay
 989f06ac	Wolf eyes
@@ -4711,8 +4844,10 @@
 99173b66	so alerts cannot appear.
 99395945	Make symmetrical
 99397a4a	Stable
+993ec41e	The conductor said it is fine to miss your stop; yesterday is long.
 994a03c9	Forecast time
 995f25b8	Rio de Janeiro
+997bddee	Girl
 99926dc4	Check the rain trend before you go out
 999e598e	Open
 999f5008	“They say my antlers are like branches. That made me happy.”
@@ -4745,8 +4880,10 @@
 9a91655c	Studying seriously
 9a96b50f	City morning
 9a9bbd07	Pause animation
+9aa1fb96	The wind is strong today and in a very good mood.
 9aa2ef68	Day {n}
 9aa2ff31	Opacity
+9aa5a920	Gets hungry 30% slower
 9aacecb6	One tells the cloud so that it can drift away.
 9abff013	Together
 9ac001d6	Not enough hourly forecast to compare times yet.
@@ -4835,6 +4972,7 @@
 9d486748	Follow the latest air quality information
 9d4e3538	Colours: intensity estimated from magnitude, depth and distance (not measured)
 9d53b43a	Waiting for the first bulletin
+9d596558	Dreaming
 9d64b06d	High
 9d651617	Locally felt earthquake
 9d6af222	Off Tamsui
@@ -4842,6 +4980,7 @@
 9d6c3767	This is offline cached data; the advice below may be out of date.
 9d72ac32	On the corner someone hums the accordion tune. Even strangers know it now.
 9d744721	Navigate to {0}
+9d80c756	Cloud party
 9d8f33fe	Get under a sturdy table and protect your head and neck
 9d921056	If still speeding when close, say "Please slow down"
 9d97652c	Water level warning
@@ -4860,6 +4999,7 @@
 9dfe99af	Auto
 9e0c8881	Long-press your home screen to add widgets. There are five Q buddies: Weather, Clock, Week forecast, Going-out helper and Earthquake peace of mind. Resize from 2×2 to 10×10; the bigger, the more it shows.
 9e0db2b3	Aurora
+9e12fd14	The soup stayed hot, as if it knew I was coming.
 9e1a0a32	Alone
 9e1d4c40	Update channel
 9e226303	Sound effects
@@ -4868,10 +5008,12 @@
 9e2f8502	Sun and moon positions can't be calculated for this place right now; try another date or place.
 9e369508	Whiskers
 9e3c01d4	{name} has grown. New stage: {word}.
+9e3c25d9	We did it together
 9e56520c	No tasks yet
 9e5aeabb	☼ Partly cloudy
 9e5b9e2a	The lamplighter’s letter shows only in the dark, and fades once read.
 9e5eaef9	Getting the weather…
+9e6c2ff1	{m} min
 9e75d801	Now using
 9e7efca4	Tap the buddy on your home screen to pat it.
 9e81f72e	One small request at a time
@@ -4910,6 +5052,7 @@
 9f7a4e14	Only what is real
 9f7c2446	Kuching
 9f834b73	Connect {0}
+9f8cc218	Warm hands
 9f8d2bec	Ocean & sky
 9f988179	CWA data is out of date
 9f9a8df9	Blush position
@@ -4944,10 +5087,12 @@ a09284ed	{0} km/s · from {1}
 a0abcb02	End drill
 a0b038f6	{0} stations paused
 a0d5c170	Heavy snow
+a0d7ec8f	Raising it puts down roots
 a0da9c98	Alert cancelled
 a0eca8f7	Good night; leave tonight's sky to me
 a0f41180	 to remind you to update; installing still needs system confirmation.
 a0fc4c9b	Last voice status:
+a109d805	A rainbow is out
 a10c2fb3	No heavy jacket needed; bring a light cover-up for long hours in air-conditioning
 a10cc5a3	Whiten
 a10eb260	Tree rings
@@ -4955,6 +5100,7 @@ a11049a7	Shirt or light collared long sleeves; add a knit layer depending on how
 a1106a75	Show buddy
 a113a700	New moon
 a11d9e10	A one-minute demo countdown was sent; pull down notifications or check the status bar.
+a1223ef3	Forehead up
 a1248832	Moderate snow
 a1405e88	Live Updates
 a161d2e1	{0} stations reporting live
@@ -4970,6 +5116,7 @@ a1d23bf5	All 22 counties and cities checked
 a1dba421	Couldn't read the photo; please shoot again
 a1ef742c	No alerts received recently.
 a2007845	Expired {0} days ago
+a21227b1	I gave it a name and forgot it on waking, but the island remembers.
 a21ac726	{0}\nDrop, cover, hold on · {1} report {2}\nLocal intensity and arrival are estimated on this phone; follow your local government's alerts
 a22435bd	Live
 a22b8a50	Off
@@ -4999,14 +5146,17 @@ a2edd1f1	Elf ears
 a2f4bc88	You’ll be told as soon as a speed camera, average-speed zone or traffic camera is ahead
 a2fb4436	An endless story remembers your choices
 a304d85f	A small parcel from the baker. It is still warm.
+a31176a1	Long legs
 a3171040	smoothness matches the highest refresh rate your screen supports
 a322089f	Automatic updates
 a32df625	Each game gives its full reward three times a day, then only a little.
 a32e7b42	Moon phase illustration · calculated for the chosen place and time
+a333500d	I want to change clothes, as if we were going out.
 a33bd176	Checking device compatibility
 a341c611	Trains, HSR & driving mode
 a343a398	Settings are regrouped
 a34a7e5c	Watching clouds drift
+a3539bce	Today it is singing your name.
 a360d9eb	The traveller asks, “What if what we find isn’t what I imagined?”
 a366a6f7	Warm trousers; keep your ankles covered
 a369b2e3	Flip horizontally
@@ -5034,6 +5184,7 @@ a412d8dc	Update official typhoon data
 a4174c14	Straw hat
 a4301295	Where the waves come from
 a436209e	Weather buddy: tap to say hi, stroke for hearts, double-tap for a somersault, hold for a hug
+a44eb364	Dreams kept {n} / {all}
 a453b785	Alert report {0}
 a462c907	Mouth forward or back
 a465aff6	avoid the midday sun
@@ -5074,6 +5225,7 @@ a552a767	Intersection enforcement camera
 a56362f2	A party hat arrives: “Next fine day, it’s your turn.”
 a56635b3	You come out. It is five minutes earlier than when you went in.
 a56a9500	Monthly
+a576d27b	The rabbit who mends clocks
 a5770ea2	I'm scared
 a57b2427	Replay progress
 a57b5bdb	A pointy-eared cloud-reader lies on a branch: “That one’s you. That one’s what you forgot.”
@@ -5101,6 +5253,7 @@ a5efd947	Best times to go out & daily indices
 a601ef1e	New features and animation
 a60b6deb	Couldn’t show the model: {0}
 a6124282	Halifax
+a6145285	Swap
 a6152439	Gear
 a61faef1	A Very Old Lie
 a62aa82a	Long bar
@@ -5167,6 +5320,7 @@ a7ebedfa	Regular feeding plan
 a7f987da	Text size
 a805ab15	High performance
 a80d7a95	Already checked in today
+a80f15ee	Kite day
 a8207b43	 You
 a82604ef	Works in light and dark
 a82aaff9	Errands
@@ -5215,6 +5369,7 @@ a9571b48	Ripples
 a9604972	You've reached the limit of 5 notifications
 a963a93d	Year
 a9776dcf	Some announced areas aren't matched to a county yet: {0}
+a984439f	Curious week
 a98664f8	I like you best
 a98a3fa7	Map arrow
 a994b2ad	Stunned
@@ -5223,6 +5378,7 @@ a9b98381	Body colour depth
 a9be3f9c	Watch for airborne particles and low visibility
 a9c4a79d	Replay {0} {1}
 a9cbfe2e	This phone uses a pinned notification that updates live, with everything included.
+a9d00a73	Events
 a9d4bbc7	Can't open this photo
 a9de8f75	Main shaking
 a9deeb03	Frequent police presence
@@ -5270,6 +5426,7 @@ ab0dbd08	Estimated intensities the source gives for other counties:
 ab131f98	8 frames
 ab15844a	Sunny weather now sounds like a gentle breeze with the occasional bird, no longer busy
 ab16f7cf	China
+ab1bb699	Moonlight mushroom
 ab1ce788	Also includes debris flow, flooding, high river and reservoir release warnings.
 ab1ec534	Notifications use the sound you chose in Settings › Notifications (20 options) and try focus notifications on supported devices; showing on the Super Island isn't guaranteed.
 ab21845a	Not needed
@@ -5282,6 +5439,7 @@ ab3b2f32	Unsubscribing…
 ab3d45be	The chosen voice engine couldn't start; did not switch to Google automatically
 ab443b0a	Agility
 ab4e5b73	Ambience volume
+ab513b28	Sharp eyes
 ab53a185	Open map
 ab5cdfbf	UV {0}
 ab66c61d	Hand size
@@ -5358,6 +5516,7 @@ adb9f689	Chiron Sung HK
 adbd0413	Whistle
 adbfb242	Trousers (jeans / cotton trousers)
 adc29ea6	Parents
+adcf2558	Walking week
 add2a824	The bread is out of the oven; broken open, it shines inside.
 add2d106	None
 add49a2c	Snowball
@@ -5445,6 +5604,7 @@ b00a1982	Not enough weather data
 b0102a55	Fired up
 b015bbec	Drooling
 b01a9f6e	uses data and battery
+b01abd77	The game starts over for the last time
 b01bbbd6	Care for the gear: +30% durability
 b01ee4b9	Warm jacket and long sleeves
 b02e2bb8	S
@@ -5456,6 +5616,7 @@ b075a1de	System permissions
 b07e9b75	Replay finished (not a real warning)
 b0a0c3c9	Eternal buddy
 b0a1d355	For clothing, wear breathable clothes, drink water and avoid long sun exposure.
+b0a1ef62	High fade
 b0aac6ea	Clothing
 b0b517d1	Ten original pieces of music rise and fall with the story
 b0bd7598	The stallholder says, “The one you buy will slowly become you.”
@@ -5471,6 +5632,7 @@ b0f5f5b6	Watch for shaking
 b0fbba7b	{0} min
 b0ff3d10	Taiwan weather
 b1022534	Dragon Boat Festival
+b111c611	Wakes in {t}
 b1131e76	Eyeshadow strength
 b114698f	Trembling with fright
 b122d1a6	UV index
@@ -5520,6 +5682,7 @@ b265e0cf	The official chart viewer stopped. You can reload it; the announcement 
 b2660485	Comfortable, stretchy light trousers or suit trousers
 b26630ab	Public ExpTech sources provide earthquake reports; ExpTech SSE provides third-party live station data and alerts. The waveform here only illustrates acceleration. Reliable arrival-time estimates aren't available yet.
 b26b4d3e	The traveller brightens slowly into the colours of evening: “Today is a day somebody saw.”
+b27352d1	I would like a very long dream.
 b273f98d	Notification test
 b27ce4dc	UV {0}; wear sunscreen and a hat
 b2938cb4	Can't confirm your county. Please locate again
@@ -5533,6 +5696,7 @@ b2dccd88	Average speed zone ends ahead
 b2df5783	Laurel wreath
 b2dfacf7	Pay only after confirming
 b2e4e0b9	Forecast: MET Norway · CC BY 4.0 (backup source)
+b2e68cb7	He carries a very big box and stays only a moment.
 b2e861c8	SE
 b2efc59d	Couldn't save task
 b2f672ed	Buddy size
@@ -5571,6 +5735,7 @@ b40f2339	You'll be notified when there's a new version. Google Play downloads it
 b40f2352	After dark no one can tell which cloud was the first. They all go home anyway.
 b415f016	Big temperature
 b42664f9	When off, your area is not shown on the lock screen
+b42f4e59	The lion afraid of the dark
 b4337b85	Wind from Afar
 b43d8505	Long-sleeve top or light knit
 b43e7e13	To guard what is someone else’s, and never be thanked: is that love?
@@ -5587,6 +5752,7 @@ b47eeefe	Outdoor
 b484fa73	The clockmaker stops one watch and gives it to you: “Look at it when you need more time.”
 b48ee540	Earthquake alerts still sound in Do Not Disturb
 b499c6c7	Poor visibility
+b4a34a8e	Cook together
 b4a86a97	Moderate drizzle
 b4af5cba	Not granted
 b4b062ae	Feels like about {0}°C; wear a warm jacket and layers.
@@ -5603,6 +5769,7 @@ b50d2253	Go somewhere you can see the sky; it usually takes a few seconds to hal
 b519cb30	Delete task
 b51d325e	Gale radius
 b51ddf6c	Using offline cache; information may be out of date
+b530e09c	I want to go to bed early today.
 b5365618	Arriving at {0} soon
 b53fcc0a	{name} finds a note in a pocket. It says: {answer}
 b543a018	is smoother and more tactile.
@@ -5622,6 +5789,7 @@ b592735d	Switch between Celsius °C and Fahrenheit °F, and Traditional Chinese 
 b598154b	Banqiao
 b5a7dcb7	Earthquake report notifications; not an early warning
 b5aa08be	Tap attack three times for a combo; hold to charge
+b5b1be97	25% more coins on walks
 b5b938a7	Closed-toe shoes; avoid slippers
 b5bb32e5	Preview selected engine  ▷
 b5e092af	The head of the shadow theatre bows, and all the shadows behind bow too.
@@ -5632,6 +5800,7 @@ b5fdcb97	Going-out helper
 b600718c	Exact alarms
 b600d54c	A wind-chime maker sits under a tree, tuning each breeze.
 b6011f5e	Go to system permissions
+b603d238	Swap {n} coins for a present
 b6103a7d	Wave period
 b6155df4	Getting the latest announcements
 b6166837	A good monthly meal
@@ -5645,6 +5814,7 @@ b679d5cc	Ruisui
 b68cdcc2	The first page is still blank.
 b694dd6f	Guatemala City
 b6a091f1	Condition {0}
+b6b37e8d	Fixed a crash after long use
 b6bb76d3	Events shown on the Super Island
 b6bd02ce	Software update
 b6c46a8f	“It was you. That child gave it to me to look after, and said: I’ll come for it when I’m big. You’re years late.”
@@ -5654,6 +5824,7 @@ b6e5a654	Iansui
 b6e87331	{0} more announced
 b6f33581	The Santa tracker is completely new
 b6fec86c	with light, shadow and weather in villages, snowy peaks and a castle in the clouds
+b6ff9deb	First to strike
 b711aa9a	Can't get your current location. Move to an open area, check GPS and network, and try again.
 b713f409	His worries go into the sandbags; at every take-off he drops one.
 b71c8f33	Delete. First let yourself feel better.
@@ -5704,6 +5875,7 @@ b864255e	{0} · {1} · {2} km away · estimated intensity here {3}
 b867bae4	Live monitoring
 b86e9e25	Stockholm
 b87dc6be	Careful when cycling or using an umbrella
+b88aef96	Hug {n} times
 b88b2dea	Strong foe
 b8969012	Someone so good at standing still that the crows take them for a scarecrow.
 b899f8f9	Show data time
@@ -5717,11 +5889,14 @@ b8e2b001	Fri
 b8f497fc	Three marimba notes, round and light
 b8fc0553	Yuanlin
 b8fcf994	New look: {name}
+b905a075	Challenge and rewards grow with you
+b906ea07	They sing only when somebody listens.
 b9089f45	Tungsten
 b908afc3	Simulated alert screen, intensity for 22 counties, P/S wave animation, drill tones and voice. Clearly marked as a drill throughout; no push or real alert is sent.
 b90d5383	Pulse
 b91768ef	Autumn leaf cloak
 b92bb1ca	Chiang Kai-shek Memorial Hall
+b93487fa	Whoever catches one first, wishes first.
 b93a196e	Watching the weather with you~
 b93efaf9	Earthquake drill
 b93efd43	Where there is no river stands a ferry keeper, holding an oar.
@@ -5759,6 +5934,7 @@ ba307704	Pingtung
 ba4312c7	No early-warning record for this quake
 ba483b76	Afraid of nothing
 ba4cc535	600 m
+ba4f8f79	It rings by itself when rain is near.
 ba4fd454	Very hot; drink water and use sun protection
 ba53df5c	Sky
 ba57a824	Play replay
@@ -5861,11 +6037,14 @@ bcca60c0	Eye height
 bccf5db0	Free
 bcd0f43d	Tip colour
 bcd68ce7	Intensity scale
+bce626a0	One bite and you say what you really feel.
 bcea9d19	You're in {0}
 bcee4404	Taiwan earthquake notifications
+bcf94df0	Learn to swim
 bcfddbc3	Reported · change
 bd1a0d42	That's wild!
 bd1ff865	Photo processing failed; please shoot again
+bd33d860	Forging costs 20% fewer coins
 bd356b6f	Theme colour
 bd3f53bf	The stargazer points up: “That one wasn’t there before.” It shines right above you.
 bd4f2a88	from {0}
@@ -5930,6 +6109,7 @@ bea299e6	{n}% chance
 bea49006	Nine reindeer
 beac71f9	Mouth shape
 beb44132	Cream
+bec22e99	It only grows when nobody is looking.
 bed4d5df	Start recording
 bed68126	Golden bell
 bed8ea4a	Mumbai
@@ -5999,6 +6179,7 @@ c091db3c	Soft piano with a clear beat · adapts to weather
 c09334e4	Wake up knowing today's weather
 c0952f11	Fifth rain band in about {0} min
 c0a3c5c5	Only while using the app: when it is closed, earthquake alerts can't estimate from where you are
+c0a70088	We counted to ten together and it was morning. It asked me not to tell.
 c0bffb29	of {0}
 c0ca6877	County intensity map:
 c0cfe179	Maybe it’s the imagining that got it wrong.
@@ -6034,6 +6215,7 @@ c19e599c	Taichung Station
 c19fc72d	Level crossing violation
 c1a316e8	Celebrate
 c1b0e4dc	how should we alert you
+c1b453d4	Spend the hearts from wishes and events on gifts that stay with it for good.
 c1b91ec4	CWA radar image; shows observations, not a three-hour forecast
 c1c18173	App not responding
 c1c6f6dd	Skin warmth
@@ -6051,6 +6233,7 @@ c213e133	Welcome
 c2147987	Memory cards
 c21e2f84	Morning walk in the woods
 c22322cd	Eta Aquariids
+c223ec0d	Light as a swallow
 c2255923	Blue beanie
 c229f933	{0} is {1}° now
 c22d00ee	The tailor cuts the thread. The wind puts on its coat and quietly turns once for all to see.
@@ -6072,16 +6255,19 @@ c2c694aa	then helps you choose language, units and reminders
 c2cae6ca	No rain in the next two hours
 c2d43c0a	Today's high vs a year ago
 c2ec65d5	Notifications for thinn-khì are off on this device, so live activities and other reminders can't show. Please turn on notifications first.
+c2f0b0d5	Plan
 c2f792af	Bath
 c2fc11b5	Give a name
 c306a0bc	{0}° warmer than yesterday
 c3185898	Your name
 c320d090	Swipe left or right to move, tap to jump
 c322ae52	The result page says clearly how each of the three stars is earned
+c329519c	Pick it gently or it floats away.
 c3350da3	Error
 c33f18ae	Clock
 c33fe600	Stars
 c344354a	Reset map
+c3489a2b	Undercut
 c34b35dc	please keep to the limit
 c34bec9c	Sloping brows
 c3505edd	Eye shape
@@ -6212,6 +6398,7 @@ c779151a	Thunder
 c78278e1	Evening 18–23
 c78853b4	
 c78dc8a9	The clockmaker puts an ear to a stone: “This one is four hundred years slow.”
+c7907a84	Boy
 c7937d09	It is raining where you are and should stop in about {0} min. Take an umbrella.
 c795460f	Overcast or cloudy
 c7965e3a	Sharp eyes
@@ -6288,6 +6475,7 @@ c9bb8042	Alert voice announcement
 c9c158bb	Change the look
 c9d9e5de	A boatman drags his boat across the grass: “When it rains, I’ll be first to leave.”
 c9e5891e	Notifies you after the CWA issues a report; not an early warning
+c9e9829c	New dream
 c9f5dfc8	Weather check-in for {0}
 c9fb00a8	The button goes down without a sound. {name} promises to remember how brave you were.
 ca0106db	“I hid it myself. So well that I wanted someone to help me find it again.”
@@ -6369,16 +6557,21 @@ cc366c61	Loading CWA radar observations…
 cc38445a	Average radius of gale-force (Beaufort 7) winds
 cc3f6877	Recently viewed
 cc44c281	Alarm
+cc637c10	5% more attack
 cc6b7e91	Beijing
 cc6bbd58	Moon
 cc70ad58	Long waves arriving from far away
+cc74378c	12 more stamina
 cc7b520f	Short sleeves, with a light jacket for morning and evening
+cc826938	Pages open along an arc and return the way they came
 cc877783	Temperature
 cc8b555f	Automatic
+cc8f6fdd	Questions are lovelier than answers.
 cc9b3f0f	Luck
 cc9edb68	Off Hualien
 cca7a385	Diaoyutai
 cca84a4f	CWA bulletins
+ccb616f4	Mini games please, just two.
 ccbb787d	Limit {0}
 ccbc68b4	Animation target 166 Hz
 ccd90b28	Flower garland
@@ -6399,6 +6592,7 @@ cd4ba2d5	Doubtful
 cd52f0f3	Elsewhere
 cd562381	The CWA didn’t respond
 cd57fd61	Pointed nose
+cd5e72eb	What will you plant?
 cd5fedbf	Threshold colours
 cd61232b	Wardrobe
 cd6b2129	In an emergency call 119 (fire and ambulance) or 110 (police). Official information comes from the CWA and county governments.
@@ -6422,6 +6616,7 @@ cddd4a24	Officially issued {0}
 cde96097	Radar
 cde9ecd7	Love it
 cdfe47e7	Magnitude not yet provided.
+ce03a2b7	Feed {n} times
 ce0b0556	, {0}% chance of rain
 ce0dc073	Choose how to support
 ce222312	Shoot!
@@ -6465,6 +6660,7 @@ cf7c3ed7	+3 hours
 cf814502	Mark as not done
 cfa3aaab	A monster blocks the road. “I am the words you did not choose: {answer}”
 cfb07dfd	A 3D sleigh and nine reindeer cross the night
+cfbd8af3	All is quiet now. Events turn up without warning, and rain, snow and fog bring other guests.
 cfbd9a0f	Milky Way · toward Sagittarius
 cfc3ea12	Stay in more; wear a mask when you go out
 cfd3d0ea	Within six hours it gets cooler around {0}, with temperature or feels-like about {1}°C; take your jacket for the trip back.
@@ -6473,6 +6669,7 @@ cfe878e5	When rain is near
 cfeb4703	Ethereal · electric piano groove · 100 BPM
 cff5d749	Hug me…
 cffc5190	Slanted lines
+d005ed34	Grandma’s kitchen
 d0079610	Widget appearance
 d01ebebb	W
 d02494f3	Fair
@@ -6497,6 +6694,7 @@ d0926aae	Start
 d0947d4a	Wow! You're thinn-khì's superhero
 d0a053f3	Morning 5–11
 d0ad0d76	Getting the radar timeline…
+d0ad8907	Things that may happen any time
 d0afd86e	Alerts show directly while you use the app; allow "Alert pop-up" for them to pop up over other apps too.
 d0b1f0a7	Jacket reminder: take a jacket below 21°C; dress fully for the cold below 10°C; keep your head, neck and limbs especially warm below 4°C. If it feels colder, you'll be reminded earlier.
 d0b25f30	Personal preferences
@@ -6544,6 +6742,7 @@ d205c2f5	Melbourne
 d20de597	Rising electric piano chord
 d21f6838	You get back a very small dream: “This is yours, from when you were six.”
 d224719a	Someone with a halo is sunbathing: “I’m on holiday. No wishes, please.”
+d227ddf0	Dreams
 d22aca92	Pressure discomfort
 d22b3ada	Station observations
 d236ab46	A child blows an enormous bubble with a whole afternoon inside.
@@ -6569,6 +6768,7 @@ d2a2e146	Connecting to Google Play
 d2a345f0	Notifications & Alerts
 d2a9906d	The Wrong Road
 d2acdac2	Where the beat lands, the vibration follows
+d2b0d5df	Textured fringe
 d2b184ff	Large
 d2b80405	Green is fine, orange needs care, red is best avoided; chill risk and sun protection tell you what to prepare today.
 d2b9cec8	USGS worldwide earthquakes · within 2,000 km of you
@@ -6602,6 +6802,7 @@ d3adb721	Magnitude 7.3, depth 8 kilometres. The historical report gave a maximum
 d3ba8ed8	Average {0} km/h
 d3c6bc78	Lanyang Plain
 d3ce6373	When the rice cake has been shared, the rabbit calls it the best medicine.
+d3d35119	It is warm when you cut it open.
 d3e071c3	Yes. Clouds don’t tell.
 d3e0b905	Airy fringe
 d3e58133	Tight
@@ -6627,6 +6828,7 @@ d457f75c	Glass effect
 d458b567	The pawnshop sends a receipt: “We owe you one smile, due at month’s end.”
 d46bb9ba	Watch for hail and severe convection
 d473efee	The last umbrella she keeps for herself, and the rain has just stopped.
+d4772738	Dreamed of “{what}”.
 d480d6b2	Video
 d4841e75	Staying ad-free
 d4866e5e	Later
@@ -6673,6 +6875,7 @@ d5d665d6	Leg thickness
 d5e30084	No newer test update right now
 d5e7a2a9	Scheming
 d5f0ab93	Centre
+d5f2148c	Widgets show the companion you shaped
 d5fb8417	Continue the adventure
 d62f010e	Portrait
 d635845b	The digger sends a bottle of water; shake it and you see the Milky Way.
@@ -6705,6 +6908,7 @@ d6d43ac9	End
 d6f92cbb	Classic face
 d70b0eda	Last updated {0}
 d712870c	I won’t choose. It is not for me to put out someone’s lamp.
+d71c5510	His letters are soaked, yet the words are clearer.
 d7253c6d	Gallery
 d7257ed6	Vertical
 d72644f0	No pupils
@@ -6722,14 +6926,17 @@ d7750dd1	High-Heel Wedding Church
 d77ef47e	Waist
 d79f8a49	Avoid around {0} {1}: {2}
 d7a03b97	Pleasant weather for the commute: good for cycling
+d7a38cfc	Eat every bite slowly.
 d7a45bf8	Collect {token} on walks; checking in gives 20 more
 d7a6d6d1	MMM d HH:mm
 d7bc139e	About the same as the air temperature
+d7cf02eb	One wish a day. Make it come true for a few extra hearts.
 d7d27cc3	Popcorn first
 d7d76268	Follow its steps
 d7f2a5e3	Walk the balance beam
 d7fef2e8	App now
 d811bb66	And several other errors fixed
+d81a3e7e	{name} was called teacher for the first time and even walks differently now.
 d828af6a	Mars
 d82ef7f0	The official announcement gives no verifiable list of warning areas; please open the official warning map.
 d830d64f	Earthquake reports for Japan, Malaysia and Indonesia now show a local map instead of Taiwan's
@@ -6747,6 +6954,7 @@ d8bce001	Rain is likely; don't forget your rain gear
 d8ca6b6f	Find the nearest shelter even offline
 d8cbab0d	A painter stares at a blank canvas. There is one colour on the palette: yesterday.
 d8dbe8bd	Next seven days
+d8fa9c41	This is the last fresh start. Every update from now on keeps your progress.
 d906a1dc	Lifted / cancelled
 d913e8b7	Software update downloads, earthquake alert countdowns, rain on the way, timers and alarm snoozes update live in a status bar pill and lock screen card.
 d919eb0e	No marine model data right now
@@ -6766,6 +6974,7 @@ d998e968	Fulong
 d99d3bd1	Waiting for valid observations
 d9a13d42	Taiwan and outlying islands
 d9a14546	This report has no intensity by area
+d9a6be86	Unshaken
 d9b45cf4	Hourly forecast
 d9be6fae	Hualien
 d9d28577	Japan · JMA Earthquake Early Warning
@@ -6839,6 +7048,7 @@ dc1bbf1f	{0} saved; you’ll be warned next time
 dc1ddf83	Installer ready; tap Install now
 dc1f65c3	Smile
 dc28f13c	Earthquake reports
+dc29270c	Who would you like to be?
 dc2d7375	Strong UV
 dc443e60	Think bigger!
 dc46cae6	The wind stops all at once. This kind of quiet, says {name}, is someone breathing in.
@@ -6909,6 +7119,7 @@ de58c88c	Phone motion sensor demo
 de59477e	{0}\nSource: {1}
 de59c07a	Dot brows
 de6e2116	“Thirty years this broth has simmered. I dozed off only once.”
+de70f749	I want to win one for you.
 de72764a	Snowflakes
 de74eb0b	Colours: measured max intensity by county (earthquake report)
 de7f2742	“Flowers solve nothing. They keep you company while you think.”
@@ -6956,6 +7167,7 @@ dfe7c5f6	Weather data time or values look wrong; not treated as the latest obser
 dfeaa42c	Ear height
 dfef0815	Estimated from travel-time tables
 dffcfca1	Coral
+dfffac5c	Thunder pepper
 e004fa13	On the pawnbroker’s abacus every bead is a borrowed hour.
 e0059c64	“The truth is, I found it long ago. But once I said so, our road would be over.”
 e00bcfc5	Little bell
@@ -6968,6 +7180,7 @@ e049f7d1	Rule-based reminders generated from CWA announcements; warning areas ar
 e0500dd4	Got it, {0}.
 e0506408	Any more?
 e054e467	CWA earthquake report
+e05a8252	Green fingers
 e06c317e	M {0}  ·  max intensity {1}
 e076aca5	ambient sounds are remade
 e077b58d	NW
@@ -6987,6 +7200,7 @@ e114af4b	Dark clouds aren’t naughty, says the herder; they drank too much.
 e11a6972	Mark as done
 e11e4938	You feel both cold and heat: wear thin layers to add or remove.
 e12711aa	When off, a weather icon is shown instead
+e12d2267	Surprise events come unannounced
 e1390037	You may feel a few drops here
 e13dd0e5	Claws raised, the hail crab stands on the last line: “Past this, there’s no going back.”
 e14453c8	Loading…
@@ -7005,6 +7219,7 @@ e181805d	The file has no usable track
 e191d90f	Keep One Weather
 e1b30d2d	{name} asks, “Did you think so when you were little, too?”
 e1c2df09	Live monitoring is off
+e1d1245a	{name} joined the dots into a new one and said, that is our home.
 e1dbb41a	8K doesn't support a live watermark
 e1f029df	Watch for low temperatures and precipitation
 e2008415	Rain soon
@@ -7013,6 +7228,7 @@ e2063895	Saved
 e20f6512	Alerts when third-party stations reach the threshold three readings in a row. Off by default. This is not an earthquake early warning.
 e2114e67	Station intensity 1+
 e21952bb	Sea surface temperature
+e225f8d9	Sun fruit
 e227bf6d	Permissions & System
 e22d6709	Near the speed limit
 e22ec60f	In the heat, drink water and limit long sun exposure.
@@ -7076,6 +7292,7 @@ e46eaddb	Source lacks a valid depth
 e48758b7	Denver
 e491253a	({0} more)
 e49a9dd3	High · use sun protection
+e49b70c7	Run a little faster and you may reach its end.
 e49f7587	Afternoon
 e4c245dc	Stop glow position
 e4c51dee	Weather reminders & notifications
@@ -7123,6 +7340,7 @@ e61f3968	The wall is tuned; the wind crosses it like a softly pressed chord.
 e62315f0	Marking angle
 e6259ea9	Marking colour
 e626b35e	How to alert
+e62bc410	Pinching the Santa tracker stays steady under your fingers
 e63d6c15	Dublin
 e6596216	Not granted; location information may be unavailable
 e6645030	It's cold tomorrow for {0}
@@ -7136,6 +7354,7 @@ e69ac17e	Area preference saved; topic pushes cover Taiwan and outlying islands a
 e6a1ec18	Go. Calm is something one can carry.
 e6a5635c	{name} is worn out
 e6a8838b	Distance to the Moon about {0} km\nTimes shown in {1}; terrain, clouds and the atmosphere affect what you can actually see. North is up on the direction chart.
+e6addbdc	Needs {n} stars in {what}
 e6b58580	This is a test message, not a CWA warning
 e6d9022b	No location permission. Allow it in Settings, or search for a city instead.
 e6ef81d7	Give it a good shake
@@ -7260,6 +7479,7 @@ eb7670c6	The fox sends a flyer, blank in front; behind: “Special because you c
 eb828f78	Rain radar
 eb8aa555	Toronto
 eb92f930	Malaysia
+eb939b3d	The garden grows a quarter faster
 eb97c38d	{0} events may meet rain; remember an umbrella
 ebadb508	Children's Day
 ebb0f552	Earthquake!
@@ -7307,6 +7527,7 @@ ed4324a4	Turn off astro
 ed4f6367	Noticeable rain or more
 ed5fc53b	A monthly snack
 ed6b0973	The machine puts a lid over the button. It says: No hurry.
+ed7d40fa	A night outdoors
 ed7fe585	Today's temperature, what to wear, whether to take an umbrella, air quality and UV
 ed917ff9	Twin Hearts Stone Weir, Qimei
 eda53c62	Night tone
@@ -7336,8 +7557,10 @@ ee712792	Task reminders
 ee882074	Connecting…
 ee8a778b	Hakka village
 ee8fdaef	Issued · upcoming period
+ee92d406	Glad to win, glad to lose.
 eea455c9	She sends a page about {name} and you. It ends with “to be continued”.
 eea8b34c	Cloud
+eeacc7bf	Clean ones are nicer to hug.
 eeb57d13	Replay
 eeba3b96	Your results
 eebc5eea	Forecasts can change. If official warnings are issued, follow the latest announcement.
@@ -7384,6 +7607,7 @@ efdb23fb	Locating
 efdc47ea	thinn-khì stall log
 efe1786c	Abilities and skills
 efe206ba	Reload global radar
+efea1ff7	Neat crop
 eff94b98	Forecast temperature about {0}–{1}°C
 eff9c2a1	coming rain is shown with its chance
 f0029b5b	Three moles
@@ -7458,6 +7682,7 @@ f26d847e	Fox tail
 f27385ec	Papeete
 f2776d4e	The flower by the road, says the letter, now has thirty-seven neighbours.
 f27cabfd	Warmer than today
+f27f6f4c	{name} said, so silence has a sound too.
 f286a63e	Full
 f299b1df	Spacing out
 f2bba934	Native code crash
@@ -7508,6 +7733,7 @@ f3f7f27a	Dry, dries quickly
 f3fbd9d4	Two tones, top and bottom
 f3fffa31	Chance of graupel
 f40072b5	Copy rendering log
+f419e1f1	Deeper, and steadier
 f41a9c78	Arrives in {0} s
 f430ed0b	Open notification settings
 f434c451	New Taipei City
@@ -7528,6 +7754,7 @@ f4c307f3	Heat information
 f4c79d9c	Stopwatch
 f4cd43b8	Current effective capacity
 f4d0110d	Only when it is about to happen, at most once a day each
+f4d133b5	Behind the door was more sky, only you were in it too.
 f4d228e4	Take it easy
 f4d22f0d	I found these; they are all for you!
 f4d334b9	The boot bows, content, and leaves a gift.
@@ -7572,6 +7799,7 @@ f621432e	No rain probability data yet
 f63f6acc	Shh~ on the quiet
 f64cb9cb	Restart and install
 f64ec914	Eyes
+f653a1a0	Little garden
 f65d2f7c	Ebony black
 f65f028c	Its absence.
 f65f86de	Night-owl black
@@ -7617,6 +7845,7 @@ f77951e9	No.
 f779fc90	A rain band is moving your way: {1} starting in about {0} min
 f77e451c	A message in a bottle floats into our bucket: he has reached the sea.
 f77f1856	Mostly fine; very sensitive people take care
+f784affb	No more garbled picture when the phone turns
 f7895408	Aa Sunny 26°
 f7907fb6	issued {0} {1}
 f7a5d640	Typhoon status
@@ -7630,6 +7859,7 @@ f7ded0ac	Exit {0}
 f7e098a0	daily check-in, capsules and holiday events await
 f7eb2130	Steady
 f7f1c56e	Gentle · celesta arpeggios · 96 BPM
+f7fa21aa	Cloud cotton
 f7fd9894	Snow
 f803f1c0	More than 1.2 km from the railway
 f8041091	Sun and clouds are out for a stroll
@@ -7648,6 +7878,7 @@ f866a5ed	Follow Santa
 f8763e06	{0} and other places
 f878442b	The model currently gives no reliable separate snow probability
 f881b5c1	No announcement yet
+f891c4b9	The lost monster
 f898e6a4	Take a folding umbrella just in case; rain is possible in the forecast
 f8a152e5	Tired
 f8a2686c	Brow colour
@@ -7671,6 +7902,7 @@ f933d17f	Second marking angle
 f9355a26	Second marking colour
 f9366cd5	Drop, cover, hold on! The epicentre is in Jiji Township, Nantou County, 23.85 degrees north, 120.82 degrees east.
 f9387377	Centre position
+f943accd	Two meals please, and the second one warm too.
 f9443751	All to-dos
 f949f4fe	Quake monitor
 f94adb2a	Iris depth
@@ -7696,6 +7928,7 @@ f9b14b5a	Sleet is falling; keep warm and watch the roads
 f9b3845d	☂ Afternoon thunderstorms — take an umbrella
 f9bf811b	Reindeer antlers
 f9c08758	Here is the latest weather for {0}, updated about {1} minutes ago.
+f9c45a96	A theme every week with five steps of rewards
 f9d0aa11	Calculated from the hourly forecast
 f9d12187	I was good this year!
 f9d45de8	Winter winds are a little off-key, says the maker; listen gently.
@@ -7708,6 +7941,7 @@ fa031046	Cancel reminder
 fa15bcdb	Standard · 44.1 kHz 128 kbps
 fa19f841	OTA version info is too large
 fa2335a5	Warm jacket
+fa2d9520	Fixes
 fa618bf2	Data checked every 20 minutes; official forecasts update when issued. Forecast tracks are uncertain; follow the CWA for warnings.
 fa674538	The list is kept only on this phone.
 fa6a96f4	A student with cat ears and a satchel is skipping class to look for spring.
@@ -7761,6 +7995,7 @@ fbb04af6	Replay time {0} (Taiwan time)
 fbb375a1	Monospace
 fbb9d301	Show date
 fbbe1df1	All times are Taiwan time
+fbc1c000	The blanket is laid; only you two are missing.
 fbdaa6c1	Go to app permission settings
 fbddf31b	No official probability yet
 fbeb3a2d	A tap, an ear to the rind: “Somebody’s splashing about in this one.”
@@ -7788,6 +8023,7 @@ fcb42534	Not created
 fcb54600	Start
 fcc38fd0	Second marking
 fcc88f90	Alerts: {0}
+fcce216c	You only get there once you are asleep.
 fcd1368c	“I’m waiting for it to bloom, so I’ll know what I am.”
 fcd536ac	Driven {0} of about {1}
 fcda87fc	Every day
@@ -7818,6 +8054,7 @@ fdb267bb	“Don’t ride early in the month. The wheels go crescent.”
 fdb761e4	Automatic update checks
 fdc143ad	Buy the developer a coffee
 fdc42b1a	Snow
+fddac005	Teach little clouds to sing
 fde702ae	Can't open the ECPay page; make sure your phone has a working browser.
 fdeaa062	Festival sounds
 fdf0a1d7	Odds and rules
@@ -7872,6 +8109,7 @@ ff7c3fa3	Despair
 ff83494c	CWA · 
 ff849f40	Third-party earthquake data; alerts aren't guaranteed to arrive, and drills are clearly distinguished from real events. You can change this in Android notification settings.
 ff8de0ad	Chiayi
+ff93441c	The postman in the rain
 ff949a07	Keelung
 ff99d8ee	Getting satellite timeline…
 ff9c3d7d	Shanghai

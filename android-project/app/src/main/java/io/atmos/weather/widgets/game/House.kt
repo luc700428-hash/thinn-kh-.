@@ -75,7 +75,7 @@ internal fun say(text: String, vararg with: Pair<String, Any>): String { var t =
     val kind: WeatherBuddyArt.Kind get() = snapshot?.let { WeatherBuddyArt.kind(it.condition, it.isDay) }?.takeIf { it != WeatherBuddyArt.Kind.UNKNOWN } ?: WeatherBuddyArt.Kind.SUN
     val name: String get() = save.name.ifBlank { trd("小穹") }
     /** The one who fights: the traveller by name, or as before the companion. */ val fighter: String get() = save.heroName.ifBlank { name }
-    fun <T> change(what: (BuddySave) -> T): T { BuddyGame.advance(kept, System.currentTimeMillis()); val r = what(kept); BuddyGame.store(ctx, kept); tick++; return r }
+    fun <T> change(what: (BuddySave) -> T): T { val at = System.currentTimeMillis(); BuddyGame.advance(kept, at); Happenings.notice(kept, at, sky); if (sky == Sky.RAIN || sky == Sky.STORM) Nurture.rain(kept, at); val r = what(kept); BuddyGame.store(ctx, kept); tick++; return r }
     /** Shows what came in, with its sound; a new level has its own. */
     fun earn(r: Reward?, quiet: Boolean = false) { r ?: return; if (r.empty && r.levels.isEmpty()) return; shown = r; shownAt++; if (r.levels.isNotEmpty()) { play(Fx.LEVEL); feel(HapticEngine.Event.CELEBRATE) } else if (!quiet) { play(Fx.COIN); feel(HapticEngine.Event.SUCCESS) } }
     fun care(c: BuddyMood.Care): String { val t = BuddyMood.care(ctx, c); mood = BuddyMood.now(ctx); return t }
@@ -161,7 +161,7 @@ internal val GameInk = Color(0xFF1C2140)
         if (r.levels.isNotEmpty()) { Text(say("升到 Lv.{n}！", "n" to r.levels.last()), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black); val skill = Skill.entries.firstOrNull { it.level in r.levels }; if (skill != null) Text(say("學會新技能：{name}", "name" to trd(skill.label)), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold) }
         r.items.forEach { Text(say("得到造型：{name}", "name" to trd(it.name)), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold) }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) { @Composable fun one(icon: @Composable () -> Unit, n: Int) { if (n > 0) Row(verticalAlignment = Alignment.CenterVertically) { icon(); Text(" +$n", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold) } }
-            one({ CoinIcon(20.dp) }, r.coins); one({ TicketIcon(20.dp) }, r.tickets); one({ ShardIcon(20.dp) }, r.shards); one({ Icon(Icons.Rounded.CardGiftcard, null, Modifier.size(18.dp), tint = Color(0xFFFFD98A)) }, r.tokens); if (r.xp > 0) Text("EXP +${r.xp}", color = Color(0xFFCFE0FF), fontSize = 15.sp, fontWeight = FontWeight.Bold) }
+            one({ CoinIcon(20.dp) }, r.coins); one({ TicketIcon(20.dp) }, r.tickets); one({ ShardIcon(20.dp) }, r.shards); one({ Icon(Icons.Rounded.VolunteerActivism, null, Modifier.size(19.dp), tint = Color(0xFFFFA3C0)) }, r.hearts); one({ Icon(Icons.Rounded.CardGiftcard, null, Modifier.size(18.dp), tint = Color(0xFFFFD98A)) }, r.tokens); if (r.xp > 0) Text("EXP +${r.xp}", color = Color(0xFFCFE0FF), fontSize = 15.sp, fontWeight = FontWeight.Bold) }
     }
 }
 

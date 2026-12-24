@@ -27,6 +27,7 @@ import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material.icons.rounded.Terrain
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,7 +41,13 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateCentroid
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.ui.geometry.isSpecified
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -99,7 +106,10 @@ fun SantaTrackerPage(snapshot: WeatherSnapshot?, onClose: () -> Unit) {
 internal fun SantaTrackerContent(now: Instant, home: Pair<Double, Double>?, homeName: String?, zone: ZoneId, onClose: () -> Unit) {
     val fix = SantaRoute.fix(now, zone)
     val reduce = rememberAppleReduceMotion()
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF070C1F), Color(0xFF0E1734), Color(0xFF1A1636))))) {
+    // The night behind everything is what the glass on this page bends.
+    val backdrop = io.atmos.weather.ui.rememberThinnBackdrop()
+    CompositionLocalProvider(io.atmos.weather.ui.LocalThinnBackdrop provides backdrop) { Box(Modifier.fillMaxSize()) {
+        io.atmos.weather.ui.ThinnBackdropCapture(backdrop, Modifier.matchParentSize()) { Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color(0xFF070C1F), Color(0xFF0E1734), Color(0xFF1A1636))))) }
         Snowfall(Modifier.matchParentSize(), reduce)
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             Box(Modifier.fillMaxWidth().heightIn(min = 58.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
@@ -110,7 +120,7 @@ internal fun SantaTrackerContent(now: Instant, home: Pair<Double, Double>?, home
                 Column(Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(horizontal = 16.dp).padding(top = 4.dp, bottom = 48.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (io.atmos.weather.widgets.game.three.Engine3.broken || io.atmos.weather.ui.LiquidGlassKit.softwareRenderedDevice) GlobeCard(now, fix, home, reduce)
-                    else SkyCard(fix, home, zone)
+                    else SkyCard(fix, home, homeName, zone)
                     Headline(now, fix, zone)
                     when (fix.phase) {
                         SantaRoute.Phase.PREPARING -> PrepCard(now, fix)
@@ -121,7 +131,7 @@ internal fun SantaTrackerContent(now: Instant, home: Pair<Double, Double>?, home
                 }
             }
         }
-    }
+    } }
 }
 
 @Composable
@@ -136,12 +146,13 @@ private fun Panel(modifier: Modifier = Modifier, content: @Composable ColumnScop
  * world, when it is seen whole), two fingers go nearer or farther, all the way from the sleigh to the ball.
  */
 @Composable
-private fun SkyCard(fix: SantaRoute.Fix, home: Pair<Double, Double>?, zone: ZoneId) {
+private fun SkyCard(fix: SantaRoute.Fix, home: Pair<Double, Double>?, homeName: String?, zone: ZoneId) {
+    val homeLabel = homeLabel(home, homeName)
     val ctx = androidx.compose.ui.platform.LocalContext.current.applicationContext
     val world = remember(home) { santaWorld(ctx, home, zone) }
     var far by remember { mutableFloatStateOf(0f) }
     var moved by remember { mutableStateOf(false) }
-    fun back() { world.round = 0f; world.rise = 0f; world.overLat = 0f; world.overLon = 0f; world.turn = 0f; moved = false }
+    fun back() { world.round = 0f; world.rise = 0f; world.overLat = 0f; world.overLon = 0f; world.turn = 0f; world.free(); moved = false }
     fun go(f: Float) { far = f; world.far = f }
     val flying = fix.phase == SantaRoute.Phase.FLYING
     // Counts the pictures, so that the names keep to their places; read only where they are drawn.
@@ -149,18 +160,31 @@ private fun SkyCard(fix: SantaRoute.Fix, home: Pair<Double, Double>?, zone: Zone
     LaunchedEffect(Unit) { while (true) { withFrameNanos { beat.intValue++ } } }
     val measurer = androidx.compose.ui.text.rememberTextMeasurer(80)
     val style = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium, shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = .85f), Offset(0f, 1f), 7f))
-    val names = remember(I18n.revision) { HashMap<Int, androidx.compose.ui.text.TextLayoutResult>() }
+    val names = remember(I18n.revision, homeLabel) { HashMap<Int, androidx.compose.ui.text.TextLayoutResult>() }
     val high = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * .60f).coerceIn(300f, 640f).dp
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(Modifier.fillMaxWidth().height(high).clip(RoundedCornerShape(30.dp)).background(Color(0xFF050A1A)).border(1.dp, CardEdge, RoundedCornerShape(30.dp)).pointerInput(world) {
-            detectTransformGestures { _, pan, zoom, rotation ->
-                val near = 1f - far; val dp = density
-                if (zoom != 1f) go((far - kotlin.math.ln(zoom) * .40f).coerceIn(0f, 1f))
-                if (pan != Offset.Zero || rotation != 0f) moved = true
-                world.round -= pan.x / dp * .42f * near; world.rise = (world.rise + pan.y / dp * .20f * near).coerceIn(-15f, 58f)
-                val k = 62f / size.width * far
-                val a = Math.toRadians(world.turn.toDouble()); val dx = (pan.x * cos(a) - pan.y * sin(a)).toFloat(); val dy = (pan.x * sin(a) + pan.y * cos(a)).toFloat()
-                world.overLon -= dx * k * 1.5f; world.overLat = (world.overLat + dy * k).coerceIn(-85f, 85f); world.turn -= rotation * far
+            // One finger looks round or turns the ball. Two go nearer or farther and do nothing else: the
+            // place between them stays between them, north stays up, and lifting one of them moves nothing.
+            awaitEachGesture {
+                awaitFirstDown(requireUnconsumed = false); var two = false; var going = false; var slid = Offset.Zero
+                while (true) {
+                    val e = awaitPointerEvent(); if (e.changes.any { it.isConsumed }) break; val down = e.changes.filter { it.pressed && it.previousPressed }; if (e.changes.none { it.pressed }) break
+                    val globe = far >= .5f; val high = size.height.toFloat().coerceAtLeast(1f)
+                    if (down.size >= 2) {
+                        two = true; val by = e.calculateZoom(); val mid = e.calculateCentroid(useCurrent = false)
+                        if (by > 0f && by != 1f && mid.isSpecified) { if (!globe) go((far - kotlin.math.ln(by) * .30f).coerceIn(0f, .42f)) else {
+                            world.hold(); val was = world.zoom; val now = (was * by).coerceIn(1f, io.atmos.weather.widgets.game.three.SantaWorld.NEAREST); val k = (world.span(was) - world.span(now)) / high
+                            world.pinLat = (world.pinLat - (mid.y - size.height / 2f) * k).coerceIn(-85f, 85f); world.pinLon += (mid.x - size.width / 2f) * k / cos(Math.toRadians(world.pinLat.toDouble())).toFloat().coerceAtLeast(.35f); world.zoom = now; moved = true } }
+                        e.changes.forEach { it.consume() }
+                    } else if (!two && down.size == 1) {
+                        val pan = e.calculatePan(); slid += pan; if (!going && slid.getDistance() > viewConfiguration.touchSlop) going = true
+                        if (going && pan != Offset.Zero) { moved = true
+                            if (globe) { world.hold(); val k = world.span(world.zoom) / high; world.pinLat = (world.pinLat + pan.y * k).coerceIn(-85f, 85f); world.pinLon -= pan.x * k / cos(Math.toRadians(world.pinLat.toDouble())).toFloat().coerceAtLeast(.35f) }
+                            else { val dp = density; world.round -= pan.x / dp * .42f; world.rise = (world.rise + pan.y / dp * .20f).coerceIn(-15f, 58f) }
+                            e.changes.forEach { it.consume() } }
+                    } else e.changes.forEach { it.consume() }
+                }
             }
         }) {
             io.atmos.weather.widgets.game.three.WorldView(world, Modifier.matchParentSize()) {
@@ -170,7 +194,7 @@ private fun SkyCard(fix: SantaRoute.Fix, home: Pair<Double, Double>?, zone: Zone
                 beat.intValue; val placed = ArrayList<androidx.compose.ui.geometry.Rect>(); val sx = world.santaX * size.width; val sy = world.santaY * size.height
                 if (far > .5f) placed += androidx.compose.ui.geometry.Rect(sx - 60f * density, sy - 16f * density, sx + 60f * density, sy + 16f * density)
                 var shown = 0; val most = if (far > .8f) 9 else 14
-                for (l in world.labels) { if (shown >= most) break; val text = names.getOrPut(l.id) { measurer.measure(I18n.t(if (l.id < 0) "你家" else SantaRoute.stops[l.id].name), style) }
+                for (l in world.labels) { if (shown >= most) break; val text = names.getOrPut(l.id) { measurer.measure(I18n.t(if (l.id < 0) homeLabel else SantaRoute.stops[l.id].name), style) }
                     val x = l.x * size.width; val y = l.y * size.height; val box = androidx.compose.ui.geometry.Rect(x - 5f * density, y - text.size.height - 6f * density, x + text.size.width + 12f * density, y + 6f * density)
                     if (box.right > size.width || placed.any { it.overlaps(box) }) continue; placed += box; shown++
                     drawText(text, alpha = l.seen, topLeft = Offset(x + 8f * density, y - text.size.height - 3f * density)) }
@@ -238,6 +262,10 @@ internal fun santaSpot(now: Instant, zone: ZoneId): io.atmos.weather.widgets.gam
     return io.atmos.weather.widgets.game.three.SantaSpot(f.lat.toFloat(), f.lon.toFloat(), f.heading.toFloat(), (kotlin.math.min(part, 1 - part) / .12).coerceIn(0.0, 1.0).toFloat(), true, f.delivering, (at + part).toFloat(), at)
 }
 
+/** What the globe calls the place the weather is shown for: a globe has countries on it, so 台灣, and abroad the city by its name. */
+internal fun homeLabel(home: Pair<Double, Double>?, name: String?): String = if (home != null && onTaiwan(home.first, home.second)) "台灣" else name?.takeIf { it.isNotBlank() } ?: SantaRoute.stops.minByOrNull { s -> home?.let { h -> Math.hypot(s.lat - h.first, (s.lon - h.second) * cos(Math.toRadians(h.first))) } ?: 0.0 }?.name ?: "台灣"
+/** The island, 澎湖, 金門 and 馬祖; not the coast across from them. */
+private fun onTaiwan(la: Double, lo: Double): Boolean = la in 21.8..25.4 && lo in 119.95..122.1 || la in 23.1..23.9 && lo in 119.25..119.8 || la in 24.36..24.54 && lo in 118.18..118.52 || la in 25.9..26.45 && lo in 119.85..120.55
 private enum class Camera { FOLLOW, GLOBE }
 
 /**
@@ -371,22 +399,12 @@ private fun GlobeCard(now: Instant, fix: SantaRoute.Fix, home: Pair<Double, Doub
     }
 }
 
-/** 「跟著飛」 / 「看全球」 on the night page: a frosted track with a gold thumb that slides across. */
+/** 「跟著飛」 / 「看全球」: the same liquid glass as the dock, a drop that lifts, stretches and bends what is under it, on the page's own night. */
 @Composable
 private fun CameraSwitch(camera: Camera, onChoose: (Camera) -> Unit) {
-    val reduce = rememberAppleReduceMotion()
-    val x by animateFloatAsState(if (camera == Camera.FOLLOW) 0f else 1f, if (reduce) snap() else spring(.8f, 500f), label = "camera-switch")
-    BoxWithConstraints(Modifier.fillMaxWidth().height(44.dp).clip(RoundedCornerShape(99.dp)).background(CardFill).border(1.dp, CardEdge, RoundedCornerShape(99.dp)).padding(4.dp)) {
-        val half = maxWidth / 2
-        Box(Modifier.width(half).fillMaxHeight().graphicsLayer { translationX = x * half.toPx() }.clip(RoundedCornerShape(99.dp))
-            .background(Brush.horizontalGradient(listOf(Gold.copy(alpha = .30f), Holly.copy(alpha = .26f)))).border(1.dp, Gold.copy(alpha = .45f), RoundedCornerShape(99.dp)))
-        Row(Modifier.fillMaxSize()) {
-            listOf(Camera.FOLLOW to "跟著飛", Camera.GLOBE to "看全球").forEach { (c, label) ->
-                Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(99.dp)).clickable(onClickLabel = label) { onChoose(c) }, contentAlignment = Alignment.Center) {
-                    Text(label, color = if (camera == c) Ink else Soft, fontSize = 15.sp, fontWeight = if (camera == c) FontWeight.SemiBold else FontWeight.Normal)
-                }
-            }
-        }
+    val now = MaterialTheme.colorScheme
+    MaterialTheme(colorScheme = remember(now) { now.copy(background = Color(0xFF070C1F), surface = Color(0xFF16224A), surfaceVariant = Color(0xFF24315C), onSurface = Ink, onSurfaceVariant = Soft, primary = Gold) }) {
+        io.atmos.weather.ui.LiquidSegmented(listOf("跟著飛", "看全球"), if (camera == Camera.FOLLOW) 0 else 1, { onChoose(if (it == 0) Camera.FOLLOW else Camera.GLOBE) }, dock = true)
     }
 }
 
@@ -533,7 +551,7 @@ private fun Stat(icon: ImageVector, tint: Color, label: String, value: String, m
 private fun YourHome(now: Instant, fix: SantaRoute.Fix, home: Pair<Double, Double>, homeName: String?, zone: ZoneId) {
     val year = SantaRoute.year(now)
     val (eta, stop) = remember(home, zone, year) { SantaRoute.arrivalFor(home.first, home.second, zone, year) }
-    val place = homeName?.takeIf { it.isNotBlank() } ?: stop ?: "你家"
+    val place = homeName?.takeIf { it.isNotBlank() } ?: stop ?: homeLabel(home, null)
     val came = !now.isBefore(eta)
     Panel {
         Row(verticalAlignment = Alignment.CenterVertically) {

@@ -6,22 +6,37 @@ import kotlin.math.exp
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/** Something soft that hangs: hair, a scarf, a cape. Points on a string with weight, wind and the body in the way. */
-private class Hang(private val f: Figure, private val bones: IntArray, private val end: FloatArray, private val stiff: Float, private val weight: Float, private val keepOut: Float, private val light: Float = 1f, private val hair: Boolean = false) {
+/**
+ * Something soft that hangs: hair, a scarf, a cape. Points on a string with weight. What moves it is what
+ * moves cloth: its weight, the air it is carried through (so it lifts with the speed and never lies flat at a
+ * walk), the jolts of the body it hangs on, and a little stiffness of its own. [air]: how much it catches the
+ * wind, [firm]: how strongly it keeps the form it was made in (at its root; less towards the end).
+ */
+private class Hang(private val f: Figure, private val bones: IntArray, private val end: FloatArray, private val firm: Float, private val air: Float, private val calm: Float, private val keepOut: Float, private val cape: Boolean = false) {
     /** Longer or shorter than it was modelled, and strands spread or drawn together. */ var stretch = 1f; var spread = 1f
+    /** For a cape: how far back the body reaches at a height (metres up → z it has to stay behind). */ var behind: ((Float) -> Float)? = null
     private val n = bones.size; private val p = FloatArray(n * 3); private val q = FloatArray(n * 3); private var fresh = true; private val len = FloatArray(n); private val dirs = FloatArray(n * 3); private val t = FloatArray(4); private val r = FloatArray(16); private val shift = FloatArray(3); private var moved = false
     init { for (i in 0 until n) { val a = f.model.bones[bones[i]]; val ex: Float; val ey: Float; val ez: Float; if (i + 1 < n) { val b = f.model.bones[bones[i + 1]]; ex = b.x; ey = b.y; ez = b.z } else { ex = end[0]; ey = end[1]; ez = end[2] }; val dx = ex - a.x; val dy = ey - a.y; val dz = ez - a.z; len[i] = sqrt(dx * dx + dy * dy + dz * dz); dirs[i * 3] = dx / len[i]; dirs[i * 3 + 1] = dy / len[i]; dirs[i * 3 + 2] = dz / len[i] } }
     fun still() { fresh = true }
-    /** [wx], [wz]: wind in the figure's own space; [cx], [cy], [cz], [cr]: the body to stay out of. */
-    fun update(dt: Float, wx: Float, wz: Float, vx: Float, vy: Float, vz: Float, cx: Float, cy: Float, cz: Float, cr: Float, time: Float) {
-        moved = false
+    /** In the figure's own space: [wx], [wz] the wind, [vx], [vy], [vz] its way through the world, [ax], [ay], [az] how that changes, [turned] how far it turned; [cx], [cy], [cz], [cr] the body to stay out of. */
+    fun update(dt: Float, wx: Float, wz: Float, vx: Float, vy: Float, vz: Float, ax: Float, ay: Float, az: Float, turned: Float, cx: Float, cy: Float, cz: Float, cr: Float, time: Float) {
+        moved = false; val tc = cos(turned); val ts = sin(turned); val far = sqrt(vx * vx + vz * vz)
         for (i in 0 until n) { val b = bones[i]; val m = f.hang(b); val o = i * 3; if (moved) { m[12] = shift[0]; m[13] = shift[1]; m[14] = shift[2] }; val x = m[12]; val y = m[13]; val z = m[14]; val dx = m[0] * dirs[o] + m[4] * dirs[o + 1] + m[8] * dirs[o + 2]; val dy = m[1] * dirs[o] + m[5] * dirs[o + 1] + m[9] * dirs[o + 2]; val dz = m[2] * dirs[o] + m[6] * dirs[o + 1] + m[10] * dirs[o + 2]; val ln = len[i] * stretch; val gx = x + dx * ln; val gy = y + dy * ln; val gz = z + dz * ln
             if (fresh) { p[o] = gx; p[o + 1] = gy; p[o + 2] = gz; q[o] = gx; q[o + 1] = gy; q[o + 2] = gz }
-            // On its way as before, pulled to where it was built, down, and by the wind; the figure's own way through the world drags it back.
-            val k = exp(-dt * 5.5f); var px = p[o] + (p[o] - q[o]) * k - vx * dt * light; var py = p[o + 1] + (p[o + 1] - q[o + 1]) * k - vy * dt * light - weight * dt * dt; var pz = p[o + 2] + (p[o + 2] - q[o + 2]) * k - vz * dt * light; val g = sin(time * 3.1f + i * .9f) * .5f + sin(time * 1.7f + i * 1.7f + bones[0]) * .5f; px += (wx * (1f + .8f * g)) * dt * dt * 26f; pz += (wz * (1f + .8f * g)) * dt * dt * 26f; q[o] = p[o]; q[o + 1] = p[o + 1]; q[o + 2] = p[o + 2]
-            val s = 1f - exp(-dt * stiff * (1f - .18f * i)); px += (gx - px) * s; py += (gy - py) * s; pz += (gz - pz) * s
-            if (keepOut > 0f) { val ex = px - cx; val ey = (py - cy) * .45f; val ez = pz - cz; val d = sqrt(ex * ex + ey * ey + ez * ez); val rr = cr * keepOut; if (d < rr && d > 1e-4f) { px += ex / d * (rr - d); pz += ez / d * (rr - d) } }
-            var lx = px - x; var ly = py - y; var lz = pz - z; val d = sqrt(lx * lx + ly * ly + lz * lz).coerceAtLeast(1e-5f); lx /= d; ly /= d; lz /= d; p[o] = x + lx * ln; p[o + 1] = y + ly * ln; p[o + 2] = z + lz * ln
+            else if (turned != 0f) { var u = p[o]; var w = p[o + 2]; p[o] = u * tc - w * ts; p[o + 2] = u * ts + w * tc; u = q[o]; w = q[o + 2]; q[o] = u * tc - w * ts; q[o + 2] = u * ts + w * tc }
+            val ux = (p[o] - q[o]) / dt; val uy = (p[o + 1] - q[o + 1]) / dt; val uz = (p[o + 2] - q[o + 2]) / dt
+            // The air: gusts come and go, and cloth that is carried fast flutters, more towards its end.
+            val g = sin(time * 2.3f + i * .8f + bones[0]) * .6f + sin(time * 3.9f + i * 1.7f) * .4f; val e = (i + 1f) / n; val shake = (if (cape) .34f else .16f) * far * e
+            val rx = wx * (1f + .7f * g) - vx - ux + shake * sin(time * 8.5f - i * 1.1f) * .40f; val ry = -vy - uy; val rz = wz * (1f + .7f * g) - vz - uz + shake * sin(time * 11f - i * 1.3f + 1f) * .60f
+            // Cloth swings freely where it is fastened and bends in one soft curve below.
+            val k = if (cape) (if (i == 0) firm * .5f else firm * 2.6f) else firm * (1f - .35f * i / n); val h = calm
+            val fx = air * rx + k * (gx - p[o]) - h * ux - ax * .55f; val fy = air * ry * .55f + k * (gy - p[o + 1]) - h * uy - 9.8f - ay * .55f; val fz = air * rz + k * (gz - p[o + 2]) - h * uz - az * .55f
+            var px = p[o] + (ux + fx * dt) * dt; var py = p[o + 1] + (uy + fy * dt) * dt; var pz = p[o + 2] + (uz + fz * dt) * dt; q[o] = p[o]; q[o + 1] = p[o + 1]; q[o + 2] = p[o + 2]
+            if (keepOut > 0f) { val sx = px - cx; val sy = (py - cy) * .45f; val sz = pz - cz; val d = sqrt(sx * sx + sy * sy + sz * sz); val rr = cr * keepOut; if (d < rr && d > 1e-4f) { px += sx / d * (rr - d); pz += sz / d * (rr - d) } }
+            var lx = px - x; var ly = py - y; var lz = pz - z; var d = sqrt(lx * lx + ly * ly + lz * lz).coerceAtLeast(1e-5f); lx /= d; ly /= d; lz /= d
+            // Never through the back or the legs.
+            behind?.let { w -> val most = w(y + ly * ln) - z; if (lz * ln > most) { lz = (most / ln).coerceIn(-.98f, .6f); val rest = sqrt((1f - lz * lz).coerceAtLeast(0f)); val flat = sqrt(lx * lx + ly * ly).coerceAtLeast(1e-4f); lx *= rest / flat; ly *= rest / flat } }
+            p[o] = x + lx * ln; p[o + 1] = y + ly * ln; p[o + 2] = z + lz * ln
             turn(m, dx, dy, dz, lx, ly, lz); if (stretch != 1f || spread != 1f) { M4.scale(m, spread, stretch, spread); f.put(b); M4.scale(m, 1f / spread, 1f, 1f / spread); M4.scale(m, 1f, 1f / stretch, 1f) } else f.put(b)
             // The next one hangs where this one now ends, not where it was built.
             if (stretch != 1f && i + 1 < n) { shift[0] = p[o]; shift[1] = p[o + 1]; shift[2] = p[o + 2]; moved = true } }
@@ -43,7 +58,10 @@ class Hero3(private val folk: Map<String, Model>, private val things: Map<String
     var wide = 1f; var tall = 1f; var hands = 1f; var feet = 1f; var headSize = 1f; var neckLong = 0f; var shoulders = 1f; var chestDeep = 1f; var waist = 1f; var hips = 1f; var armLong = 1f; var armThick = 1f; var legLong = 1f; var legThick = 1f
     var hairLong = 1f; var hairWide = 0f
     private val m = figure.model; private fun b(n: String) = m.bone(n); private val HIPS = b("hips"); private val SPINE = b("spine"); private val CHEST = b("chest"); private val NECK = b("neck"); private val HEAD = b("head"); private val ARM = intArrayOf(b("armR"), b("armL")); private val FORE = intArrayOf(b("foreR"), b("foreL")); private val HAND = intArrayOf(b("handR"), b("handL")); private val LEG = intArrayOf(b("legR"), b("legL")); private val SHIN = intArrayOf(b("shinR"), b("shinL")); private val FOOT = intArrayOf(b("footR"), b("footL"))
-    private val hangs = listOf(Hang(figure, intArrayOf(b("back1"), b("back2"), b("back3")), floatArrayOf(0f, .76f, -.19f), 9f, 2.6f, 1.05f), Hang(figure, intArrayOf(b("sideL"), b("sideL2")), floatArrayOf(.155f, .92f, .0f), 13f, 2.4f, .96f), Hang(figure, intArrayOf(b("sideR"), b("sideR2")), floatArrayOf(-.155f, .92f, .0f), 13f, 2.4f, .96f), Hang(figure, intArrayOf(b("cape1"), b("cape2"), b("cape3"), b("cape4")), floatArrayOf(0f, .44f, -.16f), 6.5f, 3.4f, 1.0f, 1.15f), Hang(figure, intArrayOf(b("tail1"), b("tail2")), floatArrayOf(.06f, .76f, -.14f), 5f, 2.2f, .95f, 1.3f), Hang(figure, intArrayOf(b("skirtF")), floatArrayOf(0f, .56f, .11f), 14f, 1.6f, 0f), Hang(figure, intArrayOf(b("skirtB")), floatArrayOf(0f, .56f, -.11f), 10f, 1.6f, 0f))
+    private val hangs = listOf(Hang(figure, intArrayOf(b("back1"), b("back2"), b("back3")), floatArrayOf(0f, .76f, -.19f), 70f, 1.4f, 5.5f, 1.05f), Hang(figure, intArrayOf(b("sideL"), b("sideL2")), floatArrayOf(.155f, .92f, .0f), 95f, 1.2f, 6f, .96f), Hang(figure, intArrayOf(b("sideR"), b("sideR2")), floatArrayOf(-.155f, .92f, .0f), 95f, 1.2f, 6f, .96f), Hang(figure, intArrayOf(b("cape1"), b("cape2"), b("cape3"), b("cape4")), floatArrayOf(0f, .44f, -.16f), 16f, 2.3f, 3.2f, 0f, true), Hang(figure, intArrayOf(b("tail1"), b("tail2")), floatArrayOf(.06f, .76f, -.14f), 12f, 2.5f, 2.6f, .95f, true), Hang(figure, intArrayOf(b("skirtF")), floatArrayOf(0f, .56f, .11f), 150f, 1.6f, 7f, 0f), Hang(figure, intArrayOf(b("skirtB")), floatArrayOf(0f, .56f, -.11f), 120f, 1.6f, 6f, 0f))
+    private var wasYaw = 0f; private var ovx = 0f; private var ovy = 0f; private var ovz = 0f; private var sax = 0f; private var say = 0f; private var saz = 0f
+    /** How far back the body reaches at a height: the back, the seat, and whichever leg swings behind. */
+    private fun rear(h: Float): Float { val c = figure.bone(CHEST)[14]; val p = figure.bone(HIPS)[14]; var z = if (h > .74f) lerp(p - .085f, c - .080f, clamp((h - .74f) / .22f)) else p - .088f; if (h < .80f) for (i in 0..1) { val l = figure.bone(LEG[i]); val s = figure.bone(SHIN[i]); val f = figure.bone(FOOT[i]); fun on(a: FloatArray, b: FloatArray, r: Float) { val hi = maxOf(a[13], b[13]) + .05f; val lo = minOf(a[13], b[13]) - .05f; if (h < lo || h > hi) return; val d = a[13] - b[13]; val u = if (abs(d) < 1e-3f) .5f else clamp((a[13] - h) / d); z = minOf(z, lerp(a[14], b[14], u) - r) }; on(l, s, .072f); on(s, f, .068f) }; return z }
     private val j = FloatArray(6); private val u = FloatArray(4); private val w = FloatArray(16)
 
     fun hold(id: String?) { if (id == weaponId) return; weaponId = id; weapon = id?.let { things[it] }?.let { Figure(it).apply { outline = .8f } }; ribbon.clear() }
@@ -60,9 +78,12 @@ class Hero3(private val folk: Map<String, Model>, private val things: Map<String
         clip.at(time, goal); if (soft < 1f) pose.blend(from, goal, smooth(soft)) else pose.set(goal); ly += (lookYaw - ly) * (1f - exp(-dt * 9f)); lp += (lookPitch - lp) * (1f - exp(-dt * 9f)); run { val fell = (wasY2 - y) / dt.coerceAtLeast(1e-4f); if (y <= .02f && wasY2 > .03f) knees.kick((fell * .9f).coerceIn(.3f, 2.6f)); wasY2 = y; knees.update(dt) }; place()
         // What hangs follows, in small steps.
         for (k in 0..2) { hangs[k].stretch = hairLong; hangs[k].spread = 1f + hairWide * .22f }
-        if (first) { wasX = x; wasY = y; wasZ = z; first = false; hangs.forEach { it.still() } }
-        val d = dt.coerceAtLeast(1e-4f); val c = cos(yaw); val s = sin(yaw); val gx = (x - wasX) / d; val gz = (z - wasZ) / d; val gy = (y - wasY) / d; wasX = x; wasY = y; wasZ = z; val far = sqrt(gx * gx + gz * gz + gy * gy); val cut = if (far > 9f) 9f / far else 1f; val vx = (gx * c - gz * s) / size * cut; val vz = (gx * s + gz * c) / size * cut; val wx = windX * c - windZ * s; val wz = windX * s + windZ * c; val h = figure.bone(CHEST)
-        var left = dt.coerceAtMost(.05f); while (left > 1e-5f) { val e = minOf(left, 1 / 90f); for (q in hangs) q.update(e, wx, wz, vx, gy / size * cut, vz, h[12] + h[8] * .01f, h[13] + .02f, h[14] + h[10] * .01f, .135f, clock); left -= e }
+        if (first) { wasX = x; wasY = y; wasZ = z; wasYaw = yaw; ovx = 0f; ovy = 0f; ovz = 0f; sax = 0f; say = 0f; saz = 0f; first = false; hangs.forEach { it.still() } }
+        val d = dt.coerceAtLeast(1e-4f); val c = cos(yaw); val s = sin(yaw); val gx = (x - wasX) / d; val gz = (z - wasZ) / d; val gy = (y - wasY) / d; wasX = x; wasY = y; wasZ = z; val far = sqrt(gx * gx + gz * gz + gy * gy); val cut = if (far > 9f) 9f / far else 1f; val vx = (gx * c - gz * s) / size * cut; val vz = (gx * s + gz * c) / size * cut; val vy = gy / size * cut; val wx = windX * c - windZ * s; val wz = windX * s + windZ * c; val h = figure.bone(CHEST)
+        var turned = yaw - wasYaw; wasYaw = yaw; while (turned > 3.14159f) turned -= 6.28319f; while (turned < -3.14159f) turned += 6.28319f; if (abs(turned) > 1.2f) turned = 0f
+        // Starting, stopping and landing pull at it, but a jump from one place to another does not.
+        val soft2 = 1f - exp(-dt * 22f); sax += (((vx - ovx) / d).coerceIn(-26f, 26f) - sax) * soft2; say += (((vy - ovy) / d).coerceIn(-26f, 26f) - say) * soft2; saz += (((vz - ovz) / d).coerceIn(-26f, 26f) - saz) * soft2; ovx = vx; ovy = vy; ovz = vz; val upright = abs(pose.v[4]) < 40f; hangs[3].behind = if (upright) ::rear else null
+        val whole = dt.coerceAtMost(.05f); val parts = kotlin.math.ceil(whole * 120f).toInt().coerceAtLeast(1); val e = whole / parts; for (i in 0 until parts) for (q in hangs) q.update(e, wx * 2.2f, wz * 2.2f, vx, vy, vz, sax, say, saz, turned / parts, h[12] + h[8] * .01f, h[13] + .02f, h[14] + h[10] * .01f, .135f, clock - whole + e * (i + 1))
         weapon?.let { g -> val a = figure.bone(HAND[0]); val r = m.bones[HAND[0]]; M4.mul(g.at, figure.at, a); M4.move(g.at, .012f, -.050f, .002f); M4.rotX(g.at, 1.5708f); g.fade = figure.fade; g.visible = figure.visible; if (r.parent < 0) return@let
             if (cutting) { g.anchor("tip", u); val tx = u[0]; val ty = u[1]; val tz = u[2]; g.anchor("hilt", u); ribbon.push(tx, ty, tz, lerp(u[0], tx, .30f), lerp(u[1], ty, .30f), lerp(u[2], tz, .30f)) } }; ribbon.update(dt)
         figure.tint[0] = 1f; figure.tint[1] = 1f; figure.tint[2] = 1f; figure.tint[3] = flash * .85f }
