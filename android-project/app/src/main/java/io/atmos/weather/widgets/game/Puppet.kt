@@ -59,7 +59,7 @@ internal class Puppet(var kind: Kind = Kind.SUN) {
     }
     fun copyRig(): Rig = Rig().set(rig)
     /** A flat shape of itself as it stood in [r]: what a fast move leaves in the air behind it. */
-    fun silhouette(pen: Pen, r: Rig, x: Float, ground: Float, size: Float, facing: Float, color: Int, k: Float) { val form = Form.of(kind, look); val u = size / 100f
+    fun silhouette(pen: Pen, r: Rig, x: Float, ground: Float, size: Float, facing: Float, color: Int, k: Float) { val form = Form.of(look.form.kind(kind), look); val u = size / 100f
         pen.faded(k) { with(x, ground, 0f, u * facing * look[Trait.BODY_WIDE], u * look[Trait.BODY_TALL]) { with(-50f, -88f) { oval(r.flx, r.fly, 7.6f, 4.6f, color); oval(r.frx, r.fry, 7.6f, 4.6f, color); dot(r.lx + r.bx, r.ly + r.by, 6.8f, color); dot(r.rx + r.bx, r.ry + r.by, 6.8f, color); with(50f + r.bx, 52f + r.by, r.turn, r.sx, r.sy) { with(-50f, -52f) { shape(form.path, color) } } } } } }
     /** The hand that holds things, in the units of the caller, for sparks and thrown objects. */
     fun hand(x: Float, ground: Float, size: Float, facing: Float): Pair<Float, Float> = (x + (rig.rx + rig.bx - 50f) * size / 100f * facing) to (ground + (rig.ry + rig.by - 88f) * size / 100f)
@@ -69,7 +69,7 @@ internal class Puppet(var kind: Kind = Kind.SUN) {
     /** For a portrait: the body rests whatever the action, so the eyes stay where they are. */
     var held = false; private val calm = Rig()
     fun draw(pen: Pen, x: Float, ground: Float, size: Float, facing: Float = 1f, shadow: Boolean = true, lift: Float = 0f) {
-        val rig = if (held) calm else this.rig; val form = Form.of(kind, look); val u = size / 100f
+        val rig = if (held) calm else this.rig; val form = Form.of(look.form.kind(kind), look); val u = size / 100f
         if (shadow) { val far = ((lift / size) + max(0f, -rig.by) / 100f).coerceIn(0f, 1.2f); pen.haze(x + rig.bx * u * facing, ground, 34f * u * (1f - far * .4f), 6.5f * u * (1f - far * .4f), 0xFF0B1B33.toInt(), .34f * (1f - far * .65f)) }
         pen.with(x, ground - lift, 0f, u * facing * look[Trait.BODY_WIDE], u * look[Trait.BODY_TALL]) { pen.with(-50f, -88f) {
             worn[Slot.AURA]?.let { Wardrobe.aura(pen, it, clock, true) }
@@ -121,14 +121,14 @@ internal class Form(val path: Path, val shader: Shader, val shade: Shader, val g
                     val headX: Float, val headY: Float, val eyeX: Float, val eyeY: Float, val wide: Float, val neckY: Float, val rays: Boolean = false, val ray: Int = 0xFFFFD16A.toInt()) {
     companion object {
         private fun parsed(d: String): Path = androidx.compose.ui.graphics.vector.PathParser().parsePathString(d).toPath().asAndroidPath()
-        private const val CLOUD = "M24,67C7,66 7,43 24,42C23,20 51,15 61,34C78,25 90,41 84,51C99,64 80,73 68,69L24,69Z"
+        private const val CLOUD = "M25.06,70.92C15.60,70.92 13.02,58.88 21.62,54.58C19.04,43.40 31.94,35.66 41.40,40.82C44.84,28.78 62.04,27.06 66.34,39.96C76.66,35.66 86.12,45.12 80.10,55.44C87.84,59.74 84.40,70.92 74.94,70.92Z"
         private const val MOON = "M58,16C26,13 19,66 52,73C67,77 78,67 82,57C49,68 39,34 58,16Z"
         private fun shade(l: Float, r: Float) = Pen.round((l + r) / 2f - 8f, 34f, 52f, 0x00000000, 0x00000000, 0x2E1B2C55)
         private val sun by lazy { Form(Path().apply { addCircle(50f, 45f, 25f, Path.Direction.CW) }, Pen.round(42f, 34f, 46f, 0xFFFFF9D6.toInt(), 0xFFFFCF66.toInt(), 0xFFF59A4E.toInt()), shade(25f, 75f), parsed("M33,34C36,24 47,21 55,24C48,26 40,30 37,38C35,39 32,37 33,34Z"),
             0x66FFFFFF, 0xFFFFE08A.toInt(), 0xFFEFA24E.toInt(), 0xFFFF9F5A.toInt(), 0xFFD9743A.toInt(), 50f, 21f, 50f, 44f, 48f, 62f, rays = true) }
         private val moon by lazy { Form(parsed(MOON), Pen.slant(30f, 18f, 70f, 74f, 0xFFFFF6C5.toInt(), 0xFFE3E6F0.toInt(), 0xFFB9D0FF.toInt()), shade(28f, 80f), parsed("M43,24C34,32 31,44 34,54C31,44 32,30 43,24Z"), 0x66FFFFFF, 0xFFFFF0BE.toInt(), 0xFFB9BEDF.toInt(), 0xFF9FB4EE.toInt(), 0xFF7488C8.toInt(), 50f, 17f, 43f, 46f, 40f, 67f) }
-        private fun cloud(top: Int, mid: Int, low: Int, hand: Int, edge: Int, foot: Int, footEdge: Int) = Form(parsed(CLOUD), Pen.slant(28f, 18f, 78f, 80f, top, mid, low), shade(14f, 90f), parsed("M27,38C30,26 42,22 51,28C42,28 35,33 32,42C30,43 27,41 27,38Z"),
-            0x80FFFFFF.toInt(), hand, edge, foot, footEdge, 43f, 24f, 50f, 52f, 68f, 67f)
+        private fun cloud(top: Int, mid: Int, low: Int, hand: Int, edge: Int, foot: Int, footEdge: Int) = Form(parsed(CLOUD), Pen.slant(28f, 18f, 78f, 80f, top, mid, low), shade(14f, 90f), parsed("M25,48C26,41 33,37 40,40.5C34,40 29,43.5 27.5,49.5C26.5,50.5 24.8,49.8 25,48Z"),
+            0x80FFFFFF.toInt(), hand, edge, foot, footEdge, 54f, 32f, 50f, 54f, 66f, 69f)
         private val white by lazy { cloud(-1, 0xFFE4F4FF.toInt(), 0xFFA9D1EC.toInt(), 0xFFF6FBFF.toInt(), 0xFF9CC3E2.toInt(), 0xFF6DB3E8.toInt(), 0xFF3F86C4.toInt()) }
         private val dark by lazy { cloud(0xFFC4D2EA.toInt(), 0xFF7F98B8.toInt(), 0xFF415B83.toInt(), 0xFFC9D6EA.toInt(), 0xFF5D759A.toInt(), 0xFFF3C64B.toInt(), 0xFFC8902B.toInt()) }
         private val own = LinkedHashMap<Int, Form>()

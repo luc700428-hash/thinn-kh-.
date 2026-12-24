@@ -612,6 +612,7 @@
 1365949a	Aún no hay informes
 137afca5	Shalu
 137b9abe	Movimiento leve
+13801049	Gris nube de lluvia
 13862fa0	Se acerca una tormenta · rayos y truenos
 13875419	 · capacidad para {0} personas
 1392ed72	Brote
@@ -1283,6 +1284,7 @@
 28624f65	Monitoreo en vivo activado
 2864faab	Toca para saltar y otra vez en el aire
 286dd99f	Gorro de calabaza
+2873af45	Amarillo mantequilla
 288c0307	Cámara de semáforo, respeta las señales
 289020fc	Se inauguró la exposición del pintor. En el cuadro más grande hay un diminuto {name}.
 28922b0a	100 monedas y 1 tique de cápsula
@@ -2072,6 +2074,7 @@
 412c0b2c	Estrella
 412f34d7	Opciones
 4131eea3	Temporizador en marcha
+413b1382	Morado uva
 41453219	Una tarea programada ha llegado a su hora
 414a0728	Umbral de lluvia: {0} %
 415907fc	Martillo estelar
@@ -2109,6 +2112,7 @@
 4230d3b2	Al desactivarlo se restauran tus ajustes de movimiento y transparencia. Te recomendamos activar también el ahorro de batería del teléfono y bajar el brillo de la pantalla.
 4235982a	NT${0} / mes
 423ee7d0	el toro sísmico vuelve a los widgets cuando hay un sismo
+424a4d30	Rosa atardecer
 425a6956	Insalubre para grupos sensibles
 42608051	Claridad
 42632371	Ancho de la mandíbula
@@ -2223,6 +2227,7 @@
 457cb99e	❄ Lluvia helada
 45800aae	Informe de sismo de terceros
 4590fd6f	Boquiabierto
+459132dd	Azul cielo
 459db5c4	Corona
 459f71f2	Actualizaciones
 45a5970f	Los trozos de papel vuelan y son la primera lluvia sin nombre del año.
@@ -2243,6 +2248,7 @@
 4641f8c1	No se pudo acceder a la página oficial. Inténtalo de nuevo.
 4658adb1	6 superior
 465f8ebc	Puente de los Amantes, Tamsui
+4685ad09	Forma
 468b729e	Acercar mapa del tifón
 468c318a	Pícnic sorpresa
 46904e11	El día de sol perfecto
@@ -2698,6 +2704,7 @@
 5541a734	Pestañas inferiores
 5544ff62	El informe del observador dice solo: «Todas llegaron».
 55508a95	Ya me sé este camino.
+5562cdc1	Lavanda
 55698434	Ladera verde
 556b91d1	Animación de inicio; toca para omitir
 5576f332	Frecuencia máxima
@@ -3366,6 +3373,7 @@
 6962f5af	corregido el texto superpuesto de los widgets
 6962fdb7	Quiero hablar antes con ella.
 69682abb	, vigila la velocidad
+69686d03	Naranja melocotón
 696942d7	Una vibración suave al acariciar al compañero del widget
 69728cf6	TREM-Net RTS / ExpTech EEW · transmisión de terceros
 6972d2f5	Ubicación actual
@@ -3628,6 +3636,7 @@
 717d67ac	La lluvia se detiene en el aire, como si olvidara qué iba a decir.
 7181be2e	Condado de Pingtung
 7182f988	Atardecer
+719afb1a	Volver a la nube de antes
 71b73f5c	{name} asiente, se guarda esas palabras en el bolsillo y dice que servirán.
 71c1b699	Todos los informes
 71c4db53	Prenda de manga larga o de punto
@@ -4382,6 +4391,7 @@
 8afb85d2	Ming para chino simplificado
 8b06fbc7	Estrella
 8b0c271f	Sin cuenta ni anuncios
+8b1883e5	Blanco algodón
 8b1ab627	Cada sonido usa su propio canal de notificación de Android. Si no suena, revisa el permiso de notificaciones, el volumen, el modo silencio / No molestar y los ajustes del canal; el sistema tiene la última palabra.
 8b1b6b22	¡Agáchate, cúbrete y sujétate!
 8b1b8364	Os mira y escribe: «Amigos auténticos. No tienen precio».
@@ -5020,6 +5030,7 @@
 9e75d801	En uso
 9e7efca4	Toca al compañero en la pantalla de inicio para acariciarlo.
 9e81f72e	Una pequeña petición cada vez
+9e863f4f	Azul noche
 9e89576f	Chishang
 9e8b1014	Actualizando el tiempo
 9e8b29a0	A {0} km de ti
@@ -6197,6 +6208,7 @@ c0fe0b60	, respeta el límite
 c11004bc	Coloreado según la intensidad por condado de la fuente;
 c1106dd0	Tormenta fuerte
 c1133b25	Pantalla de inicio
+c11b400b	Azul océano
 c122cdb8	Sol cálido
 c126d42d	Lleva una capa más
 c12da873	Aquella tarde una nube se le parecía mucho. A la mañana siguiente estaba otra vez a tu lado: «Al trabajo se puede ir y volver».
@@ -7564,7 +7576,7 @@ ee8a778b	Aldea hakka
 ee8fdaef	Emitido · periodo próximo
 ee92d406	Ganar alegra, perder también.
 eea455c9	Envía una página sobre {name} y tú. Termina con «continuará».
-eea8b34c	Nubes
+eea8b34c	Nube
 eeacc7bf	Limpio se abraza mejor.
 eeb57d13	Repetición
 eeba3b96	Resultado
@@ -8050,6 +8062,7 @@ fd6157e4	Próximas 6 horas
 fd73ff42	Intensidad {0} donde estás
 fd76470f	Los datos se quedan en tu teléfono.
 fd7b9d32	Tu software está actualizado.
+fd893036	El compañero puede ser siempre una nube, del color y tamaño que elijas
 fd8e77f9	sismos sentidos
 fd9025d4	Burbuja
 fd9a8f81	Una capa ligera con protección UV; evita chaquetas gruesas y sofocantes

@@ -164,7 +164,7 @@ internal fun cardRemote(context: Context, d: OpticalWidgetData, pic: CardPicture
                 setContentDescription(R.id.card_buddy, tr(if (d.events.any { it.kind == WidgetEvent.Kind.EEW }) "地震速報中 · 地牛" else "最新地震報告 · 地牛"))
                 return@let
             }
-            val entry = Q3Resources.of(pic.buddyKind, palette(pic))
+            val entry = Q3Resources.of(io.atmos.weather.widgets.game.BuddyGame.peek(context).look.form.drawn(pic.buddyKind), palette(pic))
             // 26.1.008: the companion from the game, as it was shaped there; the drawn one only until its pictures are made.
             addView(R.id.card_buddy, buddyRemote(context, pic.buddyKind, entry, reaction, motion, spot.w, spot.x - SPEECH_EDGE, pic.bitmap.byteCount * 2L))
             // r142: the tap carries this buddy's reactions, so the receiver can show one at once.

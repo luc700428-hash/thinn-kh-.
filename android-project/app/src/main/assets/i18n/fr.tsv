@@ -612,6 +612,7 @@
 1365949a	Aucun rapport pour l’instant
 137afca5	Shalu
 137b9abe	Légères secousses
+13801049	Gris pluie
 13862fa0	Orage en approche · éclairs et tonnerre
 13875419	 · capacité {0} personnes
 1392ed72	Pousse
@@ -1283,6 +1284,7 @@
 28624f65	Surveillance en direct activée
 2864faab	Touche pour sauter, encore une fois en l’air
 286dd99f	Chapeau citrouille
+2873af45	Jaune beurre
 288c0307	Caméra de feu rouge, respectez les feux
 289020fc	L’exposition du peintre est ouverte. Dans le plus grand tableau, il y a un tout petit {name}.
 28922b0a	100 pièces et 1 ticket capsule
@@ -2072,6 +2074,7 @@
 412c0b2c	Étoile
 412f34d7	Options
 4131eea3	Minuteur en cours
+413b1382	Violet raisin
 41453219	Une tâche programmée arrive à échéance
 414a0728	Seuil d’alerte pluie : {0} %
 415907fc	Marteau étoile
@@ -2109,6 +2112,7 @@
 4230d3b2	Le désactiver rétablit vos réglages d’animation et de transparence. Activez aussi l’économie d’énergie du téléphone et baissez la luminosité.
 4235982a	{0} NT$ / mois
 423ee7d0	le taureau sismique revient sur les widgets en cas de séisme
+424a4d30	Rose crépuscule
 425a6956	Mauvais pour les personnes sensibles
 42608051	Éclaircie
 42632371	Largeur de la mâchoire
@@ -2223,6 +2227,7 @@
 457cb99e	❄ Pluie verglaçante
 45800aae	Rapport de séisme tiers
 4590fd6f	Bouche bée
+459132dd	Bleu ciel
 459db5c4	Couronne
 459f71f2	Mises à jour
 45a5970f	Les bouts de papier s’envolent et deviennent la première pluie sans nom de l’année.
@@ -2243,6 +2248,7 @@
 4641f8c1	Impossible d’accéder à la page officielle. Réessayez.
 4658adb1	6 fort
 465f8ebc	Pont des Amoureux de Tamsui
+4685ad09	Forme
 468b729e	Zoom avant sur la carte du typhon
 468c318a	Pique-nique surprise
 46904e11	Le beau temps parfait
@@ -2698,6 +2704,7 @@
 5541a734	Cils du bas
 5544ff62	Le rapport de l’observateur tient en deux mots : « Toutes arrivées. »
 55508a95	Je retiens ce chemin.
+5562cdc1	Lavande
 55698434	Coteau vert
 556b91d1	Animation d’ouverture ; touchez pour passer
 5576f332	Fréquence maximale
@@ -3366,6 +3373,7 @@
 6962f5af	texte superposé des widgets corrigé
 6962fdb7	Je voudrais d’abord lui parler.
 69682abb	, attention à la vitesse
+69686d03	Orange pêche
 696942d7	Une légère vibration quand vous caressez le compagnon
 69728cf6	TREM-Net RTS / ExpTech EEW · flux tiers
 6972d2f5	Position actuelle
@@ -3628,6 +3636,7 @@
 717d67ac	La pluie s’arrête en plein vol, comme si elle avait oublié quoi dire.
 7181be2e	Comté de Pingtung
 7182f988	Crépuscule
+719afb1a	Retrouver le nuage d’avant
 71b73f5c	{name} hoche la tête, met ces mots dans sa poche et dit qu’ils serviront.
 71c1b699	Tous les rapports
 71c4db53	Haut à manches longues ou en maille
@@ -4382,6 +4391,7 @@
 8afb85d2	Ming pour le chinois simplifié
 8b06fbc7	Étoile
 8b0c271f	Sans compte, sans pub
+8b1883e5	Blanc coton
 8b1ab627	Chaque son utilise son propre canal de notification Android. En l’absence de son, vérifiez l’autorisation de notification, le volume, le mode silencieux / Ne pas déranger et les réglages du canal ; le système a le dernier mot.
 8b1b6b22	Baissez-vous, abritez-vous, agrippez-vous !
 8b1b8364	Un regard sur vous deux, et cette note : « Vrais amis. Sans prix. »
@@ -5020,6 +5030,7 @@
 9e75d801	Utilisé
 9e7efca4	Touchez le compagnon sur l’écran d’accueil pour le caresser.
 9e81f72e	Une petite demande à la fois
+9e863f4f	Bleu nuit
 9e89576f	Chishang
 9e8b1014	Mise à jour de la météo
 9e8b29a0	À {0} km de vous
@@ -6197,6 +6208,7 @@ c0fe0b60	, respectez la limitation
 c11004bc	Coloré selon l’intensité par comté de la source ;
 c1106dd0	Violent orage
 c1133b25	Écran d’accueil
+c11b400b	Bleu océan
 c122cdb8	Soleil doux
 c126d42d	Prenez une couche de plus
 c12da873	Ce soir-là, un nuage lui ressemblait. Le lendemain, il était de nouveau près de toi : « On peut faire la navette, tu sais. »
@@ -6646,7 +6658,7 @@ ceb7ed14	Récupéré
 cec23436	Ce chocolat est pour toi
 cecd53b3	Piano électrique et balais · 76 BPM
 cecd7e03	La météo à côté de vos événements
-cecfc123	Selon la météo
+cecfc123	Suivre la météo
 cedb92cc	Bonbon
 cee079d2	jeu.
 cee400a4	Bruine verglaçante forte
@@ -7564,7 +7576,7 @@ ee8a778b	Village hakka
 ee8fdaef	Émise · période à venir
 ee92d406	Heureux de gagner, heureux de perdre.
 eea455c9	Elle envoie une page sur {name} et toi, qui finit par « à suivre ».
-eea8b34c	Nuages
+eea8b34c	Nuage
 eeacc7bf	Tout propre, c’est mieux pour les câlins.
 eeb57d13	Rediffusion
 eeba3b96	Résultat
@@ -8050,6 +8062,7 @@ fd6157e4	L’essentiel des 6 prochaines heures
 fd73ff42	Intensité {0} chez vous
 fd76470f	Les données restent sur votre téléphone.
 fd7b9d32	Votre logiciel est à jour.
+fd893036	Le compagnon peut rester un nuage, à la couleur et à la taille de votre choix
 fd8e77f9	séismes ressentis
 fd9025d4	Bulle
 fd9a8f81	Surchemise anti-UV légère ; évitez les vestes épaisses étouffantes

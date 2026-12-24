@@ -612,6 +612,7 @@
 1365949a	Belum ada laporan
 137afca5	Shalu
 137b9abe	Guncangan ringan
+13801049	Abu-abu awan hujan
 13862fa0	Hujan petir mendekat · kilat dan guruh
 13875419	 · kapasitas {0} orang
 1392ed72	Tunas
@@ -1283,6 +1284,7 @@
 28624f65	Pemantauan langsung aktif
 2864faab	Ketuk untuk lompat; bisa lompat lagi di udara
 286dd99f	Topi labu
+2873af45	Kuning mentega
 288c0307	Kamera lampu merah di depan, patuhi lampu
 289020fc	Pameran pelukis itu sudah dibuka. Di lukisan terbesar ada {name} yang mungil.
 28922b0a	100 koin dan 1 tiket kapsul
@@ -2072,6 +2074,7 @@
 412c0b2c	Bintang
 412f34d7	Opsi
 4131eea3	Pengatur waktu berjalan
+413b1382	Ungu anggur
 41453219	Tugas yang Anda jadwalkan sudah tiba waktunya
 414a0728	Ambang peringatan hujan: {0}%
 415907fc	Palu bintang
@@ -2109,6 +2112,7 @@
 4230d3b2	Menonaktifkannya mengembalikan setelan gerak dan transparansi Anda. Sebaiknya aktifkan juga mode hemat daya ponsel dan turunkan kecerahan layar.
 4235982a	NT${0}/bulan
 423ee7d0	sapi gempa kembali ke widget saat ada gempa
+424a4d30	Merah muda senja
 425a6956	Tidak sehat bagi kelompok sensitif
 42608051	Cahaya cerah
 42632371	Lebar rahang
@@ -2223,6 +2227,7 @@
 457cb99e	❄ Hujan beku
 45800aae	Laporan gempa pihak ketiga
 4590fd6f	Melongo
+459132dd	Biru langit cerah
 459db5c4	Mahkota
 459f71f2	Cara pembaruan
 45a5970f	Serpihan kertas terbang dan menjadi hujan tanpa nama pertama tahun ini.
@@ -2243,6 +2248,7 @@
 4641f8c1	Tidak dapat terhubung ke halaman resmi. Coba lagi.
 4658adb1	6 Kuat
 465f8ebc	Jembatan Kekasih Tamsui
+4685ad09	Bentuk
 468b729e	Perbesar peta topan
 468c318a	Piknik dadakan
 46904e11	Hari cerah yang sempurna
@@ -2698,6 +2704,7 @@
 5541a734	Bulu mata bawah
 5544ff62	Pengamat mengirim laporan singkat: “Semua tiba.”
 55508a95	Aku sudah hafal jalan ini.
+5562cdc1	Ungu lavender
 55698434	Lereng hijau
 556b91d1	Animasi pembuka; ketuk untuk melewati
 5576f332	Refresh rate tertinggi
@@ -3366,6 +3373,7 @@
 6962f5af	memperbaiki teks widget yang bertumpuk
 6962fdb7	Aku ingin bicara dengannya dulu.
 69682abb	, perhatikan kecepatan
+69686d03	Oranye persik
 696942d7	Ponsel bergetar lembut saat Anda mengelus teman di widget
 69728cf6	TREM-Net RTS / ExpTech EEW · aliran pihak ketiga
 6972d2f5	Lokasi saat ini
@@ -3628,6 +3636,7 @@
 717d67ac	Hujan berhenti di udara, seakan lupa apa yang ingin dikatakan.
 7181be2e	Kabupaten Pingtung
 7182f988	Senja
+719afb1a	Kembali ke awan yang dulu
 71b73f5c	{name} mengangguk, menyimpan kata-kata itu di saku dan berkata nanti akan berguna.
 71c1b699	Semua laporan
 71c4db53	Atasan lengan panjang atau rajutan
@@ -4382,6 +4391,7 @@
 8afb85d2	Huruf Ming untuk Mandarin Sederhana
 8b06fbc7	Bintang
 8b0c271f	Tanpa akun, tanpa iklan
+8b1883e5	Putih kapas
 8b1ab627	Setiap suara memakai saluran notifikasi Android tersendiri. Jika tidak ada suara, periksa izin notifikasi, volume ponsel, mode senyap / Jangan Ganggu, dan setelan saluran notifikasi; sistem tetap menjadi penentu akhir.
 8b1b6b22	Merunduk, lindungi kepala, bertahan!
 8b1b8364	Melihat kalian berdua, ia menulis: “Sahabat asli. Tak ternilai.”
@@ -5020,6 +5030,7 @@
 9e75d801	Sedang dipakai
 9e7efca4	Ketuk teman di layar utama untuk mengelusnya.
 9e81f72e	Satu permintaan kecil setiap kali
+9e863f4f	Biru malam
 9e89576f	Chishang
 9e8b1014	Memperbarui informasi cuaca
 9e8b29a0	{0} km dari Anda
@@ -6197,6 +6208,7 @@ c0fe0b60	, patuhi batas
 c11004bc	Diwarnai menurut intensitas kabupaten/kota dari sumber;
 c1106dd0	Hujan petir hebat
 c1133b25	Layar utama
+c11b400b	Biru laut
 c122cdb8	Matahari hangat
 c126d42d	Bawa jaket tambahan
 c12da873	Sore itu ada awan yang mirip sekali dengannya. Esok paginya ia duduk di sampingmu lagi: “Kerja kan bisa pulang pergi.”
@@ -6646,7 +6658,7 @@ ceb7ed14	Sudah diambil
 cec23436	Cokelat ini untukmu
 cecd53b3	Piano elektrik dan drum sapu · 76 BPM
 cecd7e03	Cuaca langsung di samping acara Anda
-cecfc123	Mengikuti cuaca
+cecfc123	Ikuti cuaca
 cedb92cc	Permen
 cee079d2	Kam
 cee400a4	Gerimis beku lebat
@@ -8050,6 +8062,7 @@ fd6157e4	Sorotan 6 jam ke depan
 fd73ff42	Intensitas {0} di tempat Anda
 fd76470f	Data tetap di ponsel Anda.
 fd7b9d32	Perangkat lunak Anda sudah versi terbaru.
+fd893036	Teman bisa selalu jadi awan, warna dan ukurannya terserah kamu
 fd8e77f9	gempa terasa
 fd9025d4	Gelembung
 fd9a8f81	Luaran tipis pelindung UV; hindari jaket tebal yang gerah

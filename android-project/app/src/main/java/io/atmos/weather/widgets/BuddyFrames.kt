@@ -28,7 +28,7 @@ import kotlin.math.sqrt
  * Until they are there (the first moments after it was changed) the widgets show what they showed before.
  */
 internal object BuddyFrames {
-    const val COUNT = 36; private const val ACROSS = 6; private const val VERSION = 2; private const val KEEP = 4; private const val WORK = "thinn-buddy-frames"
+    const val COUNT = 36; private const val ACROSS = 6; private const val VERSION = 3; private const val KEEP = 4; private const val WORK = "thinn-buddy-frames"
     /** One round of pictures. [box]: left, top, right and bottom of what they hold, of the whole scene (0…1); the empty rest is not kept. */ class Clip(val frames: List<Bitmap>, val box: FloatArray)
     /** The whole scene as it is filmed. */ private const val SCENE = 300
     private val held = object : LinkedHashMap<String, Clip>(8, .75f, true) { override fun removeEldestEntry(e: MutableMap.MutableEntry<String, Clip>?) = size > 3 }

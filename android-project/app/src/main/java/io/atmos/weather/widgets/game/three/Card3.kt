@@ -22,7 +22,7 @@ internal class Card3(private val m: Models3, faces: Faces3, private val dress: D
     val scene = Scene3().apply { alone = true; soft = 0f; reach = 1.6f; ground = null; focus[0] = 0f; focus[1] = .5f; focus[2] = 0f }
     val cue = FaceCue(false); private val live = faces.live(fine, cue); private val mate = Spirit3(m.folk, m.things)
     /** How long one round takes. */ val length = if (does == null) IDLE else ACT
-    private var t = 0f; private val wet = kind == "RAIN" || kind == "STORM"; private val extra = ArrayList<Figure>(); private val ball = thing("act_ball"); private val coins = List(9) { Figure(m.props["coin"]!!).apply { shadow = false } }; private val corn = List(4) { thing("act_corn") }; private val puff = if (kind == "PARTLY_DAY" || kind == "PARTLY_NIGHT") Figure(m.props["cloud"]!!).apply { shadow = false; outline = .5f } else null
+    private var t = 0f; private val wet = kind == "RAIN" || kind == "STORM"; private val extra = ArrayList<Figure>(); private val ball = thing("act_ball"); private val coins = List(9) { Figure(m.props["coin"]!!).apply { shadow = false } }; private val corn = List(4) { thing("act_corn") }; private val puff = if ((kind == "PARTLY_DAY" || kind == "PARTLY_NIGHT") && dress.body != 1) Figure(m.props["cloud"]!!).apply { shadow = false; outline = .5f } else null
     private fun thing(n: String) = Figure(m.things[n]!!).apply { outline = .8f; shadow = false }
     init {
         Moods.set(scene.mood, "meadow", false, Air.CLEAR); scene.mood.apply { fogNear = 60f; corner = 0f; beams = 0f; glow = .55f; sun[0] = .45f; sun[1] = .75f; sun[2] = .85f; val k = (sunCol[0] + sunCol[1] + sunCol[2]) / 3f; for (i in 0..2) { sunCol[i] = mix(sunCol[i], k, .75f); warm[i] = 1f; cool[i] = 1f } }

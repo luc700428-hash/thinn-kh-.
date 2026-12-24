@@ -612,6 +612,7 @@
 1365949a	No reports yet
 137afca5	Shalu
 137b9abe	Light shaking
+13801049	Rain-cloud grey
 13862fa0	Thunderstorm approaching · lightning and thunder
 13875419	 · capacity {0}
 1392ed72	Sprout
@@ -1283,6 +1284,7 @@
 28624f65	Live monitoring is on
 2864faab	Tap to jump; tap again in the air
 286dd99f	Pumpkin hat
+2873af45	Butter yellow
 288c0307	Red-light camera ahead, follow the signals
 289020fc	The painter’s show has opened. In the largest picture there is a tiny {name}.
 28922b0a	100 coins and 1 capsule ticket
@@ -2072,6 +2074,7 @@
 412c0b2c	Star
 412f34d7	Options
 4131eea3	Timer running
+413b1382	Grape purple
 41453219	A task you scheduled is due
 414a0728	Rain alert threshold: {0}%
 415907fc	Star hammer
@@ -2109,6 +2112,7 @@
 4230d3b2	Turning it off restores your motion and transparency settings. Also turn on your phone's power saving and lower the screen brightness.
 4235982a	NT${0} / month
 423ee7d0	the earthquake bull is back on widgets when there's a quake
+424a4d30	Sunset pink
 425a6956	Unhealthy for sensitive groups
 42608051	Sunshine
 42632371	Jaw width
@@ -2223,6 +2227,7 @@
 457cb99e	❄ Freezing rain
 45800aae	Third-party earthquake report
 4590fd6f	Dumbfounded
+459132dd	Clear-sky blue
 459db5c4	Crown
 459f71f2	Update options
 45a5970f	The scraps fly up and become the year’s first nameless rain.
@@ -2243,6 +2248,7 @@
 4641f8c1	Couldn't reach the official page. Please try again.
 4658adb1	6 Upper
 465f8ebc	Tamsui Lover's Bridge
+4685ad09	Shape
 468b729e	Zoom in typhoon map
 468c318a	Pop-up picnic
 46904e11	The perfect sunny day
@@ -2698,6 +2704,7 @@
 5541a734	Lower lashes
 5544ff62	The observer sends a report of two words: “All here.”
 55508a95	I’ll remember this road.
+5562cdc1	Lavender
 55698434	Green hillside
 556b91d1	Opening animation; tap to skip
 5576f332	Highest refresh rate
@@ -3366,6 +3373,7 @@
 6962f5af	fixed overlapping widget text
 6962fdb7	I would like to talk with it first.
 69682abb	, watch your speed
+69686d03	Peach orange
 696942d7	A gentle tap from your phone when you pat the buddy on a widget
 69728cf6	TREM-Net RTS / ExpTech EEW · third-party stream
 6972d2f5	Current location
@@ -3628,6 +3636,7 @@
 717d67ac	The rain stops halfway down, as if it forgot what it wanted to say.
 7181be2e	Pingtung County
 7182f988	Dusk
+719afb1a	Back to the cloud of before
 71b73f5c	{name} nods, puts the words in a pocket and says they’ll come in handy.
 71c1b699	All reports
 71c4db53	Long-sleeve or knit top
@@ -4382,6 +4391,7 @@
 8afb85d2	Ming type for Simplified Chinese
 8b06fbc7	Star
 8b0c271f	No account, no ads
+8b1883e5	Cotton white
 8b1ab627	Each sound uses its own Android notification channel. If there's no sound, check notification permission, phone volume, silent / Do Not Disturb and the channel's settings; the system has the final say.
 8b1b6b22	Drop, cover, hold on!
 8b1b8364	One look at you both, and a note is written: “Genuine friends. Priceless.”
@@ -5020,6 +5030,7 @@
 9e75d801	Now using
 9e7efca4	Tap the buddy on your home screen to pat it.
 9e81f72e	One small request at a time
+9e863f4f	Night blue
 9e89576f	Chishang
 9e8b1014	Updating weather
 9e8b29a0	{0} km from you
@@ -6197,6 +6208,7 @@ c0fe0b60	, keep to the limit
 c11004bc	Coloured by source county intensity;
 c1106dd0	Severe thunderstorm
 c1133b25	Home screen
+c11b400b	Ocean blue
 c122cdb8	Warm sun
 c126d42d	Bring an extra layer
 c12da873	That evening one cloud looked just like your friend. Next morning your friend sat beside you again: “One can commute to work, you know.”
@@ -6646,7 +6658,7 @@ ceb7ed14	Claimed
 cec23436	This chocolate is for you
 cecd53b3	Electric piano and brushed drums · 76 BPM
 cecd7e03	Weather right beside your events
-cecfc123	With the weather
+cecfc123	Follow the weather
 cedb92cc	Candy
 cee079d2	Thu
 cee400a4	Heavy freezing drizzle
@@ -8050,6 +8062,7 @@ fd6157e4	Next 6 hours
 fd73ff42	Intensity {0} where you are
 fd76470f	Data stays on your phone.
 fd7b9d32	Your software is up to date.
+fd893036	Your companion can always be a cloud, in the colour and size you choose
 fd8e77f9	felt earthquakes
 fd9025d4	Bubble
 fd9a8f81	A light sun-protective layer; avoid stuffy heavy jackets

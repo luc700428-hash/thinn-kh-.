@@ -76,6 +76,7 @@ private val WidgetSpring = spring<Float>(dampingRatio = .82f, stiffness = 380f)
     var custom by remember { mutableStateOf(WidgetCustom.read(ctx)) }
     var textScale by remember { mutableFloatStateOf(io.atmos.weather.widgets.WidgetTypography.read(ctx)) }
     var motion by remember { mutableStateOf(p.getBoolean("widget_motion_enabled", true)) }
+    var form by remember { mutableStateOf(io.atmos.weather.widgets.game.BuddyGame.peek(ctx).look.form) }
     var petHaptic by remember { mutableStateOf(p.getBoolean("widget_pet_haptic", true)) }
     var agenda by remember { mutableStateOf(p.getBoolean("widget_show_agenda", true)) }
     fun saveLook(v: WidgetStyle.Settings) { look = v; WidgetStyle.save(ctx, v) }
@@ -91,7 +92,7 @@ private val WidgetSpring = spring<Float>(dampingRatio = .82f, stiffness = 380f)
     SettingsPageScaffold("小工具", onBack) {
         // 1. What it will look like.
         IOSV25SettingsGroup {
-            CardLivePreview(card, custom, motion, agenda, Modifier.padding(10.dp))
+            CardLivePreview(card, custom, form, motion, agenda, Modifier.padding(10.dp))
         }
 
         // 2. Put one on the home screen: a row of cards, one tap each.
@@ -207,6 +208,8 @@ private val WidgetSpring = spring<Float>(dampingRatio = .82f, stiffness = 380f)
                         AnimatedVisibility(card.buddy, enter = fadeIn(tween(200)) + expandVertically(spring(1f, 380f)), exit = fadeOut(tween(140)) + shrinkVertically(spring(1f, 500f))) {
                             Column {
                                 GlassDivider()
+                                ChoiceRow("造型", io.atmos.weather.widgets.game.Shape.entries.map { it.label }, form.ordinal) { i -> form = io.atmos.weather.widgets.game.Shape.entries[i]; io.atmos.weather.widgets.game.BuddyGame.load(ctx).let { s -> s.look.form = form; io.atmos.weather.widgets.game.BuddyGame.store(ctx, s) }; WidgetSync.refreshCached(ctx) }
+                                GlassDivider()
                                 ChoiceRow("大小", WidgetCustom.BuddySize.entries.map { it.label }, custom.buddySize.ordinal) { saveCustom(custom.copy(buddySize = WidgetCustom.BuddySize.entries[it])) }
                                 GlassDivider()
                                 GlassToggle("動畫", "", motion) { motion = it; flag("widget_motion_enabled", it) }
@@ -244,7 +247,7 @@ private val WidgetSpring = spring<Float>(dampingRatio = .82f, stiffness = 380f)
  * The real widget, drawn by the same code as on the home screen, on a sample wallpaper. The chips
  * switch between the eight widgets; the Q character moves, and a tap on it plays a reaction.
  */
-@Composable private fun CardLivePreview(card: io.atmos.weather.widgets.CardTheme.Settings, custom: WidgetCustom.Settings, motion: Boolean, agenda: Boolean, modifier: Modifier) {
+@Composable private fun CardLivePreview(card: io.atmos.weather.widgets.CardTheme.Settings, custom: WidgetCustom.Settings, form: io.atmos.weather.widgets.game.Shape, motion: Boolean, agenda: Boolean, modifier: Modifier) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val palette = MaterialTheme.colorScheme
     val kinds = io.atmos.weather.widgets.CardKind.entries
@@ -273,8 +276,11 @@ private val WidgetSpring = spring<Float>(dampingRatio = .82f, stiffness = 380f)
                     if (pic != null) {
                         androidx.compose.foundation.Image(pic.bitmap.asImageBitmap(), null, Modifier.fillMaxSize())
                         pic.buddy?.let { spot ->
-                            val entry = io.atmos.weather.widgets.Q3Resources.of(pic.buddyKind, pic.palette)
+                            val entry = io.atmos.weather.widgets.Q3Resources.of(form.drawn(pic.buddyKind), pic.palette)
                             var taps by remember { mutableIntStateOf(0) }
+                            // Another shape has to be filmed first; as soon as it is, it takes the place of the drawn one.
+                            val here = androidx.compose.ui.platform.LocalContext.current; var filmed by remember { mutableIntStateOf(0) }
+                            LaunchedEffect(form, pic.buddyKind) { repeat(40) { kotlinx.coroutines.delay(1500); if (motion && kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { io.atmos.weather.widgets.BuddyFrames.get(here, pic.buddyKind, null) } != null) { filmed++; return@LaunchedEffect } } }
                             androidx.compose.ui.viewinterop.AndroidView({ c -> android.widget.ImageView(c) },
                                 Modifier.offset(spot.x.dp, spot.y.dp).size(spot.w.dp)
                                     .clickable(onClickLabel = "摸摸頭") { taps++ },
@@ -284,10 +290,10 @@ private val WidgetSpring = spring<Float>(dampingRatio = .82f, stiffness = 380f)
                                         taps > 0 -> entry.reactionDrawables[(taps - 1) % entry.reactionDrawables.size]
                                         else -> entry.moving
                                     }
-                                    if (iv.tag != "$res/$taps") {
+                                    if (iv.tag != "$res/$taps/$form/$filmed") {
                                         // The game's own companion, as the widget shows it; the drawn one until it has been filmed.
                                         val own = if (!motion) null else io.atmos.weather.widgets.BuddyFrames.drawable(iv.context, pic.buddyKind, if (taps > 0) io.atmos.weather.widgets.Q3Resources.Reaction.entries[(taps - 1) % entry.reactionDrawables.size].name else null)
-                                        iv.tag = "$res/$taps"; if (own != null) iv.setImageDrawable(own) else iv.setImageResource(res)
+                                        iv.tag = "$res/$taps/$form/$filmed"; if (own != null) iv.setImageDrawable(own) else iv.setImageResource(res)
                                         (iv.drawable as? android.graphics.drawable.Animatable)?.start()
                                     }
                                 })

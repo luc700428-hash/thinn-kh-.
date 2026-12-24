@@ -612,6 +612,7 @@
 1365949a	Chưa có báo cáo
 137afca5	Shalu
 137b9abe	Rung lắc nhẹ
+13801049	Xám mây mưa
 13862fa0	Dông đến gần · chớp và sấm
 13875419	 · sức chứa {0} người
 1392ed72	Mầm non
@@ -1283,6 +1284,7 @@
 28624f65	Giám sát trực tiếp đang bật
 2864faab	Chạm để nhảy, trên không nhảy được thêm lần nữa
 286dd99f	Mũ bí ngô
+2873af45	Vàng bơ
 288c0307	Phía trước có camera vượt đèn đỏ, chấp hành đèn
 289020fc	Triển lãm của họa sĩ đã mở, trong bức tranh lớn nhất có một {name} bé xíu.
 28922b0a	100 xu và 1 vé trứng
@@ -2072,6 +2074,7 @@
 412c0b2c	Sao
 412f34d7	Tùy chọn
 4131eea3	Hẹn giờ đang chạy
+413b1382	Tím nho
 41453219	Việc bạn đã hẹn đã đến giờ
 414a0728	Ngưỡng báo mưa: {0}%
 415907fc	Búa sao
@@ -2109,6 +2112,7 @@
 4230d3b2	Khi tắt sẽ khôi phục cài đặt chuyển động và độ trong suốt ban đầu. Nên bật thêm chế độ tiết kiệm pin của điện thoại và giảm độ sáng màn hình.
 4235982a	NT${0}/tháng
 423ee7d0	khi có động đất, chú bò động đất trở lại tiện ích
+424a4d30	Hồng hoàng hôn
 425a6956	Không lành mạnh với nhóm nhạy cảm
 42608051	Nắng trong
 42632371	Độ rộng hàm
@@ -2223,6 +2227,7 @@
 457cb99e	❄ Mưa băng
 45800aae	Báo cáo động đất của bên thứ ba
 4590fd6f	Cạn lời
+459132dd	Xanh trời quang
 459db5c4	Vương miện
 459f71f2	Cách cập nhật
 45a5970f	Mảnh giấy bay lên trời, thành cơn mưa không tên đầu tiên của năm.
@@ -2243,6 +2248,7 @@
 4641f8c1	Không kết nối được trang chính thức. Vui lòng thử lại.
 4658adb1	6 mạnh
 465f8ebc	Cầu Tình Nhân Đạm Thủy
+4685ad09	Kiểu dáng
 468b729e	Phóng to bản đồ bão
 468c318a	Dã ngoại bất ngờ
 46904e11	Ngày nắng hoàn hảo
@@ -2698,6 +2704,7 @@
 5541a734	Mi dưới
 5544ff62	Quan trắc viên gửi báo cáo vỏn vẹn: “Đủ cả rồi.”
 55508a95	Mình nhớ con đường này rồi.
+5562cdc1	Tím oải hương
 55698434	Đồi cỏ xanh
 556b91d1	Hoạt ảnh mở đầu, chạm để bỏ qua
 5576f332	Tần số quét cao nhất
@@ -3366,6 +3373,7 @@
 6962f5af	sửa chữ chồng nhau trên tiện ích
 6962fdb7	Mình muốn nói chuyện với nó trước.
 69682abb	, chú ý tốc độ
+69686d03	Cam đào
 696942d7	Điện thoại rung nhẹ khi bạn vuốt bạn Q trên tiện ích
 69728cf6	TREM-Net RTS / ExpTech EEW · luồng bên thứ ba
 6972d2f5	Vị trí hiện tại
@@ -3628,6 +3636,7 @@
 717d67ac	Mưa rơi nửa chừng thì dừng giữa không trung, như quên mất định nói gì.
 7181be2e	Huyện Bình Đông
 7182f988	Hoàng hôn
+719afb1a	Trở lại đám mây trước đây
 71b73f5c	{name} gật đầu, cất câu ấy vào túi, bảo sau này sẽ dùng đến.
 71c1b699	Tất cả báo cáo
 71c4db53	Áo dài tay hoặc áo len
@@ -4382,6 +4391,7 @@
 8afb85d2	Kiểu Minh cho tiếng Trung giản thể
 8b06fbc7	Sao
 8b0c271f	Không tài khoản, không quảng cáo
+8b1883e5	Trắng bông
 8b1ab627	Mỗi âm dùng một kênh thông báo Android riêng. Nếu không có tiếng, hãy kiểm tra quyền thông báo, âm lượng điện thoại, im lặng / Không làm phiền và cài đặt kênh thông báo; hệ thống có quyền quyết định cuối cùng.
 8b1b6b22	Nằm xuống, che chắn, bám chặt!
 8b1b8364	Nhìn hai bạn, chuyên gia viết: “Bạn bè thật. Vô giá.”
@@ -5020,6 +5030,7 @@
 9e75d801	Đang dùng
 9e7efca4	Chạm vào bạn nhỏ trên màn hình chính để vuốt ve.
 9e81f72e	Mỗi lần một yêu cầu nhỏ
+9e863f4f	Xanh trời đêm
 9e89576f	Chishang
 9e8b1014	Đang cập nhật thông tin thời tiết
 9e8b29a0	Cách bạn {0} km
@@ -6197,6 +6208,7 @@ c0fe0b60	, chạy đúng tốc độ
 c11004bc	Tô màu theo cường độ huyện/thành phố từ nguồn;
 c1106dd0	Dông mạnh
 c1133b25	Màn hình chính
+c11b400b	Xanh đại dương
 c122cdb8	Nắng ấm
 c126d42d	Mang thêm áo khoác
 c12da873	Chiều hôm đó có đám mây rất giống bạn ấy. Sáng hôm sau bạn ấy lại ngồi cạnh: “Đi làm rồi về cũng được mà.”
@@ -6564,7 +6576,7 @@ cc3f6877	Xem gần đây
 cc44c281	Báo thức
 cc637c10	Tấn công thêm 5%
 cc6b7e91	Bắc Kinh
-cc6bbd58	Mặt Trăng
+cc6bbd58	Mặt trăng
 cc70ad58	Sóng dài truyền đến từ xa
 cc74378c	Thể lực thêm 12
 cc7b520f	Áo ngắn tay, sáng tối thêm áo khoác mỏng
@@ -7269,7 +7281,7 @@ e320ee72	Thông báo ghim (Live Window chỉ cho đối tác)
 e3241611	Độ trong
 e3370033	Đang cập nhật quan trắc trực tiếp
 e3535ed4	Vị trí của bạn
-e35afee8	Mặt Trời
+e35afee8	Mặt trời
 e35d26f0	Nhạc trưởng hạ tay, cả khu rừng cùng rơi một chiếc lá.
 e35ecae0	Vị vua nhỏ ngồi trên gốc cây: “Ta bỏ nhà đi rồi, đừng nói với ai.”
 e3648aee	\nỞ Nhật Bản hoặc Trung Quốc sẽ nhận cảnh báo sớm địa phương (JMA/CENC qua Wolfx); Malaysia, Singapore… không có cảnh báo sớm công khai, chỉ có báo cáo động đất.
@@ -8050,6 +8062,7 @@ fd6157e4	Điểm chính 6 giờ tới
 fd73ff42	Cường độ {0} nơi bạn ở
 fd76470f	Dữ liệu chỉ ở trên điện thoại.
 fd7b9d32	Phần mềm của bạn đã là bản mới nhất.
+fd893036	Bạn đồng hành có thể luôn là mây, màu và cỡ do bạn chọn
 fd8e77f9	lần động đất có cảm
 fd9025d4	Bong bóng
 fd9a8f81	Áo khoác chống nắng mỏng, tránh áo dày bí bách

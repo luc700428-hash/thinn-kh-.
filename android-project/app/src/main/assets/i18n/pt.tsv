@@ -295,7 +295,7 @@
 096bc5ee	Tufão n.º {0}
 096de5f5	Hidrantes
 0970cf59	Peguei!
-0971b3d6	Verde-menta
+0971b3d6	Verde menta
 09723850	Ar AQI
 09738db6	velocidade e trajetória são contínuas
 09740fc1	Toque, soneca e temporizador
@@ -612,6 +612,7 @@
 1365949a	Ainda não há relatórios
 137afca5	Shalu
 137b9abe	Tremor leve
+13801049	Cinza nuvem de chuva
 13862fa0	Trovoada se aproximando · raios e trovões
 13875419	 · capacidade para {0} pessoas
 1392ed72	Broto
@@ -1283,6 +1284,7 @@
 28624f65	Monitoramento ao vivo ativado
 2864faab	Toque para pular; no ar dá para pular de novo
 286dd99f	Chapéu de abóbora
+2873af45	Amarelo manteiga
 288c0307	Câmera de sinal vermelho, respeite os sinais
 289020fc	A exposição do pintor abriu. No maior quadro há um pequenino {name}.
 28922b0a	100 moedas e 1 bilhete de cápsula
@@ -2072,6 +2074,7 @@
 412c0b2c	Estrela
 412f34d7	Opções
 4131eea3	Temporizador em andamento
+413b1382	Roxo uva
 41453219	Uma tarefa agendada chegou na hora
 414a0728	Limite de aviso de chuva: {0}%
 415907fc	Martelo estelar
@@ -2109,6 +2112,7 @@
 4230d3b2	Ao desativar, suas configurações de movimento e transparência voltam ao normal. Recomendamos ativar também a economia de bateria do celular e baixar o brilho da tela.
 4235982a	NT${0} / mês
 423ee7d0	o touro do terremoto volta aos widgets quando há tremor
+424a4d30	Rosa pôr do sol
 425a6956	Insalubre para grupos sensíveis
 42608051	Luz do sol
 42632371	Largura do maxilar
@@ -2223,6 +2227,7 @@
 457cb99e	❄ Chuva congelante
 45800aae	Relatório de sismo de terceiros
 4590fd6f	Boquiaberto
+459132dd	Azul-céu
 459db5c4	Coroa
 459f71f2	Atualizações
 45a5970f	Os pedaços de papel voam e viram a primeira chuva sem nome do ano.
@@ -2243,6 +2248,7 @@
 4641f8c1	Não foi possível acessar a página oficial. Tente de novo.
 4658adb1	6 superior
 465f8ebc	Ponte dos Namorados, Tamsui
+4685ad09	Forma
 468b729e	Ampliar mapa do tufão
 468c318a	Piquenique surpresa
 46904e11	O dia de sol perfeito
@@ -2698,6 +2704,7 @@
 5541a734	Cílios inferiores
 5544ff62	O relatório do observador diz apenas: “Todas chegaram.”
 55508a95	Já decorei este caminho.
+5562cdc1	Lavanda
 55698434	Colina verde
 556b91d1	Animação de abertura; toque para pular
 5576f332	Taxa máxima
@@ -3366,6 +3373,7 @@
 6962f5af	corrigido o texto sobreposto dos widgets
 6962fdb7	Quero conversar com ela antes.
 69682abb	, atenção à velocidade
+69686d03	Laranja pêssego
 696942d7	Uma vibração suave ao fazer carinho no companheiro
 69728cf6	TREM-Net RTS / ExpTech EEW · transmissão de terceiros
 6972d2f5	Localização atual
@@ -3628,6 +3636,7 @@
 717d67ac	A chuva para no ar, como se esquecesse o que ia dizer.
 7181be2e	Condado de Pingtung
 7182f988	Entardecer
+719afb1a	Voltar à nuvem de antes
 71b73f5c	{name} acena, guarda essas palavras no bolso e diz que serão úteis.
 71c1b699	Todos os relatórios
 71c4db53	Peça de manga comprida ou tricô
@@ -4382,6 +4391,7 @@
 8afb85d2	Ming para chinês simplificado
 8b06fbc7	Estrela
 8b0c271f	Sem conta, sem anúncios
+8b1883e5	Branco algodão
 8b1ab627	Cada som usa seu próprio canal de notificação do Android. Se não tocar, verifique a permissão de notificações, o volume, o modo silencioso / Não perturbe e as configurações do canal; o sistema tem a palavra final.
 8b1b6b22	Abaixe-se, proteja-se e segure-se!
 8b1b8364	Olha para vocês e escreve: “Amigos autênticos. Sem preço.”
@@ -5020,6 +5030,7 @@
 9e75d801	Em uso
 9e7efca4	Toque no companheiro no ecrã inicial para lhe fazer festas.
 9e81f72e	Um pequeno pedido de cada vez
+9e863f4f	Azul-noite
 9e89576f	Chishang
 9e8b1014	Atualizando o tempo
 9e8b29a0	A {0} km de você
@@ -6197,6 +6208,7 @@ c0fe0b60	, respeite o limite
 c11004bc	Colorido pela intensidade por condado da fonte;
 c1106dd0	Trovoada forte
 c1133b25	Ecrã inicial
+c11b400b	Azul-oceano
 c122cdb8	Sol quente
 c126d42d	Leve um agasalho a mais
 c12da873	Naquela tarde uma nuvem era igualzinha a ele. Na manhã seguinte ele estava de novo ao seu lado: “Dá para ir e voltar do trabalho.”
@@ -6646,7 +6658,7 @@ ceb7ed14	Resgatado
 cec23436	Este chocolate é para você
 cecd53b3	Piano elétrico e vassourinhas · 76 BPM
 cecd7e03	O tempo ao lado dos seus eventos
-cecfc123	Conforme o tempo
+cecfc123	Seguir o tempo
 cedb92cc	Bala
 cee079d2	Qui
 cee400a4	Garoa congelante forte
@@ -7564,7 +7576,7 @@ ee8a778b	Vila hakka
 ee8fdaef	Emitido · período futuro
 ee92d406	Ganhar é bom, perder também.
 eea455c9	Ela manda uma página sobre {name} e você. Termina com “continua”.
-eea8b34c	Nuvens
+eea8b34c	Nuvem
 eeacc7bf	Limpinho é melhor de abraçar.
 eeb57d13	Repetição
 eeba3b96	Resultado
@@ -8050,6 +8062,7 @@ fd6157e4	Próximas 6 horas
 fd73ff42	Intensidade {0} onde você está
 fd76470f	Os dados ficam no seu celular.
 fd7b9d32	Seu software está atualizado.
+fd893036	O companheiro pode ser sempre uma nuvem, na cor e tamanho que escolher
 fd8e77f9	terremotos sentidos
 fd9025d4	Bolha
 fd9a8f81	Uma camada leve com proteção UV; evite casacos grossos e abafados
