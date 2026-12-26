@@ -21,7 +21,7 @@ class EveryTimeOnTheNoticePageUsesTheWheel(unittest.TestCase):
  def test_settings_are_stored_to_the_minute(self):
   c=(SRC/'comfort/ComfortServices.kt').read_text()
   for k in ['"quiet_from_m"','"quiet_to_m"','"rain_gap_min"','"rain_stop_min"']: self.assertIn(k,c)
-  self.assertIn('it.getInt("rain_gap_min", it.getInt("rain_gap_h", 3) * 60)',c)
+  self.assertIn('it.getInt("rain_gap_min", it.getInt("rain_gap_h", 1) * 60)',c)
   self.assertIn('RainSoon.stopping(it, now, prefs.stopMinutes)',c)
   self.assertIn('now - last < gap * 60_000L',c)
  def test_new_words_are_translated(self):

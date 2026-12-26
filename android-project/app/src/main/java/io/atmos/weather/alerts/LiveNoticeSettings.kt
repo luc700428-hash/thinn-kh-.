@@ -231,6 +231,7 @@ internal fun LiveNoticeSettingsSection() {
             "正在下雨、${rain.stopMinutes} 分鐘內會停時提醒。", rain.stopAlert, "live-setting-stop") { setRain(rain.copy(stopAlert = it)) }
         WheelRow("雨停前多久提醒", minutesLabel(rain.stopMinutes), rain.stopAlert, "live-setting-stop-minutes") { editing = "stop" }
     }
+    BackgroundCare()
     Group("其他天氣通知") {
         SwitchRow(androidx.compose.material.icons.Icons.Rounded.Masks, Color(0xFF8E5CF7), "空氣品質不良", null,
             ComfortMessages.Smart.AIR_BAD in smart, "live-setting-air") { setSmart(ComfortMessages.Smart.AIR_BAD, it) }
@@ -265,6 +266,16 @@ internal fun LiveNoticeSettingsSection() {
     // Changes take effect at the next check, which runs every fifteen minutes.
     LaunchedEffect(smart) { runCatching { ComfortScheduler.reschedule(ctx) } }
 }
+
+/** Whether the phone lets the rain be looked for while the app is closed, and when it last was. */
+@Composable private fun BackgroundCare() { val ctx = LocalContext.current; var tick by remember { mutableIntStateOf(0) }; val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(owner) { val o = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) tick++ }; owner.lifecycle.addObserver(o); onDispose { owner.lifecycle.removeObserver(o) } }
+    val held = remember(tick) { io.atmos.weather.permission.PermissionGuide.needsBatteryGuidance(ctx) }; val blind = remember(tick) { !io.atmos.weather.permission.PermissionGuide.hasBackgroundLocation(ctx) }; val last = remember(tick) { io.atmos.weather.comfort.RainWatch.lastAt(ctx) }
+    val activity = generateSequence(ctx) { (it as? android.content.ContextWrapper)?.baseContext }.filterIsInstance<android.app.Activity>().firstOrNull()
+    Group("背景檢查") { Text(if (last > 0) io.atmos.weather.ui.trd("上次檢查下雨：{time}").replace("{time}", dayClock.format(Instant.ofEpochMilli(last).atZone(ZoneId.systemDefault()))) else "還沒有在背景檢查過下雨", color = Ink, fontSize = 16.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp).testTag("rain-last-check"))
+        if (held) { Hair(); WheelRow("允許在背景執行", "前往設定", true, "rain-battery") { activity?.let { io.atmos.weather.permission.PermissionGuide.openBatterySettings(it) } } }
+        if (blind) { Hair(); WheelRow("位置改成一律允許", "前往設定", true, "rain-location") { activity?.let { io.atmos.weather.permission.PermissionGuide.openAppDetails(it) } } }
+        if (held || blind) Text("少了這些，手機可能會晚很久才檢查，或用你上次開 App 時的位置判斷。", color = Faint, fontSize = 14.sp, lineHeight = 19.sp, modifier = Modifier.padding(horizontal = 14.dp).padding(bottom = 10.dp)) } }
 
 private typealias ComfortRain = ComfortStore.RainPrefs
 

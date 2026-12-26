@@ -78,6 +78,9 @@ object RainRadar {
         coroutineScope { (1..3).map { k -> async { frame(first - 600L * k, now) } }.awaitAll() }
         val out = ArrayList<Frame>(); var t = first; while (out.size < 4) { out += kept[t] ?: break; t -= 600 }; trim(top); out } }
 
+    /** The newest picture alone, for a first look; it is kept, so a closer look does not load it again. */
+    suspend fun glance(now: Instant = Instant.now()): Frame? = lock.withLock { withContext(Dispatchers.IO) { val top = newest(now).epochSecond; missing.entries.removeAll { now.epochSecond - it.value > 60 }; listOf(top, top - 600, top - 1200).firstNotNullOfOrNull { frame(it, now) } } }
+
     private suspend fun frame(at: Long, now: Instant): Frame? {
         synchronized(kept) { kept[at] }?.let { return it }; if (synchronized(missing) { missing.containsKey(at) }) return null
         val file = folder?.let { File(it, "$at.gz") }

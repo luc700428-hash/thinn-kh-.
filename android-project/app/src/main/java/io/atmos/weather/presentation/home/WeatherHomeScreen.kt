@@ -1279,7 +1279,7 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
         val disasterOn=remember(lifeRevision){io.atmos.weather.life.LifeStore.disasterMode(context)}
         if(disasterOn) io.atmos.weather.life.DisasterModeScreen(snapshot,state.officialHazards.map{it.title}.distinct(),
             onOpen={openWorkspaceDetail("life:$it")},onExit={io.atmos.weather.life.LifeStore.setDisasterMode(context,false)})
-        io.atmos.weather.ui.MainDetailLayer(lifeOpen,{lifeFeature=null},fullBleed=lifeShown=="live"||lifeShown=="santa") {
+        io.atmos.weather.ui.MainDetailLayer(lifeOpen,{lifeFeature=null},fullBleed=lifeShown=="live"||lifeShown=="santa"||lifeShown=="isle"||lifeShown=="isle-snow") {
             io.atmos.weather.life.LifeFeaturePage(lifeShown,snapshot){lifeFeature=null}
         }
         // 設定 → 地震設定 opens the one earthquake settings page (also behind the 地震 tab's gear).
@@ -1884,6 +1884,11 @@ internal fun DailyGuidanceCard(weather:WeatherSnapshot,stale:Boolean,countyWarni
                 HomeTile("穿什麼",if(stale)"—" else glance.wear,glance.wearNote,Modifier.weight(1f).iosAppear(0),icon=Icons.Rounded.Checkroom,tint=Color(0xFFE58A5B))
                 HomeTile("外套",if(stale)"—" else glance.coat,glance.coatNote,Modifier.weight(1f).iosAppear(1),icon=Icons.Rounded.Layers,tint=Color(0xFF7C8FD0))
                 HomeTile("雨具",if(stale)"—" else glance.rain,glance.rainNote,Modifier.weight(1f).iosAppear(2),icon=Icons.Rounded.Umbrella,tint=Color(0xFF4F95E0))
+            }
+            // 光點臺灣: the way to the whole island as it is measured now; part of this card, not one more.
+            if(io.atmos.weather.comfort.RainGauges.covers(weather.city.coordinate.latitude,weather.city.coordinate.longitude)) {
+                Spacer(Modifier.height(10.dp))
+                io.atmos.weather.isle.IsleHomeCard(ink,soft,HomeInk.tile,weather.nextHours.take(24).any{(it.temperatureC?:99.0)<=14.0}){onLife(if(it==io.atmos.weather.isle.Layer.SNOW)"isle-snow" else "isle")}
             }
             if(fresh) {
                 Spacer(Modifier.height(10.dp))

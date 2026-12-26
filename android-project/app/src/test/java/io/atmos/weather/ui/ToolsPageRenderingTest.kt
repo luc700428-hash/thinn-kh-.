@@ -55,14 +55,14 @@ class ToolsPageRenderingTest {
                         }
                     }
                 }
-                val parent=FrameLayout(activity).apply{addView(view,ViewGroup.LayoutParams(400,1600))}
+                val parent=FrameLayout(activity).apply{addView(view,ViewGroup.LayoutParams(400,1760))}
                 activity.setContentView(parent)
                 shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(80))
                 parent.measure(View.MeasureSpec.makeMeasureSpec(400,View.MeasureSpec.EXACTLY),
-                    View.MeasureSpec.makeMeasureSpec(1600,View.MeasureSpec.EXACTLY))
-                parent.layout(0,0,400,1600)
+                    View.MeasureSpec.makeMeasureSpec(1760,View.MeasureSpec.EXACTLY))
+                parent.layout(0,0,400,1760)
                 shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(80))
-                val bitmap=Bitmap.createBitmap(400,1600,Bitmap.Config.ARGB_8888)
+                val bitmap=Bitmap.createBitmap(400,1760,Bitmap.Config.ARGB_8888)
                 parent.draw(Canvas(bitmap))
                 // iOS 27.3 menus: every row carries its own coloured squircle icon tile (like Settings),
                 // so each category must show strongly coloured tile pixels beside its rows.

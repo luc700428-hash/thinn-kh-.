@@ -58,6 +58,15 @@ internal object WidgetLocation {
         return true
     }
 
+    /** The same for the rain notices, whatever place the widgets show: where the phone is now, if one may know. */
+    suspend fun follow(ctx: Context) { if (!canFollow(ctx)) return; val prefs = ctx.getSharedPreferences("atmos_settings", Context.MODE_PRIVATE); if (!prefs.contains("gps_lat")) return
+        val manager = ctx.getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return; if (!manager.isLocationEnabled) return
+        val fix = recent(manager, 20 * 60_000L) ?: fresh(manager) ?: return; val was = GeoPoint(Double.fromBits(prefs.getLong("gps_lat", 0L)), Double.fromBits(prefs.getLong("gps_lon", 0L))); val point = GeoPoint(fix.latitude, fix.longitude)
+        if (!moved(was, point)) return; val label = withTimeoutOrNull(8_000L) { ReverseGeocoder.resolve(ctx, point) } ?: LocationLabels.fallback(point)
+        val edit = prefs.edit().putString("gps_name", label).putLong("gps_lat", point.latitude.toBits()).putLong("gps_lon", point.longitude.toBits())
+        if (prefs.getString("city_id", "gps") == "gps") edit.putString("city_id", "gps").putString("city_name", label).putLong("lat", point.latitude.toBits()).putLong("lon", point.longitude.toBits())
+        edit.apply() }
+
     private fun recent(manager: LocationManager, maxAge: Long): Location? = try {
         manager.getProviders(true).mapNotNull { runCatching { manager.getLastKnownLocation(it) }.getOrNull() }
             .filter { System.currentTimeMillis() - it.time in 0..maxAge }.maxByOrNull { it.time }

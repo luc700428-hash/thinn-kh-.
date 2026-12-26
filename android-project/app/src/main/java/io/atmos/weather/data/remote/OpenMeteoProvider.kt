@@ -44,7 +44,9 @@ class OpenMeteoProvider(
                     at = timestamp.asInstant(zone),
                     temperatureC = response.hourly?.temperatures?.getOrNull(index),
                     precipitationProbabilityPct = response.hourly?.rainProbabilities?.getOrNull(index),
-                    snowfallProbabilityPct = response.hourly?.snowProbabilities?.getOrNull(index),
+                    // The service knows this for North America only; elsewhere it is worked out.
+                    snowfallProbabilityPct = response.hourly?.snowProbabilities?.getOrNull(index) ?: io.atmos.weather.snow.SnowChance.of(response.hourly?.temperatures?.getOrNull(index),
+                        response.hourly?.humidities?.getOrNull(index), response.hourly?.rainProbabilities?.getOrNull(index), response.hourly?.snowfalls?.getOrNull(index)),
                     snowfallCm = response.hourly?.snowfalls?.getOrNull(index),
                     freezingRainProbabilityPct = response.hourly?.freezingRainProbabilities?.getOrNull(index),
                     uvIndex = response.hourly?.uvIndices?.getOrNull(index),

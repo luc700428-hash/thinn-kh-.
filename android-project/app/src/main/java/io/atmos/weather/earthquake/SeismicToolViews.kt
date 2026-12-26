@@ -243,6 +243,13 @@ import io.atmos.weather.ui.iosJellyPress
         } else {
         DrillTile("一般演練","約 1 分鐘",Color(0xFF3FA7F5),onGeneral,0)
         DrillTile("臺灣 921 大地震演練","M 7.3 · 1999",Color(0xFFE5484D),onChiChi,1)
+        // The same island as on the weather page, opened at its waves.
+        var isle by rememberSaveable{mutableStateOf(false)}
+        io.atmos.weather.isle.IsleCard("光點臺灣","點哪裡，震波就從哪裡散開",palette.onSurface,palette.onSurfaceVariant,palette.onSurface.copy(alpha=.05f)){isle=true}
+        var deep by rememberSaveable{mutableStateOf(false)}
+        io.atmos.weather.isle.IsleCard("3D 板塊與斷層剖面","把地底切開，看震央與深度",palette.onSurface,palette.onSurfaceVariant,palette.onSurface.copy(alpha=.05f),picture="card_deep"){deep=true}
+        if(deep)io.atmos.weather.isle.IslePage(null,{deep=false},io.atmos.weather.isle.Layer.DEEP)
+        if(isle)io.atmos.weather.isle.IslePage(null,{isle=false},io.atmos.weather.isle.Layer.WAVE)
         }
         DrillTile("自訂演練","${place.label} · M ${"%.1f".format(java.util.Locale.US,magnitude)}",Color(0xFFF5A524),{customOpen=!customOpen},2,
             icon=Icons.Rounded.Tune)

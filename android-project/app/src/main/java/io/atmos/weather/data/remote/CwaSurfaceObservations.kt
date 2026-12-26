@@ -39,6 +39,8 @@ class CwaSurfaceObservations(context:Context) {
     suspend fun nearestStation(city:WeatherCity,now:Instant):SurfaceObservation?=withContext(Dispatchers.IO) {
         chooseNearest(load(now),city.coordinate.latitude,city.coordinate.longitude,now)
     }
+    /** Every station of the last reading, for the island in points of light. */
+    suspend fun all(now:Instant):List<SurfaceObservation> =withContext(Dispatchers.IO) {load(now).filter {now.epochSecond-it.at.epochSecond in -120L..3600L}}
     private suspend fun load(now:Instant):List<SurfaceObservation> {
         val time=now.toEpochMilli()
         return lock.withLock {

@@ -124,6 +124,7 @@
         </receiver>
         <receiver android:name=".widgets.BuddyClockRefreshReceiver" android:exported="false"/>
         <receiver android:name=".widgets.BuddyPetReceiver" android:exported="false"/>
+        <receiver android:name=".comfort.RainWatchReceiver" android:exported="false"/>
         <receiver android:name=".update.UpdatedNoticeReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>

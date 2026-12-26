@@ -71,7 +71,7 @@ object LifeFeatures {
         "snap" to "天空浮水印相機", "closure" to "停班停課速查", "water" to "水庫與水情警戒", "kit" to "防災包清單",
         "shelter" to "避難收容處所", "disaster" to "災難省電模式", "transit" to "火車、高鐵與駕車模式", "buddy" to "我的 Q 版夥伴",
         "santa" to "聖誕老人追蹤器",
-        "live" to "即時通知",
+        "live" to "即時通知", "isle" to "光點臺灣", "isle-snow" to "光點臺灣",
     )
     fun title(id: String) = titles[id] ?: "生活工具"
 }
@@ -80,6 +80,8 @@ object LifeFeatures {
 fun LifeFeaturePage(id: String, snapshot: WeatherSnapshot?, onClose: () -> Unit) {
     // Christmas Eve has a night sky of its own.
     if (id == "santa") { io.atmos.weather.santa.SantaTrackerPage(snapshot, onClose); return }
+    if (id == "isle-snow") { io.atmos.weather.isle.IslePage(snapshot, onClose, io.atmos.weather.isle.Layer.SNOW); return }
+    if (id == "isle") { io.atmos.weather.isle.IslePage(snapshot, onClose); return }
     if (id == "buddy") { WorkspacePageDialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false), adaptiveContentWidth = null, edgeToEdge = true) { io.atmos.weather.widgets.game.BuddyWorld(snapshot, onClose) }; return }
     if (id == "live") { io.atmos.weather.alerts.LiveNoticesPage(snapshot, onClose); return }
     LifePage(LifeFeatures.title(id), onClose) { LifeFeatureContent(id, snapshot, onClose) }

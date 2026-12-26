@@ -67,7 +67,8 @@ object IslandEventPublisher {
         val now = System.currentTimeMillis()
         if (startsAtMillis <= now) return false
         ThinnNotificationChannels.ensure(ctx)
-        val id = 650302
+        // A number of its own, and each rain sounds: the one before may still lie in the shade.
+        val id = 650303
         val open = PendingIntent.getActivity(ctx, id, Intent(ctx, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("open_live", true),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
@@ -80,7 +81,7 @@ object IslandEventPublisher {
             .setStyle(NotificationCompat.BigTextStyle().bigText(io.atmos.weather.ui.I18n.t(body)))
             .setContentIntent(open)
             .setTimeoutAfter(until.coerceIn(60_000L, 3 * 3600_000L))
-            .setOnlyAlertOnce(true).setAutoCancel(true)
+            .setAutoCancel(true).setSubText(io.atmos.weather.ui.trd(locality))
             .let { LiveUpdates.promote(it, null, startsAtMillis, SurfacePreferences.Group.RAIN, ctx) }
             .build()
         return WeatherNotificationDispatcher.post(ctx, id, message, title, locality, XiaomiFocusBridge.Kind.VERIFIED_MINUTE_RAIN)

@@ -42,6 +42,9 @@ object RainSoon {
     fun nowText(stopsInMin: Int?): ComfortText = ComfortText("正在下雨", if (stopsInMin == null) "還看不出什麼時候停" else "大約 ${stopsInMin.coerceAtLeast(5)} 分鐘後停",
         if (stopsInMin == null) "你所在的地方正在下雨，還看不出什麼時候停。出門記得帶傘。" else "你所在的地方正在下雨，大約 ${stopsInMin.coerceAtLeast(5)} 分鐘後停。出門記得帶傘。")
 
+    /** Nobody measures the rain here; the forecast is sure of it. */
+    fun likelyText(): ComfortText = ComfortText("可能正在下雨", "預報顯示這一帶正在下雨", "這裡沒有雷達或雨量站可以確認，預報顯示你所在的地方正在下雨。出門記得帶傘。")
+
     /** Wet enough to notice: 0.2 mm in 15 minutes is about a light shower. */
     private const val WET_MM = 0.2
 

@@ -73,11 +73,11 @@ object ComfortStore {
     /** Rain can come and go several times a day: at most one 雨來了 every three hours. */
     /** 即時通知 › 通知設定: how early, how heavy, how often, and whether to say when it stops. */
     /** r123: every time is set on a wheel: [leadMinutes] and [stopMinutes] 1–60, [gapMinutes] 1–60 minutes or 2–12 hours. */
-    data class RainPrefs(val leadMinutes: Int = 30, val level: Int = 0, val gapMinutes: Int = 180, val stopAlert: Boolean = true, val stopMinutes: Int = 20) {
+    data class RainPrefs(val leadMinutes: Int = 30, val level: Int = 0, val gapMinutes: Int = 60, val stopAlert: Boolean = true, val stopMinutes: Int = 20) {
         val minMmPerHour get() = when (level) { 2 -> 15.0; 1 -> 4.0; else -> 0.8 }
     }
     fun rainPrefs(ctx: Context) = p(ctx).let {
-        RainPrefs(it.getInt("rain_lead_min", 30).coerceIn(1, 60), it.getInt("rain_level", 0), it.getInt("rain_gap_min", it.getInt("rain_gap_h", 3) * 60).coerceIn(1, 720),
+        RainPrefs(it.getInt("rain_lead_min", 30).coerceIn(1, 60), it.getInt("rain_level", 0), it.getInt("rain_gap_min", it.getInt("rain_gap_h", 1) * 60).coerceIn(1, 720),
             it.getBoolean("rain_stop_alert", true), it.getInt("rain_stop_min", 20).coerceIn(1, 60))
     }
     fun setRainPrefs(ctx: Context, r: RainPrefs) = p(ctx).edit().putInt("rain_lead_min", r.leadMinutes).putInt("rain_level", r.level)
@@ -178,6 +178,7 @@ object ComfortScheduler {
             once(app, "thinn_comfort_commute_out", "commute_out", if (ready) next(now.plusMinutes(15), c.outHour, c.outMinute, c.weekdays)?.minusMinutes(15) else null)
             once(app, "thinn_comfort_commute_back", "commute_back", if (ready) next(now.plusMinutes(15), c.backHour, c.backMinute, c.weekdays)?.minusMinutes(15) else null)
             val wm = WorkManager.getInstance(app)
+            RainWatch.arm(app)
             if (ComfortStore.smart(app).isEmpty()) wm.cancelUniqueWork(SMART)
             // Every 15 minutes (Android's shortest), so 雨來了 arrives before the rain does.
             else wm.enqueueUniquePeriodicWork(SMART, ExistingPeriodicWorkPolicy.UPDATE,
@@ -207,74 +208,20 @@ class ComfortWorker(context: Context, params: WorkerParameters) : CoroutineWorke
                     val text = if (digest == null) plain else plain.copy(body = digest + "\n\n" + plain.body)
                     post(ctx, if (kind == "morning") 39001 else 39002, ThinnNotificationChannels.Type.BRIEFINGS, text, XiaomiFocusBridge.Kind.WEATHER_BRIEFING)
                 }
+                "rain" -> {
+                    if (ComfortMessages.Smart.RAIN_SOON !in ComfortStore.smart(ctx) || ComfortStore.quietNow(ctx, now.atZone(zone).toLocalTime()) || !RainWatch.claim(ctx)) return Result.success()
+                    runCatching { io.atmos.weather.widgets.WidgetLocation.follow(ctx) }
+                    rain(ctx, ComfortStore.current(ctx) ?: return Result.success(), now)
+                }
                 "smart" -> {
                     val enabled = ComfortStore.smart(ctx); if (enabled.isEmpty()) return Result.success()
                     if (ComfortStore.quietNow(ctx, now.atZone(zone).toLocalTime())) return Result.success()
                     val city = ComfortStore.current(ctx) ?: return Result.success()
-                    val w = load(ctx, city) ?: return Result.success()
                     val day = now.atZone(zone).toLocalDate()
+                    // The rain first, and by itself: a weather service that does not answer must not keep it from being told.
                     var radarDry = false
-                    // 雨來了 from the 15-minute forecast first; the hourly check below is the fallback.
-                    if (ComfortMessages.Smart.RAIN_SOON in enabled) {
-                        val slots = RainSoon.fetch(city.coordinate.latitude, city.coordinate.longitude)
-                        val prefs = ComfortStore.rainPrefs(ctx)
-                        // r121: read radar and gauges when rain is possible: the forecast shows any, or
-                        // the gauges saw rain within 80 km in the last hour (dry days skip the files).
-                        RainNow.attach(ctx)
-                        val lat = city.coordinate.latitude; val lon = city.coordinate.longitude
-                        val possible = slots?.any { it.mm > 0 || (it.chance ?: 0) >= 10 } == true ||
-                            w.nextHours.take(3).any { (it.precipitationProbabilityPct ?: 0) >= 20 } || RainGauges.recentlyWetNear(lat, lon, now)
-                        // 26.1.006: the same answer as every page: radar and all gauges, the forecast only where there is no radar.
-                        val seen = if (possible) RainNow.outlook(lat, lon, now, gauges = true) else null
-                        val measured = seen?.rainingNow == true
-                        val radar = seen?.radarAt != null
-                        radarDry = radar && seen!!.dry
-                        val alert = if (measured || seen?.guess == true) null
-                            else if (radar) seen!!.startsInMin?.takeIf { it <= prefs.leadMinutes && (seen.chance ?: 0) >= 50 && seen.peakMmPerHour >= prefs.minMmPerHour }?.let { RainSoon.Alert(it, seen.peakMmPerHour, seen.chance) }
-                            else slots?.let { RainSoon.decide(it, now, prefs.leadMinutes, prefs.minMmPerHour) }
-                        // r121: a band of rain moving this way, where only the gauges can tell.
-                        val waves = seen?.waves.orEmpty()
-                        val numbered = waves.size >= 2 || measured
-                        val wave = waves.firstOrNull { it.minutes <= prefs.leadMinutes && it.mmPerHour >= prefs.minMmPerHour }
-                            ?.takeIf { alert == null || it.minutes <= alert.minutes }
-                        if (wave != null && ComfortStore.claimRainWave(ctx, now.plusSeconds(wave.minutes * 60L).toEpochMilli())) {
-                            val n = wave.wave + if (measured) 1 else 0
-                            val text = RainSoon.Alert(wave.minutes, wave.mmPerHour, null).bandText(if (numbered) RainSoon.waveName(n) else null)
-                            val start = now.plusSeconds(wave.minutes * 60L).toEpochMilli()
-                            val end = wave.untilMinutes?.let { now.plusSeconds(it * 60L).toEpochMilli() }
-                            val live = runCatching { io.atmos.weather.notifications.IslandEventPublisher.publishRainSoon(ctx, text.title, text.body,
-                                city.name, start, end) }.getOrDefault(false)
-                            if (!live) post(ctx, 39150 + n.coerceAtMost(9), ThinnNotificationChannels.Type.SMART, text, XiaomiFocusBridge.Kind.WEATHER_BRIEFING, openLive = true)
-                            return Result.success()
-                        }
-                        // It rains already and nobody was told (it began between two checks, or in the quiet hours): say so, once.
-                        if (measured && seen!!.peakMmPerHour >= (if (prefs.level == 0) 0.0 else prefs.minMmPerHour) && ComfortStore.claimRainNow(ctx)) {
-                            val text = RainSoon.nowText(seen.stopsInMin)
-                            post(ctx, 39100 + ComfortMessages.Smart.RAIN_SOON.ordinal, ThinnNotificationChannels.Type.SMART, text, XiaomiFocusBridge.Kind.WEATHER_BRIEFING, openLive = true)
-                            return Result.success()
-                        }
-                        // 雨快停了: raining now and dry within twenty minutes.
-                        val stop = if (!prefs.stopAlert) null else if (radar) seen!!.stopsInMin?.takeIf { measured && it <= prefs.stopMinutes }
-                            else if (measured) slots?.let { RainSoon.stopping(it, now, prefs.stopMinutes) } else null
-                        if (alert == null && stop != null && ComfortStore.claimRainStop(ctx)) {
-                            val text = ComfortText("雨快停了", if (stop <= 5) "幾分鐘內雨就會停" else "大約 $stop 分鐘後雨停",
-                                if (stop <= 5) "雨幾分鐘內就會停，可以準備出門了。" else "大約 $stop 分鐘後雨停，之後半小時以上不會再下。")
-                            post(ctx, 39190, ThinnNotificationChannels.Type.SMART, text, XiaomiFocusBridge.Kind.WEATHER_BRIEFING, openLive = true)
-                            return Result.success()
-                        }
-                        if (alert != null && ComfortStore.claimRain(ctx)) {
-                            // On the lock screen and status bar as a countdown to the rain (Live Update);
-                            // an ordinary notification when that cannot be shown.
-                            val outlook = if (radar) seen else slots?.let { RainSoon.outlook(it, now) }
-                            val start = now.plusSeconds(alert.minutes * 60L).toEpochMilli()
-                            val end = outlook?.stopsInMin?.let { now.plusSeconds(it * 60L).toEpochMilli() }
-                            val text = alert.text()
-                            val live = runCatching { io.atmos.weather.notifications.IslandEventPublisher.publishRainSoon(ctx, text.title, text.body,
-                                city.name, start, end) }.getOrDefault(false)
-                            if (!live) post(ctx, 39100 + ComfortMessages.Smart.RAIN_SOON.ordinal, ThinnNotificationChannels.Type.SMART, text, XiaomiFocusBridge.Kind.WEATHER_BRIEFING, openLive = true)
-                            return Result.success()
-                        }
-                    }
+                    if (ComfortMessages.Smart.RAIN_SOON in enabled) { RainWatch.arm(ctx); if (RainWatch.claim(ctx)) when (rain(ctx, city, now)) { Rain.TOLD -> return Result.success(); Rain.DRY -> radarDry = true; else -> {} } }
+                    val w = load(ctx, city) ?: return Result.success()
                     ComfortMessages.smart(w, now, zone, if (radarDry) enabled - ComfortMessages.Smart.RAIN_SOON else enabled).firstOrNull { (type, _) ->
                         if (type == ComfortMessages.Smart.RAIN_SOON) ComfortStore.claimRain(ctx) else ComfortStore.claimSmart(ctx, type, day)
                     }?.let { (type, text) ->
@@ -293,15 +240,80 @@ class ComfortWorker(context: Context, params: WorkerParameters) : CoroutineWorke
             }
             return Result.success()
         } finally {
-            if (kind != "smart") ComfortScheduler.reschedule(ctx)
+            if (kind == "rain") RainWatch.arm(ctx) else if (kind != "smart") ComfortScheduler.reschedule(ctx)
         }
+    }
+    private enum class Rain { TOLD, DRY, UNKNOWN }
+    /** 雨來了、正在下雨、雨快停了: from radar, gauges and the 15-minute forecast, without the rest of the weather. */
+    private suspend fun rain(ctx: Context, city: WeatherCity, now: Instant): Rain {
+        val slots = RainSoon.fetch(city.coordinate.latitude, city.coordinate.longitude)
+        val prefs = ComfortStore.rainPrefs(ctx)
+        // r121: read radar and gauges when rain is possible: the forecast shows any, or
+        // the gauges saw rain within 80 km in the last hour (dry days skip the files).
+        RainNow.attach(ctx)
+        val lat = city.coordinate.latitude; val lon = city.coordinate.longitude
+        val possible = slots == null || slots.any { it.mm > 0 || (it.chance ?: 0) >= 10 } || RainGauges.recentlyWetNear(lat, lon, now) || RainWatch.echoNear(ctx, lat, lon, now)
+        // 26.1.006: the same answer as every page: radar and all gauges, the forecast only where there is no radar.
+        val seen = if (possible) RainNow.outlook(lat, lon, now, gauges = true) else null
+        val measured = seen?.rainingNow == true
+        // Where nobody measures, a forecast that is sure of it has to do; it is said to be one.
+        val sure = seen?.guess == true && seen.radarAt == null && (seen.slots.firstOrNull()?.let { it.mm >= .2 && (it.chance ?: 0) >= 60 } == true)
+        val radar = seen?.radarAt != null
+        val dry = radar && seen!!.dry
+        val alert = if (measured || seen?.guess == true) null
+            else if (radar) seen!!.startsInMin?.takeIf { it <= prefs.leadMinutes && (seen.chance ?: 0) >= (if (prefs.level == 0) 45 else 50) && seen.peakMmPerHour >= (if (prefs.level == 0) .25 else prefs.minMmPerHour) }?.let { RainSoon.Alert(it, seen.peakMmPerHour, seen.chance) }
+            else slots?.let { RainSoon.decide(it, now, prefs.leadMinutes, prefs.minMmPerHour) }
+        RainWatch.near = measured || sure || alert != null || seen?.startsInMin != null || seen?.maybe == true
+        // r121: a band of rain moving this way, where only the gauges can tell.
+        val waves = seen?.waves.orEmpty()
+        val numbered = waves.size >= 2 || measured
+        val wave = waves.firstOrNull { it.minutes <= prefs.leadMinutes && it.mmPerHour >= prefs.minMmPerHour }
+            ?.takeIf { alert == null || it.minutes <= alert.minutes }
+        if (wave != null && ComfortStore.claimRainWave(ctx, now.plusSeconds(wave.minutes * 60L).toEpochMilli())) {
+            val n = wave.wave + if (measured) 1 else 0
+            val text = RainSoon.Alert(wave.minutes, wave.mmPerHour, null).bandText(if (numbered) RainSoon.waveName(n) else null)
+            val start = now.plusSeconds(wave.minutes * 60L).toEpochMilli()
+            val end = wave.untilMinutes?.let { now.plusSeconds(it * 60L).toEpochMilli() }
+            val live = runCatching { io.atmos.weather.notifications.IslandEventPublisher.publishRainSoon(ctx, text.title, text.body,
+                city.name, start, end) }.getOrDefault(false)
+            if (!live) post(ctx, 39150 + n.coerceAtMost(9), ThinnNotificationChannels.Type.SMART, text, XiaomiFocusBridge.Kind.WEATHER_BRIEFING, openLive = true, place = city.name)
+            return Rain.TOLD
+        }
+        // It rains already and nobody was told (it began between two checks, or in the quiet hours): say so, once.
+        if ((measured || sure) && seen!!.peakMmPerHour >= (if (prefs.level == 0) 0.0 else prefs.minMmPerHour) && ComfortStore.claimRainNow(ctx)) {
+            val text = if (measured) RainSoon.nowText(seen.stopsInMin) else RainSoon.likelyText()
+            post(ctx, 39100 + ComfortMessages.Smart.RAIN_SOON.ordinal, ThinnNotificationChannels.Type.SMART, text, XiaomiFocusBridge.Kind.WEATHER_BRIEFING, openLive = true, place = city.name)
+            return Rain.TOLD
+        }
+        // 雨快停了: raining now and dry within twenty minutes.
+        val stop = if (!prefs.stopAlert) null else if (radar) seen!!.stopsInMin?.takeIf { measured && it <= prefs.stopMinutes }
+            else if (measured) slots?.let { RainSoon.stopping(it, now, prefs.stopMinutes) } else null
+        if (alert == null && stop != null && ComfortStore.claimRainStop(ctx)) {
+            val text = ComfortText("雨快停了", if (stop <= 5) "幾分鐘內雨就會停" else "大約 $stop 分鐘後雨停",
+                if (stop <= 5) "雨幾分鐘內就會停，可以準備出門了。" else "大約 $stop 分鐘後雨停，之後半小時以上不會再下。")
+            post(ctx, 39190, ThinnNotificationChannels.Type.SMART, text, XiaomiFocusBridge.Kind.WEATHER_BRIEFING, openLive = true, place = city.name)
+            return Rain.TOLD
+        }
+        if (alert != null && ComfortStore.claimRain(ctx)) {
+            // On the lock screen and status bar as a countdown to the rain (Live Update);
+            // an ordinary notification when that cannot be shown.
+            val outlook = if (radar) seen else slots?.let { RainSoon.outlook(it, now) }
+            val start = now.plusSeconds(alert.minutes * 60L).toEpochMilli()
+            val end = outlook?.stopsInMin?.let { now.plusSeconds(it * 60L).toEpochMilli() }
+            val text = alert.text()
+            val live = runCatching { io.atmos.weather.notifications.IslandEventPublisher.publishRainSoon(ctx, text.title, text.body,
+                city.name, start, end) }.getOrDefault(false)
+            if (!live) post(ctx, 39100 + ComfortMessages.Smart.RAIN_SOON.ordinal, ThinnNotificationChannels.Type.SMART, text, XiaomiFocusBridge.Kind.WEATHER_BRIEFING, openLive = true, place = city.name)
+            return Rain.TOLD
+        }
+        return if (dry) Rain.DRY else Rain.UNKNOWN
     }
     private suspend fun load(ctx: Context, city: WeatherCity): WeatherSnapshot? = when (val r = AppContainer.repository(ctx).load(city, true)) {
         is WeatherLoadResult.Success -> r.value.takeUnless { r.stale }
         is WeatherLoadResult.Failure -> null
     }
     companion object {
-        fun post(ctx: Context, id: Int, type: ThinnNotificationChannels.Type, text: ComfortText, kind: XiaomiFocusBridge.Kind, openLive: Boolean = false): Boolean {
+        fun post(ctx: Context, id: Int, type: ThinnNotificationChannels.Type, text: ComfortText, kind: XiaomiFocusBridge.Kind, openLive: Boolean = false, place: String? = null): Boolean {
             ThinnNotificationChannels.ensure(ctx)
             val open = PendingIntent.getActivity(ctx, id, Intent(ctx, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP).apply { if (openLive) putExtra("open_live", true) },
@@ -311,7 +323,7 @@ class ComfortWorker(context: Context, params: WorkerParameters) : CoroutineWorke
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
                 .setContentTitle(io.atmos.weather.ui.I18n.t(text.title)).setContentText(io.atmos.weather.ui.I18n.t(text.summary))
                 .setStyle(NotificationCompat.BigTextStyle().bigText(io.atmos.weather.ui.I18n.t(text.body)).setSummaryText(io.atmos.weather.ui.I18n.t(text.summary)))
-                .setGroup("thinn_${type.name.lowercase()}")
+                .setGroup("thinn_${type.name.lowercase()}").apply { if (!place.isNullOrBlank()) setSubText(io.atmos.weather.ui.trd(place)) }
                 .setAutoCancel(true).setContentIntent(open)
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT).build()

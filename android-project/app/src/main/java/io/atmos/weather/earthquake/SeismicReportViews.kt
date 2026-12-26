@@ -261,6 +261,14 @@ data class SeismicOlderReports(val loading:Boolean,val failed:Boolean,val allLoa
                 Text("色塊：依規模、深度與距離推算的各地震度（非實測）",color=palette.onSurfaceVariant,fontSize=14.sp,lineHeight=21.sp,modifier=Modifier.fillMaxWidth())
             } else SeismicWarningMap(incident,counties,place,historical=false,frameNow=frame,viewportHeight=340.dp,
                 subtitle="各縣市實測最大震度",observed=true)
+            // The same earthquake under the ground, among the plates and faults.
+            val la=report.latitude;val lo=report.longitude;val km=report.depthKm
+            if(!report.foreign()&&la!=null&&lo!=null&&km!=null&&la in 21.4..25.9&&lo in 119.0..123.0) {
+                var deep by rememberSaveable(report.id){mutableStateOf(false)}
+                io.atmos.weather.isle.IsleCard("3D 板塊與斷層剖面","把地底切開，看震央與深度",palette.onSurface,palette.onSurfaceVariant,palette.onSurface.copy(alpha=.05f),picture="card_deep"){deep=true}
+                if(deep)io.atmos.weather.isle.IslePage(null,{deep=false},io.atmos.weather.isle.Layer.DEEP,
+                    io.atmos.weather.isle.Quake(la,lo,km,report.magnitude,report.origin.epochSecond,report.shortLocation))
+            }
             Text(report.location,color=palette.onSurfaceVariant,fontSize=14.sp)
             Text(report.reportText,color=palette.onSurface,fontSize=16.sp,lineHeight=23.sp)
             // Intensity by county, then every station, highest first.

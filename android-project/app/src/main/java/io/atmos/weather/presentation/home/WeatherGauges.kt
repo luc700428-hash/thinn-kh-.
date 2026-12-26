@@ -43,7 +43,7 @@ fun usAqiLabel(value: Int?): String = when {
  * scale. Anything the source does not provide is left out instead of showing "—".
  */
 internal object HomeDetailTiles {
-    enum class Kind { UV, FEELS, HUMIDITY, WIND, AIR, VISIBILITY, PRESSURE, SUN }
+    enum class Kind { UV, FEELS, HUMIDITY, WIND, AIR, VISIBILITY, PRESSURE, SUN, SNOW }
     data class Tile(val kind: Kind, val label: String, val value: String, val caption: String, val fraction: Float?)
 
     fun build(w: WeatherSnapshot, now: Instant): List<Tile> {
@@ -85,6 +85,9 @@ internal object HomeDetailTiles {
             w.pressureHpa?.takeIf { it.isFinite() && it in 850.0..1100.0 }?.let { p ->
                 add(Tile(Kind.PRESSURE, "氣壓", "${p.roundToInt()} hPa", if (p < 1005) "偏低 · 天氣較不穩" else if (p > 1022) "偏高 · 天氣較穩定" else "正常範圍", ((p - 980) / 60).toFloat()))
             }
+            // 降雪機率: in the cold months, or wherever there is any; an estimate, and says so.
+            w.nextHours.take(24).let { h -> val most = h.mapNotNull { it.snowfallProbabilityPct }.maxOrNull(); val low = h.mapNotNull { it.temperatureC }.minOrNull(); if (most != null && low != null && (low <= 15 || most > 0)) { val ice = h.mapNotNull { io.atmos.weather.snow.SnowChance.ice(it.temperatureC, it.humidityPct, it.precipitationProbabilityPct) }.maxOrNull() ?: 0
+                add(Tile(Kind.SNOW, "降雪機率", "$most%", if (ice >= 15 && ice > most) "也可能下冰霰 · 推估" else "未來 24 小時 · 推估", most / 100f)) } }
             val rise = w.sunrise; val set = w.sunset
             if (rise != null && set != null && set.isAfter(rise)) {
                 val day = (now.epochSecond - rise.epochSecond).toFloat() / (set.epochSecond - rise.epochSecond).coerceAtLeast(1)
@@ -125,6 +128,7 @@ private fun HomeDetailTiles.Kind.icon(): ImageVector = when (this) {
     HomeDetailTiles.Kind.VISIBILITY -> Icons.Rounded.Visibility
     HomeDetailTiles.Kind.PRESSURE -> Icons.Rounded.Speed
     HomeDetailTiles.Kind.SUN -> Icons.Rounded.WbTwilight
+    HomeDetailTiles.Kind.SNOW -> Icons.Rounded.AcUnit
 }
 
 private fun HomeDetailTiles.Kind.scale(): List<Color> = when (this) {
@@ -136,6 +140,7 @@ private fun HomeDetailTiles.Kind.scale(): List<Color> = when (this) {
     HomeDetailTiles.Kind.VISIBILITY -> HomeScales.sky
     HomeDetailTiles.Kind.PRESSURE -> HomeScales.pressure
     HomeDetailTiles.Kind.SUN -> HomeScales.sun
+    HomeDetailTiles.Kind.SNOW -> HomeScales.water
 }
 
 private fun HomeDetailTiles.Kind.tint(): Color = when (this) {
@@ -146,6 +151,7 @@ private fun HomeDetailTiles.Kind.tint(): Color = when (this) {
     HomeDetailTiles.Kind.AIR -> Color(0xFF6FBF7A)
     HomeDetailTiles.Kind.VISIBILITY -> Color(0xFF6C9BC9)
     HomeDetailTiles.Kind.PRESSURE -> Color(0xFF7C8FD0)
+    HomeDetailTiles.Kind.SNOW -> Color(0xFF6FA8D8)
 }
 
 /**
