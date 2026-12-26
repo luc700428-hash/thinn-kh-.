@@ -72,7 +72,8 @@ class Orbit {
     private val now = floatArrayOf(-.55f, .72f, 1f, 0f); var spin = 0f; var tilt = 0f; var zoom = 1f; private var vx = 0f; private val aim = floatArrayOf(6f, 8f); @Volatile var held = false; var seen = 0f; val mix = FloatArray(6); val shift = FloatArray(2)
     /** The ground cut open: how far, 0…1, and the eye that goes with it. */ var cut: Cut? = null; var open = 0f; private var goal: Cut? = null; private fun facing(c: Cut) = if (c.ns) PI.toFloat() / 2 - .16f else -.16f
     val matrix = FloatArray(16); var pixel = 1f; private val a = FloatArray(16); private val b = FloatArray(16)
-    fun drag(dx: Float, dy: Float) { spin += dx * .006f; tilt = (tilt + dy * .0035f).coerceIn(-.75f, .65f); vx = vx * .5f + dx * .5f }
+    /** The island is held by the finger: what lies in front goes the way the finger goes. */
+    fun drag(dx: Float, dy: Float) { spin -= dx * TURNS; tilt = (tilt + dy * .0035f).coerceIn(-.75f, .65f); vx = vx * .5f + dx * .5f }
     fun fling(speed: Float) { vx = speed }
     /** [left], [down]: how far the middle of the picture moves aside for the words, −1…1. */
     fun update(dt: Float, t: Float, layer: Layer, w: Int, h: Int, left: Float, down: Float, still: Boolean) {
@@ -81,13 +82,13 @@ class Orbit {
         if (cut != goal) { val turn = now[0] + spin; val c = cut; val near = if (c == null) g[0] else facing(c); now[0] = near + Math.IEEEremainder((turn - near).toDouble(), 2 * PI).toFloat(); spin = 0f; tilt = 0f; vx = 0f; zoom = 1f; if (c != null) open = 0f; goal = c }
         val c = cut.takeIf { layer == Layer.DEEP }; if (c != null && seen > 0f) { val e = if (still) 1f else 1f - exp(-dt * 1.9f); now[0] += (facing(c) - now[0]) * e; now[1] += (.13f - now[1]) * e; now[2] += ((if (c.deep > 120f) .64f else .56f) * (if (w > h * 1.05f) 1.22f else 1f) - now[2]) * e; now[3] += (-.62f * c.deep - now[3]) * e; aim[0] += (c.x - aim[0]) * e; aim[1] += (c.z - aim[1]) * e } else { aim[0] += (6f + 20f * mix[3] - aim[0]) * k; aim[1] += (8f + 10f * mix[3] - aim[1]) * k }
         open = if (still) (if (c != null) 1f else 0f) else (open + dt * (if (c != null) .55f else -1.4f)).coerceIn(0f, 1f)
-        if (!held) { spin += vx * .006f * dt * 60f; vx *= exp(-dt * 3.4f) }; shift[0] += (left - shift[0]) * k; shift[1] += (down - shift[1]) * k
+        if (!held) { spin -= vx * TURNS * dt * 60f; vx *= exp(-dt * 3.4f) }; shift[0] += (left - shift[0]) * k; shift[1] += (down - shift[1]) * k
         val enter = if (still) 1f else ramp(0f, 1f, seen / 2.6f); val yaw = now[0] * (if (w < h * 1.05f) 1f - .7f * mix[0] else 1f) + spin + (if (still) 0f else .05f * sin(t * .23f)); val pitch = (now[1] + tilt).coerceIn(.06f, 1.45f); val fov = .52f; val asp = w / h.toFloat(); val tan = kotlin.math.tan(fov / 2f)
         val wide = asp > 1.05f; val fit = if (wide) max(207f, 190f / .62f / asp) / tan else max(232f / tan / .74f, 150f / tan / asp / (if (layer == Layer.DEEP) .74f else .92f)); val dist = fit * now[2] * (1f - .38f * (1f - enter)) / zoom
         val tx = aim[0]; val ty = now[3]; val tz = aim[1]; look(b, tx + sin(yaw) * cos(pitch) * dist, ty + sin(pitch) * dist, tz + cos(yaw) * cos(pitch) * dist, tx, ty, tz); lens(a, fov, asp, 30f, 4000f); mul(matrix, a, b); pixel = h / 2f / tan * .92f * .92f }
     /** Where a point of the world is on the picture, 0…1 from the top left; the third is how far away. */
     fun at(x: Float, y: Float, z: Float, out: FloatArray, m: FloatArray = matrix, s: FloatArray = shift) { val w = m[3] * x + m[7] * y + m[11] * z + m[15]; out[0] = ((m[0] * x + m[4] * y + m[8] * z + m[12]) / w + s[0]) * .5f + .5f; out[1] = .5f - ((m[1] * x + m[5] * y + m[9] * z + m[13]) / w + s[1]) * .5f; out[2] = w }
-    companion object {
+    companion object { /** Radians for one dp, so that the near shore keeps under the finger. */ private const val TURNS = .0075f
         fun ramp(a: Float, b: Float, x: Float): Float { val q = ((x - a) / (b - a)).coerceIn(0f, 1f); return q * q * (3 - 2 * q) }
         fun mul(o: FloatArray, a: FloatArray, b: FloatArray) { for (c in 0..3) for (r in 0..3) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3] }
         fun lens(o: FloatArray, fov: Float, asp: Float, n: Float, f: Float) { val t = 1f / kotlin.math.tan(fov / 2f); o.fill(0f); o[0] = t / asp; o[5] = t; o[10] = (f + n) / (n - f); o[11] = -1f; o[14] = 2 * f * n / (n - f) }

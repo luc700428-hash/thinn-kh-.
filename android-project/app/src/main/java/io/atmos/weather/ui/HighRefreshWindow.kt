@@ -83,6 +83,8 @@ internal object HighRefreshWindow {
         val window=(view.parent as? DialogWindowProvider)?.window?:view.context.activity()?.window
         runCatching{apply(window,view)}
     }
+    /** A view that came after its window had asked (a TextureView): it and its window ask again. */
+    fun vote(view:View){runCatching{apply(null,view)}}
     fun apply(window:Window?,view:View) {
         if(!highRefresh(view.context)&&motionVotes==0) {
             window?.let {
