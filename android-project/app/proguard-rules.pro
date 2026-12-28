@@ -68,6 +68,15 @@
 -keepclassmembers class com.google.android.filament.Renderer$FrameInfo { <fields>; <init>(); }
 -keepnames class com.google.android.filament.Renderer$FrameInfo
 
+# Edge to edge. r167 (asked by the owner): Google Play's check of the bundle looks for the call to
+# androidx.activity.EdgeToEdge. MainActivity makes that call, but R8 copied the small function into
+# it and dropped the name, so the check reported 「可能不會向所有使用者顯示無邊框畫面」. Its entry
+# points stay whole and named; nothing else of androidx.activity is kept.
+-keep class androidx.activity.EdgeToEdge {
+    public static void enable(...);
+    public static void enable$default(...);
+}
+
 # Gson reads generic types through TypeToken subclasses.
 -keep class com.google.gson.reflect.TypeToken { *; }
 -keep class * extends com.google.gson.reflect.TypeToken

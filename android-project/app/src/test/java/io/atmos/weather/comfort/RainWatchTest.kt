@@ -33,6 +33,10 @@ class RainWatchTest {
         rain(22.63, 120.3); assertFalse("Kaohsiung is not Taipei", RainWatch.echo(d, 25.03, 121.54)); assertTrue(RainWatch.echo(d, 22.7, 120.35)); rain(24.75, 121.75); assertTrue("Yilan is near enough", RainWatch.echo(d, 25.03, 121.54))
     }
     @Test fun theClockAlsoGoesInThePhonesSleep() { RainWatch.near = false; RainWatch.arm(app); val a = shadowOf(app.getSystemService(Context.ALARM_SERVICE) as AlarmManager).scheduledAlarms; assertEquals(1, a.size); assertTrue(a[0].isAllowWhileIdle); RainWatch.arm(app); assertEquals("never two", 1, shadowOf(app.getSystemService(Context.ALARM_SERVICE) as AlarmManager).scheduledAlarms.size) }
-    @Test fun withTheAppOpenTheRainIsLookedAtEveryThreeMinutesOrFive() { val n = 1_800_000_000_000L; fun due(min: Int, about: Boolean) = io.atmos.weather.alerts.rainBeatDue(n, n + min * 60_000L, about); assertFalse(due(2, true)); assertTrue(due(3, true)); assertFalse(due(4, false)); assertTrue(due(5, false)); assertTrue("a clock put back", due(-60, false)) }
+    @Test fun withTheAppOpenTheRainIsLookedAtEveryThreeMinutesOrFive() {
+        val n = 1_800_000_000_000L
+        fun due(min: Int, about: Boolean) = io.atmos.weather.alerts.rainBeatDue(n, n + min * 60_000L, about)
+        assertFalse(due(2, true)); assertTrue(due(3, true)); assertFalse(due(4, false)); assertTrue(due(5, false)); assertTrue("a clock put back", due(-60, false))
+    }
     @Test fun aForecastIsCalledOne() { val s = RainSoon.likelyText(); assertEquals("可能正在下雨", s.title); assertTrue("預報" in s.body) }
 }
