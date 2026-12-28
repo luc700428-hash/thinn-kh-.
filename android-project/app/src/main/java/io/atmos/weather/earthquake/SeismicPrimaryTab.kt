@@ -83,7 +83,8 @@ private fun SeismicRegionTab(onExit:()->Unit, region:SeismicRegion.Kind) {
             finally {olderLoading=false}
         }
     }
-    LaunchedEffect(region) { if(region!=SeismicRegion.Kind.TAIWAN) while(true){ kotlinx.coroutines.delay(90_000L); refresh() } }
+    // The reports: abroad every minute and a half, in Taiwan every five minutes. (The warning itself comes by a stream of its own, at once.)
+    LaunchedEffect(region) { while(true){ kotlinx.coroutines.delay(if(region!=SeismicRegion.Kind.TAIWAN)90_000L else io.atmos.weather.data.DataPace.OFFICIAL*60_000L); refresh() } }
     LaunchedEffect(Unit) {
         refresh()
         val pref=ctx.getSharedPreferences("thinn_seismic_v15",android.content.Context.MODE_PRIVATE)

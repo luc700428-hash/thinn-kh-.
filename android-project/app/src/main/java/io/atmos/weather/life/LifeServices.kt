@@ -85,6 +85,8 @@ object LifeStore {
         p(ctx).edit().putString("family", a.toString()).apply(); bump(); LifeScheduler.reschedule(ctx)
     }
     /** Sends each concern once. */
+    /** Whether this was told already; asking does not take it. */
+    fun claimed(ctx: Context, key: String) = key in p(ctx).getStringSet("claimed", emptySet()).orEmpty()
     fun claim(ctx: Context, key: String): Boolean {
         val set = p(ctx).getStringSet("claimed", emptySet())!!.toMutableSet()
         if (key in set) return false
@@ -138,6 +140,10 @@ object LifeStore {
     fun hazardAlerts(ctx: Context) = p(ctx).getBoolean("hazard_on", true)
     fun setHazardAlerts(ctx: Context, on: Boolean) { p(ctx).edit().putBoolean("hazard_on", on).apply(); bump(); LifeScheduler.reschedule(ctx) }
 
+    // 高山下雪、月亮升起、流星雨、大浪：各自一個開關，預設都關著
+    fun nature(ctx: Context): Set<String> = p(ctx).getStringSet("nature_on", emptySet()).orEmpty()
+    fun setNature(ctx: Context, id: String, on: Boolean) { val now = nature(ctx); p(ctx).edit().putStringSet("nature_on", if (on) now + id else now - id).apply(); bump(); LifeScheduler.reschedule(ctx) }
+
     // 災難省電模式
     fun disasterMode(ctx: Context) = p(ctx).getBoolean("disaster_mode", false)
     fun setDisasterMode(ctx: Context, on: Boolean) {
@@ -178,11 +184,14 @@ object LifeSources {
     }
     fun cachedAt(ctx: Context, name: String): Instant? = cache(ctx, name).takeIf { it.exists() }?.let { Instant.ofEpochMilli(it.lastModified()) }
 
+    @Volatile private var pressed: Triple<String, Long, String>? = null
     /** Hourly surface pressure from 1 day back to 2 days ahead (Open-Meteo). */
     suspend fun pressure(lat: Double, lon: Double): List<PressurePain.Point>? = withContext(Dispatchers.IO) {
         val url = "https://api.open-meteo.com/v1/forecast?latitude=%.3f&longitude=%.3f&hourly=surface_pressure&past_days=1&forecast_days=2&timezone=GMT"
             .format(java.util.Locale.US, lat, lon)
-        val text = get(url) ?: return@withContext null
+        // One value for every hour: asked for once an hour, however often the page looks at the weather.
+        val kept = pressed?.takeIf { it.first == url && System.currentTimeMillis() - it.second in 0..3_600_000L }?.third
+        val text = kept ?: get(url)?.also { pressed = Triple(url, System.currentTimeMillis(), it) } ?: return@withContext null
         runCatching {
             val h = JSONObject(text).getJSONObject("hourly")
             val t = h.getJSONArray("time"); val v = h.getJSONArray("surface_pressure")
@@ -262,7 +271,7 @@ object LifeScheduler {
         runCatching {
             val wm = WorkManager.getInstance(app)
             val needsHourly = LifeStore.pressureAlerts(app) || LifeStore.family(app).isNotEmpty() || LifeStore.hazardAlerts(app) ||
-                LifeStore.kit(app).any { it.expires != null } ||
+                LifeStore.kit(app).any { it.expires != null } || LifeStore.nature(app).isNotEmpty() ||
                 LifeStore.rules(app).any { it.enabled && it.trigger == WeatherRules.Trigger.WATCH }
             if (needsHourly) wm.enqueueUniquePeriodicWork(HOURLY, ExistingPeriodicWorkPolicy.UPDATE,
                 PeriodicWorkRequestBuilder<LifeWorker>(1, TimeUnit.HOURS).setInputData(Data.Builder().putString("kind", "hourly").build()).build())
@@ -307,6 +316,7 @@ class LifeWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
                     if (LifeStore.pressureAlerts(ctx)) pressure(ctx, now, zone)
                     family(ctx, now, zone)
                     kit(ctx, now, zone)
+                    nature(ctx, now, zone)
                 }
             }
         } finally { if (kind == "rule") LifeScheduler.reschedule(ctx) }
@@ -380,6 +390,22 @@ class LifeWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
                 post(ctx, 39700 + (a.id.hashCode() and 0xff), ThinnNotificationChannels.Type.WARNINGS,
                     if (closure) "$county 停班停課" else "${a.category}警戒 · $county", text.take(60), "$text\n來源：${a.author}")
             }
+    }
+
+    /** What cannot be read now is looked for again in an hour; one of them failing never keeps the others back. */
+    private suspend fun nature(ctx: Context, now: Instant, zone: ZoneId) {
+        val on = LifeStore.nature(ctx); if (on.isEmpty()) return
+        val city = ComfortStore.current(ctx) ?: return; val today = now.atZone(zone).toLocalDate(); val at = city.coordinate
+        // What lies a day ahead can wait for the morning.
+        val taiwan = io.atmos.weather.comfort.rain.RainNowcast.covers(at.latitude, at.longitude) && now.atZone(zone).hour in 7..21
+        fun told(key: String) = LifeStore.claimed(ctx, key)
+        suspend fun tell(id: String, look: suspend () -> NatureWatch.News?) { if (id !in on) return
+            val n = try { look() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null } ?: return
+            if (LifeStore.claim(ctx, "nature:${n.key}")) post(ctx, n.id, ThinnNotificationChannels.Type.SMART, n.title, n.text, n.text) }
+        tell(NatureWatch.MOON) { NatureWatch.moon(city, now, zone) }
+        tell(NatureWatch.METEORS) { NatureWatch.meteors(now, zone) }
+        if (taiwan && !told("nature:${NatureWatch.SNOW}:$today")) tell(NatureWatch.SNOW) { NatureWatch.snow(io.atmos.weather.snow.SnowPeaks.read(now), today) }
+        if (taiwan && !told("nature:${NatureWatch.WAVES}:$today")) tell(NatureWatch.WAVES) { NatureWatch.waves(io.atmos.weather.ocean.MarineRepository.read(io.atmos.weather.ocean.MarineRepository.nearest(city)), now, today) }
     }
 
     private fun kit(ctx: Context, now: Instant, zone: ZoneId) {

@@ -89,17 +89,17 @@ internal fun PointField(modifier: Modifier, key: Any?, tilt: Float = 1f, cell: D
     val moving = running && started && seen && !reduce && !AppIntro.playing.value
     val taps = remember { FloatArray(TAPS * 3) { -100f } }
     val next = remember { intArrayOf(0) }
-    val cost = remember { FieldCost() }
+    val ran = remember { booleanArrayOf(false) }
     val story = remember { arrayOf(key) }
     HighRateMotion(moving)
     LaunchedEffect(moving, key) {
         if (!moving) { if (reduce) clock.floatValue = still; return@LaunchedEffect }
         if (systemStillsMotion()) { clock.floatValue = still; awaitSystemMotion() }
         // Goes on from where it was, so scrolling a field away and back does not restart its story; a new story starts at its beginning.
-        val from = clock.floatValue.let { if (story[0] != key || !cost.ran) 0f else it }; cost.ran = true; story[0] = key
-        var start = withFrameNanos { it }; var last = start; clock.floatValue = from
+        val from = clock.floatValue.let { if (story[0] != key || !ran[0]) 0f else it }; ran[0] = true; story[0] = key
+        var start = decorFrame(); var last = start; clock.floatValue = from
         while (true) {
-            val now = awaitDecorFrame(last, if (cost.heavy) minOf(60, DecorFrames.AMBIENT) else DecorFrames.AMBIENT)
+            val now = awaitDecorFrame(last, DecorFrames.PICTURES)
             // Holds still while its page travels, and goes on from the same moment.
             if (FluidMotion.busy) start += now - last else clock.floatValue = from + (now - start) / 1e9f
             last = now
@@ -116,22 +116,23 @@ internal fun PointField(modifier: Modifier, key: Any?, tilt: Float = 1f, cell: D
         })) {
         val t = clock.floatValue; val began = System.nanoTime()
         var renderer = holder[0] as? PointRenderer
-        if (renderer == null || renderer.grid.width != size.width || renderer.grid.height != size.height) {
-            renderer = PointRenderer(PointGrid(size.width, size.height, cell.toPx(), tilt)); holder[0] = renderer; holder[1] = make(renderer.grid)
+        if (renderer == null || renderer.grid.width != size.width || renderer.grid.height != size.height || renderer.spread != pace.spread) {
+            if (renderer == null) pace.open()
+            renderer = PointRenderer(PointGrid(size.width, size.height, cell.toPx() * pace.spread, tilt), pace.spread); holder[0] = renderer; holder[1] = make(renderer.grid)
         }
         val f = renderer.frame; f.clear(); with(holder[1] as PointScene) { f.frame(t) }
         if (touch != null) for (k in 0 until TAPS) { val age = t - taps[k * 3 + 2]; if (age in 0f..1.8f) f.wave(taps[k * 3], taps[k * 3 + 1], .02f + age * .62f, .085f, (1f - age / 1.8f).let { it * it }, touch, 30f) }
         renderer.draw(this, dark, room, strength, raise, light, quiet)
-        cost.took(System.nanoTime() - began)
+        if (timed && moving) pace.took(System.nanoTime() - began, DecorFrames.periodNanos)
     }
 }
 /** Spacing of the points where a sign, an icon or a number is shown: fine enough for clean strokes. */
 internal val PointSignCell = 6.5.dp
 private const val TAPS = 4
 
-/** If working out a field takes a phone too long, it runs at 60 a second instead of the top rate, so the page itself stays smooth. */
-private class FieldCost { var heavy = false; var ran = false; private var mean = 0f; private var n = 0
-    fun took(ns: Long) { mean += (ns / 1e6f - mean) * .06f; if (++n > 90) heavy = if (heavy) mean > 1.6f else mean > 2.6f } }
+/** One for the app: what a phone manages holds for every field on it. (The tests draw by software, far slower than any phone.) */
+private val pace = FieldPace()
+private val timed = android.os.Build.FINGERPRINT != "robolectric"
 
 /** A field as a card: the usual picture at the top of a page. */
 @Composable

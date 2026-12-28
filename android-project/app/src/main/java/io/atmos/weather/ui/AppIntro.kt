@@ -204,7 +204,7 @@ object AppIntro {
         private fun sound() {
             runCatching {
                 val audio=context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-                if(audio.ringerMode!=AudioManager.RINGER_MODE_NORMAL||audio.isMusicActive)return
+                if(io.atmos.weather.notifications.DoNotDisturb.silenced(context)||audio.isMusicActive)return
                 val next=MediaPlayer()
                 music=next
                 context.resources.openRawResourceFd(R.raw.thinn_intro_sound).use{next.setDataSource(it.fileDescriptor,it.startOffset,it.length)}

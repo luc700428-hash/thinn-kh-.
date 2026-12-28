@@ -1,10 +1,9 @@
 package io.atmos.weather.earthquake
 
-import android.app.NotificationManager
 import android.content.Context
 import android.media.AudioAttributes
-import android.media.AudioManager
 import android.speech.tts.TextToSpeech
+import io.atmos.weather.notifications.DoNotDisturb
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -15,16 +14,13 @@ class SeismicTrainingVoice(context: Context, incident: EewIncident, place:Seismi
     private val active = AtomicBoolean(true)
     private var engine: TextToSpeech? = null
     init {
-        val audio=context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        val nm=context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if(audio.ringerMode==AudioManager.RINGER_MODE_NORMAL &&
-            nm.currentInterruptionFilter==NotificationManager.INTERRUPTION_FILTER_ALL) {
+        if(!DoNotDisturb.silenced(context)) {
             io.atmos.weather.voice.V25TaiwanVoice.open(context,urgent=false) { tts ->
                 if(!active.get()) { tts?.shutdown() }
                 else if(tts!=null) {
                     engine=tts
                     tts.setAudioAttributes(AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
+                        .setUsage(DoNotDisturb.usage(context,AudioAttributes.USAGE_NOTIFICATION_EVENT))
                         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
                     val lang=io.atmos.weather.ui.I18n.current
                     if(!EewVoiceText.mandarin(lang)) {

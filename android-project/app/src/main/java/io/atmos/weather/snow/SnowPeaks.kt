@@ -30,8 +30,8 @@ object SnowPeaks {
             if (low > 90) null else PeakSnow(p, snow, ice, at, low) }.getOrNull() } }
 
     private val lock = Mutex(); private var kept: Pair<Long, String>? = null
-    /** Read again every half hour; empty when it cannot be reached. */
-    suspend fun read(now: Instant = Instant.now()): List<PeakSnow> = lock.withLock { withContext(Dispatchers.IO) { val old = kept?.takeIf { now.toEpochMilli() - it.first in 0..1_800_000L }?.second
+    /** Read again every ten minutes; empty when it cannot be reached. */
+    suspend fun read(now: Instant = Instant.now()): List<PeakSnow> = lock.withLock { withContext(Dispatchers.IO) { val old = kept?.takeIf { now.toEpochMilli() - it.first in 0..590_000L }?.second
         val text = old ?: try { val h = URL(url()).openConnection() as HttpsURLConnection; h.connectTimeout = 8000; h.readTimeout = 10_000; try { if (h.responseCode == 200) h.inputStream.bufferedReader().use { it.readText() } else null } finally { h.disconnect() } } catch (e: CancellationException) { throw e } catch (_: Exception) { null }?.also { kept = now.toEpochMilli() to it }
         text?.let { runCatching { parse(it, now) }.getOrNull() }.orEmpty() } }
 }

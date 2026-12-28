@@ -136,3 +136,37 @@ class BinaryPayloadTests(unittest.TestCase):
             p,c=self.fixture(Path(d),payload=b'bad')
             with self.assertRaisesRegex(ValueError,'integrity'):apply.apply(p,c)
             self.assertEqual((c/'tone.wav').read_bytes(),b'old')
+class LaterPackageTests(unittest.TestCase):
+    """A package that holds an earlier one whole goes onto main with and without the earlier one (r164 and r165)."""
+    def fixture(self,root):
+        remote=root/'remote.git';git(root,'init','--bare','--initial-branch=main',str(remote));work=root/'work';work.mkdir();git(work,'init','--initial-branch=main');git(work,'config','user.name','Test');git(work,'config','user.email','test@example.invalid')
+        lines=['line %02d base\n'%i for i in range(30)];first=lines[:];first[5]='line 05 first package\n';second=first[:];second[5]='line 05 second package\n'
+        files={'app.txt':(''.join(lines),''.join(first),''.join(second)),'new.txt':(None,'made by the first\n','made by the first, finished by the second\n'),'same.txt':('old\n','new\n','new\n')}
+        def put(k):
+            for n,v in files.items():
+                if v[k] is not None:(work/n).write_text(v[k])
+            git(work,'add','.')
+        put(0);git(work,'commit','-m','base');base=git(work,'rev-parse','HEAD');git(work,'remote','add','origin',str(remote));git(work,'push','origin','main')
+        put(2);package=root/'package';package.mkdir();(package/'UPDATE.patch').write_text(git(work,'diff','--cached','--binary','--full-index','--no-renames')+'\n');(package/'source').mkdir()
+        rows=[]
+        for n,v in files.items():
+            (package/'source'/n).write_text(v[2]);row={'path':n,'before_sha256':digest(v[0].encode()) if v[0] else None,'after_sha256':digest(v[2].encode())}
+            if v[1]!=v[2]:row['replaces_sha256']=[digest(v[1].encode())]
+            rows.append(row)
+        (package/'PACKAGE_MANIFEST.json').write_text(json.dumps({'schema':1,'base_commit':base,'changes':rows}))
+        git(work,'reset','--hard',base);return package,work,put,files
+    def checkout(self,root,work):
+        git(work,'push','origin','HEAD:main');c=root/'checkout';git(root,'clone',str(root/'remote.git'),str(c));git(c,'config','user.name','Test');git(c,'config','user.email','test@example.invalid');return c
+    def finished(self,c,files):
+        for n,v in files.items():self.assertEqual((c/n).read_text(),v[2],n)
+    def test_without_and_with_the_earlier_package(self):
+        for earlier in (False,True):
+            with self.subTest(earlier=earlier),tempfile.TemporaryDirectory() as d:
+                root=Path(d);p,w,put,files=self.fixture(root)
+                if earlier:put(1);git(w,'commit','-m','first package')
+                c=self.checkout(root,w);apply.apply(p,c);self.finished(c,files);git(c,'commit','-m','second package');apply.apply(p,c);self.assertEqual(git(c,'status','--porcelain'),'')
+    def test_what_somebody_changed_after_the_earlier_package_is_never_written_over(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);p,w,put,files=self.fixture(root);put(1);git(w,'commit','-m','first package');own=files['app.txt'][1].replace('line 05 first package','line 05 my own');(w/'app.txt').write_text(own);git(w,'commit','-am','mine');c=self.checkout(root,w)
+            with self.assertRaises(subprocess.CalledProcessError):apply.apply(p,c)
+            self.assertIn('line 05 my own',(c/'app.txt').read_text());self.assertEqual(git(root/'remote.git','rev-parse','main'),git(w,'rev-parse','HEAD'))

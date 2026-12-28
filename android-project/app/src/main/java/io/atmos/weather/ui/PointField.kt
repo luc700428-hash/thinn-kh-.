@@ -13,6 +13,7 @@ import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.exp
+import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
@@ -98,12 +99,18 @@ internal class PointFrame(val grid: PointGrid) {
         // On an even board a wave is only a breath: it must not light points beside the sign.
         @Suppress("NAME_SHADOWING") val power = if (grid.flat) power * .42f else power
         val r = color.red; val g = color.green; val b = color.blue; val gx = grid.x; val gy = grid.y; val reach = at + width * 1.4f; val back = max(0f, at - width * 3f)
-        for (i in 0 until grid.size) {
-            val dx = gx[i] - cx; val dy = gy[i] - cy; val dd = dx * dx + dy * dy
-            if (dd > reach * reach || dd < back * back) continue
-            val d = sqrt(dd) - at; var h = PointGrid.bell(if (d > 0f) d / (width * .45f) else d / width)
-            if (ripple > 0f) h *= .62f + .38f * cos(d * ripple)
-            h *= power; add(i, h, h * up, r, g, b)
+        val far = reach * reach; val near = back * back; val cols = grid.cols; val mid = cols / 2; val cell = grid.cell
+        // Row by row: a front is a ring, so most of a row lies outside it and is not even looked at.
+        for (row in 0 until grid.rows) {
+            val first = row * cols; val dy = gy[first] - cy; val yy = dy * dy; if (yy > far) continue
+            val half = sqrt(far - yy); val a = (floor((cx - half) / cell).toInt() + mid - 1).coerceAtLeast(0); val z = (ceil((cx + half) / cell).toInt() + mid + 1).coerceAtMost(cols - 1)
+            for (i in first + a..first + z) {
+                val dx = gx[i] - cx; val dd = dx * dx + yy
+                if (dd > far || dd < near) continue
+                val d = sqrt(dd) - at; var h = PointGrid.bell(if (d > 0f) d / (width * .45f) else d / width)
+                if (ripple > 0f) h *= .62f + .38f * cos(d * ripple)
+                h *= power; add(i, h, h * up, r, g, b)
+            }
         }
     }
 
@@ -120,7 +127,7 @@ internal class PointFrame(val grid: PointGrid) {
         return pack(alpha * glow, r, g, b)
     }
     internal fun halo(i: Int, alpha: Float) = pack(alpha, red[i], green[i], blue[i])
-    private fun pack(a: Float, r: Float, g: Float, b: Float) = (to8(a) shl 24) or (to8(r) shl 16) or (to8(g) shl 8) or to8(b)
+    internal fun pack(a: Float, r: Float, g: Float, b: Float) = (to8(a) shl 24) or (to8(r) shl 16) or (to8(g) shl 8) or to8(b)
     private fun to8(x: Float) = (if (x <= 0f) 0f else if (x >= 1f) 255f else x * 255f + .5f).toInt()
     private companion object { const val POOLS = 6 }
 }
@@ -129,12 +136,27 @@ internal class PointFrame(val grid: PointGrid) {
 internal fun interface PointScene { fun PointFrame.frame(t: Float) }
 
 /** Turns frames into one call on the canvas. Its arrays are made once for a grid. */
-internal class PointRenderer(val grid: PointGrid) {
+internal class PointRenderer(val grid: PointGrid, /** How much further apart its points stand than drawn up ([FieldPace]). */ val spread: Float = 1f) {
     val frame = PointFrame(grid)
     private val quads = grid.size * 2
     private val corners = FloatArray(quads * 8); private val sprite = FloatArray(quads * 8); private val colors = IntArray(quads * 4)
     private val order = ShortArray(quads * 6) { val q = it / 6 * 4; (q + intArrayOf(0, 1, 2, 0, 2, 3)[it % 6]).toShort() }
     private val plain = FloatArray(3)
+    /** Which of the two pictures a quad shows now (0: none yet), so its corners in the sheet are written only when that changes. */
+    private val shows = ByteArray(quads)
+    // What stays the same from frame to frame, worked out once: how strong every point is, and the colour it rests in.
+    private val alpha = FloatArray(grid.size); private val calm = IntArray(grid.size)
+    private var laidStrength = -1f; private var laidQuiet = -1f; private var laidLook = -1
+    private fun lay(strength: Float, quiet: Float, look: Int, dark: Boolean, light: Boolean) {
+        if (strength == laidStrength && quiet == laidQuiet && look == laidLook) return
+        laidStrength = strength; laidQuiet = quiet; laidLook = look
+        // On a coloured card the resting points are white; in the open they are a neutral grey.
+        if (light) { plain[0] = 1f; plain[1] = 1f; plain[2] = 1f } else if (dark) { plain[0] = .36f; plain[1] = .375f; plain[2] = .425f } else { plain[0] = .70f; plain[1] = .725f; plain[2] = .765f }
+        for (i in 0 until grid.size) {
+            alpha[i] = grid.shown[i] * strength * (if (quiet > 0f) .10f + .90f * PointGrid.smooth(quiet * .35f, quiet, grid.u[i]) else 1f)
+            calm[i] = frame.pack(alpha[i] * (if (light) .34f else 1f), plain[0], plain[1], plain[2])
+        }
+    }
 
     /**
      * [room]: paint the quiet background too; [strength]: of the whole field over other content;
@@ -149,23 +171,24 @@ internal class PointRenderer(val grid: PointGrid) {
             val rad = r * w; poolPaint.color = c; poolPaint.alpha = (255f * s * strength * (if (dark) .42f else .30f) * (if (grid.flat) .55f else 1f)).toInt().coerceIn(0, 255)
             dst.set(u * w - rad, v * h - rad * .78f, u * w + rad, v * h + rad * .78f); canvas.drawBitmap(Sprites.pool, null, dst, poolPaint)
         }
-        // On a coloured card the resting points are white; in the open they are a neutral grey.
-        if (light) { plain[0] = 1f; plain[1] = 1f; plain[2] = 1f } else if (dark) { plain[0] = .36f; plain[1] = .375f; plain[2] = .425f } else { plain[0] = .70f; plain[1] = .725f; plain[2] = .765f }
-        val cell = grid.cell * w; val amp = h * .092f * grid.tilt * raise; var q = 0
+        lay(strength, quiet, (if (dark) 1 else 0) + (if (light) 2 else 0), dark, light)
+        val cell = grid.cell * w; val amp = h * .092f * grid.tilt * raise; var q = 0; val lit = frame.lit; val lift = frame.lift; val nears = grid.near; val us = grid.u; val vs = grid.v; val haloes = !grid.flat; val haze = if (dark) .34f else .26f
         for (i in 0 until grid.size) {
-            val a = grid.shown[i] * strength * (if (quiet > 0f) .10f + .90f * PointGrid.smooth(quiet * .35f, quiet, grid.u[i]) else 1f); if (a <= .01f) continue
-            val near = grid.near[i]; val k = frame.lit[i]; val x = grid.u[i] * w; val y = grid.v[i] * h - frame.lift[i] * amp * (.42f + .58f * near)
+            val a = alpha[i]; if (a <= .01f) continue
+            val near = nears[i]; val k = lit[i]; val x = us[i] * w; val y = vs[i] * h - lift[i] * amp * (.42f + .58f * near)
             if (x < -cell || x > w + cell || y < -cell || y > h + cell) continue
-            if (k > .06f && !grid.flat) q = quad(q, x, y, cell * near * .62f, 32f, frame.halo(i, a * k * (if (dark) .34f else .26f)))
-            q = quad(q, x, y, cell * near * (.098f + .215f * k) * 1.14f, 0f, frame.ink(i, dark, plain, a, if (light) .34f + .66f * k else 1f))
+            if (k > .06f && haloes) q = quad(q, x, y, cell * near * .62f, 2, frame.halo(i, a * k * haze))
+            q = quad(q, x, y, cell * near * (.098f + .215f * k) * 1.14f, 1, if (k == 0f) calm[i] else frame.ink(i, dark, plain, a, if (light) .34f + .66f * k else 1f))
         }
         if (q > 0) canvas.drawVertices(android.graphics.Canvas.VertexMode.TRIANGLES, q * 8, corners, 0, sprite, 0, colors, 0, order, 0, q * 6, dots)
         canvas.restore()
     }
-    private fun quad(q: Int, x: Float, y: Float, r: Float, s: Float, color: Int): Int {
-        val o = q * 8; val c = q * 4
-        corners[o] = x - r; corners[o + 1] = y - r; corners[o + 2] = x + r; corners[o + 3] = y - r; corners[o + 4] = x + r; corners[o + 5] = y + r; corners[o + 6] = x - r; corners[o + 7] = y + r
-        sprite[o] = s + .5f; sprite[o + 1] = .5f; sprite[o + 2] = s + 31.5f; sprite[o + 3] = .5f; sprite[o + 4] = s + 31.5f; sprite[o + 5] = 31.5f; sprite[o + 6] = s + .5f; sprite[o + 7] = 31.5f
+    /** [what]: 1 the point, 2 its halo. */
+    private fun quad(q: Int, x: Float, y: Float, r: Float, what: Byte, color: Int): Int {
+        val o = q * 8; val c = q * 4; val l = x - r; val t = y - r; val e = x + r; val b = y + r
+        corners[o] = l; corners[o + 1] = t; corners[o + 2] = e; corners[o + 3] = t; corners[o + 4] = e; corners[o + 5] = b; corners[o + 6] = l; corners[o + 7] = b
+        if (shows[q] != what) { shows[q] = what; val s = if (what.toInt() == 2) 32f else 0f
+            sprite[o] = s + .5f; sprite[o + 1] = .5f; sprite[o + 2] = s + 31.5f; sprite[o + 3] = .5f; sprite[o + 4] = s + 31.5f; sprite[o + 5] = 31.5f; sprite[o + 6] = s + .5f; sprite[o + 7] = 31.5f }
         colors[c] = color; colors[c + 1] = color; colors[c + 2] = color; colors[c + 3] = color; return q + 1
     }
 

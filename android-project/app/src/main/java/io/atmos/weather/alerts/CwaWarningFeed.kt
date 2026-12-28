@@ -3,6 +3,7 @@ package io.atmos.weather.alerts
 import io.atmos.weather.location.LocationLabels
 import io.atmos.weather.domain.model.GeoPoint
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.xmlpull.v1.XmlPullParser
 import android.util.Xml
@@ -20,15 +21,23 @@ object CwaWarningFeed {
     const val OFFICIAL_URL = "https://www.cwa.gov.tw/V8/C/P/Warning/FIFOWS.html"
     private const val RSS_URL = "https://www.cwa.gov.tw/rss/Data/cwa_warning.xml"
 
+    private val lock = kotlinx.coroutines.sync.Mutex()
+    private var kept: Pair<Long, List<CwaWarning>>? = null
+    /** The page, the look with the app closed and the typhoon check ask at the same moment: one reading serves them for a minute. */
+    private suspend fun read(): List<CwaWarning> = lock.withLock {
+        val now = System.currentTimeMillis(); kept?.takeIf { now - it.first in 0 until 60_000L }?.let { return@withLock it.second }
+        val conn = URL(RSS_URL).openConnection().apply {
+            connectTimeout = 9000
+            readTimeout = 9000
+            setRequestProperty("User-Agent", "thinn-khi-weather/2.0")
+        }
+        conn.getInputStream().use { input -> parse(input) }.also { kept = now to it }
+    }
+
     /** All-area official RSS for formal typhoon issuance. Do not county-filter sea warnings. */
     suspend fun fetchNational(): CwaFetchResult = withContext(Dispatchers.IO) {
         try {
-            val conn=URL(RSS_URL).openConnection().apply {
-                connectTimeout=9000
-                readTimeout=9000
-                setRequestProperty("User-Agent","thinn-khi-weather/2.0")
-            }
-            val result=conn.getInputStream().use { parse(it) }
+            val result=read()
             CwaFetchResult(result,true,"官方 RSS 已查詢；全臺警報需另核對正式發布標題")
         } catch(cancel:kotlinx.coroutines.CancellationException){throw cancel}
           catch(e:Exception) {
@@ -45,12 +54,7 @@ object CwaWarningFeed {
                 ?.replace('臺','台') ?: point?.let(LocationLabels::countyFromPoint)
                 ?: return@withContext CwaFetchResult(emptyList(), false, "無法確認所在地縣市；請重新定位")
             if (county.isBlank()) return@withContext CwaFetchResult(emptyList(), false, "尚無有效的縣市資料")
-            val conn = URL(RSS_URL).openConnection().apply {
-                connectTimeout = 9000
-                readTimeout = 9000
-                setRequestProperty("User-Agent", "thinn-khi-weather/2.0")
-            }
-            val warnings = conn.getInputStream().use { input -> parse(input) }
+            val warnings = read()
             val now = Instant.now()
             val matched = warnings.filter { warning ->
                 val haystack = (warning.title + " " + warning.summary).replace('臺','台')

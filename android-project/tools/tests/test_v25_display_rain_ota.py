@@ -24,7 +24,7 @@ class LatestPhysicsContract(unittest.TestCase):
         self.assertNotIn('ContinuousRain(',sky);self.assertIn('precipitation=false',sky)
         for page in ('ui/AppleComponents.kt','ui/ThinnAtmospherePanel.kt'):self.assertIn('weatherCollisionSurface(',src(page))
         render=src('ui/RainCollisionScene.kt')
-        for term in ('positionInWindow()','withFrameNanos','world.sparks.forEach','neckAge'):self.assertIn(term,render)
+        for term in ('positionInWindow()','awaitDecorFrame(last,DecorFrames.PARTICLES)','world.sparks.forEach','neckAge'):self.assertIn(term,render)
     def test_no_fixed_visual_frame_cap_remains(self):
         for page in ('presentation/home/WeatherSurface.kt','earthquake/SeismicWarningOverlay.kt','earthquake/SeismicLiveMapPage.kt'):
             s=src(page);self.assertNotIn('delay(33L)',s);self.assertNotIn('delay(120)',s)

@@ -105,6 +105,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.first
 import java.io.File
 import java.time.Instant
 import java.util.concurrent.Executors
@@ -455,7 +456,18 @@ internal fun CameraScreen(facts: LifeCards.SnapFacts, startTemplate: SnapRender.
             runCatching { c.cameraControl.setExposureCompensationIndex(pro.ev.coerceIn(a.evRange.lower, a.evRange.upper)) }
         else if (mode != CamMode.PRO) runCatching { c.cameraControl.setExposureCompensationIndex(0) }
     }
-    // The spirit level: how far the phone leans from upright.
+    // The spirit level: how far the phone leans from upright. The sensor says where it leans, and the line follows
+    // with every picture of the display; until 26.1.015 it moved with the sensor, some fifteen times a second.
+    var lean by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(prefs.level, mode) {
+        if (!prefs.level || mode == CamMode.AUDIO) return@LaunchedEffect
+        while (true) {
+            // A camera on a tripod needs no new pictures.
+            snapshotFlow { lean }.first { abs(it - roll) > .02f }
+            var last = withFrameNanos { it }
+            while (abs(lean - roll) > .02f) { val now = withFrameNanos { it }; roll += (lean - roll) * io.atmos.weather.ui.SensorPace.share(.25f, .06f, (now - last) / 1e9f); last = now }
+        }
+    }
     DisposableEffect(prefs.level, mode) {
         val sm = ctx.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
         val gravity = sm?.getDefaultSensor(Sensor.TYPE_GRAVITY)
@@ -465,11 +477,11 @@ internal fun CameraScreen(facts: LifeCards.SnapFacts, startTemplate: SnapRender.
                 val r = Math.toDegrees(kotlin.math.atan2(e.values[0].toDouble(), e.values[1].toDouble())).toFloat()
                 // Measure against the nearest edge, so holding the phone sideways also reads level.
                 val near = ((r + 45f + 360f) % 90f) - 45f
-                roll += (near - roll) * .25f
+                lean = near
             }
             override fun onAccuracyChanged(s: Sensor?, a: Int) {}
         }
-        sm.registerListener(l, gravity, SensorManager.SENSOR_DELAY_UI)
+        sm.registerListener(l, gravity, io.atmos.weather.ui.SensorPace.MICROS)
         onDispose { sm.unregisterListener(l) }
     }
     // Recording clock.

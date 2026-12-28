@@ -28,6 +28,7 @@ import androidx.compose.material3.*
 import io.atmos.weather.ui.AppText as Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -80,10 +81,7 @@ object SeismicSound {
     /** Bounded local-only simulation tone, never used in a real alert notification. */
     @Synchronized fun practiceLoop(context:Context) {
         stop()
-        val audio=context.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
-        val nm=context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
-        if(audio.ringerMode != android.media.AudioManager.RINGER_MODE_NORMAL ||
-            nm.currentInterruptionFilter != android.app.NotificationManager.INTERRUPTION_FILTER_ALL) return
+        if(io.atmos.weather.notifications.DoNotDisturb.silenced(context)) return
         runCatching {
             MediaPlayer.create(context,R.raw.thinn_seismic_drill_alert)?.apply {
                 isLooping=true
@@ -101,7 +99,10 @@ object SeismicSound {
 fun LocalMotionTrace(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     var enabled by remember { mutableStateOf(false) }
-    val amplitudes = remember { mutableStateListOf<Float>() }
+    val trace = remember { MotionTrace() }
+    // The trace slides with every picture of the display; the sensor only says what comes in at its right end.
+    var now by remember { mutableLongStateOf(0L) }
+    LaunchedEffect(enabled) { if (enabled) while (true) withFrameNanos { now = it } }
     var sensorAvailable by remember { mutableStateOf(true) }
     DisposableEffect(enabled, context) {
         if (!enabled) {
@@ -122,8 +123,7 @@ fun LocalMotionTrace(modifier: Modifier = Modifier) {
                     val dy = event.values[1] - gy
                     val dz = event.values[2] - gz
                     val motion = (sqrt(dx*dx + dy*dy + dz*dz) / 9.8f).coerceIn(0f, 1f)
-                    amplitudes.add(motion)
-                    if (amplitudes.size > 70) amplitudes.removeAt(0)
+                    trace.add(System.nanoTime(), motion)
                 }
             }
             if (accelerometer != null) manager.registerListener(listener, accelerometer, SensorManager.SENSOR_DELAY_UI)
@@ -136,20 +136,19 @@ fun LocalMotionTrace(modifier: Modifier = Modifier) {
                 Text("手機動態感測示意", color=Color.White, fontWeight=FontWeight.Bold, fontSize=16.sp)
                 Text("僅顯示本機加速度變化，不是地震觀測站或地震偵測器",color=Color.White.copy(alpha=.68f),fontSize=14.sp,lineHeight=16.sp)
             }
-            Switch(checked=enabled,onCheckedChange={enabled=it; if (!it) amplitudes.clear()})
+            Switch(checked=enabled,onCheckedChange={enabled=it; if (!it) trace.clear()})
         }
         Spacer(Modifier.height(9.dp))
         Box(Modifier.fillMaxWidth().height(112.dp).background(brandColor(0xFF0E271F),RoundedCornerShape(19.dp))
             .border(1.dp,ice.copy(alpha=.22f),RoundedCornerShape(19.dp))) {
-            Canvas(Modifier.fillMaxSize().padding(10.dp)) {
+            Canvas(Modifier.fillMaxSize().padding(10.dp).clipToBounds()) {
                 for (i in 1..3) drawLine(ice.copy(alpha=.12f),Offset(0f,size.height*i/4),Offset(size.width,size.height*i/4),1.dp.toPx())
-                val values = amplitudes.toList()
-                if (values.size > 1 && enabled) {
+                val at=now
+                if (trace.size > 1 && enabled) {
                     val path=Path()
-                    for (i in values.indices) {
-                        val x=size.width*i/69f
-                        val sign=if(i%2==0) 1f else -1f
-                        val y=size.height/2f + sign*values[i]*size.height*.36f
+                    for (i in 0 until trace.size) {
+                        val x=size.width*trace.place(i,at)
+                        val y=size.height/2f + trace.swing(i)*size.height*.36f
                         if(i==0) path.moveTo(x,y) else path.lineTo(x,y)
                     }
                     drawPath(path,ice,style=Stroke(2.3.dp.toPx()))

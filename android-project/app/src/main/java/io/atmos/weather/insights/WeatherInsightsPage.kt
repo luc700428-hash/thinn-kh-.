@@ -61,7 +61,7 @@ import kotlin.math.roundToInt
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal=16.dp)
             .padding(top=8.dp,bottom=132.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
             if(weather==null){Text("尚無天氣資料，請先回首頁更新。",color=p.onSurface);return@Column}
-            Text("${weather.city.name} · 更新於 ${hm.format(weather.fetchedAt)}",color=p.onSurfaceVariant,fontSize=14.sp)
+            Text("${weather.city.name} · 更新於 ${hm.format(weather.observedAt)}",color=p.onSurfaceVariant,fontSize=14.sp)
             if(stale)Text("目前是離線快取；以下建議可能已過時。",color=p.error,fontSize=15.sp)
 
             // 1. When to go out.

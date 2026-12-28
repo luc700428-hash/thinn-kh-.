@@ -55,7 +55,7 @@ internal object ReleaseStory {
             Part("會不會下雪，現在看得到", listOf("用氣溫、濕度與降水機率推估降雪機率", "陽明山、合歡山、玉山等八座山，用真實海拔計算"), "weather"),
             Part("光點臺灣，整座島都在你手上", listOf("四萬兩千個光點，排出臺灣真實的高度", "溫度、風與雨，全部來自氣象署實測", "點一下島上任何地方，看那裡現在的實測", "按鈕換成和 Dock 一樣的液態玻璃，動畫跑到螢幕最高更新率", "點哪裡，震波就從哪裡散開，算出幾秒後到你這裡"), "isle"),
             Part("把地底切開，看板塊與斷層", listOf("兩大板塊與 38 條斷層，立體呈現在你腳下", "地震一來，震央與深度即時標出來", "南北或東西切開，看它落在板塊的哪裡"), "deep"),
-            Part("通知，剛好到位", listOf("已經下起雨，也會通知你", "勿擾模式可自行關閉", "地震發生時，地牛會回到桌面小工具", "首次安裝一次問完權限，並可同步設定地震提醒")))),
+            Part("通知，剛好到位", listOf("已經下起雨，也會通知你", "半夜下雨一樣通知，手機開勿擾也照樣響", "地震發生時，地牛會回到桌面小工具", "首次安裝一次問完權限，並可同步設定地震提醒")))),
         Card("追蹤聖誕老人", "俯瞰整顆星球", listOf(
             Part(null, listOf("立體雪橇與九隻馴鹿劃過夜色", "雲海與大地在腳下向後飛掠", "向外縮放，便是發亮的地球", "聖誕老人追蹤器的雙指縮放，穩穩停在指尖", "時速、高度與經緯度即時更新"), "santa"))),
         Card("立體冒險", "從第 1 級重新開始", listOf(
@@ -119,12 +119,13 @@ private fun StoryPicture(name: String) {
     }
     val height = context.resources.displayMetrics.heightPixels.coerceAtLeast(1)
     val place = remember { mutableFloatStateOf(.5f) }
+    val page = io.atmos.weather.ui.LocalPageAnchor.current
     val come = remember { Animatable(if (still) 1f else 0f) }
     val seen by remember(height) { derivedStateOf { place.floatValue in -.3f..1.02f } }
     LaunchedEffect(picture != null, seen) { if (picture != null && seen) come.animateTo(1f, spring(.9f, 90f)) }
     val empty = MaterialTheme.colorScheme.onSurface.copy(alpha = .08f)
     Box(Modifier.fillMaxWidth().aspectRatio(1200f / 660f).clip(RoundedCornerShape(12.dp))
-        .onGloballyPositioned { place.floatValue = it.positionInWindow().y / height }
+        .onGloballyPositioned { place.floatValue = (page?.inWindow(it) ?: it.positionInWindow()).y / height }
         .drawBehind {
             drawRect(empty)
             val image = picture ?: return@drawBehind

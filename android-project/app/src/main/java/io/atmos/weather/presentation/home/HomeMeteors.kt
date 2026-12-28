@@ -65,12 +65,12 @@ internal fun HomeMeteorOverlay(condition: WeatherCondition?, night: Boolean, dat
             val vx = sx - rx; val vy = sy + .15f
             val l = hypot(vx, vy).coerceAtLeast(.01f)
             val fast = tonight.shower.speedKmS > 55
-            streaks.add(Streak(System.nanoTime() / 1_000_000, if (fast) 520L + r.nextLong(220) else 760L + r.nextLong(300),
+            streaks.add(Streak(DecorFrames.time() / 1_000_000, if (fast) 520L + r.nextLong(220) else 760L + r.nextLong(300),
                 sx, sy, vx / l, vy / l, .14f + r.nextFloat() * .12f))
             var last = 0L
             while (streaks.isNotEmpty()) {
                 last = awaitDecorFrame(last, DecorFrames.PARTICLES)
-                val now = System.nanoTime() / 1_000_000
+                val now = last / 1_000_000
                 streaks.removeAll { now - it.bornMs > it.durationMs }
                 tick = now
             }

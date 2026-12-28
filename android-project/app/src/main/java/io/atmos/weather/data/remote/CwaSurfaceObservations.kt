@@ -2,6 +2,7 @@ package io.atmos.weather.data.remote
 
 import android.content.Context
 import android.util.AtomicFile
+import io.atmos.weather.data.DataPace
 import io.atmos.weather.domain.model.WeatherCity
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -11,12 +12,10 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.File
-import java.net.URL
 import java.time.Instant
 import java.time.OffsetDateTime
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
-import javax.net.ssl.HttpsURLConnection
 import kotlin.math.*
 
 data class SurfaceObservation(val id:String,val name:String,val lon:Double,val lat:Double,val altitude:Double,
@@ -24,47 +23,76 @@ data class SurfaceObservation(val id:String,val name:String,val lon:Double,val l
     val direction:Int?,val description:String?,val distanceKm:Double=0.0,
     val visibilityKm:Double?=null,val uvIndex:Double?=null)
 
-/** Fresh, nearby WGS84 station readings. Distant/higher, missing and stale stations cannot override a city. */
+/**
+ * Fresh, nearby WGS84 station readings. Distant/higher, missing and stale stations cannot override a city.
+ * The file of all 361 stations (0.7 MB) is loaded once; after that a look loads the lines of the station next to one,
+ * 7 KB, so looking every ten minutes costs less than every half hour did (26.1.016).
+ */
 class CwaSurfaceObservations(context:Context) {
     private val cacheFile=File(context.applicationContext.cacheDir,"cwa_surface_v2.json.gz")
-    private val lock=Mutex()
+    private val lock=Mutex();private val file=CwaFile(SOURCE_URL,3_000_000)
+    private val stations=CwaParts(file,File(context.applicationContext.cacheDir,"cwa_surface_places.txt"))
     private var cached:List<SurfaceObservation> = emptyList()
-    private var fetchedAt=0L;private var attemptedAt=0L
+    private var fetchedAt=0L;private var attemptedAt=0L;private var tag:String?=null
+    private val parts=HashMap<String,Pair<Long,SurfaceObservation?>>()
     suspend fun nearest(city:WeatherCity,elevation:Double?,now:Instant):SurfaceObservation?=withContext(Dispatchers.IO) {
         if(!city.name.contains("台灣")&&!city.name.contains("臺灣"))return@withContext null
         if(elevation==null||!elevation.isFinite())return@withContext null
-        choose(load(now),city.coordinate.latitude,city.coordinate.longitude,elevation,now)
+        val lat=city.coordinate.latitude;val lon=city.coordinate.longitude
+        choose(lock.withLock {near(lat,lon,15.0,elevation,now)?:whole(now)},lat,lon,elevation,now)
     }
     /** For sources without an elevation (CWA township forecasts): the closest fresh station. */
     suspend fun nearestStation(city:WeatherCity,now:Instant):SurfaceObservation?=withContext(Dispatchers.IO) {
-        chooseNearest(load(now),city.coordinate.latitude,city.coordinate.longitude,now)
+        val lat=city.coordinate.latitude;val lon=city.coordinate.longitude
+        chooseNearest(lock.withLock {near(lat,lon,12.0,null,now)?:whole(now)},lat,lon,now)
     }
     /** Every station of the last reading, for the island in points of light. */
-    suspend fun all(now:Instant):List<SurfaceObservation> =withContext(Dispatchers.IO) {load(now).filter {now.epochSecond-it.at.epochSecond in -120L..3600L}}
-    private suspend fun load(now:Instant):List<SurfaceObservation> {
+    suspend fun all(now:Instant):List<SurfaceObservation> =withContext(Dispatchers.IO) {lock.withLock {whole(now)}.filter {now.epochSecond-it.at.epochSecond in -120L..3600L}}
+
+    /** The stations next to here, read out of the file one by one; null when that cannot be done and the whole file is needed. */
+    private fun near(lat:Double,lon:Double,within:Double,elevation:Double?,now:Instant):List<SurfaceObservation>? {
         val time=now.toEpochMilli()
-        return lock.withLock {
-            if(cached.isEmpty()&&cacheFile.exists()&&time-cacheFile.lastModified() in 0..600_000L) {
-                cached=runCatching {GZIPInputStream(cacheFile.inputStream()).use {parse(readBounded(it,3_000_000))}}.getOrDefault(emptyList())
-                if(cached.isNotEmpty())fetchedAt=cacheFile.lastModified()
+        if(cached.isNotEmpty()&&!DataPace.newer(fetchedAt,time))return cached
+        if(!stations.ready(time))return null
+        val here=stations.places.map {it to distanceKm(lat,lon,it.lat,it.lon)}.filter {(p,d)->d<=within&&(elevation==null||abs(p.altitude-elevation)<=200)}.sortedBy {it.second}.take(4)
+        val found=ArrayList<SurfaceObservation>()
+        for((p,_) in here) {
+            val seen=parts[p.id]?.takeIf {!DataPace.newer(it.first,time)}
+            val o=if(seen!=null)seen.second else {
+                val entry=(try {stations.read(p)}catch(_:Exception){null})?:return null
+                runCatching {parse(entry).firstOrNull()}.getOrNull().also {parts[p.id]=time to it}
             }
-            if(time-fetchedAt>=600_000L&&time-attemptedAt>=30_000L) {
-                attemptedAt=time
-                try {
-                    val raw=download();val parsed=parse(raw)
+            if(o!=null){found+=o;if(now.epochSecond-o.at.epochSecond in -120L..1800L)break}
+        }
+        return found
+    }
+    private fun whole(now:Instant):List<SurfaceObservation> {
+        val time=now.toEpochMilli()
+        if(cached.isEmpty()&&cacheFile.exists()&&!DataPace.newer(cacheFile.lastModified(),time)) {
+            cached=runCatching {GZIPInputStream(cacheFile.inputStream()).use {parse(readBounded(it,3_000_000))}}.getOrDefault(emptyList())
+            if(cached.isNotEmpty())fetchedAt=cacheFile.lastModified()
+        }
+        if((cached.isEmpty()||DataPace.newer(fetchedAt,time))&&time-attemptedAt !in 0L until 30_000L) {
+            attemptedAt=time
+            try {
+                val answer=file.read(tag=tag.takeIf{cached.isNotEmpty()})
+                if(answer.same)fetchedAt=time else {
+                    val raw=String(answer.bytes,Charsets.UTF_8);val parsed=parse(raw)
                     if(parsed.isNotEmpty()) {
-                        cached=parsed;fetchedAt=time
+                        cached=parsed;fetchedAt=time;tag=answer.tag
+                        parts.clear();stations.note(answer.bytes,parsed.map {CwaParts.Place(it.id,it.lat,it.lon,it.altitude,0)},time)
                         runCatching {
-                            val bytes=ByteArrayOutputStream().also {out->GZIPOutputStream(out).use{it.write(raw.toByteArray(Charsets.UTF_8))}}.toByteArray()
+                            val bytes=ByteArrayOutputStream().also {out->GZIPOutputStream(out).use{it.write(answer.bytes)}}.toByteArray()
                             val atomic=AtomicFile(cacheFile);val stream=atomic.startWrite()
                             try {stream.write(bytes);atomic.finishWrite(stream)}catch(e:Exception){atomic.failWrite(stream);throw e}
                             cacheFile.setLastModified(time)
                         }
                     }
-                } catch(cancel:CancellationException){throw cancel}
-                  catch(_:Exception){/* The forecast remains usable when observations cannot be fetched. */}
-            };cached
+                }
+            } catch(cancel:CancellationException){throw cancel}
+              catch(_:Exception){/* The forecast remains usable when observations cannot be fetched. */}
         }
+        return cached
     }
     companion object {
         // O-A0003-001: CWA weather stations, every 10 minutes, with visibility and UV.
@@ -131,24 +159,5 @@ class CwaSurfaceObservations(context:Context) {
         }
         /** CWA now answers the file API with a 302 to its public S3 copy; follow only that host. */
         const val MIRROR_HOST="cwaopendata.s3.ap-northeast-1.amazonaws.com"
-        private fun download():String {
-            var url=URL(SOURCE_URL)
-            repeat(2) {
-                val c=url.openConnection() as HttpsURLConnection
-                c.connectTimeout=6000;c.readTimeout=10000;c.instanceFollowRedirects=false
-                c.setRequestProperty("Accept","application/json")
-                try {
-                    val code=c.responseCode
-                    if(code in 301..308) {
-                        val next=URL(url,c.getHeaderField("Location")?:error("CWA redirect without location"))
-                        check(next.protocol=="https"&&next.host==MIRROR_HOST){"Unexpected CWA redirect"}
-                        url=next;return@repeat
-                    }
-                    check(code==200&&c.contentLengthLong<=3_000_000)
-                    return c.inputStream.use{readBounded(it,3_000_000)}
-                } finally{c.disconnect()}
-            }
-            error("CWA observation redirect loop")
-        }
     }
 }

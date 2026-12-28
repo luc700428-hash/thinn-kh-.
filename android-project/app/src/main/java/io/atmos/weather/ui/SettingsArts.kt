@@ -34,7 +34,7 @@ enum class SettingsArtKind { LANGUAGE, THEME, READING, SOUND, ACCESSIBILITY, DOC
 private val fine = 9.dp
 
 @Composable fun SettingsArt(kind: SettingsArtKind, modifier: Modifier = Modifier, fontScale: Float = 1f, fontWeight: Float = 400f,
-                            refreshMinutes: Int = 30, reduceMotion: Boolean = false, reduceTransparency: Boolean = false, dock: String = "right") {
+                            refreshMinutes: Int = io.atmos.weather.data.DataPace.WEATHER, reduceMotion: Boolean = false, reduceTransparency: Boolean = false, dock: String = "right") {
     val m = modifier.semantics { contentDescription = trd("示意動畫") }
     when (kind) {
         SettingsArtKind.LANGUAGE -> LanguageArt(m)

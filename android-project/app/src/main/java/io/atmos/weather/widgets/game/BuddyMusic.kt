@@ -72,9 +72,11 @@ internal object BuddyMusic {
         var lost = false; var away = false; val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN).setAudioAttributes(attributes).setOnAudioFocusChangeListener({ k -> when (k) { AudioManager.AUDIOFOCUS_LOSS -> lost = true; AudioManager.AUDIOFOCUS_LOSS_TRANSIENT, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> away = true; AudioManager.AUDIOFOCUS_GAIN -> away = false } }, android.os.Handler(android.os.Looper.getMainLooper())).build()
         if (audio.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return
         val format = AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setSampleRate(RATE).setChannelMask(AudioFormat.CHANNEL_OUT_STEREO).build(); val least = AudioTrack.getMinBufferSize(RATE, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_FLOAT); val track = AudioTrack.Builder().setAudioAttributes(attributes).setAudioFormat(format).setTransferMode(AudioTrack.MODE_STREAM).setBufferSizeInBytes(maxOf(least, BLOCK * 8 * 6)).build()
-        val decks = ArrayList<Deck>(); val failed = HashSet<Tune>(); val raw = ShortArray(BLOCK * 4); val mix = FloatArray(BLOCK * 2); var master = 0f; var quiet = 0; var playing = false; val step = BLOCK / RATE.toFloat()
+        val decks = ArrayList<Deck>(); val failed = HashSet<Tune>(); val raw = ShortArray(BLOCK * 4); val mix = FloatArray(BLOCK * 2); var master = 0f; var quiet = 0; var playing = false; var silent = false; var look = 0; val step = BLOCK / RATE.toFloat()
         try { while (!lost) {
-            val want = wanted(); val heard = want != null && awake && !away && loud > .005f && audio.ringerMode == AudioManager.RINGER_MODE_NORMAL
+            // The switch at the phone's side is asked about once in a while, not for every block.
+            if (--look < 0) { silent = io.atmos.weather.notifications.DoNotDisturb.silenced(ctx); look = 12 }
+            val want = wanted(); val heard = want != null && awake && !away && loud > .005f && !silent
             // Nobody has asked for a while: everything is put away until somebody does again.
             if (!heard && master <= .001f) { if (playing) { track.pause(); playing = false }; if (want == null && ++quiet > 12) break; if (loud <= .005f) break; Thread.sleep(60); continue }; quiet = 0
             if (want != null && heard && decks.lastOrNull()?.tune != want.first && want.first !in failed) { val back = decks.firstOrNull { it.tune == want.first }; if (back != null) { decks.remove(back); decks += back } else runCatching { Deck(ctx, want.first) }.onSuccess { decks += it }.onFailure { failed += want.first }; while (decks.size > 3) decks.removeAt(0).close() }

@@ -39,6 +39,17 @@ class HighRefreshWindowTest {
         } finally{controller.pause().stop().destroy()}
     }
 
+    /** 26.1.016: a map or a world in 3D joins a page long after its window has asked. */
+    @Test fun aViewThatJoinsLaterAsksForTheSameRate() {
+        val controller=Robolectric.buildActivity(Activity::class.java).setup()
+        try {
+            val activity=controller.get();val root=FrameLayout(activity);activity.setContentView(root)
+            HighRefreshWindow.setHighRefresh(activity,true);HighRefreshWindow.apply(activity.window,root)
+            val later=TextView(activity);root.addView(later);HighRefreshWindow.joined(root)
+            if(Build.VERSION.SDK_INT>=35)assertEquals(root.requestedFrameRate,later.requestedFrameRate,0f)
+        } finally{controller.pause().stop().destroy()}
+    }
+
     @Test fun switchedOffTheSystemChoosesTheRefreshRate() {
         val controller=Robolectric.buildActivity(Activity::class.java).setup()
         try {

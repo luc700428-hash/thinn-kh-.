@@ -1,5 +1,7 @@
 package io.atmos.weather.comfort
 
+import io.atmos.weather.data.remote.CwaFile
+import io.atmos.weather.data.remote.CwaParts
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -112,6 +114,18 @@ object RainGauges {
         val raining = nearest.past10MinMm >= TIP_MM || wet.size >= 2
         val (gauge, km) = if (raining) (if (nearest.past10MinMm >= TIP_MM) nearest to nearestKm else wet.first()) else nearest to nearestKm
         return Observed(raining, if (raining) gauge.past10MinMm * 6 else 0.0, gauge.name, km, gauge.at)
+    }
+
+    /** The gauge next door, and the one that has to agree with it. */
+    private const val DOOR_KM = 3.0
+    private const val AGREE_KM = 5.0
+    /**
+     * 26.1.015: the nearest gauge and another one close by both measured rain in the same ten minutes. One
+     * wet gauge says little about the next village (right in 37 % of the cases); two that agree say more.
+     */
+    fun agree(gauges: List<Gauge>, lat: Double, lon: Double, now: Instant): Boolean {
+        val near = gauges.filter { now.epochSecond - it.at.epochSecond in -120L..FRESH_SECONDS }.map { it to distanceKm(lat, lon, it.lat, it.lon) }.filter { it.second <= AGREE_KM }.sortedBy { it.second }
+        return near.size >= 2 && near[0].second <= DOOR_KM && near[0].first.past10MinMm >= TIP_MM && near.drop(1).any { it.first.past10MinMm >= TIP_MM }
     }
 
     fun distanceKm(lat: Double, lon: Double, y: Double, x: Double): Double {
@@ -239,7 +253,18 @@ object RainGauges {
     private var fields: List<Field> = emptyList()
     /** Where the last few readings are kept between runs (set by the app and the notification worker). */
     @Volatile private var store: java.io.File? = null
-    fun attach(context: android.content.Context) { if (store == null) store = java.io.File(context.applicationContext.filesDir, "rain_gauge_fields.json") }
+    fun attach(context: android.content.Context) { if (store == null) { store = java.io.File(context.applicationContext.filesDir, "rain_gauge_fields.json"); parts = CwaParts(CwaFile(SOURCE_URL, LIMIT), java.io.File(context.applicationContext.cacheDir, "rain_gauge_places.txt")) } }
+    @Volatile private var parts: CwaParts? = null
+
+    /**
+     * Whether the gauges next door (up to three within [NEAR_KM]) are all dry, read one by one: 7 KB each, where
+     * the file of all 1335 is 1.8 MB. Null when that cannot be told.
+     */
+    suspend fun nextDoorDry(lat: Double, lon: Double, now: Instant = Instant.now()): Boolean? = withContext(Dispatchers.IO) { lock.withLock {
+        val all = parts?.takeIf { it.ready(now.toEpochMilli()) } ?: return@withLock null
+        val near = all.places.map { it to distanceKm(lat, lon, it.lat, it.lon) }.filter { it.second <= NEAR_KM }.sortedBy { it.second }.take(3); if (near.isEmpty()) return@withLock null
+        near.all { (p, _) -> val g = runCatching { all.read(p)?.let { parse(it).firstOrNull() } }.getOrNull()?.takeIf { now.epochSecond - it.at.epochSecond in -120L..FRESH_SECONDS } ?: return@withLock null; g.past10MinMm < TIP_MM && g.pastHourMm < TIP_MM }
+    } }
 
     private fun loadFields(): List<Field> = runCatching {
         val f = store?.takeIf { it.isFile && it.length() < 2_000_000 } ?: return emptyList()
@@ -286,7 +311,7 @@ object RainGauges {
             if (fields.isEmpty()) fields = loadFields()
             if (t - fetchedAt >= 3 * 60_000L && t - attemptedAt >= 60_000L) {
                 attemptedAt = t
-                download()?.let { raw -> if (raw == SAME) { fetchedAt = t; null } else raw }?.let { raw -> runCatching { parse(raw) }.getOrNull()?.takeIf { it.isNotEmpty() } }
+                download()?.let { raw -> if (raw == SAME) { fetchedAt = t; null } else raw }?.let { raw -> runCatching { parse(raw) }.getOrNull()?.takeIf { it.isNotEmpty() }?.also { l -> parts?.note(raw.toByteArray(), l.map { CwaParts.Place(it.id, it.lat, it.lon, 0.0, 0) }, t) } }
                     ?.let { list ->
                         cached = list; fetchedAt = t
                         fieldOf(list)?.let { field ->

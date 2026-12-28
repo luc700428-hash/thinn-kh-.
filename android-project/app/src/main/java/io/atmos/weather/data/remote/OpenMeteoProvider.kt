@@ -14,7 +14,8 @@ class OpenMeteoProvider(
     private val api: OpenMeteoApi,
     private val airQuality: OpenMeteoAirQualityApi,
     private val clock:Clock=Clock.systemUTC(),
-    private val observations:CwaSurfaceObservations?=null
+    private val observations:CwaSurfaceObservations?=null,
+    private val kept:KeptAnswers?=null
 ) : WeatherProvider {
     override val id = "open-meteo"
 
@@ -59,7 +60,7 @@ class OpenMeteoProvider(
         }
         // Air quality comes from a different service: weather must still work if this fails.
         val air = try {
-            airQuality.currentAir(city.coordinate.latitude, city.coordinate.longitude).current
+            airQuality.now(city.coordinate, kept, clock.millis())
         } catch (cancel: CancellationException) { throw cancel }
           catch (_: Exception) { null }
         val observed=observations?.nearest(city,response.elevation,clock.instant())

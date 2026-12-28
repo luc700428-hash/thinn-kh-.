@@ -29,7 +29,7 @@ class PhoneDockProportionRenderingTest:TabletDockFixture(){
                     AppGlassNavigation(selected,{selected=it},Modifier.align(Alignment.BottomCenter).padding(bottom=24.dp).testTag("actual-phone-dock"))
                 }
             }){view,_->
-                for(label in listOf("天氣","地震","工具","設定")){
+                for(label in listOf("天氣","平安","臺灣","設定")){
                     tapVisible(view,label)
                     val dock=tagged(view,"actual-phone-dock").boundsInRoot
                     val lens=tagged(view,"dock-selection-lens").boundsInRoot

@@ -66,17 +66,19 @@ import java.time.format.DateTimeFormatter
  */
 @Composable fun CitySearchSheet(selected:WeatherCity,saved:List<WeatherCity>,results:List<WeatherCity>,
     searching:Boolean,searchError:String?,locationFeedback:LocationFeedback,onLocate:()->Unit,
-    onQuery:(String)->Unit,onSelect:(WeatherCity)->Unit,onRemove:(String)->Unit,onClose:()->Unit) {
+    onQuery:(String)->Unit,onSelect:(WeatherCity)->Unit,onRemove:(String)->Unit,onClose:()->Unit,
+    /** Opened to look for something: the field is ready at once. */ searchFirst:Boolean=false,/** Opens a feature or a setting that was found. */ onOpen:((String)->Unit)?=null) {
     WorkspaceSearchDialog(onDismissRequest=onClose,properties=DialogProperties(usePlatformDefaultWidth=false)) {
         AppSystemBars(MaterialTheme.colorScheme.background.red<.5f)
-        PlacesPage(selected,saved,results,searching,searchError,locationFeedback,onLocate,onQuery,onSelect,onRemove,onClose)
+        PlacesPage(selected,saved,results,searching,searchError,locationFeedback,onLocate,onQuery,onSelect,onRemove,onClose,searchFirst=searchFirst,onOpen=onOpen)
     }
 }
 
 /** The places page itself (inside the dialog; drawn on its own in tests). */
 @Composable internal fun PlacesPage(selected:WeatherCity,saved:List<WeatherCity>,results:List<WeatherCity>,
     searching:Boolean,searchError:String?,locationFeedback:LocationFeedback,onLocate:()->Unit,
-    onQuery:(String)->Unit,onSelect:(WeatherCity)->Unit,onRemove:(String)->Unit,onClose:()->Unit,initialQuery:String="") {
+    onQuery:(String)->Unit,onSelect:(WeatherCity)->Unit,onRemove:(String)->Unit,onClose:()->Unit,initialQuery:String="",
+    searchFirst:Boolean=false,onOpen:((String)->Unit)?=null) {
     val context=LocalContext.current;val palette=MaterialTheme.colorScheme
     val focus=LocalFocusManager.current;val focusRequester=remember{FocusRequester()}
     var query by rememberSaveable{mutableStateOf(initialQuery)};var submitted by remember{mutableStateOf("")}
@@ -86,6 +88,11 @@ import java.time.format.DateTimeFormatter
     var history by remember{mutableStateOf(RecentSearchStore.read(context))}
     val weather=remember{mutableStateMapOf<String,PlaceNow>()}
     val searchingMode=query.isNotBlank()||focused
+    // One search for everything: places, features, settings and reminders.
+    val taiwanHere=remember(selected){io.atmos.weather.location.Region.of(selected.coordinate.latitude,selected.coordinate.longitude)==io.atmos.weather.location.Region.Area.TAIWAN}
+    val openFound:(String)->Unit={way->if(query.isNotBlank())RecentSearchStore.record(context,query);onOpen?.invoke(way)}
+    val features=remember(query,taiwanHere,onOpen!=null){if(onOpen!=null)io.atmos.weather.melt.MeltIndex.find(query,taiwanHere).size else 0}
+    LaunchedEffect(Unit) {if(searchFirst&&initialQuery.isEmpty()){delay(320);runCatching{focusRequester.requestFocus()}}}
     // A search that led somewhere is remembered, so it can be repeated with one tap.
     val choose:(WeatherCity)->Unit={city->if(query.isNotBlank())RecentSearchStore.record(context,query);onSelect(city)}
     LaunchedEffect(query) {if(query.isBlank()){submitted="";onQuery("")}else {delay(280);if(submitted!=query.trim()){submitted=query.trim();onQuery(submitted)}}}
@@ -125,7 +132,7 @@ import java.time.format.DateTimeFormatter
                         keyboardOptions=KeyboardOptions(imeAction=ImeAction.Search),
                         keyboardActions=KeyboardActions(onSearch={submitted=query.trim();onQuery(submitted);RecentSearchStore.record(context,submitted);history=RecentSearchStore.read(context);focus.clearFocus()}),
                         modifier=Modifier.weight(1f).padding(vertical=13.dp).focusRequester(focusRequester).onFocusChanged{focused=it.isFocused},
-                        decorationBox={inner->Box {if(query.isEmpty())Text("搜尋城市、鄉鎮、景點或座標",color=palette.onSurfaceVariant,fontSize=17.sp,maxLines=1,overflow=TextOverflow.Ellipsis);inner()}})
+                        decorationBox={inner->Box {if(query.isEmpty())Text(if(onOpen!=null)"搜尋地點、功能或設定" else "搜尋城市、鄉鎮、景點或座標",color=palette.onSurfaceVariant,fontSize=17.sp,maxLines=1,overflow=TextOverflow.Ellipsis);inner()}})
                     if(query.isNotEmpty())Box(Modifier.size(22.dp).clip(CircleShape).background(palette.onSurfaceVariant.copy(alpha=.45f)).clickable{query=""},contentAlignment=Alignment.Center) {
                         Icon(Icons.Rounded.Close,trd("清除搜尋"),tint=palette.surface,modifier=Modifier.size(15.dp))
                     }
@@ -140,8 +147,9 @@ import java.time.format.DateTimeFormatter
             }
             LazyColumn(Modifier.fillMaxWidth().weight(1f),contentPadding=PaddingValues(start=16.dp,end=16.dp,top=6.dp,bottom=28.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
                 if(query.isNotBlank()) {
+                    if(onOpen!=null)io.atmos.weather.melt.MeltPlaces.found(this,query,taiwanHere,openFound)
                     if(searching&&shown.isEmpty()) items(5,key={"skeleton-$it"}){SkeletonRow(it)}
-                    else if(shown.isEmpty()) item(key="empty"){NoPlaceFound(query.trim())}
+                    else if(shown.isEmpty()) {if(features==0)item(key="empty"){NoPlaceFound(query.trim())}}
                     else {
                         item(key="count"){Text("共 ${shown.size} 個地點",color=palette.onSurfaceVariant,fontSize=14.sp,modifier=Modifier.padding(start=4.dp,top=2.dp))}
                         // With 全部, Taiwan and the rest of the world each get their own group (best match first within each).
@@ -162,6 +170,7 @@ import java.time.format.DateTimeFormatter
                 } else if(focused) {
                     // Typing has not started: what was searched before, and some ideas.
                     item(key="suggest"){SearchSuggestions(history,{query=it},{RecentSearchStore.clear(context);history=emptyList()})}
+                    if(onOpen!=null)io.atmos.weather.melt.MeltPlaces.ideas(this,taiwanHere,openFound)
                 } else {
                     item(key="locate"){CurrentLocationCard(locationFeedback,onLocate)}
                     item(key="saved-title"){SectionTitle("我的地點",if(saved.size>1)"左滑可移除" else null)}
@@ -171,6 +180,7 @@ import java.time.format.DateTimeFormatter
                             PlaceWeatherCard(city,(weather[PlacePreview.key(city.coordinate)]?:PlacePreview.cached(city.coordinate)),city.id==selected.id){onSelect(city)}
                         }
                     }
+                    if(onOpen!=null)io.atmos.weather.melt.MeltPlaces.below(this,openFound)
                     if(recentOnly.isNotEmpty()) {
                         item(key="recent-title"){SectionTitle("最近查看",action="清除"){RecentCityStore.clear(context);recent=emptyList()}}
                         item(key="recent") {

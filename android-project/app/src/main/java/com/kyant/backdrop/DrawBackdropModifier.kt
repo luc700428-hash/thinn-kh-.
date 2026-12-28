@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.neverEqualPolicy
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.Shape
@@ -172,6 +173,7 @@ private class DrawBackdropElement(
     }
 
     override fun update(node: DrawBackdropNode) {
+        if (node.backdrop != backdrop) node.place = null
         node.backdrop = backdrop
         node.shapeProvider = shapeProvider
         node.effects = effects
@@ -256,6 +258,9 @@ private class DrawBackdropNode(
 
     private var layoutCoordinates: LayoutCoordinates? by mutableStateOf(null, neverEqualPolicy())
 
+    /** Where the glass lay when it was last drawn (see [Backdrop.placeOf]). */
+    var place: Any? = null
+
     private var padding by mutableFloatStateOf(0f)
 
     private val recordBackdropBlock: (DrawScope.() -> Unit) = {
@@ -335,7 +340,11 @@ private class DrawBackdropNode(
     override fun onGloballyPositioned(coordinates: LayoutCoordinates) {
         if (coordinates.isAttached) {
             if (backdrop.isCoordinatesDependent) {
-                layoutCoordinates = coordinates
+                val now = backdrop.placeOf(coordinates)
+                if (now == null || now != place || Snapshot.withoutReadObservation { layoutCoordinates } !== coordinates) {
+                    place = now
+                    layoutCoordinates = coordinates
+                }
             } else {
                 if (layoutCoordinates != null) {
                     layoutCoordinates = null
@@ -381,6 +390,7 @@ private class DrawBackdropNode(
 
         effectScope.reset()
         layoutCoordinates = null
+        place = null
         exportedBackdrop?.layerCoordinates = null
     }
 }

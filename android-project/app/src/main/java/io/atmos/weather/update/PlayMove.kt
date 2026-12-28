@@ -41,6 +41,7 @@ object PlayMove {
         val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
         if (!nm.areNotificationsEnabled()) return
         nm.createNotificationChannel(NotificationChannel(CHANNEL, io.atmos.weather.ui.I18n.t("App 消息"), NotificationManager.IMPORTANCE_DEFAULT))
+        io.atmos.weather.notifications.DoNotDisturb.letThrough(ctx)
         val tap = PendingIntent.getActivity(ctx, 3301, playListing(ctx), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val note = NotificationCompat.Builder(ctx, CHANNEL).setSmallIcon(R.drawable.ic_stat_download)
             .setContentTitle(io.atmos.weather.ui.I18n.t("thinn-khì 已上架 Google Play"))

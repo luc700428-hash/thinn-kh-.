@@ -83,6 +83,7 @@ object AlightReminder {
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (nm.getNotificationChannel("train_alight") == null)
             nm.createNotificationChannel(NotificationChannel("train_alight", io.atmos.weather.ui.I18n.t("下車提醒"), NotificationManager.IMPORTANCE_HIGH).apply { enableVibration(true) })
+        io.atmos.weather.notifications.DoNotDisturb.letThrough(ctx)
         val open = android.app.PendingIntent.getActivity(ctx, 8101, Intent(ctx, TrainActivity::class.java), android.app.PendingIntent.FLAG_IMMUTABLE)
         runCatching {
             nm.notify(8101, io.atmos.weather.notifications.NotificationText.localized(NotificationCompat.Builder(ctx, "train_alight").setSmallIcon(io.atmos.weather.R.drawable.ic_stat_weather)

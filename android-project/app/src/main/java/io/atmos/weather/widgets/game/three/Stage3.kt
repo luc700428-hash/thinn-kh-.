@@ -18,6 +18,7 @@ import android.view.TextureView
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,14 +39,15 @@ import kotlin.math.min
 import kotlin.math.sqrt
 
 /**
- * Faces that never stand still: each is painted again and again beside the stage's thread, twenty times
- * a second, and handed over when it is done.
+ * Faces that never stand still: each is painted again and again beside the stage's thread, and handed over
+ * when it is done. The world, the head and its turning go on with every picture whatever a face is doing.
  */
 internal class LiveFaces : Faces3 {
     private class One(val size: Int, val cue: FaceCue) : Faces3.Live { override var id = 0; val done = AtomicReference<Bitmap?>(null); val busy = AtomicBoolean(false); var wait = 0f; var sheet: Bitmap? = null
         private val flow = MienFlow(); private var since = 0f; private var fresh = true
-        /** A face that moves is painted thirty times a second, one that only looks fifteen: nobody sees the difference, the phone does. */
-        override fun next(dt: Float) { wait -= dt; since += dt; if (wait > 0f || !busy.compareAndSet(false, true)) return; val gone = since; since = 0f; painters.execute { val b = sheet ?: Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also { sheet = it }; if (runCatching { paint(b, gone) }.onFailure { Log.w("Stage3", "face", it) }.isSuccess) done.set(b) else busy.set(false) }; wait = if (flow.age < .8f || flow.blink > 0f || flow.shake > .01f) .031f else .058f }
+        @Volatile private var took = 0f
+        /** A blink is over in a seventh of a second, so a face that moves is painted sixty times a second and one that only looks thirty; half of that on a phone that has none to spare, and never faster than half the painter's time. */
+        override fun next(dt: Float) { wait -= dt; since += dt; if (wait > 0f || !busy.compareAndSet(false, true)) return; val gone = since; since = 0f; painters.execute { val from = System.nanoTime(); val b = sheet ?: Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also { sheet = it }; if (runCatching { paint(b, gone) }.onFailure { Log.w("Stage3", "face", it) }.isSuccess) { took = (System.nanoTime() - from) / 1e9f; done.set(b) } else busy.set(false) }; wait = ((if (flow.age < .8f || flow.blink > 0f || flow.shake > .01f) .0155f else .031f) * (if (Engine3.spare) 1f else 1.9f)).coerceAtLeast(took * 2f).coerceAtMost(.058f) }
         private fun paint(b: Bitmap, dt: Float) { val look = cue.look as? Look ?: Look(); val n = cue.feel; val want = Mien.named(n).let { m -> if (cue.talk) m.talking() else m }; if (fresh) { fresh = false; flow.set(want) } else flow.update(want, dt.coerceAtMost(.12f)); if (cue.hero) FaceArt.hero(b, look, want, flow, cue.time, cue.lx, cue.ly, cue.detail, cue.hair) else { val m = if (n == null) BuddyFace.entries.firstOrNull { it.name == cue.moving } else null; FaceArt.spirit(b, look, want, flow, m, cue.time, cue.lx, cue.ly, cue.detail, cue.middle) } } }
     private val all = ArrayList<One>(); private var bytes: ByteBuffer? = null; private var turn = 0
     override fun live(size: Int, cue: FaceCue): Faces3.Live = One(size, cue).also { all += it }
@@ -68,10 +70,10 @@ internal object Engine3 {
     private var display: EGLDisplay? = null; private var context: EGLContext? = null; private var config: EGLConfig? = null; private var tiny: EGLSurface? = null; private var painter: Painter? = null; private var gl: Gl? = null; private var app: Context? = null
     /** A stage of the game is open: nothing else may use the chip meanwhile. */ @Volatile var busy = false; private set
     private val stages = ArrayList<Stage>(); private var ticking = false; private var last = 0L; private var fails = 0
-    /** How finely the world is painted: steps down when the chip cannot keep up. */
-    @Volatile var fine = 0f; private var slow = 0f; private var calm = 0f; private var good = 0f; private var tries = 0; private var beat = 1f / 60f
-    /** The chip cannot fill every beat of a fast screen even when painting coarsely: every second beat then, evenly, which looks far calmer than one long and one short. */
-    private var half = false; private var odd = false; private var late = 1f; private const val FLOOR = .62f
+    /** What the phone keeps up with; the world is painted by it. */
+    private val pace = StagePace(); /** The phone has time left over. */ internal val spare: Boolean get() = pace.step == 0; private var known = false; private var odd = false
+    /** Tells the phone how long a picture may take, so that it does not clock down to half the rate. */
+    private var hint: android.os.PerformanceHintManager.Session? = null; private var asked = 0L
 
     class Stage(val world: World3, private val opaque: Boolean) {
         internal var surface: EGLSurface? = null; internal var texture: SurfaceTexture? = null; internal var w = 0; internal var h = 0; internal var generation = 0; internal var shown = 0; internal var faces = LiveFaces(); internal val todo = ConcurrentLinkedQueue<() -> Unit>()
@@ -107,30 +109,31 @@ internal object Engine3 {
     private fun close() { painter = null; if (display != null) { EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT); for (s in stages) if (s.surface != null) { EGL14.eglDestroySurface(display, s.surface); s.surface = null }; if (tiny != null) EGL14.eglDestroySurface(display, tiny); if (context != null) EGL14.eglDestroyContext(display, context); EGL14.eglReleaseThread() }; context = null; tiny = null; display = null; ui.post { ready = false } }
 
     private fun tick() { if (!ticking) { ticking = true; last = 0L; Choreographer.getInstance().postFrameCallback(frame) } }
-    private val frame = object : Choreographer.FrameCallback { override fun doFrame(now: Long) { val s = stages.firstOrNull { it.surface != null && it.shown < 2 && it.w > 1 && it.h > 1 } ?: stages.lastOrNull { it.surface != null }; if (s == null) { ticking = false; return }; Choreographer.getInstance().postFrameCallback(this); if (!s.running && s.shown > 2) { last = 0L; return }; if ((half || io.atmos.weather.ui.FluidMotion.busy) && s.shown > 2) { odd = !odd; if (odd) return }
-        val dt = if (last == 0L) 1f / 60f else (now - last) / 1e9f; last = now; runCatching { draw(s, dt) }.onFailure { Log.e(TAG, "frame", it); if (++fails > 3) { fail(); close() } } } }
+    private val frame = object : Choreographer.FrameCallback { override fun doFrame(now: Long) { val s = stages.firstOrNull { it.surface != null && it.shown < 2 && it.w > 1 && it.h > 1 } ?: stages.lastOrNull { it.surface != null }; if (s == null) { ticking = false; return }; Choreographer.getInstance().postFrameCallback(this); // While a page travels the world rests with everything else, and goes on from the same moment.
+        if ((!s.running || io.atmos.weather.ui.DecorFrames.atRest) && s.shown > 2) { last = 0L; return }; if (pace.half && s.shown > 2) { odd = !odd; if (odd) return }
+        val dt = if (last == 0L) pace.beat else (now - last) / 1e9f; last = now; runCatching { val from = System.nanoTime(); draw(s, dt); tell(System.nanoTime() - from) }.onFailure { Log.e(TAG, "frame", it); if (++fails > 3) { fail(); close() } } } }
     private fun draw(s: Stage, dt: Float) { val p = painter ?: return; val m = models ?: return; if (s.w < 2 || s.h < 2) return; if (!EGL14.eglMakeCurrent(display, s.surface, s.surface, context)) { lost(s); return }
         if (s.generation != generation) { s.generation = generation; s.faces = LiveFaces(); s.world.enter(m, s.faces) }; s.faces.take(p)
-        while (true) (s.todo.poll() ?: break)(); s.world.step(dt.coerceIn(.001f, .05f), s.w, s.h); val dots = s.w.toFloat() * s.h; if (fine == 0f) recall(); val cap = sqrt(1_750_000f / dots).coerceAtMost(1f); pace(dt); s.world.scene.grass = if (fine > .97f) 1f else fine * fine; p.paint(s.world.scene, s.w, s.h, min(cap, 1f) * fine)
+        while (true) (s.todo.poll() ?: break)(); s.world.step(dt.coerceIn(.001f, .05f), s.w, s.h); val dots = s.w.toFloat() * s.h; if (!known) recall(); val cap = sqrt(1_750_000f / dots).coerceAtMost(1f); if (pace.took(dt)) keep(); val fine = pace.fine; s.world.scene.grass = if (fine > .97f) 1f else fine * fine; s.world.scene.lean = pace.lean; p.paint(s.world.scene, s.w, s.h, min(cap, 1f) * fine)
         if (!EGL14.eglSwapBuffers(display, s.surface)) { val e = EGL14.eglGetError(); if (e == EGL14.EGL_CONTEXT_LOST) lost(s) else if (e == EGL14.EGL_BAD_SURFACE || e == EGL14.EGL_BAD_NATIVE_WINDOW) { EGL14.eglMakeCurrent(display, tiny, tiny, context); EGL14.eglDestroySurface(display, s.surface); s.surface = null } } else if (++s.shown == 2) s.onFirst?.let { ui.post(it) }; fails = 0 }
     /** The chip forgot everything (it may, when another app needs it): build it all again. */
     private fun lost(s: Stage) { Log.w(TAG, "context lost"); close(); if (open()) stages.forEach { surface(it) } }
     /** What this phone could keep up with last time: the next visit starts there instead of stuttering its way down again. */
-    private fun recall() { val f = app?.getSharedPreferences("stage3", 0); fine = (f?.getFloat("fine", 1f) ?: 1f).coerceIn(FLOOR, 1f); half = beat < 1f / 80f && System.currentTimeMillis() - (f?.getLong("half_at", 0L) ?: 0L) < 3 * 86_400_000L }
-    private fun keep() { app?.getSharedPreferences("stage3", 0)?.edit()?.putFloat("fine", fine)?.putLong("half_at", if (half) System.currentTimeMillis() else 0L)?.apply() }
-    /** Watches the time between pictures; when it stays longer than the screen's own beat, the world is painted a little coarser, and finer again once there is time to spare. */
-    private fun pace(dt: Float) { if (dt > .2f) { calm = 0f; return }; if (!half) beat = if (dt < beat) beat + (dt - beat) * .2f else beat + (dt - beat) * .002f; val due = if (half) beat * 2f else beat; calm += dt; if (calm < 1.2f) return; late += (dt / due - late) * .06f; slow += ((if (dt > due * 1.45f) 1f else 0f) - slow) * .05f
-        if (slow > .35f && (fine > FLOOR + .01f || !half && beat < 1f / 80f)) { if (fine > FLOOR + .01f) fine = (fine * (if (late > 1.8f) .78f else .88f)).coerceAtLeast(FLOOR) else half = true; slow = 0f; late = 1f; calm = .5f; good = 0f; if (tries > 0) tries = 3; keep() } else if (slow < .05f && fine < 1f && tries < 3) { good += dt; if (good > 8f) { good = 0f; tries++; fine = (fine * 1.12f).coerceAtMost(1f); keep() } } else good = 0f }
-    internal fun atPace(rate: Float) { if (rate > 20f) beat = min(beat, 1f / rate) }
+    private fun recall() { known = true; val f = app?.getSharedPreferences("stage3", 0) ?: return; pace.recall(f.getInt("step", 0), System.currentTimeMillis() - f.getLong("even_at", 0L) < 86_400_000L) }
+    private fun keep() { app?.getSharedPreferences("stage3", 0)?.edit()?.putInt("step", pace.step)?.putLong("even_at", if (pace.half) System.currentTimeMillis() else 0L)?.remove("fine")?.remove("half_at")?.apply() }
+    private fun tell(spent: Long) { val period = (pace.beat * (if (pace.half) 2f else 1f) * 1e9f).toLong(); runCatching { if (hint == null && asked == 0L) hint = app?.getSystemService(android.os.PerformanceHintManager::class.java)?.createHintSession(intArrayOf(android.os.Process.myTid()), period); if (asked != period) { hint?.updateTargetWorkDuration(period); asked = period }; hint?.reportActualWorkDuration(spent.coerceAtLeast(1L)) } }
+    /** The display runs at [rate] now. */ internal fun atPace(rate: Float) { pace.display(rate) }
 }
 
 /** Shows [world]; [cover] lies over it until the first picture is there. */
 @Composable internal fun WorldView(world: World3, modifier: Modifier = Modifier, running: Boolean = true, onStage: (Engine3.Stage) -> Unit = {}, cover: @Composable () -> Unit = {}) {
     val c = LocalContext.current; val stage = remember(world) { Engine3.Stage(world, true) }; var there by remember(world) { mutableStateOf(false) }; stage.running = running
-    DisposableEffect(stage) { stage.onFirst = { there = true }; onStage(stage); @Suppress("DEPRECATION") val rate = runCatching { c.display?.supportedModes?.maxOf { it.refreshRate } ?: 60f }.getOrDefault(60f); Engine3.atPace(rate); onDispose { stage.onFirst = null } }
+    DisposableEffect(stage) { stage.onFirst = { there = true }; onStage(stage); onDispose { stage.onFirst = null } }
+    // The rate the display runs at now, not the highest it knows: in battery saver a phone gives 60, and the world is not painted coarser for that.
+    val rate = io.atmos.weather.ui.rememberDisplayRefreshRate(); LaunchedEffect(rate) { rate?.let(Engine3::atPace) }
     // A new world gets a new view: the old one belongs to the stage before.
     androidx.compose.runtime.key(stage) { AndroidView(factory = { TextureView(it).apply { isOpaque = true; surfaceTextureListener = object : TextureView.SurfaceTextureListener {
-        override fun onSurfaceTextureAvailable(t: SurfaceTexture, w: Int, h: Int) { Engine3.add(c, stage, t, w, h) }
+        override fun onSurfaceTextureAvailable(t: SurfaceTexture, w: Int, h: Int) { Engine3.add(c, stage, t, w, h); io.atmos.weather.ui.HighRefreshWindow.vote(this@apply) }
         override fun onSurfaceTextureSizeChanged(t: SurfaceTexture, w: Int, h: Int) { there = false; Engine3.size(stage, w, h) }
         override fun onSurfaceTextureDestroyed(t: SurfaceTexture): Boolean { Engine3.remove(stage, t); return false }
         override fun onSurfaceTextureUpdated(t: SurfaceTexture) {} } } }, modifier = modifier.fillMaxSize()) }

@@ -39,6 +39,8 @@ class ThinnApplication:Application() {
             override fun onActivityCreated(activity:Activity,state:Bundle?) {HighRefreshWindow.apply(activity.window,activity.window.decorView)}
             override fun onActivityResumed(activity:Activity) {
                 io.atmos.weather.earthquake.SeismicForegroundWindow.resumed(activity)
+                // Driving, the train, the alarm and the earthquake page have an activity of their own.
+                runCatching {io.atmos.weather.ui.DecorFrames.updateFor(activity)}
                 activity.window.decorView.post {HighRefreshWindow.apply(activity.window,activity.window.decorView)}
             }
             override fun onActivityStarted(activity:Activity)=Unit

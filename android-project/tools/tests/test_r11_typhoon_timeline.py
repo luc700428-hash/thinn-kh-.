@@ -23,10 +23,10 @@ class R11UITests(unittest.TestCase):
         self.assertIn('GlassSurface(',s)
         self.assertNotIn('SliderDefaults',s)
         self.assertNotIn('TabRow(',s)
-    def test_no_auto_popup_and_checks_at_20min(self):
+    def test_no_auto_popup_and_checks_every_ten_minutes(self):
         s=(JAVA/'presentation/home/WeatherHomeScreen.kt').read_text()
         self.assertIn('TaiwanStormRelevance.isMovingTowardTaiwan',s)
         self.assertNotIn('approachingStormPopupOpen',s)
-        self.assertIn('if (officialStormActive || verifiedTyphoonWarning!=null)',s)
-        self.assertIn('delay(20*60_000L)',s)
+        self.assertIn('approachingStorm.takeIf{officialStormActive}',s)
+        self.assertIn('delay(io.atmos.weather.data.DataPace.WEATHER*60_000L)',s)
 if __name__=='__main__':unittest.main()

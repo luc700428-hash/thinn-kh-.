@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import io.atmos.weather.AppContainer
+import io.atmos.weather.data.DataPace
 import io.atmos.weather.domain.model.*
 import io.atmos.weather.domain.repository.WeatherDataRepository
 import io.atmos.weather.domain.repository.WeatherLoadResult
@@ -182,12 +183,15 @@ class WeatherViewModel(
                 searchResults=io.atmos.weather.location.rankSearchResults(q,CitySearchRules.distinct(local+remote)),searchError=if(!succeeded)"網路搜尋暫不可用，已保留本機地點" else null)}
         }
     }
+    /** Milliseconds until the official warnings are to be read again while the app is looked at: every five minutes. */
+    fun nextWarnings(now:Long=System.currentTimeMillis()):Long = (warnedAt+DataPace.OFFICIAL*DataPace.MINUTE-now).coerceIn(0L,DataPace.OFFICIAL*DataPace.MINUTE)
+    private var warnedAt=0L
     fun refreshWarnings() {
         loadWarnings()
         CwaAlertWorker.checkNow(context)
     }
     private fun loadWarnings() {
-        warningJob?.cancel()
+        warningJob?.cancel();warnedAt=System.currentTimeMillis()
         val city = mutableState.value.city
         if (!liveWarnings) {
             mutableState.update { it.copy(cwaWarnings = emptyList(), officialHazards = emptyList(),
@@ -249,21 +253,30 @@ class WeatherViewModel(
         load(true)
     }
 
-    private fun load(force: Boolean) {
+    private var askedAt = 0L
+    /** Milliseconds until the weather is to be asked for again while the app is looked at: at once after the app was away for longer than [minutes]. */
+    fun nextLoad(minutes: Int, now: Long = System.currentTimeMillis()): Long = DataPace.pause(mutableState.value.weather?.fetchedAt?.toEpochMilli(), askedAt, now, minutes)
+    /** The look every ten minutes. Nobody asked for it, so nothing on the page says that it is loading. */
+    fun keepFresh() { load(true, quiet = true) }
+
+    private fun load(force: Boolean, quiet: Boolean = false) {
         if (force) loadWarnings()
-        requestJob?.cancel()
+        requestJob?.cancel(); askedAt = System.currentTimeMillis()
         val city = mutableState.value.city
         requestJob = viewModelScope.launch {
-            mutableState.update { it.copy(loading = true, error = null) }
+            if (!quiet || mutableState.value.weather == null) mutableState.update { it.copy(loading = true, error = null) }
             val result = repository.load(city, force)
             if(mutableState.value.city.id!=city.id||mutableState.value.city.coordinate!=city.coordinate)return@launch
             when (result) {
                 is WeatherLoadResult.Success -> {
                     val report = reportFor(city)
-                    val shown = report?.let { io.atmos.weather.report.WeatherReports.apply(result.value, it) } ?: result.value
+                    measured = result.value
+                    // The rain seen a moment ago stays on the sky until it has been looked at again, so the sky does not stop raining for a second with every look.
+                    val seen = rainSeen?.takeIf { (at, _) -> at == city.coordinate && System.currentTimeMillis() - rainSeenAt in 0..15 * DataPace.MINUTE }?.second
+                    val shown = report?.let { io.atmos.weather.report.WeatherReports.apply(result.value, it) } ?: io.atmos.weather.comfort.RainNow.applyTo(result.value, seen)
                     mutableState.update {
                         it.copy(loading = false, weather = shown, scene = sceneFor(shown), report = report,
-                            fromCache = result.fromCache, stale = result.stale)
+                            fromCache = result.fromCache, stale = result.stale, error = null)
                     }
                     if (city.id=="gps" && mutableState.value.locationFeedback.phase==LocationPhase.WEATHER) {
                         setLocationFeedback(LocationPhase.SUCCESS,"已定位至 ${city.name}，天氣更新完成")
@@ -271,7 +284,7 @@ class WeatherViewModel(
                     if(mutableState.value.city.id == city.id) {
                         if(WidgetSnapshotStore.publish(context,shown))WidgetSync.updateVisible(context)
                     }
-                    if (report == null) checkRainNow(city, shown)
+                    if (report == null) checkRainNow(city, result.value)
                 }
                 is WeatherLoadResult.Failure -> {
                     mutableState.update { it.copy(loading=false,error=result.cause) }
@@ -287,7 +300,7 @@ class WeatherViewModel(
      * still says 陰: the sky, its animation and the widgets show the rain too, the same answer the
      * 即時降雨 card and the home page's rain line give. A report from the person still wins.
      */
-    private fun checkRainNow(city: WeatherCity, shown: WeatherSnapshot) {
+    private fun checkRainNow(city: WeatherCity, base: WeatherSnapshot) {
         if (!liveRain) return
         rainJob?.cancel()
         rainJob = viewModelScope.launch {
@@ -296,15 +309,25 @@ class WeatherViewModel(
                     io.atmos.weather.comfort.RainNow.outlook(city.coordinate.latitude, city.coordinate.longitude)
                 }
             } catch (cancel: CancellationException) { throw cancel } catch (_: Exception) { null }
-            val wet = io.atmos.weather.comfort.RainNow.applyTo(shown, outlook)
-            if (wet === shown) return@launch
             val state = mutableState.value
             // Only onto the very snapshot it was checked for, and never over a report made since.
-            if (state.city.id != city.id || state.weather !== shown || state.report != null) return@launch
-            mutableState.update { it.copy(weather = wet, scene = sceneFor(wet)) }
-            if (WidgetSnapshotStore.publish(context, wet)) WidgetSync.updateVisible(context)
+            if (outlook == null || state.city.id != city.id || measured !== base || state.report != null) return@launch
+            rainSeen = city.coordinate to outlook; rainSeenAt = System.currentTimeMillis()
+            // Both ways: it begins to rain on the sky, and it stops.
+            val now = io.atmos.weather.comfort.RainNow.applyTo(base, outlook)
+            if (now == state.weather) return@launch
+            mutableState.update { it.copy(weather = now, scene = sceneFor(now)) }
+            if (WidgetSnapshotStore.publish(context, now)) WidgetSync.updateVisible(context)
         }
     }
+    /** What the last answer said, before the rain was looked at. */
+    private var measured: WeatherSnapshot? = null
+    private var rainSeen: Pair<GeoPoint, io.atmos.weather.comfort.RainSoon.Outlook>? = null
+    private var rainSeenAt = 0L
+    /** Whether rain was about at the last look. */
+    fun rainAbout(): Boolean = io.atmos.weather.comfort.RainNow.about(rainSeen?.second)
+    /** Looks at the rain alone, between two looks at the weather: every three minutes while rain is about (see rememberRainBeat). */
+    fun checkRain() { val base = measured ?: return; if (mutableState.value.report == null) checkRainNow(mutableState.value.city, base) }
 
     class Factory(private val repository: WeatherDataRepository, private val context: Context,
                   private val liveWarnings: Boolean = true,

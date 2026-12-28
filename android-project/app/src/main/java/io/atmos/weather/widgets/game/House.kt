@@ -58,7 +58,10 @@ import io.atmos.weather.widgets.WeatherBuddyArt
 import kotlinx.coroutines.delay
 
 /** Fills the blanks of a text after it was translated: 「第 {n} 章」. */
-internal fun say(text: String, vararg with: Pair<String, Any>): String { var t = trd(text); for ((k, v) in with) t = t.replace("{$k}", v.toString()); return t }
+internal fun say(text: String, vararg with: Pair<String, Any>): String { var t = trd(text); for ((k, v) in with) { val at = t.indexOf("{$k}"); if (at < 0) continue; val before = t.substring(0, at).trimEnd(); t = t.replace("{$k}", if (before.isEmpty() || before.last() in ".!?:") v.toString() else within(v.toString())) }; return t }
+private val dayWords = listOf("今天", "昨天", "明天", "後天", "現在", "小雨", "中雨", "無雨")
+/** 「Today」 is 「today」 in the middle of a sentence; a name keeps its large letter. */
+private fun within(v: String): String = if (v.isEmpty() || !v[0].isUpperCase()) v else dayWords.firstOrNull { val w = trd(it); v == w || v.startsWith("$w ") }?.let { v.replaceFirstChar { c -> c.lowercase() } } ?: v
 
 /** Everything the game's pages share: the save (written at every change), the weather outside, sound and touch. */
 @Stable internal class House(val ctx: Context, val haptics: HapticEngine?) {

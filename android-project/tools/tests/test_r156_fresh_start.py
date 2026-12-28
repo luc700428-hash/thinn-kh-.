@@ -42,8 +42,8 @@ class FreshStart(unittest.TestCase):
 
     def test_the_scene_starts_as_finely_as_this_phone_managed_before(self):
         t = read('widgets/game/three/Stage3.kt')
-        self.assertIn('if (fine == 0f) recall()', t)
-        self.assertNotIn('if (fine == 0f) fine = 1f', t)
+        self.assertIn('if (!known) recall()', t)
+        self.assertIn('pace.recall(f.getInt("step", 0)', t)
 
 
     def test_a_form_sheet_opens_in_one_movement(self):

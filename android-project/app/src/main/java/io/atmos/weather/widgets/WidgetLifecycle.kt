@@ -9,9 +9,9 @@ import androidx.glance.appwidget.GlanceAppWidgetReceiver
 /** Preserve every existing receiver identity and restore scheduling after a host rebind. */
 abstract class SyncedWidgetReceiver:GlanceAppWidgetReceiver() {
     private fun maintain(context:Context) {
-        WidgetSync.schedule(context)
+        WidgetSync.schedule(context);io.atmos.weather.comfort.RainWatch.arm(context)
         val stamp=context.getSharedPreferences("weather_cache",Context.MODE_PRIVATE).getLong("widget_time",0)
-        if(stamp<=0||System.currentTimeMillis()-stamp>15*60_000L)WidgetSync.request(context)
+        if(stamp<=0||System.currentTimeMillis()-stamp>io.atmos.weather.data.DataPace.WEATHER*60_000L)WidgetSync.request(context)
     }
     override fun onEnabled(context:Context){super.onEnabled(context);maintain(context)}
     override fun onUpdate(context:Context,manager:AppWidgetManager,ids:IntArray){super.onUpdate(context,manager,ids);maintain(context)}

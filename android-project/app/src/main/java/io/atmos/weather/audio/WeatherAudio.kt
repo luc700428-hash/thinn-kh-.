@@ -1,7 +1,6 @@
 package io.atmos.weather.audio
 
 import android.content.Context
-import android.media.AudioManager
 import android.media.MediaPlayer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -13,6 +12,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.atmos.weather.R
 import io.atmos.weather.domain.model.WeatherCondition
+import io.atmos.weather.notifications.DoNotDisturb
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
@@ -28,7 +28,8 @@ object GameSound {
 
 /** Foreground-only seamless audio with a 1.1s cross-fade on condition changes. */
 private class AtmosAudioMixer(private val context:Context) {
-    private val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    /** Silent or vibrate, set by the person; 勿擾 alone does not count. */
+    private fun silenced() = DoNotDisturb.silenced(context)
     private val lock=Mutex()
     private var current:MediaPlayer?=null
     private var transientThunder:MediaPlayer?=null
@@ -39,7 +40,7 @@ private class AtmosAudioMixer(private val context:Context) {
 
     fun foreground(isForeground:Boolean) {
         active=isForeground
-        if (!isForeground || audio.ringerMode != AudioManager.RINGER_MODE_NORMAL) {
+        if (!isForeground || silenced()) {
             runCatching { current?.pause() }
             runCatching { transientThunder?.pause() }
         } else if (enabled) {
@@ -55,21 +56,21 @@ private class AtmosAudioMixer(private val context:Context) {
         }
         if (sourceId == newSource && current != null) {
             runCatching { current?.setVolume(level,level) }
-            if (active && audio.ringerMode == AudioManager.RINGER_MODE_NORMAL) foreground(true)
+            if (active && !silenced()) foreground(true)
             return@withLock
         }
         val incoming = MediaPlayer.create(context,newSource) ?: return@withLock
         incoming.isLooping=true
         val old=current
         // Keep the old ambiance alive during the new track's gradual fade in.
-        if (active && audio.ringerMode == AudioManager.RINGER_MODE_NORMAL) {
+        if (active && !silenced()) {
             incoming.setVolume(0f,0f)
             incoming.start()
         }
         try {
             repeat(18) { index ->
                 val t=(index+1)/18f
-                val nowVol=if (active && audio.ringerMode == AudioManager.RINGER_MODE_NORMAL) level else 0f
+                val nowVol=if (active && !silenced()) level else 0f
                 runCatching { incoming.setVolume(nowVol*t,nowVol*t) }
                 runCatching { old?.setVolume(nowVol*(1f-t),nowVol*(1f-t)) }
                 delay(60)
@@ -79,13 +80,13 @@ private class AtmosAudioMixer(private val context:Context) {
             current=incoming
             sourceId=newSource
             runCatching { incoming.setVolume(level,level) }
-            if (!active || !enabled || audio.ringerMode != AudioManager.RINGER_MODE_NORMAL) {
+            if (!active || !enabled || silenced()) {
                 runCatching { incoming.pause() }
             }
         }
     }
     fun triggerThunder() {
-        if (!active || !enabled || audio.ringerMode != AudioManager.RINGER_MODE_NORMAL) return
+        if (!active || !enabled || silenced()) return
         runCatching { transientThunder?.release() }
         transientThunder=MediaPlayer.create(context,intArrayOf(R.raw.thunder_strike,R.raw.thunder_strike_2,R.raw.thunder_strike_3,R.raw.thunder_strike_4,R.raw.thunder_strike_5).random())?.apply {
             setVolume((level*.73f).coerceIn(0f,.7f),(level*.73f).coerceIn(0f,.7f))

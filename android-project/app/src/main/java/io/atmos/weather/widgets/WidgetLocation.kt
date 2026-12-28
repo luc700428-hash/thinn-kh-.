@@ -42,7 +42,8 @@ internal object WidgetLocation {
         if (target.city.id != "gps" || !canFollow(ctx)) return false
         val manager = ctx.getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return false
         if (!manager.isLocationEnabled) return false
-        val minutes = ctx.getSharedPreferences("thinn_settings", Context.MODE_PRIVATE).getInt("refresh_minutes", 30).coerceIn(5, 120)
+        // Asking the phone where it is costs far more than asking for the weather there: a place up to half an hour old will do.
+        val minutes = WidgetSync.minutes(ctx).coerceAtLeast(30)
         val fix = recent(manager, minutes * 60_000L) ?: fresh(manager) ?: return false
         val point = GeoPoint(fix.latitude, fix.longitude)
         if (!moved(target.city.coordinate, point)) return false

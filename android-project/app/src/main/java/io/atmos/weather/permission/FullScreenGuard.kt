@@ -64,6 +64,7 @@ object FullScreenGuard {
         val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
         if (nm.getNotificationChannel(CHANNEL) == null)
             nm.createNotificationChannel(NotificationChannel(CHANNEL, io.atmos.weather.ui.I18n.t("權限提醒"), NotificationManager.IMPORTANCE_HIGH))
+        io.atmos.weather.notifications.DoNotDisturb.letThrough(ctx)
         val open = PendingIntent.getActivity(ctx, NOTICE_ID, settingsIntent(ctx).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val app = PendingIntent.getActivity(ctx, NOTICE_ID + 1, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),

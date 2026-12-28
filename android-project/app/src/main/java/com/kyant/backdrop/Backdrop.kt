@@ -9,6 +9,12 @@ interface Backdrop {
 
     val isCoordinatesDependent: Boolean
 
+    /**
+     * Where the glass lies as far as this scene is concerned: the scene is read, blurred and bent anew
+     * only when that changes. Null: every time the glass is told that something above it has moved.
+     */
+    fun placeOf(coordinates: LayoutCoordinates): Any? = null
+
     fun DrawScope.drawBackdrop(
         density: Density,
         coordinates: LayoutCoordinates?,

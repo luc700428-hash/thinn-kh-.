@@ -7,7 +7,7 @@ class ReleaseContractTests(unittest.TestCase):
     def test_removed_rss_home_summary_does_not_disable_official_alert_worker(self):
         src=HOME.read_text()
         self.assertNotIn('state.cwaWarnings.isNotEmpty()',src)
-        self.assertIn('val typhoonNotices = state.cwaWarnings.filter',src)
+        self.assertIn('val news=state.cwaWarnings.filter',src)
         self.assertIn('HomeKeyWeatherCard(snapshot, state.stale)',src)
         worker=(ROOT/'app/src/main/java/io/atmos/weather/alerts/CwaAlertWorker.kt').read_text()
         self.assertIn('TaiwanLandmarks.counties.any',worker)
@@ -16,8 +16,9 @@ class ReleaseContractTests(unittest.TestCase):
         src=HOME.read_text()
         self.assertIn('HomeKeyWeatherCard(snapshot, state.stale)',src)
         self.assertIn('現在最重要的天氣',src)
-        self.assertIn('HomeTile("穿什麼"',src)
-        self.assertIn('HomeTile("雨具"',src)
+        day=(ROOT/'app/src/main/java/io/atmos/weather/melt/MeltHome.kt').read_text()
+        self.assertIn('"穿什麼"',day)
+        self.assertIn('"雨具"',day)
         grid=(HOME.parent/'WeatherGauges.kt').read_text()
         self.assertNotIn('模型推估，非環境部官方 AQI',grid)
     def test_workflow_builds_tracked_source_not_old_pinned_archive(self):

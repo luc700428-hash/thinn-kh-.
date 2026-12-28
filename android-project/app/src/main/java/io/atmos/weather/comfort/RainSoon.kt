@@ -93,10 +93,10 @@ object RainSoon {
     }
 
     private var cached: Triple<String, Long, List<Slot>>? = null
-    /** The home card, 今日概況 and 即時通知 ask at once: one download serves them for five minutes. */
+    /** The home card, 今日概況 and 即時通知 ask at once: one download serves them until the next look, ten minutes later. */
     suspend fun fetch(lat: Double, lon: Double): List<Slot>? {
         val key = "%.2f,%.2f".format(java.util.Locale.US, lat, lon)
-        cached?.let { (k, at, slots) -> if (k == key && System.currentTimeMillis() - at < 5 * 60_000L) return slots }
+        cached?.let { (k, at, slots) -> if (k == key && System.currentTimeMillis() - at in 0 until 590_000L) return slots }
         return download(lat, lon)?.also { cached = Triple(key, System.currentTimeMillis(), it) }
     }
 

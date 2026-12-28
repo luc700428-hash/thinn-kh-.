@@ -27,3 +27,20 @@ They do not know better whether an echo wets the ground (`support.py`, not kept:
 Limits, known: only December weather so far, so summer thunderstorms rest on the rule for strong echoes (`storm`), not on
 measurements; a gauge needs 0.5 mm to tip, so drizzle counts as dry; when rain will start is right within half an hour in
 about 45 % of the cases, therefore the app always gives the chance.
+
+## Two gauges next door (26.1.015)
+
+2026-12-27, 01:47, 三興村 (嘉義縣): it poured, the app wrote 陰. The mosaic showed next to nothing there, the two nearest
+gauges (1.5 and 3.5 km) had both tipped once at 01:40, and the chance was 45 %, five short of `SURE`; ten minutes
+later both were dry again. (`sanxing-*.gz` among the test resources is that moment.)
+
+Measured on 581 readings of 2026-12-23 to 12-27, 776,985 cases, a gauge never seeing itself:
+
+| says it rains now | right | rain within the hour |
+|---|---|---|
+| chance ≥ 50 % | 66.6 % | 76.9 % |
+| one wet gauge within 3 km | 37 % | |
+| added now: chance ≥ 35 %, nearest gauge (≤ 3 km) and another (≤ 5 km) both wet | 54.3 % | 73.8 % |
+
+All together 66.6 % → 66.4 % right and 40.6 % → 41.1 % of the rain caught. So it is a small step: a shower that lasts ten
+minutes and shows neither on the radar nor at a gauge still cannot be told of beforehand.

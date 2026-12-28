@@ -94,13 +94,15 @@ internal class SkyView {
         right[0] = cos(a).toFloat(); right[1] = (-sin(a)).toFloat(); right[2] = 0f
         cross(right, fwd, up)
     }
-    /** Smoothly follows a new forward and up direction (from the phone's sensors). */
-    fun follow(f: FloatArray, u: FloatArray, k: Float) {
+    /** Smoothly follows a new forward and up direction (from the phone's sensors). False when it already looks there: a phone that lies still needs no new picture. */
+    fun follow(f: FloatArray, u: FloatArray, k: Float): Boolean {
+        var off = 0f; for (i in 0..2) off = max(off, max(abs(f[i] - fwd[i]), abs(u[i] - up[i]) * .5f)); if (off < STILL) return false
         for (i in 0..2) { fwd[i] += (f[i] - fwd[i]) * k; up[i] += (u[i] - up[i]) * k }
-        norm(fwd); cross(fwd, up, right); norm(right); cross(right, fwd, up)
+        norm(fwd); cross(fwd, up, right); norm(right); cross(right, fwd, up); return true
     }
     fun azAlt(): Pair<Float, Float> = StarSky.azAlt(fwd[0].toDouble(), fwd[1].toDouble(), fwd[2].toDouble()).let { it.first.toFloat() to it.second.toFloat() }
     companion object {
+        /** A fortieth of a degree: less than a point of the screen. */ private const val STILL = .0004f
         fun cross(a: FloatArray, b: FloatArray, o: FloatArray) {
             val x = a[1] * b[2] - a[2] * b[1]; val y = a[2] * b[0] - a[0] * b[2]; val z = a[0] * b[1] - a[1] * b[0]
             o[0] = x; o[1] = y; o[2] = z
@@ -109,16 +111,30 @@ internal class SkyView {
     }
 }
 
-/** Follows the phone with the rotation-vector sensor; returns false when the phone has none. */
+/**
+ * Follows the phone with the rotation-vector sensor; returns false when the phone has none. The sensor is read two
+ * hundred times a second, and [onOrientation] is told once for every picture of the display with the time since the
+ * last one, so the sky turns as smoothly as the display can. Until 26.1.015 it moved with the sensor, 50 times a second.
+ */
 @Composable
-private fun rememberSkySensor(enabled: Boolean, onOrientation: (FloatArray, FloatArray) -> Unit): Boolean {
+private fun rememberSkySensor(enabled: Boolean, onOrientation: (FloatArray, FloatArray, Float) -> Unit): Boolean {
     val ctx = LocalContext.current
     val manager = remember { ctx.getSystemService(Context.SENSOR_SERVICE) as? SensorManager }
     val sensor = remember { manager?.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) }
     val latest by rememberUpdatedState(onOrientation)
+    val f = remember { FloatArray(3) }; val u = remember { FloatArray(3) }; val read = remember { intArrayOf(0) }
+    LaunchedEffect(enabled, sensor) {
+        if (!enabled || sensor == null) return@LaunchedEffect
+        var last = 0L
+        while (true) {
+            val now = withFrameNanos { it }
+            if (read[0] == 0 || io.atmos.weather.ui.DecorFrames.atRest) { last = 0L; continue }
+            latest(f, u, if (last == 0L) 0f else (now - last) / 1e9f); last = now
+        }
+    }
     DisposableEffect(enabled, sensor) {
         if (!enabled || sensor == null || manager == null) return@DisposableEffect onDispose { }
-        val r = FloatArray(9); val m = FloatArray(9); val f = FloatArray(3); val u = FloatArray(3)
+        val r = FloatArray(9); val m = FloatArray(9); read[0] = 0
         @Suppress("DEPRECATION")
         val display = runCatching { (ctx.getSystemService(Context.WINDOW_SERVICE) as android.view.WindowManager).defaultDisplay }.getOrNull()
         val listener = object : SensorEventListener {
@@ -133,12 +149,11 @@ private fun rememberSkySensor(enabled: Boolean, onOrientation: (FloatArray, Floa
                 val g = if (ax == SensorManager.AXIS_X) r else { SensorManager.remapCoordinateSystem(r, ax, ay, m); m }
                 // Rows are east, north, up; columns the screen's right, up and out (the camera looks in).
                 f[0] = -g[2]; f[1] = -g[5]; f[2] = -g[8]
-                u[0] = g[1]; u[1] = g[4]; u[2] = g[7]
-                latest(f, u)
+                u[0] = g[1]; u[1] = g[4]; u[2] = g[7]; read[0]++
             }
             override fun onAccuracyChanged(s: Sensor?, a: Int) {}
         }
-        manager.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_GAME)
+        manager.registerListener(listener, sensor, io.atmos.weather.ui.SensorPace.MICROS)
         onDispose { manager.unregisterListener(listener) }
     }
     return sensor != null
@@ -180,8 +195,9 @@ fun StarMapPage(city: WeatherCity, fixedTime: Instant? = null, startView: Pair<F
     var hint by remember { mutableStateOf(true) }
     var playing by remember { mutableStateOf(false) }
 
-    val hasSensor = rememberSkySensor(gyro) { f, u ->
-        view.follow(f, u, if (settled) .22f else 1f); settled = true; frame++
+    val hasSensor = rememberSkySensor(gyro) { f, u, dt ->
+        // As quick as before: 22 % of the way in a fiftieth of a second, at every refresh rate.
+        if (view.follow(f, u, if (settled) io.atmos.weather.ui.SensorPace.share(.22f, .02f, dt) else 1f)) frame++; settled = true
     }
     val following = gyro && hasSensor
     LaunchedEffect(Unit) { delay(4500); hint = false }
@@ -189,6 +205,8 @@ fun StarMapPage(city: WeatherCity, fixedTime: Instant? = null, startView: Pair<F
     LaunchedEffect(fixedTime) { if (fixedTime == null) while (true) { delay(1000); now = System.currentTimeMillis() } }
     val at = Instant.ofEpochMilli(now).plusSeconds(offsetMin * 60L)
     val sky = remember(at.epochSecond / 10, catalog) { SkyMoment.of(at, lat, lon) }
+    // 播放今晚 turns the sky with every picture of the display; [offsetMin], which the page's words go by, follows in steps of ten minutes.
+    val gone = remember { mutableFloatStateOf(Float.NaN) }
     fun aimAt(t: SkyTarget) {
         val v = sky.horizonOf(t, catalog) ?: return
         if (!following) { val (az, alt) = StarSky.azAlt(v[0], v[1], v[2]); view.aim(az.toFloat(), alt.toFloat()) }
@@ -206,13 +224,15 @@ fun StarMapPage(city: WeatherCity, fixedTime: Instant? = null, startView: Pair<F
             }
             fov = 110f
         }
-        val begin = withFrameMillis { it }
-        while (true) {
-            val p = ((withFrameMillis { it } - begin) / 9000f).coerceAtMost(1f)
-            val eased = p * p * (3 - 2 * p)
-            offsetMin = start + (eased * 8 * 60).toInt(); frame++
-            if (p >= 1f) break
-        }
+        try {
+            val begin = withFrameNanos { it }
+            while (true) {
+                val p = ((withFrameNanos { it } - begin) / 9e9f).coerceAtMost(1f)
+                val eased = p * p * (3 - 2 * p) * 8 * 60
+                gone.floatValue = start + eased; offsetMin = start + if (p >= 1f) 8 * 60 else (eased / 10f).toInt() * 10
+                if (p >= 1f) break
+            }
+        } finally { gone.floatValue = Float.NaN; frame++ }
         playing = false
     }
 
@@ -222,6 +242,7 @@ fun StarMapPage(city: WeatherCity, fixedTime: Instant? = null, startView: Pair<F
         val textPaint = remember { Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.create(Typeface.DEFAULT, Typeface.NORMAL) } }
         val boldPaint = remember { Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD) } }
         val buffers = remember(catalog) { catalog?.let { SkyBuffers(it) } }
+        SideEffect { buffers?.again = { frame++ } }
         Canvas(Modifier.fillMaxSize()
             .pointerInput(hasSensor) {
                 detectTransformGestures { _, pan, zoom, _ ->
@@ -243,7 +264,8 @@ fun StarMapPage(city: WeatherCity, fixedTime: Instant? = null, startView: Pair<F
                 }
             }) {
             frame // read so the canvas redraws when the view moves
-            drawSky(sky, view, fov, catalog, buffers, selected, showLines, showNames, showMilky, showGrid, textPaint, boldPaint, density.density)
+            val ahead = gone.floatValue
+            drawSky(if (ahead.isNaN()) sky else sky.turned(Instant.ofEpochMilli(now + (ahead * 60_000f).toLong())), view, fov, catalog, buffers, selected, showLines, showNames, showMilky, showGrid, textPaint, boldPaint, density.density)
         }
         // Meteors streaking out of the picked shower's radiant (only while one is picked).
         (selected as? SkyTarget.ShowerT)?.let { MeteorOverlay(it.shower, sky, view, { fov }, { frame }) }
@@ -328,6 +350,12 @@ internal class SkyMoment(val at: Instant, val lat: Double, val lon: Double, val 
     val planets: List<Pair<StarSky.Planet, Pair<DoubleArray, Double>>>, val sun: DoubleArray, val moon: DoubleArray,
     val moonFraction: Double, val moonPhase: Double, val sunAlt: Double) {
     fun horizon(v: DoubleArray) = StarSky.apply(toHorizon, v[0], v[1], v[2])
+    /** The same sky a few minutes on: everything turns with the stars, which is how it looks (the Moon falls behind them by its own width in an hour). */
+    fun turned(to: Instant): SkyMoment {
+        val m = StarSky.skyToHorizon(to, lat, lon); val h = toHorizon
+        fun turn(v: DoubleArray) = StarSky.apply(m, h[0] * v[0] + h[3] * v[1] + h[6] * v[2], h[1] * v[0] + h[4] * v[1] + h[7] * v[2], h[2] * v[0] + h[5] * v[1] + h[8] * v[2])
+        val s = turn(sun); return SkyMoment(to, lat, lon, m, planets, s, turn(moon), moonFraction, moonPhase, Math.toDegrees(kotlin.math.asin(s[2].coerceIn(-1.0, 1.0))))
+    }
     fun horizonOf(t: SkyTarget, c: StarSky.Catalog?): DoubleArray? = when (t) {
         is SkyTarget.StarT -> horizon(doubleArrayOf(t.star.x.toDouble(), t.star.y.toDouble(), t.star.z.toDouble()))
         is SkyTarget.PlanetT -> planets.firstOrNull { it.first == t.planet }?.let { horizon(it.second.first) }
@@ -357,43 +385,24 @@ internal class SkyMoment(val at: Instant, val lat: Double, val lon: Double, val 
 internal class SkyBuffers(c: StarSky.Catalog) {
     val bucket = Array(28) { FloatArray(c.stars.size * 2) }
     val count = IntArray(28)
-    class Glow(val w: Int, val h: Int) {
-        val acc = FloatArray(w * h); val pixels = IntArray(w * h)
-        val bitmap: android.graphics.Bitmap = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
-        var kernel = FloatArray(0)
-        val paint = Paint(Paint.FILTER_BITMAP_FLAG)
-        private val last = FloatArray(11) { Float.NaN }
-        /** True when the camera or the sky moved enough since the last picture to be worth redoing. */
-        fun moved(r: FloatArray, u: FloatArray, fw: FloatArray, f: Float, night: Float): Boolean {
-            var d = abs(f - last[9]) / f.coerceAtLeast(1f) * 10f
-            d = max(d, abs(night - last[10]) * 4f)
-            for (i in 0..2) { d = max(d, abs(r[i] - last[i])); d = max(d, abs(u[i] - last[3 + i])); d = max(d, abs(fw[i] - last[6 + i])) }
-            if (!(d < .0015f)) { r.copyInto(last, 0); u.copyInto(last, 3); fw.copyInto(last, 6); last[9] = f; last[10] = night; return true }
-            return false
-        }
-        private val table = IntArray(LUT_SIZE)
-        private var tableNight = -1f
-        /** Brightness → colour: blue-white arms warming to pale gold toward the bright star clouds. */
-        fun lut(night: Float): IntArray {
-            if (abs(night - tableNight) < .005f) return table
-            tableNight = night
-            val peak = night * 215f
-            for (i in 0 until LUT_SIZE) {
-                val e = 1f - kotlin.math.exp(-(i / LUT_SCALE) * 2.1f)
-                val a = (e * e * (1.4f - .4f * e)) * peak
-                val warm = (e * 1.25f - .35f).coerceIn(0f, 1f)
-                val rr = (196 + 52 * warm).toInt(); val gg = (210 + 22 * warm).toInt(); val bl = (255 - 60 * warm).toInt()
-                table[i] = (a.toInt().coerceIn(0, 255) shl 24) or (rr shl 16) or (gg shl 8) or bl
-            }
-            return table
-        }
+    /** The Milky Way as a picture ([MilkyBand]) and the bitmap it is drawn from. */
+    class Band { val band = MilkyBand(); var bitmap: android.graphics.Bitmap? = null; private set
+        fun paint(way: StarSky.MilkyWay, c: SkyCamera) { band.paint(way, c); val b = bitmap?.takeIf { it.width == band.across && it.height == band.down } ?: android.graphics.Bitmap.createBitmap(band.across, band.down, android.graphics.Bitmap.Config.ARGB_8888).also { bitmap = it }
+            b.setPixels(band.pixels, 0, band.across, 0, 0, band.across, band.down) } }
+    private var shown = Band(); private var next = Band(); private val painting = java.util.concurrent.atomic.AtomicBoolean(false); @Volatile private var done = false
+    /** Asks for another picture when a band has been painted beside the page. */ var again: (() -> Unit)? = null
+    /** The band for [c]: the picture at hand, bent to the view. A new one is painted beside the page before the view reaches its edge, and at once only when it is past it. */
+    fun band(way: StarSky.MilkyWay, c: SkyCamera): Band {
+        if (done) { done = false; if (next.band.room(c) > shown.band.room(c)) { val b = next; next = shown; shown = b }; painting.set(false) }
+        val room = shown.band.room(c)
+        if (room <= 0f) shown.paint(way, c)
+        else if (room < .55f && painting.compareAndSet(false, true)) { val at = SkyCamera().apply { set(c) }; val b = next
+            painter.execute { if (runCatching { b.paint(way, at) }.isSuccess) { done = true; main.post { again?.invoke() } } else painting.set(false) } }
+        shown.band.place(c); return shown
     }
-    private var glow: Glow? = null
-    fun glow(w: Float, h: Float): Glow {
-        val gw = (w / GLOW).toInt().coerceAtLeast(1); val gh = (h / GLOW).toInt().coerceAtLeast(1)
-        return glow?.takeIf { it.w == gw && it.h == gh } ?: Glow(gw, gh).also { glow = it }
-    }
-    companion object { const val GLOW = 4f; const val LUT_SIZE = 2048; const val LUT_SCALE = 512f }
+    val camera = SkyCamera()
+    val glow = Paint(Paint.FILTER_BITMAP_FLAG)
+    companion object { private val painter = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "sky-band").apply { isDaemon = true; priority = Thread.NORM_PRIORITY - 1 } }; private val main = android.os.Handler(android.os.Looper.getMainLooper()) }
     /** Fine star dust sprinkled over the Milky Way (x, y pairs). */
     var dust = FloatArray(0)
     val lines = FloatArray(c.figures.sumOf { it.segments.size } / 3 * 2 + 8)
@@ -441,48 +450,12 @@ private fun DrawScope.drawSky(sky: SkyMoment, view: SkyView, fov: Float, c: Star
     val pxPerDeg = f * 2f * tan(Math.toRadians(.5)).toFloat()
     val visibility = (.25f + .75f * night)
     if (c != null && b != null) {
-        // The Milky Way: each sample is splatted as a soft Gaussian into a small glow image (1/6 of
-        // the screen), which is then drawn stretched and filtered, so the band reads as smooth light.
+        // The Milky Way: a picture that lies on the sky and is bent to the view ([MilkyBand]), so turning the
+        // phone costs one call, not a soft spot for each of its four thousand samples.
         if (showMilky && night > .05f) {
-            val g = b.glow(w, h)
-            // The band is only splatted again when the view or the sky has really moved (more than about
-            // a tenth of a degree); holding the phone still costs nothing but drawing the picture.
-            val moved = g.moved(R, U, F, f, night)
-            val acc = g.acc
-            if (moved) { acc.fill(0f)
-            val scale = 1f / SkyBuffers.GLOW
-            // A little tighter than before (1.1° instead of 1.25°) at a finer grid: the band keeps its shape and lanes.
-            val sigma = (pxPerDeg * 1.1f * scale).coerceIn(.8f, 14f)
-            val rad = (sigma * 2.4f).toInt().coerceAtLeast(1)
-            val kw = rad * 2 + 1
-            if (g.kernel.size < kw * kw) g.kernel = FloatArray(kw * kw)
-            for (ky in -rad..rad) for (kx in -rad..rad) g.kernel[(ky + rad) * kw + kx + rad] = kotlin.math.exp(-(kx * kx + ky * ky) / (2f * sigma * sigma))
-            // Brighter star clouds stand out more than before (clearer core, darker gaps).
-            val weight = floatArrayOf(.10f, .24f, .42f, .64f, .9f)
-            val xyz = c.milkyWay.xyz
-            for (i in c.milkyWay.level.indices) {
-                val x = xyz[i * 3]; val y = xyz[i * 3 + 1]; val z = xyz[i * 3 + 2]
-                val lz = F[0] * x + F[1] * y + F[2] * z
-                if (lz < -.1f) continue
-                val k = 2f / (1f + lz)
-                val gx = ((cx + f * k * (R[0] * x + R[1] * y + R[2] * z)) * scale).roundToInt()
-                val gy = ((cy - f * k * (U[0] * x + U[1] * y + U[2] * z)) * scale).roundToInt()
-                if (gx < -rad || gy < -rad || gx >= g.w + rad || gy >= g.h + rad) continue
-                val wt = weight[c.milkyWay.level[i] - 1] / (sigma * sigma * .9f)
-                for (ky in -rad..rad) {
-                    val yy = gy + ky; if (yy < 0 || yy >= g.h) continue
-                    val row = yy * g.w; val krow = (ky + rad) * kw + rad
-                    for (kx in -rad..rad) { val xx = gx + kx; if (xx in 0 until g.w) acc[row + xx] += wt * g.kernel[krow + kx] }
-                }
-            }
-            // More contrast (faint edges stay faint, the core lights up) and colour: blue-white
-            // arms warming to a pale gold toward the bright star clouds, as in long exposures.
-            // A precomputed table maps brightness to colour, so no exp() per pixel per frame.
-            val lut = g.lut(night)
-            for (p in acc.indices) g.pixels[p] = lut[(acc[p] * SkyBuffers.LUT_SCALE).toInt().coerceIn(0, SkyBuffers.LUT_SIZE - 1)]
-            g.bitmap.setPixels(g.pixels, 0, g.w, 0, 0, g.w, g.h)
-            }
-            canvas.drawBitmap(g.bitmap, null, android.graphics.RectF(0f, 0f, w, h), g.paint)
+            b.camera.set(R, U, F, f, w, h); val g = b.band(c.milkyWay, b.camera)
+            b.glow.alpha = (night * 255f).roundToInt().coerceIn(0, 255)
+            g.bitmap?.let { canvas.drawBitmapMesh(it, MilkyBand.COLS, MilkyBand.ROWS, g.band.mesh, 0, null, 0, b.glow) }
             // Star dust: unresolved stars as fine grain over the brighter parts of the band, fixed to
             // the sky (a hash of the sample), denser where the band is brighter. Only when zoomed in a bit.
             if (fov < 95f) {

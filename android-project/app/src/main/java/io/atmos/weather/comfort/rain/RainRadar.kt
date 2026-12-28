@@ -24,7 +24,7 @@ import kotlin.math.floor
 /**
  * The last radar pictures of Taiwan as numbers: CWA's 1000-dot composite (about 270 KB each, every
  * ten minutes), read back into dBZ on the radar's own 0.0125° grid. Every picture is loaded once
- * and kept for an hour and a half, so a refresh costs one picture at most.
+ * and kept for a little over two hours, so a refresh costs one picture at most.
  */
 object RainRadar {
     class Frame(val at: Instant, val dbz: ByteArray)
@@ -35,7 +35,7 @@ object RainRadar {
     /** Newer than this many seconds a picture is not published yet; older than [OLD] it says nothing about now. */
     private const val SOON = 4 * 60L
     const val OLD = 32 * 60L
-    private const val KEEP = 95 * 60L
+    private const val KEEP = 135 * 60L
 
     /** CWA's own scale, 0 to 65 dBZ. */
     private val scale = intArrayOf(0x00FFFF, 0x00ECFF, 0x00DAFF, 0x00C8FF, 0x00B6FF, 0x00A3FF, 0x0091FF, 0x007FFF, 0x006DFF, 0x005BFF, 0x0048FF, 0x0036FF, 0x0024FF, 0x0012FF, 0x0000FF,
@@ -77,6 +77,11 @@ object RainRadar {
         val first = listOf(top, top - 600, top - 1200).firstOrNull { frame(it, now) != null } ?: return@withContext emptyList()
         coroutineScope { (1..3).map { k -> async { frame(first - 600L * k, now) } }.awaitAll() }
         val out = ArrayList<Frame>(); var t = first; while (out.size < 4) { out += kept[t] ?: break; t -= 600 }; trim(top); out } }
+
+    /** The pictures of the last two hours that [recent] leaves out, oldest first, three at a time so that nobody waits long for the lock. A picture that is not there is left out. */
+    suspend fun film(now: Instant = Instant.now(), step: suspend (List<Frame>) -> Unit): List<Frame> { var have = recent(now); if (have.isEmpty()) return emptyList(); step(have.asReversed()); val first = have[0].at.epochSecond
+        for (a in 1..12 step 3) { val more = lock.withLock { withContext(Dispatchers.IO) { coroutineScope { (a..a + 2).filter { k -> have.none { it.at.epochSecond == first - 600L * k } }.map { k -> async { frame(first - 600L * k, now) } }.awaitAll() }.filterNotNull() } }; if (more.isNotEmpty()) { have = (have + more).sortedByDescending { it.at }; step(have.asReversed()) } }
+        return have.asReversed() }
 
     /** The newest picture alone, for a first look; it is kept, so a closer look does not load it again. */
     suspend fun glance(now: Instant = Instant.now()): Frame? = lock.withLock { withContext(Dispatchers.IO) { val top = newest(now).epochSecond; missing.entries.removeAll { now.epochSecond - it.value > 60 }; listOf(top, top - 600, top - 1200).firstNotNullOfOrNull { frame(it, now) } } }

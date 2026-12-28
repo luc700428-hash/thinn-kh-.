@@ -57,20 +57,31 @@ import io.atmos.weather.domain.model.WeatherSnapshot
 import io.atmos.weather.ui.rememberAppleReduceMotion
 import io.atmos.weather.ui.iosAppear
 import kotlinx.coroutines.delay
+import io.atmos.weather.data.DataPace
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import io.atmos.weather.ui.AppText as Text
 
-/** 26.1.006: counts up every four minutes while the page is looked at; the rain is worked out anew each time. */
+/**
+ * 26.1.006: counts up while the page is looked at; the rain is worked out anew each time. Every three minutes while
+ * rain is [about] (the rain radars take a picture every two), otherwise every five.
+ */
 @Composable
-internal fun rememberRainBeat(on: Boolean = true): Int {
+internal fun rememberRainBeat(on: Boolean = true, about: () -> Boolean): Int {
+    val near by rememberUpdatedState(about)
     var beat by remember { mutableIntStateOf(0) }
     val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
-    LaunchedEffect(owner, on) { if (on) owner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { var last = System.currentTimeMillis(); while (true) { delay(15_000); if (System.currentTimeMillis() - last >= RAIN_BEAT_MS) { last = System.currentTimeMillis(); beat++ } } } }
+    LaunchedEffect(owner, on) { if (on) owner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { var last = System.currentTimeMillis(); while (true) { delay(15_000); if (rainBeatDue(last, System.currentTimeMillis(), near())) { last = System.currentTimeMillis(); beat++ } } } }
     return beat
 }
-internal const val RAIN_BEAT_MS = 4 * 60_000L
+internal fun rainBeatDue(last: Long, now: Long, about: Boolean): Boolean = now - last !in 0 until (if (about) DataPace.RAIN else DataPace.OFFICIAL) * DataPace.MINUTE
+/** The same for the official notices: every five minutes. */
+@Composable private fun rememberOfficialBeat(on: Boolean): Int {
+    var beat by remember { mutableIntStateOf(0) }; val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    LaunchedEffect(owner, on) { if (on) owner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { while (true) { delay(DataPace.OFFICIAL * DataPace.MINUTE); beat++ } } }
+    return beat
+}
 
 /** Everything the page and the home card need, refreshed with the weather and every half minute. */
 @Composable
@@ -79,17 +90,20 @@ fun rememberLiveNotices(snapshot: WeatherSnapshot?, previewNow: Instant? = null,
     var now by remember { mutableStateOf(previewNow ?: Instant.now()) }
     LaunchedEffect(previewNow) { if (previewNow == null) while (true) { delay(30_000); now = Instant.now() } }
     val point = snapshot?.city?.coordinate
-    val beat = rememberRainBeat(previewNow == null && previewRain == null)
+    var rainAbout by remember { mutableStateOf(false) }
+    val beat = rememberRainBeat(previewNow == null && previewRain == null) { rainAbout }
     val rain by produceState<Pair<LiveNotices.Notice?, List<LiveNotices.Notice>>>(null to emptyList(), point, snapshot?.fetchedAt, beat) {
         if (point == null) return@produceState
         val fetched = previewNow ?: Instant.now()
         // r120: the same blend of forecast and rain gauges the home page and the sky use.
         val outlook = if (previewRain != null) RainSoon.outlook(previewRain, fetched)
             else io.atmos.weather.comfort.RainNow.outlook(point.latitude, point.longitude, fetched)
+        rainAbout = io.atmos.weather.comfort.RainNow.about(outlook)
         value = LiveNotices.rain(outlook, fetched, fetched) to LiveNotices.waves(outlook, fetched, fetched)
     }
-    val bulletins by produceState(previewBulletins ?: emptyList(), point) {
-        if (previewBulletins == null && point != null) value = runCatching { CwaBulletins.fetch().bulletins }.getOrDefault(emptyList())
+    val official = rememberOfficialBeat(previewNow == null && previewBulletins == null)
+    val bulletins by produceState(previewBulletins ?: emptyList(), point, official) {
+        if (previewBulletins == null && point != null) CwaBulletins.fetch().let { if (!it.failed || it.bulletins.isNotEmpty()) value = it.bulletins }
     }
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val county = remember(snapshot?.city?.name) { snapshot?.city?.name?.let { io.atmos.weather.typhoon.TyphoonWarningStore.county(it) } }
@@ -466,7 +480,7 @@ private fun RangeLine(n: LiveNotices.Notice, now: Instant, zone: ZoneId, accent:
 private fun RealRain(modifier: Modifier, intensity: Float, storm: Boolean) {
     val reduce = rememberAppleReduceMotion()
     // One minute of real time, so every drop falls at its own true speed.
-    val minute = if (reduce) null else io.atmos.weather.ui.rememberDecorPhase(60_000, fps = io.atmos.weather.ui.DecorFrames.PARTICLES)
+    val minute = if (reduce) null else io.atmos.weather.ui.rememberDecorPhase(60_000, fps = { io.atmos.weather.ui.DecorFrames.PARTICLES })
     io.atmos.weather.ui.HighRateMotion(!reduce)
     val drops = remember { List(260) { i -> floatArrayOf(((i * 7919) % 1000) / 1000f, ((i * 104729 + 13) % 1000) / 1000f, ((i * 31337) % 1000) / 1000f) } }
     Canvas(modifier) {

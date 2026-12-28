@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import io.atmos.weather.comfort.ComfortMessages
 import io.atmos.weather.comfort.ComfortScheduler
 import io.atmos.weather.comfort.ComfortStore
+import io.atmos.weather.notifications.DoNotDisturb
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.Instant
@@ -251,6 +252,7 @@ internal fun LiveNoticeSettingsSection() {
         WheelRow("結束", clock(quiet.second), quietOn, "live-setting-quiet-to") { editing = "quiet-to" }
         Text("這段時間不會發出降雨與天氣通知。地震速報與中央氣象署特報不受影響。", color = Faint, fontSize = 14.sp, lineHeight = 19.sp,
             modifier = Modifier.padding(horizontal = 14.dp).padding(bottom = 10.dp))
+        PhoneQuietPass()
     }
     when (editing) {
         "lead" -> MinutesSheet("提前多久", minutes, rain.leadMinutes, { editing = null }) { setRain(rain.copy(leadMinutes = it)); editing = null }
@@ -266,6 +268,11 @@ internal fun LiveNoticeSettingsSection() {
     // Changes take effect at the next check, which runs every fifteen minutes.
     LaunchedEffect(smart) { runCatching { ComfortScheduler.reschedule(ctx) } }
 }
+
+/** The phone's own 勿擾: a row that opens the system page, for as long as the app may not pass it; back from there every channel is let through. */
+@Composable private fun PhoneQuietPass() { val ctx = LocalContext.current; var may by remember { mutableStateOf(DoNotDisturb.granted(ctx)) }; val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(owner) { val o = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) { may = DoNotDisturb.granted(ctx); if (may) DoNotDisturb.letThrough(ctx) } }; owner.lifecycle.addObserver(o); onDispose { owner.lifecycle.removeObserver(o) } }
+    if (!may) { Hair(); WheelRow("手機開勿擾時也要響", "前往設定", true, "phone-quiet-pass") { io.atmos.weather.permission.OnboardingPermissions.open(ctx, io.atmos.weather.permission.OnboardingPermissions.Item.DND) } } }
 
 /** Whether the phone lets the rain be looked for while the app is closed, and when it last was. */
 @Composable private fun BackgroundCare() { val ctx = LocalContext.current; var tick by remember { mutableIntStateOf(0) }; val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current

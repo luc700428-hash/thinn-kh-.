@@ -51,10 +51,9 @@ class SeismicR6Tests(unittest.TestCase):
         self.assertIn('SeismicContinuousWarning.start(ctx,e,scenario)',src('earthquake/SeismicAlertNotifier.kt'))
     def test_earthquake_report_banner_sources(self):
         home=src('presentation/home/WeatherHomeScreen.kt')
-        self.assertIn('中央氣象署 · 最新地震報告',home)
-        self.assertIn('"最新地震報告"',home)
+        self.assertIn('if (quake.sourceOfficial) "中央氣象署震後報告" else "震後報告"',src('melt/MeltHome.kt'))
         self.assertIn('RecentEarthquakeNoticeStore.current(context)',home)
-        self.assertIn('RecentEarthquakeNoticeStore.dismiss(context,report.id)',home)
+        self.assertIn('RecentEarthquakeNoticeStore.dismiss(context,r.id)',home)
     def test_report_persists_only_verified_new_event(self):
         worker=src('earthquake/EarthquakeReportWorker.kt')
         self.assertIn('RecentEarthquakeNoticeStore.save(ctx,latest,isOfficial)',worker)

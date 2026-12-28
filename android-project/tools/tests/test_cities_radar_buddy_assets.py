@@ -30,7 +30,7 @@ class CitiesRadarBuddy(unittest.TestCase):
    self.assertLess(derivative/rms,1.0 if a['scene'] in ('sunny','clear_night') else .55,a['scene'])
  def test_header_pull_refresh_and_shared_earthquake_dock_are_wired(self):
   h=(SRC/'presentation/home/WeatherHomeScreen.kt').read_text()
-  header=h[h.index('Text("搜尋城市、鄉鎮或地點"')-800:h.index('Text("搜尋城市、鄉鎮或地點"')+300]
+  header=h[h.index('Text("搜尋地點、功能或設定"')-800:h.index('Text("搜尋地點、功能或設定"')+300]
   self.assertNotIn('BugReport',header);self.assertNotIn('Refresh',header)
   self.assertIn('WeatherRefreshContainer(state.loading',h)
   self.assertIn('NextReorderableToolDock(',(SRC/'earthquake/SeismicLiveMapPage.kt').read_text())

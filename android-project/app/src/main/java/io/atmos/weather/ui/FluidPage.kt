@@ -4,6 +4,7 @@ import android.view.View
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
@@ -40,6 +41,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.coroutines.resume
 
 /** Tablets and unfolded foldables held sideways pull pages out of what was tapped like liquid; everything else opens them as cards. */
 @Composable internal fun rememberLiquidPages():Boolean {
@@ -53,6 +57,21 @@ internal object TopRate {
         HighRefreshWindow.motion(view,true)
         try {return block()} finally {HighRefreshWindow.motion(view,false)}
     }
+}
+
+/**
+ * Waits until what was just built is on the screen. Painting a page for the first time keeps the
+ * graphics chip busy for several frames; a page that set out before that was done lost exactly those,
+ * the first and fastest of its way. Never waits for more than a quarter of a second.
+ */
+internal suspend fun View.awaitPicture() {
+    // (Tests have no screen a picture could reach.)
+    if(isAttachedToWindow&&isHardwareAccelerated&&!LiquidGlassKit.softwareRenderedDevice&&android.os.Build.FINGERPRINT!="robolectric")withTimeoutOrNull(250L){suspendCancellableCoroutine<Unit>{go->
+        val done=Runnable{if(go.isActive)go.resume(Unit)};val seen=viewTreeObserver
+        seen.registerFrameCommitCallback(done);invalidate()
+        go.invokeOnCancellation{if(seen.isAlive)seen.unregisterFrameCommitCallback(done)}
+    }}
+    withFrameNanos{}
 }
 
 /** Where in a full-window page the sheet itself lies, told by the sheet ([fluidFrame]): only that grows out of what was tapped. */
@@ -144,13 +163,14 @@ internal class PageCamera(private val view:View) {
         val at=IntArray(2).also{window.decorView.getLocationOnScreen(it)};val x=(shot.corner.x-at[0]).toInt().coerceAtLeast(0);val y=(shot.corner.y-at[1]).toInt().coerceAtLeast(0)
         runCatching {android.view.PixelCopy.request(window,android.graphics.Rect(x,y,x+w,y+h),b,{result->
             busy=false
-            if(result==android.view.PixelCopy.SUCCESS){val old=shot.photo;shot.photo=b;shot.photoAt=android.os.SystemClock.uptimeMillis();spare=old;shot.renew?.invoke()}
+            // Handed to the graphics chip at once: a whole screen of pixels on its way there would cost the flight home its first frames.
+            if(result==android.view.PixelCopy.SUCCESS){b.prepareToDraw();val old=shot.photo;shot.photo=b;shot.photoAt=android.os.SystemClock.uptimeMillis();spare=old;shot.renew?.invoke()}
             done()
         },android.os.Handler(android.os.Looper.getMainLooper()))}.onFailure{busy=false;done()}
     }
     /** The same, waited for: before a back swipe draws the page in. */
     suspend fun now(shot:FluidShot)=kotlinx.coroutines.withTimeoutOrNull(110){kotlinx.coroutines.suspendCancellableCoroutine<Unit>{go->take(shot){if(go.isActive)go.resumeWith(Result.success(Unit))}}}
-    companion object {/** So long a finger must rest before it counts as a press. */ const val STILL=40L;/** The page's own picture is always better than none. */ const val FRESH=600_000L;private const val WIDE=1080}
+    companion object {/** So long a finger must rest before it counts as a press. */ const val STILL=40L;/** The page's own picture is always better than none. */ const val FRESH=600_000L;const val JUST_NOW=1_000L;private const val WIDE=1080}
 }
 
 /** Closed pages on their way home, drawn by the window that lies underneath them. */
@@ -203,7 +223,8 @@ internal object FluidLanding {
     val view=LocalView.current;val scope=rememberCoroutineScope()
     val graphics=LocalGraphicsContext.current;val host=remember{FluidLanding.Host(scope,view,graphics)}
     DisposableEffect(host){FluidLanding.add(host);told(host);onDispose{FluidLanding.remove(host);host.clear()}}
-    Box(Modifier.fillMaxSize().onGloballyPositioned{host.corner=it.positionInWindow()+view.windowOnScreen()}.drawBehind{with(host){draw()}})
+    // A layer of its own: a page on its way home is drawn here for every frame, and the window's own content is not drawn along with it.
+    Box(Modifier.fillMaxSize().onGloballyPositioned{host.corner=it.positionInWindow()+view.windowOnScreen()}.graphicsLayer().drawBehind{with(host){draw()}})
 }
 
 /** For the activity's root. */
@@ -218,7 +239,7 @@ internal object FluidLanding {
     SideEffect{shot.density=density.density;shot.reduce=reduce}
     LaunchedEffect(Unit) {
         if(reduce)shot.travel.snap(1f) else {
-            withFrameNanos{}
+            view.awaitPicture()
             TopRate.during(view){shot.travel.go(true){haptics?.play(io.atmos.weather.haptics.HapticEngine.Event.LAND)}}
             // From now on there is always a picture of it, also when it is closed by a tap too quick to be photographed.
             delay(220);if(shot.photo==null)camera.take(shot)
@@ -227,7 +248,8 @@ internal object FluidLanding {
     DisposableEffect(shot){onDispose{shot.leave()}}
     if(onBack!=null)PredictiveBackHandler {events ->
         try {
-            camera.now(shot)
+            // The finger's touch on the edge has mostly taken it already.
+            if(android.os.SystemClock.uptimeMillis()-shot.photoAt>PageCamera.JUST_NOW)camera.now(shot)
             TopRate.during(view){
                 var from:Offset?=null
                 events.collect {
@@ -242,7 +264,8 @@ internal object FluidLanding {
             scope.launch{shot.gesture.animateTo(0f,spring(.82f,380f))};throw cancel
         }
     }
-    Box(Modifier.fillMaxSize().onGloballyPositioned{shot.corner=it.positionInWindow()+view.windowOnScreen();shot.size=it.size.toSize();shot.screen=ScreenCorners.of(view)}
+    val anchor=remember{PageAnchor()}
+    Box(Modifier.fillMaxSize().onGloballyPositioned{anchor.rest=it;shot.corner=it.positionInWindow()+view.windowOnScreen();shot.size=it.size.toSize();shot.screen=ScreenCorners.of(view)}
         .pointerInput(camera){awaitEachGesture{
             val first=androidx.compose.ui.input.pointer.PointerEventPass.Initial;val down=awaitFirstDown(requireUnconsumed=false,pass=first);val edge=32.dp.toPx()
             // A swipe from the edge may be going back: at once. Otherwise only a finger that stays put, for that is a
@@ -253,16 +276,17 @@ internal object FluidLanding {
                 if(moved==true)return@awaitEachGesture
             }
             camera.take(shot)
-        }}
-        .drawBehind {
-            // Under a sheet the page below stays dimmed; a full page only needs it on the way.
+        }}) {
+        // Under a sheet the page below stays dimmed; a full page only needs it on the way. Only this layer's strength changes: nothing is drawn again.
+        Box(Modifier.fillMaxSize().graphicsLayer {
             val sheet=shot.frame!=null;val p=if(reduce)1f else (shot.travel.value*(1f-.55f*shot.gesture.value)).coerceIn(0f,1f)
-            if(p>.001f&&(sheet||!reduce&&(!shot.travel.grown.whole||shot.gesture.value>0f)))drawRect(Color.Black,alpha=FluidMotion.DIM*p)
-        }) {
+            alpha=if(p>.001f&&(sheet||!reduce&&(!shot.travel.grown.whole||shot.gesture.value>0f)))FluidMotion.DIM*p else 0f
+            compositingStrategy=androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
+        }.background(Color.Black))
         Box(Modifier.fillMaxSize().graphicsLayer{wear(shot.look())}) {
             val frame=remember{FluidFrame{shot.frame=it}.also{it.plain={shot.photo=null}}}
-            Box(Modifier.fillMaxSize().onPlaced{frame.page=it}) {
-                CompositionLocalProvider(LocalAppearInPlace provides true,LocalFluidFrame provides frame){content()}
+            Box(Modifier.fillMaxSize().onPlaced{frame.page=it;anchor.page=it}) {
+                CompositionLocalProvider(LocalAppearInPlace provides true,LocalFluidFrame provides frame,LocalPageAnchor provides anchor){content()}
             }
         }
     }

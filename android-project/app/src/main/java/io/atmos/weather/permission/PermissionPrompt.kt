@@ -205,7 +205,7 @@ internal fun PermissionPromptSheet(items: List<Item>, onClose: (snooze: Boolean)
     }
     // Tests draw the sheet in place; the app shows it in its own window above everything.
     if (inDialog) Dialog(onDismissRequest = { leavingSnooze = true; leaving = true },
-        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) { sheet() }
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) { io.atmos.weather.ui.HighRefreshHost(); sheet() }
     else sheet()
 }
 

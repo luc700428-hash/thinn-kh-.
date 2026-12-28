@@ -11,10 +11,10 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.animation.togetherWith
 
 /** 降雨雷達 and 衛星雲圖 share one page; a switch under the title flips between them. */
-@Composable fun RadarHistoryDialog(onClose:()->Unit,latitude:Double=23.75,longitude:Double=120.95) {
+@Composable fun RadarHistoryDialog(onClose:()->Unit,latitude:Double=23.75,longitude:Double=120.95,/** 0 the radar on a street map, 1 the clouds from above. */ start:Int=0) {
     WorkspacePageDialog(onDismissRequest=onClose,properties=DialogProperties(usePlatformDefaultWidth=false),adaptiveContentWidth=null) {
         AdaptiveWindowProvider {
-            var mode by rememberSaveable { mutableIntStateOf(0) }
+            var mode by rememberSaveable { mutableIntStateOf(start) }
             // While the radar is open, the satellite page gets ready in the background.
             val context=androidx.compose.ui.platform.LocalContext.current
             val widthPx=with(androidx.compose.ui.platform.LocalDensity.current){androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp.roundToPx()}

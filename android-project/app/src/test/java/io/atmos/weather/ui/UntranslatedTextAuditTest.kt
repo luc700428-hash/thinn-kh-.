@@ -40,7 +40,9 @@ class UntranslatedTextAuditTest:IPadFixture() {
 
     private val han=Regex("[\\u4e00-\\u9fff]")
     /** Names a language is listed by, in its own script, the greeting each says for itself on the language page, and the app's own name. */
-    private val allowed=setOf("你好","繁體中文（臺灣）","繁體中文（香港）","简体中文","日本語","한국어","thinn-khì")
+    private val allowed=setOf("你好","繁體中文（臺灣）","繁體中文（香港）","简体中文","日本語","한국어","thinn-khì",
+        // The nearest shelter to the fixture's place, by the name on its own sign.
+        "信義國小")
 
     private fun texts(n:SemanticsNode):List<String> = buildList {
         if(n.config.contains(SemanticsProperties.Text))n.config[SemanticsProperties.Text].forEach{add(it.text)}
@@ -118,12 +120,21 @@ class UntranslatedTextAuditTest:IPadFixture() {
                 sweep(view,found,"home")
                 // Each tab of the dock, and its pages.
                 val tabs=nodes(view).filter{it.config.contains(SemanticsProperties.Role)&&it.config[SemanticsProperties.Role]==androidx.compose.ui.semantics.Role.Tab&&it.config.contains(SemanticsActions.OnClick)}.map{it.id}
+                val seen=mutableSetOf<String>()
                 for(id in tabs) {
                     val tab=nodes(view).firstOrNull{it.id==id}?:continue
                     val label=texts(tab).firstOrNull()?.removePrefix("🔈")?:"tab$id"
                     tab.config[SemanticsActions.OnClick].action!!.invoke();repeat(4){pump(view).recycle()}
                     sweep(view,found,"tab:$label")
+                    // The strip lies open now: each of its five pages, wherever the tab led.
+                    for(page in io.atmos.weather.melt.Subject.entries) {
+                        val name=nodes(view).firstOrNull{it.config.contains(SemanticsProperties.TestTag)&&it.config[SemanticsProperties.TestTag]=="melt-tab-${page.name}"}?:break
+                        if("page:${page.name}" in seen)continue
+                        name.config[SemanticsActions.OnClick].action!!.invoke();repeat(8){pump(view).recycle()}
+                        sweep(view,found,"page:${page.name}");seen+="page:${page.name}"
+                    }
                 }
+                assertTrue("The pages of the strip were not reached: $seen",seen.size==io.atmos.weather.melt.Subject.entries.size)
             }}.onFailure{found.getOrPut("‼ home failed: ${it.javaClass.simpleName} ${it.message?.take(100)}"){mutableSetOf()}+="home"}
         } finally {store.clear()}
         for((name,screen) in screens(weather()))audit(name,found,screen)

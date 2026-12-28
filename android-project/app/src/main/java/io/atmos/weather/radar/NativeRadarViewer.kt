@@ -264,6 +264,8 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
         if(playing&&!reduce&&frames.size>1)lifecycle.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             var previous=0L;var endHold=0L
             while(isActive)withFrameNanos {now->
+                // While a page travels over it the picture stands still, and goes on from the same moment.
+                if(io.atmos.weather.ui.DecorFrames.atRest){previous=0L;return@withFrameNanos}
                 val elapsed=if(previous==0L)0 else (now-previous).coerceIn(0,100_000_000L);previous=now
                 if(wrap>0f) {
                     wrap+=(elapsed/1_000_000.0/RadarPlayback.WRAP_MILLIS).toFloat()

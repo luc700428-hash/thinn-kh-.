@@ -3,6 +3,7 @@ package io.atmos.weather.ui
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.animation.core.Animatable
@@ -69,7 +70,8 @@ object DockHide { var count by mutableIntStateOf(0) }
  * unfolded foldables the usual centred reading frame left bands of plain background around it.
  */
 fun MainDetailLayer(visible:Boolean,onBack:()->Unit,inset:Dp=LocalWorkspaceDetailInset.current,coversTabs:Boolean=true,
-                    fullBleed:Boolean=false,content:@Composable ()->Unit) {
+                    fullBleed:Boolean=false,
+                    /** The tab bar stays: the page belongs to it. */ keepDock:Boolean=false,content:@Composable ()->Unit) {
     val reduce=rememberAppleReduceMotion()
     // 一鏡到底: the card, row or button that was tapped becomes the page, and the page goes back into
     // it. Opening, closing and opening again before the last motion ended simply send the same springs
@@ -98,7 +100,7 @@ fun MainDetailLayer(visible:Boolean,onBack:()->Unit,inset:Dp=LocalWorkspaceDetai
             shown=true
             if(reduce)travel.snap(1f) else {
                 // The page is built first (that frame is a long one) and only then sets out, so its way is seen from the start.
-                if(travel.value<.02f)withFrameNanos{}
+                if(travel.value<.02f)view.awaitPicture()
                 // It lands: one soft low tick as it settles into place.
                 TopRate.during(view){travel.go(true){haptics?.play(io.atmos.weather.haptics.HapticEngine.Event.LAND)}}
             }
@@ -108,7 +110,7 @@ fun MainDetailLayer(visible:Boolean,onBack:()->Unit,inset:Dp=LocalWorkspaceDetai
             gesture.snapTo(0f)
         }
     }
-    if(visible) HideDock()
+    if(visible&&!keepDock) HideDock()
     PredictiveBackHandler(enabled=visible) {events ->
         try {
             TopRate.during(view){
@@ -139,7 +141,8 @@ fun MainDetailLayer(visible:Boolean,onBack:()->Unit,inset:Dp=LocalWorkspaceDetai
         val mine=DetailCover.Camera(travel,{gesture.value},origin?.center?.minus(corner));DetailCover.camera=mine
         onDispose{if(DetailCover.camera===mine)DetailCover.camera=null}
     }
-    BoxWithConstraints(Modifier.zIndex(depth).fillMaxSize().onGloballyPositioned{corner=it.positionInWindow()+view.windowOnScreen();screen=ScreenCorners.of(view)}) {
+    val anchor=remember{PageAnchor()}
+    BoxWithConstraints(Modifier.zIndex(depth).fillMaxSize().onGloballyPositioned{anchor.rest=it;corner=it.positionInWindow()+view.windowOnScreen();screen=ScreenCorners.of(view)}) {
         val side=with(density){inset.toPx()}
         val whole=androidx.compose.ui.geometry.Size(constraints.maxWidth.toFloat(),constraints.maxHeight.toFloat())
         val frame=androidx.compose.ui.geometry.Rect(side,0f,whole.width,whole.height)
@@ -155,7 +158,8 @@ fun MainDetailLayer(visible:Boolean,onBack:()->Unit,inset:Dp=LocalWorkspaceDetai
         val aside=if(visible)0 else constraints.maxWidth*3
         Box(Modifier.fillMaxSize().then(if(visible)Modifier else Modifier.clearAndSetSemantics{}).drawWithContent{if(aside==0)drawContent() else translate(left=-aside.toFloat()){this@drawWithContent.drawContent()}}
             .offset{androidx.compose.ui.unit.IntOffset(aside,0)}) {
-        Box(Modifier.fillMaxSize().graphicsLayer{wear(look())}.padding(start=inset).background(ground)){
+        CompositionLocalProvider(LocalPageAnchor provides anchor) {
+        Box(Modifier.fillMaxSize().graphicsLayer{wear(look())}.onPlaced{anchor.page=it}.padding(start=inset).background(ground)){
             // Fixed detail controls retain a readable area above a floating Dock.
             // The outer background still fills the page behind its clear glass.
             val bottom=LocalWorkspaceBottomClearance.current
@@ -164,6 +168,7 @@ fun MainDetailLayer(visible:Boolean,onBack:()->Unit,inset:Dp=LocalWorkspaceDetai
                 if(fullBleed) CompositionLocalProvider(LocalWorkspaceBottomClearance provides bottom){Box(Modifier.fillMaxSize()){CompositionLocalProvider(LocalDetailPageHost provides true,LocalAppearInPlace provides true){content()}}}
                 else AdaptivePageFrame(Modifier.padding(bottom=bottom)){CompositionLocalProvider(LocalDetailPageHost provides true,LocalAppearInPlace provides true){content()}}
             }
+        }
         }
         }
     }

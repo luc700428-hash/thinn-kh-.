@@ -21,6 +21,7 @@ class UpdateReminderWorker(context:Context,params:WorkerParameters):CoroutineWor
         val manager=applicationContext.getSystemService(NotificationManager::class.java)
         if(!NotificationManagerCompat.from(applicationContext).areNotificationsEnabled()) return Result.success()
         manager.createNotificationChannel(NotificationChannel(CHANNEL,io.atmos.weather.ui.I18n.t("軟體更新提醒"),NotificationManager.IMPORTANCE_DEFAULT))
+        io.atmos.weather.notifications.DoNotDisturb.letThrough(applicationContext)
         val open=PendingIntent.getActivity(applicationContext,250026,Intent(applicationContext,MainActivity::class.java)
             .putExtra("open_update_center",true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)

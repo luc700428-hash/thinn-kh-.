@@ -31,7 +31,9 @@ import kotlinx.coroutines.withContext
  * liquid, and drawn back into it ([FluidWarp]).
  *
  * Only layer properties change per frame, and while it moves the page is one picture on the graphics
- * chip, so it is never laid out, recomposed or drawn again and runs at the top refresh rate.
+ * chip, so it is never laid out, recomposed or drawn again and runs at the top refresh rate. That
+ * holds only as long as nothing on it believes it has moved ([PageAnchor]), its first picture is
+ * done before it sets out ([awaitPicture]) and what moves around it rests ([DecorFrames.rest]).
  */
 object FluidMotion {
     /** The page's springs: [at] carries it along its curve, [size] makes it larger. */
@@ -177,11 +179,15 @@ internal class SteadyClock(private val real:MonotonicFrameClock):MonotonicFrameC
     suspend fun go(open:Boolean,arrived:()->Unit={}) {
         val to=if(open)1f else 0f
         val s=if(liquid)if(open)FluidMotion.pulling else FluidMotion.sucking else if(open)FluidMotion.opening else FluidMotion.closing
-        FluidMotion.moving{coroutineScope {
+        // What moves around the page rests until it lies over the screen, or, on its way home, until the eye has seen it arrive.
+        var resting=true;DecorFrames.rest(true)
+        fun wake(){if(resting){resting=false;DecorFrames.rest(false)}}
+        try {FluidMotion.moving{coroutineScope {
             launch{at.animateTo(to,s.at)}
             var told=false
-            launch{size.animateTo(to,s.size){if(!told&&kotlin.math.abs(value-to)<.035f){told=true;arrived()}};if(!told)arrived()}
-        }}
+            fun tell(){if(!told){told=true;if(!open)wake();arrived()}}
+            launch{size.animateTo(to,s.size){if(kotlin.math.abs(value-to)<.035f)tell()};tell()}
+        }}} finally {wake()}
     }
 }
 

@@ -33,10 +33,11 @@ object RainNow {
      * of a worldwide model only helps further ahead, and stands in where there is no radar; what it
      * alone claims about now is said as a guess and never turns the sky to rain.
      */
-    suspend fun outlook(lat: Double, lon: Double, now: Instant = Instant.now(), gauges: Boolean = useGauges): RainSoon.Outlook? {
+    /** [thrifty]: on a paid connection with the app closed, the file of all gauges is left alone while the radar sees nothing near and the gauges next door are dry. */
+    suspend fun outlook(lat: Double, lon: Double, now: Instant = Instant.now(), gauges: Boolean = useGauges, thrifty: Boolean = false): RainSoon.Outlook? {
         val slots = RainSoon.fetch(lat, lon)
         if (gauges) {
-            val measured = try { withTimeoutOrNull(14_000L) { measured(lat, lon, now, slots) } } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
+            val measured = try { withTimeoutOrNull(14_000L) { measured(lat, lon, now, slots, thrifty) } } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
             if (measured != null) return correct(measured, told(lat, lon, now), now)
         }
         val forecast = slots?.let { RainSoon.outlook(it, now) }
@@ -52,12 +53,15 @@ object RainNow {
     private fun told(lat: Double, lon: Double, now: Instant): Boolean? = context?.let { c -> runCatching { io.atmos.weather.report.WeatherReports.applicable(io.atmos.weather.report.WeatherReports.load(c), lat, lon, now.toEpochMilli()) }.getOrNull()?.takeIf { now.toEpochMilli() - it.at < 40 * 60_000L && io.atmos.weather.report.WeatherReports.distanceKm(lat, lon, it.lat, it.lon) < 2.5 }?.kind?.wet }
 
     private var last: Pair<String, RainSoon.Outlook>? = null; private var lastAt = 0L
-    private suspend fun measured(lat: Double, lon: Double, now: Instant, forecast: List<RainSoon.Slot>?): RainSoon.Outlook? {
+    /** The last answer for this place, if it was given in the last ten minutes: for the widgets, which are drawn with the same look. */
+    fun seen(lat: Double, lon: Double, now: Instant): RainSoon.Outlook? = last?.takeIf { it.first == key(lat, lon) && now.toEpochMilli() - lastAt in 0..600_000L }?.second
+    private fun key(lat: Double, lon: Double) = "%.3f,%.3f".format(java.util.Locale.US, lat, lon)
+    private suspend fun measured(lat: Double, lon: Double, now: Instant, forecast: List<RainSoon.Slot>?, thrifty: Boolean): RainSoon.Outlook? {
         if (!RainNowcast.covers(lat, lon)) return null
         // The card, the home page and the sky ask at the same moment: one answer for a minute.
-        val key = "%.3f,%.3f".format(java.util.Locale.US, lat, lon); last?.let { (k, o) -> if (k == key && now.toEpochMilli() - lastAt in 0..60_000L) return o }
+        val key = key(lat, lon); last?.let { (k, o) -> if (k == key && now.toEpochMilli() - lastAt in 0..60_000L) return o }
         val frames = RainRadar.recent(now); if (frames.size < 2 || now.epochSecond - frames[0].at.epochSecond > RainRadar.OLD) return null
-        val (_, all) = RainGauges.readAll(lat, lon, now)
+        val all = if (thrifty && !RainWatch.echo(frames[0].dbz, lat, lon, within = CLOSE_KM) && RainGauges.nextDoorDry(lat, lon, now) == true) emptyList() else RainGauges.readAll(lat, lon, now).second
         val answer = withContext(Dispatchers.Default) { val job = currentCoroutineContext()[Job]; answer(frames.map { it.dbz }, frames[0].at, all, lat, lon, now, forecast) { job?.ensureActive() } }
         // When it begins or ends the rain radars know best: a picture every two minutes.
         val near = answer.rainingNow || answer.maybe || (answer.startsInMin ?: 999) <= 60
@@ -65,6 +69,9 @@ object RainNow {
         return (if (shot == null) answer else withContext(Dispatchers.Default) { FastRadar.passing(shot, lastMotion ?: return@withContext null, RainNowcast.cellX(lon), RainNowcast.cellY(lat), now)?.let { timed(answer, it, shot.at) } } ?: answer)
             .also { last = key to it; lastAt = now.toEpochMilli() }
     }
+
+    /** Rain here, on its way, or close by: worth another look in three minutes rather than ten. */
+    fun about(o: RainSoon.Outlook?): Boolean = o != null && (!o.dry || o.guess || o.waves.isNotEmpty() || o.radarAt != null && (o.chance ?: 0) >= 10)
 
     @Volatile private var lastMotion: RainNowcast.Motion? = null
 
@@ -82,8 +89,15 @@ object RainNow {
         return o.copy(startsInMin = first.coerceAtLeast(1), stopsInMin = o.stopsInMin?.let { maxOf(first + 5, it + (first - start) / 2) }, fastAt = at)
     }
 
+    /** An echo within this many kilometres: only all gauges together can tell what comes of it. */
+    private const val CLOSE_KM = 30.0
     /** Raining now from this chance on: right in about 77 % of the cases, where the old answer was in 51 %. */
     const val SURE = .50
+    /**
+     * 26.1.015: from this chance on where the two gauges next door agree ([RainGauges.agree]). On 2026-12-27 it
+     * poured on a village whose two gauges had both tipped, and the chance said 45 %: the app wrote 陰.
+     */
+    const val SURE_MEASURED = .35
     /** Rain that is on its way is mentioned from here, always with its chance. */
     const val LIKELY = .45
     private const val PERHAPS = .28
@@ -100,9 +114,13 @@ object RainNow {
         fun pct(v: Double) = (v * 20).let { Math.round(it).toInt() * 5 }.coerceIn(0, 95)
         val slots = List(9) { i -> val k = minOf(24, i * 3); val c = p[k]; RainSoon.Slot(now.plusSeconds(i * 900L), if (c >= LIKELY - .05) maxOf(.2, hard[k] / 4) else if (c >= PERHAPS) .1 else 0.0, pct(c)) }
         val near = RainGauges.observe(gauges, lat, lon, now)
-        if (p[0] >= SURE) {
+        val measured = p[0] < SURE && p[0] >= SURE_MEASURED && near?.raining == true && RainGauges.agree(gauges, lat, lon, now)
+        if (p[0] >= SURE || measured) {
             val stop = (1..23).firstOrNull { p[it] < .30 && p[it + 1] < .30 }; val until = stop ?: 24; val peak = (0 until until.coerceAtLeast(1)).filter { p[it] >= PERHAPS }.maxOfOrNull { hard[it] } ?: hard[0]
-            return RainSoon.Outlook(slots, true, null, stop?.times(5), minOf(peak, maxOf(hard[0] * 2.5, 2.0)), near, stopUnknown = stop == null && p[24] < SURE, chance = pct(p[0]), radarAt = at)
+            val most = minOf(peak, maxOf(hard[0] * 2.5, 2.0))
+            // What the gauges next door measured is what falls here; when it stops the radar cannot tell from so little.
+            if (measured) return RainSoon.Outlook(slots.mapIndexed { i, s -> if (i == 0) s.copy(mm = maxOf(s.mm, .2)) else s }, true, null, null, maxOf(most, near!!.mmPerHour), near, stopUnknown = true, chance = pct(p[0]), radarAt = at)
+            return RainSoon.Outlook(slots, true, null, stop?.times(5), most, near, stopUnknown = stop == null && p[24] < SURE, chance = pct(p[0]), radarAt = at)
         }
         val start = (1..24).firstOrNull { p[it] >= LIKELY }
         if (start != null) {

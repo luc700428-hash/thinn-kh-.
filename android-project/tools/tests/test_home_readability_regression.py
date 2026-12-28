@@ -9,7 +9,7 @@ ASSETS=ROOT/'app/src/main/assets/landmarks'
 class HomeReadabilityTests(unittest.TestCase):
     def test_no_raw_diagnostic_wall_on_home(self):
         home=(JAVA/'presentation/home/WeatherHomeScreen.kt').read_text()
-        self.assertIn('DailyGuidanceCard(snapshot,state.stale,',home)
+        self.assertIn('melt.HomeDayCard(snapshot,state.stale,',home)
         self.assertIn('showLifestyleDetails',home)
         self.assertNotIn('Text("其他天氣提醒"',home)
         self.assertNotIn('Text("判斷依據：${plan.evidence}"',home)
@@ -21,16 +21,17 @@ class HomeReadabilityTests(unittest.TestCase):
         # In the weather page itself (before any modal), the critical weather
         # values and both actionable clothing/rain rows remain visible.
         self.assertIn('HomeKeyWeatherCard(snapshot, state.stale)',home)
-        # r22: what to wear, coat and rain gear are three always-visible tiles.
-        self.assertIn('HomeTile("穿什麼"',home)
-        self.assertIn('HomeTile("外套"',home)
-        self.assertIn('HomeTile("雨具"',home)
+        # r22: what to wear, coat and rain gear are three always-visible tiles; r166: on the card 今天.
+        day=(JAVA/'melt/MeltHome.kt').read_text()
+        for word in ('穿什麼','外套','雨具'):
+            self.assertIn(f'"{word}"',day)
+        self.assertIn('HomeTileRow {',day)
         self.assertNotIn('查看詳情  →',home)
         # V23 R8: the requested homepage RSS alert summary is removed.
         # Real emergency weather advisories remain available via workers / notices.
-        visible=home.split('// 依本次需求，首頁不再顯示中央氣象署 RSS 特報摘要區塊')[1].split('"forecast" -> {')[0]
+        visible=home[home.index('melt.HomeAlert('):]
         self.assertNotIn('state.cwaWarnings.isNotEmpty()',visible)
-        self.assertLess(visible.index('HomeKeyWeatherCard('),visible.index('DailyGuidanceCard('))
+        self.assertIn('HomeKeyWeatherCard(',visible);self.assertIn('melt.HomeDayCard(',visible)
         self.assertIn('未來六小時降雨',model)
         self.assertIn('尚無降雨機率資料',model)
         self.assertIn('美國標準模型推估',model)

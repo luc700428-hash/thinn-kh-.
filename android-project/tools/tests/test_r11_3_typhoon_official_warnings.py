@@ -15,9 +15,10 @@ class OfficialTyphoonWarningTests(unittest.TestCase):
         self.assertIn('TyphoonWarningStore.shouldNotify',s)
         self.assertIn('WeatherNotificationDispatcher.post',s)
     def test_weather_has_location_qualified_warning_copy(self):
-        s=(ROOT/'presentation/home/WeatherHomeScreen.kt').read_text()
-        self.assertIn('landHere',s)
-        self.assertIn('已列入陸上警戒',s)
-        self.assertIn('regions.chunked(3)',s)
-        self.assertIn('中央氣象署已發布海上颱風警報',s)
+        # r166: said on the one warning card of the home page.
+        s=(ROOT/'melt/MeltHome.kt').read_text()
+        self.assertIn('typhoon.localLandWarning(county)',s)
+        self.assertIn('你這裡在警戒區裡',s)
+        self.assertIn('if (land) typhoon.landCounties else typhoon.seaAreas',s)
+        self.assertIn('if (land) "陸上警報" else "海上警報"',s)
 if __name__=='__main__': unittest.main()

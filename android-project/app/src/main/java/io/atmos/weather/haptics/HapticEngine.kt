@@ -32,7 +32,6 @@ class HapticEngine(context: Context) {
         (app.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)?.defaultVibrator
     }
     private val power = app.getSystemService(Context.POWER_SERVICE) as? PowerManager
-    private val audio = app.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
     @Volatile private var settings = HapticSettings.load(app)
     private val lastPlayed = LongArray(Event.entries.size)
     private var lastGlobal: Long = 0L
@@ -70,7 +69,7 @@ class HapticEngine(context: Context) {
         if (!preview && event == Event.THUNDER && !prefs.thunder) return
         // Like iPhone: touch feedback still works on silent; only rain and thunder effects go quiet.
         val touch = event !in setOf(Event.RAIN_DROP, Event.THUNDER, Event.ALERT)
-        if (prefs.respectSilentMode && audio?.ringerMode == AudioManager.RINGER_MODE_SILENT && !(prefs.strong && touch)) return
+        if (prefs.respectSilentMode && io.atmos.weather.notifications.DoNotDisturb.ringer(app) == AudioManager.RINGER_MODE_SILENT && !(prefs.strong && touch)) return
         if (prefs.reduceInPowerSaver && power?.isPowerSaveMode == true &&
             event in setOf(Event.DRAG, Event.RAIN_DROP, Event.THUNDER, Event.LAND)) return
 

@@ -74,7 +74,7 @@ object IslandEventPublisher {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val until = (endsAtMillis ?: (startsAtMillis + 2 * 3600_000L)) - now
         val message = NotificationCompat.Builder(ctx,
-            ThinnNotificationChannels.channelId(ctx, ThinnNotificationChannels.Type.SMART))
+            ThinnNotificationChannels.channelId(ctx, ThinnNotificationChannels.Type.RAIN))
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle(io.atmos.weather.ui.I18n.t(title))
             .setContentText(io.atmos.weather.ui.I18n.t(body))

@@ -13,7 +13,8 @@ class R9Contracts(unittest.TestCase):
         cls.panel = (SRC/'ui/ThinnAtmospherePanel.kt').read_text()
 
     def test_home_panels_share_atmospheric_material(self):
-        self.assertGreaterEqual(self.home.count('ThinnAtmospherePanel('), 2)
+        day=(SRC/'melt/MeltHome.kt').read_text()
+        self.assertGreaterEqual(self.home.count('ThinnAtmospherePanel(')+day.count('ThinnAtmospherePanel('), 3)
         self.assertIn('.thinnGlass(', self.panel)
 
     def test_service_cards_adapt_to_text_and_keep_observation_status(self):

@@ -205,7 +205,7 @@ internal fun pressureColor(level: PressurePain.Level) = when (level) {
  * bar with "now" marked, then the day's rain chance, UV and air as three small gauges.
  */
 @Composable
-fun TodayHeroStrip(weather: WeatherSnapshot, ink: Color, soft: Color, tile: Color) {
+fun TodayHeroStrip(weather: WeatherSnapshot, ink: Color, soft: Color, tile: Color, /** What a gauge leads to, by its name. */ onOpen: ((String) -> Unit)? = null) {
     val zone = runCatching { java.time.ZoneId.of(weather.timeZoneId ?: "Asia/Taipei") }.getOrDefault(java.time.ZoneId.of("Asia/Taipei"))
     val now = Instant.now()
     val day = now.atZone(zone).toLocalDate()
@@ -233,18 +233,18 @@ fun TodayHeroStrip(weather: WeatherSnapshot, ink: Color, soft: Color, tile: Colo
         }
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            MiniGauge("降雨", pop?.let { "$it%" } ?: "—", (pop ?: 0) / 100f, if ((pop ?: 0) >= 50) Color(0xFF4F95E0) else Color(0xFF7FB6EA), ink, soft, tile, Modifier.weight(1f))
+            MiniGauge("降雨", pop?.let { "$it%" } ?: "—", (pop ?: 0) / 100f, if ((pop ?: 0) >= 50) Color(0xFF4F95E0) else Color(0xFF7FB6EA), ink, soft, tile, Modifier.weight(1f), onOpen)
             MiniGauge("紫外線", uv?.let { "${it.roundToInt()}" } ?: "—", ((uv ?: 0.0) / 11.0).toFloat(),
-                when { (uv ?: 0.0) >= 8 -> Color(0xFFB05CD6); (uv ?: 0.0) >= 6 -> Color(0xFFE5554F); (uv ?: 0.0) >= 3 -> Color(0xFFF2C14E); else -> Color(0xFF7BD389) }, ink, soft, tile, Modifier.weight(1f))
+                when { (uv ?: 0.0) >= 8 -> Color(0xFFB05CD6); (uv ?: 0.0) >= 6 -> Color(0xFFE5554F); (uv ?: 0.0) >= 3 -> Color(0xFFF2C14E); else -> Color(0xFF7BD389) }, ink, soft, tile, Modifier.weight(1f), onOpen)
             MiniGauge("空氣", aqi?.let { "$it" } ?: "—", ((aqi ?: 0) / 200f),
-                when { (aqi ?: 0) > 150 -> Color(0xFFE5554F); (aqi ?: 0) > 100 -> Color(0xFFF08A3C); (aqi ?: 0) > 50 -> Color(0xFFF2C14E); else -> Color(0xFF7BD389) }, ink, soft, tile, Modifier.weight(1f))
+                when { (aqi ?: 0) > 150 -> Color(0xFFE5554F); (aqi ?: 0) > 100 -> Color(0xFFF08A3C); (aqi ?: 0) > 50 -> Color(0xFFF2C14E); else -> Color(0xFF7BD389) }, ink, soft, tile, Modifier.weight(1f), onOpen)
         }
     }
 }
 
 @Composable
-private fun MiniGauge(label: String, value: String, fraction: Float, color: Color, ink: Color, soft: Color, tile: Color, modifier: Modifier) {
-    Row(modifier.clip(RoundedCornerShape(16.dp)).background(tile).padding(horizontal = 10.dp, vertical = 9.dp).semantics(mergeDescendants = true) {},
+private fun MiniGauge(label: String, value: String, fraction: Float, color: Color, ink: Color, soft: Color, tile: Color, modifier: Modifier, onOpen: ((String) -> Unit)? = null) {
+    Row(modifier.clip(RoundedCornerShape(16.dp)).background(tile).then(if (onOpen != null) Modifier.clickable { onOpen(label) } else Modifier).padding(horizontal = 10.dp, vertical = 9.dp).semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically) {
         Canvas(Modifier.size(30.dp)) {
             val w = 4.dp.toPx(); val tl = Offset(w / 2, w / 2); val sz = Size(size.width - w, size.height - w)

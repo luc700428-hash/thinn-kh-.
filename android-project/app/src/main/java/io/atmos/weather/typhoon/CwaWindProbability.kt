@@ -20,7 +20,7 @@ object CwaWindProbability {
     private const val MAX_KML=8_000_000
     private const val MAX_POLYGONS=1000
     private const val MAX_VERTICES=80_000
-    private const val CACHE_MS=20L*60_000L
+    private const val CACHE_MS=9L*60_000L
     private const val URL_KMZ="https://opendata.cwa.gov.tw/fileapi/v1/opendataapi/"+
         "W-C0034-003?Authorization=rdec-key-123-45678-011121314&downloadType=WEB&format=KMZ"
 

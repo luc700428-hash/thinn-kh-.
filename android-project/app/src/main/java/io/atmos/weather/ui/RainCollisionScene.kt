@@ -59,7 +59,8 @@ private val surfaceIds=AtomicInteger(1)
     val id=remember {surfaceIds.getAndIncrement()}
     val radiusDp=radius.value
     DisposableEffect(layout,id) {onDispose {layout.cards.remove(id);layout.world.remove(id);layout.particles.remove(id)}}
-    return onGloballyPositioned {layout.refresh(id,it,radiusDp)}
+    // On a page that travels it is told so for every frame; the rain rests meanwhile and looks for itself afterwards.
+    return onGloballyPositioned {if(!DecorFrames.atRest||id !in layout.cards)layout.refresh(id,it,radiusDp)}
 }
 
 /** One foreground Canvas for all visible cards. Its particles never intercept input.
@@ -89,7 +90,7 @@ private val surfaceIds=AtomicInteger(1)
     HighRateMotion(active&&started&&!reduce&&!film&&(style.active||strongWind))
     LaunchedEffect(style,windKmh,strongWind,started,reduce,active,film) {
         if(!active||!started || reduce || film) {world.clearAir();particles.clearAir();frame.longValue++;return@LaunchedEffect}
-        var last=withFrameNanos {it}
+        var last=decorFrame()
         while(style.active||strongWind||world.hasMotion||particles.hasMotion)awaitDecorFrame(last,DecorFrames.PARTICLES).let {now ->
             val dt=((now-last)/1_000_000_000.0).toFloat();last=now
             layout.refreshAll()

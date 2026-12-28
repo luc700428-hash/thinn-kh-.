@@ -118,7 +118,7 @@ fun FestivalOverlay(host: Boolean) {
     Box(Modifier.fillMaxSize()) {
         if (!reduce) Canvas(Modifier.fillMaxSize().clearAndSetSemantics { }) {
             val now = clock.longValue
-            val t = (now % 86_400_000L) / 1000.0
+            val t = ((now - io.atmos.weather.ui.DecorFrames.restedMs) % 86_400_000L) / 1000.0
             val festival = FestivalCalendar.at(now)
             val show = FestivalCalendar.show(now)
             with(scene) {
@@ -202,7 +202,7 @@ fun FestivalBackdrop() {
     }
     Canvas(Modifier.fillMaxSize().clearAndSetSemantics { }) {
         val now = clock.longValue
-        val t = (now % 86_400_000L) / 1000.0
+        val t = ((now - io.atmos.weather.ui.DecorFrames.restedMs) % 86_400_000L) / 1000.0
         val show = FestivalCalendar.show(now)
         val today = FestivalCalendar.at(now)
         with(scene) {

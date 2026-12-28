@@ -33,8 +33,10 @@ class TopRefreshRate(unittest.TestCase):
 
     def test_all_animation_runs_at_the_top_rate(self):
         f = code(src('ui/DecorFrames.kt'))
-        self.assertIn('HIGH_RATE -> topHz.coerceIn(30, 240)', f)
-        self.assertIn('if (HIGH_RATE) topHz.coerceIn(30, 240) else minOf(30, topHz)', f)
+        # 26.1.016: every picture of the display, also of one that is quicker than it was thought to be.
+        self.assertIn('private const val EVERY = 1000', f)
+        self.assertIn('HIGH_RATE -> EVERY', f)
+        self.assertIn('if (HIGH_RATE) EVERY else minOf(30, topHz)', f)
         self.assertIn('val HIGH_RATE: Boolean get() = preferTop && topHz > 60', f)
         self.assertIn('@Volatile private var preferTop = true', f)
         self.assertNotIn('lowRam', f)

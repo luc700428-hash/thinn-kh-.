@@ -175,7 +175,7 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
             duration = 75f + ((incident.magnitude ?: 6.0) - 5.0).coerceAtLeast(0.0).toFloat() * 10f
             position.floatValue = 0f; speed = 1f; shown = null; spoken = ""
             mode = MonitorMode.DRILL; section = 2; playing = true; if (!japanReplay) drillAlert = incident
-            if (!SeismicSpeech.audible(ctx)) note = "手機為靜音或勿擾模式，演練不會發出聲音"
+            if (!SeismicSpeech.audible(ctx)) note = "手機為靜音，演練不會發出聲音"
         }
     }
     fun beginReplay(target: EarthquakeReport?) {
@@ -278,10 +278,10 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
         }
     }
     // Abroad drills and JMA replays have no full-screen page, so their start tone and spoken practice
-    // warning (in the phone's language) play here. Silent mode and Do Not Disturb keep them quiet: say so.
+    // warning (in the phone's language) play here. Silent mode keeps them quiet: say so.
     LaunchedEffect(mode, drill?.id, report?.id, japanReplay) {
         if (!japanReplay || !playing || (mode != MonitorMode.DRILL && mode != MonitorMode.REPLAY)) return@LaunchedEffect
-        if (!SeismicSpeech.audible(ctx)) { note = "手機為靜音或勿擾模式，演練不會發出聲音"; return@LaunchedEffect }
+        if (!SeismicSpeech.audible(ctx)) { note = "手機為靜音，演練不會發出聲音"; return@LaunchedEffect }
         val grade = drill?.localGrade ?: report?.let { r ->
             val here = AbroadEew.place(ctx); val la = r.latitude; val lo = r.longitude
             if (here == null || la == null || lo == null) null

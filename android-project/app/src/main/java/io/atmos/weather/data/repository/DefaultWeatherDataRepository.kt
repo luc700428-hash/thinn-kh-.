@@ -14,7 +14,7 @@ import java.time.Duration
 class DefaultWeatherDataRepository(
     private val providers: List<WeatherProvider>,
     private val clock: Clock = Clock.systemUTC(),
-    private val ttl: Duration = Duration.ofMinutes(15),
+    private val ttl: Duration = Duration.ofMinutes(io.atmos.weather.data.DataPace.WEATHER.toLong()),
     private val diskCache: WeatherDiskCache? = null
 ) : WeatherDataRepository {
     init { require(providers.isNotEmpty()) }
@@ -23,7 +23,9 @@ class DefaultWeatherDataRepository(
     override suspend fun load(city: WeatherCity, forceRefresh: Boolean): WeatherLoadResult {
         val displayCity=io.atmos.weather.location.LocationLabels.city(city)
         val cached = (mutex.withLock { memory["${city.id}@${city.coordinate.latitude},${city.coordinate.longitude}"] } ?: diskCache?.load(displayCity))?.copy(city=displayCity)
-        if (!forceRefresh && cached != null && io.atmos.weather.domain.model.WeatherDataQuality.cacheFresh(cached,clock.instant(),ttl)) {
+        // Good until new measurements come out; whoever asks before that gets the same answer.
+        if (!forceRefresh && cached != null && io.atmos.weather.domain.model.WeatherDataQuality.cacheFresh(cached,clock.instant(),ttl) &&
+            !io.atmos.weather.data.DataPace.newer(cached.fetchedAt.toEpochMilli(),clock.millis())) {
             return WeatherLoadResult.Success(cached, fromCache = true, stale = false)
         }
         var lastError: Throwable? = null

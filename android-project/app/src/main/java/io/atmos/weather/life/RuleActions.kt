@@ -62,8 +62,10 @@ object RuleActions {
             LiveUpdates.promote(b, r.icon.ifBlank { "!" }, null, SurfacePreferences.Group.RAIN, ctx)
         }
         val nm = ctx.getSystemService(android.app.NotificationManager::class.java)
-        if (io.atmos.weather.permission.PermissionGuide.canNotify(ctx))
+        if (io.atmos.weather.permission.PermissionGuide.canNotify(ctx)) {
+            io.atmos.weather.notifications.DoNotDisturb.letThrough(ctx)
             nm?.notify(39500 + (r.id.hashCode() and 0xff), NotificationText.localized(b.build()))
+        }
     }
 
     private fun vibrate(ctx: Context) {

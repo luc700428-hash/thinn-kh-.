@@ -119,7 +119,7 @@ internal object HomeDetailTiles {
     }
 }
 
-private fun HomeDetailTiles.Kind.icon(): ImageVector = when (this) {
+internal fun HomeDetailTiles.Kind.icon(): ImageVector = when (this) {
     HomeDetailTiles.Kind.UV -> Icons.Rounded.WbSunny
     HomeDetailTiles.Kind.FEELS -> Icons.Rounded.Thermostat
     HomeDetailTiles.Kind.HUMIDITY -> Icons.Rounded.WaterDrop
@@ -143,7 +143,7 @@ private fun HomeDetailTiles.Kind.scale(): List<Color> = when (this) {
     HomeDetailTiles.Kind.SNOW -> HomeScales.water
 }
 
-private fun HomeDetailTiles.Kind.tint(): Color = when (this) {
+internal fun HomeDetailTiles.Kind.tint(): Color = when (this) {
     HomeDetailTiles.Kind.UV, HomeDetailTiles.Kind.SUN -> Color(0xFFF2A54A)
     HomeDetailTiles.Kind.FEELS -> Color(0xFFE58A5B)
     HomeDetailTiles.Kind.HUMIDITY -> Color(0xFF4F95E0)

@@ -23,6 +23,7 @@ object WeatherNotificationDispatcher {
         kind: XiaomiFocusBridge.Kind
     ): Boolean {
         if (!PermissionGuide.canNotify(context)) return false
+        DoNotDisturb.letThrough(context)
         // Picture and facts when collapsed, the full story when expanded (see RichNotification).
         val notification = NotificationText.localized(RichNotification.enrich(context, NotificationText.localized(plain), title, detail, kind))
         // Kept for the in-app notification center (iOS-style history), on this phone only.

@@ -72,6 +72,7 @@ class MainActivity : ComponentActivity() {
         val app = applicationContext
         lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             fun step(block: () -> Unit) { runCatching(block) }
+            step { io.atmos.weather.notifications.DoNotDisturb.letThrough(app) }
             step { WidgetSync.schedule(app) }
             step { CwaAlertWorker.schedule(app) }
             step { UpdateCheckWorker.schedule(app) }

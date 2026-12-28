@@ -117,11 +117,11 @@ class IPadRealAppNavigationRenderingTest:IPadFixture() {
             }}){view,_->
                 settle(view){nodes(view).any{it.config.contains(SemanticsProperties.Text)&&it.config[SemanticsProperties.Text].any{t->t.text.contains("現在的天氣")}}}
                 save(view,"ipad-full-weather")
-                tapVisible(view,"工具");tapVisible(view,"世界時鐘");save(view,"ipad-full-world-clock")
-                tapVisible(view,"×");tapVisible(view,"海象與浪況");save(view,"ipad-full-marine")
-                tapVisible(view,"日月與月相");save(view,"ipad-full-sky")
-                assertFalse("Selecting the next detail must close the previous page",nodes(view).any{text(it,"海象與浪況")&&it.boundsInRoot.left>600&&it.boundsInRoot.top<100})
-                tapVisible(view,"我的事項");assertTrue(nodes(view).any{text(it,"我的事項")});save(view,"ipad-full-tasks")
+                // The strip lies beside the weather; its pages lead to the full ones.
+                tapVisible(view,"臺灣");settle(view){tagged(view,"melt-page-ISLE").boundsInRoot.left>400};save(view,"ipad-full-isle")
+                tapVisible(view,"平安");tapVisible(view,"防災包");assertTrue(nodes(view).any{text(it,"防災包清單")});save(view,"ipad-full-kit")
+                tapVisible(view,"今天");tapVisible(view,"事項");assertTrue(nodes(view).any{text(it,"我的事項")});save(view,"ipad-full-tasks")
+                assertFalse("Selecting the next page must close the previous one",nodes(view).any{text(it,"防災包清單")})
                 tapVisible(view,"設定");tapVisible(view,"外觀");assertTrue(nodes(view).any{text(it,"外觀")});save(view,"ipad-full-appearance")
                 tapVisible(view,"字體與閱讀");assertTrue(nodes(view).any{text(it,"字體大小")});save(view,"ipad-full-fonts")
                 for((w,h) in listOf(768 to 1024,480 to 800,1280 to 800)) {

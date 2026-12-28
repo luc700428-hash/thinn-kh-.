@@ -1,12 +1,11 @@
 package io.atmos.weather.earthquake
 
 import android.content.Context
-import android.app.NotificationManager
 import android.media.AudioAttributes
-import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
+import io.atmos.weather.notifications.DoNotDisturb
 import java.util.Locale
 
 /** App-managed optional Mandarin speech, never claims official-origin predictions. */
@@ -48,6 +47,8 @@ object SeismicSpeech {
         val critical=SeismicCriticalMode.applies(ctx,scenario)
         val route=if(critical)SeismicCriticalMode.route(ctx,scenario,forVoice=true) else null
         if(critical&&route==null)return
+        // 勿擾時也響 is the person's own switch for these warnings: turned off, 勿擾 keeps them quiet.
+        if(!critical&&DoNotDisturb.on(ctx))return
         val permitted={
             ExpTechRealtimeParser.isFresh(incident)&&SeismicAlertNotifier.mayAnnounce(ctx,incident)&&enabled(ctx,"eew_voice_enabled")&&
                 (!critical||SeismicCriticalMode.route(ctx,scenario,forVoice=true)!=null)
@@ -95,23 +96,16 @@ object SeismicSpeech {
         tts.speak(text,TextToSpeech.QUEUE_FLUSH,null,"thinn_eq_count_${System.nanoTime()}")
     }
     fun speak(ctx:Context,message:String)=speakInternal(ctx,message,null){true}
-    /** False in silent / vibrate / Do Not Disturb: drills and replays then stay quiet on purpose. */
-    fun audible(ctx:Context):Boolean {
-        val audio=ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        val notifications=ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        return audio.ringerMode==AudioManager.RINGER_MODE_NORMAL&&notifications.currentInterruptionFilter==NotificationManager.INTERRUPTION_FILTER_ALL
-    }
+    /** False on silent / vibrate: drills and replays then stay quiet on purpose. 勿擾 alone does not count. */
+    fun audible(ctx:Context):Boolean=!DoNotDisturb.silenced(ctx)
     private fun speakInternal(ctx:Context,message:String,route:SeismicAudioRoute?,permitted:()->Boolean) {
         val app=ctx.applicationContext
-        val audio=app.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        val notifications=app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        // Follow user silent/DND settings. This is not the government's PWS system.
-        if(route==null&&(audio.ringerMode!=AudioManager.RINGER_MODE_NORMAL ||
-            notifications.currentInterruptionFilter!=NotificationManager.INTERRUPTION_FILTER_ALL)) return
+        // Follows the phone's own silent switch. This is not the government's PWS system.
+        if(route==null&&!audible(app)) return
         main.post {
             val now=System.currentTimeMillis()
             if(message==lastSpoken && now-lastAt<6_000L) return@post
-            queued=Utterance(message,route?.usage?:AudioAttributes.USAGE_NOTIFICATION_EVENT,permitted)
+            queued=Utterance(message,route?.usage?:DoNotDisturb.usage(app,AudioAttributes.USAGE_NOTIFICATION_EVENT),permitted)
             engine?.let { speakQueued(it);return@post }
             if(starting) return@post
             starting=true

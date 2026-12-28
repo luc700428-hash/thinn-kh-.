@@ -43,8 +43,8 @@ class VisualAlarmTyphoonV23R1(unittest.TestCase):
         self.assertIn('height(IntrinsicSize.Min)',tiles)
     def test_typhoon_discoverable_from_weather(self):
         home=(JAVA/'presentation/home/WeatherHomeScreen.kt').read_text()
-        self.assertIn('颱風動向與官方路徑',home)
-        self.assertIn('typhoonPageOpen = true',home)
+        self.assertIn('"typhoon"->typhoonPageOpen=true',home)
+        self.assertIn('"颱風動向"',(JAVA/'melt/MeltHome.kt').read_text())
         self.assertIn('state.cwaWarnings.filter',home)
 
 if __name__=='__main__':unittest.main()

@@ -102,11 +102,13 @@ internal fun rememberTodayExtras(snapshot: WeatherSnapshot, rainPreview: List<Ra
         listOfNotNull(HeatStress.now(snapshot), HeatStress.peakToday(snapshot, from, zone)).maxByOrNull { it.wbgt }
             ?.takeIf { it.level >= HeatStress.Level.CAUTION }
     }
-    val beat = io.atmos.weather.alerts.rememberRainBeat(rainPreview == null)
+    var rainAbout by remember { mutableStateOf(false) }
+    val beat = io.atmos.weather.alerts.rememberRainBeat(rainPreview == null) { rainAbout }
     val rain by produceState<RainSoon.Outlook?>(null, point, snapshot.fetchedAt, beat) {
         // r120: the same blend of forecast and rain gauges as the 即時降雨 card and the sky.
         value = if (rainPreview != null) RainSoon.outlook(rainPreview, rainPreview.firstOrNull()?.at ?: Instant.now())
             else io.atmos.weather.comfort.RainNow.outlook(point.latitude, point.longitude)
+        rainAbout = io.atmos.weather.comfort.RainNow.about(value)
     }
     val compare by produceState<WeatherCompare.Result?>(comparePreview, point, snapshot.fetchedAt) {
         if (comparePreview == null) value = WeatherCompare.load(ctx, point.latitude, point.longitude, zone)
@@ -166,7 +168,7 @@ internal fun TodayExtraRows(extras: TodayExtras, ink: Color, soft: Color) {
 }
 
 @Composable
-private fun NowcastBars(slots: List<RainSoon.Slot>) {
+internal fun NowcastBars(slots: List<RainSoon.Slot>) {
     val count = 9
     val grow = rise(slots.map { it.mm }, count)
     val track = HomeInk.tile

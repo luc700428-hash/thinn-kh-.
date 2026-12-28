@@ -22,7 +22,7 @@ object ThinnNotificationChannels {
     /** The V11.2 default keeps its original channel IDs so user channel tweaks survive. */
     private const val LEGACY_TONE = "clear_bell"
 
-    enum class Type { WARNINGS, UPDATES, DEMO, EARTHQUAKES, BRIEFINGS, SMART, COMMUTE }
+    enum class Type { WARNINGS, UPDATES, DEMO, EARTHQUAKES, BRIEFINGS, SMART, COMMUTE, RAIN }
     data class Tone(val id: String, val title: String, val description: String, val resource: String, val style: String = "classic")
 
     /** Style tabs in the picker. */
@@ -79,7 +79,7 @@ object ThinnNotificationChannels {
     }
 
     /** Persists selection; creates each relevant channel with its matching sound.
-     * Does not override system-level mute, DND, or a user's custom channel setting.
+     * Does not override system-level mute or a user's custom channel setting; for 勿擾 see [DoNotDisturb].
      */
     fun select(context: Context, id: String) {
         require(tones.any { it.id == id }) { "Unknown notification tone" }
@@ -104,6 +104,9 @@ object ThinnNotificationChannels {
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
             .setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
             .build()
+        // 26.1.015: rain comes down over the screen, also on a silent phone. Until then it went by 智慧天氣提醒,
+        // so who has turned that off, or made it quiet, has the same for rain.
+        val smart = manager.getNotificationChannel(channelId(context, Type.SMART))?.importance ?: NotificationManager.IMPORTANCE_DEFAULT
         listOf(
             Triple(Type.WARNINGS, "天氣警特報", NotificationManager.IMPORTANCE_HIGH),
             Triple(Type.UPDATES, "版本更新", NotificationManager.IMPORTANCE_HIGH),
@@ -111,7 +114,8 @@ object ThinnNotificationChannels {
             Triple(Type.EARTHQUAKES, "地震報告（非預警）", NotificationManager.IMPORTANCE_DEFAULT),
             Triple(Type.BRIEFINGS, "每日天氣早晚報", NotificationManager.IMPORTANCE_DEFAULT),
             Triple(Type.SMART, "智慧天氣提醒", NotificationManager.IMPORTANCE_DEFAULT),
-            Triple(Type.COMMUTE, "通勤天氣", NotificationManager.IMPORTANCE_DEFAULT)
+            Triple(Type.COMMUTE, "通勤天氣", NotificationManager.IMPORTANCE_DEFAULT),
+            Triple(Type.RAIN, "降雨通知", rainImportance(smart))
         ).forEach { (type, name, importance) ->
             val id = channelId(context, type)
             val label = io.atmos.weather.ui.I18n.t(name) + " · " + io.atmos.weather.ui.I18n.t(chosen.title)
@@ -131,6 +135,8 @@ object ThinnNotificationChannels {
         }
     }
 
+    internal fun rainImportance(smart: Int) = if (smart < NotificationManager.IMPORTANCE_DEFAULT) smart else NotificationManager.IMPORTANCE_HIGH
+
     // Prevent overlapping sound previews on quick repeated taps.
     private var previewPlayer: MediaPlayer? = null
 
@@ -140,7 +146,7 @@ object ThinnNotificationChannels {
         previewPlayer = null
         val attrs = AudioAttributes.Builder()
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-            .setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
+            .setUsage(DoNotDisturb.usage(context, AudioAttributes.USAGE_NOTIFICATION_EVENT))
             .build()
         val player = MediaPlayer()
         try {

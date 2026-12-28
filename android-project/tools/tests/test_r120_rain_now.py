@@ -22,13 +22,13 @@ class RainNowIsOneAnswerEverywhere(unittest.TestCase):
   for f in ['alerts/LiveNoticesPage.kt','presentation/home/HomeInsightCards.kt']:
    self.assertIn('io.atmos.weather.comfort.RainNow.outlook(',(SRC/f).read_text(),f)
   vm=(SRC/'presentation/home/WeatherViewModel.kt').read_text()
-  self.assertIn('if (report == null) checkRainNow(city, shown)',vm)
+  self.assertIn('if (report == null) checkRainNow(city, result.value)',vm)
   self.assertIn('private val liveRain: Boolean = false',vm)
   self.assertIn('private val liveRain: Boolean = liveWarnings',vm)
   self.assertIn('state.report != null) return@launch',vm)
   c=(SRC/'comfort/ComfortServices.kt').read_text()
   self.assertIn('val alert = if (measured || seen?.guess == true) null',c)
-  self.assertIn('RainNow.outlook(lat, lon, now, gauges = true)',c)
+  self.assertIn('RainNow.outlook(lat, lon, now, gauges = true, thrifty = RainWatch.paid(ctx))',c)
  def test_new_sentences_are_translated(self):
   for s in ['附近雨量站測到雨，之後依每 15 分鐘降雨預報','預報還看不出什麼時候停','正在下{0}，預報還看不出什麼時候停']:
    k='%08x'%zlib.crc32(s.encode())
@@ -40,7 +40,7 @@ class RainIsMeasuredNotGuessed(unittest.TestCase):
  def test_radar_and_gauges_answer_first(self):
   s=(SRC/'comfort/RainNow.kt').read_text()
   outlook=s.split('suspend fun outlook(',1)[1].split('private var context',1)[0]
-  self.assertLess(outlook.index('measured(lat, lon, now, slots)'),outlook.index('RainSoon.blend('))
+  self.assertLess(outlook.index('measured(lat, lon, now, slots, thrifty)'),outlook.index('RainSoon.blend('))
   self.assertIn('rainingNow = false, guess = true',outlook)
   self.assertIn('o.guess || w.condition in wet',s)
   r=(SRC/'comfort/rain/RainRadar.kt').read_text()

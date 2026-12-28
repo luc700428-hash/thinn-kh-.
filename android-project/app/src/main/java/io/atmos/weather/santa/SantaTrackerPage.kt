@@ -157,7 +157,7 @@ private fun SkyCard(fix: SantaRoute.Fix, home: Pair<Double, Double>?, homeName: 
     val flying = fix.phase == SantaRoute.Phase.FLYING
     // Counts the pictures, so that the names keep to their places; read only where they are drawn.
     val beat = remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) { while (true) { withFrameNanos { beat.intValue++ } } }
+    LaunchedEffect(Unit) { while (true) { withFrameNanos { if (!io.atmos.weather.ui.DecorFrames.atRest) beat.intValue++ } } }
     val measurer = androidx.compose.ui.text.rememberTextMeasurer(80)
     val style = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium, shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = .85f), Offset(0f, 1f), 7f))
     val names = remember(I18n.revision, homeLabel) { HashMap<Int, androidx.compose.ui.text.TextLayoutResult>() }

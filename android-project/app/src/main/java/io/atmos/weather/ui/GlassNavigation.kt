@@ -1,5 +1,7 @@
 package io.atmos.weather.ui
 
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -108,8 +110,8 @@ fun GlassTrackingSlider(title:String,value:Float,valueLabel:String?=null,onFinis
 private data class NavTab(val label:String,val icon:androidx.compose.ui.graphics.vector.ImageVector)
 private val navTabs=listOf(
     NavTab("天氣",AppleNavSymbols.weather),
-    NavTab("地震",AppleNavSymbols.quake),
-    NavTab("工具",AppleNavSymbols.tools),
+    NavTab("平安",AppleNavSymbols.safe),
+    NavTab("臺灣",AppleNavSymbols.isle),
     NavTab("設定",AppleNavSymbols.settings)
 )
 
@@ -124,8 +126,8 @@ fun AppGlassNavigation(selected:Int,onSelect:(Int)->Unit,modifier:Modifier=Modif
     val canonical=listOf("weather","quake","tools","settings")
     val tabs=listOf(
         io.atmos.weather.next.NextToolAction("weather","天氣",AppleNavSymbols.weather),
-        io.atmos.weather.next.NextToolAction("quake","地震",AppleNavSymbols.quake),
-        io.atmos.weather.next.NextToolAction("tools","工具",AppleNavSymbols.tools),
+        io.atmos.weather.next.NextToolAction("quake","平安",AppleNavSymbols.safe),
+        io.atmos.weather.next.NextToolAction("tools","臺灣",AppleNavSymbols.isle),
         io.atmos.weather.next.NextToolAction("settings","設定",AppleNavSymbols.settings)
     )
     LaunchedEffect(prefs) {prefs.edit().remove("next_navigation_order").apply()}
@@ -145,9 +147,29 @@ fun AppGlassNavigation(selected:Int,onSelect:(Int)->Unit,modifier:Modifier=Modif
         minimized=minimized,onExpand=onExpand,accessory=accessory,onAccessory=onAccessory,
         reduceMotion=rememberAppleReduceMotion(),
         reduceTransparency=rememberAppleReduceTransparency(),
-        modifier=if(edgeSized)modifier else modifier.widthIn(max=(FloatingDockContent.length(4,androidx.compose.ui.platform.LocalDensity.current.fontScale)+32f).dp)
+        modifier=if(edgeSized)modifier else modifier.toneFade(darkBackdrop?:(MaterialTheme.colorScheme.background.red<.5f)).widthIn(max=(FloatingDockContent.length(4,androidx.compose.ui.platform.LocalDensity.current.fontScale)+32f).dp)
             .fillMaxWidth().padding(horizontal=16.dp).height(FloatingDockContent.thickness(androidx.compose.ui.platform.LocalDensity.current.fontScale).dp)
     )
+}
+
+/** What was drawn last, and what is fading out over it. */
+private class TonePicture(val a:androidx.compose.ui.graphics.layer.GraphicsLayer,val b:androidx.compose.ui.graphics.layer.GraphicsLayer,var dark:Boolean){
+    var first=true;var drawn=false;var hold=false;val fade=androidx.compose.animation.core.Animatable(0f)
+    val now get()=if(first)a else b;val old get()=if(first)b else a
+}
+/**
+ * The bar takes on the colours of the page that comes to lie behind it: its last picture fades out over the new one.
+ * Only drawing is done again for it, nothing is composed.
+ */
+@Composable private fun Modifier.toneFade(dark:Boolean):Modifier {
+    val a=androidx.compose.ui.graphics.rememberGraphicsLayer();val b=androidx.compose.ui.graphics.rememberGraphicsLayer()
+    val tone=remember(a,b){TonePicture(a,b,dark)};val still=rememberAppleReduceMotion()
+    if(tone.dark!=dark){tone.dark=dark;if(tone.drawn&&!still){tone.first=!tone.first;tone.hold=true}}
+    LaunchedEffect(tone,dark){if(tone.hold){tone.fade.snapTo(1f);tone.hold=false;tone.fade.animateTo(0f,androidx.compose.animation.core.tween(240))}}
+    return drawWithContent {
+        tone.now.alpha=1f;tone.now.record{this@drawWithContent.drawContent()};tone.drawn=true;drawLayer(tone.now)
+        val f=if(tone.hold)1f else tone.fade.value;if(f>.004f){tone.old.alpha=f;drawLayer(tone.old)}
+    }
 }
 
 @Composable
@@ -232,6 +254,9 @@ fun AppGlassToolsPage(onBriefings:()->Unit,onUpdates:()->Unit,onDiagnostics:()->
     EverydayToolsSheet(utility,onDismiss={utility=null})
     }
 }
+
+/** The page of the settings that something outside them wants to open. */
+internal object SettingsJump { var wanted by mutableStateOf<String?>(null) }
 
 @Composable
 fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppearance)->Unit,
@@ -364,6 +389,8 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
                 lastDetail=detail
                 when(detail){"appearance"->appearanceOpen=true;"theme"->themeOpen=true;"surfaces"->surfacesOpen=true;"island"->islandOpen=true
                     "language"->languageOpen=true;"dock"->dockOpen=true;"sponsor"->sponsorOpen=true;"unit"->unitOpen=true;else->accessibilityOpen=true}}
+            // The search asked for one of these pages.
+            LaunchedEffect(SettingsJump.wanted){SettingsJump.wanted?.let{SettingsJump.wanted=null;open(it)}}
             // Like the account card at the top of iOS Settings: supporting the app through Google Play.
             if(search.isEmpty()){
                 io.atmos.weather.support.SponsorSettingsCard{open("sponsor")}
@@ -382,7 +409,7 @@ fun AppGlassSettingsPage(appearance:WeatherAppearance,onAppearance:(WeatherAppea
                     // One tap switches °C and °F everywhere: pages, widgets, notifications and voice.
                     SettingsEntry("溫度單位",Icons.Rounded.Thermostat,IOSColors.orange,{open("unit")},"unit",value=if(Temp.fahrenheit)"°F" else "°C"),
                     SettingsEntry("資料更新頻率",Icons.Rounded.Sync,IOSColors.teal,{onAdvancedCategory("資料")},
-                        value="${remember(settingsRevision){prefs.getInt("refresh_minutes",30)}} 分鐘")),
+                        value="${remember(settingsRevision){prefs.getInt("refresh_minutes",io.atmos.weather.data.DataPace.WEATHER)}} 分鐘")),
                 // Everything that can alert you. 地震設定 is the same page the 地震 tab's gear opens.
                 "通知與警報" to listOf(
                     SettingsEntry("天氣提醒與通知",Icons.Rounded.NotificationsActive,IOSColors.red,onBriefings),

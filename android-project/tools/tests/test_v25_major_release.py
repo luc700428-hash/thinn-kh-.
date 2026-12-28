@@ -24,8 +24,8 @@ class V25Release(unittest.TestCase):
     def test_typhoon_readability_and_no_auto_dialog(self):
         h=(A/'presentation/home/WeatherHomeScreen.kt').read_text()
         self.assertNotIn('nextOfficialStormPrompt',h)
-        self.assertIn('TyphoonDirection.zh(it)',h)
-        self.assertIn('notice.summary.ifBlank',h)
+        self.assertIn('TyphoonDirection.zh(',(A/'typhoon/StormTimelineOverlay.kt').read_text())
+        self.assertIn('it.summary.ifBlank',h)
         self.assertIn('LaunchedEffect(query)',(A/'ui/CitySearchSheet.kt').read_text())
     def test_multiple_city_lookup_variants(self):
         s=(A/'presentation/home/WeatherViewModel.kt').read_text()

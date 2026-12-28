@@ -12,14 +12,13 @@ import io.atmos.weather.domain.repository.WeatherLoadResult
 import kotlinx.coroutines.CancellationException
 import java.util.concurrent.TimeUnit
 
-/** WorkManager is not an exact timer. Android allows periodic work every >=15 minutes. */
+/** WorkManager is not an exact timer. Android allows periodic work every >=15 minutes; the ten minutes in between come from the shared look of [io.atmos.weather.comfort.RainWatch]. */
 object WidgetSync {
     private const val PERIODIC = "thinn-khi-widget-interval-v3"
     private const val NOW = "thinn-khi-widget-now"
     internal val VIEW_REVISION=longPreferencesKey("view_revision")
     fun schedule(context:Context) {
-        val prefs=context.getSharedPreferences("thinn_settings",Context.MODE_PRIVATE)
-        val requested=prefs.getInt("refresh_minutes",30).coerceIn(5,120)
+        val requested=minutes(context)
         val backgroundMinutes=requested.coerceAtLeast(15)
         val request=PeriodicWorkRequestBuilder<WeatherWidgetWorker>(backgroundMinutes.toLong(),TimeUnit.MINUTES)
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
@@ -29,9 +28,18 @@ object WidgetSync {
             enqueueUniquePeriodicWork(PERIODIC,ExistingPeriodicWorkPolicy.UPDATE,request)
         }
     }
+    /** How often the person wants new data (資料更新頻率). */
+    fun minutes(context:Context):Int=context.getSharedPreferences("thinn_settings",Context.MODE_PRIVATE).getInt("refresh_minutes",io.atmos.weather.data.DataPace.WEATHER).coerceIn(5,120)
+    /** Whether anything outside the app shows the weather: a widget, or the notice that stays. */
+    fun shown(context:Context):Boolean=runCatching{
+        val manager=android.appwidget.AppWidgetManager.getInstance(context)
+        manager.getInstalledProvidersForPackage(context.packageName,null).any{manager.getAppWidgetIds(it.provider).isNotEmpty()}}.getOrDefault(true)||
+        runCatching{io.atmos.weather.notifications.LiveStatus.on(context)}.getOrDefault(false)
+    /** The minutes that lie between two looks for the widgets: a little less than asked for, since a job never comes to the second. Where nothing is shown, half an hour is enough. */
+    fun rest(context:Context):Int=if(shown(context))(minutes(context)-2).coerceAtLeast(3) else 28
     fun request(context:Context) {
         WorkManager.getInstance(context).enqueueUniqueWork(NOW,ExistingWorkPolicy.KEEP,
-            OneTimeWorkRequestBuilder<WeatherWidgetWorker>()
+            OneTimeWorkRequestBuilder<WeatherWidgetWorker>().setInputData(Data.Builder().putBoolean("asked",true).build())
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL,30,TimeUnit.SECONDS).build())
     }
@@ -121,26 +129,48 @@ object WidgetSync {
 }
 class WeatherWidgetWorker(context:Context,params:WorkerParameters):CoroutineWorker(context,params){
     override suspend fun doWork():Result {
-        // 目前位置 follows the phone: find where it is before fetching (see WidgetLocation).
-        runCatching{WidgetLocation.refresh(applicationContext)}
-        val target=WidgetSnapshotStore.target(applicationContext)
-        val city=target.city
-        return try {
-            val result=AppContainer.repository(applicationContext).load(city,true)
-            if(WidgetSnapshotStore.target(applicationContext).revision!=target.revision)return Result.retry()
-            if(result is WeatherLoadResult.Success) {
-                // Avoid a background request overwriting a newly selected city.
-                if (WidgetSnapshotStore.publish(applicationContext,result.value,target.revision)) {
-                    io.atmos.weather.alarm.WeatherAlarmSpeechCache.save(applicationContext,result.value)
+        val asked=inputData.getBoolean("asked",false)
+        // The job that comes every fifteen minutes has nothing to do when the shared look was here already.
+        if(!asked&&!io.atmos.weather.comfort.RainWatch.claim(applicationContext,"widgets",WidgetSync.rest(applicationContext)))return Result.success()
+        return look(applicationContext,asked)
+    }
+    companion object {
+        /** New weather for the widgets, the notice that stays and the voice of the alarm. */
+        suspend fun look(context:Context,asked:Boolean):Result {
+            // 目前位置 follows the phone: find where it is before fetching (see WidgetLocation).
+            runCatching{WidgetLocation.refresh(context)}
+            val target=WidgetSnapshotStore.target(context)
+            val city=target.city
+            return try {
+                val result=AppContainer.repository(context).load(city,asked)
+                if(WidgetSnapshotStore.target(context).revision!=target.revision)return Result.retry()
+                var changed=true
+                if(result is WeatherLoadResult.Success) {
+                    // It rains on the widgets when it was just seen to rain, as on the home page (until 26.1.015 only with the app open).
+                    val rain=io.atmos.weather.comfort.RainNow.seen(city.coordinate.latitude,city.coordinate.longitude,java.time.Instant.now())
+                    val weather=io.atmos.weather.comfort.RainNow.applyTo(result.value,rain)
+                    // Avoid a background request overwriting a newly selected city.
+                    if (WidgetSnapshotStore.publish(context,weather,target.revision)) {
+                        io.atmos.weather.alarm.WeatherAlarmSpeechCache.save(context,weather)
+                    }
+                    changed=drawn(context,weather)
                 }
-            }
-            // r148: now and then the buddy does one of its acts by itself as the new weather comes in.
-            val chatted=runCatching{BuddyActs.chatter(applicationContext,null)}.getOrDefault(false)
-            WidgetSync.refreshAll(applicationContext)
-            if(chatted)runCatching{BuddyPetRedraw.settle(applicationContext)}
-            if(result is WeatherLoadResult.Failure) Result.retry() else Result.success()
-        } catch (cancel:CancellationException){throw cancel}
-        catch (_:Exception){Result.retry()}
+                // r148: now and then the buddy does one of its acts by itself as the new weather comes in.
+                val chatted=runCatching{BuddyActs.chatter(context,null)}.getOrDefault(false)
+                // Drawing them is the costly part: left out while the weather is the same as ten minutes ago.
+                if(asked||changed||chatted)WidgetSync.refreshAll(context) else runCatching{io.atmos.weather.notifications.LiveStatus.sync(context)}
+                if(chatted)runCatching{BuddyPetRedraw.settle(context)}
+                if(result is WeatherLoadResult.Failure) Result.retry() else Result.success()
+            } catch (cancel:CancellationException){throw cancel}
+            catch (_:Exception){Result.retry()}
+        }
+        /** Whether the widgets show anything else than [w]; at the latest after half an hour they are drawn anew. */
+        internal fun drawn(context:Context,w:WeatherSnapshot,now:Long=System.currentTimeMillis()):Boolean {
+            val p=context.getSharedPreferences("weather_cache",Context.MODE_PRIVATE);val at=java.time.Instant.EPOCH
+            val same=w.copy(observedAt=at,fetchedAt=at).toString().hashCode()
+            if(p.getInt("widget_drawn",0)==same&&now-p.getLong("widget_drawn_at",0L) in 0L until 28*60_000L)return false
+            p.edit().putInt("widget_drawn",same).putLong("widget_drawn_at",now).apply();return true
+        }
     }
 }
 

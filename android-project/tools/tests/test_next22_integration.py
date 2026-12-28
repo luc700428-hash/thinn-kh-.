@@ -13,8 +13,9 @@ class NextIntegratedSafety(unittest.TestCase):
         # r19: the typhoon card appears only while a storm is relevant; no permanent neutral entry.
         self.assertNotIn('NEXT_INTEGRATED_TYPOON_NEUTRAL_ENTRY',s)
         self.assertNotIn('目前未顯示臺灣相關有效颱風警報',s)
-        self.assertIn('if (officialStormActive || verifiedTyphoonWarning!=null) {',s)
-        self.assertIn('verifiedTyphoonWarning?.let { official ->',s)
+        # r166: one card for everything that warns; the storm is on it only while it is relevant.
+        self.assertIn('melt.Alarms.gather(verifiedTyphoonWarning,',s)
+        self.assertIn('approachingStorm.takeIf{officialStormActive}',s)
         self.assertIn('TaiwanStormRelevance.isMovingTowardTaiwan',s)
 
     def test_forecast_never_opens_a_modal_automatically(self):
@@ -23,12 +24,12 @@ class NextIntegratedSafety(unittest.TestCase):
         self.assertNotIn('nextOfficialStormPrompt',s)
         self.assertNotIn('thinn_next_official_typhoon_sheet',s)
         self.assertIn('MainDetailLayer(typhoonPageOpen',s)
-        self.assertIn('TyphoonDirection.zh(it)',s)
+        self.assertIn('TyphoonDirection.zh(',(HOME.parents[2]/'typhoon/StormTimelineOverlay.kt').read_text(encoding='utf-8'))
 
     def test_rss_readability_and_no_technical_copy(self):
         s=HOME.read_text(encoding='utf-8')
-        self.assertIn('notice.summary.ifBlank',s)
-        self.assertIn('WeatherCardPalettes.alert.brush',s)
+        self.assertIn('it.summary.ifBlank',s)
+        self.assertIn('WeatherCardPalettes.alert.brush',(HOME.parents[2]/'melt/MeltHome.kt').read_text(encoding='utf-8'))
         self.assertNotIn('近 24 小時官方 RSS 公告；是否仍有效請核對官方資訊',s)
         self.assertIn('LaunchedEffect(query)',(HOME.parents[2]/'ui/CitySearchSheet.kt').read_text())
 

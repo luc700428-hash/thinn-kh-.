@@ -24,7 +24,7 @@ internal object OnboardingPermissions {
         BACKGROUND_LOCATION("位置：一律允許", "App 關閉時，地震速報也能用你現在的位置", false),
         OVERLAY("跳出速報視窗", "使用其他 App 時，速報也能立刻跳出", false),
         EXACT_ALARM("準時鬧鐘", "天氣鬧鐘與提醒分秒不差", false),
-        DND("勿擾模式例外", "開啟勿擾時，地震速報仍會響", false),
+        DND("勿擾模式例外", "開啟勿擾時，所有通知仍會響", false),
         CALENDAR("行事曆", "行程要出門前，先看到那裡的天氣", false),
         CAMERA("相機", "天氣相機拍照與錄影時使用", false),
         MICROPHONE("麥克風", "錄影時一起收進雨聲和風聲", false),

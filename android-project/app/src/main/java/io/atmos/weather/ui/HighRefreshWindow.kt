@@ -62,7 +62,8 @@ internal object HighRefreshWindow {
     }
     /** The display's highest mode at its current resolution (what every window asks for). */
     fun topMode(view:View):RefreshRatePolicy.Mode? {
-        val display=view.display?:return null
+        // A window that is only just coming has no display of its own yet; it opens on that of the page below it.
+        val display=view.display?:runCatching{view.context.display}.getOrNull()?:return null
         @Suppress("DEPRECATION")
         val active=display.mode?:return null
         return RefreshRatePolicy.choose(display.supportedModes.map {
@@ -83,6 +84,8 @@ internal object HighRefreshWindow {
         val window=(view.parent as? DialogWindowProvider)?.window?:view.context.activity()?.window
         runCatching{apply(window,view)}
     }
+    /** Views that joined a window which has already asked (a map, a world in 3D) ask for the same rate; those that have asked are left alone. */
+    fun joined(view:View){if(Build.VERSION.SDK_INT>=35)viewVotes[view]?.let{hz->requestViews(view,hz)}}
     /** A view that came after its window had asked (a TextureView): it and its window ask again. */
     fun vote(view:View){runCatching{apply(null,view)}}
     fun apply(window:Window?,view:View) {
@@ -159,8 +162,11 @@ private fun Context.activity():Activity?=when(this) {
     val view=LocalView.current
     DisposableEffect(view) {
         val window=(view.parent as? DialogWindowProvider)?.window?:view.context.activity()?.window
-        fun request(){HighRefreshWindow.apply(window,view)}
+        // Decoration goes by the display this window is on now: unfolded, turned to another resolution, or on a screen plugged in.
+        fun request(){DecorFrames.on(view.display);HighRefreshWindow.apply(window,view)}
         request()
+        val joined=android.view.ViewTreeObserver.OnGlobalLayoutListener{HighRefreshWindow.joined(view)}
+        if(Build.VERSION.SDK_INT>=35)view.viewTreeObserver.addOnGlobalLayoutListener(joined)
         val listener=object:View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v:View){request()}
             override fun onViewDetachedFromWindow(v:View)=Unit
@@ -173,7 +179,8 @@ private fun Context.activity():Activity?=when(this) {
         }
         view.addOnAttachStateChangeListener(listener)
         manager.registerDisplayListener(displayListener,Handler(Looper.getMainLooper()))
-        onDispose {view.removeOnAttachStateChangeListener(listener);manager.unregisterDisplayListener(displayListener)}
+        onDispose {view.removeOnAttachStateChangeListener(listener);manager.unregisterDisplayListener(displayListener)
+            if(Build.VERSION.SDK_INT>=35)view.viewTreeObserver.takeIf{it.isAlive}?.removeOnGlobalLayoutListener(joined)}
     }
 }
 @Composable internal fun rememberDisplayRefreshRate():Float? {
@@ -252,6 +259,9 @@ private fun Context.activity():Activity?=when(this) {
         window?.let {
             it.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
             it.setDimAmount(0f)
+            // As tall as the screen from the first frame. It used to be measured by its content first and by the screen after,
+            // so every page was laid out twice, the second time when it was already on its way.
+            it.setLayout(WindowManager.LayoutParams.MATCH_PARENT,WindowManager.LayoutParams.MATCH_PARENT)
             it.setWindowAnimations(when{rememberedReduce->io.atmos.weather.R.style.ThinnPageAnimation
                 FluidLanding.any&&!LiquidGlassKit.softwareRenderedDevice->io.atmos.weather.R.style.ThinnPageHandOverAnimation;else->io.atmos.weather.R.style.ThinnPageZoomAnimation})
         }

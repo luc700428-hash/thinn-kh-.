@@ -60,7 +60,7 @@ class HomeCardsThemeRenderingTest {
                         contrast = (maxOf(p.ink.luminance(), p.fill.copy(alpha = 1f).luminance()) + .05f) /
                             (minOf(p.ink.luminance(), p.fill.copy(alpha = 1f).luminance()) + .05f)
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            DailyGuidanceCard(weather(), false) {}
+                            io.atmos.weather.melt.HomeDayCard(weather(), false, emptyList(), false, "嘉義", TodayExtras(), null) {}
                             WeatherIndicatorGrid(weather())
                             DailyForecastCard(weather())
                         }

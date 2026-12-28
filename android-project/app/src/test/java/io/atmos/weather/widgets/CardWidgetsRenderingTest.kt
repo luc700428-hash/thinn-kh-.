@@ -216,7 +216,7 @@ class CardWidgetsRenderingTest {
         // Without 一律允許 the background keeps the last place the app saw.
         assertTrue(!WidgetLocation.canFollow(context))
         val src = File("src/main/java/io/atmos/weather/widgets/WidgetSync.kt").readText()
-        assertTrue(src.indexOf("WidgetLocation.refresh(applicationContext)") in 0 until src.indexOf("AppContainer.repository(applicationContext).load(city,true)"))
+        assertTrue(src.indexOf("WidgetLocation.refresh(context)") in 0 until src.indexOf("AppContainer.repository(context).load(city,asked)"))
     }
 
     @Test fun aLongPlaceNameShortensToTheDistrict() {

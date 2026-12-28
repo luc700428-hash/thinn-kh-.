@@ -2,14 +2,14 @@ package io.atmos.weather.festival
 
 import android.content.Context
 import android.media.AudioAttributes
-import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.SoundPool
 import io.atmos.weather.R
+import io.atmos.weather.notifications.DoNotDisturb
 
 /**
  * Festival sounds on the media stream, quietly, and only while the app is on screen. Nothing plays
- * when the phone is on silent or vibrate, or when 節慶音效 is off.
+ * when the phone is on silent or vibrate (勿擾 alone does not count), or when 節慶音效 is off.
  */
 object FestivalSound {
     enum class Clip(val res: Int, val volume: Float) {
@@ -27,8 +27,7 @@ object FestivalSound {
 
     private fun allowed(ctx: Context): Boolean {
         if (!ctx.getSharedPreferences("thinn_settings", Context.MODE_PRIVATE).getBoolean(SETTING, true)) return false
-        val am = ctx.getSystemService(AudioManager::class.java) ?: return false
-        return am.ringerMode == AudioManager.RINGER_MODE_NORMAL
+        return !DoNotDisturb.silenced(ctx)
     }
 
     fun open(ctx: Context) {

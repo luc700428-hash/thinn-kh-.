@@ -12,8 +12,9 @@ def read(path):
 
 class TheIsland(unittest.TestCase):
     def test_every_way_leads_there(self):
-        self.assertIn('IsleHomeCard(', read('presentation/home/WeatherHomeScreen.kt'))
-        self.assertIn('onLife("isle")', read('ui/GlassNavigation.kt'))
+        home = read('presentation/home/WeatherHomeScreen.kt')
+        self.assertIn('melt.HomeIsleCard(', home)
+        self.assertIn('"life:isle"->melt.go(io.atmos.weather.melt.Subject.ISLE,"temp")', home)
         self.assertIn('Layer.WAVE)', read('earthquake/SeismicToolViews.kt'))
 
     def test_it_shows_measurements_and_says_where_they_come_from(self):

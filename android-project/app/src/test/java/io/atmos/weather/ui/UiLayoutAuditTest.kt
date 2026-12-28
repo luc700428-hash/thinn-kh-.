@@ -58,7 +58,9 @@ abstract class UiLayoutAuditFixture : WeatherInformationRenderingFixture() {
     }
 
     private fun check(view: View, screen: String, into: MutableSet<String>) {
-        val all = nodes(view)
+        // With the strip open the weather page waits underneath, covered: only what is on the strip can be read.
+        val strip = nodes(view).firstOrNull { it.config.contains(SemanticsProperties.TestTag) && it.config[SemanticsProperties.TestTag] == "melt-strip" }
+        val all = if (strip == null) nodes(view) else nodes(view).filter { n -> ancestors(n).any { it.id == strip.id } }
         val texts = all.filter { it.config.contains(SemanticsProperties.Text) && label(it).isNotBlank() }
         for (n in texts) {
             val l = layoutOf(n) ?: continue
@@ -148,6 +150,15 @@ abstract class UiLayoutAuditFixture : WeatherInformationRenderingFixture() {
                 render(dark, scale, "audit-home-$tag", { AdaptiveWindowProvider { WeatherHomeScreen(vm, {}) } }) { view, _ ->
                     repeat(6) { pump(view).recycle() }
                     sweep(view, "首頁", problems)
+                    // The five pages of the strip; the tab bar leads in, their own names on.
+                    nodes(view).single { it.config.contains(SemanticsProperties.Role) && it.config[SemanticsProperties.Role] == androidx.compose.ui.semantics.Role.Tab && label(it) == "平安" }.config[SemanticsActions.OnClick].action!!.invoke()
+                    for (page in io.atmos.weather.melt.Subject.entries) {
+                        settle(view) { nodes(view).any { it.config.contains(SemanticsProperties.TestTag) && it.config[SemanticsProperties.TestTag] == "melt-tab-${page.name}" } }
+                        nodes(view).first { it.config.contains(SemanticsProperties.TestTag) && it.config[SemanticsProperties.TestTag] == "melt-tab-${page.name}" }.config[SemanticsActions.OnClick].action!!.invoke()
+                        settle(view) { nodes(view).any { it.config.contains(SemanticsProperties.TestTag) && it.config[SemanticsProperties.TestTag] == "melt-page-${page.name}" && it.boundsInRoot.left in -1f..1f } }
+                        repeat(4) { pump(view).recycle() }
+                        sweep(view, page.label, problems)
+                    }
                 }
             }.onFailure { problems += "‼ home: ${it.javaClass.simpleName} ${it.message?.take(100)}" }
         } finally { store.clear() }

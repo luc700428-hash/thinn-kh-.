@@ -10,10 +10,10 @@ def source(path): return (BASE/path).read_text(encoding='utf-8')
 class R3FiveUserReports(unittest.TestCase):
     def test_typhoon_home_hidden_when_inactive(self):
         s=source('presentation/home/WeatherHomeScreen.kt')
-        self.assertIn('if (officialStormActive || verifiedTyphoonWarning!=null)',s)
+        self.assertIn('approachingStorm.takeIf{officialStormActive}',s)
         self.assertIn('approaching != null',s)
         self.assertIn('CwaOfficialGateway.read(context,"W-C0034-005")',s)
-        self.assertIn('delay(20*60_000L)',s)
+        self.assertIn('delay(io.atmos.weather.data.DataPace.WEATHER*60_000L)',s)
 
     def test_typhoon_stale_positions_not_active(self):
         s=source('typhoon/TyphoonVisibility.kt')

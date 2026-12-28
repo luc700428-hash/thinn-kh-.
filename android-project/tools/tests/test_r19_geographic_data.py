@@ -31,7 +31,7 @@ class R19GeographicDataTests(unittest.TestCase):
         self.assertIn("holes.none",prob)
         home=code("presentation/home/WeatherHomeScreen.kt")
         detail=code("typhoon/TyphoonCenterPage.kt")
-        self.assertIn("homeWindProbability",home)
+        self.assertIn("CwaWindProbability.read()?.at(feed.lon, feed.lat, feed.place.name)",code("melt/MeltSafe.kt"))
         self.assertIn("七級風暴風圈侵襲機率",detail)
         self.assertNotIn("目前侵台機率：68%",home)
         self.assertIn('officialProbability?.at(lon,lat,',detail)

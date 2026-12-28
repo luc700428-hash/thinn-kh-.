@@ -127,6 +127,19 @@ object MapChrome {
     LiquidSegments(options, selected, onSelect, modifier.fillMaxWidth().height(MapChrome.PillHeight))
 }
 
+/** Where the parts of a switch lie when a long word gets more room than a short one: all measures are parts of its width. */
+internal class SegmentRoom(needs: FloatArray) {
+    private val n = needs.size; private val share = needs.sum().let { all -> FloatArray(n) { (needs[it] / all).coerceAtLeast(.001f) } }
+    private val from = FloatArray(n).also { f -> for (i in 1 until n) f[i] = f[i - 1] + share[i - 1] }
+    private fun between(p: Float, of: (Int) -> Float): Float { val i = p.toInt().coerceIn(0, n - 1); val j = (i + 1).coerceAtMost(n - 1); return of(i) + (of(j) - of(i)) * (p - i) }
+    /** Between two parts the drop has a width between theirs. */
+    fun wide(p: Float) = between(p) { share[it] }
+    fun middle(p: Float) = between(p) { from[it] + share[it] / 2 }
+    fun under(x: Float): Int { for (i in n - 1 downTo 1) if (x >= from[i]) return i; return 0 }
+    /** The place of the drop, in parts, for a finger at [x]. */
+    fun at(x: Float): Float { for (i in 0 until n - 1) { val a = middle(i.toFloat()); val b = middle(i + 1f); if (x < b) return (i + (x - a) / (b - a)).coerceIn(0f, n - 1f) }; return n - 1f }
+}
+
 /**
  * A segmented switch that moves like the Dock: tap a segment, or press the glass and drag it
  * across. While held the lens lifts, clears and catches the light under the finger; it follows
@@ -135,8 +148,9 @@ object MapChrome {
  */
 @Composable fun LiquidSegments(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier,
                                fill: Color = MapChrome.Blue, track: Color = MapChrome.Glass, ink: Color = Color.White, inkOn: Color = Color.White,
-                               darkGlass: Boolean = true) {
+                               darkGlass: Boolean = true, /** How much room each word needs; null: all the same. */ needs: FloatArray? = null) {
     val n = options.size.coerceAtLeast(1)
+    val room = remember(n, needs?.toList()) { SegmentRoom(needs?.takeIf { it.size == n } ?: FloatArray(n) { 1f }) }
     val head = remember { androidx.compose.animation.core.Animatable(selected.toFloat()) }
     val tail = remember { androidx.compose.animation.core.Animatable(selected.toFloat()) }
     val energy = remember { androidx.compose.animation.core.Animatable(0f) }
@@ -153,10 +167,9 @@ object MapChrome {
     LaunchedEffect(selected) { if (!held) settle(selected) }
     val shown by remember { derivedStateOf { head.value.roundToInt().coerceIn(0, n - 1) } }
     Box(modifier.clip(RoundedCornerShape(99.dp)).background(track).border(.6.dp, Color.White.copy(alpha = .12f), RoundedCornerShape(99.dp))
-        .pointerInput(n) {
+        .pointerInput(room) {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false)
-                val slot = size.width / n.toFloat()
                 held = true; finger = down.position
                 scope.launch { energy.animateTo(1f, spring(.6f, 520f)) }
                 var moved = false
@@ -168,12 +181,12 @@ object MapChrome {
                     if (moved) {
                         c.consume()
                         finger = c.position
-                        val at = (c.position.x / slot - .5f).coerceIn(0f, n - 1f)
+                        val at = room.at(c.position.x / size.width)
                         scope.launch { head.animateTo(at, spring(LiquidGlassKit.FOLLOW_DAMPING, LiquidGlassKit.FOLLOW_STIFFNESS)) }
                         scope.launch { tail.animateTo(at, spring(.9f, 260f)) }
                     }
                 }
-                val target = if (moved) head.value.roundToInt().coerceIn(0, n - 1) else (down.position.x / slot).toInt().coerceIn(0, n - 1)
+                val target = if (moved) head.value.roundToInt().coerceIn(0, n - 1) else room.under(down.position.x / size.width)
                 held = false; finger = null
                 scope.launch { energy.animateTo(0f, spring(.7f, 300f)) }
                 settle(target)
@@ -182,13 +195,13 @@ object MapChrome {
         }
         ) {
         androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
-            val slot = size.width / n
+            val slot = size.width * room.wide(head.value)
             val e = energy.value
             val st = LiquidGlassKit.stretch(head.value - tail.value)
             val pad = 3.dp.toPx()
             val w = (slot - pad * 2) * (1f + st + .10f * e)
             val h = (size.height - pad * 2) * (1f - st * .3f + .08f * e)
-            val cx = slot * (head.value + .5f); val cy = size.height / 2f
+            val cx = size.width * room.middle(head.value); val cy = size.height / 2f
             val rect = androidx.compose.ui.geometry.Rect(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
             val path = LiquidGlassKit.capsule(rect)
             // At rest a solid coloured pill; held, it clears into glass so the labels show through.
@@ -198,7 +211,7 @@ object MapChrome {
         Row(Modifier.matchParentSize()) {
             options.forEachIndexed { i, label ->
                 val on = i == shown
-                Box(Modifier.weight(1f).fillMaxHeight().semantics(mergeDescendants = true) {
+                Box(Modifier.weight(room.wide(i.toFloat())).fillMaxHeight().semantics(mergeDescendants = true) {
                     this.selected = i == selected; this.role = androidx.compose.ui.semantics.Role.Tab
                     onClick(trd(label)) { if (i != current) { settle(i); pick(i) }; true }
                 }.graphicsLayer {

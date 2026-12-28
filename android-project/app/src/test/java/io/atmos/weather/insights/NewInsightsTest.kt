@@ -21,7 +21,7 @@ import io.atmos.weather.comfort.RainSoon
 import io.atmos.weather.domain.model.*
 import io.atmos.weather.presentation.home.HomeCardLayout
 import io.atmos.weather.presentation.home.HomeInk
-import io.atmos.weather.presentation.home.TodayNext
+import io.atmos.weather.presentation.home.TodayExtraRows
 import io.atmos.weather.presentation.home.rememberTodayExtras
 import io.atmos.weather.ui.ThinnAppTheme
 import org.junit.Assert.*
@@ -91,7 +91,7 @@ class NewInsightsTest {
         val p = RuntimeEnvironment.getApplication().getSharedPreferences("thinn_settings", 0)
         p.edit().putString("home_card_order_v19", """["radar","outing","forecast","daily","details","commute","key"]""").commit()
         val order = HomeCardLayout.order(RuntimeEnvironment.getApplication())
-        assertEquals(listOf("radar", "outing", "forecast", "daily", "details", "commute", "key"), order)
+        assertEquals(listOf("isle", "radar", "outing", "forecast", "daily", "details", "commute", "key"), order)
     }
 
     @Test fun theThreeCardsDraw() {
@@ -102,12 +102,12 @@ class NewInsightsTest {
         view.setContent {
             ThinnAppTheme {
                 Column(Modifier.fillMaxSize().background(Color(0xFF3C6E9E)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    // 接下來 in 今日概況 with rain due, a hot day and the comparison folded in…
+                    // What 今天 adds with rain due, a hot day and the comparison folded in…
                     val wet = rememberTodayExtras(hot(), slots(0.0, 0.0, .5, 1.6, 4.2, 1.0, .2, 0.0, 0.0), cmp)
-                    TodayNext(hot(), wet, HomeInk.primary, HomeInk.secondary) {}
+                    TodayExtraRows(wet, HomeInk.primary, HomeInk.secondary)
                     // …and a dry, mild evening: nothing extra but the comparison.
                     val dry = rememberTodayExtras(hot(22.0, 60, 0.0), slots(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), cmp)
-                    TodayNext(hot(22.0, 60, 0.0), dry, HomeInk.primary, HomeInk.secondary) {}
+                    TodayExtraRows(dry, HomeInk.primary, HomeInk.secondary)
                 }
             }
         }

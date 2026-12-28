@@ -155,6 +155,9 @@ object LiveStatus {
             if (next.size >= 2) next.map { 60 to tone(it.second) } else listOf(60 to 0xFFC9D6E3.toInt()), 0, emptyList(), SurfacePreferences.Group.RAIN, now + 75 * 60_000L)
     }
 
+    /** Whether the notice shows the weather all the time, not only when something is coming. */
+    fun on(ctx: Context): Boolean = Prefs.read(ctx).mode == Prefs.Mode.ALWAYS && io.atmos.weather.permission.PermissionGuide.canNotify(ctx)
+
     /** Re-evaluates the weather status: posts, updates or removes it. Safe to call often. */
     fun sync(ctx: Context, now: Long = System.currentTimeMillis()) {
         val status = if (snoozed(ctx, now) || !io.atmos.weather.permission.PermissionGuide.canNotify(ctx)) null else currentStatus(ctx, now)

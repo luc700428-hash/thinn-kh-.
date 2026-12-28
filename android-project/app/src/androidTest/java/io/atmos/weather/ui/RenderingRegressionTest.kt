@@ -294,8 +294,8 @@ class RenderingRegressionTest {
         frame()
         val dock=compose.onNodeWithTag("transparent-dock")
         val bounds=dock.fetchSemanticsNode().boundsInRoot
-        val cell=compose.onNodeWithContentDescription("地震").assertIsSelected().fetchSemanticsNode().boundsInRoot
-        val inactive=compose.onNodeWithContentDescription("工具").fetchSemanticsNode().boundsInRoot
+        val cell=compose.onNodeWithContentDescription("平安").assertIsSelected().fetchSemanticsNode().boundsInRoot
+        val inactive=compose.onNodeWithContentDescription("臺灣").fetchSemanticsNode().boundsInRoot
         val first=dock.captureSettled(glass=true).toPixelMap()
         val scale=first.height/78f
         val selectedBackground=first[(cell.left-bounds.left+12f*scale).toInt(),(cell.center.y-bounds.top).toInt()]
@@ -414,12 +414,12 @@ class RenderingRegressionTest {
         checkpoint("weather: await fixture")
         compose.waitUntil(20_000) {
             compose.mainClock.advanceTimeBy(32)
-            compose.onAllNodesWithText("24 小時預報").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithText("今天").fetchSemanticsNodes().isNotEmpty()
         }
         repeat(4) {iteration ->
-            checkpoint("weather: round $iteration forecast")
-            centerWeatherText("24 小時預報")
-            assertPaintedText("24 小時預報")
+            checkpoint("weather: round $iteration today")
+            centerWeatherText("今天")
+            assertPaintedText("今天")
             checkpoint("weather: round $iteration settings")
             // Scrolling down condenses the iOS 27 tab bar; a tap on it restores every tab.
             expandDockIfCondensed()
@@ -451,11 +451,17 @@ class RenderingRegressionTest {
                 compose.onAllNodesWithText("深色").fetchSemanticsNodes().isEmpty()
             }
             // Rapid requests must settle on the last destination.
-            compose.onNodeWithContentDescription("工具").performClick()
+            compose.onNodeWithContentDescription("臺灣").performClick()
             compose.onNodeWithContentDescription("天氣").performClick()
             frame()
-            centerWeatherText("今日概況")
-            assertPaintedText("今日概況")
+            compose.waitUntil(5_000) {
+                compose.mainClock.advanceTimeBy(32)
+                compose.onAllNodesWithTag("melt-strip").fetchSemanticsNodes().isEmpty()
+            }
+            centerWeatherText("編輯首頁")
+            compose.onNodeWithText("編輯首頁").assertIsDisplayed()
+            centerWeatherText("今天")
+            assertPaintedText("今天")
         }
         checkpoint("weather: capture final screen")
         val image=compose.onRoot().captureSettled().asAndroidBitmap()

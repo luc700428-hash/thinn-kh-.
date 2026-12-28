@@ -400,10 +400,11 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
         while (isActive) {
             delay(if (index >= total - 1) 2000L else stepMs(index >= frames.size).toLong())
             val next = if (index >= total - 1) 0 else index + 1
-            var waited = 0
+            // Looked at again with every picture of the display, so the clouds go on the moment they can (three seconds at most).
+            val since = withFrameNanos { it }; var waited = 0L
             val pair = index.toLong() shl 32 or next.toLong()
             while ((!ready(next) || pair !in morphs || (observed(index, next) && pair !in satFlows) ||
-                    (next < frames.size && !complete(next, shownTiles))) && waited < 3000) { delay(16); waited += 16 }
+                    (next < frames.size && !complete(next, shownTiles))) && waited < 3_000_000_000L) waited = withFrameNanos { it } - since
             index = next
         }
     }
@@ -416,6 +417,7 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
         lifecycle.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             var last = 0L
             while (isActive) withFrameNanos { now ->
+                if (io.atmos.weather.ui.DecorFrames.atRest) { last = 0L; return@withFrameNanos }
                 val dt = if (last == 0L) 1f / 60 else ((now - last) / 1e9f).coerceIn(0f, .05f); last = now
                 val v = currentView(); val g = (if (forecastIndex >= 0) stepOverlays[forecastIndex] else overlay)?.grid
                 if (v != null && g != null) { val b = v.rasterBounds(); flow.step(g, b.west, b.south, b.east, b.north, dt) }
@@ -474,7 +476,7 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
         // r132: two observations: wait (up to 0.6 s when scrubbing) for their computed motion.
         if (observed(a, b) && key !in satFlows) {
             if (!playing) satRequest = a to b
-            kotlinx.coroutines.withTimeoutOrNull(if (playing) 300 else 600) { while (key !in satFlows) delay(16) }
+            kotlinx.coroutines.withTimeoutOrNull(if (playing) 300 else 600) { while (key !in satFlows) withFrameNanos {} }
         }
         useFlow = key in satFlows
         // Playing: the change lasts the whole step, at an even pace, so the clouds flow like video.

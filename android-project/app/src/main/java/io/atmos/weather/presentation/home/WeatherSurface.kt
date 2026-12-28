@@ -21,8 +21,9 @@ import kotlin.math.*
  */
 internal object WeatherSurface {
     enum class Kind { NONE, RAIN, SNOW, SAND }
-    private val start = System.nanoTime()
-    fun time(): Float = ((System.nanoTime() - start).coerceAtLeast(0L) / 1e9).toFloat()
+    private val start = io.atmos.weather.ui.DecorFrames.time()
+    /** [at]: the moment of the picture that is drawn, so that every step is as long as the display shows it. */
+    fun time(at: Long = io.atmos.weather.ui.DecorFrames.time()): Float = ((at - start).coerceAtLeast(0L) / 1e9).toFloat()
     fun hash(i: Int): Float {
         var x = i * 0x45d9f3b
         x = x xor (x ushr 16)
@@ -47,7 +48,7 @@ internal fun WeatherSurfaceOverlay(kind: WeatherSurface.Kind, windKmh: Float, mo
     LaunchedEffect(kind) {
         var last = 0L
         while (kind != WeatherSurface.Kind.NONE || rain > .01f || snow > .01f || sand > .01f) {
-            last = io.atmos.weather.ui.awaitDecorFrame(last, io.atmos.weather.ui.DecorFrames.PARTICLES); clock=WeatherSurface.time()
+            last = io.atmos.weather.ui.awaitDecorFrame(last, io.atmos.weather.ui.DecorFrames.PARTICLES); clock=WeatherSurface.time(last)
         }
     }
     Canvas(modifier.graphicsLayer()) {

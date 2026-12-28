@@ -17,7 +17,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
         if(active && started) {
             val baseWall=System.currentTimeMillis();val baseFrame=withFrameNanos {it}
             var last=baseFrame
-            while(true){last=awaitDecorFrame(last,DecorFrames.AMBIENT);result.longValue=baseWall+(last-baseFrame)/1_000_000}
+            // It tells the time (a countdown, a wave on its way), so it never rests.
+            while(true){last=awaitClockFrame(last,DecorFrames.PICTURES);result.longValue=baseWall+(last-baseFrame)/1_000_000}
         }
     }
     return result

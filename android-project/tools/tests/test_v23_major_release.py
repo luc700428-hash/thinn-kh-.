@@ -50,8 +50,8 @@ class MajorV23Contract(unittest.TestCase):
         self.assertNotIn('2D 地標',home)
         self.assertNotIn('RadarThreeHourCard(snapshot)',home)
         # Keep the official typhoon route, but remove the broad RSS home summary.
-        self.assertIn('val typhoonNotices = state.cwaWarnings.filter',home)
-        self.assertLess(home.index('val typhoonNotices = state.cwaWarnings.filter'),home.index('HomeKeyWeatherCard(snapshot, state.stale)'))
+        self.assertIn('val news=state.cwaWarnings.filter',home)
+        self.assertLess(home.index('val news=state.cwaWarnings.filter'),home.index('HomeKeyWeatherCard(snapshot, state.stale)'))
         self.assertNotIn('state.cwaWarnings.isNotEmpty()',home)
         self.assertNotIn('Text("下一個地標  →"',home)
     def test_seismic_country_islands_and_safe_area(self):

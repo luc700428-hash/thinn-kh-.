@@ -52,29 +52,49 @@ import kotlin.math.roundToInt
 /** Which home cards show, and in what order. Edited like the iOS widget stack. */
 object HomeCardLayout {
     val titles = linkedMapOf(
-        // The minute rain forecast, heat stress and the comparison with yesterday are part of
-        // 今日概況 (接下來 and 今日重點), not cards of their own.
-        "outing" to "今日概況", "forecast" to "24 小時預報", "daily" to "7 天預報", "radar" to "降雨雷達",
+        // What each of the others showed now lies in the strip behind 今天 and 臺灣 (r166); whoever wants
+        // one of them on the home page as well switches it on in 編輯首頁.
+        "outing" to "今天", "daily" to "7 天預報", "isle" to "臺灣", "forecast" to "24 小時預報", "radar" to "降雨雷達",
         "details" to "天氣細節與空氣品質", "commute" to "通勤天氣", "key" to "未來 6 小時重點")
     val defaultOrder = titles.keys.toList()
-    /** r19 keeps the home calm: the six-hour facts overlap 今日概況, so they start hidden. */
-    private val defaultHidden = setOf("key")
+    /** The cards whose content became part of 今天 or of the island. */
+    private val folded = setOf("forecast", "radar", "details", "commute", "key")
+    val defaultHidden: Set<String> = folded
+    /** The page as it was before r166, for whoever never changed it. */
+    private val classic = listOf("outing", "forecast", "daily", "radar", "details", "commute", "key", "isle") to setOf("key", "isle")
     private fun p(ctx: Context) = ctx.getSharedPreferences("thinn_settings", Context.MODE_PRIVATE)
-    fun order(ctx: Context): List<String> {
-        val saved = runCatching { JSONArray(p(ctx).getString("home_card_order_v19", "[]")) }.getOrNull()
-            ?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty().filter { it in titles }
-        // A card added in an update lands where it belongs (after its neighbour), not at the bottom.
+    private fun list(s: String?) = runCatching { JSONArray(s ?: "[]") }.getOrNull()?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty().filter { it in titles }.distinct()
+    /** A card added in an update lands where it belongs (after its neighbour), not at the bottom. */
+    private fun complete(saved: List<String>): List<String> {
         val out = saved.toMutableList()
         defaultOrder.forEachIndexed { i, id ->
             if (id in out) return@forEachIndexed
             val before = defaultOrder.take(i).lastOrNull { it in out }
             out.add(if (before == null) 0 else out.indexOf(before) + 1, id)
         }
-        return out.distinct()
+        return out
     }
-    fun hidden(ctx: Context): Set<String> =
-        if (!p(ctx).contains("home_card_hidden_v19")) defaultHidden
-        else p(ctx).getStringSet("home_card_hidden_v19", emptySet()).orEmpty().filter { it in titles }.toSet()
+    /**
+     * Once, with the first start after r166: the person's own order stays, the island takes the place the radar had,
+     * and the cards that went into others step back. What was there before is kept and can be had again.
+     */
+    private fun melt(p: android.content.SharedPreferences) {
+        if (p.getBoolean("home_melted_r166", false)) return
+        val e = p.edit().putBoolean("home_melted_r166", true)
+        if (p.contains("home_card_order_v19") || p.contains("home_card_hidden_v19")) {
+            val order = list(p.getString("home_card_order_v19", null)); val hidden = if (p.contains("home_card_hidden_v19")) p.getStringSet("home_card_hidden_v19", null).orEmpty().filter { it in titles }.toSet() else setOf("key")
+            if (order.isNotEmpty()) { e.putString("home_card_before_r166", JSONArray(order).toString()); if ("isle" !in order && "radar" in order) e.putString("home_card_order_v19", JSONArray(order.toMutableList().apply { add(indexOf("radar"), "isle") }).toString()) }
+            e.putStringSet("home_card_hidden_before_r166", hidden).putStringSet("home_card_hidden_v19", hidden + folded)
+        }
+        e.apply()
+    }
+    fun order(ctx: Context): List<String> { val p = p(ctx); melt(p); return complete(list(p.getString("home_card_order_v19", null))) }
+    fun hidden(ctx: Context): Set<String> { val p = p(ctx); melt(p)
+        return if (!p.contains("home_card_hidden_v19")) defaultHidden
+        else p.getStringSet("home_card_hidden_v19", emptySet()).orEmpty().filter { it in titles }.toSet() }
+    /** Order and hidden cards as they were before r166, the island beside them switched off. */
+    fun before(ctx: Context): Pair<List<String>, Set<String>> { val p = p(ctx); melt(p); val order = list(p.getString("home_card_before_r166", null)).ifEmpty { classic.first }
+        return complete(order) to (p.getStringSet("home_card_hidden_before_r166", null)?.filter { it in titles }?.toSet() ?: classic.second) + "isle" }
     fun save(ctx: Context, order: List<String>, hidden: Set<String>) {
         p(ctx).edit().putString("home_card_order_v19", JSONArray(order).toString()).putStringSet("home_card_hidden_v19", hidden).apply()
         revision.intValue++
@@ -88,7 +108,7 @@ private val cardLooks = mapOf(
     "outing" to (Icons.Rounded.WbSunny to Color(0xFFFF9F0A)), "forecast" to (Icons.Rounded.Schedule to Color(0xFF0A84FF)),
     "daily" to (Icons.Rounded.CalendarMonth to Color(0xFF5E5CE6)), "radar" to (Icons.Rounded.Radar to Color(0xFF30B0C7)),
     "details" to (Icons.Rounded.Air to Color(0xFF34C759)), "commute" to (Icons.Rounded.DirectionsCar to Color(0xFFFF375F)),
-    "key" to (Icons.Rounded.Bolt to Color(0xFFFFCC00)), "nowcast" to (Icons.Rounded.Umbrella to Color(0xFF4DA3FF)),
+    "key" to (Icons.Rounded.Bolt to Color(0xFFFFCC00)), "isle" to (io.atmos.weather.ui.AppleNavSymbols.isle to Color(0xFF23A96F)), "nowcast" to (Icons.Rounded.Umbrella to Color(0xFF4DA3FF)),
     "compare" to (Icons.Rounded.History to Color(0xFFFFB35C)), "heat" to (Icons.Rounded.Thermostat to Color(0xFFFF3B30)))
 
 /**
@@ -215,8 +235,14 @@ class HomeCardEditorState(order: List<String>, hidden: Set<String>) {
                 }
             }
         }
-        Text("恢復預設", color = palette.primary, fontSize = 17.sp,
-            modifier = Modifier.clickable { order = HomeCardLayout.defaultOrder; hidden = setOf("key") }.padding(vertical = 8.dp))
+        val ctx = LocalContext.current; val before = remember { HomeCardLayout.before(ctx) }; val old = order == before.first && hidden == before.second
+        Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+            Text("恢復預設", color = palette.primary, fontSize = 17.sp,
+                modifier = Modifier.clickable { order = HomeCardLayout.defaultOrder; hidden = HomeCardLayout.defaultHidden }.padding(vertical = 8.dp))
+            // The page as it was before the cards were melted into three.
+            Text(if (old) "用新的排法" else "用原本的排法", color = palette.primary, fontSize = 17.sp,
+                modifier = Modifier.clickable { if (old) { order = HomeCardLayout.defaultOrder; hidden = HomeCardLayout.defaultHidden } else { order = before.first; hidden = before.second } }.padding(vertical = 8.dp))
+        }
     }
 }
 

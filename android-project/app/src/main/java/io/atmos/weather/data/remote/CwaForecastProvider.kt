@@ -38,9 +38,11 @@ class CwaForecastProvider(
     private val key:()->String?,
     private val observations:CwaSurfaceObservations?=null,
     private val airQuality:OpenMeteoAirQualityApi?=null,
-    private val clock:Clock=Clock.systemUTC()
+    private val clock:Clock=Clock.systemUTC(),
+    private val kept:KeptAnswers?=null
 ):WeatherProvider {
     override val id="cwa"
+    private companion object {const val HOUR=3_600_000L}
     private val zone=ZoneId.of("Asia/Taipei")
 
     override suspend fun get(city:WeatherCity):WeatherSnapshot {
@@ -49,9 +51,10 @@ class CwaForecastProvider(
         val town=requireNotNull(CwaTownships.resolve(city.name,city.coordinate.latitude,city.coordinate.longitude)){"不在中央氣象署鄉鎮預報範圍"}
         val weekId=town.dataset.substringAfterLast('-').toInt().plus(2).toString().padStart(3,'0')
         return coroutineScope {
-            val shortRange=async(Dispatchers.IO){fetch(town.dataset,town.name,authorization)}
+            // Every look loads what the station measured; the forecast, which is written anew every three to six hours, is read again after an hour.
+            val shortRange=async(Dispatchers.IO){fetch(town.dataset,town.name,authorization,keep=HOUR)}
             val week=async(Dispatchers.IO){
-                try{fetch("F-D0047-$weekId",town.name,authorization,"最高溫度,最低溫度,紫外線指數,12小時降雨機率,天氣現象")}
+                try{fetch("F-D0047-$weekId",town.name,authorization,"最高溫度,最低溫度,紫外線指數,12小時降雨機率,天氣現象",keep=3*HOUR)}
                 catch(cancel:CancellationException){throw cancel}catch(_:Exception){null}
             }
             val station=async{
@@ -59,7 +62,7 @@ class CwaForecastProvider(
                 catch(cancel:CancellationException){throw cancel}catch(_:Exception){null}
             }
             val air=async{
-                try{airQuality?.currentAir(city.coordinate.latitude,city.coordinate.longitude)?.current}
+                try{airQuality?.now(city.coordinate,kept,clock.millis())}
                 catch(cancel:CancellationException){throw cancel}catch(_:Exception){null}
             }
             parse(shortRange.await(),week.await(),city,station.await(),clock.instant()).let{s->
@@ -70,7 +73,9 @@ class CwaForecastProvider(
         }
     }
 
-    private suspend fun fetch(dataset:String,town:String,authorization:String,elements:String?=null):JSONObject=withContext(Dispatchers.IO) {
+    private suspend fun fetch(dataset:String,town:String,authorization:String,elements:String?=null,keep:Long):JSONObject =
+        JSONObject(if(kept==null)ask(dataset,town,authorization,elements) else kept.text("cwa $dataset $town",keep,clock.millis()){ask(dataset,town,authorization,elements)})
+    private suspend fun ask(dataset:String,town:String,authorization:String,elements:String?):String=withContext(Dispatchers.IO) {
         val url="https://opendata.cwa.gov.tw/api/v1/rest/datastore/$dataset".toHttpUrl().newBuilder()
             .addQueryParameter("Authorization",authorization).addQueryParameter("format","JSON")
             .addQueryParameter("LocationName",town)
@@ -83,9 +88,8 @@ class CwaForecastProvider(
             }
         } catch(cancel:CancellationException){throw cancel}
           catch(error:java.io.IOException){throw java.io.IOException("中央氣象署連線失敗（${error.javaClass.simpleName}）")}
-        val root=JSONObject(body)
-        check(root.optString("success")=="true"){"中央氣象署回覆失敗"}
-        root
+        check(JSONObject(body).optString("success")=="true"){"中央氣象署回覆失敗"}
+        body
     }
 
     internal fun parse(shortRange:JSONObject,week:JSONObject?,city:WeatherCity,observed:SurfaceObservation?,now:Instant):WeatherSnapshot {

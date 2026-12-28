@@ -8,8 +8,8 @@ import kotlin.math.floor
  * Rain touch feedback and the renderer use exactly the same per-drop parameters.
  */
 internal object RainParticles {
-    private val originNanos = System.nanoTime()
-    fun secondsNow(): Float = secondsAt(System.nanoTime())
+    private val originNanos = io.atmos.weather.ui.DecorFrames.time()
+    fun secondsNow(): Float = secondsAt(io.atmos.weather.ui.DecorFrames.time())
     fun secondsAt(nanos: Long): Float = ((nanos - originNanos).coerceAtLeast(0L) / 1_000_000_000.0).toFloat()
 
     internal data class Drop(

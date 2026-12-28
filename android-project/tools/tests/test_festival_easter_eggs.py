@@ -38,7 +38,9 @@ class FestivalEasterEggTests(unittest.TestCase):
 
     def test_sounds_respect_silent_mode_and_setting(self):
         sound = (SRC / 'FestivalSound.kt').read_text()
-        self.assertIn('RINGER_MODE_NORMAL', sound)
+        # Silent and vibrate keep it quiet; 勿擾 alone does not (26.1.015).
+        self.assertIn('return !DoNotDisturb.silenced(ctx)', sound)
+        self.assertIn('ringer(ctx) != AudioManager.RINGER_MODE_NORMAL', (SRC.parent / 'notifications/DoNotDisturb.kt').read_text())
         self.assertIn('festival_sound', sound)
 
     def test_names_never_misname_taiwan(self):

@@ -19,11 +19,11 @@ class QuakeBullOnCards(unittest.TestCase):
 
     def test_a_new_report_reaches_the_widgets_without_notifications(self):
         w = (SRC / 'earthquake/EarthquakeReportWorker.kt').read_text(encoding='utf-8')
-        body = w.split('override suspend fun doWork', 1)[1]
+        body = w.split('suspend fun check(', 1)[1]
         self.assertNotIn('if (!prefs.getBoolean("earthquake_report_notify",false)', body)
         quake = body.index('io.atmos.weather.widgets.WidgetEvent.quake(')
-        self.assertLess(quake, body.index('if (!notify || !PermissionGuide.canNotify(ctx)) return Result.success()'))
-        self.assertLess(quake, body.index('if (latest.magnitude < minMagnitude) return Result.success()'))
+        self.assertLess(quake, body.index('if (!notify || !PermissionGuide.canNotify(ctx)) return true'))
+        self.assertLess(quake, body.index('if (latest.magnitude < minMagnitude) return true'))
         self.assertIn('official || magnitude >= 4.0', w)
         # The first run still never replays an old report.
         self.assertLess(body.index('if (saved == null) {'), quake)

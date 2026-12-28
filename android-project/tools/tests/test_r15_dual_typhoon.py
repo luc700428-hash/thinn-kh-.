@@ -20,16 +20,16 @@ class IntegratedTyphoonFallbackTests(unittest.TestCase):
         self.assertNotIn('Intent.ACTION_VIEW',read('typhoon/TyphoonCenterPage.kt'))
     def test_home_not_invisible_on_outage(self):
         h=read('presentation/home/WeatherHomeScreen.kt')
-        self.assertIn('if (officialStormActive || verifiedTyphoonWarning!=null)',h)
+        self.assertIn('approachingStorm.takeIf{officialStormActive}',h)
         self.assertNotIn('gdacsCyclones.isNotEmpty() || typhoonPrimaryUnavailable || typhoonBackupUnavailable',h)
         self.assertIn('typhoonPrimaryUnavailable=true',h)
         self.assertIn('typhoonBackupUnavailable=true',h)
-        self.assertIn('onTyphoons = { openWorkspaceDetail("typhoon") }',h)
+        self.assertIn('acts.open("typhoon")',read('melt/MeltSafe.kt'))
         self.assertIn('"typhoon"->typhoonPageOpen=true',h)
         self.assertIn('GdacsCycloneFeed.read()',h)
     def test_cwa_warnings_separate_from_gdacs(self):
         h=read('presentation/home/WeatherHomeScreen.kt')
-        self.assertIn('verifiedTyphoonWarning?.let { official ->',h)
+        self.assertIn('melt.Alarms.gather(verifiedTyphoonWarning,',h)
         self.assertNotIn('GDACS 備援：',h)
         c=read('typhoon/TyphoonCenterPage.kt')
         self.assertIn('CwaOfficialGateway.read(context,"W-C0034-005")',c)
@@ -43,7 +43,7 @@ class IntegratedTyphoonFallbackTests(unittest.TestCase):
         self.assertIn('OfficialTrackPlot(points)',c)
         self.assertNotIn('GdacsCycloneFeed.read()',c)
     def test_original_alert_and_island_unmodified(self):
-        self.assertIn('正式警戒範圍以氣象署為準',read('presentation/home/WeatherHomeScreen.kt'))
+        self.assertIn('颱風和警報：中央氣象署。',read('melt/MeltSafe.kt'))
         self.assertIn('OfficialTrackPlot(',read('typhoon/TyphoonCenterPage.kt'))
 
 if __name__=='__main__': unittest.main()

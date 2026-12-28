@@ -27,6 +27,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -41,6 +42,7 @@ import io.atmos.weather.ui.AppText as Text
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -137,7 +139,9 @@ internal fun AudioRecorderPanel(high: Boolean, onHigh: (Boolean) -> Unit, modifi
     var recording by remember { mutableStateOf(false) }
     var paused by remember { mutableStateOf(false) }
     var elapsed by remember { mutableLongStateOf(0L) }
-    val levels = remember { mutableStateListOf<Float>() }
+    val levels = remember { LevelTrail() }
+    // How long the recording is, in bars: it goes on with every picture of the display, and the bars slide by it.
+    var beats by remember { mutableDoubleStateOf(0.0) }
     var list by remember { mutableStateOf<List<Recording>>(emptyList()) }
     var refresh by remember { mutableIntStateOf(0) }
     var status by remember { mutableStateOf("") }
@@ -147,11 +151,13 @@ internal fun AudioRecorderPanel(high: Boolean, onHigh: (Boolean) -> Unit, modifi
     // The level meter and clock, 20 times a second while recording.
     LaunchedEffect(recording, paused) {
         if (!recording || paused) return@LaunchedEffect
-        var last = System.nanoTime()
+        var last = System.nanoTime(); val from = last; val was = beats
+        launch { while (true) withFrameNanos { beats = maxOf(beats, was + (it - from) / LevelTrail.BEAT_NANOS) } }
         while (isActive) {
-            delay(50)
-            val now = System.nanoTime(); elapsed += (now - last) / 1_000_000; last = now
-            levels.add(rec.level()); if (levels.size > 90) levels.removeAt(0)
+            delay((levels.rest(was + (System.nanoTime() - from) / LevelTrail.BEAT_NANOS) * 50).toLong().coerceIn(1L, 50L))
+            val now = System.nanoTime(); levels.listen(was + (now - from) / LevelTrail.BEAT_NANOS) { rec.level() }
+            // The clock is written twenty times a second, as before.
+            if (now - last >= 45_000_000L) { elapsed += (now - last) / 1_000_000; last = now }
         }
     }
     DisposableEffect(Unit) {
@@ -171,12 +177,13 @@ internal fun AudioRecorderPanel(high: Boolean, onHigh: (Boolean) -> Unit, modifi
     Column(modifier.fillMaxWidth().padding(horizontal = 18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
         // The meter: bars of the last few seconds, red while recording.
         Box(Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(28.dp)).background(Color.White.copy(alpha = .08f)), contentAlignment = Alignment.Center) {
-            Canvas(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 22.dp)) {
-                val n = 90; val gap = size.width / n
-                for (i in 0 until n) {
-                    val v = levels.getOrNull(levels.size - n + i) ?: 0f
+            Canvas(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 22.dp).clipToBounds()) {
+                val at = beats; val gap = size.width / LevelTrail.SHOWN; val first = levels.first(at)
+                // The oldest leaves on the left as the newest comes in on the right.
+                for (i in first..first + LevelTrail.SHOWN + 1) {
+                    val v = levels.at(i)
                     val hgt = (size.height * (.04f + .96f * kotlin.math.sqrt(v))).coerceAtMost(size.height)
-                    drawRoundRect(if (recording && !paused) Color(0xFFFF453A) else Color.White.copy(alpha = .35f), Offset(i * gap, (size.height - hgt) / 2),
+                    drawRoundRect(if (recording && !paused) Color(0xFFFF453A) else Color.White.copy(alpha = .35f), Offset(levels.place(i, at) * gap, (size.height - hgt) / 2),
                         Size(gap * .55f, hgt), CornerRadius(gap))
                 }
             }
@@ -199,7 +206,7 @@ internal fun AudioRecorderPanel(high: Boolean, onHigh: (Boolean) -> Unit, modifi
                         val u = rec.stop(); recording = false; paused = false
                         status = if (u != null) "已存到 錄音/thinn-khi" else "錄音太短，沒有存檔"; refresh++
                     } else {
-                        stopPlayback(); levels.clear(); elapsed = 0
+                        stopPlayback(); levels.clear(); beats = 0.0; elapsed = 0
                         recording = rec.start(high)
                         if (!recording) status = "麥克風正在被使用，請稍後再試"
                     }

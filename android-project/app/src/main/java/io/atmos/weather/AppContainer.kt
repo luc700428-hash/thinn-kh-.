@@ -37,10 +37,11 @@ object AppContainer {
             providers = run {
                 val app=context.applicationContext
                 val stations=io.atmos.weather.data.remote.CwaSurfaceObservations(app)
+                val kept=io.atmos.weather.data.remote.KeptAnswers(java.io.File(app.cacheDir,"kept-answers"))
                 listOf(io.atmos.weather.data.remote.CwaForecastProvider(http,
                         key={io.atmos.weather.earthquake.EarthquakeSecurity.load(app)?.takeIf{it.isNotBlank()}?:io.atmos.weather.BuildConfig.THINN_CWA_API_KEY},
-                        observations=stations,airQuality=airQuality),
-                    OpenMeteoProvider(meteo,airQuality,observations=stations),
+                        observations=stations,airQuality=airQuality,kept=kept),
+                    OpenMeteoProvider(meteo,airQuality,observations=stations,kept=kept),
                     io.atmos.weather.data.remote.MetNorwayProvider(http))
             },
             diskCache = WeatherDiskCache(context.applicationContext)

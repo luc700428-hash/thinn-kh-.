@@ -104,9 +104,9 @@ class LifePagesRenderingTest {
             .putString("city_name", "臺北市大安區").commit()
         assertTrue(LifeSources.shelters(ctx).size > 5000)
         for (dark in listOf(true, false)) {
-            val home = render("home", dark) { io.atmos.weather.presentation.home.DailyGuidanceCard(snapshot(), false, listOf("大雨特報")) {} }
-            assertTrue(home, home.contains("今日概況") && home.contains("今日重點") && home.contains("大雨特報") && home.contains("偏冷") && home.contains("紫外線") && home.contains("氣壓不適") &&
-                home.contains("接下來") && home.contains("出門時段與生活指數") && home.contains("分享天氣"))
+            val home = render("home", dark) { io.atmos.weather.melt.HomeDayCard(snapshot(), false, listOf("大雨特報"), false, "臺北市大安區", io.atmos.weather.presentation.home.TodayExtras(), null) {} }
+            assertTrue(home, home.contains("今天") && home.contains("紫外線") && home.contains("空氣") &&
+                home.contains("穿什麼") && home.contains("外套") && home.contains("雨具") && home.contains("分享天氣"))
             val outfit = render("outfit", dark) { io.atmos.weather.lifestyle.OutfitPage(snapshot(), false, {}, {}) }
             assertTrue(outfit, outfit.contains("今日穿搭") && outfit.contains("怎麼穿") && outfit.contains("為什麼這樣穿") && outfit.contains("個人偏好"))
             val kit = render("kit", dark) { Column { LifeFeatureContent("kit", null) {} } }

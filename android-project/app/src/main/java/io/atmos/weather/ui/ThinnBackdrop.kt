@@ -56,19 +56,62 @@ class ThinnBackdrop internal constructor(internal val layer:GraphicsLayer):Backd
      * same flat colour, so glass over it skips the blur entirely and keeps only its tint.
      */
     internal var plain by mutableStateOf(false)
+    /** The page this scene belongs to, and travels with; null for the scenes of the home screen. */
+    internal var page:PageAnchor?=null
 
     override val isCoordinatesDependent:Boolean=true
 
+    /** Where [glass] lies on this scene; null when the two are not in one window. */
+    internal fun under(glass:LayoutCoordinates):Offset? {
+        val scene=coordinates?.takeIf{it.isAttached&&glass.isAttached&&it.findRootCoordinates()===glass.findRootCoordinates()}?:return null
+        return try {scene.localPositionOf(glass,Offset.Zero)} catch(_:Exception) {null}
+    }
+    internal fun DrawScope.show(offset:Offset) {if(active&&ready&&!failed)translate(-offset.x,-offset.y) {drawLayer(layer)}}
+
     override fun DrawScope.drawBackdrop(density:Density,coordinates:LayoutCoordinates?,layerBlock:(GraphicsLayerScope.()->Unit)?) {
-        if(!active||!ready||failed)return
         val glass=coordinates?.takeIf{it.isAttached}?:return
         val scene=this@ThinnBackdrop.coordinates?.takeIf{it.isAttached}?:return
-        val offset=try {scene.localPositionOf(glass,Offset.Zero)} catch(_:Exception) {
-            glass.positionInWindow()-scene.positionInWindow()
-        }
-        translate(-offset.x,-offset.y) {drawLayer(layer)}
+        show(under(glass)?:(glass.positionInWindow()-scene.positionInWindow()))
     }
 }
+
+/**
+ * Where a page rests, however it is travelling just now (一鏡到底, see [FluidMotion]).
+ *
+ * The layer that carries the page moves and grows, and with every frame of the display everything on
+ * the page is told that it has moved. Glass took that literally: each card and button read the home
+ * page's living sky again, blurred it and bent it, for every frame, so the page was painted anew the
+ * whole way instead of being one finished picture, and no phone does that 120 times a second. Measured
+ * on the page itself nothing on it moves, and it is painted once.
+ */
+@Stable internal class PageAnchor {
+    /** The page as what lies on it sees it, inside the layer that travels. */
+    var page:LayoutCoordinates?=null
+    /** The place where it rests, which never moves. */
+    var rest:LayoutCoordinates?=null
+    private fun on(thing:LayoutCoordinates):Offset? {
+        val p=page?.takeIf{it.isAttached&&thing.isAttached&&it.findRootCoordinates()===thing.findRootCoordinates()}?:return null
+        return try {p.localPositionOf(thing,Offset.Zero)} catch(_:Exception) {null}
+    }
+    /** Where [thing] lies in the window once the page has landed; null when it is not on this page. */
+    fun inWindow(thing:LayoutCoordinates):Offset? {val r=rest?.takeIf{it.isAttached}?:return null;return on(thing)?.plus(r.positionInWindow())}
+    fun inRoot(thing:LayoutCoordinates):Offset? {val r=rest?.takeIf{it.isAttached}?:return null;return on(thing)?.plus(r.positionInRoot())}
+}
+internal val LocalPageAnchor=staticCompositionLocalOf<PageAnchor?> {null}
+
+/** The same scene for glass that lies on a page: drawn anew when the glass moves on its page, not when the page moves. */
+private data class SceneOnPage(val scene:ThinnBackdrop,val page:PageAnchor):Backdrop {
+    override val isCoordinatesDependent:Boolean get()=true
+    /** The page's own scene travels along with the glass; any other stays where it is while the page lands over it. */
+    private fun place(glass:LayoutCoordinates):Offset? = if(scene.page===page)scene.under(glass) else page.inWindow(glass)
+    override fun placeOf(coordinates:LayoutCoordinates):Any? = place(coordinates)
+    override fun DrawScope.drawBackdrop(density:Density,coordinates:LayoutCoordinates?,layerBlock:(GraphicsLayerScope.()->Unit)?) {
+        val under=scene.coordinates?.takeIf{it.isAttached}?:return
+        val place=coordinates?.takeIf{it.isAttached&&scene.page!==page}?.let(page::inWindow)
+        with(scene) {if(place!=null)show(place-under.positionInWindow()) else drawBackdrop(density,coordinates,layerBlock)}
+    }
+}
+private fun ThinnBackdrop.onPage(page:PageAnchor?):Backdrop = if(page==null)this else SceneOnPage(this,page)
 
 val LocalThinnBackdrop=staticCompositionLocalOf<ThinnBackdrop?> {null}
 // Structural protection survives deferred RenderNode recording.
@@ -76,7 +119,8 @@ private val LocalBackdropAncestors=staticCompositionLocalOf<Set<ThinnBackdrop>> 
 
 @Composable fun rememberThinnBackdrop():ThinnBackdrop {
     val layer=rememberGraphicsLayer()
-    val source=remember(layer) {ThinnBackdrop(layer)}
+    val page=LocalPageAnchor.current
+    val source=remember(layer,page) {ThinnBackdrop(layer).also{it.page=page}}
     LaunchedEffect(Unit) {
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {com.kyant.backdrop.SharedRuntimeShaders.prewarm()}
     }
@@ -199,7 +243,7 @@ fun Modifier.thinnBackdrop(reduceTransparency:Boolean,cornerRadius:Dp=999.dp,foc
         }
         f
     }
-    val glass=drawBackdrop(backdrop=source,shape=shapeOf,effects=effects,highlight=highlight,shadow=null,onDrawBackdrop=onDrawBackdrop)
+    val glass=drawBackdrop(backdrop=source.onPage(LocalPageAnchor.current),shape=shapeOf,effects=effects,highlight=highlight,shadow=null,onDrawBackdrop=onDrawBackdrop)
     return if(liquid) glass.liquidRim(cornerRadius,light,dark,strength=.55f+.9f*edge) else glass
 }
 
@@ -248,10 +292,11 @@ internal fun frostedSkyColor(color:Color,dark:Boolean):Color =
     val slice=remember {FrostSlice()}
     val colors=remember(sky) {sky.colors.map {frostedSkyColor(it,sky.dark)}.ifEmpty {listOf(Color.Transparent,Color.Transparent)}
         .let {if(it.size==1)listOf(it[0],it[0]) else it}}
+    val page=LocalPageAnchor.current
     // Only the drawing reads the position, so scrolling moves the gradient without recomposing.
     return onGloballyPositioned {
         val root=it.findRootCoordinates()
-        slice.top.floatValue=it.positionInRoot().y
+        slice.top.floatValue=(page?.inRoot(it)?:it.positionInRoot()).y
         slice.height.floatValue=root.size.height.toFloat().coerceAtLeast(1f)
     }.drawBehind {
         val top=slice.top.floatValue
