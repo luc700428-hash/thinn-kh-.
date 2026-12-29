@@ -1,5 +1,7 @@
 package io.atmos.weather.ui
 
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import kotlin.math.roundToInt
 import androidx.compose.animation.core.spring
@@ -61,15 +63,13 @@ import io.atmos.weather.haptics.LocalHapticEngine
 private val edge: Brush get() = ThinnOpticalMaterial.rim
 
 /**
- * Liquid Glass button (github.com/zakisheriff/Liquid-Glass, GlassButton): regular glass with a
- * 0.5 px edge, the specular rim and a light bloom under the finger; it swells, leans and stretches
- * toward a drag and wobbles as it settles ([liquidPress]). Primary buttons are the filled variant.
+ * The app's button: the shared face ([appleFace]) with a light bloom under the finger; it swells, leans
+ * and stretches toward a drag and wobbles as it settles ([liquidPress]). Primary buttons are the coloured variant.
  */
 @Composable
 private fun GlassPill(onClick:()->Unit, modifier:Modifier, enabled:Boolean,
     padding:PaddingValues, outlined:Boolean, content:@Composable RowScope.()->Unit,
-    colors:ButtonColors?=null, border:androidx.compose.foundation.BorderStroke?=null) {
-    val opaque=rememberAppleReduceTransparency()
+    colors:ButtonColors?=null, border:androidx.compose.foundation.BorderStroke?=null, busy:Boolean=false, danger:Boolean=false) {
     val haptics=LocalHapticEngine.current
     val corner=RoundedCornerShape(ThinnDesignTokens.radiusControl)
     val interaction=remember { MutableInteractionSource() }
@@ -80,78 +80,86 @@ private fun GlassPill(onClick:()->Unit, modifier:Modifier, enabled:Boolean,
     val weatherCards=LocalWeatherCardPalette.current
     val filled=colors==null&&!outlined
     val base=if(colors!=null) {if(enabled) colors.containerColor else colors.disabledContainerColor}
-        else if(outlined) weatherCards?.fill?:palette.surfaceVariant
+        else if(danger) AppleFace.dangerFace(plainFace())
+        else if(outlined) plainFace()
         else BrandPalette.selection
-    val clear=when{filled->.88f;colors!=null->if(pressed).55f else .62f;pressed->if(dark).55f else .92f;else->if(dark).5f else .66f}
+    val tinted=filled||colors!=null&&base.alpha>.5f
+    val sink=animateFloatAsState(if(pressed&&enabled)1f else 0f,spring(.6f,700f),label="button-press")
+    val night=weatherCards?.let{AppleFace.bright(it.ink)}?:dark
     val labelColor=colors?.let {if(enabled) it.contentColor else it.disabledContentColor}
-        ?: if(outlined) weatherCards?.accent?:palette.primary
-        else Color.White
+        ?: if(danger) AppleFace.dangerInk(night) else if(outlined) weatherCards?.ink?:palette.onSurface
+        else AppleFace.inkOn(base)
     val radiusPx=with(LocalDensity.current){ThinnDesignTokens.radiusControl.toPx()}
+    val still=rememberAppleReduceMotion();val light=remember{PassingLight()};val scope=rememberCoroutineScope()
+    // While it works it cannot be pressed again, but it is not grey: it shows that it is at work.
+    val live=enabled&&!busy
     Row(modifier.defaultMinSize(minHeight=48.dp)
-        .liquidPress(enabled,press)
-        .graphicsLayer { alpha=if(enabled) 1f else .45f }
-        .clip(corner)
-        .thinnBackdrop(opaque,ThinnDesignTokens.radiusControl)
-        .background(glassTint(base,opaque,clear))
-        .border(border ?: androidx.compose.foundation.BorderStroke(.5.dp,LiquidMaterial.edge(dark)),corner)
-        .drawWithContent { drawContent(); liquidGlow(press,radiusPx,dark) }
-        .clickable(interactionSource=interaction,indication=io.atmos.weather.ui.PressOrigin,enabled=enabled,role=androidx.compose.ui.semantics.Role.Button,onClick={
-            haptics?.play(HapticEngine.Event.TAP); onClick()
+        .liquidPress(live,press)
+        .graphicsLayer { alpha=if(enabled||busy) 1f else .45f }
+        .appleFace(base,tinted,night,ThinnDesignTokens.radiusControl,press={sink.value},shadow=enabled||busy)
+        .then(if(border!=null)Modifier.border(border,corner) else Modifier)
+        .drawWithContent { drawContent(); liquidGlow(press,radiusPx,dark); if(tinted)passingLight(light,radiusPx) }
+        .clickable(interactionSource=interaction,indication=io.atmos.weather.ui.PressOrigin,enabled=live,role=androidx.compose.ui.semantics.Role.Button,onClick={
+            haptics?.play(if(danger)HapticEngine.Event.SNAP else HapticEngine.Event.TAP); if(tinted&&!still)scope.launch{light.go()}; onClick()
         })
+        // Other words, another width: it glides there.
+        .then(if(still)Modifier else Modifier.animateContentSize(tween(ButtonMotion.MORPH_MS,easing=ButtonMotion.morph)))
         .padding(padding), horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically,
         content={
-            CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides labelColor) {content()}
+            CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides labelColor,
+                androidx.compose.material3.LocalTextStyle provides androidx.compose.material3.LocalTextStyle.current.copy(fontWeight=if(tinted)androidx.compose.ui.text.font.FontWeight.SemiBold else androidx.compose.ui.text.font.FontWeight.Medium),
+                LocalButtonWords provides true) {
+                if(busy) { BusyArc(labelColor); androidx.compose.foundation.layout.Spacer(Modifier.width(8.dp)); Row(Modifier.busyLight(if(tinted||night)Color.White else lerp(labelColor,Color.White,.75f)),verticalAlignment=Alignment.CenterVertically) {content()} }
+                else content()
+            }
         })
 }
 
 @Composable
 fun GlassButton(onClick:()->Unit,modifier:Modifier=Modifier,enabled:Boolean=true,
     contentPadding:PaddingValues=PaddingValues(horizontal=18.dp,vertical=10.dp),
-    colors:ButtonColors?=null,border:androidx.compose.foundation.BorderStroke?=null,
+    colors:ButtonColors?=null,border:androidx.compose.foundation.BorderStroke?=null,busy:Boolean=false,
     content:@Composable RowScope.()->Unit) {
-    GlassPill(onClick,modifier,enabled,contentPadding,false,content,colors,border)
+    GlassPill(onClick,modifier,enabled,contentPadding,false,content,colors,border,busy)
 }
 
 @Composable
 fun GlassOutlinedButton(onClick:()->Unit,modifier:Modifier=Modifier,enabled:Boolean=true,
     contentPadding:PaddingValues=PaddingValues(horizontal=18.dp,vertical=10.dp),
     border:androidx.compose.foundation.BorderStroke?=null,
-    colors:ButtonColors?=null,content:@Composable RowScope.()->Unit) {
-    GlassPill(onClick,modifier,enabled,contentPadding,true,content,colors,border)
+    colors:ButtonColors?=null,busy:Boolean=false,/** It takes something away: a quiet red. */ danger:Boolean=false,content:@Composable RowScope.()->Unit) {
+    GlassPill(onClick,modifier,enabled,contentPadding,true,content,colors,border,busy,danger)
 }
 
 @Composable
 fun GlassTextButton(onClick:()->Unit,modifier:Modifier=Modifier,enabled:Boolean=true,
-    contentPadding:PaddingValues=PaddingValues(horizontal=11.dp,vertical=9.dp),
+    contentPadding:PaddingValues=PaddingValues(horizontal=14.dp,vertical=9.dp),busy:Boolean=false,danger:Boolean=false,
     content:@Composable RowScope.()->Unit) {
-    GlassPill(onClick,modifier,enabled,contentPadding,true,content,null,null)
+    GlassPill(onClick,modifier,enabled,contentPadding,true,content,null,null,busy,danger)
 }
 
 /** A Liquid Glass circle button: small circles swell about 20% under the finger. */
 @Composable
-fun GlassIconButton(onClick:()->Unit,modifier:Modifier=Modifier,enabled:Boolean=true,
+fun GlassIconButton(onClick:()->Unit,modifier:Modifier=Modifier,enabled:Boolean=true,/** What it asked for is on its way: the icon turns. */ busy:Boolean=false,
     content:@Composable ()->Unit) {
-    val opaque=rememberAppleReduceTransparency()
     val haptics=LocalHapticEngine.current
     val interaction=remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val press=remember{LiquidPressState()}
     val scheme=androidx.compose.material3.MaterialTheme.colorScheme
-    val dark=scheme.background.red<.5f
-    val fill=if(opaque)scheme.surfaceVariant else LocalWeatherCardPalette.current?.fill?:scheme.surface
+    val dark=LocalWeatherCardPalette.current?.let{AppleFace.bright(it.ink)}?:(scheme.background.red<.5f)
+    val fill=plainFace()
+    val sink=animateFloatAsState(if(pressed&&enabled)1f else 0f,spring(.6f,700f),label="button-press")
     Box(modifier.defaultMinSize(48.dp,48.dp)
-        .liquidPress(enabled,press,maxGrowDp=12f)
-        .graphicsLayer { alpha=if(!enabled) .45f else 1f }
-        .clip(CircleShape)
-        .thinnBackdrop(opaque,24.dp)
-        .background(glassTint(fill,opaque,if(pressed)(if(dark).55f else .92f) else if(dark).5f else .66f))
-        .border(.5.dp,LiquidMaterial.edge(dark),CircleShape)
+        .liquidPress(enabled&&!busy,press,maxGrowDp=12f)
+        .graphicsLayer { alpha=if(!enabled&&!busy) .45f else 1f }
+        .appleFace(fill,dark=dark,press={sink.value},shadow=enabled||busy)
         .drawWithContent { drawContent(); liquidGlow(press,size.minDimension/2,dark) }
-        .clickable(interactionSource=interaction,indication=io.atmos.weather.ui.PressOrigin,enabled=enabled,onClick={
+        .clickable(interactionSource=interaction,indication=io.atmos.weather.ui.PressOrigin,enabled=enabled&&!busy,role=androidx.compose.ui.semantics.Role.Button,onClick={
             haptics?.play(HapticEngine.Event.TAP); onClick()
         }),contentAlignment=Alignment.Center){
         CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides
-            (LocalWeatherCardPalette.current?.ink?:scheme.onSurface)){content()}
+            (LocalWeatherCardPalette.current?.ink?:scheme.onSurface)){Box(Modifier.busyTurn(busy),Alignment.Center){content()}}
     }
 }
 
@@ -159,8 +167,7 @@ fun GlassIconButton(onClick:()->Unit,modifier:Modifier=Modifier,enabled:Boolean=
  * The Liquid Glass switch (github.com/zakisheriff/Liquid-Glass, GlassSwitch): a 64×28 track with a
  * 38×25 white pill. Touched, the pill inflates into a clear 58×38 lens hanging over the track,
  * which runs on through it thinner (the lens minifies it vertically) with a streaked rim. At rest it
- * is a bead of the same glass: the track's colour shows through its foot, light gathers along its
- * rim, and the track is a groove of coloured glass. Drag it
+ * is a plain white pill on a flat track. Drag it
  * with rubber-banding at the ends, or tap; the knob has to travel most of the way before it
  * flips, then drops back into a white pill with a gentle settle. TalkBack gets a real switch.
  */
@@ -276,13 +283,6 @@ fun GlassSwitch(checked:Boolean,onCheckedChange:((Boolean)->Unit)?,modifier:Modi
             val track=Rect(size.width/2-32f*u,size.height/2-14f*u,size.width/2+32f*u,size.height/2+14f*u)
             drawRoundRect(offColour,track.topLeft,track.size,CornerRadius(14f*u))
             drawRoundRect(onColour.copy(alpha=onColour.alpha*tint.value.coerceIn(0f,1f)),track.topLeft,track.size,CornerRadius(14f*u))
-            if(!opaque) {
-                // A groove of coloured glass: shaded under its upper lip, light pooling along the lower one.
-                drawRoundRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Black.copy(alpha=.20f),Color.Black.copy(alpha=.05f),Color.Transparent,Color.White.copy(alpha=.20f)),track.top,track.bottom),
-                    track.topLeft,track.size,CornerRadius(14f*u))
-                drawRoundRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Black.copy(alpha=.22f),Color.White.copy(alpha=if(dark).34f else .75f)),track.top,track.bottom),
-                    track.topLeft+Offset(.4f*u,.4f*u),Size(track.width-.8f*u,track.height-.8f*u),CornerRadius(13.6f*u),style=Stroke(.8f*u))
-            }
         }
         Canvas(Modifier.matchParentSize()) {
             val r=knob(size.width,size.height,density.density)
@@ -304,16 +304,9 @@ fun GlassSwitch(checked:Boolean,onCheckedChange:((Boolean)->Unit)?,modifier:Modi
             // The milky face, clearing as the knob turns to a lens.
             val face=(1f-g*(if(dark).92f else 1f)).coerceIn(0f,1f)
             if(face>.001f) {
-                if(opaque)drawPath(path,Color.White.copy(alpha=face)) else {
-                    val u=density.density
-                    // A bead: white where the light falls in, clear towards its foot, where the track's colour comes through and gathers.
-                    drawPath(path,androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.White.copy(alpha=.97f*face),Color.White.copy(alpha=.90f*face),Color.White.copy(alpha=.58f*face)),r.top,r.bottom))
-                    drawPath(path,androidx.compose.ui.graphics.Brush.radialGradient(listOf(onColour.copy(alpha=.42f*face*tint.value.coerceIn(0f,1f)),Color.Transparent),Offset(r.center.x,r.bottom+2f*u),r.width*.52f))
-                    val shine=Rect(r.left+r.width*.16f,r.top+1.3f*u,r.right-r.width*.16f,r.top+r.height*.46f)
-                    drawRoundRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.White.copy(alpha=.95f*face),Color.White.copy(alpha=0f)),shine.top,shine.bottom),shine.topLeft,shine.size,CornerRadius(shine.height/2))
-                    LiquidRim.draw(this,r,r.minDimension/2,3.2f*u,light,lens=true,dispersion=.5f,opacity=.95f*face)
-                }
-                drawPath(path,Color.Black.copy(alpha=.08f*face),style=Stroke(.5f*density.density))
+                // At rest a plain white pill, as on every iPhone; only the finger turns it to glass.
+                drawPath(path,Color.White.copy(alpha=face))
+                drawPath(path,Color.Black.copy(alpha=.04f*face),style=Stroke(.5f*density.density))
             }
         }
     }

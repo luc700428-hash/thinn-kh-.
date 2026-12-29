@@ -1,5 +1,7 @@
 package io.atmos.weather.typhoon
 
+import io.atmos.weather.ui.appleFace
+import io.atmos.weather.ui.iosJellyPress
 import io.atmos.weather.ui.brandColor
 
 import android.content.Context
@@ -209,8 +211,7 @@ fun StormTimelineOverlay(storm:StormTimeline,onDismiss:()->Unit) {
 
 /** Independent glass button; does not use any Material Design widgets. */
 @Composable private fun StormCloseButton(onClick:()->Unit) {
-    Box(Modifier.size(48.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)
-        .border(1.dp,MaterialTheme.colorScheme.outlineVariant,CircleShape)
+    Box(Modifier.size(48.dp).iosJellyPress().appleFace(io.atmos.weather.ui.plainFace())
         .then(Modifier.clickable { onClick() }),contentAlignment=Alignment.Center) {
         StormText("×",27,MaterialTheme.colorScheme.onSurface)
     }

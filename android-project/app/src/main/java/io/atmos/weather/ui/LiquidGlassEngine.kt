@@ -313,7 +313,9 @@ internal fun Modifier.liquidPress(enabled: Boolean = true, state: LiquidPressSta
                 }
             } finally {
                 state?.pressed = false
-                to(floatArrayOf(1f, 1f, 0f, 0f), LiquidSprings.release())
+                // Back up with a strike: it sets off at once, goes a little past its size and is still.
+                listOf(sx, sy).forEach { a -> scope.launch { a.animateTo(1f, ButtonMotion.strike(), initialVelocity = a.velocity + (1f - a.value) * ButtonMotion.STRIKE_SPEED) } }
+                listOf(tx, ty).forEach { a -> scope.launch { a.animateTo(0f, LiquidSprings.release()) } }
                 scope.launch { glow.animateTo(0f, androidx.compose.animation.core.tween(360)) }
             }
         }

@@ -424,7 +424,7 @@ private fun StylePanel(style: NlscTiles.Style, overlays: Set<NlscTiles.Layer>, o
                 io.atmos.weather.ui.IOSIconTile(icon, tint, 26.dp)
                 Spacer(Modifier.width(10.dp))
                 Text(l.label, color = Color.White, fontSize = 15.sp, modifier = Modifier.weight(1f))
-                Icon(if (on) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, null, Modifier.size(22.dp), tint = if (on) Color(0xFF0A84FF) else Color.White.copy(alpha = .4f))
+                io.atmos.weather.ui.MorphIcon(if (on) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, null, Modifier.size(22.dp), tint = if (on) Color(0xFF0A84FF) else Color.White.copy(alpha = .4f))
             }
         }
         Text("靠近一點才會顯示", color = Color.White.copy(alpha = .6f), fontSize = 14.sp)

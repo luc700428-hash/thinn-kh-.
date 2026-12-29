@@ -1,5 +1,6 @@
 package io.atmos.weather.comfort
 
+import io.atmos.weather.ui.appleFace
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -66,7 +67,7 @@ private fun hm(h: Int, m: Int) = "%02d:%02d".format(h, m)
 
 @Composable private fun TimeChip(text: String, onClick: () -> Unit) {
     Text(text, color = MaterialTheme.colorScheme.primary, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.iosJellyPress().clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.primary.copy(alpha = .10f))
+        modifier = Modifier.iosJellyPress().appleFace(io.atmos.weather.ui.plainFace(), corner = 12.dp)
             .clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 6.dp))
 }
 
@@ -116,7 +117,7 @@ private fun hm(h: Int, m: Int) = "%02d:%02d".format(h, m)
             }
             Divider()
             Row2(Icons.Rounded.NotificationsActive, Color(0xFF34C759), "立即預覽", previewNote.ifBlank { "用目前天氣送一則早報或晚報看看" }) {
-                TimeChip("早報") { preview("morning") }; Spacer(Modifier.width(6.dp)); TimeChip("晚報") { preview("evening") }
+                TimeChip("早報") { preview("morning") }; Spacer(Modifier.width(10.dp)); TimeChip("晚報") { preview("evening") }
             }
         } }
 
@@ -229,8 +230,7 @@ private fun hm(h: Int, m: Int) = "%02d:%02d".format(h, m)
                     Text(label, color = MaterialTheme.colorScheme.onSurface, fontSize = 17.sp, modifier = Modifier.weight(1f))
                 }
             }
-            if ((if (key == "home") home else work) != null) Text("清除", color = MaterialTheme.colorScheme.error, fontSize = 17.sp,
-                modifier = Modifier.clickable { ComfortStore.setPlace(ctx, key, null); if (key == "home") home = null else work = null; choosingPlace = null }.padding(8.dp))
+            if ((if (key == "home") home else work) != null) io.atmos.weather.ui.WordButton("清除", danger = true) { ComfortStore.setPlace(ctx, key, null); if (key == "home") home = null else work = null; choosingPlace = null }
         }
     }
 }
@@ -252,9 +252,8 @@ private fun hm(h: Int, m: Int) = "%02d:%02d".format(h, m)
                 }
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("最近", color = MaterialTheme.colorScheme.onSurface, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                    Text("全部清除", color = MaterialTheme.colorScheme.primary, fontSize = 15.sp,
-                        modifier = Modifier.iosJellyPress().clickable(onClick = io.atmos.weather.haptics.snapped { NotificationHistory.clear(ctx); items = emptyList() }).padding(6.dp))
+                    Text("最近", color = MaterialTheme.colorScheme.onSurface, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(end = 10.dp))
+                    io.atmos.weather.ui.WordButton("全部清除", danger = true) { NotificationHistory.clear(ctx); items = emptyList() }
                 }
             }
             val groups = items.groupBy { NotificationHistory.group(it.kind) }.entries.sortedByDescending { e -> e.value.maxOf { it.at } }
@@ -263,8 +262,8 @@ private fun hm(h: Int, m: Int) = "%02d:%02d".format(h, m)
                 Column(Modifier.fillMaxWidth().iosAppear(gi)) {
                     if (list.size > 1) Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(group, color = MaterialTheme.colorScheme.onSurface, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                        Text(if (open) "收合" else "${list.size} 則", color = MaterialTheme.colorScheme.primary, fontSize = 14.sp,
-                            modifier = Modifier.clickable { expanded = if (open) null else group }.padding(4.dp))
+                        if (!open) { io.atmos.weather.ui.AppleBadge(list.size); Spacer(Modifier.width(10.dp)) }
+                        io.atmos.weather.ui.WordButton(if (open) "收合" else "展開", ink = MaterialTheme.colorScheme.primary) { expanded = if (open) null else group }
                     }
                     androidx.compose.animation.AnimatedContent(open, label = "通知堆疊",
                         transitionSpec = { (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220)) +

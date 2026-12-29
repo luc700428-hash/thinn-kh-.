@@ -1,5 +1,6 @@
 package io.atmos.weather.widgets.game
 
+import io.atmos.weather.ui.appleFace
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -164,9 +165,9 @@ private enum class Room { GROWTH, FACE, NAME, SOUND, FOOD, BATH, WALK, GAMES, CA
     }
     val header: @Composable (Modifier) -> Unit = { m ->
         Row(Modifier.onSizeChanged { lid = it.height }.then(m).fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.Top) {
-            Pressable(onClose, Modifier.size(44.dp).clip(CircleShape).background(Glass).border(1.dp, GlassEdge, CircleShape), label = "返回") { Icon(Icons.Rounded.ChevronLeft, null, Modifier.size(28.dp), tint = Color.White) }
+            Pressable(onClose, Modifier.size(44.dp).appleFace(Glass, dark = true), label = "返回") { Icon(Icons.Rounded.ChevronLeft, null, Modifier.size(28.dp), tint = Color.White) }
             Pressable({ room = Room.NAME }, Modifier.weight(1f).padding(horizontal = 8.dp).clip(RoundedCornerShape(22.dp)).background(Glass).border(1.dp, GlassEdge, RoundedCornerShape(22.dp)).padding(horizontal = 14.dp, vertical = 7.dp), label = "取名字") { Column(Modifier.fillMaxWidth()) { Row(verticalAlignment = Alignment.CenterVertically) { Text(house.name, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Black, maxLines = 1, modifier = Modifier.weight(1f, false)); Icon(Icons.Rounded.Edit, null, Modifier.padding(start = 4.dp).size(14.dp), tint = Color.White.copy(alpha = .6f)); Spacer(Modifier.weight(1f)); Text("Lv.${s.level}", color = Color(0xFFFFE08A), fontSize = 16.sp, fontWeight = FontWeight.Black) }; Bar(BuddyGame.progress(s.xp), listOf(Color(0xFF7FD0FF), Color(0xFF8A6BFF)), Modifier.fillMaxWidth().padding(top = 4.dp), 8.dp) } }
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) { Purse({ CoinIcon() }, s.coins, Modifier.clip(CircleShape).background(Glass).border(1.dp, GlassEdge, CircleShape), dark = true); Pressable({ room = Room.SOUND }, Modifier.size(36.dp).clip(CircleShape).background(Glass).border(1.dp, GlassEdge, CircleShape), label = "音樂與音效") { Icon(if (s.sound) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff, null, Modifier.size(20.dp), tint = Color.White) } }
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(10.dp)) { Purse({ CoinIcon() }, s.coins, Modifier.clip(CircleShape).background(Glass).border(1.dp, GlassEdge, CircleShape), dark = true); Pressable({ room = Room.SOUND }, Modifier.size(36.dp).appleFace(Glass, dark = true), label = "音樂與音效") { Icon(if (s.sound) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff, null, Modifier.size(20.dp), tint = Color.White) } }
         }
     }
     val panel: @Composable ColumnScope.() -> Unit = {

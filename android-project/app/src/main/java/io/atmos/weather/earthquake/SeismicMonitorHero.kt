@@ -1,5 +1,7 @@
 package io.atmos.weather.earthquake
 
+import io.atmos.weather.ui.appleFace
+import io.atmos.weather.ui.iosJellyPress
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -94,7 +96,7 @@ internal fun MonitorHero(region: SeismicRegion.Kind, health: SeismicFeedState, m
                 Box(Modifier.size(10.dp).clip(CircleShape).background(accent))
             }
             Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
+            Column(Modifier.weight(1f).padding(end = 10.dp)) {
                 Text(title, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, lineHeight = 21.sp)
                 Text(subtitle, color = accent, fontSize = 14.sp, lineHeight = 17.sp)
             }
@@ -138,8 +140,7 @@ private fun Seismograph(trace: SeismicTrace, ink: Color, modifier: Modifier) {
 internal fun SeismicRegionButton(region: SeismicRegion.Kind, automatic: Boolean, onRegion: (SeismicRegion.Kind?) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
-        Row(Modifier.height(MapChrome.ButtonSize).clip(RoundedCornerShape(99.dp)).background(MapChrome.Glass)
-            .border(.6.dp, Color.White.copy(alpha = .18f), RoundedCornerShape(99.dp))
+        Row(Modifier.height(MapChrome.ButtonSize).iosJellyPress().appleFace(MapChrome.Glass, dark = true)
             .clickable(onClickLabel = "切換地區") { open = true }.padding(start = 12.dp, end = 8.dp).testTag("seismic-region-button"),
             verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.Public, null, tint = Color.White, modifier = Modifier.size(18.dp))

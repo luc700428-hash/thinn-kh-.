@@ -388,7 +388,7 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
                 SeismicStateCapsule(when { mode == MonitorMode.REPLAY -> "回放"; mode == MonitorMode.DRILL -> "演練"; !live.enabled -> "未開啟"; fresh -> "即時"; else -> "連線中" },
                     when { playback -> seismicCautionInk; fresh -> seismicHealthyInk; appDark -> Color(0xFF9AA8B4); else -> Color(0xFF4E5D66) }, pulse = fresh && !playback && !reduceMotion)
                 Spacer(Modifier.weight(1f))
-                if (onRegion != null) { SeismicRegionButton(region, SeismicRegion.choice == null, onRegion); Spacer(Modifier.width(8.dp)) }
+                if (onRegion != null) { SeismicRegionButton(region, SeismicRegion.choice == null, onRegion); Spacer(Modifier.width(10.dp)) }
                 MapRoundButton(Icons.Rounded.Tune, "地震設定", onSettings)
             }
             MapPills(listOf("即時監測", "地震報告", "回放演練"), section, { section = it })
@@ -413,11 +413,11 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
         }
         val hudBottom = if (monitorOverlays) with(density) { hudH.toDp() } else 0.dp
         Column(Modifier.align(Alignment.TopEnd).padding(end = 12.dp, top = (if (wide) mapTop + 4.dp else headTop + hudBottom) + bannerShift), horizontalAlignment = Alignment.End,
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            verticalArrangement = Arrangement.spacedBy(10.dp)) {
             // Phones pinch to zoom; the buttons only earn their space on big screens.
             if (wide) {
-                MapRoundButton(Icons.Rounded.Add, "放大", { zoom = (zoom * 1.5f).coerceAtMost(32f) })
-                MapRoundButton(Icons.Rounded.Remove, "縮小", { zoom = (zoom / 1.5f).coerceAtLeast(1f); if (zoom == 1f) pan = Offset.Zero })
+                io.atmos.weather.ui.AppleZoom({ zoom = (zoom * 1.5f).coerceAtMost(32f) }, { zoom = (zoom / 1.5f).coerceAtLeast(1f); if (zoom == 1f) pan = Offset.Zero },
+                    wide = MapChrome.ButtonSize, fill = MapChrome.Glass, ink = Color.White)
             }
             MapRoundButton(Icons.Rounded.CenterFocusStrong, "重置地圖", { zoom = 1f; pan = Offset.Zero; selected = null })
         }

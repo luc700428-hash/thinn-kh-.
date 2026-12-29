@@ -190,7 +190,7 @@ private fun NaturalCard(scene: NaturalScene, engine: HapticEngine, active: Boole
                 Text(scene.title, color = ink, fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold)
                 Text(scene.caption, color = ink.copy(alpha = .64f), fontSize = 15.sp, lineHeight = 21.sp, modifier = Modifier.padding(top = 2.dp))
             }
-            Box(Modifier.size(48.dp).clip(CircleShape).background(ink.copy(alpha = if (dark) .14f else .07f)).clickable(role = Role.Button, onClickLabel = trd("播放")) { play() }.drawBehind {
+            Box(Modifier.size(48.dp).iosJellyPress().appleFace(if (dark) Color.White.copy(alpha = .16f) else Color.White, dark = dark).clickable(role = Role.Button, onClickLabel = trd("播放")) { play() }.drawBehind {
                 // How far the score has come runs round the button.
                 val t = time.floatValue; if (t >= 0f) { val w = 2.5.dp.toPx(); drawArc(ink.copy(alpha = .85f), -90f, 360f * (t / scene.seconds).coerceIn(0f, 1f), false, Offset(w / 2, w / 2), Size(size.width - w, size.height - w), style = Stroke(w, cap = StrokeCap.Round)) }
             }, contentAlignment = Alignment.Center) { Icon(Icons.Rounded.PlayArrow, trd("播放"), Modifier.size(26.dp), tint = ink) }

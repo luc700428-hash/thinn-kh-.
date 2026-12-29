@@ -94,7 +94,7 @@ enum class HeroTone { GOOD, NEEDS_ACTION, NEUTRAL }
         verticalAlignment=Alignment.CenterVertically) {
         IOSIconTile(icon,color)
         Spacer(Modifier.width(12.dp))
-        Text(title,color=MaterialTheme.colorScheme.onSurface,fontSize=17.sp,modifier=Modifier.weight(1f))
+        Text(title,color=MaterialTheme.colorScheme.onSurface,fontSize=17.sp,modifier=Modifier.weight(1f).padding(end = 10.dp))
         GlassSwitch(checked=value,onCheckedChange=change)
     }
 }

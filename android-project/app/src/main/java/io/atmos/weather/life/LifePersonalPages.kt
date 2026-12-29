@@ -94,9 +94,10 @@ internal fun CalendarPageV2() {
             GlassButton(onClick = { ask.launch(Manifest.permission.READ_CALENDAR) }, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Rounded.CalendarMonth, null); Spacer(Modifier.width(6.dp)); Text("允許讀取行事曆")
             }
-            Text("沒有跳出詢問？到系統設定開啟", color = MaterialTheme.colorScheme.primary, fontSize = 15.sp, modifier = Modifier.clickable {
+            Spacer(Modifier.height(12.dp))
+            io.atmos.weather.ui.WordButton("沒有跳出詢問？到系統設定開啟", ink = MaterialTheme.colorScheme.primary) {
                 runCatching { ctx.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-            }.padding(vertical = 10.dp))
+            }
         }
     }
     if (!allowed) {
@@ -241,7 +242,7 @@ internal fun RulesPageV2() {
             }
             Spacer(Modifier.height(8.dp))
             @OptIn(ExperimentalLayoutApi::class)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 r.conditions.forEach { c ->
                     val (icon, tint) = metricIcon(c.metric)
                     Row(Modifier.frosted(99.dp, tint).padding(start = 6.dp, end = 11.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -291,7 +292,7 @@ internal fun RulesPageV2() {
                 Text(t.name, color = MaterialTheme.colorScheme.onSurface, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                 Text(describe(t), color = dim, fontSize = 14.sp, lineHeight = 19.sp)
             }
-            Icon(if (has) Icons.Rounded.CheckCircle else Icons.Rounded.AddCircle, if (has) "已加入" else "加入", tint = if (has) Color(0xFF34C759) else MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
+            io.atmos.weather.ui.MorphIcon(if (has) Icons.Rounded.CheckCircle else Icons.Rounded.AddCircle, if (has) "已加入" else "加入", tint = if (has) Color(0xFF34C759) else MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
         }
     }
     if (added.isNotEmpty()) Note(added)
@@ -408,9 +409,10 @@ private fun FamilyCardV2(p: FamilyCare.Person, w: WeatherSnapshot?, concerns: Li
             GlassIconButton(onClick = { confirm = true }) { Icon(Icons.Rounded.Delete, io.atmos.weather.ui.trd("移除"), tint = ThinnDesignTokens.critical) }
         }
         if (confirm) Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("確定移除 ${p.nickname.ifBlank { p.relation }}？", color = MaterialTheme.colorScheme.onSurface, fontSize = 15.sp, modifier = Modifier.weight(1f))
-            Text("取消", color = MaterialTheme.colorScheme.primary, fontSize = 15.sp, modifier = Modifier.clickable { confirm = false }.padding(8.dp))
-            Text("移除", color = ThinnDesignTokens.critical, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable(onClick = io.atmos.weather.haptics.snapped(onRemove)).padding(8.dp))
+            Text("確定移除 ${p.nickname.ifBlank { p.relation }}？", color = MaterialTheme.colorScheme.onSurface, fontSize = 15.sp, modifier = Modifier.weight(1f).padding(end = 10.dp))
+            io.atmos.weather.ui.WordButton("取消", ink = MaterialTheme.colorScheme.primary) { confirm = false }
+            Spacer(Modifier.width(10.dp))
+            io.atmos.weather.ui.WordButton("移除", danger = true, onClick = onRemove)
         }
     }
 }
@@ -442,7 +444,7 @@ internal fun TransitPageV2() {
             }
             Spacer(Modifier.height(12.dp))
             @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 chips.forEach { c ->
                     Text(c, color = ink, fontSize = 14.sp, modifier = Modifier.clip(RoundedCornerShape(99.dp))
                         .background(Color.White.copy(alpha = if (dark) .12f else .45f)).padding(horizontal = 10.dp, vertical = 5.dp))
@@ -474,7 +476,7 @@ internal fun TransitPageV2() {
     }
     GlassSurface(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
+            Column(Modifier.weight(1f).padding(end = 10.dp)) {
                 Text("天氣頁顯示駕車卡片", color = p.onSurface, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                 Text("開車時，天氣頁上方自動出現前方路段的天氣。", color = p.onSurfaceVariant, fontSize = 14.sp, lineHeight = 19.sp)
             }

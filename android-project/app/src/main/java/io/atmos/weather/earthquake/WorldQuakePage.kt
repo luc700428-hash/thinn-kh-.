@@ -1,5 +1,7 @@
 package io.atmos.weather.earthquake
 
+import io.atmos.weather.ui.appleFace
+import io.atmos.weather.ui.iosJellyPress
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -108,7 +110,7 @@ fun WorldQuakePage(lat: Double, lon: Double) {
                     Text(if (japan) "気象庁地震情報 · USGS" else "USGS · 附近 2,000 公里與全球大地震", color = p.onSurfaceVariant, fontSize = 14.sp)
                 }
                 Text("更新", color = p.primary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.clip(RoundedCornerShape(99.dp)).background(p.primary.copy(alpha = .1f)).clickable { quakes = null; refresh++ }
+                    modifier = Modifier.iosJellyPress().appleFace(io.atmos.weather.ui.plainFace()).clickable { quakes = null; refresh++ }
                         .padding(horizontal = 14.dp, vertical = 7.dp))
             }
         }
@@ -117,10 +119,10 @@ fun WorldQuakePage(lat: Double, lon: Double) {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(ThinnOpticalMaterial.surface).padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("即時監測地圖", color = p.onSurface, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     SeismicRegion.Kind.entries.forEach { k ->
                         Text(k.label, color = p.primary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
-                            modifier = Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(p.primary.copy(alpha = .1f))
+                            modifier = Modifier.weight(1f).iosJellyPress().appleFace(io.atmos.weather.ui.plainFace())
                                 .clickable { SeismicRegion.set(ctx, k) }.padding(vertical = 10.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
                 }

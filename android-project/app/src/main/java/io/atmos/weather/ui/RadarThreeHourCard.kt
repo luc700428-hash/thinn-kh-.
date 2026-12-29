@@ -115,6 +115,7 @@ fun RadarThreeHourCard(weather:WeatherSnapshot) {
             Text(when(val t=frameAt){-1L->"正在取得全球雷達…";null->"全球雷達暫時無法連線，可重試或開啟下方互動雷達。"
                 else->"RainViewer 全球雷達 · "+clock.format(Instant.ofEpochSecond(t))+" 觀測"},fontSize=14.sp,color=ink)
             Text("© OpenStreetMap contributors",fontSize=14.sp,color=muted)
+            Spacer(Modifier.height(10.dp))
             GlassTextButton({globalAttempt++}) { Text("重新取得全球雷達",color=blue,fontSize=14.sp) }
         } else {
             Text(when {
@@ -123,7 +124,8 @@ fun RadarThreeHourCard(weather:WeatherSnapshot) {
                 else -> "雷達連線未完成，請重試，或開啟下方互動雷達。"
             },fontSize=14.sp,color=warning)
         }
-        if(supported) GlassTextButton(onRetry,enabled=!loading) {
+        if(supported) Spacer(Modifier.height(10.dp))
+        if(supported) GlassTextButton(onRetry,busy=loading) {
             Text(if(loading)"更新雷達中…" else "重新取得觀測圖",color=blue,fontSize=14.sp)
         }
         Spacer(Modifier.height(13.dp))

@@ -55,7 +55,7 @@ import java.util.Locale
                 .fluidFrame().clip(RoundedCornerShape(topStart=32.dp,topEnd=32.dp))
                 .background(palette.background).thinnSpecularEdge(32.dp).navigationBarsPadding().imePadding().padding(20.dp)) {
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                    Text(tool,fontSize=23.sp,fontWeight=FontWeight.Bold,color=palette.onSurface,modifier=Modifier.weight(1f))
+                    Text(tool,fontSize=23.sp,fontWeight=FontWeight.Bold,color=palette.onSurface,modifier=Modifier.weight(1f).padding(end = 10.dp))
                     GlassIconButton(onClick={closeSheet()}) {Text("×",fontSize=27.sp,color=palette.onSurface)}
                 }
                 Spacer(Modifier.height(24.dp))

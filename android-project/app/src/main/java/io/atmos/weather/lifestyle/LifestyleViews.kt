@@ -154,7 +154,7 @@ fun LifestyleSettingsPage(onClose: () -> Unit) {
             Icon(icon, null, tint = Color.White, modifier = Modifier.size(20.dp))
         }
         Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f).padding(end = 10.dp)) {
             Text(title, color = textColor, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             Text(note, color = detailColor, fontSize = 14.sp, lineHeight = 19.sp)
         }

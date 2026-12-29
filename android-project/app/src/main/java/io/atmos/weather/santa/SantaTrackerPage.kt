@@ -1,5 +1,7 @@
 package io.atmos.weather.santa
 
+import io.atmos.weather.ui.appleFace
+import io.atmos.weather.ui.iosJellyPress
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.*
 import androidx.compose.animation.fadeIn
@@ -203,13 +205,13 @@ private fun SkyCard(fix: SantaRoute.Fix, home: Pair<Double, Double>?, homeName: 
                 Box(Modifier.size(7.dp).clip(CircleShape).background(if (flying) Holly else Soft)); Spacer(Modifier.width(6.dp))
                 Text(when (fix.phase) { SantaRoute.Phase.FLYING -> "即時位置"; SantaRoute.Phase.PREPARING -> "北極"; else -> "已回到北極" }, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Medium)
             }
-            Box(Modifier.align(Alignment.TopEnd).padding(12.dp).size(38.dp).clip(CircleShape).background(Color.Black.copy(alpha = .38f)).clickable(onClickLabel = "朝北") { world.turn = 0f; world.overLat = 0f; world.overLon = 0f; go(1f) }, contentAlignment = Alignment.Center) {
+            Box(Modifier.align(Alignment.TopEnd).padding(12.dp).size(38.dp).iosJellyPress().appleFace(Color.Black.copy(alpha = .38f), dark = true).clickable(onClickLabel = "朝北") { world.turn = 0f; world.overLat = 0f; world.overLon = 0f; go(1f) }, contentAlignment = Alignment.Center) {
                 Canvas(Modifier.size(21.dp)) { beat.intValue; val c = center; val l = size.height / 2
                     rotate(world.north, c) { val up = androidx.compose.ui.graphics.Path().apply { moveTo(c.x, c.y - l); lineTo(c.x + l * .34f, c.y); lineTo(c.x - l * .34f, c.y); close() }; val down = androidx.compose.ui.graphics.Path().apply { moveTo(c.x, c.y + l); lineTo(c.x + l * .34f, c.y); lineTo(c.x - l * .34f, c.y); close() }; drawPath(up, Holly); drawPath(down, Color.White.copy(alpha = .85f)) } }
             }
             Instruments(Modifier.align(Alignment.BottomCenter).padding(10.dp), zone)
             androidx.compose.animation.AnimatedVisibility(moved, Modifier.align(Alignment.BottomCenter).padding(bottom = 92.dp), enter = fadeIn() + slideInVertically { it }, exit = fadeOut() + slideOutVertically { it }) {
-                Row(Modifier.clip(RoundedCornerShape(99.dp)).background(Color(0xCC16224A)).border(1.dp, CardEdge, RoundedCornerShape(99.dp)).clickable { back() }.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.iosJellyPress().appleFace(Color(0xCC16224A), dark = true).clickable { back() }.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.MyLocation, null, tint = Gold, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text("回到聖誕老人身邊", color = Ink, fontSize = 14.sp) }
             }
         }
@@ -377,7 +379,7 @@ private fun GlobeCard(now: Instant, fix: SantaRoute.Fix, home: Pair<Double, Doub
                     color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Medium)
             }
             // Compass: shows where north is, and puts it back up when tapped.
-            Box(Modifier.align(Alignment.TopEnd).padding(12.dp).size(36.dp).clip(CircleShape).background(Color.Black.copy(alpha = .35f))
+            Box(Modifier.align(Alignment.TopEnd).padding(12.dp).size(36.dp).iosJellyPress().appleFace(Color.Black.copy(alpha = .35f), dark = true)
                 .clickable(onClickLabel = "朝北") { userTurn = if (follow) headingOnScreen else 0f; if (follow) camera = Camera.GLOBE },
                 contentAlignment = Alignment.Center) {
                 Canvas(Modifier.size(20.dp).graphicsLayer { rotationZ = turn }) {
@@ -388,7 +390,7 @@ private fun GlobeCard(now: Instant, fix: SantaRoute.Fix, home: Pair<Double, Doub
                 }
             }
             if (panned || abs(userZoom - 1f) > .05f || (abs(userTurn) > 2f && !follow)) {
-                Row(Modifier.align(Alignment.BottomCenter).padding(12.dp).clip(RoundedCornerShape(99.dp)).background(Color.White.copy(alpha = .16f))
+                Row(Modifier.align(Alignment.BottomCenter).padding(12.dp).iosJellyPress().appleFace(Color.White.copy(alpha = .16f), dark = true)
                     .clickable { panLat = 0f; panLon = 0f; userZoom = 1f; userTurn = 0f }.padding(horizontal = 14.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.MyLocation, null, tint = Gold, modifier = Modifier.size(16.dp))

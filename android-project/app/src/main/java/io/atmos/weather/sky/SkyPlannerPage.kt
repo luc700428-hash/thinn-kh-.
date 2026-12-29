@@ -76,11 +76,9 @@ import kotlin.math.*
         Column(Modifier.weight(1f).appleBouncingScroll().verticalScroll(rememberScrollState()).padding(horizontal=16.dp).padding(top=12.dp,bottom=128.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
             Text(LocationLabels.microcity(city.name),fontSize=17.sp,color=p.onSurface)
             SkySurface {
-                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                    GlassIconButton({chosenDate=date.minusDays(1);chosenMinute=minute;live=false}){Icon(Icons.Rounded.ChevronLeft,io.atmos.weather.ui.trd("前一天"))}
-                    Text(date.format(io.atmos.weather.ui.localDates("MM月dd日 EEEE","EEEE, MMM d")),fontSize=17.sp,color=p.onSurface,modifier=Modifier.weight(1f),textAlign=androidx.compose.ui.text.style.TextAlign.Center)
-                    GlassIconButton({chosenDate=date.plusDays(1);chosenMinute=minute;live=false}){Icon(Icons.Rounded.ChevronRight,io.atmos.weather.ui.trd("後一天"))}
-                }
+                io.atmos.weather.ui.AppleStepper(date.format(io.atmos.weather.ui.localDates("MM月dd日 EEEE","EEEE, MMM d")),date.toEpochDay(),
+                    {chosenDate=date.minusDays(1);chosenMinute=minute;live=false},{chosenDate=date.plusDays(1);chosenMinute=minute;live=false},Modifier.fillMaxWidth(),
+                    less="前一天",more="後一天",lessIcon=Icons.Rounded.ChevronLeft,moreIcon=Icons.Rounded.ChevronRight)
                 Text("${at.format(DateTimeFormatter.ofPattern("HH:mm"))} · ${if(live)"目前時間" else "所選時間"}",fontSize=15.sp,color=p.onSurfaceVariant)
                 GlassSlider(minute.toFloat(),{chosenDate=date;chosenMinute=it.roundToInt().coerceIn(0,1439);live=false},Modifier.fillMaxWidth(),valueRange=0f..1439f)
                 if(!live)GlassTextButton({live=true}){Text("回到現在")}
@@ -103,6 +101,7 @@ import kotlin.math.*
                 SkySurface {
                     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                         BearingCompass(data.moonAzimuth,"月亮方位",Modifier.size(145.dp))
+                        Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text("月亮方位",fontSize=18.sp,color=p.onSurface)
                             Text("${CompassDirections.name(data.moonAzimuth)} ${data.moonAzimuth.roundToInt()}°",fontSize=21.sp,color=p.primary)
@@ -128,6 +127,7 @@ import kotlin.math.*
                 SkySurface {
                     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                         BearingCompass(data.sunAzimuth,"太陽方位",Modifier.size(145.dp))
+                        Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text("太陽方位",fontSize=18.sp,color=p.onSurface)
                             Text("${CompassDirections.name(data.sunAzimuth)} ${data.sunAzimuth.roundToInt()}°",fontSize=21.sp,color=p.primary)

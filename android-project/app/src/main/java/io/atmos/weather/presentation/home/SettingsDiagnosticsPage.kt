@@ -120,12 +120,12 @@ fun SettingsDiagnosticsPage(onClose:()->Unit) {
                 Text("卡頓紀錄（僅儲存本機，不自動上傳）",fontSize=16.sp,fontWeight=FontWeight.SemiBold)
                 Text("記錄了 ${io.atmos.weather.MainThreadWatch.count(ctx)} 次畫面停住超過 0.7 秒的情況。複製後貼給開發者，就能找出是哪裡造成卡頓。",
                     color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=14.sp)
-                Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                     OutlinedButton(onClick={
                         val clipboard=ctx.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                         clipboard.setPrimaryClip(android.content.ClipData.newPlainText("thinn-khì 卡頓紀錄",stalls.orEmpty()))
                     }) { Text("複製卡頓紀錄",fontSize=14.sp) }
-                    OutlinedButton(onClick={io.atmos.weather.MainThreadWatch.clear(ctx);refreshKey++}) { Text("清除",fontSize=14.sp) }
+                    OutlinedButton(onClick={io.atmos.weather.MainThreadWatch.clear(ctx);refreshKey++},danger=true) { Text("清除",fontSize=14.sp) }
                 }
             }
             val graphics=io.atmos.weather.CrashDiagnostics.graphics(ctx)
@@ -137,7 +137,7 @@ fun SettingsDiagnosticsPage(onClose:()->Unit) {
                     clipboard.setPrimaryClip(android.content.ClipData.newPlainText("thinn-khì 繪製紀錄",graphics))
                 }) { Text("複製繪製紀錄",fontSize=14.sp) }
             }
-            Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                 OutlinedButton(onClick={
                     runCatching {ctx.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                         android.net.Uri.parse("package:${ctx.packageName}")))}

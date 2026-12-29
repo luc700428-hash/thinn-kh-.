@@ -1,5 +1,6 @@
 package io.atmos.weather.alarm
 
+import io.atmos.weather.ui.appleFace
 import io.atmos.weather.ui.iosAppear
 import io.atmos.weather.ui.iosJellyPress
 import io.atmos.weather.ui.appleBouncingScroll
@@ -112,8 +113,7 @@ fun WeatherAlarmPage(onClose:()->Unit) {
                         Text(t.second,color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=14.sp,lineHeight=19.sp)
                     }
                     Spacer(Modifier.width(8.dp))
-                    Text("開啟",color=MaterialTheme.colorScheme.onPrimary,fontSize=14.sp,fontWeight=FontWeight.SemiBold,modifier=Modifier.iosJellyPress().clip(RoundedCornerShape(99.dp))
-                        .background(accent).clickable(onClick=go).padding(horizontal=14.dp,vertical=7.dp))
+                    Text("開啟",color=MaterialTheme.colorScheme.onPrimary,fontSize=14.sp,fontWeight=FontWeight.SemiBold,modifier=Modifier.iosJellyPress().appleFace(accent,true).clickable(onClick=go).padding(horizontal=14.dp,vertical=7.dp))
                 }
             }
         }
@@ -157,7 +157,7 @@ internal fun AlarmHero(next:Pair<WeatherAlarm,java.time.Instant>?,now:java.time.
             Text("醒來就知道今天的天氣",color=p.onSurface,fontSize=24.sp,fontWeight=FontWeight.Bold)
             Text("響鈴時用語音告訴你溫度、會不會下雨，還能設定重複的日子。",color=p.onSurfaceVariant,fontSize=15.sp,lineHeight=21.sp,modifier=Modifier.padding(top=4.dp))
             Spacer(Modifier.height(14.dp))
-            Row(Modifier.iosJellyPress().clip(RoundedCornerShape(99.dp)).background(p.primary).clickable(onClickLabel="新增鬧鐘",onClick=onAdd)
+            Row(Modifier.iosJellyPress().appleFace(p.primary,true).clickable(onClickLabel="新增鬧鐘",onClick=onAdd)
                 .padding(horizontal=18.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Add,null,tint=p.onPrimary,modifier=Modifier.size(20.dp));Spacer(Modifier.width(6.dp))
                 Text("新增鬧鐘",color=p.onPrimary,fontSize=16.sp,fontWeight=FontWeight.SemiBold)

@@ -76,7 +76,7 @@ abstract class WeatherInformationRenderingFixture {
         return Bitmap.createBitmap(windowWidth,windowHeight,Bitmap.Config.ARGB_8888).also{view.draw(Canvas(it))}
     }
     protected fun save(view:View,name:String) {
-        val b=pump(view);val dir=File("build/weather-info-renders").apply{mkdirs()}
+        val b=pump(view);ButtonGaps.check(name,nodes(view),view.resources.displayMetrics.density);val dir=File("build/weather-info-renders").apply{mkdirs()}
         File(dir,"$name.png").outputStream().use{b.compress(Bitmap.CompressFormat.PNG,100,it)};b.recycle()
     }
     protected fun settle(view:View,condition:()->Boolean) {
@@ -98,6 +98,8 @@ abstract class WeatherInformationRenderingFixture {
         IOS27AppearanceMode.update(c,if(dark)"dark" else "light")
         val controller=Robolectric.buildActivity(ComponentActivity::class.java).setup();val a=controller.get();val view=ComposeView(a)
         if(stillAnimations)io.atmos.weather.stillAnimations(a)
+        // The strip's picture asks for the next frame for ever: frames come as on a phone, or idleFor() has no end.
+        io.atmos.weather.steadyFrames()
         var palette:ColorScheme?=null
         try {
             view.setContent{ThinnAppTheme{val current=MaterialTheme.colorScheme;SideEffect{palette=current};content()}}
@@ -163,7 +165,7 @@ class WeatherInformationControlsRenderingTest:WeatherInformationRenderingFixture
         for(dark in listOf(false,true))for(scale in listOf(1f,1.5f)) {
             val selected=mutableIntStateOf(1);val checked=mutableStateOf(true);val show=mutableStateOf(false);val minutes=mutableIntStateOf(15)
             render(dark,scale,"controls",{
-                Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(16.dp)) {
+                Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                     GlassChoiceGroup(listOf("怕冷","一般","怕熱"),selected.intValue,{selected.intValue=it})
                     GlassWeekdayChoices(listOf("一","二","三","四","五","六","日"),if(checked.value)setOf(0) else emptySet(),{if(it==0)checked.value=!checked.value})
                     GlassButton({show.value=true}){AppText("選擇時間")}

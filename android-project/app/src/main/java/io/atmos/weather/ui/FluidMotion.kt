@@ -60,6 +60,17 @@ object FluidMotion {
     const val CAMERA=.05f
     const val DIM=.32f
 
+    /** How high a page is lifted off what lies behind it on its way (dp), and how bright the light along its edge is. */
+    const val LIFT_DP=26f
+    const val RIM=.55f
+    /** How round a page is in mid-air (dp). */
+    const val FLYING_CORNER_DP=30f
+    /** 0 lying flat, 1 in full flight: nothing under the finger, nothing once it has landed; a page held back by a swipe hovers too. */
+    fun lift(size:Float,held:Float):Float {
+        val fly=FluidWarp.ease((size-.08f)/.26f)*(1f-FluidWarp.ease((size-.68f)/.32f))
+        return maxOf(fly,.75f*FluidWarp.ease(held*3f)*FluidWarp.ease((size-.08f)/.26f)).coerceIn(0f,1f)
+    }
+
     private var depth=0f
     /** A layer order that only grows: whatever opens now lies over everything opened before. */
     internal fun nextDepth():Float {depth+=1f;return depth}
@@ -148,7 +159,9 @@ object FluidMotion {
         val open=mix((from.height/(frame.height*first).coerceAtLeast(1f)).coerceAtMost(1f),1f,FluidWarp.ease(k/.42f))
         val w=frame.width*scale;val h=frame.height*scale*open;val mid=arc(from.center,to.center,g.at.coerceIn(0f,1f),frame)
         val left=mid.x-w/2f;val top=mid.y-h/2f;val near=worn(screen,density,held);val round=minOf(from.width,from.height)/2f;val q=FluidWarp.ease(k);val most=minOf(w,h)/2f
-        fun corner(end:Float)=mix(round,end,q).coerceIn(0f,most)
+        // Round all the way, on a screen with square corners too; they take the screen's own shape as it lands.
+        val soft=FLYING_CORNER_DP*density*lift(k,held)
+        fun corner(end:Float)=maxOf(mix(round,end,q),soft).coerceIn(0f,most)
         return Pose(left,top,left+w,top+h,ScreenCorners(corner(near.lt),corner(near.rt),corner(near.rb),corner(near.lb)),scale,left-frame.left*scale,top-frame.top*scale,(k/.045f).coerceIn(0f,1f),false)
     }
     fun pose(p:Float,box:Rect?,width:Float,height:Float,density:Float,held:Float=0f,pullX:Float=0f,pullY:Float=0f,reduce:Boolean=false,screen:ScreenCorners=ScreenCorners.NONE)=
@@ -192,7 +205,16 @@ internal class SteadyClock(private val real:MonotonicFrameClock):MonotonicFrameC
 }
 
 /** What a page's layer has to look like right now. Worn by the page itself and, once it has closed, by its picture. */
-internal class FluidLook(val alpha:Float,val scale:Float,val x:Float,val y:Float,val drop:FluidMotion.Pose?,val effect:RenderEffect?,val still:Boolean) {
+internal class FluidLook(val alpha:Float,val scale:Float,val x:Float,val y:Float,val drop:FluidMotion.Pose?,val effect:RenderEffect?,val still:Boolean,
+    /** The card's own edges on the screen, how high it hovers (0…1) and that height in pixels. */ val card:FluidMotion.Pose?=null,val lift:Float=0f,val height:Float=0f) {
+    /** Light along the edge of a page in flight, brighter above than below: a hairline over the page, painted by the chip. */
+    fun androidx.compose.ui.graphics.drawscope.DrawScope.rim() {
+        val c=card?:return;if(lift<.02f)return
+        val w=1.2f*density;val a=FluidMotion.RIM*lift*alpha;val r=(c.corners.most-w/2f).coerceAtLeast(0f)
+        drawRoundRect(androidx.compose.ui.graphics.Brush.verticalGradient(0f to androidx.compose.ui.graphics.Color.White.copy(alpha=a),.35f to androidx.compose.ui.graphics.Color.White.copy(alpha=a*.30f),1f to androidx.compose.ui.graphics.Color.White.copy(alpha=a*.55f),startY=c.top,endY=c.bottom),
+            Offset(c.left+w/2f,c.top+w/2f),Size((c.width-w).coerceAtLeast(0f),(c.height-w).coerceAtLeast(0f)),androidx.compose.ui.geometry.CornerRadius(r),style=androidx.compose.ui.graphics.drawscope.Stroke(w))
+    }
+
     companion object {
         /**
          * [size] is the layer's, [frame] the page's place in it (the whole layer for a full page, the
@@ -206,7 +228,8 @@ internal class FluidLook(val alpha:Float,val scale:Float,val x:Float,val y:Float
             if(travel.liquid)FluidWarp.effect(1f-g.size.coerceIn(0f,1f),size,place,FluidMotion.rest(place,held,pull.x,pull.y),FluidMotion.source(box,place),
                 maxOf(FluidMotion.worn(corners,density,held).most,16f*density*((1f-g.size)*8f).coerceIn(0f,1f)))?.let{
                 return FluidLook(1f,1f,0f,0f,null,it,false)}
-            return FluidLook(pose.alpha,pose.scale,pose.x,pose.y,pose.inside(),null,false)
+            val lift=FluidMotion.lift(g.size,held)
+            return FluidLook(pose.alpha,pose.scale,pose.x,pose.y,pose.inside(),null,false,pose,lift,lift*FluidMotion.LIFT_DP*density)
         }
     }
 }
@@ -216,6 +239,8 @@ internal fun GraphicsLayerScope.wear(look:FluidLook) {
     alpha=look.alpha;scaleX=look.scale;scaleY=look.scale;translationX=look.x;translationY=look.y
     transformOrigin=TransformOrigin(0f,0f)
     if(look.drop!=null){shape=DropShape(look.drop);clip=true} else {shape=RectangleShape;clip=false}
+    // The system's own shadow: worked out by the chip, for any size, in every frame.
+    shadowElevation=if(LiquidGlassKit.softwareRenderedDevice)0f else look.height
     renderEffect=look.effect
     // The page is kept as a picture while it travels: letters are not cut anew for every size it passes.
     // (Emulators that draw in software lose track of such pictures, so there it is drawn directly.)
@@ -231,6 +256,7 @@ internal fun androidx.compose.ui.graphics.layer.GraphicsLayer.wear(look:FluidLoo
         setRoundRectOutline(Offset(drop.left,drop.top),Size(drop.width.coerceAtLeast(0f),drop.height.coerceAtLeast(0f)),drop.corners.most)
         clip=true
     }
+    shadowElevation=if(LiquidGlassKit.softwareRenderedDevice)0f else look.height
     renderEffect=look.effect;compositingStrategy=androidx.compose.ui.graphics.layer.CompositingStrategy.Offscreen
 }
 /** The part of a page that shows: a round rectangle, which every graphics chip cuts by itself. (A free curve is painted by the processor, a full screen of it for every frame.) */

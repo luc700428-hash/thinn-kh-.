@@ -398,9 +398,9 @@ private class RadarSceneMemory(var scene:RadarScene?=null)
             }
             androidx.compose.animation.AnimatedVisibility(note!=null){io.atmos.weather.ui.MapNote(note.orEmpty())}
         }
-        Column(Modifier.align(Alignment.CenterEnd).padding(end=12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-            io.atmos.weather.ui.MapRoundButton(Icons.Rounded.Add,"放大",{camera=camera.copy(zoom=(camera.zoom+.5).coerceAtMost(if(cwa)CwaHighDefinitionRadar.MAX_ZOOM.toDouble() else RadarTilePolicy.CAMERA_MAX_ZOOM))})
-            io.atmos.weather.ui.MapRoundButton(Icons.Rounded.Remove,"縮小",{camera=camera.copy(zoom=(camera.zoom-.5).coerceAtLeast(2.0))})
+        Column(Modifier.align(Alignment.CenterEnd).padding(end=12.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+            io.atmos.weather.ui.AppleZoom({camera=camera.copy(zoom=(camera.zoom+.5).coerceAtMost(if(cwa)CwaHighDefinitionRadar.MAX_ZOOM.toDouble() else RadarTilePolicy.CAMERA_MAX_ZOOM))},{camera=camera.copy(zoom=(camera.zoom-.5).coerceAtLeast(2.0))},
+                wide=io.atmos.weather.ui.MapChrome.ButtonSize,fill=io.atmos.weather.ui.MapChrome.Glass,ink=Color.White)
             io.atmos.weather.ui.MapRoundButton(Icons.Rounded.MyLocation,"回到選擇地點",{camera=if(cwa&&!CwaHighDefinitionRadar.covers(latitude,longitude))RadarCamera() else RadarCamera(latitude,longitude,6.5).normalized()})
         }
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(bottom=io.atmos.weather.ui.workspaceBottomPadding(0.dp)).padding(horizontal=12.dp,vertical=10.dp),horizontalAlignment=Alignment.CenterHorizontally) {

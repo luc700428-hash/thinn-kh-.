@@ -1,5 +1,6 @@
 package io.atmos.weather.life
 
+import io.atmos.weather.ui.appleFace
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -179,8 +180,7 @@ fun TodayFeelRow(ink: Color, soft: Color, tile: Color) {
                 Text("今天體感？", color = soft, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                 ComfortCalibration.Feeling.entries.forEach { f ->
                     Text(f.label, color = ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(start = 6.dp).iosJellyPress().clip(RoundedCornerShape(999.dp)).background(tile)
-                            .border(.75.dp, ink.copy(alpha = .14f), RoundedCornerShape(999.dp))
+                        modifier = Modifier.padding(start = 10.dp).iosJellyPress().appleFace(io.atmos.weather.ui.plainFace())
                             .clickable(role = Role.Button) {
                                 LifeStore.feel(ctx, f)
                                 reply = "記住了，${ComfortCalibration.describe(LifeStore.comfortBias(ctx))}。"

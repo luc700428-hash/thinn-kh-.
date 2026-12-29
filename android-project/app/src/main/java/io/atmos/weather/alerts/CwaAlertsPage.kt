@@ -100,7 +100,8 @@ import java.time.format.DateTimeFormatter
             if(loading)Text("正在更新中央氣象署公告…",color=p.onSurfaceVariant,fontSize=14.sp)
             if(result?.failed==true) GlassSurface(Modifier.iosAppearNext()) {
                 Text(if(result.cached)"更新未完成，顯示先前取得的公告；請核對有效時間。" else "官方公告尚未載入，請重試。未載入不代表沒有警報。",color=p.onSurface)
-                GlassTextButton(onRetry,enabled=!loading){Text("重新取得公告")}
+                Spacer(Modifier.height(10.dp))
+                GlassTextButton(onRetry,busy=loading){Text("重新取得公告")}
             }
             if(selected==null) {
                 // r62: a colour summary first, the map, then one card per warning with its own colour and symbol.

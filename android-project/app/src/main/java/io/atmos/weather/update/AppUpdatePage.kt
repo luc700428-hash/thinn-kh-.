@@ -245,9 +245,7 @@ fun AppUpdatePage(onClose: () -> Unit) {
                         fontSize=14.sp,lineHeight=17.sp,color=palette.onSurfaceVariant,
                         modifier=Modifier.padding(horizontal=16.dp))
                     Spacer(Modifier.height(20.dp))
-                    Text(if(showBuildDetails)"收起版本詳情" else "版本詳情",
-                        color=palette.primary,fontSize=14.sp,modifier=Modifier
-                            .clickable {showBuildDetails=!showBuildDetails}.padding(16.dp))
+                    io.atmos.weather.ui.WordButton(if(showBuildDetails)"收起版本詳情" else "版本詳情", ink = palette.primary) {showBuildDetails=!showBuildDetails}
                     if(showBuildDetails) {
                         Text("目前版本 "+BuildConfig.VERSION_NAME+"\n建置識別碼 · "+BuildConfig.THINN_BUILD_SHA.take(10),
                             color=palette.onSurfaceVariant,fontSize=12.sp,lineHeight=18.sp,

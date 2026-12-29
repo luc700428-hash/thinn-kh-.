@@ -159,14 +159,18 @@ internal class WarningMapPainter {
                 })
             Text("紅色：已生效 · 琥珀色：預告時段 · 灰色：本次未列示",color=palette.onSurface,fontSize=14.sp)
             Text("© 國土測繪中心",color=palette.onSurfaceVariant,fontSize=14.sp)
+            Spacer(Modifier.height(10.dp))
             GlassTextButton({zoom=1f;pan=Offset.Zero;selectedCounty=null}){Text("重設地圖視角")}
         } else Text(if(atlasFailed)"向量地圖暫時無法繪製，下方警示地區與公告仍可閱讀。" else "正在準備臺灣向量地圖…",color=palette.onSurfaceVariant,fontSize=15.sp)
         val warned=CwaWarningGeography.counties.filter{it in state.titles}
         if(warned.isNotEmpty()) {
+            Spacer(Modifier.height(10.dp))
             Text("點選縣市查看警示",fontSize=16.sp,fontWeight=FontWeight.SemiBold,color=palette.onSurface)
+            Spacer(Modifier.height(8.dp))
             GlassChoiceGroup(warned,selectedCounty?.let(warned::indexOf)?:-1,{selectedCounty=warned[it]})
         } else if(state.complete&&!state.expiredSelection)Text("本次全國縣市資料未列已生效或預告的警特報。",color=palette.onSurface,fontSize=15.sp)
         selectedCounty?.let{county->
+            Spacer(Modifier.height(10.dp))
             Text(county,modifier=Modifier.fillMaxWidth(),color=palette.onSurface,fontSize=20.sp,lineHeight=28.sp,fontWeight=FontWeight.Bold)
             Text(state.titles[county]?.joinToString("、")?:if(state.complete)"本次資料未列有效警示。" else "此縣市資料尚未完成，請查看官方公告。",color=palette.onSurface,fontSize=16.sp)
             state.upcoming[county]?.let{Text("預告 · ${time.format(it)} 起生效（臺灣時間）",color=palette.onSurface,fontSize=15.sp)}

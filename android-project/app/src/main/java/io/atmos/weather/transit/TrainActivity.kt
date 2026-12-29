@@ -1,5 +1,7 @@
 package io.atmos.weather.transit
 
+import io.atmos.weather.ui.appleFace
+import io.atmos.weather.ui.iosJellyPress
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -151,7 +153,7 @@ fun TrainScreen(pip: Boolean, onExit: () -> Unit, onFloat: () -> Unit) {
     Column(Modifier.fillMaxSize().background(p.background).statusBarsPadding().navigationBarsPadding()) {
         Box(Modifier.fillMaxWidth()) {
             io.atmos.weather.ui.IOSSettingsHeader(if (trip?.line == RailMode.Line.HSR) "高鐵模式" else "火車模式", onExit)
-            Box(Modifier.align(Alignment.CenterEnd).padding(end = 16.dp).size(42.dp).clip(CircleShape).background(p.surface).clickable(onClickLabel = "浮動視窗", onClick = onFloat),
+            Box(Modifier.align(Alignment.CenterEnd).padding(end = 16.dp).size(42.dp).iosJellyPress().appleFace(io.atmos.weather.ui.plainFace()).clickable(onClickLabel = "浮動視窗", onClick = onFloat),
                 contentAlignment = Alignment.Center) { Icon(Icons.Rounded.PictureInPictureAlt, io.atmos.weather.ui.trd("浮動視窗"), tint = p.onSurface) }
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -198,8 +200,7 @@ fun TrainScreen(pip: Boolean, onExit: () -> Unit, onFloat: () -> Unit) {
                     }
                 }
             }
-            if (!granted) Text("允許位置", color = p.onPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clip(RoundedCornerShape(99.dp))
-                .background(p.primary).clickable { ask.launch(Manifest.permission.ACCESS_FINE_LOCATION) }.padding(horizontal = 20.dp, vertical = 10.dp))
+            if (!granted) Text("允許位置", color = p.onPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.iosJellyPress().appleFace(p.primary, true).clickable { ask.launch(Manifest.permission.ACCESS_FINE_LOCATION) }.padding(horizontal = 20.dp, vertical = 10.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 listOf((speed?.toString() ?: "—") to "時速 km/h", (trip?.let { "${it.terminalMinutes} 分" } ?: "—") to "到終點",
                     (trip?.let { "%.1f".format(java.util.Locale.US, it.nextKm) } ?: "—") to "距下一站 km").forEach { (v, l) ->
@@ -227,19 +228,18 @@ fun TrainScreen(pip: Boolean, onExit: () -> Unit, onFloat: () -> Unit) {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(ThinnOpticalMaterial.surface).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IOSIconTile(Icons.Rounded.NotificationsActive, IOSColors.red, 30.dp); Spacer(Modifier.width(10.dp))
-                    Text("下車提醒", color = p.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                    Text(if (target == null) "設定" else "更改", color = p.primary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.clip(RoundedCornerShape(99.dp)).clickable { picking = !picking }.padding(horizontal = 10.dp, vertical = 4.dp))
+                    Text("下車提醒", color = p.onSurface, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(end = 10.dp))
+                    io.atmos.weather.ui.WordButton(if (target == null) "設定" else "更改", ink = p.primary) { picking = !picking }
                 }
                 Text(target?.let { "到 ${it.second} 前約 3 分鐘會響鈴、震動並跳出通知。" } ?: "選擇要下車的車站，快到時會提醒你。", color = p.onSurfaceVariant, fontSize = 14.sp)
-                if (target != null) Text("取消提醒", color = p.error, fontSize = 15.sp, modifier = Modifier.clickable { AlightReminder.set(ctx, RailMode.Line.TRA, null); target = null }.padding(vertical = 4.dp))
+                if (target != null) io.atmos.weather.ui.WordButton("取消提醒", danger = true) { AlightReminder.set(ctx, RailMode.Line.TRA, null); target = null }
                 if (picking) {
                     val line = trip?.line ?: RailMode.Line.TRA
                     val options = trip?.stops?.map { it.name } ?: (if (line == RailMode.Line.HSR) RailMode.hsr else RailMode.traWest + RailMode.traEast).map { it.name }.distinct()
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         options.forEach { name ->
-                            Text(name, color = if (target?.second == name) p.onPrimary else p.onSurface, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.clip(RoundedCornerShape(99.dp)).background(if (target?.second == name) p.primary else p.onSurface.copy(alpha = .07f))
+                            Text(name, color = io.atmos.weather.ui.inkWithFace(if (target?.second == name) p.onPrimary else p.onSurface), fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.iosJellyPress().appleFace(if (target?.second == name) p.primary else io.atmos.weather.ui.plainFace(), target?.second == name)
                                     .clickable { AlightReminder.set(ctx, line, name); target = line to name; picking = false }.padding(horizontal = 14.dp, vertical = 8.dp))
                         }
                     }

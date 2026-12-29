@@ -1,5 +1,7 @@
 package io.atmos.weather.sky
 
+import io.atmos.weather.ui.appleFace
+import io.atmos.weather.ui.iosJellyPress
 import android.content.Context
 import android.graphics.Paint
 import android.graphics.Typeface
@@ -274,7 +276,7 @@ fun StarMapPage(city: WeatherCity, fixedTime: Instant? = null, startView: Pair<F
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             IOS27RoundControl("‹", onClose, fill = Color(0xFF1C1F2A), foreground = Color.White)
             Spacer(Modifier.weight(1f))
-            Column(Modifier.clip(RoundedCornerShape(99.dp)).background(glass).clickable(onClickLabel = "時間") { panel = if (panel == "time") null else "time" }
+            Column(Modifier.iosJellyPress().appleFace(glass, dark = true).clickable(onClickLabel = "時間") { panel = if (panel == "time") null else "time" }
                 .padding(horizontal = 16.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(city.name, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 Text(if (offsetMin == 0) "現在 · " + DateTimeFormatter.ofPattern("HH:mm").format(at.atZone(ZoneId.systemDefault()))
@@ -739,13 +741,13 @@ private fun pick(c: StarSky.Catalog, sky: SkyMoment, view: SkyView, fov: Float, 
 
 @Composable
 private fun SkyRound(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
-    Box(Modifier.size(42.dp).clip(CircleShape).background(glass).clickable(onClickLabel = label, onClick = onClick),
+    Box(Modifier.size(42.dp).iosJellyPress().appleFace(glass, dark = true).clickable(onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center) { Icon(icon, label, Modifier.size(21.dp), tint = Color.White) }
 }
 
 @Composable
 private fun DockButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, on: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
-    Row(Modifier.clip(RoundedCornerShape(99.dp)).background(if (on) Color.White else Color.Transparent)
+    Row(Modifier.iosJellyPress().then(if (on) Modifier.appleFace(Color.White, dark = false) else Modifier.clip(RoundedCornerShape(99.dp)))
         .clickable(enabled = enabled, onClickLabel = label, onClick = onClick).padding(horizontal = 14.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, Modifier.size(18.dp), tint = if (on) Color(0xFF0B1020) else Color.White.copy(alpha = if (enabled) 1f else .4f))
         Spacer(Modifier.width(6.dp))
@@ -781,14 +783,12 @@ private fun TimePanel(offsetMin: Int, onChange: (Int) -> Unit) = Sheet {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(if (offsetMin == 0) "現在" else "${if (offsetMin > 0) "往後" else "往前"} ${abs(offsetMin) / 60} 小時 ${abs(offsetMin) % 60} 分",
             color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-        if (offsetMin != 0) Text("回到現在", color = gold, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.clip(RoundedCornerShape(99.dp)).clickable { onChange(0) }.padding(horizontal = 8.dp, vertical = 4.dp))
+        if (offsetMin != 0) io.atmos.weather.ui.WordButton("回到現在", ink = gold, night = true) { onChange(0) }
     }
     io.atmos.weather.ui.GlassSlider(offsetMin / 60f, { onChange((it * 4).roundToInt() * 15) }, Modifier.fillMaxWidth(), valueRange = -12f..12f)
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         listOf(-60 to "−1 小時", 60 to "+1 小時", 180 to "+3 小時", 360 to "+6 小時").forEach { (d, l) ->
-            Text(l, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f).clip(RoundedCornerShape(99.dp))
-                .background(Color.White.copy(alpha = .1f)).clickable { onChange((offsetMin + d).coerceIn(-720, 720)) }.padding(vertical = 8.dp),
+            Text(l, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f).iosJellyPress().appleFace(Color.White.copy(alpha = .1f), dark = true).clickable { onChange((offsetMin + d).coerceIn(-720, 720)) }.padding(vertical = 8.dp),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
     }
@@ -818,7 +818,7 @@ private fun TargetCard(t: SkyTarget, sky: SkyMoment, c: StarSky.Catalog?, follow
                 }
                 Text(sub, color = Color.White.copy(alpha = .65f), fontSize = 14.sp)
             }
-            Box(Modifier.size(32.dp).clip(CircleShape).background(Color.White.copy(alpha = .12f)).clickable(onClickLabel = "關閉", onClick = onClose),
+            Box(Modifier.size(32.dp).iosJellyPress().appleFace(Color.White.copy(alpha = .14f), dark = true).clickable(onClickLabel = "關閉", onClick = onClose),
                 contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Close, io.atmos.weather.ui.trd("關閉"), Modifier.size(17.dp), tint = Color.White) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -848,13 +848,11 @@ private fun TargetCard(t: SkyTarget, sky: SkyMoment, c: StarSky.Catalog?, follow
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(if (alt < 0) "目前在地平線下，看不到。" else if (following) "跟著黃色箭頭轉動手機就能找到。" else "拖曳天空或點右邊置中。",
                 color = Color.White.copy(alpha = .65f), fontSize = 14.sp, modifier = Modifier.weight(1f))
-            if (!following && alt >= 0) Text("置中", color = gold, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.clip(RoundedCornerShape(99.dp)).clickable(onClick = onPoint).padding(horizontal = 10.dp, vertical = 4.dp))
+            if (!following && alt >= 0) io.atmos.weather.ui.WordButton("置中", ink = gold, night = true, onClick = onPoint)
+            if (!following && alt >= 0) Spacer(Modifier.width(10.dp))
             if (t is SkyTarget.ShowerT || t == SkyTarget.GalacticCentre) {
                 val label = when { playing -> "播放中…"; offsetMin != 0 -> "回到現在"; else -> "播放今晚" }
-                Text(label, color = if (playing) Color.White.copy(alpha = .5f) else gold, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.clip(RoundedCornerShape(99.dp)).clickable(enabled = !playing) { if (offsetMin != 0) onNow() else onPlay() }
-                        .padding(horizontal = 10.dp, vertical = 4.dp))
+                io.atmos.weather.ui.WordButton(label, ink = if (playing) Color.White.copy(alpha = .5f) else gold, night = true, enabled = !playing) { if (offsetMin != 0) onNow() else onPlay() }
             }
         }
     }
@@ -937,7 +935,7 @@ private fun SearchPanel(c: StarSky.Catalog?, onPick: (SkyTarget) -> Unit, onClos
                     decorationBox = { inner -> if (query.isEmpty()) Text("找行星、亮星、星座或流星雨", color = Color.White.copy(alpha = .45f), fontSize = 17.sp); inner() })
             }
             Spacer(Modifier.width(12.dp))
-            Text("完成", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable(onClick = onClose).padding(6.dp))
+            io.atmos.weather.ui.WordButton("完成", ink = Color.White, night = true, onClick = onClose)
         }
         Spacer(Modifier.height(12.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(2.dp)) {

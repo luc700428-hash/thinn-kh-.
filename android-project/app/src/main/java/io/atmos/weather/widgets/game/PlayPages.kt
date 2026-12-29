@@ -1,5 +1,6 @@
 package io.atmos.weather.widgets.game
 
+import io.atmos.weather.ui.appleFace
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -124,7 +125,7 @@ internal class Walk(val house: House, private val landmarks: List<io.atmos.weath
 /** A full-window field for a game: the picture under everything, a way out, and what lies over it. */
 @Composable internal fun PlayField(house: House, title: String, onClose: () -> Unit, box: IntSize, sized: (IntSize) -> Unit, frame: MutableIntState, touch: Modifier, draw: androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit, world: Base3? = null, over: @Composable BoxScope.() -> Unit) = io.atmos.weather.ui.ThinnDialog(onClose, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false), adaptiveContentWidth = null) {
     io.atmos.weather.ui.AppSystemBars(house.night); Box(Modifier.fillMaxSize().background(Color(0xFF16204A)).onSizeChanged(sized).then(touch).testTag("buddy-field")) { if (world != null) Stage(world, Modifier.matchParentSize()) else Canvas(Modifier.matchParentSize()) { draw() }
-        Box(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) { Box(Modifier.fillMaxSize().padding(start = 52.dp), content = over); Pressable(onClose, Modifier.size(44.dp).clip(CircleShape).background(Color.White.copy(alpha = .82f)), label = "返回") { Icon(Icons.Rounded.Close, null, Modifier.size(24.dp), tint = GameInk) } }
+        Box(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp)) { Box(Modifier.fillMaxSize().padding(start = 52.dp), content = over); Pressable(onClose, Modifier.size(44.dp).appleFace(Color.White, dark = false), label = "返回") { Icon(Icons.Rounded.Close, null, Modifier.size(24.dp), tint = GameInk) } }
         RewardBanner(house, Modifier.align(Alignment.TopCenter)) }
 }
 @Composable internal fun Chip(t: String, modifier: Modifier = Modifier) = Box(modifier.clip(CircleShape).background(Color.White.copy(alpha = .78f)).padding(horizontal = 13.dp, vertical = 6.dp)) { Text(t, color = GameInk, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1) }

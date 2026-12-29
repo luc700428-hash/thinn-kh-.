@@ -342,7 +342,6 @@ internal fun NoticeCard(n: LiveNotices.Notice, now: Instant, zone: ZoneId, modif
             }
             else -> RangeLine(n, now, zone, accent)
         }
-        if (n.kind == LiveNotices.Kind.RAIN && n.id == "rain") RainQuestion()
         n.hazardTitle?.let { title ->
             Spacer(Modifier.height(12.dp))
             Box(Modifier.fillMaxWidth().height(.5.dp).background(Color.White.copy(alpha = .16f)))
@@ -351,28 +350,6 @@ internal fun NoticeCard(n: LiveNotices.Notice, now: Instant, zone: ZoneId, modif
                 Text("中央氣象署", color = Faint, fontSize = 14.sp, modifier = Modifier.weight(1f))
                 Text("查看完整公告", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                 Icon(Icons.Rounded.ChevronRight, null, tint = Soft, modifier = Modifier.size(20.dp))
-            }
-        }
-    }
-}
-
-/** 26.1.006: whoever stands there knows best. One tap and every page follows for the next while. */
-@Composable
-private fun RainQuestion() {
-    val report = LiveNotices.reportRain ?: return
-    var done by remember { mutableStateOf(false) }
-    Spacer(Modifier.height(14.dp))
-    Box(Modifier.fillMaxWidth().height(.5.dp).background(Color.White.copy(alpha = .16f)))
-    Spacer(Modifier.height(12.dp))
-    if (done) { Text("謝謝，已依你看到的更新", color = Soft, fontSize = 15.sp); return }
-    Text("你那裡現在有下雨嗎？", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-    Spacer(Modifier.height(10.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        listOf(true to "有下雨", false to "沒下雨").forEach { (wet, label) ->
-            Box(Modifier.weight(1f).heightIn(min = 46.dp).clip(CircleShape).background(Color.White.copy(alpha = .16f))
-                .border(.5.dp, Color.White.copy(alpha = .22f), CircleShape)
-                .clickable(onClickLabel = label, role = androidx.compose.ui.semantics.Role.Button) { done = true; report(wet) }.testTag(if (wet) "rain-yes" else "rain-no"), contentAlignment = Alignment.Center) {
-                Text(label, color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             }
         }
     }

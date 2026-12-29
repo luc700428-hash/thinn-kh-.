@@ -1,5 +1,6 @@
 package io.atmos.weather.widgets.game
 
+import io.atmos.weather.ui.appleFace
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -78,7 +79,7 @@ import kotlin.random.Random
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { Text(what, color = p.onSurface, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.surface).padding(start = 18.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             androidx.compose.foundation.text.BasicTextField(now, { put(BuddyGame.cleanName(it)) }, Modifier.weight(1f).padding(vertical = 16.dp).testTag(tag).semantics { contentDescription = trd(what) }, singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(color = p.onSurface, fontSize = 21.sp, fontWeight = FontWeight.Bold), cursorBrush = androidx.compose.ui.graphics.SolidColor(p.primary), decorationBox = { inner -> Box(contentAlignment = Alignment.CenterStart) { if (now.isEmpty()) Text(hint, color = p.onSurfaceVariant.copy(alpha = .5f), fontSize = 21.sp, fontWeight = FontWeight.Bold); inner() } })
-            Pressable(throwDie, Modifier.size(46.dp).clip(CircleShape).background(p.onSurface.copy(alpha = .08f)), label = "幫我想一個") { Icon(Icons.Rounded.Casino, null, Modifier.align(Alignment.Center).size(24.dp), tint = p.onSurface) } } }
+            Pressable(throwDie, Modifier.size(46.dp).appleFace(io.atmos.weather.ui.plainFace()), label = "幫我想一個") { Icon(Icons.Rounded.Casino, null, Modifier.align(Alignment.Center).size(24.dp), tint = p.onSurface) } } }
 }
 
 /** The buddy on its own, alive, in its place. [near]: 0 whole, 1 a close-up of the face. */

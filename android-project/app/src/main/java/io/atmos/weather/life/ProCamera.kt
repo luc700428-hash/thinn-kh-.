@@ -2,6 +2,8 @@
 
 package io.atmos.weather.life
 
+import io.atmos.weather.ui.appleFace
+import io.atmos.weather.ui.iosJellyPress
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.ContentValues
@@ -173,17 +175,17 @@ private fun ImageProxy.upright(maxSide: Int, mirror: Boolean): Bitmap? = runCatc
 
 @Composable
 private fun RoundTool(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, active: Boolean = false, onClick: () -> Unit) {
-    Box(Modifier.size(44.dp).clip(CircleShape).background(if (active) Color(0xFFFFD60A) else Color.Black.copy(alpha = .38f))
+    Box(Modifier.size(44.dp).iosJellyPress().appleFace(if (active) Color(0xFFFFD60A) else Color.Black.copy(alpha = .38f), active, dark = true)
         .clickable(role = Role.Button, onClickLabel = label, onClick = onClick), contentAlignment = Alignment.Center) {
-        Icon(icon, label, Modifier.size(24.dp), tint = if (active) Color.Black else Color.White)
+        Icon(icon, label, Modifier.size(24.dp), tint = io.atmos.weather.ui.inkWithFace(if (active) Color.Black else Color.White))
     }
 }
 
 @Composable
 private fun Pill(label: String, on: Boolean, enabled: Boolean = true, onClick: () -> Unit) {
-    Text(label, color = when { !enabled -> Color.White.copy(alpha = .35f); on -> Color.Black; else -> Color.White }, fontSize = 15.sp,
+    Text(label, color = io.atmos.weather.ui.inkWithFace(when { !enabled -> Color.White.copy(alpha = .35f); on -> Color.Black; else -> Color.White }), fontSize = 15.sp,
         fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, maxLines = 1,
-        modifier = Modifier.clip(RoundedCornerShape(99.dp)).background(if (on) Color(0xFFFFD60A) else Color.Black.copy(alpha = .45f))
+        modifier = Modifier.iosJellyPress().appleFace(if (on) Color(0xFFFFD60A) else Color.Black.copy(alpha = .45f), on, dark = true)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 13.dp, vertical = 7.dp))
 }
 
@@ -763,14 +765,14 @@ internal fun CameraScreen(facts: LifeCards.SnapFacts, startTemplate: SnapRender.
                             timer = when (timer) { 0 -> 3; 3 -> 10; else -> 0 }
                         }
                         Spacer(Modifier.width(8.dp))
-                        Box(Modifier.height(44.dp).clip(RoundedCornerShape(99.dp)).background(Color.Black.copy(alpha = .38f)).clickable {
+                        Box(Modifier.height(44.dp).iosJellyPress().appleFace(Color.Black.copy(alpha = .38f), dark = true).clickable {
                             val list = listOf(SnapRender.Aspect.CLASSIC, SnapRender.Aspect.SQUARE, SnapRender.Aspect.PORTRAIT, SnapRender.Aspect.STORY, SnapRender.Aspect.WIDE)
                             aspect = list[(list.indexOf(aspect) + 1) % list.size]
                         }.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) { Text(aspect.label, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
                     } else if (mode == CamMode.VIDEO) {
                         val label = when (prefs.video) { "HD" -> "720p"; "UHD" -> "4K"; "8K" -> "8K"; else -> "1080p" } + if (prefs.fps60 && prefs.video != "8K") " · 60" else " · 30"
                         Text(label, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold,
-                            modifier = Modifier.clip(RoundedCornerShape(99.dp)).background(Color.Black.copy(alpha = .38f)).clickable { settingsOpen = true }.padding(horizontal = 14.dp, vertical = 11.dp))
+                            modifier = Modifier.iosJellyPress().appleFace(Color.Black.copy(alpha = .38f), dark = true).clickable { settingsOpen = true }.padding(horizontal = 14.dp, vertical = 11.dp))
                     }
                     Spacer(Modifier.width(8.dp))
                     RoundTool(Icons.Rounded.Settings, "相機設定") { settingsOpen = true }
@@ -790,7 +792,7 @@ internal fun CameraScreen(facts: LifeCards.SnapFacts, startTemplate: SnapRender.
                 val active = stops.lastOrNull { zoom >= it - .05f } ?: 1f
                 stops.forEach { z ->
                     val on = z == active
-                    Box(Modifier.size(if (on) 42.dp else 36.dp).clip(CircleShape).background(Color.Black.copy(alpha = .5f)).clickable(onClickLabel = "${z.roundToInt()} 倍") {
+                    Box(Modifier.size(if (on) 42.dp else 36.dp).iosJellyPress().appleFace(Color.Black.copy(alpha = .5f), dark = true).clickable(onClickLabel = "${z.roundToInt()} 倍") {
                         runCatching { camera?.cameraControl?.setZoomRatio(z) }
                     }, contentAlignment = Alignment.Center) {
                         val label = if (on) (if (abs(zoom - z) < .05f) "${z.roundToInt()}×" else String.format(java.util.Locale.US, "%.1f×", zoom)) else "${z.roundToInt()}"
@@ -857,7 +859,7 @@ internal fun CameraScreen(facts: LifeCards.SnapFacts, startTemplate: SnapRender.
                         Spacer(Modifier.height(10.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             @Composable fun TrayButton(t: Tray, icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, active: Boolean) {
-                                Row(Modifier.clip(RoundedCornerShape(99.dp)).background(if (tray == t) Color.White else Color.Black.copy(alpha = .45f))
+                                Row(Modifier.iosJellyPress().appleFace(if (tray == t) Color.White else Color.Black.copy(alpha = .45f), dark = tray != t)
                                     .clickable(onClickLabel = label) { tray = if (tray == t) Tray.NONE else t }.padding(horizontal = 12.dp, vertical = 7.dp),
                                     verticalAlignment = Alignment.CenterVertically) {
                                     Icon(icon, null, Modifier.size(17.dp), tint = if (tray == t) Color.Black else if (active) Color(0xFFFFD60A) else Color.White)
@@ -973,8 +975,8 @@ private fun CameraSettingsSheet(p: CameraPrefs, qualities: List<String>, fps60: 
             .background(Color(0xFF1C1C1E)).clickable(enabled = false) {}.navigationBarsPadding().verticalScroll(rememberScrollState()).padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("相機設定", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                Text("完成", color = Color(0xFFFFD60A), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable(onClick = onClose).padding(6.dp))
+                Text("相機設定", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(end = 10.dp))
+                io.atmos.weather.ui.WordButton("完成", ink = Color(0xFFFFD60A), night = true, onClick = onClose)
             }
             SettingGroup("錄影") {
                 ChoiceRow("解析度", listOfNotNull("HD" to "720p", "FHD" to "1080p", "UHD" to "4K", if (has8K) "8K" to "8K" else null)

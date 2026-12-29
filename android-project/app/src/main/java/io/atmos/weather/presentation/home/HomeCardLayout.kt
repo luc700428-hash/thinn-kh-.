@@ -1,5 +1,7 @@
 package io.atmos.weather.presentation.home
 
+import io.atmos.weather.ui.appleFace
+import io.atmos.weather.ui.iosJellyPress
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.border
@@ -220,7 +222,7 @@ class HomeCardEditorState(order: List<String>, hidden: Set<String>) {
                         .padding(start = 12.dp, end = 6.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         io.atmos.weather.ui.IOSIconTile(icon, if (shown) tint else palette.onSurfaceVariant.copy(alpha = .5f), 34.dp)
                         Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
+                        Column(Modifier.weight(1f).padding(end = 10.dp)) {
                             Text(HomeCardLayout.titles.getValue(id), color = if (shown) palette.onSurface else palette.onSurfaceVariant,
                                 fontSize = 17.sp, fontWeight = FontWeight.Medium, maxLines = 1)
                             Text(if (shown) "第 ${order.filterNot { it in hidden }.indexOf(id) + 1} 張" else "已隱藏", color = palette.onSurfaceVariant, fontSize = 14.sp)
@@ -236,12 +238,10 @@ class HomeCardEditorState(order: List<String>, hidden: Set<String>) {
             }
         }
         val ctx = LocalContext.current; val before = remember { HomeCardLayout.before(ctx) }; val old = order == before.first && hidden == before.second
-        Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-            Text("恢復預設", color = palette.primary, fontSize = 17.sp,
-                modifier = Modifier.clickable { order = HomeCardLayout.defaultOrder; hidden = HomeCardLayout.defaultHidden }.padding(vertical = 8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            io.atmos.weather.ui.WordButton("恢復預設", ink = palette.primary) { order = HomeCardLayout.defaultOrder; hidden = HomeCardLayout.defaultHidden }
             // The page as it was before the cards were melted into three.
-            Text(if (old) "用新的排法" else "用原本的排法", color = palette.primary, fontSize = 17.sp,
-                modifier = Modifier.clickable { if (old) { order = HomeCardLayout.defaultOrder; hidden = HomeCardLayout.defaultHidden } else { order = before.first; hidden = before.second } }.padding(vertical = 8.dp))
+            io.atmos.weather.ui.WordButton(if (old) "用新的排法" else "用原本的排法", ink = palette.primary) { if (old) { order = HomeCardLayout.defaultOrder; hidden = HomeCardLayout.defaultHidden } else { order = before.first; hidden = before.second } }
         }
     }
 }
@@ -297,14 +297,13 @@ class HomeCardEditorState(order: List<String>, hidden: Set<String>) {
             Text("設定家和公司（或學校），這裡會並排顯示兩地天氣，出門前 15 分鐘也會提醒你。", color = HomeInk.secondary, fontSize = 15.sp, lineHeight = 21.sp)
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.clip(RoundedCornerShape(50)).background(Color(0xFFFF375F)).clickable(onClickLabel = "設定通勤") { onSetUp() }
+                Box(Modifier.iosJellyPress().appleFace(Color(0xFFFF375F), true).clickable(onClickLabel = "設定通勤") { onSetUp() }
                     .padding(horizontal = 18.dp, vertical = 10.dp)) {
                     Text("設定家和公司", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 }
-                Text("不用了", color = HomeInk.secondary, fontSize = 15.sp,
-                    modifier = Modifier.clip(RoundedCornerShape(50)).clickable {
+                io.atmos.weather.ui.WordButton("不用了", ink = HomeInk.secondary, night = io.atmos.weather.ui.AppleFace.bright(HomeInk.primary)) {
                         HomeCardLayout.save(ctx, HomeCardLayout.order(ctx), HomeCardLayout.hidden(ctx) + "commute")
-                    }.padding(horizontal = 12.dp, vertical = 10.dp))
+                    }
             }
         }
     }

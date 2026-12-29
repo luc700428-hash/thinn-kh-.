@@ -1,5 +1,7 @@
 package io.atmos.weather.transit
 
+import io.atmos.weather.ui.appleFace
+import io.atmos.weather.ui.iosJellyPress
 import io.atmos.weather.ui.locale
 
 import android.speech.tts.TextToSpeech
@@ -330,10 +332,10 @@ fun DrivingModeCard(drive: DrivingMode.Drive?, ink: Color, motion: TransitMotion
                 if (st != null) { RoadShield(st.road); Spacer(Modifier.width(6.dp)) }
                 HeadingPill(heading, st?.direction?.takeIf { it.isNotEmpty() } ?: "往${DrivingMode.headingWord(heading)}")
                 Spacer(Modifier.weight(1f))
-                Box(Modifier.size(40.dp).clip(CircleShape).background(Color.White.copy(alpha = if (voiceOn) .14f else .06f))
+                Box(Modifier.size(40.dp).iosJellyPress().appleFace(Color.White.copy(alpha = if (voiceOn) .14f else .06f), dark = true)
                     .clickable(onClickLabel = if (voiceOn) "關閉語音提醒" else "開啟語音提醒") { voiceOn = !voiceOn; prefs.edit().putBoolean("drive_voice", voiceOn).apply() },
                     contentAlignment = Alignment.Center) {
-                    Icon(if (voiceOn) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff, if (voiceOn) "語音提醒開啟" else "語音提醒關閉", Modifier.size(21.dp),
+                    io.atmos.weather.ui.MorphIcon(if (voiceOn) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff, if (voiceOn) "語音提醒開啟" else "語音提醒關閉", Modifier.size(21.dp),
                         tint = if (voiceOn) Color.White else Color.White.copy(alpha = .5f))
                 }
             }
@@ -801,9 +803,8 @@ private fun ReportPanel(current: SpeedCameras.Camera?, onReport: (SpeedCameras.R
                 .padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.CheckCircle, null, Modifier.size(20.dp), tint = Color(0xFF32D74B))
                 Spacer(Modifier.width(8.dp))
-                Text(if (r == SpeedCameras.Report.GONE) "已移除這個測速點" else "已記錄${r.label}，下次經過會提醒", color = Color.White, fontSize = 15.sp, modifier = Modifier.weight(1f))
-                Text("復原", color = Color(0xFF64D2FF), fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.clip(RoundedCornerShape(99.dp)).clickable { onUndo(); done = null; count = SpeedCameras.reportCount(ctx) }.padding(horizontal = 10.dp, vertical = 4.dp))
+                Text(if (r == SpeedCameras.Report.GONE) "已移除這個測速點" else "已記錄${r.label}，下次經過會提醒", color = Color.White, fontSize = 15.sp, modifier = Modifier.weight(1f).padding(end = 10.dp))
+                io.atmos.weather.ui.WordButton("復原", ink = Color(0xFF64D2FF), night = true) { onUndo(); done = null; count = SpeedCameras.reportCount(ctx) }
             }
         }
     }

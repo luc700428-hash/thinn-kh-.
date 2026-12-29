@@ -135,7 +135,7 @@ internal fun ClosurePageV2() {
     if (notify) NotifyBanner()
     GlassSurface(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) { Body("所在縣市公告時通知我"); Note("也包含土石流、淹水、河川高水位與水庫放流警戒。") }
+            Column(Modifier.weight(1f).padding(end = 10.dp)) { Body("所在縣市公告時通知我"); Note("也包含土石流、淹水、河川高水位與水庫放流警戒。") }
             GlassSwitch(notify, { notify = it; LifeStore.setHazardAlerts(ctx, it) })
         }
     }
@@ -218,10 +218,10 @@ internal fun KitPageV2() {
                 if (i > 0) androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().padding(start = 36.dp).height(.5.dp).background(MaterialTheme.colorScheme.onSurface.copy(alpha = .1f)))
                 Row(Modifier.fillMaxWidth().iosJellyPress().clickable { save(items.map { if (it.id == it2.id) it.copy(packed = !it.packed) else it }) }.padding(vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    Icon(if (it2.packed) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, if (it2.packed) "已準備" else "未準備",
+                    io.atmos.weather.ui.MorphIcon(if (it2.packed) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, if (it2.packed) "已準備" else "未準備",
                         tint = if (it2.packed) Color(0xFF34C759) else dim, modifier = Modifier.size(26.dp))
                     Spacer(Modifier.width(10.dp))
-                    Column(Modifier.weight(1f)) {
+                    Column(Modifier.weight(1f).padding(end = 10.dp)) {
                         Text(it2.name, color = if (it2.packed) dim else MaterialTheme.colorScheme.onSurface, fontSize = 16.sp, lineHeight = 22.sp)
                         it2.expires?.let { d ->
                             val days = java.time.temporal.ChronoUnit.DAYS.between(today, d)
@@ -235,7 +235,7 @@ internal fun KitPageV2() {
         }
     }
     if (status.isNotEmpty()) Note(status)
-    if (packed > 0) Text("全部清除勾選", color = CLOSED, fontSize = 15.sp, modifier = Modifier.clickable(onClick = io.atmos.weather.haptics.snapped { save(items.map { it.copy(packed = false) }) }).padding(vertical = 8.dp))
+    if (packed > 0) io.atmos.weather.ui.WordButton("全部清除勾選", danger = true) { save(items.map { it.copy(packed = false) }) }
     dating?.let { item ->
         var date by remember(item.id) { mutableStateOf(item.expires ?: LocalDate.now().plusMonths(6)) }
         IOSFormSheet("到期日：${item.name.substringBefore('（')}", onDismiss = { dating = null }, onDone = {
@@ -250,9 +250,9 @@ internal fun KitPageV2() {
             dating = null
         }) {
             IOSDateDrums(date) { date = it }
-            if (item.expires != null) Text("清除到期日", color = CLOSED, fontSize = 16.sp, modifier = Modifier.clickable {
+            if (item.expires != null) io.atmos.weather.ui.WordButton("清除到期日", danger = true) {
                 save(items.map { if (it.id == item.id) it.copy(expires = null) else it }); dating = null
-            }.padding(8.dp))
+            }
         }
     }
 }
@@ -331,7 +331,7 @@ internal fun ShelterPageV2() {
                         color = Color.White.copy(alpha = .85f), fontSize = 14.sp, lineHeight = 19.sp)
                 }
                 Spacer(Modifier.width(8.dp))
-                Row(Modifier.clip(RoundedCornerShape(99.dp)).background(Color.White).clickable(onClickLabel = "導航到${n.shelter.name}") { navigate(n.shelter) }
+                Row(Modifier.iosJellyPress().appleFace(Color.White, dark = false).clickable(onClickLabel = "導航到${n.shelter.name}") { navigate(n.shelter) }
                     .padding(horizontal = 14.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Directions, null, Modifier.size(19.dp), tint = Color(0xFF13803D)); Spacer(Modifier.width(4.dp))
                     Text("導航", color = Color(0xFF13803D), fontSize = 15.sp, fontWeight = FontWeight.Bold)
@@ -382,7 +382,7 @@ internal fun DisasterSettingsV2(onClose: () -> Unit) {
         InsightTiles(Triple("動畫與玻璃", "全部關閉", "天氣場景停止"), Triple("網路", "只抓文字", "一次一則小請求"), Triple("避難處所", "離線可查", "內建全台名單"))
         Spacer(Modifier.height(14.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("開啟災難省電模式", color = MaterialTheme.colorScheme.onSurface, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text("開啟災難省電模式", color = MaterialTheme.colorScheme.onSurface, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f).padding(end = 10.dp))
             GlassSwitch(on, { on = it; LifeStore.setDisasterMode(ctx, it); if (it) onClose() })
         }
     }

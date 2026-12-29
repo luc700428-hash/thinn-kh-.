@@ -14,6 +14,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -125,7 +126,7 @@ fun EarthquakeCenterPage(onClose: () -> Unit) {
                 Spacer(Modifier.height(14.dp))
                 Row(verticalAlignment=Alignment.CenterVertically) {
                     IconButton(onClick={haptics?.play(HapticEngine.Event.TAP);onClose()}) {Icon(Icons.Rounded.ArrowBack,io.atmos.weather.ui.trd("返回"),tint=white)}
-                    Column(Modifier.weight(1f)) {
+                    Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
                         Text("臺灣即時地震監測",fontSize=25.sp,fontWeight=FontWeight.Bold,color=white)
                     }
                     IconButton(onClick = { settingsOpen = true }) { Icon(Icons.Rounded.Settings,io.atmos.weather.ui.trd("地震設定"),tint=cyan,modifier=Modifier.size(27.dp)) }
@@ -154,14 +155,14 @@ fun EarthquakeCenterPage(onClose: () -> Unit) {
                     Row(verticalAlignment=Alignment.CenterVertically) {
                         Icon(Icons.Rounded.Map,null,tint=cyan,modifier=Modifier.size(31.dp))
                         Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
+                        Column(Modifier.weight(1f).padding(end = 10.dp)) {
                             Text("第二頁 · 全臺即時監測地圖",color=white,fontSize=17.sp,fontWeight=FontWeight.Bold)
                         }
                         IconButton(onClick={monitorOpen=true;haptics?.play(HapticEngine.Event.TAP)}) {
                             Icon(Icons.Rounded.ChevronRight,io.atmos.weather.ui.trd("開啟地圖"),tint=cyan)
                         }
                     }
-                    Spacer(Modifier.height(7.dp))
+                    Spacer(Modifier.height(12.dp))
                     Button(onClick={monitorOpen=true},modifier=Modifier.fillMaxWidth()) { Text("進入臺灣即時地震監測地圖") }
                 }
                 if (realtime.lastAlertAt > 0 && System.currentTimeMillis() - realtime.lastAlertAt < 90_000L) {
@@ -186,7 +187,7 @@ fun EarthquakeCenterPage(onClose: () -> Unit) {
                     Text("ExpTech · 秒級資料串流",color=white,fontSize=18.sp,fontWeight=FontWeight.Bold)
                     Spacer(Modifier.height(10.dp))
                     Row(verticalAlignment=Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
+                        Column(Modifier.weight(1f).padding(end = 10.dp)) {
                             Text(if(realtime.enabled) "即時監測已啟動" else "即時監測未啟動",color=if(realtime.enabled) cyan else soft,fontWeight=FontWeight.SemiBold)
                             Text("EEW：${realtime.eewStatus}",color=soft,fontSize=14.sp)
                             Text("測站：${realtime.rtsStatus}",color=soft,fontSize=14.sp)
@@ -219,7 +220,7 @@ fun EarthquakeCenterPage(onClose: () -> Unit) {
                 Spacer(Modifier.height(13.dp))
                 SeismicGlass {
                     Row(verticalAlignment=Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
+                        Column(Modifier.weight(1f).padding(end = 10.dp)) {
                             Text("震後報告監看（第三方彙整）",color=white,fontSize=17.sp,fontWeight=FontWeight.Bold)
                             Text("前景每 60 秒嘗試更新；網路與服務延遲不受保證",color=soft,fontSize=14.sp)
                         }
@@ -232,9 +233,10 @@ fun EarthquakeCenterPage(onClose: () -> Unit) {
                 Spacer(Modifier.height(13.dp))
                 SeismicGlass {
                     Row(verticalAlignment=Alignment.CenterVertically) {
-                        Text("公開地震報告（無需授權碼）",color=white,fontWeight=FontWeight.Bold,fontSize=17.sp,modifier=Modifier.weight(1f))
-                        TextButton(onClick = { refresh() }, enabled = !loading) {Icon(Icons.Rounded.Refresh,null,tint=cyan);Text("重新整理",color=cyan,fontSize=14.sp)}
+                        Text("公開地震報告（無需授權碼）",color=white,fontWeight=FontWeight.Bold,fontSize=17.sp,modifier=Modifier.weight(1f).padding(end = 10.dp))
+                        TextButton(onClick = { refresh() }, busy = loading) {if(!loading)Icon(Icons.Rounded.Refresh,null,tint=cyan);Text("重新整理",color=cyan,fontSize=14.sp)}
                     }
+                    Spacer(Modifier.height(8.dp))
                     Text(if(lastChecked!=null) "上次查詢：$lastChecked（臺灣時間，僅代表查詢時間）" else "資料由 ExpTech 公開 API 彙整；非即時速報",color=soft,fontSize=14.sp)
                     if(loading) LinearProgressIndicator(modifier=Modifier.fillMaxWidth().padding(vertical=12.dp),color=cyan)
                     if(error!=null) Text(error ?: "",color=orange,fontSize=14.sp,lineHeight=18.sp)
@@ -294,7 +296,7 @@ fun EarthquakeCenterPage(onClose: () -> Unit) {
                 Spacer(Modifier.height(13.dp))
                 SeismicGlass {
                     Row(verticalAlignment=Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
+                        Column(Modifier.weight(1f).padding(end = 10.dp)) {
                             Text("專屬地震設定中心",color=white,fontSize=17.sp,fontWeight=FontWeight.Bold)
                             Text("一般 · 警報 · 音效 · 關於",color=soft,fontSize=14.sp)
                         }
@@ -316,8 +318,9 @@ fun EarthquakeCenterPage(onClose: () -> Unit) {
 開車：平穩減速、靠安全路邊停車。
 
 沿海：強烈或長時間搖晃停止後，留意官方海嘯警報，必要時前往高處。""",color=soft,fontSize=15.sp,lineHeight=20.sp)
-                    Spacer(Modifier.height(7.dp))
+                    Spacer(Modifier.height(12.dp))
                     TextButton(onClick={uri.openUri("https://scweb.cwa.gov.tw/zh-tw/earthquake/data")}) {Text("前往中央氣象署地震測報中心",color=cyan)}
+                    Spacer(Modifier.height(10.dp))
                     TextButton(onClick={uri.openUri("https://github.com/ExpTechTW/TREM-Lite")}) {Text("參考 TREM-Lite 開源專案",color=cyan)}
                 }
                 Spacer(Modifier.height(13.dp))
@@ -341,10 +344,12 @@ fun EarthquakeCenterPage(onClose: () -> Unit) {
                         Spacer(Modifier.width(8.dp))
                         Text("體驗完整地震預警演練")
                     }
+                    Spacer(Modifier.height(10.dp))
                     Button(onClick={drillOpen=true;haptics?.play(HapticEngine.Event.TAP)},modifier=Modifier.fillMaxWidth()) {
                         Icon(Icons.Rounded.PlayArrow,null);Spacer(Modifier.width(8.dp));Text("開始 12 秒防護演練")
                     }
-                    Row(horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+                    Spacer(Modifier.height(12.dp))
+                    Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                         TextButton(onClick={SeismicSound.play(context,SeismicSound.Kind.DRILL_START)}) { Text("試聽演練音",color=cyan) }
                         TextButton(onClick={SeismicSound.play(context,SeismicSound.Kind.COMPLETE)}) { Text("試聽結束音",color=cyan) }
                         TextButton(onClick={SeismicSound.stop()}) { Text("停止",color=soft) }

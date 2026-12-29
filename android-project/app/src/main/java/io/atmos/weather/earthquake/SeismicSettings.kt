@@ -1,5 +1,7 @@
 package io.atmos.weather.earthquake
 
+import io.atmos.weather.ui.appleFace
+import io.atmos.weather.ui.iosJellyPress
 import io.atmos.weather.ui.brandColor
 
 import androidx.compose.ui.platform.testTag
@@ -397,7 +399,7 @@ fun EarthquakeSettingsPage(onClose: () -> Unit) {
                         }
                         SettingsPanel("測站檢知 · 進階") {
                             Row(Modifier.fillMaxWidth().clickable{stationsOpen=!stationsOpen},verticalAlignment=Alignment.CenterVertically) {
-                                Icon(if(stationsOpen)Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,if(stationsOpen)"收合" else "展開",tint=pale)
+                                io.atmos.weather.ui.MorphIcon(if(stationsOpen)Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,if(stationsOpen)"收合" else "展開",tint=pale)
                             }
                             if(stationsOpen) {
                                 Spacer(Modifier.height(10.dp))
@@ -475,15 +477,15 @@ fun EarthquakeSettingsPage(onClose: () -> Unit) {
         SettingsSwitch(s.title,s.subtitle,checked) {
             checked=it; SeismicAlertPolicy.setAlertEnabled(ctx,s,it)
         }
-        if(checked) Row(Modifier.fillMaxWidth().padding(top=6.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+        if(checked) Row(Modifier.fillMaxWidth().padding(top=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
             val on=MaterialTheme.colorScheme.primary
             Text(if(sound)"提示音：開" else "提示音：靜音",fontSize=14.sp,fontWeight=FontWeight.SemiBold,
-                color=if(sound)MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                modifier=Modifier.clip(RoundedCornerShape(999.dp)).background(if(sound)on else MaterialTheme.colorScheme.onSurface.copy(alpha=.08f))
+                color=io.atmos.weather.ui.inkWithFace(if(sound)MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface),
+                modifier=Modifier.iosJellyPress().appleFace(if(sound)on else io.atmos.weather.ui.plainFace(),sound)
                     .clickable(role=androidx.compose.ui.semantics.Role.Switch){sound=!sound;SeismicAlertPolicy.setSoundEnabled(ctx,s,sound)}
                     .padding(horizontal=12.dp,vertical=7.dp))
             Text("▶ 試聽",fontSize=14.sp,fontWeight=FontWeight.SemiBold,color=ice,
-                modifier=Modifier.clip(RoundedCornerShape(999.dp)).background(ice.copy(alpha=.12f)).clickable(role=androidx.compose.ui.semantics.Role.Button){
+                modifier=Modifier.iosJellyPress().appleFace(io.atmos.weather.ui.plainFace()).clickable(role=androidx.compose.ui.semantics.Role.Button){
                     if(!SeismicPreviewPlayer.play(ctx,s)) android.widget.Toast.makeText(ctx,
                         "無法播放試聽音，請檢查音量及音效資源",android.widget.Toast.LENGTH_SHORT).show()
                 }.padding(horizontal=12.dp,vertical=7.dp))

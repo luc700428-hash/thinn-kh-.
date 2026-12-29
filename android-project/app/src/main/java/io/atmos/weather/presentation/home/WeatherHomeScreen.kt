@@ -651,10 +651,6 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
         }
     }
     // 即時通知: its hazard cards open the official warning page; a rain notification opens the page itself.
-    SideEffect { io.atmos.weather.alerts.LiveNotices.reportRain={wet->
-        // Rain: light, unless a stronger sky is already shown. None: the sky as the forecast has it, without the rain.
-        val kinds=io.atmos.weather.report.WeatherReports.Kind.entries
-        viewModel.reportWeather(if(wet)io.atmos.weather.report.WeatherReports.Kind.DRIZZLE else state.weather?.let{w->kinds.firstOrNull{!it.wet&&it.condition==w.condition}}?:io.atmos.weather.report.WeatherReports.Kind.CLOUDY,30) } }
     SideEffect { io.atmos.weather.alerts.LiveNotices.openHazard={title->openWorkspaceDetail("alerts");alertTitle=title} }
     LaunchedEffect(io.atmos.weather.alerts.LiveNotices.openRequested) {
         if(io.atmos.weather.alerts.LiveNotices.openRequested){io.atmos.weather.alerts.LiveNotices.openRequested=false;clearWorkspaceDetails()
@@ -858,8 +854,7 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                             approachingStorm.takeIf{officialStormActive},recentEarthquake,meltNews.all,news,now,io.atmos.weather.melt.Clock(snapshot?.timeZoneId))
                     }
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                    Row(Modifier.weight(1f).heightIn(min=54.dp).clip(RoundedCornerShape(999.dp))
-                        .background(weatherSky.ink.copy(alpha=.12f)).border(1.dp,weatherSky.ink.copy(alpha=.32f),RoundedCornerShape(999.dp))
+                    Row(Modifier.weight(1f).heightIn(min=54.dp).iosJellyPress().appleFace(weatherSky.ink.copy(alpha=.12f),dark=io.atmos.weather.ui.AppleFace.bright(weatherSky.ink))
                         .clickable {findFirst=true;locationOpen=true}.padding(horizontal=18.dp,vertical=13.dp),verticalAlignment=Alignment.CenterVertically) {
                         Icon(Icons.Rounded.Search,io.atmos.weather.ui.trd("搜尋"),tint=weatherSky.ink,modifier=Modifier.size(22.dp))
                         Spacer(Modifier.width(10.dp))
@@ -1023,8 +1018,7 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                     // Two matching pills on the sky: report the weather here, and edit the page.
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp,Alignment.CenterHorizontally)) {
                         @Composable fun pill(label:String,icon:androidx.compose.ui.graphics.vector.ImageVector,onTap:()->Unit) =
-                            Row(Modifier.iosJellyPress().clip(RoundedCornerShape(999.dp)).background(weatherSky.ink.copy(alpha=.12f))
-                                .border(.7.dp,weatherSky.ink.copy(alpha=.28f),RoundedCornerShape(999.dp))
+                            Row(Modifier.iosJellyPress().appleFace(weatherSky.ink.copy(alpha=.12f),dark=io.atmos.weather.ui.AppleFace.bright(weatherSky.ink))
                                 .clickable(onClick=onTap).padding(horizontal=16.dp,vertical=9.dp),verticalAlignment=Alignment.CenterVertically) {
                                 Icon(icon,null,tint=weatherSky.ink,modifier=Modifier.size(16.dp));Spacer(Modifier.width(6.dp))
                                 Text(label,color=weatherSky.ink,fontSize=15.sp,fontWeight=FontWeight.SemiBold)
@@ -1177,8 +1171,9 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                     settingsPrefs.edit().putFloat("sound_volume",it).putBoolean("sound_enabled",soundOn).apply()
                 }
                 Text(ambientPlayback.value.message,color=White,fontSize=14.sp)
+                Spacer(Modifier.height(8.dp))
                 OutlinedButton(onClick={if(soundPreviewActive)soundPreviewActive=false else {soundRetryToken++;soundPreviewActive=true}},modifier=Modifier.fillMaxWidth()) {
-                    Icon(if(soundPreviewActive)Icons.Rounded.Stop else Icons.Rounded.PlayArrow,null)
+                    io.atmos.weather.ui.MorphIcon(if(soundPreviewActive)Icons.Rounded.Stop else Icons.Rounded.PlayArrow,null)
                     Spacer(Modifier.width(8.dp))
                     Text(if(soundPreviewActive)"停止試聽" else "試聽目前天氣音效 · 8 秒")
                 }
@@ -1294,9 +1289,7 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
 @Composable
 private fun HeaderButton(image: androidx.compose.ui.graphics.vector.ImageVector, description: String, click: ()->Unit) {
     val feedback=LocalHapticEngine.current
-    Box(Modifier.size(48.dp).clip(CircleShape)
-        .background(io.atmos.weather.ui.ThinnOpticalMaterial.raised)
-        .border(1.dp,White.copy(alpha=.42f),CircleShape)
+    Box(Modifier.size(48.dp).iosJellyPress().appleFace(Color.White.copy(alpha=.18f),dark=true)
         .clickable { feedback?.play(HapticEngine.Event.TAP);click() }, contentAlignment=Alignment.Center) {
         Icon(image,contentDescription=io.atmos.weather.ui.trd(description),tint=White,modifier=Modifier.size(19.dp))
     }
@@ -1335,7 +1328,7 @@ private fun HapticSlider(label:String, value:Float, setValue:(Float)->Unit,
 private fun HapticToggle(label:String, checked:Boolean, onChange:(Boolean)->Unit) {
     val feedback=LocalHapticEngine.current
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-        Text(label,color=TextSoft,fontSize=15.sp,modifier=Modifier.weight(1f))
+        Text(label,color=TextSoft,fontSize=15.sp,modifier=Modifier.weight(1f).padding(end = 10.dp))
         Switch(checked=checked,onCheckedChange={onChange(it);feedback?.play(HapticEngine.Event.TAP)})
     }
 }
@@ -1755,7 +1748,7 @@ internal fun ShareTodayButton(weather:WeatherSnapshot,place:String) {
     val ctx=LocalContext.current
     val scope=rememberCoroutineScope()
     var sharing by remember{mutableStateOf(false)}
-    Box(Modifier.size(32.dp).iosJellyPress().clip(RoundedCornerShape(999.dp)).background(HomeInk.tile)
+    Box(Modifier.size(32.dp).iosJellyPress().appleFace(io.atmos.weather.ui.plainFace(),dark=io.atmos.weather.ui.AppleFace.bright(HomeInk.primary))
         .clickable(role=androidx.compose.ui.semantics.Role.Button,onClickLabel="分享今日天氣卡片") {
             if(sharing)return@clickable
             sharing=true

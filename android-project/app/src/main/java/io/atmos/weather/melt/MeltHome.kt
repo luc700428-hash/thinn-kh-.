@@ -1,5 +1,6 @@
 package io.atmos.weather.melt
 
+import io.atmos.weather.ui.appleFace
 import android.content.Context
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
@@ -159,8 +160,8 @@ internal object Alarms {
                     Text(a.title, Modifier.weight(1f).padding(horizontal = 11.dp), color = Color.White, fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, maxLines = 2)
                     if (a.chip != null) Text(a.chip, Modifier.clip(CircleShape).background(Color.White.copy(alpha = .2f)).padding(horizontal = 11.dp, vertical = 4.dp), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
                 Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) { if (a.big != null) { Text(a.big, Modifier.padding(end = 14.dp).widthIn(max = 180.dp), color = Color.White, fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.Bold, maxLines = 1) }; Text(a.text, Modifier.weight(1f), color = Color.White.copy(alpha = .94f), fontSize = 15.sp, lineHeight = 22.sp, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
-                if (a.safe || a.shut || list.size > 1) Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    @Composable fun word(t: String, solid: Boolean, icon: ImageVector?, tap: () -> Unit) = Row(Modifier.iosJellyPress().clip(CircleShape).background(if (solid) Color.White else Color.White.copy(alpha = .18f)).clickable(role = Role.Button, onClick = tap).heightIn(min = 40.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) { val ink = if (solid) Color(0xFF8E1F27) else Color.White; if (icon != null) Icon(icon, null, Modifier.padding(end = 6.dp).size(17.dp), tint = ink); Text(t, color = ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
+                if (a.safe || a.shut || list.size > 1) Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    @Composable fun word(t: String, solid: Boolean, icon: ImageVector?, tap: () -> Unit) = Row(Modifier.iosJellyPress().appleFace(if (solid) Color.White else Color.White.copy(alpha = .18f), dark = !solid).clickable(role = Role.Button, onClick = tap).heightIn(min = 40.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) { val ink = if (solid) Color(0xFF8E1F27) else Color.White; if (icon != null) Icon(icon, null, Modifier.padding(end = 6.dp).size(17.dp), tint = ink); Text(t, color = ink, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
                     if (a.safe) word("報平安", true, Icons.Rounded.Favorite, safe); if (a.shut) word("關閉", !a.safe, null) { shut(a) }
                     if (list.size > 1) { Spacer(Modifier.weight(1f)); Text(say("還有 {n} 個", "n" to list.size - 1), color = Color.White.copy(alpha = .9f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold) } }
             } } } }

@@ -99,7 +99,7 @@ class R102UserRequirements(unittest.TestCase):
         s=self.read('ui/GlassControls.kt')
         self.assertIn('HapticEngine.Event.TAP',s)
         # Shared buttons use the Liquid Glass touch response and springs, and remain ripple-free.
-        self.assertIn('liquidPress(enabled,press',s)
+        self.assertIn('liquidPress(live,press',s)
         self.assertIn('LiquidSprings.snap()',s)
         self.assertIn('indication=null',s)
         motion=self.read('ui/AppleMotion.kt')

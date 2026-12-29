@@ -67,7 +67,7 @@ fun WeatherBriefingSettingsPage(onClose:()->Unit) {
                     Row(verticalAlignment=Alignment.CenterVertically) {
                         Icon(Icons.Rounded.AccessTime,null,tint=azure)
                         Spacer(Modifier.width(9.dp))
-                        Column(Modifier.weight(1f)) {
+                        Column(Modifier.weight(1f).padding(end = 10.dp)) {
                             Text("%02d:%02d".format(Locale.US,slot.hour,slot.minute),fontSize=25.sp,color=ink,fontWeight=FontWeight.Bold)
                             Text(dayNames(slot.weekdays),fontSize=14.sp,color=muted)
                         }
@@ -78,9 +78,9 @@ fun WeatherBriefingSettingsPage(onClose:()->Unit) {
                         Text("下次預計：${next?.time?.format(io.atmos.weather.ui.localDates("MM/dd 週E HH:mm","EEE MM/dd HH:mm")) ?: "未排程"}",
                             fontSize=14.sp,color=azure)
                     }
-                    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                         OutlinedButton(onClick={editing=slot;showAdd=true}) {Text("編輯時間",color=ink,fontSize=14.sp)}
-                        OutlinedButton(onClick=io.atmos.weather.haptics.snapped{change(slots.filterNot{it.id==slot.id})}) {Text("刪除",color=ink,fontSize=14.sp)}
+                        OutlinedButton(onClick={change(slots.filterNot{it.id==slot.id})},danger=true) {Text("刪除",fontSize=14.sp)}
                     }
                 }
             }

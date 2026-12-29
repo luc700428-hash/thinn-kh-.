@@ -71,10 +71,8 @@ fun IOS27RoundControl(label: String, onClick: () -> Unit, modifier: Modifier = M
     val feedback=LocalHapticFeedback.current
     Box(modifier.size(42.dp).graphicsLayer {
             scaleX=scale;scaleY=scale;alpha=if(pressed) .92f else 1f
-        }.semantics { contentDescription=trd(when(label) { "‹" -> "返回"; "×" -> "關閉"; "✓" -> "確認";else -> label }) }.shadow(5.dp,CircleShape,ambientColor=Color.Black.copy(alpha=.08f),spotColor=Color.Black.copy(alpha=.08f)).clip(CircleShape).thinnGlass(rememberAppleReduceTransparency(),21.dp,fill,clear=.32f)
-        .border(0.8.dp, Brush.linearGradient(listOf(Color.White.copy(alpha=.62f),
-            Color.White.copy(alpha=.18f), Color.Transparent)), CircleShape)
-        .thinnSpecularEdge(21.dp)
+        }.semantics { contentDescription=trd(when(label) { "‹" -> "返回"; "×" -> "關閉"; "✓" -> "確認";else -> label }) }
+        .appleFace(if(AppleFace.vivid(fill)||fill.alpha<.95f)fill else AppleFace.plain(fill,foreground),AppleFace.vivid(fill),AppleFace.bright(foreground)&&!AppleFace.vivid(fill))
         .clickable(interactionSource=interaction,indication=io.atmos.weather.ui.PressOrigin) {
             feedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             onClick()

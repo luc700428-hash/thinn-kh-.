@@ -49,7 +49,7 @@ internal class MeltPainter(private val gl: Gl, private val points: MeltPoints) {
         gl.f4(loc("uSun"), o.sun[0], o.sun[1], o.sun[2], o.sun[3]); gl.f4(loc("uYou"), o.you[0], o.you[1], o.you[2], 0f); gl.f4(loc("uStorm"), o.storm[0], o.storm[1], o.storm[2], o.storm[3]); gl.f4(loc("uSea"), o.sea[0], o.sea[1], 0f, 0f); gl.f4(loc("uBody"), o.body[0], o.body[1], o.body[2], o.body[3]); gl.f4(loc("uGleam"), o.gleam[0], o.gleam[1], 0f, 0f); gl.m4(loc("uSky"), o.sky); gl.fv4(loc("uW[0]"), 4, o.waves)
         val two = o.mix > .0005f; count = 0
         fun need(t: (Pose) -> Boolean) = t(o.a) || two && t(o.b)
-            fun draw(g: Int, m: Mesh?, deep: Boolean, big: Float = 1f, part: Float = 1f) { m ?: return; gl.depth(true, deep); gl.i1(loc("uG"), g); gl.f1(loc("uBig"), big); gl.bindVao(m.vao); val n = (m.count * part).toInt(); gl.drawArrays(0, 0, n); count += n }
+        fun draw(g: Int, m: Mesh?, deep: Boolean, big: Float = 1f, part: Float = 1f) { m ?: return; gl.depth(true, deep); gl.i1(loc("uG"), g); gl.f1(loc("uBig"), big); gl.bindVao(m.vao); val n = (m.count * part).toInt(); gl.drawArrays(0, 0, n); count += n }
         val slim = keep < .99f; if (slim && less == null) less = mesh(points.less)
         if (need { it.kind == Pose.SKY } && o.dark > .02f) draw(6, stars, false)
         if (need { it.kind != Pose.SHEET && it.kind != Pose.SKY }) draw(1, sea, false)

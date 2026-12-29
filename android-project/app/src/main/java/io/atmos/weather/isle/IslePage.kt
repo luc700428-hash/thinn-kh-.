@@ -1,5 +1,6 @@
 package io.atmos.weather.isle
 
+import io.atmos.weather.ui.appleFace
 import android.graphics.SurfaceTexture
 import android.view.TextureView
 import androidx.compose.animation.AnimatedContent
@@ -152,7 +153,7 @@ private fun deepTale(l: Island, b: Below, year: List<Quake>, home: Here?): Tale 
         Row(Modifier.fillMaxWidth().statusBarsPadding().displayCutoutPadding().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) { Knob(Icons.Rounded.ChevronLeft, "返回", onClose); Text("光點臺灣", Modifier.weight(1f).padding(horizontal = 12.dp), color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold); Knob(Icons.Rounded.Info, "資料來源") { about = true } }
         if (about) io.atmos.weather.ui.ThinnDialog({ about = false }) { Column(Modifier.widthIn(max = 460.dp).fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(Color(0xFF14181F)).verticalScroll(rememberScrollState()).padding(22.dp), Arrangement.spacedBy(12.dp)) { Text("資料來源", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold); listOf("降雪機率：用該地實際海拔的氣溫、濕度與降水機率推估，資料來自 Open-Meteo。", "四萬兩千個光點，每一點都是臺灣真實的高度。", "溫度、風與雨：中央氣象署的氣象站與雨量站實測。", "地底的板塊：Slab2（Hayes 等人，2018，USGS）。板塊厚度只是示意。", "斷層：GEM 全球活動斷層資料庫與 Shyu 等人（2016），CC BY-SA 4.0；傾斜方向由我們補上。", "地底的深度與地面的高度比例不同，高度放大了 3 倍。", "一年內的地震：USGS。最近一次地震：中央氣象署。", "震波以每秒約 3.5 公里推估，畫面加快 9 倍播放。").forEach { Text(it, color = BlueInk, fontSize = 15.sp, lineHeight = 22.sp) }
             // The words the Copernicus licence asks for.
-            Text(COPERNICUS, color = BlueInk.copy(alpha = .75f), fontSize = 14.sp, lineHeight = 19.sp); Pressable({ about = false }, Modifier.align(Alignment.End).clip(CircleShape).background(Color(0xFF2B7BE0)).padding(horizontal = 24.dp, vertical = 12.dp)) { Text("知道了", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) } } } } }
+            Text(COPERNICUS, color = BlueInk.copy(alpha = .75f), fontSize = 14.sp, lineHeight = 19.sp); Pressable({ about = false }, Modifier.align(Alignment.End).appleFace(Color(0xFF2B7BE0), true).padding(horizontal = 24.dp, vertical = 12.dp)) { Text("知道了", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) } } } } }
 }
 private const val COPERNICUS = "Copernicus DEM GLO-90 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA; all rights reserved."
 @Composable private fun Knob(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, go: () -> Unit) = Pressable(go, Modifier.size(48.dp).clip(CircleShape), label = label) { Glass(Modifier.fillMaxSize()) { Box(Modifier.fillMaxSize(), Alignment.Center) { Icon(icon, null, Modifier.size(25.dp), tint = Color.White) } } }

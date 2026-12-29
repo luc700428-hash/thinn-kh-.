@@ -132,9 +132,9 @@ fun LocalMotionTrace(modifier: Modifier = Modifier) {
     }
     Column(modifier) {
         Row(verticalAlignment=Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("手機動態感測示意", color=Color.White, fontWeight=FontWeight.Bold, fontSize=16.sp)
-                Text("僅顯示本機加速度變化，不是地震觀測站或地震偵測器",color=Color.White.copy(alpha=.68f),fontSize=14.sp,lineHeight=16.sp)
+            Column(Modifier.weight(1f).padding(end = 10.dp)) {
+                Text("手機動態感測示意", color=MaterialTheme.colorScheme.onSurface, fontWeight=FontWeight.Bold, fontSize=16.sp)
+                Text("僅顯示本機加速度變化，不是地震觀測站或地震偵測器",color=MaterialTheme.colorScheme.onSurfaceVariant,fontSize=14.sp,lineHeight=19.sp)
             }
             Switch(checked=enabled,onCheckedChange={enabled=it; if (!it) trace.clear()})
         }
@@ -242,7 +242,7 @@ fun EarthquakeSafetyDrill(onClose: () -> Unit) {
                 Text(if(secondsLeft>0) "演示剩餘 $secondsLeft 秒" else "演示結束 · 做好防震準備",color=Color.White,fontSize=15.sp,
                     modifier=Modifier.padding(12.dp))
                 Row(verticalAlignment=Alignment.CenterVertically) {
-                    Text("語音朗讀動作",color=Color.White.copy(alpha=.8f),fontSize=15.sp,modifier=Modifier.weight(1f))
+                    Text("語音朗讀動作",color=Color.White.copy(alpha=.8f),fontSize=15.sp,modifier=Modifier.weight(1f).padding(end = 10.dp))
                     Switch(checked=voiceEnabled,onCheckedChange={voiceEnabled=it})
                 }
                 Spacer(Modifier.weight(1f))

@@ -1,5 +1,6 @@
 package io.atmos.weather.report
 
+import io.atmos.weather.ui.appleFace
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
@@ -44,12 +45,11 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun WeatherReportPill(reported: Boolean, ink: Color, onClick: () -> Unit) {
     val text = if (reported) "已回報" else "回報"
-    Row(Modifier.clip(RoundedCornerShape(999.dp)).iosJellyPress()
-        .thinnGlass(rememberAppleReduceTransparency(), 999.dp, MaterialTheme.colorScheme.surface, clear = .28f)
+    Row(Modifier.iosJellyPress().appleFace(if (io.atmos.weather.ui.AppleFace.bright(ink)) Color.White.copy(alpha = .16f) else Color.White.copy(alpha = .82f), dark = io.atmos.weather.ui.AppleFace.bright(ink))
         .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 10.dp, vertical = 4.dp)
         .semantics { contentDescription = if (reported) "已回報目前天氣，點一下修改" else "天氣不對嗎？回報目前天氣" },
         verticalAlignment = Alignment.CenterVertically) {
-        Icon(if (reported) Icons.Rounded.CheckCircle else Icons.Rounded.Campaign, null, Modifier.size(14.dp), tint = ink)
+        io.atmos.weather.ui.MorphIcon(if (reported) Icons.Rounded.CheckCircle else Icons.Rounded.Campaign, null, Modifier.size(14.dp), tint = ink)
         Spacer(Modifier.width(4.dp))
         Text(text, color = ink, fontSize = 14.sp, fontWeight = FontWeight.Medium)
     }

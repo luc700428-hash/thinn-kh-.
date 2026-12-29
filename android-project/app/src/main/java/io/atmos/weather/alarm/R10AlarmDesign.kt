@@ -277,9 +277,7 @@ fun R10AlarmEditor(initial:WeatherAlarm?,onClose:()->Unit,onDelete:(WeatherAlarm
                 }
                 if(initial!=null) {
                     Spacer(Modifier.height(10.dp))
-                    Text("刪除此鬧鐘",color=Color(0xFFFF7D82),fontSize=17.sp,textAlign=TextAlign.Center,
-                        modifier=Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(group)
-                            .clickable(onClick=io.atmos.weather.haptics.snapped{finishSheet {onDelete(initial)}}).padding(17.dp))
+                    io.atmos.weather.ui.WordButton("刪除此鬧鐘", Modifier.fillMaxWidth(), danger = true, night = true) {finishSheet {onDelete(initial)}}
                 }
             }
         }
@@ -313,9 +311,8 @@ fun R10AlarmEditor(initial:WeatherAlarm?,onClose:()->Unit,onDelete:(WeatherAlarm
                     SamsungTtsSelector.preview(ctx) { result -> ttsPreview=result }
                 }.padding(vertical=14.dp))
             Text(ttsPreview,color=secondary,fontSize=14.sp)
-            Spacer(Modifier.height(8.dp))
-            Text("完成",fontSize=16.sp,color=amber,modifier=Modifier.align(Alignment.End)
-                .clickable {ttsOptions=false}.padding(12.dp))
+            Spacer(Modifier.height(12.dp))
+            io.atmos.weather.ui.WordButton("完成", Modifier.align(Alignment.End), ink = amber, night = true) {ttsOptions=false}
         }
     }
     if(choosing) R10RingtonePicker(selected=uri,onChoose={uri=it;choosing=false},onClose={choosing=false},voiceSettings={

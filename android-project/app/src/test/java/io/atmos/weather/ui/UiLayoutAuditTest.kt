@@ -61,7 +61,8 @@ abstract class UiLayoutAuditFixture : WeatherInformationRenderingFixture() {
         // With the strip open the weather page waits underneath, covered: only what is on the strip can be read.
         val strip = nodes(view).firstOrNull { it.config.contains(SemanticsProperties.TestTag) && it.config[SemanticsProperties.TestTag] == "melt-strip" }
         val all = if (strip == null) nodes(view) else nodes(view).filter { n -> ancestors(n).any { it.id == strip.id } }
-        val texts = all.filter { it.config.contains(SemanticsProperties.Text) && label(it).isNotBlank() }
+        // A row a list keeps for the next one stays where it last was, but is not on the page.
+        val texts = all.filter { it.config.contains(SemanticsProperties.Text) && it.layoutInfo.isPlaced && label(it).isNotBlank() }
         for (n in texts) {
             val l = layoutOf(n) ?: continue
             // A box squeezed to almost nothing is an expand/collapse animation in progress, not a layout.
@@ -78,6 +79,7 @@ abstract class UiLayoutAuditFixture : WeatherInformationRenderingFixture() {
             if (b.width <= 0f || b.height <= 0f) continue
             if (!inHorizontalScroll(n) && (n.boundsInRoot.left < -1f || n.boundsInRoot.right > windowWidth + 1f)) into += "$screen · 超出螢幕：「$t」"
         }
+        ButtonGaps.tooClose(all, 1f, ::visible).forEach { into += "$screen · $it" }
         // Two texts on top of each other (not one inside the other's container).
         // The floating tab bar sits over the page on purpose (content scrolls beneath it).
         fun inTabBar(n: SemanticsNode) = (listOf(n) + ancestors(n)).any { it.config.contains(SemanticsProperties.Role) && it.config[SemanticsProperties.Role] == androidx.compose.ui.semantics.Role.Tab }
@@ -110,6 +112,8 @@ abstract class UiLayoutAuditFixture : WeatherInformationRenderingFixture() {
             val range = node.config[SemanticsProperties.VerticalScrollAxisRange]
             if (range.value() >= range.maxValue() - 1f) break
             node.config[SemanticsActions.ScrollBy].action!!.invoke(0f, windowHeight * .75f)
+            // The list glides there: measured once it lies still, not on its way.
+            var was = Float.NaN; for (wait in 0 until 12) { pump(view).recycle(); val at = nodes(view).firstOrNull { it.id == id }?.config?.get(SemanticsProperties.VerticalScrollAxisRange)?.value?.invoke() ?: break; if (at == was) break; was = at }
             pump(view).recycle(); check(view, "$screen↓$step", into); shot(view, "$screen-$step")
         }
     }

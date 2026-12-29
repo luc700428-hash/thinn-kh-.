@@ -737,9 +737,9 @@ fun SatelliteViewer(latitude: Double, longitude: Double, onClose: () -> Unit, mo
             }
         }
 
-        Column(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            MapRoundButton(Icons.Rounded.Add, "放大", { glide((pxPerKm * 1.5).coerceAtMost(5.0)) })
-            MapRoundButton(Icons.Rounded.Remove, "縮小", { if (size.width > 0) glide((pxPerKm / 1.5).coerceAtLeast(size.width / (70.0 * 111.2 * COS))) })
+        Column(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            io.atmos.weather.ui.AppleZoom({ glide((pxPerKm * 1.5).coerceAtMost(5.0)) }, { if (size.width > 0) glide((pxPerKm / 1.5).coerceAtLeast(size.width / (70.0 * 111.2 * COS))) },
+                wide = MapChrome.ButtonSize, fill = MapChrome.Glass, ink = Color.White)
             MapRoundButton(Icons.Rounded.MyLocation, "回到所在地", { if (size.width > 0) glide(size.width / (28.0 * 111.2 * COS), longitude.coerceIn(80.0, 170.0), latitude.coerceIn(-10.0, 55.0)) })
         }
 

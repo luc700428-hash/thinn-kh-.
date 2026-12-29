@@ -159,13 +159,11 @@ internal fun LiquidSegmented(labels: List<String>, selected: Int, onSelect: (Int
         }
         // The resting pill: on request the very drop of the Dock (tinted glass with its own light and rim) …
         if (dock) AppleLiquidDockPaint(selected, labels.size, dragging, 0f, reduce, darkBackdrop = dark, engaged = lift.targetValue > .5f, reduceTransparency = opaque, position = x.value)
-        // … otherwise a flat selection tint, giving way to the lens while held.
-        else Canvas(Modifier.fillMaxSize()) {
+        // … otherwise a raised white piece, giving way to the lens while held.
+        else { val face = remember { AppleFacePainter() }; Canvas(Modifier.fillMaxSize()) {
             val r = lensRect(size.width, size.height)
-            val pillA = (1f - lift.value * 2f).coerceIn(0f, 1f)
-            if (pillA > .01f) drawRoundRect(LiquidMaterial.segmentSelection(dark).copy(alpha = LiquidMaterial.segmentSelection(dark).alpha * pillA),
-                r.topLeft, r.size, CornerRadius(r.minDimension / 2))
-        }
+            with(face) { face(r, r.minDimension / 2, AppleFace.chosen(dark), false, dark, shown = (1f - lift.value * 2f).coerceIn(0f, 1f)) }
+        } }
         // Labels, refracted by the lifted lens on Android 13+.
         Row(Modifier.fillMaxSize().padding(inset).selectableGroup().graphicsLayer {
             renderEffect = if (android.os.Build.VERSION.SDK_INT < 33) null else optics?.let { o ->
@@ -180,7 +178,7 @@ internal fun LiquidSegmented(labels: List<String>, selected: Int, onSelect: (Int
                 Box(Modifier.weight(1f).fillMaxHeight().selectable(selected = chosen, role = Role.Tab, onClick = {
                     if (!chosen) { haptics?.play(HapticEngine.Event.TAP); select(index) }
                 }).graphicsLayer { val s = 1f + .035f * lensOver; scaleX = s; scaleY = s }, contentAlignment = androidx.compose.ui.Alignment.Center) {
-                    Text(label, color = if (lensOver > .5f) palette.primary else palette.onSurface, fontSize = 14.sp,
+                    Text(label, color = if (lensOver > .5f || chosen && !dock && !dark) palette.primary else palette.onSurface, fontSize = 14.sp,
                         fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal)
                 }
             }

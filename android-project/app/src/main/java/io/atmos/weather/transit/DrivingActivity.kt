@@ -1,5 +1,7 @@
 package io.atmos.weather.transit
 
+import io.atmos.weather.ui.appleFace
+import io.atmos.weather.ui.iosJellyPress
 import io.atmos.weather.ui.locale
 
 import android.Manifest
@@ -117,8 +119,7 @@ fun DrivingScreen(pip: Boolean, onExit: () -> Unit, onFloat: () -> Unit) {
                     Text("需要精確位置", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                     Text("駕車模式用 GPS 算時速、找前方的測速照相。", color = Color.White.copy(alpha = .7f), fontSize = 15.sp)
                     Spacer(Modifier.height(12.dp))
-                    Text("允許位置", color = Color.Black, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clip(RoundedCornerShape(99.dp))
-                        .background(Color.White).clickable { ask.launch(Manifest.permission.ACCESS_FINE_LOCATION) }.padding(horizontal = 20.dp, vertical = 10.dp))
+                    Text("允許位置", color = Color.Black, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.iosJellyPress().appleFace(Color.White, dark = false).clickable { ask.launch(Manifest.permission.ACCESS_FINE_LOCATION) }.padding(horizontal = 20.dp, vertical = 10.dp))
                 } else if (drive == null) Column(Modifier.fillMaxWidth().padding(top = 60.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("正在等待 GPS 訊號…", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
                     Text("請到看得到天空的地方，通常幾秒到半分鐘。", color = Color.White.copy(alpha = .65f), fontSize = 15.sp)
@@ -134,7 +135,7 @@ private fun DriveRound(icon: androidx.compose.ui.graphics.vector.ImageVector, la
 
 @Composable
 private fun DriveRound(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, active: Boolean, onClick: () -> Unit) {
-    Box(Modifier.size(46.dp).clip(CircleShape).background(if (active) Color.White else Color.White.copy(alpha = .12f)).clickable(onClickLabel = label, onClick = onClick),
+    Box(Modifier.size(46.dp).iosJellyPress().appleFace(if (active) Color.White else Color.White.copy(alpha = .14f), dark = !active).clickable(onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center) { Icon(icon, label, Modifier.size(23.dp), tint = if (active) Color.Black else Color.White) }
 }
 
@@ -162,15 +163,15 @@ private fun DriveSoundSheet(onClose: () -> Unit) {
             .background(Color(0xFF1C1C1E)).clickable(enabled = false) {}.navigationBarsPadding().verticalScroll(rememberScrollState()).padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("播報、提示音與地圖", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                Text("試聽", color = Color(0xFF64D2FF), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clip(RoundedCornerShape(99.dp)).clickable {
+                Text("播報、提示音與地圖", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(end = 10.dp))
+                io.atmos.weather.ui.WordButton("試聽", ink = Color(0xFF64D2FF), night = true) {
                     player[0]?.play(s.chime.sound)
                     tts[0]?.let { t -> runCatching { t.language = io.atmos.weather.ui.I18n.locale; t.setSpeechRate(s.pace.rate); t.setPitch(s.pitch.pitch)
                         player[0]?.let { p -> t.setAudioAttributes(p.attributesForSpeech) }
                         t.speak(io.atmos.weather.ui.I18n.t("前方五百公尺，固定測速，速限一百"), android.speech.tts.TextToSpeech.QUEUE_ADD, null, "test") } }
-                }.padding(horizontal = 10.dp, vertical = 4.dp))
+                }
                 Spacer(Modifier.width(6.dp))
-                Text("完成", color = Color(0xFFFFD60A), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable(onClick = onClose).padding(6.dp))
+                io.atmos.weather.ui.WordButton("完成", ink = Color(0xFFFFD60A), night = true, onClick = onClose)
             }
             SoundChoice("播報方式", DriveSound.Style.entries.map { it.label }, s.style.ordinal) { set(s.copy(style = DriveSound.Style.entries[it])) }
             Text(when (s.style) {
@@ -203,8 +204,8 @@ private fun SoundChoice(title: String, options: List<String>, selected: Int, onP
         Row(Modifier.fillMaxWidth().horizontalScrollIfNeeded(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             options.forEachIndexed { i, o ->
                 val on = i == selected
-                Text(o, color = if (on) Color.Black else Color.White, fontSize = 15.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
-                    modifier = Modifier.clip(RoundedCornerShape(99.dp)).background(if (on) Color(0xFFFFD60A) else Color.White.copy(alpha = .12f))
+                Text(o, color = io.atmos.weather.ui.inkWithFace(if (on) Color.Black else Color.White), fontSize = 15.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
+                    modifier = Modifier.iosJellyPress().appleFace(if (on) Color(0xFFFFD60A) else Color.White.copy(alpha = .12f), on, dark = true)
                         .clickable { onPick(i) }.padding(horizontal = 13.dp, vertical = 8.dp))
             }
         }

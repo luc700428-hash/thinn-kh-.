@@ -1,5 +1,6 @@
 package io.atmos.weather.earthquake
 
+import io.atmos.weather.ui.appleFace
 import androidx.compose.animation.animateContentSize
 import io.atmos.weather.ui.ThinnOpticalMaterial
 import androidx.compose.foundation.background
@@ -71,7 +72,7 @@ import io.atmos.weather.ui.iosJellyPress
         Row(verticalAlignment=Alignment.CenterVertically) {
             Icon(Icons.Rounded.History,null,tint=palette.primary)
             Spacer(Modifier.width(8.dp))
-            Text("地震回放",color=palette.onSurface,fontSize=20.sp,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
+            Text("地震回放",color=palette.onSurface,fontSize=20.sp,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f).padding(end = 10.dp))
             GlassOutlinedButton(onClick=onRandom,enabled=candidates.isNotEmpty()&&!busy,
                 contentPadding=PaddingValues(horizontal=12.dp,vertical=8.dp)) {
                 Icon(Icons.Rounded.Shuffle,null,Modifier.size(18.dp))
@@ -125,7 +126,7 @@ import io.atmos.weather.ui.iosJellyPress
                     maxLines=2,overflow=TextOverflow.Ellipsis)
                 Text(report?.let{reportTime(it,"yyyy/MM/dd HH:mm:ss")}?:"",color=palette.onSurfaceVariant,fontSize=15.sp)
             }
-            Box(Modifier.size(40.dp).clip(CircleShape).background(palette.onSurface.copy(alpha=.07f)).clickable(role=Role.Button,onClick=onStop)
+            Box(Modifier.size(40.dp).iosJellyPress().appleFace(io.atmos.weather.ui.plainFace()).clickable(role=Role.Button,onClick=onStop)
                 .semantics{contentDescription=io.atmos.weather.ui.trd(if(drill!=null)"結束演練" else "結束回放")},contentAlignment=Alignment.Center) {
                 Icon(Icons.Rounded.Close,null,tint=palette.onSurfaceVariant)
             }
@@ -147,10 +148,10 @@ import io.atmos.weather.ui.iosJellyPress
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(ThinnOpticalMaterial.surface).padding(14.dp),
             verticalArrangement=Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment=Alignment.CenterVertically) {
-                Box(Modifier.size(56.dp).clip(CircleShape).background(palette.primary).clickable(role=Role.Button,onClick=onToggle)
+                Box(Modifier.size(56.dp).iosJellyPress().appleFace(palette.primary,true).clickable(role=Role.Button,onClick=onToggle)
                     .semantics{contentDescription=io.atmos.weather.ui.trd(if(playing)"暫停回放" else "播放回放")},contentAlignment=Alignment.Center) {
                     androidx.compose.animation.Crossfade(playing,animationSpec=androidx.compose.animation.core.tween(180),label="播放鍵形變") {p->
-                        Icon(if(p)Icons.Rounded.Pause else Icons.Rounded.PlayArrow,null,tint=palette.onPrimary,modifier=Modifier.size(30.dp))
+                        io.atmos.weather.ui.MorphIcon(if(p)Icons.Rounded.Pause else Icons.Rounded.PlayArrow,null,tint=palette.onPrimary,modifier=Modifier.size(30.dp))
                     }
                 }
                 Spacer(Modifier.width(14.dp))
@@ -171,10 +172,10 @@ import io.atmos.weather.ui.iosJellyPress
                 Spacer(Modifier.weight(1f))
                 listOf(1f,2f,4f).forEach{s->
                     val on=s==speed
-                    Box(Modifier.height(38.dp).clip(RoundedCornerShape(999.dp)).background(if(on)palette.primary else palette.onSurface.copy(alpha=.07f))
+                    Box(Modifier.height(38.dp).iosJellyPress().appleFace(if(on)palette.primary else io.atmos.weather.ui.plainFace(),on)
                         .clickable(role=Role.RadioButton){onSpeed(s)}.semantics{contentDescription=io.atmos.weather.ui.trd("${s.toInt()} 倍速")}
                         .padding(horizontal=13.dp),contentAlignment=Alignment.Center) {
-                        Text("${s.toInt()}×",color=if(on)palette.onPrimary else palette.onSurface,fontSize=15.sp,fontWeight=FontWeight.SemiBold)
+                        Text("${s.toInt()}×",color=io.atmos.weather.ui.inkWithFace(if(on)palette.onPrimary else palette.onSurface),fontSize=15.sp,fontWeight=FontWeight.SemiBold)
                     }
                 }
                 if(onVoice!=null)RoundTool(Icons.Rounded.RecordVoiceOver,"重播語音",true,onVoice)
@@ -219,7 +220,7 @@ import io.atmos.weather.ui.iosJellyPress
 
 @Composable private fun RoundTool(icon:androidx.compose.ui.graphics.vector.ImageVector,label:String,enabled:Boolean,onClick:()->Unit) {
     val palette=MaterialTheme.colorScheme
-    Box(Modifier.size(40.dp).clip(CircleShape).background(palette.onSurface.copy(alpha=.07f))
+    Box(Modifier.size(40.dp).iosJellyPress().appleFace(io.atmos.weather.ui.plainFace())
         .clickable(enabled=enabled,role=Role.Button,onClick=onClick).semantics{contentDescription=io.atmos.weather.ui.trd(label)},contentAlignment=Alignment.Center) {
         Icon(icon,null,tint=if(enabled)palette.onSurface else palette.onSurface.copy(alpha=.3f),modifier=Modifier.size(22.dp))
     }
@@ -256,12 +257,12 @@ import io.atmos.weather.ui.iosJellyPress
         AnimatedVisibility(customOpen) {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(palette.onSurface.copy(alpha=.05f)).padding(12.dp),
                 verticalArrangement=Arrangement.spacedBy(10.dp)) {
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                     SeismicSimulation.Place.entries.forEach{p->
                         val on=p==place
-                        Box(Modifier.height(38.dp).clip(RoundedCornerShape(99.dp)).background(if(on)palette.primary else palette.onSurface.copy(alpha=.07f))
+                        Box(Modifier.height(38.dp).iosJellyPress().appleFace(if(on)palette.primary else io.atmos.weather.ui.plainFace(),on)
                             .clickable(role=Role.RadioButton){place=p}.padding(horizontal=14.dp),contentAlignment=Alignment.Center) {
-                            Text(p.label,color=if(on)palette.onPrimary else palette.onSurface,fontSize=15.sp,maxLines=1)
+                            Text(p.label,color=io.atmos.weather.ui.inkWithFace(if(on)palette.onPrimary else palette.onSurface),fontSize=15.sp,maxLines=1)
                         }
                     }
                 }

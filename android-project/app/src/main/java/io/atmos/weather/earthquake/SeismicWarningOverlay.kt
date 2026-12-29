@@ -168,7 +168,7 @@ fun SeismicWarningOverlay(incident:EewIncident,replay:Boolean,userCounty:String?
                 }
             }
             Column(Modifier.fillMaxSize().graphicsLayer{alpha=reveal;scaleX=reveal;scaleY=reveal}.testTag("seismic-warning-summary")){
-                Row(Modifier.fillMaxWidth().padding(horizontal=14.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
+                Row(Modifier.fillMaxWidth().padding(start=14.dp,end=14.dp,top=6.dp,bottom=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
                     Box(Modifier.size(12.dp).graphicsLayer{val b=if(reduce||replay||simulation)1f else .55f+.45f*kotlin.math.sin((frameNow.value%1100L)/1100f*6.2832f);alpha=b;scaleX=.8f+.2f*b;scaleY=.8f+.2f*b}
                         .clip(androidx.compose.foundation.shape.CircleShape).background(accent))
                     Column(Modifier.weight(1f)){
@@ -225,7 +225,7 @@ fun SeismicWarningOverlay(incident:EewIncident,replay:Boolean,userCounty:String?
                 }
                 Row(Modifier.fillMaxWidth().background(palette.surface).drawBehind{drawRect(accent,size=androidx.compose.ui.geometry.Size(size.width,2.dp.toPx()))}.padding(horizontal=14.dp,vertical=8.dp),
                     verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
-                    Text("趴下 · 掩護 · 穩住",fontSize=16.sp,lineHeight=22.sp,fontWeight=FontWeight.Bold,color=palette.onSurface,modifier=Modifier.weight(1f))
+                    Text("趴下 · 掩護 · 穩住",fontSize=16.sp,lineHeight=22.sp,fontWeight=FontWeight.Bold,color=palette.onSurface,modifier=Modifier.weight(1f).padding(end = 10.dp))
                     Button(onClick=onClose,modifier=Modifier.width(((if(simulation||replay)4 else 3)*14f*LocalDensity.current.fontScale+44f).dp).heightIn(min=48.dp).testTag("seismic-warning-dismiss")
                         .semantics{contentDescription=io.atmos.weather.ui.trd(if(simulation)"結束模擬演練" else if(replay)"結束歷史回放" else "我已採取避難措施")},
                         colors=ButtonDefaults.buttonColors(containerColor=if(simulation||replay)palette.primary else palette.error,contentColor=if(simulation||replay)palette.onPrimary else palette.onError)){

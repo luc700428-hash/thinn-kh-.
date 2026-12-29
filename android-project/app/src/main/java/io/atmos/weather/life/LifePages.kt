@@ -153,31 +153,23 @@ internal fun NotifyBanner() {
 @Composable
 internal fun Chips(labels: List<String>, selected: Set<String>, onToggle: (String) -> Unit) {
     @OptIn(ExperimentalLayoutApi::class)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         labels.forEach { l -> GlassChip(l, l in selected) { onToggle(l) } }
     }
 }
 
-/** A Liquid Glass capsule: clear glass with the sun-lit rim and a bloom under the finger; tinted when chosen. */
+/** A small capsule to choose with; coloured when chosen. */
 @Composable
 internal fun GlassChip(label: String, on: Boolean, ink: Color? = null, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val dark = scheme.background.red < .5f
-    val opaque = rememberAppleReduceTransparency()
-    val light = GlassLight.current(follow = !opaque)
-    val touch = remember { GlassTouch() }
-    val fill by androidx.compose.animation.animateColorAsState(
-        if (on) BrandPalette.selection else when (ink?.let { it.red + it.green + it.blue > 1.5f }) {
+    val fill = if (on) BrandPalette.selection else when (ink?.let { it.red + it.green + it.blue > 1.5f }) {
             // Over the sky the capsule tints against the ink: dark glass under white text, light under dark.
             true -> Color.Black.copy(alpha = .22f); false -> Color.White.copy(alpha = .6f)
-            null -> if (dark) Color.White.copy(alpha = .08f) else Color.White.copy(alpha = .62f)
-        },
-        androidx.compose.animation.core.tween(220, easing = AppleMotion.fluid), label = "玻璃膠囊")
-    Text(label, color = if (on) Color.White else ink ?: scheme.onSurface, fontSize = 15.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium,
-        modifier = Modifier.iosJellyPress().clip(RoundedCornerShape(999.dp))
-            .thinnBackdrop(opaque, 999.dp).background(fill)
-            .glassTouchTracker(touch)
-            .liquidGlassSurface(999.dp, { if (touch.point.isSpecified) 1f else 0f }, touch, dark, light)
+            null -> io.atmos.weather.ui.plainFace()
+        }
+    Text(label, color = io.atmos.weather.ui.inkWithFace(if (on) Color.White else ink ?: scheme.onSurface), fontSize = 15.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium,
+        modifier = Modifier.iosJellyPress().appleFace(fill, on, ink?.let { io.atmos.weather.ui.AppleFace.bright(it) } ?: dark)
             .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp, vertical = 9.dp))
 }
 
@@ -421,16 +413,13 @@ internal fun RuleEditor(start: WeatherRules.Rule, onDismiss: () -> Unit, onSave:
                     GlassSlider(c.value2.toFloat().coerceIn(range.start, range.endInclusive), { v -> update { it.copy(value2 = v.toDouble()) } },
                         Modifier.fillMaxWidth(), valueRange = range, steps = c.metric.steps)
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                    if (r.conditions.size < 8) Text("複製", color = scheme.primary, fontSize = 14.sp,
-                        modifier = Modifier.clickable { r = r.copy(conditions = r.conditions.take(i + 1) + c + r.conditions.drop(i + 1)) }.padding(vertical = 4.dp))
-                    if (r.conditions.size > 1) Text("移除這個條件", color = ThinnDesignTokens.critical, fontSize = 14.sp,
-                        modifier = Modifier.clickable { r = r.copy(conditions = r.conditions.filterIndexed { j, _ -> j != i }) }.padding(vertical = 4.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (r.conditions.size < 8) io.atmos.weather.ui.WordButton("複製", ink = scheme.primary) { r = r.copy(conditions = r.conditions.take(i + 1) + c + r.conditions.drop(i + 1)) }
+                    if (r.conditions.size > 1) io.atmos.weather.ui.WordButton("移除這個條件", danger = true) { r = r.copy(conditions = r.conditions.filterIndexed { j, _ -> j != i }) }
                 }
             }
         }
-        if (r.conditions.size < 8) Text("＋ 再加一個條件", color = scheme.primary, fontSize = 16.sp,
-            modifier = Modifier.clickable { r = r.copy(conditions = r.conditions + WeatherRules.Condition(WeatherRules.Metric.WIND, WeatherRules.Op.BELOW, 4.0)) }.padding(vertical = 8.dp))
+        if (r.conditions.size < 8) io.atmos.weather.ui.WordButton("＋ 再加一個條件", ink = scheme.primary) { r = r.copy(conditions = r.conditions + WeatherRules.Condition(WeatherRules.Metric.WIND, WeatherRules.Op.BELOW, 4.0)) }
 
         // ---- 就
         Heading("就")
@@ -528,7 +517,7 @@ private fun PressureAlertCard(on: Boolean, onToggle: (Boolean) -> Unit, kinds: S
                     .graphicsLayer { rotationZ = if (reduce) 0f else (1f - lit) * -14f })
             }
             Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f)) {
+            Column(Modifier.weight(1f).padding(end = 10.dp)) {
                 Text("氣壓急降時提醒我", color = palette.onSurface, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                 Text(if (on) "已開啟，會在變化前通知你" else "關閉中", color = if (on) orange else palette.onSurfaceVariant, fontSize = 14.sp)
             }

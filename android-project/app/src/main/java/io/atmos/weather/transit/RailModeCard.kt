@@ -195,21 +195,18 @@ fun RailModeCard(trip: RailMode.Trip?, ink: Color, onCar: (() -> Unit)? = null) 
             }
             if (!t.confident && !confirmed) {
                 Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Text("是，我在搭火車", color = MaterialTheme.colorScheme.primary, fontSize = 15.sp, fontWeight = FontWeight.Medium,
-                        modifier = Modifier.clickable { confirmed = true }.padding(vertical = 6.dp))
-                    if (onCar != null) Text("我在開車", color = ink.copy(alpha = .85f), fontSize = 15.sp, fontWeight = FontWeight.Medium,
-                        modifier = Modifier.clickable { onCar() }.padding(vertical = 6.dp))
-                    Text("不是", color = ink.copy(alpha = .7f), fontSize = 15.sp,
-                        modifier = Modifier.clickable {
+                @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    io.atmos.weather.ui.WordButton("是，我在搭火車", ink = MaterialTheme.colorScheme.primary) { confirmed = true }
+                    if (onCar != null) io.atmos.weather.ui.WordButton("我在開車", ink = ink.copy(alpha = .85f)) { onCar() }
+                    io.atmos.weather.ui.WordButton("不是", ink = ink.copy(alpha = .7f)) {
                             dismissedUntil = System.currentTimeMillis() + 30 * 60_000L
                             prefs.edit().putLong("rail_dismissed_until", dismissedUntil).apply()
-                        }.padding(vertical = 6.dp))
+                        }
                 }
             }
-            Spacer(Modifier.height(6.dp))
-            Text("打開搭車中畫面 · 班次與下車提醒", color = MaterialTheme.colorScheme.primary, fontSize = 15.sp, fontWeight = FontWeight.Medium,
-                modifier = Modifier.clickable { TrainActivity.open(context) }.padding(vertical = 6.dp))
+            Spacer(Modifier.height(10.dp))
+            io.atmos.weather.ui.WordButton("打開搭車中畫面 · 班次與下車提醒", ink = MaterialTheme.colorScheme.primary) { TrainActivity.open(context) }
         }
     }
 }

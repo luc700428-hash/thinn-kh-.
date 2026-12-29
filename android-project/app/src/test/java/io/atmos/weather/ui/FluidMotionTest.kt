@@ -111,4 +111,14 @@ class FluidMotionTest {
         val (bx, by) = RadarMotionField.inverse(dx, dy, columns, rows, step)
         for (i in bx.indices) { assertEquals(-6f, bx[i], 1e-3f); assertEquals(3f, by[i], 1e-3f) }
     }
+
+    /** In flight a page hovers: it casts a shadow, catches the light and is round; under the finger and once it lies there it is flat, so nothing dark ever stands in its place. */
+    @Test fun aPageHoversOnlyWhileItFlies() {
+        assertEquals(0f,FluidMotion.lift(0f,0f),0f);assertEquals(0f,FluidMotion.lift(.08f,0f),1e-4f);assertEquals(0f,FluidMotion.lift(1f,0f),1e-4f);assertTrue(FluidMotion.lift(.5f,0f)>.95f)
+        assertTrue(FluidMotion.lift(1f,.4f)>.6f)
+        var last=0f;for(n in 0..200){val l=FluidMotion.lift(n/200f,0f);assertTrue("$n",kotlin.math.abs(l-last)<.06f);last=l}
+        val box=androidx.compose.ui.geometry.Rect(300f,1500f,420f,1620f)
+        val half=FluidMotion.pose(.6f,box,1080f,2400f,3f);assertTrue(half.corners.most>=60f)
+        assertEquals(0f,FluidMotion.pose(1f,box,1080f,2400f,3f).corners.most,0f)
+    }
 }

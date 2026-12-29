@@ -138,7 +138,7 @@ import java.time.format.DateTimeFormatter
                     }
                 }
                 AnimatedVisibility(searchingMode) {
-                    Text("取消",color=palette.primary,fontSize=17.sp,modifier=Modifier.clip(RoundedCornerShape(10.dp)).clickable{query="";focus.clearFocus()}.padding(horizontal=10.dp,vertical=10.dp))
+                    WordButton("取消", ink = palette.primary) {query="";focus.clearFocus()}
                 }
             }
             if(query.isNotBlank()) {
@@ -203,7 +203,7 @@ import java.time.format.DateTimeFormatter
     Row(Modifier.fillMaxWidth().padding(start=4.dp,top=10.dp),verticalAlignment=Alignment.CenterVertically) {
         Text(title,color=p.onSurface,fontSize=20.sp,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
         hint?.let{Text(it,color=p.onSurfaceVariant,fontSize=14.sp)}
-        action?.let{Text(it,color=p.primary,fontSize=15.sp,modifier=Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick=io.atmos.weather.haptics.snapped(onAction)).padding(horizontal=8.dp,vertical=4.dp))}
+        action?.let{WordButton(it, ink = p.primary, onClick = io.atmos.weather.haptics.snapped(onAction))}
     }
 }
 
@@ -338,7 +338,7 @@ private fun Modifier.skyDecoration(sky:PlaceSky,seed:Int):Modifier=drawBehind {
 
 /** Earlier searches, then well-known places: one tap fills the search. */
 @Composable private fun SearchSuggestions(history:List<String>,onPick:(String)->Unit,onClear:()->Unit) {
-    Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
         if(history.isNotEmpty()) {
             SectionTitle("最近搜尋",action="清除",onAction=onClear)
             ChipRow(history,Icons.Rounded.History,raw=true,onPick)
@@ -352,9 +352,9 @@ private fun Modifier.skyDecoration(sky:PlaceSky,seed:Int):Modifier=drawBehind {
     val p=MaterialTheme.colorScheme
     // Edge to edge, so the first chip is never cut by the list's padding.
     LazyRow(Modifier.fillMaxWidth().layout{m,c->val pl=m.measure(c.copy(maxWidth=c.maxWidth+32.dp.roundToPx()));layout(c.maxWidth,pl.height){pl.place(-16.dp.roundToPx(),0)}},
-        contentPadding=PaddingValues(horizontal=16.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+        contentPadding=PaddingValues(horizontal=16.dp),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
         itemsIndexed(words,key={i,w->"$i-$w"}){i,w->
-            Row(Modifier.iosAppear(i).iosJellyPress().clip(RoundedCornerShape(999.dp)).thinnGlass(rememberAppleReduceTransparency(),999.dp,p.surfaceVariant,clear=.4f,refract=false)
+            Row(Modifier.iosAppear(i).iosJellyPress().appleFace(plainFace())
                 .clickable{onPick(w)}.padding(horizontal=14.dp,vertical=9.dp),verticalAlignment=Alignment.CenterVertically) {
                 Icon(icon,null,tint=p.primary,modifier=Modifier.size(16.dp));Spacer(Modifier.width(6.dp))
                 if(raw)androidx.compose.material3.Text(w,color=p.onSurface,fontSize=15.sp,maxLines=1) else Text(w,color=p.onSurface,fontSize=15.sp,maxLines=1)

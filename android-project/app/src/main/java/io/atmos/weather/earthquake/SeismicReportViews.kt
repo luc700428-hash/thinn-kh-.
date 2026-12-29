@@ -1,5 +1,6 @@
 package io.atmos.weather.earthquake
 
+import io.atmos.weather.ui.appleFace
 import androidx.compose.runtime.LaunchedEffect
 
 import androidx.compose.runtime.rememberUpdatedState
@@ -125,17 +126,11 @@ data class SeismicOlderReports(val loading:Boolean,val failed:Boolean,val allLoa
         val opaque=io.atmos.weather.ui.rememberAppleReduceTransparency()
         val light=io.atmos.weather.ui.GlassLight.current(follow=!opaque)
         val dark=palette.background.red<.5f
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical=2.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical=6.dp),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
             filters.forEach{f->
                 val on=f==filter
-                val touch=remember{io.atmos.weather.ui.GlassTouch()}
-                val fill by androidx.compose.animation.animateColorAsState(if(on)palette.primary else if(dark)Color.White.copy(alpha=.08f) else Color.White.copy(alpha=.70f),
-                    androidx.compose.animation.core.tween(220,easing=io.atmos.weather.ui.AppleMotion.fluid),label="篩選玻璃")
-                Text(f,color=if(on)palette.onPrimary else palette.onSurface,fontSize=14.sp,fontWeight=if(on)FontWeight.SemiBold else FontWeight.Medium,
-                    modifier=Modifier.iosJellyPress().clip(RoundedCornerShape(999.dp))
-                        .background(fill)
-                        .glassTouchTracker(touch)
-                        .liquidGlassSurface(999.dp,{if(touch.point.isSpecified)1f else 0f},touch,dark,light)
+                Text(f,color=io.atmos.weather.ui.inkWithFace(if(on)palette.onPrimary else palette.onSurface),fontSize=14.sp,fontWeight=if(on)FontWeight.SemiBold else FontWeight.Medium,
+                    modifier=Modifier.iosJellyPress().appleFace(if(on)palette.primary else io.atmos.weather.ui.plainFace(),on)
                         .clickable(role=Role.Tab){filter=f}.padding(horizontal=14.dp,vertical=8.dp))
             }
         }
@@ -203,7 +198,7 @@ data class SeismicOlderReports(val loading:Boolean,val failed:Boolean,val allLoa
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(ThinnOpticalMaterial.surface).padding(14.dp),
         verticalArrangement=Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically) {
-            Text("最新地震報告",color=palette.onSurface,fontSize=17.sp,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
+            Text("最新地震報告",color=palette.onSurface,fontSize=17.sp,fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f).padding(end = 10.dp))
             io.atmos.weather.ui.GlassTextButton(onClick=onAll){Text("全部報告")}
         }
         if(report==null)Text(if(loading)"正在取得…" else "尚無報告",color=palette.onSurfaceVariant,fontSize=14.sp)

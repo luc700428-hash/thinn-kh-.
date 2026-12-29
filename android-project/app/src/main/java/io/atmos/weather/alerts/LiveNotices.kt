@@ -49,8 +49,6 @@ object LiveNotices {
 
     /** The county hazards last fetched by the weather page (kept here so every screen sees them). */
     var hazards by mutableStateOf<List<CwaCountyHazard>>(emptyList())
-    /** 26.1.006: what the person sees at this moment, rain or none (set by the weather page). */
-    var reportRain: ((Boolean) -> Unit)? = null
     /** Opens the official warning page for a hazard (set by the weather page). */
     var openHazard: (String) -> Unit = {}
     /** A notification asked to open the page. */

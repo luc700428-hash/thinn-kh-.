@@ -162,11 +162,11 @@ internal fun SnapPageV2(snapshot: WeatherSnapshot?) {
                 .background(if (on) p.onSurface else p.onSurface.copy(alpha = .25f)))
         }
     }
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         styles.forEachIndexed { i, t ->
             val on = i == pager.currentPage
-            Text(t.label, color = if (on) p.surface else p.onSurface, fontSize = 15.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
-                modifier = Modifier.clip(RoundedCornerShape(99.dp)).background(if (on) p.onSurface else p.onSurface.copy(alpha = .07f))
+            Text(t.label, color = io.atmos.weather.ui.inkWithFace(if (on) p.surface else p.onSurface), fontSize = 15.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
+                modifier = Modifier.iosJellyPress().appleFace(if (on) p.onSurface else io.atmos.weather.ui.plainFace(), on, dark = MaterialTheme.colorScheme.background.red < .5f)
                     .clickable { pageScope.launch { pager.animateScrollToPage(i) } }.padding(horizontal = 14.dp, vertical = 8.dp))
         }
     }
@@ -261,12 +261,12 @@ private fun EditorScreen(src: Bitmap, start: SnapRender.Edit, facts: LifeCards.S
     FullScreen(onClose) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("取消", color = Color.White, fontSize = 17.sp, modifier = Modifier.clickable(onClick = onClose).padding(8.dp))
+                io.atmos.weather.ui.WordButton("取消", ink = Color.White, night = true, onClick = onClose)
                 Spacer(Modifier.weight(1f))
-                Text("重設", color = Color.White.copy(alpha = .8f), fontSize = 17.sp, modifier = Modifier.clickable { edit = SnapRender.Edit(aspect = start.aspect, template = start.template) }.padding(8.dp))
-                Spacer(Modifier.width(8.dp))
+                io.atmos.weather.ui.WordButton("重設", ink = Color.White.copy(alpha = .8f), night = true) { edit = SnapRender.Edit(aspect = start.aspect, template = start.template) }
+                Spacer(Modifier.width(10.dp))
                 Text(if (saving) "儲存中…" else "儲存並分享", color = Color.Black, fontSize = 16.sp, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.clip(RoundedCornerShape(99.dp)).background(Color(0xFFFFD60A)).clickable(enabled = !saving) {
+                    modifier = Modifier.iosJellyPress().appleFace(Color(0xFFFFD60A), true).clickable(enabled = !saving) {
                         saving = true
                         scope.launch {
                             val full = withContext(Dispatchers.Default) { SnapRender.render(ctx, src, edit, facts, 2400) }
@@ -380,6 +380,6 @@ private fun EditorScreen(src: Bitmap, start: SnapRender.Edit, facts: LifeCards.S
 @Composable
 private fun SnapPill(label: String, on: Boolean, onClick: () -> Unit) {
     Text(label, color = if (on) Color.Black else Color.White, fontSize = 15.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
-        modifier = Modifier.clip(RoundedCornerShape(99.dp)).background(if (on) Color.White else Color.White.copy(alpha = .14f))
+        modifier = Modifier.iosJellyPress().appleFace(if (on) Color.White else Color.White.copy(alpha = .14f), dark = !on)
             .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp, vertical = 8.dp))
 }

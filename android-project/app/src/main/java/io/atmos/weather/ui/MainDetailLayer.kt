@@ -159,7 +159,7 @@ fun MainDetailLayer(visible:Boolean,onBack:()->Unit,inset:Dp=LocalWorkspaceDetai
         Box(Modifier.fillMaxSize().then(if(visible)Modifier else Modifier.clearAndSetSemantics{}).drawWithContent{if(aside==0)drawContent() else translate(left=-aside.toFloat()){this@drawWithContent.drawContent()}}
             .offset{androidx.compose.ui.unit.IntOffset(aside,0)}) {
         CompositionLocalProvider(LocalPageAnchor provides anchor) {
-        Box(Modifier.fillMaxSize().graphicsLayer{wear(look())}.onPlaced{anchor.page=it}.padding(start=inset).background(ground)){
+        Box(Modifier.fillMaxSize().drawWithContent{drawContent();with(look()){rim()}}.graphicsLayer{wear(look())}.onPlaced{anchor.page=it}.padding(start=inset).background(ground)){
             // Fixed detail controls retain a readable area above a floating Dock.
             // The outer background still fills the page behind its clear glass.
             val bottom=LocalWorkspaceBottomClearance.current

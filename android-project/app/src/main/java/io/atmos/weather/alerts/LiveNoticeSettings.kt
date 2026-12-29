@@ -1,5 +1,7 @@
 package io.atmos.weather.alerts
 
+import io.atmos.weather.ui.appleFace
+import io.atmos.weather.ui.iosJellyPress
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -129,10 +131,10 @@ private fun ChoiceRow(title: String, options: List<String>, chosen: Int, enabled
         Spacer(Modifier.height(8.dp))
         // Wraps to a second line with a big system font rather than cutting words off.
         @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             options.forEachIndexed { i, label ->
                 val on = i == chosen
-                Box(Modifier.clip(CircleShape).background(if (on) Color.White else Color.White.copy(alpha = .12f))
+                Box(Modifier.iosJellyPress().appleFace(if (on) Color.White else Color.White.copy(alpha = .12f), dark = !on)
                     .clickable(enabled = enabled, onClickLabel = label) { onPick(i) }
                     .semantics { role = Role.RadioButton; selected = on; contentDescription = "$title：$label" }
                     .padding(horizontal = 14.dp, vertical = 8.dp)) {
@@ -189,7 +191,7 @@ private fun ClockSheet(title: String, time: java.time.LocalTime, onDismiss: () -
 @Composable
 internal fun QuietOffButton(off: () -> Unit) {
     val p = androidx.compose.material3.MaterialTheme.colorScheme
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(p.onSurface.copy(alpha = .08f)).clickable(onClickLabel = "關閉勿擾模式") { off() }.testTag("quiet-off").padding(16.dp),
+    Row(Modifier.fillMaxWidth().iosJellyPress().appleFace(io.atmos.weather.ui.plainFace()).clickable(onClickLabel = "關閉勿擾模式") { off() }.testTag("quiet-off").padding(16.dp),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         Icon(androidx.compose.material.icons.Icons.Rounded.NotificationsActive, null, tint = Color(0xFFFF9F0A), modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(8.dp))

@@ -81,7 +81,7 @@ class MotionFilmTest {
         private fun photograph(): Bitmap {
             val reader = android.media.ImageReader.newInstance(w, h, android.graphics.PixelFormat.RGBA_8888, 1)
             val node = android.graphics.RenderNode("film").apply { setPosition(0, 0, w, h) }; val c = node.beginRecording(); root.draw(c); node.endRecording()
-            val r = android.graphics.HardwareRenderer().apply { setSurface(reader.surface); setContentRoot(node); isOpaque = true }
+            val r = android.graphics.HardwareRenderer().apply { setSurface(reader.surface); setContentRoot(node); isOpaque = true; setLightSourceGeometry(w / 2f, 0f, 1200f, 1600f); setLightSourceAlpha(.039f, .19f) }
             r.createRenderRequest().setWaitForPresent(true).syncAndDraw()
             val image = reader.acquireNextImage(); val plane = image.planes[0]
             val b = Bitmap.createBitmap(plane.rowStride / plane.pixelStride, h, Bitmap.Config.ARGB_8888).apply { copyPixelsFromBuffer(plane.buffer) }

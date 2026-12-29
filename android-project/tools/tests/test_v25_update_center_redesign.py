@@ -23,7 +23,7 @@ class V25UpdateCenter(unittest.TestCase):
         self.assertIn('BuildConfig.THINN_BUILD_SHA.take(10)',src)
         self.assertIn('var showBuildDetails by remember { mutableStateOf(false) }',src)
         self.assertIn('if(showBuildDetails)',src)
-        self.assertIn('.clickable {showBuildDetails=!showBuildDetails}',src)
+        self.assertIn('{showBuildDetails=!showBuildDetails}',src)
     def test_integrated_state_is_real_and_never_fakes_install_success(self):
         src=(BASE/'update/AppUpdatePage.kt').read_text(encoding='utf-8')
         for expected in ('AppUpdater.findLatestRelease(context)',

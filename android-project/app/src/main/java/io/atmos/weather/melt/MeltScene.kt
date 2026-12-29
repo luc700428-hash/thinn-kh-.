@@ -71,7 +71,9 @@ internal class MeltScene(val land: Island) {
 
     private fun sky(m: Moment, k: Look) { val at = place.time[4]; val dl = light ?: return; val s = FloatArray(4); val o = FloatArray(4); dl.at(at, s, o); val day = s[1] > -.03f; val v = if (day) s else o
         // By day the sun crosses the picture, by night the moon; both rise on the left and set on the right, as one sees them looking south.
-        val az = kotlin.math.atan2(v[0], v[2]); val x0 = (-az / (PI.toFloat() * .56f) * 54f + 30f) * (1f - .45f * max(0f, -k.look)); val alt = kotlin.math.asin(v[1].coerceIn(-1f, 1f)); val y0 = -46f + 160f * sin(max(0f, alt)).pow(.62f) + min(0f, alt) * 700f; val turn = -k.spin; val star = max(0f, k.look); val rel = wrap(kotlin.math.atan2(v[0], -v[2]) - (PI.toFloat() + turn))
+        val az = kotlin.math.atan2(v[0], v[2]); val alt = kotlin.math.asin(v[1].coerceIn(-1f, 1f)); val y0 = -46f + 160f * sin(max(0f, alt)).pow(.62f) + min(0f, alt) * 700f; val way = -az / (PI.toFloat() * .56f)
+        // High up it keeps to the right, clear of the words in the other corner.
+        val high = Orbit.ramp(10f, 70f, y0); val x0 = ((way * 54f + 30f) * (1f - high) + (way * 32f + 54f) * high) * (1f - .45f * max(0f, -k.look)); val turn = -k.spin; val star = max(0f, k.look); val rel = wrap(kotlin.math.atan2(v[0], -v[2]) - (PI.toFloat() + turn))
         m.body[0] = x0 * (1 - star) + rel * 245f * star; m.body[1] = y0 * (1 - star) + (4f + alt * 190f) * star; m.body[2] = if (day) 1f else 0f; m.body[3] = o[3]
         val hours = seaHeight.size; if (hours > 0) { val q = ((at - seaFrom) / 3600.0).toFloat().coerceIn(0f, hours - 1f); val a = q.toInt(); val b = min(a + 1, hours - 1); val w = q - a; m.sea[0] = seaHeight[a] * (1 - w) + seaHeight[b] * w; if (seaPeriod.size == hours) m.sea[1] = seaPeriod[a] * (1 - w) + seaPeriod[b] * w }
         // Stars: the sky's own turning, then the way one looks. East, north, up becomes right, up, towards the eye.

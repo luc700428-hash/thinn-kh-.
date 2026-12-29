@@ -492,7 +492,7 @@ private data class SettingsEntry(val title:String,val icon:androidx.compose.ui.g
                 style=androidx.compose.ui.graphics.drawscope.Stroke(2.5.dp.toPx()))
         }.clip(RoundedCornerShape(22.dp)).background(Brush.linearGradient(colors))
             .drawBehind{drawRect(Brush.verticalGradient(listOf(Color.White.copy(alpha=.3f),Color.Transparent),0f,size.height*.55f))},contentAlignment=Alignment.Center) {
-            Icon(if(on) Icons.Rounded.Stop else icon,null,tint=Color.White,modifier=Modifier.size(36.dp))
+            io.atmos.weather.ui.MorphIcon(if(on) Icons.Rounded.Stop else icon,null,tint=Color.White,modifier=Modifier.size(36.dp))
         }
         Text(f.label,fontSize=14.sp,color=MaterialTheme.colorScheme.onSurface,maxLines=1,modifier=Modifier.padding(top=6.dp),
             fontWeight=if(on) FontWeight.SemiBold else null)

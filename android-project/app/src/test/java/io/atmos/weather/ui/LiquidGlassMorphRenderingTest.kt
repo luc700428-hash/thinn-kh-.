@@ -61,6 +61,7 @@ class LiquidGlassMorphRenderingTest {
 
     @Test fun dockCondensesSplitsSearchAndRestores() {
         val ctx=RuntimeEnvironment.getApplication()
+        io.atmos.weather.steadyFrames()
         ctx.getSharedPreferences("thinn_settings",0).edit().clear().putBoolean("reduce_motion",false).putBoolean("sound_enabled",false).commit()
         IOS27AppearanceMode.update(ctx,"light")
         val controller=Robolectric.buildActivity(ComponentActivity::class.java).setup();val a=controller.get();val view=ComposeView(a)

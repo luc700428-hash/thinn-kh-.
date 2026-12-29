@@ -18,7 +18,7 @@ INDEX = read('melt/MeltIndex.kt')
 MELT = {p.name: p.read_text(encoding='utf-8') for p in sorted((SRC / 'melt').glob('*.kt'))}
 # title, where it is now, how it opens, other words
 FEATURES = re.findall(r'Feature\("([^"]+)", "([^"]+)", [\w.]+, C\.\w+, "([^"]+)"', INDEX)
-OPEN = HOME[HOME.index('fun openWorkspaceDetail('):HOME.index('SideEffect { io.atmos.weather.alerts.LiveNotices.reportRain')]
+OPEN = HOME[HOME.index('fun openWorkspaceDetail('):HOME.index('SideEffect { io.atmos.weather.alerts.LiveNotices.openHazard')]
 
 
 def section(name, end):

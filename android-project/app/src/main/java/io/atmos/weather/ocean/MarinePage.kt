@@ -76,7 +76,7 @@ import kotlin.math.*
     Column(Modifier.fillMaxSize().background(palette.background).statusBarsPadding().navigationBarsPadding()) {
         Box(Modifier.fillMaxWidth()) {
             IOSSettingsHeader("海象與浪況",onClose)
-            GlassIconButton({refresh++},enabled=!loading,modifier=Modifier.align(Alignment.CenterEnd).padding(end=16.dp)){
+            GlassIconButton({refresh++},busy=loading,modifier=Modifier.align(Alignment.CenterEnd).padding(end=16.dp)){
                 Icon(Icons.Rounded.Refresh,io.atmos.weather.ui.trd("更新海象預報"),tint=palette.primary)
             }
         }
@@ -132,7 +132,7 @@ import kotlin.math.*
     }
     if(picker)GlassModalBottomSheet(onDismissRequest={picker=false},containerColor=palette.surface,contentColor=palette.onSurface) {
         Row(Modifier.fillMaxWidth().padding(horizontal=24.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
-            Text("選擇海域",fontSize=23.sp,fontWeight=androidx.compose.ui.text.font.FontWeight.SemiBold,color=palette.onSurface,modifier=Modifier.weight(1f))
+            Text("選擇海域",fontSize=23.sp,fontWeight=androidx.compose.ui.text.font.FontWeight.SemiBold,color=palette.onSurface,modifier=Modifier.weight(1f).padding(end = 10.dp))
             GlassTextButton({picker=false}){Text("完成",color=palette.primary)}
         }
         val listState=rememberLazyListState(initialFirstVisibleItemIndex=(MarineRepository.places.indexOfFirst{it.id==place.id}-2).coerceAtLeast(0))

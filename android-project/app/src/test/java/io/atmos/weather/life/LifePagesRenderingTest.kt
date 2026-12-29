@@ -89,6 +89,7 @@ class LifePagesRenderingTest {
             while (!ready(shown()) && System.nanoTime() < deadline) { Thread.sleep(40); pump() }
             val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { parent.draw(Canvas(it)) }
             File("build/life-pages").apply { mkdirs() }.let { File(it, "$name-$dark.png").outputStream().use { s -> bmp.compress(Bitmap.CompressFormat.PNG, 100, s) } }
+            io.atmos.weather.ui.ButtonGaps.check(name, nodes(parent), parent.resources.displayMetrics.density)
             val texts = nodes(parent).filter { it.config.contains(SemanticsProperties.Text) }
             texts.forEach { n -> assertTrue("${n.config[SemanticsProperties.Text]} ${n.boundsInRoot}", n.boundsInRoot.right <= w + 1f && n.boundsInRoot.left >= -1f) }
             return texts.joinToString("|") { it.config[SemanticsProperties.Text].joinToString("") } + "|" +

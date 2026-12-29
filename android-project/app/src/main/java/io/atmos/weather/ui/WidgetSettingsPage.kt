@@ -105,8 +105,8 @@ private val WidgetSpring = spring<Float>(dampingRatio = .82f, stiffness = 380f)
         // 3. Change it, one topic at a time.
         Spacer(Modifier.height(6.dp))
         LiquidSegments(listOf("外觀", "內容", "夥伴", "隱私"), tab, { tab = it }, Modifier.fillMaxWidth().height(44.dp),
-            fill = palette.primary, track = palette.onSurface.copy(alpha = .07f), ink = palette.onSurface, inkOn = palette.onPrimary,
-            darkGlass = palette.background.red < .5f)
+            fill = AppleFace.chosen(palette.background.red < .5f), track = palette.onSurface.copy(alpha = .08f), ink = palette.onSurface, inkOn = if (palette.background.red < .5f) Color.White else palette.primary,
+            darkGlass = palette.background.red < .5f, raised = true)
         AnimatedContent(tab, transitionSpec = {
             val dir = if (targetState > initialState) 1 else -1
             (fadeIn(tween(220)) + androidx.compose.animation.slideInHorizontally(spring(.9f, 380f)) { dir * it / 6 }) togetherWith
@@ -302,12 +302,12 @@ private val WidgetSpring = spring<Float>(dampingRatio = .82f, stiffness = 380f)
                 }
             }
         }
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             names.forEachIndexed { i, label ->
                 val on = i == kind
-                val fill by animateColorAsState(if (on) palette.primary else palette.onSurface.copy(alpha = .07f), tween(200), label = "chip")
-                Box(Modifier.clip(RoundedCornerShape(50)).background(fill).clickable(onClickLabel = label) { kind = i }.padding(horizontal = 14.dp, vertical = 8.dp)) {
-                    Text(label, color = if (on) palette.onPrimary else palette.onSurface, fontSize = 14.sp)
+                val fill = if (on) palette.primary else plainFace()
+                Box(Modifier.iosJellyPress().appleFace(fill, on).clickable(onClickLabel = label) { kind = i }.padding(horizontal = 14.dp, vertical = 8.dp)) {
+                    Text(label, color = io.atmos.weather.ui.inkWithFace(if (on) palette.onPrimary else palette.onSurface), fontSize = 14.sp)
                 }
             }
         }
@@ -335,7 +335,7 @@ private val WidgetSpring = spring<Float>(dampingRatio = .82f, stiffness = 380f)
         }
         Text(w.title, color = palette.onSurface, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
         Text(w.note, color = palette.onSurfaceVariant, fontSize = 14.sp, maxLines = 2, lineHeight = 18.sp, modifier = Modifier.height(36.dp))
-        if (canPin) Box(Modifier.fillMaxWidth().height(34.dp).clip(CircleShape).background(palette.primary), contentAlignment = Alignment.Center) {
+        if (canPin) Box(Modifier.fillMaxWidth().height(34.dp).appleFace(palette.primary, true), contentAlignment = Alignment.Center) {
             Text("加入", color = palette.onPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         }
     }
@@ -360,7 +360,7 @@ private val WidgetSpring = spring<Float>(dampingRatio = .82f, stiffness = 380f)
     Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(title, color = palette.onSurface, fontSize = 16.sp)
         @OptIn(ExperimentalLayoutApi::class)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             labels.forEachIndexed { i, l -> io.atmos.weather.life.GlassChip(l, i == selected) { onPick(i) } }
         }
     }

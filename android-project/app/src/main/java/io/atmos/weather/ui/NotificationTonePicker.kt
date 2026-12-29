@@ -99,11 +99,11 @@ private fun ToneRow(title: String, note: String, chosen: Boolean, playing: Boole
         .clickable(role = Role.RadioButton, onClickLabel = title) { onChoose() }
         .semantics { selected = chosen }
         .padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(38.dp).clip(CircleShape).background(accent.copy(alpha = if (playing) .26f else .14f))
+        Box(Modifier.size(38.dp).iosJellyPress().appleFace(accent.copy(alpha = if (playing) .26f else .14f), dark = false)
             .clickable(onClickLabel = "試聽 $title") { onPlay() }.semantics { role = Role.Button }, contentAlignment = Alignment.Center) {
             AnimatedContent(playing, transitionSpec = { (fadeIn(tween(160)) + scaleIn(initialScale = .7f)) togetherWith (fadeOut(tween(120)) + scaleOut(targetScale = .7f)) },
                 label = "試聽圖示") { now ->
-                Icon(if (now) Icons.Rounded.GraphicEq else Icons.Rounded.PlayArrow, null, Modifier.size(20.dp), tint = accent)
+                io.atmos.weather.ui.MorphIcon(if (now) Icons.Rounded.GraphicEq else Icons.Rounded.PlayArrow, null, Modifier.size(20.dp), tint = accent)
             }
         }
         Spacer(Modifier.width(14.dp))

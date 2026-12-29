@@ -229,9 +229,7 @@ private fun UpdateCard(state:NextOtaState,onCheck:()->Unit,onDownload:()->Unit,o
                             Text(line.drop(2),fontSize=15.sp,lineHeight=21.sp,color=palette.onSurface)
                         } else Text(line,fontSize=15.sp,lineHeight=21.sp,color=palette.onSurface)
                     }
-                    Text("了解更多…",color=blue,fontSize=15.sp,
-                        modifier=Modifier.clickable {uriHandler.openUri("https://github.com/luc700428-hash/thinn-kh-./releases/tag/v"+version.removePrefix("v"))}
-                            .padding(vertical=4.dp))
+                    io.atmos.weather.ui.WordButton("了解更多…", ink = blue) {uriHandler.openUri("https://github.com/luc700428-hash/thinn-kh-./releases/tag/v"+version.removePrefix("v"))}
                 } else androidx.compose.animation.Crossfade(when(state) {
                     NextOtaState.UpToDate->"你的軟體已是最新版本。"
                     NextOtaState.Checking->"正在檢查軟體更新…"

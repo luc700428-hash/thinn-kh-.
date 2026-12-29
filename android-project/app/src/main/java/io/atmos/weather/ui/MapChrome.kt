@@ -97,11 +97,10 @@ object MapChrome {
 }
 
 @Composable fun MapRoundButton(icon: ImageVector, label: String, onClick: () -> Unit, active: Boolean = false, enabled: Boolean = true, fill: Color = MapChrome.Glass) {
-    val bg by animateColorAsState(if (active) MapChrome.Blue else fill, tween(220), label = "round")
-    Box(Modifier.size(MapChrome.ButtonSize).clip(CircleShape).background(bg)
-        .border(.6.dp, Color.White.copy(alpha = .18f), CircleShape)
+    val bg = if (active) MapChrome.Blue else fill
+    Box(Modifier.size(MapChrome.ButtonSize).appleFace(bg, active, dark = true)
         .clickable(enabled = enabled, onClickLabel = trd(label), onClick = onClick), contentAlignment = Alignment.Center) {
-        Icon(icon, trd(label), tint = Color.White.copy(alpha = if (enabled) 1f else .4f), modifier = Modifier.size(21.dp))
+        MorphIcon(icon, trd(label), tint = Color.White.copy(alpha = if (enabled) 1f else .4f), modifier = Modifier.size(21.dp))
     }
 }
 
@@ -148,7 +147,7 @@ internal class SegmentRoom(needs: FloatArray) {
  */
 @Composable fun LiquidSegments(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier,
                                fill: Color = MapChrome.Blue, track: Color = MapChrome.Glass, ink: Color = Color.White, inkOn: Color = Color.White,
-                               darkGlass: Boolean = true, /** How much room each word needs; null: all the same. */ needs: FloatArray? = null) {
+                               darkGlass: Boolean = true, /** The chosen part is a raised white piece instead of a coloured one. */ raised: Boolean = false, /** How much room each word needs; null: all the same. */ needs: FloatArray? = null) {
     val n = options.size.coerceAtLeast(1)
     val room = remember(n, needs?.toList()) { SegmentRoom(needs?.takeIf { it.size == n } ?: FloatArray(n) { 1f }) }
     val head = remember { androidx.compose.animation.core.Animatable(selected.toFloat()) }
@@ -159,7 +158,7 @@ internal class SegmentRoom(needs: FloatArray) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val current by androidx.compose.runtime.rememberUpdatedState(selected)
     val pick by androidx.compose.runtime.rememberUpdatedState(onSelect)
-    val light = GlassLight.current(false)
+    val light = GlassLight.current(false); val face = remember { AppleFacePainter() }
     fun settle(to: Int) {
         scope.launch { head.animateTo(to.toFloat(), spring(.72f, 420f)) }
         scope.launch { tail.animateTo(to.toFloat(), spring(.86f, 240f)) }
@@ -205,7 +204,7 @@ internal class SegmentRoom(needs: FloatArray) {
             val rect = androidx.compose.ui.geometry.Rect(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
             val path = LiquidGlassKit.capsule(rect)
             // At rest a solid coloured pill; held, it clears into glass so the labels show through.
-            drawPath(path, fill.copy(alpha = 1f - .62f * e.coerceIn(0f, 1f)))
+            with(face) { face(rect, rect.minDimension / 2, fill, !raised, darkGlass, shown = 1f - .62f * e.coerceIn(0f, 1f)) }
             liquidGlassEdge(path, light, e, darkGlass, finger, rect)
         }
         Row(Modifier.matchParentSize()) {
@@ -230,8 +229,8 @@ internal class SegmentRoom(needs: FloatArray) {
 
 /** An equal-size chip for the timeline card (現在／明天… or 前一張／最新…). */
 @Composable fun MapChip(label: String, on: Boolean, modifier: Modifier, enabled: Boolean = true, onClick: () -> Unit) {
-    val bg by animateColorAsState(if (on) MapChrome.Blue else Color.White.copy(alpha = .08f), tween(220), label = "chip")
-    Box(modifier.height(38.dp).clip(RoundedCornerShape(99.dp)).background(bg).clickable(enabled = enabled, onClick = onClick), contentAlignment = Alignment.Center) {
+    val bg = if (on) MapChrome.Blue else Color(0xFF3A3A3E)
+    Box(modifier.height(38.dp).appleFace(bg, on, dark = true).clickable(enabled = enabled, onClick = onClick), contentAlignment = Alignment.Center) {
         Text(label, color = Color.White.copy(alpha = if (enabled) 1f else .4f), fontSize = 14.sp, maxLines = 1)
     }
 }
@@ -247,7 +246,7 @@ internal class SegmentRoom(needs: FloatArray) {
             Spacer(Modifier.width(8.dp))
             timeline(Modifier.weight(1f).height(44.dp))
         }
-        Row(Modifier.fillMaxWidth().padding(top = 7.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), content = chips)
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), content = chips)
     }
 }
 
@@ -318,8 +317,8 @@ internal class SegmentRoom(needs: FloatArray) {
         Column(Modifier.widthIn(max = 600.dp).fillMaxWidth().clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(Color(0xF2121820))
             .navigationBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(title, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                Text("完成", color = MapChrome.Sky, fontSize = 16.sp, modifier = Modifier.clickable(onClick = onDone).padding(6.dp))
+                Text(title, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(end = 10.dp))
+                WordButton("完成", ink = MapChrome.Sky, night = true, onClick = onDone)
             }
             Spacer(Modifier.height(8.dp))
             content()

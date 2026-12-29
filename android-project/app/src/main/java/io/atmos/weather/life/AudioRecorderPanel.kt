@@ -1,5 +1,7 @@
 package io.atmos.weather.life
 
+import io.atmos.weather.ui.appleFace
+import io.atmos.weather.ui.iosJellyPress
 import android.Manifest
 import android.content.ContentUris
 import android.content.ContentValues
@@ -193,10 +195,10 @@ internal fun AudioRecorderPanel(high: Boolean, onHigh: (Boolean) -> Unit, modifi
             color = Color.White.copy(alpha = .7f), fontSize = 15.sp)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.dp)) {
             // Quality (before recording) or pause/resume (while recording).
-            Box(Modifier.size(54.dp).clip(CircleShape).background(Color.White.copy(alpha = .12f)).clickable(role = Role.Button, onClickLabel = if (recording) "暫停" else "音質") {
+            Box(Modifier.size(54.dp).iosJellyPress().appleFace(Color.White.copy(alpha = .14f), dark = true).clickable(role = Role.Button, onClickLabel = if (recording) "暫停" else "音質") {
                 if (recording) { if (paused) rec.resume() else rec.pause(); paused = rec.paused } else onHigh(!high)
             }, contentAlignment = Alignment.Center) {
-                if (recording) Icon(if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause, null, tint = Color.White)
+                if (recording) io.atmos.weather.ui.MorphIcon(if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause, null, tint = Color.White)
                 else Text(if (high) "HQ" else "標準", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             }
             Box(Modifier.size(84.dp).clip(CircleShape).border(4.dp, Color.White, CircleShape).padding(8.dp).clip(if (recording) RoundedCornerShape(14.dp) else CircleShape)
@@ -211,7 +213,7 @@ internal fun AudioRecorderPanel(high: Boolean, onHigh: (Boolean) -> Unit, modifi
                         if (!recording) status = "麥克風正在被使用，請稍後再試"
                     }
                 })
-            Box(Modifier.size(54.dp).clip(CircleShape).background(Color.White.copy(alpha = .12f)).clickable(role = Role.Button, onClickLabel = "重新整理") { refresh++ },
+            Box(Modifier.size(54.dp).iosJellyPress().appleFace(Color.White.copy(alpha = .14f), dark = true).clickable(role = Role.Button, onClickLabel = "重新整理") { refresh++ },
                 contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Refresh, null, tint = Color.White) }
         }
         if (status.isNotEmpty()) Text(status, color = Color.White, fontSize = 14.sp,
@@ -220,7 +222,7 @@ internal fun AudioRecorderPanel(high: Boolean, onHigh: (Boolean) -> Unit, modifi
             list.take(5).forEachIndexed { i, r ->
                 if (i > 0) Box(Modifier.fillMaxWidth().padding(start = 56.dp).height(.5.dp).background(Color.White.copy(alpha = .12f)))
                 Row(Modifier.fillMaxWidth().clickable(onClickLabel = "播放") { play(r) }.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(if (playing == r.uri) Icons.Rounded.StopCircle else Icons.Rounded.PlayCircle, null, Modifier.size(32.dp), tint = Color(0xFFFF453A))
+                    io.atmos.weather.ui.MorphIcon(if (playing == r.uri) Icons.Rounded.StopCircle else Icons.Rounded.PlayCircle, null, Modifier.size(32.dp), tint = Color(0xFFFF453A))
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(r.name.removePrefix("thinn-khi-").removeSuffix(".m4a"), color = Color.White, fontSize = 15.sp, maxLines = 1)

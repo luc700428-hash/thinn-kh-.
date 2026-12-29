@@ -1,5 +1,6 @@
 package io.atmos.weather.support
 
+import io.atmos.weather.ui.appleFace
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.*
 import androidx.compose.animation.fadeIn
@@ -170,7 +171,7 @@ private fun SponsorButton(enabled: Boolean, label: String, onClick: () -> Unit) 
     val sweep = if (reduce || !enabled) null else rememberInfiniteTransition(label = "按鈕光")
         .animateFloat(-.4f, 1.6f, infiniteRepeatable(tween(2800, delayMillis = 1400, easing = AppleMotion.fluid)), label = "掃光")
     val shape = RoundedCornerShape(9999.dp)
-    Box(Modifier.fillMaxWidth().height(56.dp).iosJellyPress().clip(shape)
+    Box(Modifier.fillMaxWidth().height(56.dp).iosJellyPress().appleFace(if (enabled) Color(0xFFC62A32) else Color(0xFF8E8E93), true)
         // Deep rose to deep orange: white text keeps at least 4.5:1 along the whole capsule.
         .background(if (enabled) Brush.horizontalGradient(listOf(Color(0xFFC2185B), Color(0xFFC93E14))) else Brush.horizontalGradient(listOf(Color(0xFF8E8E93), Color(0xFF8E8E93))))
         .testTag("sponsor-button")
@@ -528,7 +529,7 @@ internal fun SponsorCelebration(tier: Sponsor.Tier, frozenAt: Float? = null, onC
                 lineHeight = 23.sp, textAlign = TextAlign.Center)
             Text("收據會由 Google Play 寄到你的信箱", color = Color.White.copy(alpha = .6f), fontSize = 14.sp, modifier = Modifier.padding(top = 18.dp))
             }
-            Box(Modifier.padding(top = 22.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = .16f))
+            Box(Modifier.padding(top = 22.dp).iosJellyPress().appleFace(Color.White.copy(alpha = .18f), dark = true)
                 .clickable(onClick = onClose).padding(horizontal = 34.dp, vertical = 12.dp).testTag("sponsor-celebration-close")) {
                 Text("不客氣", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
             }

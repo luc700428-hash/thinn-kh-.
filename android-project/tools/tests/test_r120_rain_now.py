@@ -50,7 +50,7 @@ class RainIsMeasuredNotGuessed(unittest.TestCase):
   tools=APP.parents[1]/'tools/rain'
   for f in ['README.md','now.c','data.py','final.py','compare.py']:self.assertTrue((tools/f).is_file(),f)
  def test_the_new_sentences_are_translated(self):
-  for s in ['附近有雨','可能有雨','你那裡現在有下雨嗎？','機率 {0}%','約 {0} 分鐘後可能開始下{1}，機率 {2}%','氣象署雷達 {0} 與全台雨量站即時推算']:
+  for s in ['附近有雨','可能有雨','機率 {0}%','約 {0} 分鐘後可能開始下{1}，機率 {2}%','氣象署雷達 {0} 與全台雨量站即時推算']:
    k='%08x'%zlib.crc32(s.encode())
    for lang in ['en','ja','ko','de','fr','es','pt','id','ms','th','vi']:
     self.assertIn('\n'+k+'\t',(I18N/(lang+'.tsv')).read_text(),(lang,s))

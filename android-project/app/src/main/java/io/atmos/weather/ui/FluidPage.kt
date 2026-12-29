@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -206,7 +207,7 @@ internal object FluidLanding {
                 val look=shot.look()
                 translate(by.x,by.y) {
                     // The page itself, all the way: only at the very end does it melt into what was tapped.
-                    layer.wear(look);drawLayer(layer)
+                    layer.wear(look);drawLayer(layer);with(look){rim()}
                 }
             }
         }
@@ -283,7 +284,7 @@ internal object FluidLanding {
             alpha=if(p>.001f&&(sheet||!reduce&&(!shot.travel.grown.whole||shot.gesture.value>0f)))FluidMotion.DIM*p else 0f
             compositingStrategy=androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
         }.background(Color.Black))
-        Box(Modifier.fillMaxSize().graphicsLayer{wear(shot.look())}) {
+        Box(Modifier.fillMaxSize().drawWithContent{drawContent();with(shot.look()){rim()}}.graphicsLayer{wear(shot.look())}) {
             val frame=remember{FluidFrame{shot.frame=it}.also{it.plain={shot.photo=null}}}
             Box(Modifier.fillMaxSize().onPlaced{frame.page=it;anchor.page=it}) {
                 CompositionLocalProvider(LocalAppearInPlace provides true,LocalFluidFrame provides frame,LocalPageAnchor provides anchor){content()}
