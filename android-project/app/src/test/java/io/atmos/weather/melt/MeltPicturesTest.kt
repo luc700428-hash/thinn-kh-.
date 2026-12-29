@@ -71,12 +71,19 @@ class MeltPicturesTest {
         val r = android.graphics.HardwareRenderer().apply { setSurface(reader.surface); setContentRoot(node); isOpaque = true }; r.createRenderRequest().setWaitForPresent(true).syncAndDraw(); val image = reader.acquireNextImage(); val plane = image.planes[0]; val p = Bitmap.createBitmap(plane.rowStride / plane.pixelStride, h, Bitmap.Config.ARGB_8888).apply { copyPixelsFromBuffer(plane.buffer) }; image.close(); r.destroy(); reader.close(); b.recycle()
         File(dir, "$name.jpg").outputStream().use { p.compress(Bitmap.CompressFormat.JPEG, 92, it) }; p.recycle() }
 
+    /** A phone as they are: the camera sits in the status bar, and both say how high they are. */
+    private val bar = 45
+    private fun hole() { val i = android.graphics.Insets.of(0, bar, 0, 0); val t = android.view.WindowInsets.Type.statusBars(); val cut = android.view.DisplayCutout(i, null, android.graphics.Rect(w / 2 - 12, 0, w / 2 + 12, bar), null, null)
+        root.dispatchApplyWindowInsets(android.view.WindowInsets.Builder().setInsets(t, i).setInsetsIgnoringVisibility(t, i).setVisible(t, true).setDisplayCutout(cut).build()) }
+    /** The name row stands right under the bar; it used to keep clear of the bar and once more of the camera, and lay on the words below it. */
+    private fun rowStandsClear(what: String) { val back = nodes().first { n -> n.config.getOrNull(SemanticsProperties.ContentDescription)?.any { it == "返回" } == true }.let { n -> generateSequence(n) { it.parent }.first { it.config.contains(SemanticsActions.OnClick) } }.boundsInRoot; assertTrue("$what: the row is at $back", back.top >= bar && back.bottom <= bar + 58) }
+
     private fun page(dark: Boolean = false, content: @Composable () -> Unit, act: () -> Unit) { Engine3.flat(true)
         app.getSharedPreferences("thinn_settings", 0).edit().clear().putBoolean("reduce_motion", false).putBoolean("sound_enabled", false).commit(); IOS27AppearanceMode.update(app, if (dark) "dark" else "light")
         val ui = androidx.compose.ui.platform.AndroidUiDispatcher.Main[kotlin.coroutines.ContinuationInterceptor]!!; for (f in listOf("scheduledTrampolineDispatch", "scheduledFrameDispatch")) ui.javaClass.getDeclaredField(f).apply { isAccessible = true }.setBoolean(ui, false)
         val wasPaused = ShadowChoreographer.isPaused(); val delay = ShadowChoreographer.getFrameDelay(); ShadowChoreographer.setPaused(true); ShadowChoreographer.setFrameDelay(Duration.ofMillis(16)); ShadowDialog.reset()
         val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup(); val a = controller.get(); val view = ComposeView(a)
-        try { view.setContent { ThinnAppTheme { Box(Modifier.fillMaxSize().background(androidx.compose.material3.MaterialTheme.colorScheme.background)) { content() } } }; val parent = FrameLayout(a).apply { addView(view, ViewGroup.LayoutParams(-1, -1)) }; a.setContentView(parent); root = parent; run(160); act() }
+        try { view.setContent { ThinnAppTheme { Box(Modifier.fillMaxSize().background(androidx.compose.material3.MaterialTheme.colorScheme.background)) { content() } } }; val parent = FrameLayout(a).apply { addView(view, ViewGroup.LayoutParams(-1, -1)) }; a.setContentView(parent); root = parent; run(160); hole(); run(160); act() }
         finally { view.disposeComposition(); controller.pause().stop().destroy(); ShadowChoreographer.setFrameDelay(delay); ShadowChoreographer.setPaused(wasPaused) }
     }
     private fun settle(ms: Long = 900) { repeat(9) { run(ms / 9); Thread.sleep(90) } }
@@ -97,10 +104,12 @@ class MeltPicturesTest {
         val pictures = open("sanxing-radar.gz").use { it.readBytes() }.let { b -> val n = RainNowcast.W * RainNowcast.H; List(4) { b.copyOfRange(it * n, (it + 1) * n) } }; val gauges = open("sanxing-gauges.csv.gz").bufferedReader().readLines().map { l -> val f = l.split(','); RainGauges.Gauge(f[0], f[0], f[1].toDouble(), f[2].toDouble(), moment, f[3].toDouble(), f[4].toDouble()) }
         val points = MeltStore.points(app); feed.points = points; feed.film = RadarFilm.of(pictures.mapIndexed { i, d -> RainRadar.Frame(moment.minusSeconds(600L * i), d) }.reversed()); feed.field = IsleField.of(points.land, measured); feed.rain = RainNow.answer(pictures, moment, gauges, village.coordinate.latitude, village.coordinate.longitude, moment, null); feed.rainKnown = true
         val film = feed.film; val field = feed.field; val rain = feed.rain; val news = MeltNews().apply { known = true }
-        page(dark, { MeltHost(control, feed, news, snap, false, emptyList(), true, false, 0, {}, MeltActs({}, {}, {}, {}, {})) }) { settle(1800); feed.film = film; feed.field = field; feed.rain = rain; settle(2700); sides(name); shot("melt-$name"); check(words()) } }
+        page(dark, { MeltHost(control, feed, news, snap, false, emptyList(), true, false, 0, {}, MeltActs({}, {}, {}, {}, {})) }) { settle(1800); feed.film = film; feed.field = field; feed.rain = rain; settle(2700); sides(name); if (wide < 700) rowStandsClear(name); shot("melt-$name"); check(words()) } }
 
     @Test fun everyPageHasItsPictureItsSentenceAndItsTime() {
         strip("day", false, Subject.DAY, "temp", 400, 860) { t -> assertTrue(t.toString(), "什麼時候出門" in t || "今日重點" in t) }
+        strip("damp", false, Subject.DAY, "hum", 400, 860) { t -> assertTrue(t.toString(), t.any { "潮濕" in it }) }
+        strip("light-isle", false, Subject.ISLE, "temp", 400, 860) { }; strip("light-sky", false, Subject.SKY, "moon", 400, 860) { }; strip("light-globe", false, Subject.RAIN, "globe", 400, 860) { }
         strip("rain", true, Subject.RAIN, "isle", 400, 860) { t -> assertTrue("it poured on the village: $t", t.any { "正在下" in it }) }
         strip("near", false, Subject.RAIN, "near", 400, 860) { t -> assertTrue(t.toString(), t.any { "正在下" in it }) }
         strip("isle", true, Subject.ISLE, "temp", 400, 860) { t -> assertTrue(t.toString(), t.any { "最熱" in it && "最冷" in it }) }

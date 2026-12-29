@@ -61,7 +61,7 @@ class TransparentDockTransmissionRenderingTest:TransparentDockFixture() {
                     scene=Color(0xFF123C78);pump(view).recycle();assertDockLayout(view)
                     val dock=tagged(view,"tablet-navigation-dock").boundsInRoot
                     val vertical=dock.height>dock.width
-                    val cell=tabs(view).single{text(it,"臺灣")}.boundsInRoot
+                    val cell=tabs(view).single{text(it,"工具")}.boundsInRoot
                     val x=if(vertical)(dock.left+8).roundToInt() else cell.center.x.roundToInt()
                     val y=if(vertical)cell.center.y.roundToInt() else (dock.top+8).roundToInt()
                     val first=pump(view)

@@ -22,7 +22,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.displayCutoutPadding
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -151,7 +155,7 @@ internal val LocalMeltUi = androidx.compose.runtime.staticCompositionLocalOf<Mel
 }
 
 /** The system's own bars, where the page reaches under them; on a tablet the workspace keeps clear of them already. */
-@Composable private fun edge(top: Boolean): Dp = if (io.atmos.weather.ui.LocalWorkspaceLayout.current.tablet) 0.dp else if (top) WindowInsets.statusBars.asPaddingValues().calculateTopPadding() else WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+@Composable private fun edge(top: Boolean): Dp = if (io.atmos.weather.ui.LocalWorkspaceLayout.current.tablet) 0.dp else if (top) WindowInsets.statusBars.union(WindowInsets.displayCutout).asPaddingValues().calculateTopPadding() else WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
 /** What a page is given: how high its picture is, where its words may stand. */
 internal class MeltPageFrame(val top: Dp, val stage: Dp, val foot: Dp, val wide: Dp)
@@ -194,7 +198,7 @@ internal class MeltPageFrame(val top: Dp, val stage: Dp, val foot: Dp, val wide:
 @Composable private fun MeltHead(control: MeltControl, pager: (() -> PagerState)?, back: (() -> Unit)?, search: () -> Unit) { val ink = meltInk; val soft = meltSoft; val paper = MaterialTheme.colorScheme.background; val accent = MaterialTheme.colorScheme.primary; val lefts = remember { FloatArray(5) }; val wides = remember { FloatArray(5) }; var laid by remember { mutableIntStateOf(0) }; val scroll = rememberScrollState(); val haptics = LocalHapticEngine.current; val ui = LocalMeltUi.current
     fun at() = pager?.invoke()?.let { it.currentPage + it.currentPageOffsetFraction } ?: control.subject.ordinal.toFloat()
     LaunchedEffect(control.subject, laid) { val i = control.subject.ordinal; if (wides[i] > 0f) scroll.animateScrollTo((lefts[i] + wides[i] / 2 - scroll.viewportSize / 2f).toInt().coerceAtLeast(0), spring(.9f, 300f)) }
-    Box(Modifier.fillMaxWidth().graphicsLayer { alpha = 1f - (ui?.full?.value ?: 0f).coerceIn(0f, 1f); translationY = -(ui?.full?.value ?: 0f) * 40.dp.toPx() }.drawBehind { drawRect(Brush.verticalGradient(0f to paper, .72f to paper.copy(alpha = .94f), 1f to paper.copy(alpha = 0f))) }.padding(top = edge(true)).displayCutoutPadding().padding(bottom = 14.dp)) {
+    Box(Modifier.fillMaxWidth().graphicsLayer { alpha = 1f - (ui?.full?.value ?: 0f).coerceIn(0f, 1f); translationY = -(ui?.full?.value ?: 0f) * 40.dp.toPx() }.drawBehind { drawRect(Brush.verticalGradient(0f to paper, .72f to paper.copy(alpha = .94f), 1f to paper.copy(alpha = 0f))) }.padding(top = edge(true)).windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)).padding(bottom = 14.dp)) {
         Row(Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) { if (back != null) MeltKnob(Icons.Rounded.ArrowBackIosNew, "返回", onClick = back)
             Row(Modifier.weight(1f).fillMaxHeight().padding(horizontal = 4.dp).horizontalScroll(scroll).drawBehind { laid; if (wides[0] <= 0f) return@drawBehind; val p = at().coerceIn(0f, 4f); val i = min(3, p.toInt()); val f = p - i
                 // The line hurries ahead and is caught up: long while it travels, short where it rests.

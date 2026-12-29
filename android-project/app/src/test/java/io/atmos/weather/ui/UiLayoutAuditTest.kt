@@ -154,8 +154,9 @@ abstract class UiLayoutAuditFixture : WeatherInformationRenderingFixture() {
                 render(dark, scale, "audit-home-$tag", { AdaptiveWindowProvider { WeatherHomeScreen(vm, {}) } }) { view, _ ->
                     repeat(6) { pump(view).recycle() }
                     sweep(view, "首頁", problems)
-                    // The five pages of the strip; the tab bar leads in, their own names on.
-                    nodes(view).single { it.config.contains(SemanticsProperties.Role) && it.config[SemanticsProperties.Role] == androidx.compose.ui.semantics.Role.Tab && label(it) == "平安" }.config[SemanticsActions.OnClick].action!!.invoke()
+                    // The five pages of the strip; the island on the home page leads in, their own names on.
+                    val isle = nodes(view).single { it.config.contains(SemanticsProperties.TestTag) && it.config[SemanticsProperties.TestTag] == "home-isle" }
+                    nodes(view).first { n -> n.config.contains(SemanticsActions.OnClick) && ancestors(n).any { it.id == isle.id } }.config[SemanticsActions.OnClick].action!!.invoke()
                     for (page in io.atmos.weather.melt.Subject.entries) {
                         settle(view) { nodes(view).any { it.config.contains(SemanticsProperties.TestTag) && it.config[SemanticsProperties.TestTag] == "melt-tab-${page.name}" } }
                         nodes(view).first { it.config.contains(SemanticsProperties.TestTag) && it.config[SemanticsProperties.TestTag] == "melt-tab-${page.name}" }.config[SemanticsActions.OnClick].action!!.invoke()

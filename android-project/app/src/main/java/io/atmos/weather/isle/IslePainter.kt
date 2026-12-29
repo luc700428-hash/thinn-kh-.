@@ -37,7 +37,7 @@ class IslePainter(private val gl: Gl, private val land: Island) {
         flakes = mesh(listOf(3 to a, 3 to b)) }
 
     fun paint(o: Orbit, s: Scene, t: Float, w: Int, h: Int, frame: Int = 0) {
-        gl.bindFrame(frame); gl.viewport(0, 0, w, h); gl.depth(true, true); gl.clear(0f, 0f, 0f, 0f); gl.faces(0); gl.blend(3)
+        gl.bindFrame(frame); gl.viewport(0, 0, w, h); gl.depth(true, true); gl.clear(0f, 0f, 0f, 0f); gl.faces(0); gl.blend(4)
         fun with(k: Look, each: (Look) -> Unit) { gl.use(k.id); gl.m4(k["uM"], o.matrix); gl.f2(k["uS"], o.shift[0], o.shift[1]); gl.f1(k["uTime"], if (s.still) 3f else t % 3600f); gl.f1(k["uPx"], o.pixel); each(k) }
         val wave = FloatArray(24); var n = 0; for (q in s.waves) { val age = (t - q.t) * Wave.FAST; if (n < 6 && age > 0f && age < 190f) { wave[n * 4] = q.x; wave[n * 4 + 1] = q.z; wave[n * 4 + 2] = age; wave[n * 4 + 3] = q.strong * Orbit.ramp(190f, 120f, age); n++ } }
         val c = cut; val open = if (c == null) 0f else Orbit.ramp(0f, 1f, o.open); fun Look.cutting() = gl.f4(this["uCut"], c?.nx ?: 0f, c?.nz ?: 0f, c?.d ?: 0f, open * o.mix[3])

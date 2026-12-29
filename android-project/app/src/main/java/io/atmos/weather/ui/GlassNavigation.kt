@@ -110,8 +110,8 @@ fun GlassTrackingSlider(title:String,value:Float,valueLabel:String?=null,onFinis
 private data class NavTab(val label:String,val icon:androidx.compose.ui.graphics.vector.ImageVector)
 private val navTabs=listOf(
     NavTab("天氣",AppleNavSymbols.weather),
-    NavTab("平安",AppleNavSymbols.safe),
-    NavTab("臺灣",AppleNavSymbols.isle),
+    NavTab("地震",AppleNavSymbols.quake),
+    NavTab("工具",AppleNavSymbols.tools),
     NavTab("設定",AppleNavSymbols.settings)
 )
 
@@ -126,8 +126,8 @@ fun AppGlassNavigation(selected:Int,onSelect:(Int)->Unit,modifier:Modifier=Modif
     val canonical=listOf("weather","quake","tools","settings")
     val tabs=listOf(
         io.atmos.weather.next.NextToolAction("weather","天氣",AppleNavSymbols.weather),
-        io.atmos.weather.next.NextToolAction("quake","平安",AppleNavSymbols.safe),
-        io.atmos.weather.next.NextToolAction("tools","臺灣",AppleNavSymbols.isle),
+        io.atmos.weather.next.NextToolAction("quake","地震",AppleNavSymbols.quake),
+        io.atmos.weather.next.NextToolAction("tools","工具",AppleNavSymbols.tools),
         io.atmos.weather.next.NextToolAction("settings","設定",AppleNavSymbols.settings)
     )
     LaunchedEffect(prefs) {prefs.edit().remove("next_navigation_order").apply()}

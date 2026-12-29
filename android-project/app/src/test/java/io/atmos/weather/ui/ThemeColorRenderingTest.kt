@@ -105,7 +105,7 @@ class ThemeWorkspaceRenderingTest:TransparentDockFixture() {
                         it.config[SemanticsProperties.Text].any{t->t.text.contains("現在的天氣")}}}
                     for(theme in AppThemeColor.entries) {
                         AppThemeColors.update(context,theme);pump(view).recycle();pump(view).recycle()
-                        for((index,label) in listOf("天氣","平安","臺灣","設定").withIndex()) {
+                        for((index,label) in listOf("天氣","地震","工具","設定").withIndex()) {
                             val tab=tabs(view).single{it.config[SemanticsProperties.ContentDescription].contains(label)}
                             assertTrue(tab.config[SemanticsActions.OnClick].action!!.invoke())
                             pump(view).recycle();assertDockLayout(view)

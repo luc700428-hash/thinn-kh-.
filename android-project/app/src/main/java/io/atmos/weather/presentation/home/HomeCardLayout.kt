@@ -54,14 +54,12 @@ import kotlin.math.roundToInt
 /** Which home cards show, and in what order. Edited like the iOS widget stack. */
 object HomeCardLayout {
     val titles = linkedMapOf(
-        // What each of the others showed now lies in the strip behind 今天 and 臺灣 (r166); whoever wants
-        // one of them on the home page as well switches it on in 編輯首頁.
-        "outing" to "今天", "daily" to "7 天預報", "isle" to "臺灣", "forecast" to "24 小時預報", "radar" to "降雨雷達",
+        "outing" to "今天", "forecast" to "24 小時預報", "daily" to "7 天預報", "radar" to "降雨雷達", "isle" to "臺灣",
         "details" to "天氣細節與空氣品質", "commute" to "通勤天氣", "key" to "未來 6 小時重點")
     val defaultOrder = titles.keys.toList()
-    /** The cards whose content became part of 今天 or of the island. */
+    val defaultHidden: Set<String> = setOf("key")
+    /** The cards r166 had switched off without being asked to. They are on again (r172). */
     private val folded = setOf("forecast", "radar", "details", "commute", "key")
-    val defaultHidden: Set<String> = folded
     /** The page as it was before r166, for whoever never changed it. */
     private val classic = listOf("outing", "forecast", "daily", "radar", "details", "commute", "key", "isle") to setOf("key", "isle")
     private fun p(ctx: Context) = ctx.getSharedPreferences("thinn_settings", Context.MODE_PRIVATE)
@@ -77,25 +75,24 @@ object HomeCardLayout {
         return out
     }
     /**
-     * Once, with the first start after r166: the person's own order stays, the island takes the place the radar had,
-     * and the cards that went into others step back. What was there before is kept and can be had again.
+     * r166 switched cards off for everybody. Once, with the first start after r172, whoever had that done to them has
+     * them back: what the person had hidden before stays hidden, and the order stays as it is.
      */
-    private fun melt(p: android.content.SharedPreferences) {
-        if (p.getBoolean("home_melted_r166", false)) return
-        val e = p.edit().putBoolean("home_melted_r166", true)
-        if (p.contains("home_card_order_v19") || p.contains("home_card_hidden_v19")) {
-            val order = list(p.getString("home_card_order_v19", null)); val hidden = if (p.contains("home_card_hidden_v19")) p.getStringSet("home_card_hidden_v19", null).orEmpty().filter { it in titles }.toSet() else setOf("key")
-            if (order.isNotEmpty()) { e.putString("home_card_before_r166", JSONArray(order).toString()); if ("isle" !in order && "radar" in order) e.putString("home_card_order_v19", JSONArray(order.toMutableList().apply { add(indexOf("radar"), "isle") }).toString()) }
-            e.putStringSet("home_card_hidden_before_r166", hidden).putStringSet("home_card_hidden_v19", hidden + folded)
-        }
+    private fun giveBack(p: android.content.SharedPreferences) {
+        if (p.getBoolean("home_cards_back_r172", false)) return
+        val e = p.edit().putBoolean("home_cards_back_r172", true)
+        if (p.getBoolean("home_melted_r166", false) && p.contains("home_card_hidden_v19")) {
+            val own = p.getStringSet("home_card_hidden_before_r166", null)?.toSet() ?: defaultHidden
+            e.putStringSet("home_card_hidden_v19", p.getStringSet("home_card_hidden_v19", null).orEmpty().filter { it in titles && (it !in folded || it in own) }.toSet())
+        } else if (p.contains("home_card_order_v19") && !p.contains("home_card_hidden_v19")) e.putStringSet("home_card_hidden_v19", defaultHidden)
         e.apply()
     }
-    fun order(ctx: Context): List<String> { val p = p(ctx); melt(p); return complete(list(p.getString("home_card_order_v19", null))) }
-    fun hidden(ctx: Context): Set<String> { val p = p(ctx); melt(p)
+    fun order(ctx: Context): List<String> { val p = p(ctx); giveBack(p); return complete(list(p.getString("home_card_order_v19", null))) }
+    fun hidden(ctx: Context): Set<String> { val p = p(ctx); giveBack(p)
         return if (!p.contains("home_card_hidden_v19")) defaultHidden
         else p.getStringSet("home_card_hidden_v19", emptySet()).orEmpty().filter { it in titles }.toSet() }
     /** Order and hidden cards as they were before r166, the island beside them switched off. */
-    fun before(ctx: Context): Pair<List<String>, Set<String>> { val p = p(ctx); melt(p); val order = list(p.getString("home_card_before_r166", null)).ifEmpty { classic.first }
+    fun before(ctx: Context): Pair<List<String>, Set<String>> { val p = p(ctx); giveBack(p); val order = list(p.getString("home_card_before_r166", null)).ifEmpty { classic.first }
         return complete(order) to (p.getStringSet("home_card_hidden_before_r166", null)?.filter { it in titles }?.toSet() ?: classic.second) + "isle" }
     fun save(ctx: Context, order: List<String>, hidden: Set<String>) {
         p(ctx).edit().putString("home_card_order_v19", JSONArray(order).toString()).putStringSet("home_card_hidden_v19", hidden).apply()

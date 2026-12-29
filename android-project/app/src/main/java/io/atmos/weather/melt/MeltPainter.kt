@@ -42,7 +42,7 @@ internal class MeltPainter(private val gl: Gl, private val points: MeltPoints) {
 
     private fun put(i: Int, p: Pose) { val n = names[i]; gl.i1(loc(n[0]), p.kind); gl.m4(loc(n[1]), p.m); gl.f4(loc(n[2]), p.sh[0], p.sh[1], p.sh[2], p.sh[3]); gl.f4(loc(n[3]), if (field == null) 0f else p.l[0], p.l[1], if (field == null) 0f else p.l[2], if (field == null) 0f else p.l[3]); gl.f4(loc(n[4]), p.k[0], p.k[1], p.k[2], p.k[3]); gl.f4(loc(n[5]), p.e[0], p.e[1], p.e[2], p.e[3]); p.c.copyInto(curves, i * 36) }
     fun paint(o: Moment, w: Int, h: Int, frame: Int = 0) {
-        gl.bindFrame(frame); gl.viewport(0, 0, w, h); gl.depth(true, true); gl.clear(0f, 0f, 0f, 0f); gl.faces(0); gl.blend(3); gl.use(program); for (i in SAMPLERS.indices) gl.bindTexture(i, textures[i])
+        gl.bindFrame(frame); gl.viewport(0, 0, w, h); gl.depth(true, true); gl.clear(0f, 0f, 0f, 0f); gl.faces(0); gl.blend(4); gl.use(program); for (i in SAMPLERS.indices) gl.bindTexture(i, textures[i])
         put(0, o.a); put(1, if (o.mix > .0005f) o.b else o.a); gl.fv4(loc("uC[0]"), 18, curves)
         gl.f1(loc("uTime"), o.time % 3600f); gl.f1(loc("uMix"), o.mix); gl.f1(loc("uDark"), o.dark); gl.f1(loc("uIn"), o.seen); gl.f1(loc("uGT"), o.world)
         val f = film; val none = f == null; gl.f4(loc("uRT"), if (none) 0f else o.radar[0], if (none) 0f else o.radar[1], if (none) 0f else o.radar[2], if (none) 0f else o.radar[3]); gl.f4(loc("uAT"), o.air[0], o.air[1], o.air[2], 0f)

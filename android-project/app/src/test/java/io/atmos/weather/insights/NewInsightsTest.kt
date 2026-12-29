@@ -91,7 +91,7 @@ class NewInsightsTest {
         val p = RuntimeEnvironment.getApplication().getSharedPreferences("thinn_settings", 0)
         p.edit().putString("home_card_order_v19", """["radar","outing","forecast","daily","details","commute","key"]""").commit()
         val order = HomeCardLayout.order(RuntimeEnvironment.getApplication())
-        assertEquals(listOf("isle", "radar", "outing", "forecast", "daily", "details", "commute", "key"), order)
+        assertEquals(listOf("radar", "isle", "outing", "forecast", "daily", "details", "commute", "key"), order)
     }
 
     @Test fun theThreeCardsDraw() {

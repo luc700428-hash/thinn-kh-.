@@ -80,8 +80,8 @@ class NothingIsLost(unittest.TestCase):
         for name in ('marine', 'sky', 'stars', 'alerts', 'insights', 'typhoon', 'tasks', 'briefing', 'diagnostics',
                      'push', 'lifestyle', 'alarm', 'update', 'radar', 'advanced'):
             self.assertRegex(OPEN, rf'"{name}"(?:,"\w+")*->', name)
-        self.assertIn('"radar"->melt.go(io.atmos.weather.melt.Subject.RAIN,"isle")', OPEN)
-        self.assertIn('"life:isle"->melt.go(io.atmos.weather.melt.Subject.ISLE,"temp")', OPEN)
+        self.assertIn('"radar"->{melt.go(io.atmos.weather.melt.Subject.RAIN,"isle")', OPEN)
+        self.assertIn('"life:isle"->{melt.go(io.atmos.weather.melt.Subject.ISLE,"temp")', OPEN)
         self.assertIn('getBooleanExtra("open_radar", false)) melt.go(io.atmos.weather.melt.Subject.RAIN', HOME)
 
 
@@ -128,7 +128,7 @@ class TheCanvas(unittest.TestCase):
         # The painted picture is read where it is drawn, never where the page is made.
         self.assertNotIn('picture?.let { Image(', strip)
         # The weather under the strip is not made anew when the strip closes.
-        self.assertIn('if(!tabletWindow&&!(stripOver&&target==0&&mainPager.currentPage==0))tabResetEpochs[target]', HOME)
+        self.assertIn('if(!tabletWindow&&!(stripOver&&target==mainPager.currentPage))tabResetEpochs[target]', HOME)
 
     def test_an_emulator_never_gets_the_canvas_of_a_graphics_chip(self):
         self.assertIn('mutableStateOf(Engine3.broken || io.atmos.weather.ui.LiquidGlassKit.softwareRenderedDevice)', MELT['MeltStrip.kt'])

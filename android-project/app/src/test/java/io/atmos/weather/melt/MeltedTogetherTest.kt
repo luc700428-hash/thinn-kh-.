@@ -30,30 +30,40 @@ import java.time.ZoneId
 class MeltedTogetherTest {
     private val c get() = RuntimeEnvironment.getApplication()
     private val saved get() = c.getSharedPreferences("thinn_settings", 0)
-    private val all = listOf("outing", "daily", "isle", "forecast", "radar", "details", "commute", "key")
+    private val all = listOf("outing", "forecast", "daily", "radar", "isle", "details", "commute", "key")
     @Before fun clean() { saved.edit().clear().commit(); I18n.set(c, I18n.Lang.ZH_TW) }
 
-    @Test fun aNewHomePageShowsTodayTheWeekAndTheIsland() {
+    @Test fun aNewHomePageShowsEveryCardButTheLast() {
         assertEquals(all, HomeCardLayout.order(c))
-        assertEquals(listOf("outing", "daily", "isle"), HomeCardLayout.order(c) - HomeCardLayout.hidden(c))
+        assertEquals(all - "key", HomeCardLayout.order(c) - HomeCardLayout.hidden(c))
         assertEquals(HomeCardLayout.titles.keys, all.toSet())
     }
 
-    @Test fun anArrangedHomePageKeepsItsOrderAndCanBeHadAgain() {
-        saved.edit().putString("home_card_order_v19", """["daily","details","radar","outing","forecast","commute","key"]""").putStringSet("home_card_hidden_v19", setOf("commute", "key")).commit()
-        // The island takes the place that the radar had; the person's own order around it stays.
+    /** What r166 to r171 left behind: 24 小時預報, 降雨雷達 and 天氣細節與空氣品質 switched off without being asked to. */
+    private fun melted(order: String?, before: Set<String>?, hidden: Set<String>?) { saved.edit().clear().putBoolean("home_melted_r166", true).apply { if (order != null) putString("home_card_order_v19", order); if (before != null) putStringSet("home_card_hidden_before_r166", before); if (hidden != null) putStringSet("home_card_hidden_v19", hidden) }.commit() }
+
+    @Test fun theCardsThatWereSwitchedOffAreBack() {
+        val order = """["daily","details","isle","radar","outing","forecast","commute","key"]"""
+        // Somebody who had put away 通勤 and 重點: only those two stay away, and the order stays.
+        melted(order, setOf("commute", "key"), setOf("forecast", "radar", "details", "commute", "key"))
+        assertEquals(setOf("commute", "key"), HomeCardLayout.hidden(c))
         assertEquals(listOf("daily", "details", "isle", "radar", "outing", "forecast", "commute", "key"), HomeCardLayout.order(c))
-        assertEquals(listOf("daily", "isle", "outing"), HomeCardLayout.order(c) - HomeCardLayout.hidden(c))
-        val (order, hidden) = HomeCardLayout.before(c)
-        assertEquals(listOf("daily", "details", "radar", "outing", "forecast"), order - hidden)
-        assertEquals(all.toSet(), order.toSet())
+        // Somebody who had never arranged anything, and one who saved the short page as it stood.
+        melted(null, null, null); assertEquals(setOf("key"), HomeCardLayout.hidden(c))
+        melted("""["outing","daily","isle","forecast","radar","details","commute","key"]""", null, setOf("forecast", "radar", "details", "commute", "key", "daily"))
+        assertEquals(setOf("key", "daily"), HomeCardLayout.hidden(c))
     }
 
-    @Test fun whoSwitchesACardOnAgainKeepsIt() {
-        saved.edit().putString("home_card_order_v19", """["outing","forecast","daily","radar","details","commute","key"]""").commit()
-        HomeCardLayout.save(c, HomeCardLayout.order(c), HomeCardLayout.hidden(c) - "radar")
-        repeat(3) { assertFalse("radar" in HomeCardLayout.hidden(c)) }
-        assertTrue("forecast" in HomeCardLayout.hidden(c))
+    @Test fun whatThePersonHidesAfterwardsStaysHidden() {
+        melted(null, null, null)
+        HomeCardLayout.save(c, HomeCardLayout.order(c), HomeCardLayout.hidden(c) + "radar")
+        repeat(3) { assertTrue("radar" in HomeCardLayout.hidden(c)); assertFalse("forecast" in HomeCardLayout.hidden(c)) }
+    }
+
+    @Test fun anArrangementFromBeforeIsLeftAsItWas() {
+        saved.edit().putString("home_card_order_v19", """["daily","details","radar","outing","forecast","commute","key"]""").putStringSet("home_card_hidden_v19", setOf("commute", "key")).commit()
+        assertEquals(listOf("daily", "details", "radar", "isle", "outing", "forecast"), HomeCardLayout.order(c) - HomeCardLayout.hidden(c))
+        assertEquals(all.toSet(), HomeCardLayout.order(c).toSet())
     }
 
     @Test fun everyFeatureIsFoundByItsNameInEveryLanguage() {

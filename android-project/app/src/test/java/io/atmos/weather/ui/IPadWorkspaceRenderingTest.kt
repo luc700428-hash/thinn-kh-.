@@ -117,6 +117,10 @@ class IPadRealAppNavigationRenderingTest:IPadFixture() {
             }}){view,_->
                 settle(view){nodes(view).any{it.config.contains(SemanticsProperties.Text)&&it.config[SemanticsProperties.Text].any{t->t.text.contains("現在的天氣")}}}
                 save(view,"ipad-full-weather")
+                tapVisible(view,"地震");save(view,"ipad-full-quake")
+                tapVisible(view,"工具");tapVisible(view,"海象與浪況");save(view,"ipad-full-marine")
+                // A tool that is a page of the strip leads to it, back beside the weather.
+                tapVisible(view,"光點臺灣");settle(view){tagged(view,"melt-page-ISLE").boundsInRoot.left>400}
                 // The strip lies beside the weather; its pages lead to the full ones.
                 tapVisible(view,"臺灣");settle(view){tagged(view,"melt-page-ISLE").boundsInRoot.left>400};save(view,"ipad-full-isle")
                 tapVisible(view,"平安");tapVisible(view,"防災包");assertTrue(nodes(view).any{text(it,"防災包清單")});save(view,"ipad-full-kit")

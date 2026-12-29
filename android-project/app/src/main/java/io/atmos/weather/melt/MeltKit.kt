@@ -125,17 +125,25 @@ internal object MeltTone {
     var playing by mutableStateOf(false); private var goal = start; private var v = 0f; private var wait = 0f; var held = false; private set
     val now get() = at.toFloat(); val moving get() = playing || held || abs(goal - at.toFloat()) > .0004f || abs(v) > .0008f
     fun jump(u: Float) { goal = u; at = u.toDouble(); v = 0f; wait = 0f }
-    fun go(u: Float) { playing = false; goal = u.coerceIn(0f, 1f) }
-    fun hold(u: Float) { held = true; playing = false; goal = u.coerceIn(0f, 1f) }
+    /** When a finger or the play button last chose the moment; for a while the strip keeps it, after that it is at now again. */ private var asked = Long.MIN_VALUE
+    val chosen get() = playing || held || asked != Long.MIN_VALUE && System.nanoTime() - asked < KEPT
+    /** Takes over from the strip that was here before, whose hours have moved on. */ fun after(o: Bar?): Bar { if (o != null && o !== this) asked = o.asked; return this }
+    /** The present has moved on: whoever did not choose a moment goes with it. */ fun rest(u: Float) { if (!chosen) goal = u.coerceIn(0f, 1f) }
+    fun go(u: Float) { asked = System.nanoTime(); playing = false; goal = u.coerceIn(0f, 1f) }
+    fun hold(u: Float) { asked = System.nanoTime(); held = true; playing = false; goal = u.coerceIn(0f, 1f) }
     fun let(speed: Float) { held = false; goal = (goal + speed * .16f).coerceIn(0f, 1f) }
-    fun play() { if (!playing && goal > .985f && !(once && at < .985)) { goal = 0f; if (once) { at = 0.0; v = 0f } }; wait = 0f; playing = !playing }
+    fun play() { asked = System.nanoTime(); if (!playing && goal > .985f && !(once && at < .985)) { goal = 0f; if (once) { at = 0.0; v = 0f } }; wait = 0f; playing = !playing }
     /** Once a frame. True while it moves. */
     fun step(dt: Float): Boolean { if (!moving) return false
         if (playing) { if (goal < 1f) goal = min(1f, goal + speed * dt) else if (once) playing = false else { wait += dt; if (wait > .9f) { wait = 0f; goal = 0f } } }
         // Followed closely under the finger, softly on its own way; the strip turns back in one sweep.
         val w = if (held) 46f else if (playing && abs(goal - now) < .06f) 30f else 11f; val x = now - goal; val e = exp(-w * dt); val a = v + w * x; val y = (x + a * dt) * e; v = (v - w * a * dt) * e; at = (goal + y).toDouble().coerceIn(-.02, 1.02); if (!playing && !held && abs(y) < .0004f && abs(v) < .0008f) { at = goal.toDouble(); v = 0f }
         return true }
+    companion object { /** Ten minutes. */ const val KEPT = 600_000_000_000L }
 }
+
+/** The moment that was chosen on this strip; null when nobody chose one, and it is simply now. */
+internal fun Bar?.kept(): Double? = this?.takeIf { it.chosen }?.let { it.time(it.now) }
 
 /** Thirty-three heights that flow into the next ones instead of being swapped. */
 @Stable internal class Curve { val now = FloatArray(33); private val goal = FloatArray(33); private var rest = false; var turn by mutableStateOf(0); private set; private var born = false

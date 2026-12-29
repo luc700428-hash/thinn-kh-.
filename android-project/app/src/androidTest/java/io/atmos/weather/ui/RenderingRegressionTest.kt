@@ -294,8 +294,8 @@ class RenderingRegressionTest {
         frame()
         val dock=compose.onNodeWithTag("transparent-dock")
         val bounds=dock.fetchSemanticsNode().boundsInRoot
-        val cell=compose.onNodeWithContentDescription("平安").assertIsSelected().fetchSemanticsNode().boundsInRoot
-        val inactive=compose.onNodeWithContentDescription("臺灣").fetchSemanticsNode().boundsInRoot
+        val cell=compose.onNodeWithContentDescription("地震").assertIsSelected().fetchSemanticsNode().boundsInRoot
+        val inactive=compose.onNodeWithContentDescription("工具").fetchSemanticsNode().boundsInRoot
         val first=dock.captureSettled(glass=true).toPixelMap()
         val scale=first.height/78f
         val selectedBackground=first[(cell.left-bounds.left+12f*scale).toInt(),(cell.center.y-bounds.top).toInt()]
@@ -451,7 +451,7 @@ class RenderingRegressionTest {
                 compose.onAllNodesWithText("深色").fetchSemanticsNodes().isEmpty()
             }
             // Rapid requests must settle on the last destination.
-            compose.onNodeWithContentDescription("臺灣").performClick()
+            compose.onNodeWithContentDescription("工具").performClick()
             compose.onNodeWithContentDescription("天氣").performClick()
             frame()
             compose.waitUntil(5_000) {

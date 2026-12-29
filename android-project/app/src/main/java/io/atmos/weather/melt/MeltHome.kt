@@ -112,10 +112,6 @@ import io.atmos.weather.ui.iosAppear
 import io.atmos.weather.ui.iosJellyPress
 import io.atmos.weather.ui.rememberAppleReduceMotion
 import io.atmos.weather.ui.trd
-import io.atmos.weather.widgets.BuddyFrames
-import io.atmos.weather.widgets.BuddyMood
-import io.atmos.weather.widgets.Q3Resources
-import io.atmos.weather.widgets.game.BuddyGame
 import io.atmos.weather.widgets.game.say
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -273,17 +269,3 @@ private fun still(p: MeltPoints, feed: MeltFeed, pic: Pic, dark: Boolean, box: I
     s.looks[n].apply { show(pic, true); if (pic == Pic.ISLE) lGo[0] = 1f else lGo[1] = 1f; fieldGo = if (pic == Pic.ISLE) 1f else 0f; thick = .85f; thickGo = .85f; zoom = if (pic == Pic.GLOBE) 1.05f else .99f; held = true; settle() }
     s.time = 7f; s.step(1 / 60f, w, h, m); for (q in listOf(m.a, m.b)) { q.sh[0] += if (pic == Pic.GLOBE) .42f else .36f; if (pic != Pic.GLOBE) q.sh[1] += .05f }
     val b = MeltFlat(p).picture(s, m, w, h, 1); return b.asImageBitmap().also { it.prepareToDraw() } }
-
-/** The companion under the temperature: the very one the person shaped, and what it thinks of the day. It stirs once when the page is come back to. */
-@Composable internal fun HomeBuddy(weather: WeatherSnapshot, warned: Boolean, on: Boolean, ink: Color, fill: Color, open: () -> Unit) { val c = LocalContext.current; val still = rememberAppleReduceMotion()
-    class Words(val line: String, val kind: Q3Resources.Kind)
-    val words = remember(weather, warned, on) { val w = BuddyMood.Weather(weather.condition, weather.temperatureC, alarm = warned); Words(BuddyMood.line(BuddyMood.face(BuddyMood.now(c), w), w, (System.currentTimeMillis() / 10_800_000L).toInt()), kindOf(weather)) }
-    val clip by androidx.compose.runtime.produceState<BuddyFrames.Clip?>(null, words.kind) { value = withContext(Dispatchers.IO) { BuddyFrames.get(c, words.kind, null) } }
-    val frame = remember { Animatable(0f) }; LaunchedEffect(on, clip) { if (on && clip != null && !still) { delay(900); frame.snapTo(0f); frame.animateTo(1f, tween(3_400, easing = LinearEasing)); frame.snapTo(0f) } }
-    val shape = CircleShape
-    Row(Modifier.iosJellyPress().clip(shape).background(fill).border(.75.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = .34f), Color.White.copy(alpha = .08f))), shape).clickable(role = Role.Button, onClickLabel = trd("我的 Q 版夥伴"), onClick = open).padding(start = 8.dp, end = 18.dp, top = 6.dp, bottom = 6.dp).testTag("home-buddy"), verticalAlignment = Alignment.CenterVertically) {
-        val now = clip; if (now != null) { val list = remember(now) { now.frames.map { it.asImageBitmap() } }; Canvas(Modifier.size(44.dp)) { val b = list[(frame.value * list.size).toInt().coerceIn(0, list.lastIndex)]; val k = min(size.width / b.width, size.height / b.height); val w = (b.width * k).roundToInt(); val h = (b.height * k).roundToInt(); drawImage(b, dstOffset = androidx.compose.ui.unit.IntOffset(((size.width - w) / 2).roundToInt(), (size.height - h).roundToInt()), dstSize = IntSize(w, h), filterQuality = androidx.compose.ui.graphics.FilterQuality.Medium) } }
-        else { val form = remember { BuddyGame.peek(c).look.form }; val id = Q3Resources.of(form.drawn(words.kind), if (ink.luminance() > .5f) Q3Resources.Palette.DARK else Q3Resources.Palette.LIGHT).still; val b = remember(id) { runCatching { val d = c.getDrawable(id)!!; val b = android.graphics.Bitmap.createBitmap(132, 132, android.graphics.Bitmap.Config.ARGB_8888); d.setBounds(0, 0, 132, 132); d.draw(android.graphics.Canvas(b)); b.asImageBitmap() }.getOrNull() }; if (b != null) Image(b, null, Modifier.size(44.dp)) else Spacer(Modifier.size(44.dp)) }
-        Text(words.line, Modifier.padding(start = 9.dp), color = ink, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium, maxLines = 2) }
-}
-private fun kindOf(w: WeatherSnapshot): Q3Resources.Kind { val t = w.temperatureC; return when (w.condition) { WeatherCondition.CLEAR -> if (!w.isDay) Q3Resources.Kind.MOON else if (t >= 32) Q3Resources.Kind.SUN_HOT else Q3Resources.Kind.SUN; WeatherCondition.PARTLY_CLOUDY -> if (w.isDay) Q3Resources.Kind.PARTLY_DAY else Q3Resources.Kind.PARTLY_NIGHT; WeatherCondition.RAIN, WeatherCondition.FREEZING_RAIN, WeatherCondition.SLEET -> Q3Resources.Kind.RAIN; WeatherCondition.THUNDERSTORM, WeatherCondition.HAIL -> Q3Resources.Kind.STORM; WeatherCondition.SNOW -> Q3Resources.Kind.SNOW; WeatherCondition.FOG, WeatherCondition.HAZE, WeatherCondition.DUST, WeatherCondition.DUST_STORM -> Q3Resources.Kind.FOG; else -> if (t <= 12) Q3Resources.Kind.CLOUD_COLD else Q3Resources.Kind.CLOUD } }
