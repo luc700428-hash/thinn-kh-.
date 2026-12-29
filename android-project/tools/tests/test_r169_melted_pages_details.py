@@ -17,11 +17,8 @@ class MeltedPagesDetails(unittest.TestCase):
         self.assertAlmostEqual(light, 23 + 16 * math.log10(4), delta=.1)
         self.assertAlmostEqual(middle, 23 + 16 * math.log10(15), delta=.1)
 
-    def test_the_still_pictures_ask_which_way_round_colours_lie(self):
-        self.assertIn("blueFirst", (MAIN / "melt/MeltFlat.kt").read_text("utf-8"))
-
     def test_what_opens_the_whole_home_page_paints_at_a_steady_beat(self):
-        """The strip's canvas asks for every frame of the display; without the beat the test clock never comes to rest."""
+        """A canvas over the page asks for every frame of the display; without the beat the test clock never comes to rest."""
         for name in ("ui/WeatherInformationRenderingTest.kt", "ui/LiquidGlassMorphRenderingTest.kt"):
             self.assertIn("steadyFrames()", (TEST / name).read_text("utf-8"), name)
 

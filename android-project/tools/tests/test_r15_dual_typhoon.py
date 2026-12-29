@@ -24,7 +24,7 @@ class IntegratedTyphoonFallbackTests(unittest.TestCase):
         self.assertNotIn('gdacsCyclones.isNotEmpty() || typhoonPrimaryUnavailable || typhoonBackupUnavailable',h)
         self.assertIn('typhoonPrimaryUnavailable=true',h)
         self.assertIn('typhoonBackupUnavailable=true',h)
-        self.assertIn('acts.open("typhoon")',read('melt/MeltSafe.kt'))
+        self.assertIn('"typhoon"',read('melt/MeltHome.kt'))
         self.assertIn('"typhoon"->typhoonPageOpen=true',h)
         self.assertIn('GdacsCycloneFeed.read()',h)
     def test_cwa_warnings_separate_from_gdacs(self):
@@ -43,7 +43,6 @@ class IntegratedTyphoonFallbackTests(unittest.TestCase):
         self.assertIn('OfficialTrackPlot(points)',c)
         self.assertNotIn('GdacsCycloneFeed.read()',c)
     def test_original_alert_and_island_unmodified(self):
-        self.assertIn('颱風和警報：中央氣象署。',read('melt/MeltSafe.kt'))
         self.assertIn('OfficialTrackPlot(',read('typhoon/TyphoonCenterPage.kt'))
 
 if __name__=='__main__': unittest.main()

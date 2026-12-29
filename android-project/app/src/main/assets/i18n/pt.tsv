@@ -348,6 +348,7 @@
 0a4de7f8	Que gostoso
 0a4ec020	Econômico
 0a5210f3	Para tablets e dobráveis abertos. Os celulares mantêm o dock embaixo; janelas estreitas ou baixas usam embaixo temporariamente e voltam à sua escolha quando ampliadas.
+0a53c902	A menos de 50 km de si houve {n} sismos de magnitude 4 ou mais no último ano, o maior {m} ({day}).
 0a55f2d0	Festival dos Fantasmas
 0a5c82f8	Vento {0}
 0a769767	Os livros estão com o mar; devolução: “quando você crescer”.
@@ -516,6 +517,7 @@
 0fa973cc	Franja pontuda
 0fab8b1d	Tocar
 0fb634d1	Astro (precisa de tripé)
+0fc322c6	Início: Hoje
 0fced7cf	Indicador de atividade
 0fd23d16	Zoom %.1f×
 0fd7030a	Aparece na hora quando vem um terremoto
@@ -622,6 +624,7 @@
 12daf28f	Calor {0}
 12f0eb3c	Desmontar
 12f8f53b	Camada térmica + camada intermediária de fleece ou tricô + casaco quente; com vento e chuva, adicione uma camada corta-vento e impermeável
+130a8458	Aceleração {0} gal · estação {1}
 130ab457	Cobertura de neve e degelo
 13114ae4	Contagem regressiva para o Ano-Novo
 13135d04	Alertas da CWA ainda não consultados
@@ -709,6 +712,7 @@
 1561be78	Minha localização
 156a903c	“Só falta um: a brisa que vocês encontraram ontem.”
 156cd4e4	Sem quedas fortes à vista
+15703060	a página de sismos ganha um corte “Subsolo”
 15791c4c	Escolher música do celular
 157e993d	Porcelana
 157f5a49	Umidade alta; prefira roupas respiráveis
@@ -895,6 +899,7 @@
 1a8a18f8	Um cavaleiro deu três voltas no mesmo cruzamento e jura que não está perdido.
 1a8eb8bb	Alarmes e lembretes do tempo pontuais ao segundo
 1a907abd	O lugar da espera
+1a9c90f2	Aceleração {0} gal
 1a9db36b	O volume de mídia do celular está em 0; aumente com os botões de volume
 1a9de50d	O sorveteiro nunca dá troco, só mais uma colher de xarope.
 1aa64d51	Cor da sombra
@@ -934,6 +939,7 @@
 1b82061a	O viajante pergunta: “Por que vocês confiam num estranho?”
 1b99a21e	Trocar câmera
 1b9ade56	Quero plantar algo e ver crescer.
+1b9c5735	O radar de chuva é a ilha inteira
 1b9ec171	Página de terremotos
 1bbef931	Óculos com bigode
 1bc0a0ca	Download interrompido
@@ -974,6 +980,7 @@
 1cca1230	Destaques desta noite
 1ccf669f	o cometa Tempel-Tuttle
 1cd9d6c0	A carta traz uma escama; contra a luz, vê-se todo o céu noturno.
+1cee57ff	Intensidade {0} · estação de {1}
 1d006eee	Ao longe se acende uma luz, como se a deixassem para vocês.
 1d0119a9	Quando a névoa some, há um lugar a mais no chão, justo para o próximo.
 1d10bc5e	Magnitude {m}, aqui {n}
@@ -1343,6 +1350,7 @@
 2847c1fa	passos, moedas, lâminas e vozes têm seu som
 285873cf	Que bom que você está aqui
 28599fb9	Pôr da lua
+285c37a3	O que vestir hoje
 28624f65	Monitoramento ao vivo ativado
 2864faab	Toque para pular; no ar dá para pular de novo
 286dd99f	Chapéu de abóbora
@@ -1456,6 +1464,7 @@
 2b873f82	Nível alto dos rios
 2b8765da	Baixas temperaturas
 2b89a0a2	“Já aviso: no momento em que eu achar, vou esquecer toda esta viagem. São as regras.”
+2b9c8f5d	A placa Euroasiática segue para leste e mergulha sob a placa do mar das Filipinas.
 2ba2762a	Boa
 2ba8b176	Língua de fora
 2baa0261	Qualquer chuva
@@ -1484,6 +1493,7 @@
 2c5099ee	Sentido norte
 2c52b90b	Percepção
 2c586662	Os relatórios de terremotos são registros oficiais feitos após um terremoto, não alertas.
+2c7017ec	Falha
 2c71640b	Ponte de oito arcos de Sanxiantai
 2c830279	Está chovendo, o jardim já bebeu
 2c83c321	Direção de deslocamento
@@ -1533,6 +1543,7 @@
 2de9cb37	Um lanche
 2def579d	Localização da estação: {0}
 2e0488dc	Folhas caindo
+2e078c6e	chuva, temperatura, neve e vento numa só ilha
 2e21879d	Humor atual: {0}
 2e2954da	Vento forte em terra
 2e31c086	Aparece no início na época festiva
@@ -1736,6 +1747,7 @@
 343a748d	Imagem e vibração no mesmo compasso, e dá para brincar com o dedo
 3444c188	Padrão do sistema (pode usar o Google TTS)
 3448d0d7	Foco
+344b4185	a vista de satélite liga-se sem cortes
 3455c96a	A cerca de {0} km
 345a6d6e	A intensidade e a hora de chegada locais são estimativas deste telefone. Siga os alertas oficiais.
 345d2edb	Som
@@ -1820,6 +1832,7 @@
 36f65a68	Adicionado a "Minhas tarefas"; lembrete em {1}/{0} às 9h.
 3700bcdd	Não há alertas passados verificáveis para reproduzir
 37089116	Casa e trabalho
+37189f08	afaste
 371ded2d	Possível poeira
 37283538	◌ Poeira em suspensão
 372aca29	Zerar
@@ -1903,6 +1916,7 @@
 38dd0e69	Em seguida: {0}
 39280750	Festival do Meio do Outono
 3928ffd8	15 talentos, e você decide no que ele se torna
+392f1485	Segundo separador em baixo
 392f4fd4	Alerta de sismo · fonte externa · boletim {0}
 39313b4c	Tempo entre as ondas
 393188de	Avisos
@@ -1949,6 +1963,7 @@
 3a4ada01	Abaixo do horizonte agora; não visível.
 3a4f73ab	Monitorização ao vivo desativada
 3a5ee56f	Atualizar hoje à noite
+3a617a45	Onde debaixo da terra
 3a62de2d	Ele vigia de dia também, pois há quem tenha a noite durante o dia.
 3a644d7a	Crepúsculo
 3a719394	Olhos de pontinho
@@ -1981,6 +1996,7 @@
 3b3c5957	É um hábito muito solitário.
 3b41e400	Último relatório de terremoto · compilado por terceiros
 3b56e1f6	{1}{2} a partir das {0}
+3b5cf3c1	A placa do mar das Filipinas segue para norte e mergulha sob a placa Euroasiática.
 3b665ca8	Manga comprida
 3b771273	Baixo
 3b7a8705	Confira o tempo
@@ -2087,6 +2103,7 @@
 3e680b72	Alerta sísmico no exterior: {0}
 3e68419d	Fim de tarde
 3e6ac401	Flor de geada
+3e77137a	Chuva e neve
 3e82b178	Para leitores de chinês simplificado
 3e9812ee	Férias de brisa do mar
 3e9df35b	Fique protegido até o tremor parar
@@ -2209,6 +2226,7 @@
 41d97e6c	Localização desconhecida · escolha sua área nas configurações de terremotos
 41d9f07d	Integrada ao celular; ocupa menos espaço
 41e16894	Possível nevoeiro. Dirija mais devagar e use os faróis conforme as condições.
+41e54aa1	Radar de chuva: aproximar
 41ee448e	{2}/{1}/{0}
 41ff86c3	Obtendo o tempo mais recente…
 421242b6	Intensidade da vibração {0}%
@@ -2275,6 +2293,7 @@
 43dc026e	Alimentos
 43dd3c20	{0} km de profundidade
 43df2667	Só para verificar a compatibilidade com as notificações em destaque / Super Island do HyperOS. Não é um alerta meteorológico oficial.
+43e11027	Estação externa da ExpTech, não é um alerta oficial
 43e12fce	Máx. {0}°
 43e90843	Costa de basalto
 43e99985	Frequência de atualização dos dados
@@ -2357,6 +2376,7 @@
 45beef7a	Está na crosta rasa.
 45cd39f6	Só o lado direito
 45d00eb4	Auckland
+45d31eb7	Para onde vão as placas
 45ed161d	Encarando
 45f46e40	Claridade do cabelo
 45f70d8f	 · integrada
@@ -2465,6 +2485,7 @@
 49dc4a9e	No fim da tarde do pico
 49ee5caf	Cada fala da história
 49f3e117	Emitido pela CWA
+49f8b150	Sem chuva
 4a015b5e	Digite um número válido
 4a01c518	Sobrancelhas cortadas
 4a1ab001	Emitido oficialmente: {0}
@@ -2476,6 +2497,7 @@
 4a4e0e64	Num raio de 3 km
 4a582269	Reduzir movimento
 4a5837e7	Por volta das {0}h
+4a58b147	Mostrar nuvens
 4a65ca41	{name} pensa muito: “Então agora quem pergunta, eu ou você?”
 4a6b5824	Avisos agora
 4a6f0b43	Visibilidade
@@ -2732,6 +2754,7 @@
 51e33ad9	Amigo dos sonhos
 51e735b4	Anote o que importa
 51e7d52c	Concedido pelo sistema · candidato à Super Island do HyperOS 3
+51ee5d20	Nenhum sismo de magnitude 4 ou mais a menos de 50 km de si no último ano.
 51f4cf1f	Teste de notificação local: confira o som, a tela de bloqueio e a exibição. Não há nenhum terremoto em andamento.
 51f7b1d6	Manhã em casa
 52057b00	Uma estrela pisca, como se fizesse uma marca.
@@ -2863,6 +2886,7 @@
 55aa3854	Defina casa e trabalho (ou escola) para ver o tempo dos dois lado a lado, com um lembrete 15 minutos antes de sair.
 55abc1e8	Depois de apoiar, aparece uma animação especial de agradecimento
 55b69982	Normal
+55bef2bc	Falha mais próxima: {name}
 55c4d396	Lua minguante
 55c5de65	Bordo de outono
 55d53d25	Boletim anterior
@@ -2935,6 +2959,7 @@
 578c7b0a	O tremor chegou: segure-se!
 57a391d1	{t}, para {d}, a {n}°
 57a6aa98	Chapéu de pomelo
+57af42e6	{t}, estimado pelo movimento da chuva no radar
 57b01995	Fresco; basta mais uma camada
 57b20d0b	Amanhã · pôr do sol hoje {0}
 57b5335a	Vigente
@@ -2945,6 +2970,7 @@
 57c9b282	Norte 0° · Leste 90°
 57cd0aab	Fase da lua e direção
 57d0dc46	A chuva vem aí: contagem até começar
+57d19428	Vento mais forte de Taiwan: {name}, {v} m/s
 57d3d763	Meu condado
 57d4a605	Recomendado
 57e029cb	(Evento sem título)
@@ -3248,6 +3274,7 @@
 6014bf9f	estimada
 602a0af0	Regular
 6030085d	Configuração rápida
+60356dcf	“Subsolo” na página de sismos: placas e falhas
 6035f1ee	Óculos 3D
 6039df1d	Tarefa
 6048c33a	Cada quadrado é um terremoto; a cor mostra a intensidade máxima
@@ -3441,6 +3468,7 @@
 65a31752	Nome do viajante
 65b0f339	Fosco
 65bf848b	A verificar avisos
+65bff737	Radar de chuva: Neve
 65c24b7d	Registro de renderização do thinn-khì
 65c48268	Cerca de 1 minuto
 65c8c53e	Sazonal
@@ -3600,6 +3628,7 @@
 6a6b71b3	Em breve {0}
 6a810d8c	, limite {0} km/h neste trecho, respeite
 6a88716b	Long Cang
+6a8b5548	quente e macio
 6a8ef22d	Carregando a previsão de chuva de 15 min…
 6a91242b	Canteiro vazio
 6a948097	07:00 Corrida matinal
@@ -3797,6 +3826,7 @@
 709d8b39	Altas e baixas
 709f2299	Laterais longas
 70a88714	Acorda quem dorme
+70afb497	Duas placas empurram-se aqui e elevam cada vez mais a Cordilheira Central.
 70c18049	Um banco à beira do caminho: metade sob folhas, a outra limpa, como se a limpassem todo dia.
 70c321ae	Que chuva
 70c67874	Texto da notificação
@@ -3838,6 +3868,7 @@
 71cd33eb	Estrelas e Via Láctea
 71d996cb	Não pára quieto um segundo
 71e01567	Possível chuva
+71e0921e	Mais quente: {a} {x}° · Mais frio: {b} {y}°
 71e5820b	Avisa em chuva forte, vento forte, queda de 8°, frio ou calor, e com um toque você envia um cartão de carinho pelo LINE.
 71e66c64	Atualizado {0}
 71f2f9f3	Guarda-chuva não é necessário
@@ -3846,6 +3877,7 @@
 72160d1e	Perder menos de 35% de vida nesta luta
 7218aee7	Corte neste ponto
 721f71c8	Início e Hoje
+72229c88	A probabilidade de neve é muito baixa em todas estas montanhas.
 7226806f	O demônio do calor abre os braços. Nem as sombras têm onde se esconder.
 722d0819	aqui
 7231034e	Rápido
@@ -4049,6 +4081,7 @@
 78cd766f	Planejar a rota
 78d39c44	{n} moedas recolhidas
 78d5faea	Aviso em terra
+78dd8bfa	Como as ondas se propagam
 78deb2b9	Aliviado
 78dfd181	{0} está sob alerta terrestre. Evite deslocamentos desnecessários e prepare-se para o tufão.
 78eb8c17	Na mão
@@ -4108,6 +4141,7 @@
 7ade249f	Chega uma carta; no selo, nós dois de costas.
 7afd5888	Relatório oficial da CWA
 7affd689	O volume do ambiente está em 0%; arraste para a direita para ativar
+7b0aceac	Mais chuva nesta hora: {name} {mm} mm
 7b0c07f2	Música de festas no Natal, Ano Novo, Ano Novo Lunar, Meio do Outono e Halloween
 7b130401	Zongzi
 7b1d84e1	Quero ficar cheirosinho.
@@ -4174,6 +4208,7 @@
 7c8c379d	Trovoada forte com granizo
 7ca810d0	Não é possível ler o RSS oficial agora: {0}
 7cb307d8	Kiritimati
+7cb35cf9	aproxime
 7cce3f16	A obter o estado do mar
 7cf21de1	O viajante fica sem jeito, vira o rosto e anda um pouco mais depressa.
 7cf63195	Chuva nas próximas seis horas
@@ -4229,6 +4264,7 @@
 7e252b2f	Espada guarda-chuva
 7e37684a	Íris
 7e3e6094	Calmo
+7e4459c5	Temperatura, neve e vento com um toque em baixo
 7e448ca5	Ventilação
 7e4ac5c5	Há uma nova versão
 7e50ff95	Falta um pedaço do céu. O vazio tem a forma de alguém que vocês conhecem.
@@ -4303,6 +4339,7 @@
 8078c64d	Permitido · também aparece sobre outros apps
 80835fd2	CWA · Alerta de tufão terrestre
 8089775a	Limpeza
+808d4cd6	{t} medição de radar, Administração Central de Meteorologia
 80a0b9fd	Vinheta
 80bdec22	Próximos 7 dias
 80c05733	Direção: {a}, {n}% iluminada
@@ -4354,6 +4391,7 @@
 8237d50f	Qualidade máxima
 823a07fb	Repetir
 8243043f	Avisar com antecedência
+8253bd5e	Intensidade {0} · estação {1}
 82640ac3	O gelo derreteu, e ele ri: “Enfim posso ir para casa passar o verão.”
 826be2a8	Lima
 826c2095	Orelhas de raposa
@@ -4385,6 +4423,7 @@
 8335d737	Pressão atual
 83452001	“Não tenho medo de dragão. Tenho medo de perguntar o caminho.”
 834ccd65	Intensidade estimada
+83522e6a	Falha mais próxima de si: {name}, {n} km
 835dff8f	Carisma total
 8363a68a	Notificação de status
 836b57de	Isotermas
@@ -4442,6 +4481,7 @@
 85273e70	Garoa
 85277ca3	Então não dê o passo. Fique mais um pouco.
 853064c1	Bochechas cheias
+85351ba1	Radar de chuva: Vento
 85389611	Ambiente e música
 8545c6b7	Na costa do condado de Hualien (simulado)
 855e70a2	Dia 6–21
@@ -4452,6 +4492,7 @@
 85800153	Frio
 8585fd2b	O tempo que ninguém viu
 858837db	Aguardando observações
+858bb4c7	Neve pouco provável nas próximas 24 horas
 858ca85e	A temperatura, a umidade e o vento atuais são medidos em estações da CWA;
 8590c39d	Conversor de unidades
 859c0e33	Para: {0}
@@ -4655,6 +4696,7 @@
 8b7cb45f	Acordar
 8b8b1bf4	Feliz Dia das Mães · obrigado, mãe
 8b8dd018	Depois desta atualização, a Samsung desativou de novo as "notificações em tela cheia" do thinn-khì. Os alertas de terremoto ainda acenderão a tela de bloqueio por meio de "Sobrepor a outros apps"; reativar as notificações em tela cheia faz os alarmes aparecerem também.
+8b8fb2fe	a {n} km de si
 8b98faae	Dados meteorológicos indisponíveis agora
 8b9ea991	Hoje, 10% mais defesa
 8ba56f26	Data de vencimento: {0}
@@ -4782,6 +4824,7 @@
 8eead0e1	Em {0} min
 8eef723c	Segundo plano
 8f11368a	Testa cheia
+8f11d56d	Radar de chuva: afastar
 8f1c6bb2	Mover para cima
 8f5c8d9f	Não foi possível iniciar a gravação em 8K
 8f5f7184	Uma ilha, ora quente, ora fresca.
@@ -4806,6 +4849,7 @@
 90114889	Próximo dia
 9016c5f8	Índice até {0} (atenção); beba água ao ar livre
 90193cff	O que vestir
+901f66e9	Nenhuma falha conhecida por perto
 90273f4a	Chega uma chave: “O portão nunca foi trancado. É uma lembrança.”
 902afacd	Esta versão já está instalada. Procure atualizações novamente.
 904996a1	Só texto
@@ -4833,6 +4877,7 @@
 90e0b083	Campo de pontos (Point Field) e vibração natural
 90e33cf9	Taiwan em luzes: a ilha inteira nas suas mãos
 90f02fe0	Baixando… calculando o tempo restante
+90f47cef	Manto
 9118fbfa	Velocidade atual do vento
 91252b0a	Nevoeiro denso
 913c0b0f	Alerta antecipado de terremoto
@@ -4857,6 +4902,7 @@
 91c76a48	Seu relato
 91d0eec8	Radar: RainViewer. Previsão: Open-Meteo, só Ásia Oriental.
 91d3dee6	O vendedor lhe dá uma moldura de espelho vazia: “De graça. Sempre foi sua.”
+91d5bbd7	Esta é a chuva que o radar viu nesse momento.
 91d8c303	Maior chance de chuva por volta das {0}; deixe {1} à mão antes de sair. Chance não quer dizer que vai chover o tempo todo.
 91e21499	Marcos de {0}
 91ebbc08	Vitória!
@@ -4970,6 +5016,7 @@
 9517b7d2	{1} possível em cerca de {0} min, probabilidade {2}%
 951c40f9	Nenhuma trajetória oficial de ciclone tropical para mostrar agora
 951d8e05	O widget mostra o companheiro que você criou
+951da424	Radar de ruas
 95248df6	Piscadela
 9528e621	As atualizações ao vivo em Samsung voltam a mostrar thinn-khì; texto dos widgets sem sobreposição, mais fluidez e pegamos alguns bugs
 9535dd54	Depois de pesquisar, toque num nome para escolher; só então você pode tocar em "Concluído".
@@ -5047,6 +5094,7 @@
 973d028e	Ponto turístico de {0}:
 97494365	Minutos
 9764e87d	Bateria em 1%…
+97677c3c	Corte norte–sul ou leste–oeste; setas mostram para onde vão as placas
 976a6fad	Corpo
 976c9f2c	Dias de repetição, toque e soneca
 9773e4ce	Passeie {n} vezes
@@ -5237,6 +5285,7 @@
 9cfb1552	Tempo atual
 9d05a6bf	Sons de notificação
 9d0bb7b9	Rajadas fortes ocasionais
+9d1177bf	Temperatura, vento e chuva: medidos nas estações da Administração Central de Meteorologia.
 9d161259	Obrigado pelo carinho
 9d1979cd	Boa tarde
 9d21c7e0	Ainda não; você vai achar nas aventuras.
@@ -5289,10 +5338,12 @@
 9e3ab242	Altura das ondas
 9e3c01d4	{name} cresceu. Nova fase: {word}.
 9e3c25d9	Fizemos juntos
+9e3d9f21	O que vem é estimado pelo movimento atual; quanto mais longe, menos certo.
 9e56520c	Ainda não há tarefas
 9e5aeabb	☼ Parcialmente nublado
 9e5b9e2a	A carta só aparece no escuro e se apaga depois de lida.
 9e5eaef9	Obtendo o tempo…
+9e6613ac	Sismos do último ano
 9e6c2ff1	{m} min
 9e75d801	Em uso
 9e7efca4	Toque no companheiro no ecrã inicial para lhe fazer festas.
@@ -5402,6 +5453,7 @@ a1b2e2b9	Leia os comunicados completos e as áreas em alerta no app
 a1b52598	Números de emergência 119 e 110
 a1d23bf5	Todos os 22 condados e cidades consultados
 a1dba421	Não foi possível ler a foto; fotografe de novo
+a1dc5264	Vento em Taiwan
 a1e4eb9c	É pouco provável nevar nestas montanhas nas próximas 24 horas.
 a1ef742c	Nenhum alerta recebido recentemente.
 a2007845	Vencido há {0} dias
@@ -5449,6 +5501,7 @@ a3539bce	Hoje ele canta o seu nome.
 a360d9eb	O viajante pergunta: “E se o que acharmos não for como imaginei?”
 a366a6f7	Calça quente; mantenha os tornozelos cobertos
 a369b2e3	Espelhar horizontalmente
+a3774cb5	As nuvens do satélite flutuam sobre a ilha, na mesma linha do tempo da chuva
 a37d64d7	Alguém pinga colírio nos olhos de um robô enferrujado.
 a37f98b8	Tarde 12–18
 a38066b6	Chovendo
@@ -5544,6 +5597,7 @@ a5e2d063	Status ao vivo
 a5e2eb14	Início
 a5eefcd1	thinn-khì · o tempo com tranquilidade
 a5efd947	Melhores horários para sair e índices do dia
+a5f96e01	o radar de chuva é agora Taiwan em 3D
 a601ef1e	Recursos e animações
 a60b6deb	Não foi possível exibir o modelo: {0}
 a6124282	Halifax
@@ -5645,6 +5699,7 @@ a88f1bee	Estações TREM-Net
 a8959f55	Dormindo
 a895a69c	Duas placas e 38 falhas em 3D sob seus pés
 a896a37f	Informações sísmicas da CWA
+a89b5a53	medição de radar
 a8a17e48	Esta atualização inclui correções e melhorias:
 a8a8e6a6	Sensível ao vento
 a8a9cfde	Brilho
@@ -5816,6 +5871,7 @@ ad938085	Disponível offline
 ad997d94	Parte de trás
 ada320ee	O app saiu do primeiro plano; som ambiente pausado
 ada77f89	Intensidade do desenho
+ada98070	Neve mais provável: {name}, {n}%
 adb443fb	Forte Anping
 adb9f689	Chiron Sung HK
 adbd0413	Apito
@@ -5832,6 +5888,7 @@ ade6aa00	Tongluo
 ade71c31	“Difícil não é começar, é deixar a última nota partir bem.”
 adf09b50	O viajante ri, dá dois passos para trás e pula numa poça. Todo mundo fica encharcado.
 adf259e7	Não foi possível iniciar o mecanismo; não mudou para o Google
+adfa5068	Posição do corte; arraste para mover
 ae025d9e	Em andamento
 ae09729e	A previsão não cobre todo o período até o próximo lembrete agendado; os períodos sem dados não são estimados.
 ae13c97e	Esta atualização inclui melhorias e correções:
@@ -5867,6 +5924,7 @@ aedbfc38	Tercina de piano elétrico, suave
 aeec45cc	Abrir guia da política de bateria
 aef7662b	Boas vibrações no máximo
 aefbb60f	Anexar só cache do tempo válido; manter rótulos e ações reais
+aefd3227	Chuva e nuvens sobre Taiwan agora
 af11e157	Curioso
 af1515d8	Armadura do trovão
 af197a26	Espessura dos braços
@@ -5890,6 +5948,7 @@ af60c514	e você pode nos dizer se está chovendo aí
 af6cb6e9	 imagem atualizada
 af6e87ab	Começar a aventura
 af804cb9	Aguardando sincronização
+af85b900	Intensidade {0} · estação {1}
 af86af7a	Pode chover forte em {0}
 af928348	Pintar o céu de hoje
 af9989c3	Animado
@@ -5968,6 +6027,7 @@ b17a459f	Zhongli
 b17fa4db	Grand Hotel de Taipé
 b180d5ad	Ainda não há dados válidos por condado
 b194a005	Firebase não configurado: o proxy da API oficial não pode ser usado
+b19f55b4	A que distância está a falha mais próxima, num relance
 b1a0246e	Pequenino
 b1a62574	{name} diz “Bom dia”, e aos poucos os olhos do robô se acendem.
 b1abd117	Fengyuan
@@ -6165,6 +6225,7 @@ b7734a72	Chuva e céu
 b77b1004	Seu companheiro cresce, e andar e correr ficaram mais naturais
 b77d6030	Corte hime
 b78664b3	Está na crosta acima da {plate}.
+b786aa2e	Estação {0}
 b794f32e	Hoje toda moeda dá cara, até a que caiu na vala. Ela deve ter passado por aqui.
 b796eb85	Falha Jiuqiongkeng
 b79b75dd	Ele seca e dobra cada sonho, separando os lembrados dos esquecidos.
@@ -6321,6 +6382,7 @@ bb7542f1	Berlim
 bb7fe9a9	Apenas ilustração, não é um alerta real
 bb85207c	Natural
 bb9779a2	siga uma estrada sem fim
+bba0bb59	Taiwan em 3D
 bbaaf255	Salto nas nuvens
 bbb0903d	Talvez; é a resposta honesta.
 bbc1e8ff	Ganancioso
@@ -6332,6 +6394,7 @@ bbf0ce08	 e
 bbf1bcd6	Ele lhe entrega a lanterna e dorme profundamente sob uma árvore.
 bbf2c1e0	Rótulo do alarme
 bbf85d40	Botão “Ocultar hoje”
+bbf920c5	Estação {0} · aceleração {1} gal
 bc0ca4ed	“O futuro vai bem. Só voltei para ouvir a chuva de vocês uma vez.”
 bc0cfa9e	 · padrão
 bc112691	Queda de 3 hPa em 3 horas ou 10 hPa em 24 horas (tufão ou frente se aproximando)
@@ -6603,6 +6666,7 @@ c2c694aa	e ajuda a escolher idioma, unidades e lembretes
 c2cae6ca	Sem chuva nas próximas duas horas
 c2cb53a6	Avisos: adicione o seu
 c2d43c0a	Máx. de hoje vs há um ano
+c2e96360	Nenhuma chuva medida em Taiwan nesta hora
 c2ec65d5	As notificações do thinn-khì estão desativadas neste aparelho, então atividades ao vivo e outros lembretes não podem aparecer. Ative as notificações primeiro.
 c2f0b0d5	Plano
 c2f792af	Banho
@@ -6693,6 +6757,7 @@ c56913d5	Mapa das áreas em alerta em Taiwan;
 c56a07ef	Arrastar o painel inferior
 c5743814	Repetir o último sismo
 c57648a2	Check-in e tarefas
+c579fa3b	Temperaturas em Taiwan
 c57ce92b	“O mundo não precisa estar afinado: desafinar junto é bonito.”
 c58bda4b	Abridor de latas e talheres
 c58e87c5	Escrever um aviso de procura
@@ -6709,6 +6774,7 @@ c5dac3e4	24 h
 c5e18fcf	Microfone
 c606a92f	Sobe {0}°
 c60ab551	Precipitação
+c60d1681	Os ecos de radar sobre Taiwan em 3D mostram para onde vai a chuva
 c60d72ee	Nevoeiro
 c6196318	Alerta de {0}
 c61a5c2e	O rascunho das estrelas
@@ -6772,6 +6838,7 @@ c7cd0677	“Quando minto eu me apago, por isso minto muito mal.”
 c7d42b8c	Cerca de {0} min
 c7db595b	flui como um objeto real
 c7ffd6b5	deslize para a esquerda ou a direita
+c8058400	Intensidade {0} · estação de {1}
 c8089f1e	UV forte (pico de cerca de {0}); use proteção solar ao sair
 c80c4294	Próxima tarefa privada no layout de relógio do tempo
 c80eefa5	Como chamar (opcional)
@@ -7061,6 +7128,7 @@ d0437548	Iluminação {0}%
 d047fe2f	Dia Nacional
 d0543df4	Templo Chaotian, Beigang
 d056e148	Elevação dos cartões
+d05c4740	Vento onde está: {dir}, {v} m/s
 d076eead	Seguir
 d07fc40d	Preparado
 d088472b	Dias úteis
@@ -7068,6 +7136,7 @@ d08bf32f	Aguardando dados
 d08d9ce1	Sem alertas inteligentes neste horário (boletins e alertas de terremoto não são afetados)
 d08e4ea7	Frequência de atualização
 d0926aae	Iniciar
+d092e3f8	Quase sem vento onde está
 d0947d4a	Uau! Você é o super-herói do thinn-khì
 d0a053f3	Manhã 5–11
 d0ad0d76	Obtendo a linha do tempo do radar…
@@ -7163,6 +7232,7 @@ d3021b97	Sex
 d30255f7	Dados por condado da CWA confirmados; {0} avisos emitidos (incluindo períodos futuros)
 d317d3cd	Pescoço
 d32219fa	{0} {1} – {2} · chuva {3}% · {4}°
+d3275395	Sismos: Subsolo
 d33174bc	Surgimento do menu
 d3451511	, fiscaliza {0}
 d345c514	Amanhã máx. {0}°
@@ -7739,11 +7809,13 @@ e5a701f7	Há mais sombras que pessoas. Ninguém pergunta por quê.
 e5a9739e	Alerta de terceiros, não é um alerta oficial de emergência
 e5b5637e	Chance de neve prevista de até cerca de {0}%
 e5b7ca1a	Estou bem
+e5bb72a5	Radar de chuva: Temperatura
 e5c2be01	as animações rodam na maior taxa de atualização da tela
 e5c99731	Combinando o céu estrelado…
 e5d909f0	Altura significativa de onda
 e5e6ded4	Local
 e5edcb85	Queda de 2 hPa em 3 horas ou 6 hPa em 24 horas
+e5fc545a	Afaste para ver o satélite, aproxime para ver as ruas
 e609e32b	{0}h
 e60bba99	Flutuante
 e610c0e8	Alerta
@@ -7911,6 +7983,7 @@ ec0b7fc1	Três tigelas chegam com um ovo a mais: “É por conta do céu.”
 ec1851e2	Quando a temperatura ou a sensação térmica ficar abaixo de 10°C, agasalhe-se bem, com camada externa corta-vento e impermeável se houver vento ou chuva.
 ec1e01aa	Sem pôr do sol neste dia
 ec36b8da	O ar está um pouco enevoado
+ec3e61b9	{n} sismos de magnitude 4 ou mais no último ano, o maior {m} ({day}).
 ec43b029	Falha ao iniciar a prévia de {0}
 ec4af7ef	e solta bordões da moda com os movimentos certos
 ec4e3d96	Até cerca de {n} por hora com céu escuro
@@ -8113,6 +8186,7 @@ f251cb00	Costumo ter
 f259ae25	Preparando o tempo
 f25ad370	Alerta de trovoada
 f26d847e	Cauda de raposa
+f272d884	Início e Ferramentas
 f27385ec	Papeete
 f2776d4e	A flor da estrada, diz a carta, já tem trinta e sete vizinhas.
 f27cabfd	Mais quente que hoje
@@ -8177,6 +8251,7 @@ f434c451	Nova Taipé
 f434f4f7	Vento muito forte
 f4357959	Palau
 f435adf8	Monitoramento sísmico ao vivo
+f4362ea8	Ocultar nuvens
 f44be58d	Permita a localização na tela inicial do tempo ou escolha um condado manualmente
 f44e7d04	Condado de Yunlin
 f44fc4c2	“Num dia de chuva forte, alguém me cobriu com um guarda-chuva e não deixou o nome. Procuro esse guarda-chuva.”
@@ -8208,6 +8283,7 @@ f51d7bb7	“Só estou passeando. O coelho tem medo do escuro, então faço compa
 f5229dd2	Caloroso · piano de feltro e harmonias · 80 BPM
 f5241f6c	, também radar de sinal vermelho
 f526fc3a	{0} agora {1}°, {2}
+f52a15cc	Placas e falhas
 f52a6ccc	Magnitude a confirmar
 f52e22ca	Verificação de suprimentos e lembretes de vencimento
 f5348121	Redefinir
@@ -8216,6 +8292,7 @@ f53cbd75	Cerca de um minuto após embarcar, pela localização e velocidade; ou 
 f53f8807	Paletas em destaque
 f546d5ef	Farol de Eluanbi
 f54e8775	Monitorando sismos próximos
+f550154e	Aceleração {0} gal · estação de {1}
 f573f28c	Não foi possível salvar; verifique o espaço
 f57da6e6	Maior probabilidade prevista no período
 f5900ff0	o asteroide 2003 EH1
@@ -8316,8 +8393,10 @@ f847dfb1	Alertas e avisos para o seu condado
 f84fb72d	Calmo mesmo que o céu caia
 f85236d0	Radiante
 f859baaa	Coordenadas · {0}, {1}
+f865be7d	De {y}° a {x}° em toda Taiwan
 f866a5ed	Siga o Papai Noel
 f86d7bb8	Defina primeiro casa e trabalho
+f873860e	Chuva: ecos de radar da Administração Central de Meteorologia a cada 10 minutos; a partir de agora, estimada pelo movimento da chuva.
 f8763e06	{0} e outros lugares
 f878442b	O modelo não dá agora uma chance de neve separada e confiável
 f881b5c1	Ainda não há mensagens
@@ -8376,6 +8455,7 @@ f9b3845d	☂ Trovoadas à tarde, leve guarda-chuva
 f9bf811b	Chifres de rena
 f9c08758	Esta é a previsão mais recente para {0}, atualizada há cerca de {1} minutos.
 f9c45a96	Um tema por semana com cinco níveis de prêmios
+f9c57595	Chuva, nuvens, temperatura, neve e vento em Taiwan em 3D
 f9d0aa11	Calculado a partir da previsão por hora
 f9d12187	Este ano fui bonzinho!
 f9d45de8	Os ventos de inverno desafinam um pouco, diz ele; é preciso ouvir com calma.
@@ -8505,6 +8585,7 @@ fd9a8f81	Uma camada leve com proteção UV; evite casacos grossos e abafados
 fd9f9f5d	Não há dados meteorológicos recentes o suficiente. Não vou apresentar uma previsão antiga como o tempo atual.
 fdad0da1	Botão giratório
 fdb267bb	“Não pedale no começo do mês: as rodas viram crescente.”
+fdb40daf	{t}° onde está agora
 fdb761e4	Verificação automática de atualizações
 fdba719f	Toque em qualquer ponto da ilha para ver a onda viajar
 fdc143ad	Pague um café ao desenvolvedor
@@ -8578,5 +8659,6 @@ ffbda922	Material particulado
 ffc6535d	Olhos redondos
 ffe902dd	Camiseta esportiva que absorve o suor, boa para correr e se exercitar
 fff2d17a	Abafado
+fff88966	Mais provável por volta das {time}.
 fffea963	A atualização está pronta
 fffff591	Espessura das sobrancelhas

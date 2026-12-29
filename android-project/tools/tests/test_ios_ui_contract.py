@@ -19,8 +19,7 @@ class IOSUIContractTests(unittest.TestCase):
         weather=self.source('presentation/home/WeatherHomeScreen.kt')
         self.assertIn('onUpdateCenter',settings)
         self.assertIn('onTasks',settings)
-        # r166: 我的事項 opens from 今天.
-        self.assertIn('d-list+tasks',self.source('melt/MeltIndex.kt'))
+        self.assertIn('"tasks", "待辦 提醒"',self.source('melt/MeltIndex.kt'))
         self.assertIn('"tasks"->tasksOpen=true',weather)
         self.assertIn('onUpdateCenter = { openWorkspaceDetail("update") }',weather)
         self.assertIn('"update"->updatePageOpen=true',weather)

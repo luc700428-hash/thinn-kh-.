@@ -119,13 +119,10 @@ class IPadRealAppNavigationRenderingTest:IPadFixture() {
                 save(view,"ipad-full-weather")
                 tapVisible(view,"地震");save(view,"ipad-full-quake")
                 tapVisible(view,"工具");tapVisible(view,"海象與浪況");save(view,"ipad-full-marine")
-                // A tool that is a page of the strip leads to it, back beside the weather.
-                tapVisible(view,"光點臺灣");settle(view){tagged(view,"melt-page-ISLE").boundsInRoot.left>400}
-                // The strip lies beside the weather; its pages lead to the full ones.
-                tapVisible(view,"臺灣");settle(view){tagged(view,"melt-page-ISLE").boundsInRoot.left>400};save(view,"ipad-full-isle")
-                tapVisible(view,"平安");tapVisible(view,"防災包");assertTrue(nodes(view).any{text(it,"防災包清單")});save(view,"ipad-full-kit")
-                tapVisible(view,"今天");tapVisible(view,"事項");assertTrue(nodes(view).any{text(it,"我的事項")});save(view,"ipad-full-tasks")
-                assertFalse("Selecting the next page must close the previous one",nodes(view).any{text(it,"防災包清單")})
+                // The tools stay beside the page that one of them opened.
+                tapVisible(view,"防災包清單");assertTrue(nodes(view).any{text(it,"防災包清單")});save(view,"ipad-full-kit")
+                tapVisible(view,"我的事項");assertTrue(nodes(view).any{text(it,"我的事項")});save(view,"ipad-full-tasks")
+                assertTrue("Selecting the next page must close the previous one",nodes(view).count{text(it,"防災包清單")}<=1)
                 tapVisible(view,"設定");tapVisible(view,"外觀");assertTrue(nodes(view).any{text(it,"外觀")});save(view,"ipad-full-appearance")
                 tapVisible(view,"字體與閱讀");assertTrue(nodes(view).any{text(it,"字體大小")});save(view,"ipad-full-fonts")
                 for((w,h) in listOf(768 to 1024,480 to 800,1280 to 800)) {

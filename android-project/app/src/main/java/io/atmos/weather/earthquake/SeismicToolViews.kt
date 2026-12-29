@@ -14,6 +14,7 @@ import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.RecordVoiceOver
+import androidx.compose.material.icons.rounded.Sensors
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
@@ -227,7 +228,7 @@ import io.atmos.weather.ui.iosJellyPress
 }
 
 /** Drills as large tiles; the custom one opens a place row and a magnitude slider. */
-@Composable internal fun SeismicDrillPanel(onGeneral:()->Unit,onChiChi:()->Unit,
+@Composable internal fun SeismicDrillPanel(/** Opens the island of this page: at its waves, or cut open. */ onDeep:(io.atmos.weather.isle.Layer)->Unit={},onGeneral:()->Unit,onChiChi:()->Unit,
     onCustom:(SeismicSimulation.Place,Double)->Unit={_,_->},japan:Boolean=false,malaysia:Boolean=false) {
     val palette=MaterialTheme.colorScheme
     var customOpen by rememberSaveable{mutableStateOf(false)}
@@ -244,13 +245,7 @@ import io.atmos.weather.ui.iosJellyPress
         } else {
         DrillTile("一般演練","約 1 分鐘",Color(0xFF3FA7F5),onGeneral,0)
         DrillTile("臺灣 921 大地震演練","M 7.3 · 1999",Color(0xFFE5484D),onChiChi,1)
-        // The same island as on the weather page, opened at its waves.
-        var isle by rememberSaveable{mutableStateOf(false)}
-        io.atmos.weather.isle.IsleCard("光點臺灣","點哪裡，震波就從哪裡散開",palette.onSurface,palette.onSurfaceVariant,palette.onSurface.copy(alpha=.05f)){isle=true}
-        var deep by rememberSaveable{mutableStateOf(false)}
-        io.atmos.weather.isle.IsleCard("3D 板塊與斷層剖面","把地底切開，看震央與深度",palette.onSurface,palette.onSurfaceVariant,palette.onSurface.copy(alpha=.05f),picture="card_deep"){deep=true}
-        if(deep)io.atmos.weather.isle.IslePage(null,{deep=false},io.atmos.weather.isle.Layer.DEEP)
-        if(isle)io.atmos.weather.isle.IslePage(null,{isle=false},io.atmos.weather.isle.Layer.WAVE)
+        DrillTile("震波怎麼走","點哪裡，震波就從哪裡散開",Color(0xFFFF7A2F),{onDeep(io.atmos.weather.isle.Layer.WAVE)},2,icon=Icons.Rounded.Sensors)
         }
         DrillTile("自訂演練","${place.label} · M ${"%.1f".format(java.util.Locale.US,magnitude)}",Color(0xFFF5A524),{customOpen=!customOpen},2,
             icon=Icons.Rounded.Tune)

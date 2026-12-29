@@ -54,14 +54,14 @@ import kotlin.math.roundToInt
 /** Which home cards show, and in what order. Edited like the iOS widget stack. */
 object HomeCardLayout {
     val titles = linkedMapOf(
-        "outing" to "今天", "forecast" to "24 小時預報", "daily" to "7 天預報", "radar" to "降雨雷達", "isle" to "臺灣",
+        "outing" to "今天", "forecast" to "24 小時預報", "daily" to "7 天預報", "radar" to "降雨雷達",
         "details" to "天氣細節與空氣品質", "commute" to "通勤天氣", "key" to "未來 6 小時重點")
     val defaultOrder = titles.keys.toList()
     val defaultHidden: Set<String> = setOf("key")
     /** The cards r166 had switched off without being asked to. They are on again (r172). */
     private val folded = setOf("forecast", "radar", "details", "commute", "key")
     /** The page as it was before r166, for whoever never changed it. */
-    private val classic = listOf("outing", "forecast", "daily", "radar", "details", "commute", "key", "isle") to setOf("key", "isle")
+    private val classic = listOf("outing", "forecast", "daily", "radar", "details", "commute", "key") to setOf("key")
     private fun p(ctx: Context) = ctx.getSharedPreferences("thinn_settings", Context.MODE_PRIVATE)
     private fun list(s: String?) = runCatching { JSONArray(s ?: "[]") }.getOrNull()?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty().filter { it in titles }.distinct()
     /** A card added in an update lands where it belongs (after its neighbour), not at the bottom. */
@@ -91,9 +91,9 @@ object HomeCardLayout {
     fun hidden(ctx: Context): Set<String> { val p = p(ctx); giveBack(p)
         return if (!p.contains("home_card_hidden_v19")) defaultHidden
         else p.getStringSet("home_card_hidden_v19", emptySet()).orEmpty().filter { it in titles }.toSet() }
-    /** Order and hidden cards as they were before r166, the island beside them switched off. */
+    /** Order and hidden cards as they were before r166. */
     fun before(ctx: Context): Pair<List<String>, Set<String>> { val p = p(ctx); giveBack(p); val order = list(p.getString("home_card_before_r166", null)).ifEmpty { classic.first }
-        return complete(order) to (p.getStringSet("home_card_hidden_before_r166", null)?.filter { it in titles }?.toSet() ?: classic.second) + "isle" }
+        return complete(order) to (p.getStringSet("home_card_hidden_before_r166", null)?.filter { it in titles }?.toSet() ?: classic.second) }
     fun save(ctx: Context, order: List<String>, hidden: Set<String>) {
         p(ctx).edit().putString("home_card_order_v19", JSONArray(order).toString()).putStringSet("home_card_hidden_v19", hidden).apply()
         revision.intValue++
@@ -107,7 +107,7 @@ private val cardLooks = mapOf(
     "outing" to (Icons.Rounded.WbSunny to Color(0xFFFF9F0A)), "forecast" to (Icons.Rounded.Schedule to Color(0xFF0A84FF)),
     "daily" to (Icons.Rounded.CalendarMonth to Color(0xFF5E5CE6)), "radar" to (Icons.Rounded.Radar to Color(0xFF30B0C7)),
     "details" to (Icons.Rounded.Air to Color(0xFF34C759)), "commute" to (Icons.Rounded.DirectionsCar to Color(0xFFFF375F)),
-    "key" to (Icons.Rounded.Bolt to Color(0xFFFFCC00)), "isle" to (io.atmos.weather.ui.AppleNavSymbols.isle to Color(0xFF23A96F)), "nowcast" to (Icons.Rounded.Umbrella to Color(0xFF4DA3FF)),
+    "key" to (Icons.Rounded.Bolt to Color(0xFFFFCC00)), "nowcast" to (Icons.Rounded.Umbrella to Color(0xFF4DA3FF)),
     "compare" to (Icons.Rounded.History to Color(0xFFFFB35C)), "heat" to (Icons.Rounded.Thermostat to Color(0xFFFF3B30)))
 
 /**

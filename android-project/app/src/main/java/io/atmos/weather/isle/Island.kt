@@ -61,7 +61,7 @@ class Weather(l: Island, m: Measured) {
 }
 
 /** What the island can show. */
-enum class Layer(val label: String) { TEMP("溫度"), RAIN("雨"), WIND("風"), DEEP("地底"), WAVE("震波"), SNOW("雪"); companion object { /** As they stand in the row. */ val shown = listOf(TEMP, RAIN, SNOW, WIND, DEEP, WAVE) } }
+enum class Layer(val label: String, /** What the page is called while it shows this. */ val title: String) { TEMP("溫度", "全臺溫度"), RAIN("雨", "降雨雷達"), WIND("風", "全臺風向"), DEEP("地底", "板塊和斷層"), WAVE("震波", "震波"), SNOW("雪", "哪裡會下雪"); companion object { /** What the air does, on the radar; what the ground does, on the page of earthquakes. */ val sky = listOf(RAIN, TEMP, SNOW, WIND); val ground = listOf(DEEP, WAVE) } }
 
 /** A wave set free at [t] (the stage's own clock); it runs [FAST] times as quick as a real one. */
 class Wave(val x: Float, val z: Float, val t: Float, val strong: Float = 1.25f) { companion object { const val FAST = 9f; const val S = 3.55f; const val P = 6.1f } }
@@ -70,7 +70,7 @@ class Wave(val x: Float, val z: Float, val t: Float, val strong: Float = 1.25f) 
 class Orbit {
     private val views = arrayOf(floatArrayOf(.36f, .70f, .97f, 0f), floatArrayOf(-.22f, .80f, 1f, 6f), floatArrayOf(.10f, .98f, 1f, 0f), floatArrayOf(.46f, .42f, 1.22f, -56f), floatArrayOf(0f, 1.12f, 1.02f, 0f), floatArrayOf(-.10f, .78f, .97f, 0f))
     private val now = floatArrayOf(-.55f, .72f, 1f, 0f); var spin = 0f; var tilt = 0f; var zoom = 1f; private var vx = 0f; private val aim = floatArrayOf(6f, 8f); @Volatile var held = false; var seen = 0f; val mix = FloatArray(6); val shift = FloatArray(2)
-    /** The ground cut open: how far, 0…1, and the eye that goes with it. */ var cut: Cut? = null; var open = 0f; private var goal: Cut? = null; private fun facing(c: Cut) = if (c.ns) PI.toFloat() / 2 - .16f else -.16f
+    /** The ground cut open: how far, 0…1, and the eye that goes with it. */ var cut: Cut? = null; var open = 0f; /** The eye goes straight over the island, as a map is seen. */ var above = false; private var over = 0f; private var goal: Cut? = null; private fun facing(c: Cut) = if (c.ns) PI.toFloat() / 2 - .16f else -.16f
     val matrix = FloatArray(16); var pixel = 1f; private val a = FloatArray(16); private val b = FloatArray(16)
     /** The island is held by the finger: what lies in front goes the way the finger goes. */
     fun drag(dx: Float, dy: Float) { spin -= dx * TURNS; tilt = (tilt + dy * .0035f).coerceIn(-.75f, .65f); vx = vx * .5f + dx * .5f }
@@ -79,11 +79,11 @@ class Orbit {
     fun update(dt: Float, t: Float, layer: Layer, w: Int, h: Int, left: Float, down: Float, still: Boolean) {
         val g = views[layer.ordinal]; val k = if (still || seen == 0f) 1f else 1f - exp(-dt * 3.2f); if ((seen > 0f || still) && (cut == null || layer != Layer.DEEP)) for (i in 0..3) now[i] += (g[i] - now[i]) * k; for (i in 0..5) mix[i] += ((if (i == layer.ordinal) 1f else 0f) - mix[i]) * (if (still) 1f else 1f - exp(-dt * 4.5f)); seen += dt
         // The eye goes round to the face of the cut in one sweep, the shorter way.
-        if (cut != goal) { val turn = now[0] + spin; val c = cut; val near = if (c == null) g[0] else facing(c); now[0] = near + Math.IEEEremainder((turn - near).toDouble(), 2 * PI).toFloat(); spin = 0f; tilt = 0f; vx = 0f; zoom = 1f; if (c != null) open = 0f; goal = c }
+        if (cut?.ns != goal?.ns) { val turn = now[0] + spin; val c = cut; val near = if (c == null) g[0] else facing(c); now[0] = near + Math.IEEEremainder((turn - near).toDouble(), 2 * PI).toFloat(); spin = 0f; tilt = 0f; vx = 0f; zoom = 1f; if (c != null) open = 0f }; goal = cut
         val c = cut.takeIf { layer == Layer.DEEP }; if (c != null && seen > 0f) { val e = if (still) 1f else 1f - exp(-dt * 1.9f); now[0] += (facing(c) - now[0]) * e; now[1] += (.13f - now[1]) * e; now[2] += ((if (c.deep > 120f) .64f else .56f) * (if (w > h * 1.05f) 1.22f else 1f) - now[2]) * e; now[3] += (-.62f * c.deep - now[3]) * e; aim[0] += (c.x - aim[0]) * e; aim[1] += (c.z - aim[1]) * e } else { aim[0] += (6f + 20f * mix[3] - aim[0]) * k; aim[1] += (8f + 10f * mix[3] - aim[1]) * k }
         open = if (still) (if (c != null) 1f else 0f) else (open + dt * (if (c != null) .55f else -1.4f)).coerceIn(0f, 1f)
         if (!held) { spin -= vx * TURNS * dt * 60f; vx *= exp(-dt * 3.4f) }; shift[0] += (left - shift[0]) * k; shift[1] += (down - shift[1]) * k
-        val enter = if (still) 1f else ramp(0f, 1f, seen / 2.6f); val yaw = now[0] * (if (w < h * 1.05f) 1f - .7f * mix[0] else 1f) + spin + (if (still) 0f else .05f * sin(t * .23f)); val pitch = (now[1] + tilt).coerceIn(.06f, 1.45f); val fov = .52f; val asp = w / h.toFloat(); val tan = kotlin.math.tan(fov / 2f)
+        val enter = if (still) 1f else ramp(0f, 1f, seen / 2.6f); val yaw = (1f - over) * (now[0] * (if (w < h * 1.05f) 1f - .7f * mix[0] else 1f) + spin + (if (still) 0f else .05f * sin(t * .23f))); over += ((if (above) 1f else 0f) - over) * (if (still) 1f else 1f - exp(-dt * 6f)); val pitch = (now[1] + tilt).coerceIn(.06f, 1.45f).let { it + (1.42f - it) * over }; val fov = .52f; val asp = w / h.toFloat(); val tan = kotlin.math.tan(fov / 2f)
         val wide = asp > 1.05f; val fit = if (wide) max(207f, 190f / .62f / asp) / tan else max(232f / tan / .74f, 150f / tan / asp / (if (layer == Layer.DEEP) .74f else .92f)); val dist = fit * now[2] * (1f - .38f * (1f - enter)) / zoom
         val tx = aim[0]; val ty = now[3]; val tz = aim[1]; look(b, tx + sin(yaw) * cos(pitch) * dist, ty + sin(pitch) * dist, tz + cos(yaw) * cos(pitch) * dist, tx, ty, tz); lens(a, fov, asp, 30f, 4000f); mul(matrix, a, b); pixel = h / 2f / tan * .92f * .92f }
     /** Where a point of the world is on the picture, 0…1 from the top left; the third is how far away. */

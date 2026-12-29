@@ -1,4 +1,4 @@
-"""26.1.017: five pages in place of twenty-six tools; nothing that could be opened before may be lost on the way."""
+"""Nothing that could be opened before may be lost on the way: neither by 26.1.017, which made a strip of five pages of twenty-six tools, nor by r173, which took the strip away again."""
 import re
 import unittest
 import zlib
@@ -31,12 +31,12 @@ class NothingIsLost(unittest.TestCase):
         page = read('ui/GlassNavigation.kt')
         page = page[page.index('fun AppGlassToolsPage('):page.index('internal object SettingsJump')]
         old = re.findall(r'Entry\("([^"]+)"', page)
-        self.assertEqual(26, len(old))
+        self.assertEqual(25, len(old))
         self.assertEqual([], [t for t in old if t not in {f[0] for f in FEATURES}])
 
-    def test_forty_three_features_and_every_setting(self):
+    def test_every_feature_and_every_setting(self):
         groups = section('val groups', 'val features')
-        self.assertEqual(43, len(re.findall(r'Feature\("', groups)))
+        self.assertGreaterEqual(len(re.findall(r'Feature\("', groups)), 34)
         titles = {f[0] for f in FEATURES}
         settings = re.findall(r'SettingsEntry\("([^"]+)"', read('ui/GlassNavigation.kt'))
         # The place of the tab bar is a setting tablets alone have.
@@ -48,23 +48,11 @@ class NothingIsLost(unittest.TestCase):
         tools = set(re.findall(r'"([^"]+)" -> \{', read('ui/EverydayToolsSheet.kt')))
         settings = set(re.findall(r'"(\w+)"->', read('ui/GlassNavigation.kt').split('when(detail){')[1].split('else->')[0])) | {'accessibility'}
         advanced = set(re.findall(r'"(\S+?)" -> "', HOME.split('fun advancedSettingsTitle')[1].split('\n}')[0])) | {'聲音'}
-        subjects = {'DAY', 'RAIN', 'ISLE', 'SAFE', 'SKY'}
-        cards = set(re.findall(r'MeltCard\("([\w-]+)"', ''.join(MELT.values())))
-        # The reminders at the foot of a page are named after it.
-        self.assertIn('MeltCard("${s.name.lowercase()}-tell")', MELT['MeltTells.kt'])
-        cards |= {s.lower() + '-tell' for s in subjects}
         self.assertTrue(FEATURES)
         for title, _, way in FEATURES:
             for step in way.split('+'):
                 kind, _, rest = step.partition(':')
-                if kind == 'melt':
-                    page, seg, card = (rest.split(':') + ['', ''])[:3]
-                    self.assertIn(page, subjects, title)
-                    if seg:
-                        self.assertRegex(''.join(MELT.values()), rf'"{seg}"', title)
-                    if card:
-                        self.assertIn(card, cards, title)
-                elif kind == 'life':
+                if kind == 'life':
                     self.assertTrue(rest in life or f'"life:{rest}"' in OPEN, title)
                 elif kind == 'util':
                     self.assertIn(rest, tools, title)
@@ -80,9 +68,10 @@ class NothingIsLost(unittest.TestCase):
         for name in ('marine', 'sky', 'stars', 'alerts', 'insights', 'typhoon', 'tasks', 'briefing', 'diagnostics',
                      'push', 'lifestyle', 'alarm', 'update', 'radar', 'advanced'):
             self.assertRegex(OPEN, rf'"{name}"(?:,"\w+")*->', name)
-        self.assertIn('"radar"->{melt.go(io.atmos.weather.melt.Subject.RAIN,"isle")', OPEN)
-        self.assertIn('"life:isle"->{melt.go(io.atmos.weather.melt.Subject.ISLE,"temp")', OPEN)
-        self.assertIn('getBooleanExtra("open_radar", false)) melt.go(io.atmos.weather.melt.Subject.RAIN', HOME)
+        self.assertIn('"radar"->openRadar(null)', OPEN)
+        self.assertIn('"life:isle","life:isle-TEMP"->openWorkspaceDetail("radar:TEMP")', OPEN)
+        self.assertIn('"life:isle-snow"->openWorkspaceDetail("radar:SNOW")', OPEN)
+        self.assertIn('getBooleanExtra("open_radar",false)', HOME)
 
 
 class SavedThingsSurvive(unittest.TestCase):
@@ -94,49 +83,8 @@ class SavedThingsSurvive(unittest.TestCase):
             self.assertIn(word, s)
 
     def test_no_card_of_the_home_page_is_gone(self):
-        for card in ('"outing" ->', '"daily" ->', '"isle" ->', '"forecast" ->', '"radar" ->', '"details" ->', '"commute" ->', '"key" ->'):
+        for card in ('"outing" ->', '"daily" ->', '"forecast" ->', '"radar" ->', '"details" ->', '"commute" ->', '"key" ->'):
             self.assertIn(card, HOME)
-
-
-class TheCanvas(unittest.TestCase):
-    def test_nothing_is_composed_again_for_a_picture(self):
-        strip = MELT['MeltStrip.kt']
-        words = strip[strip.index('private fun MeltWords'):]
-        self.assertIn('drawBehind { ui.beat', words)
-        self.assertNotRegex(strip, r'rememberInfiniteTransition|infiniteRepeatable')
-
-    def test_it_paints_with_the_display_and_rests_when_covered(self):
-        stage = MELT['MeltStage.kt']
-        self.assertIn('postFrameCallback', stage)
-        self.assertIn('DecorFrames.atRest', stage)
-        self.assertIn('if ((!running || DecorFrames.atRest) && shown > 2)', stage)
-        # Points go first, then the size of the picture; the rate never does.
-        self.assertIn('never less often', stage)
-        self.assertNotIn('odd = !odd', stage)
-
-    def test_a_page_opens_with_its_picture(self):
-        self.assertIn('fun warm()', MELT['MeltStage.kt'])
-        self.assertIn('canvas.stage.warm()', HOME)
-
-    def test_the_first_picture_of_a_page_is_light(self):
-        strip = MELT['MeltStrip.kt']
-        # Only the page that is asked for is made at once, and of it one card a picture; its neighbours when all lies still.
-        self.assertIn('if (near || made[i] == true)', strip)
-        self.assertIn('beyondViewportPageCount = 1', strip)
-        self.assertIn('MeltTurn(still || scroll.value > 0)', strip)
-        self.assertIn('derivedStateOf { turn.shown > mine }', MELT['MeltKit.kt'])
-        # The painted picture is read where it is drawn, never where the page is made.
-        self.assertNotIn('picture?.let { Image(', strip)
-        # The weather under the strip is not made anew when the strip closes.
-        self.assertIn('if(!tabletWindow&&!(stripOver&&target==mainPager.currentPage))tabResetEpochs[target]', HOME)
-
-    def test_an_emulator_never_gets_the_canvas_of_a_graphics_chip(self):
-        self.assertIn('mutableStateOf(Engine3.broken || io.atmos.weather.ui.LiquidGlassKit.softwareRenderedDevice)', MELT['MeltStrip.kt'])
-
-    def test_a_phone_whose_chip_cannot_still_sees_all_of_it(self):
-        flat = MELT['MeltFlat.kt']
-        for kind in ('ISLE', 'SHEET', 'STORM', 'SKY', 'GLOBE'):
-            self.assertIn(f'Pose.{kind}', flat)
 
 
 class EveryLanguage(unittest.TestCase):
@@ -164,7 +112,7 @@ class EveryLanguage(unittest.TestCase):
 
     def test_the_places_for_numbers_are_the_same_everywhere(self):
         import glob
-        key = '%08x' % zlib.crc32('{a} 最涼 {x}，{b} 最熱 {y}'.encode())
+        key = '%08x' % zlib.crc32('最熱：{a} {x}°　最冷：{b} {y}°'.encode())
         for f in glob.glob(str(I18N / '*.tsv')):
             if Path(f).stem in ('templates', 'zh-HK-words'):
                 continue

@@ -131,14 +131,14 @@ internal object Alarms {
         val o = ArrayList<Alarm>()
         if (typhoon != null) { val land = typhoon.level == TyphoonWarningLevel.LAND; val here = typhoon.localLandWarning(county); val areas = if (land) typhoon.landCounties else typhoon.seaAreas
             o += Alarm("typhoon", Icons.Rounded.Cyclone, "颱風警報", if (land) "陸上警報" else "海上警報", typhoon.name.ifBlank { storm?.name.orEmpty() }.ifBlank { null },
-                if (here) trd("你這裡在警戒區裡") else if (areas.isEmpty()) trd(if (land) "看看哪些縣市在警戒區裡" else "先別去海邊") else areas.take(6).joinToString("、") { trd(it) } + if (areas.size > 6) "…" else "", "melt:SAFE:storm") }
+                if (here) trd("你這裡在警戒區裡") else if (areas.isEmpty()) trd(if (land) "看看哪些縣市在警戒區裡" else "先別去海邊") else areas.take(6).joinToString("、") { trd(it) } + if (areas.size > 6) "…" else "", "typhoon") }
         if (quake != null) o += Alarm("quake", Icons.Rounded.Sensors, "地震", clock.hm(quake.originAt / 1000.0), say("規模 {n}", "n" to "%.1f".format(java.util.Locale.ROOT, quake.magnitude)),
-            trd(quake.location) + "\n" + trd(if (quake.sourceOfficial) "中央氣象署震後報告" else "震後報告"), "melt:SAFE:quake:s-quake", safe = true, shut = true)
+            trd(quake.location) + "\n" + trd(if (quake.sourceOfficial) "中央氣象署震後報告" else "震後報告"), "tab:quake", safe = true, shut = true)
         val official = notices.filter { it.id != "rain" && LiveNotices.official(it) && !it.over(now) }
-        official.filter { typhoon == null || it.kind != LiveNotices.Kind.TYPHOON }.forEach { n -> o += Alarm(n.id, iconOf(n.kind), n.title, LiveNotices.headline(n, now).takeIf { it != n.title }, null, n.sentence, "melt:SAFE:calm:s-now") }
-        news.filter { (t, _, _) -> official.none { it.title in t || t in it.title } }.forEach { (t, s, at) -> o += Alarm("news-$t", Icons.Rounded.Warning, t, clock.hm(at.epochSecond.toDouble()), null, s, "melt:SAFE:calm:s-list+alerts:$t") }
+        official.filter { typhoon == null || it.kind != LiveNotices.Kind.TYPHOON }.forEach { n -> o += Alarm(n.id, iconOf(n.kind), n.title, LiveNotices.headline(n, now).takeIf { it != n.title }, null, n.sentence, "life:live") }
+        news.filter { (t, _, _) -> official.none { it.title in t || t in it.title } }.forEach { (t, s, at) -> o += Alarm("news-$t", Icons.Rounded.Warning, t, clock.hm(at.epochSecond.toDouble()), null, s, "alerts:$t") }
         // No warning yet, but a storm is forecast to come close.
-        if (typhoon == null && storm != null) o += Alarm("storm", Icons.Rounded.Cyclone, "颱風動向", "還沒有警報", storm.name.ifBlank { null }, trd("預報會接近臺灣"), "melt:SAFE:storm")
+        if (typhoon == null && storm != null) o += Alarm("storm", Icons.Rounded.Cyclone, "颱風動向", "還沒有警報", storm.name.ifBlank { null }, trd("預報會接近臺灣"), "typhoon")
         return o }
     fun iconOf(k: LiveNotices.Kind) = when (k) { LiveNotices.Kind.RAIN -> Icons.Rounded.Umbrella; LiveNotices.Kind.STORM -> Icons.Rounded.Thunderstorm; LiveNotices.Kind.WIND -> Icons.Rounded.Air; LiveNotices.Kind.COLD -> Icons.Rounded.AcUnit; LiveNotices.Kind.HEAT -> Icons.Rounded.WbSunny; LiveNotices.Kind.FOG -> Icons.Rounded.Dehaze; LiveNotices.Kind.TYPHOON -> Icons.Rounded.Cyclone; LiveNotices.Kind.CLOSURE -> Icons.Rounded.School; LiveNotices.Kind.AIR -> Icons.Rounded.Masks; LiveNotices.Kind.UV -> Icons.Rounded.WbSunny; else -> Icons.Rounded.Warning }
 }
@@ -166,34 +166,33 @@ internal object Alarms {
 /** The one line of the card that says what to do next, and where it leads. */
 private class Next(val icon: ImageVector, val tint: Color, val title: String, val text: String?, val open: String, val bars: List<RainSoon.Slot>? = null)
 
-/** 今天 on the home page: how the day runs, what comes next and what to put on. Each part leads to its own place in the strip. */
+/** 今天 on the home page: how the day runs, what comes next and what to put on. Each part leads to its own place. */
 @Composable internal fun HomeDayCard(weather: WeatherSnapshot, stale: Boolean, warnings: List<String>, warned: Boolean, place: String, extras: TodayExtras, news: MeltNews?, open: (String) -> Unit) {
     val c = LocalContext.current; val turn by LifestylePreferenceStore.changes.collectAsState(); val ink = HomeInk.primary; val soft = HomeInk.secondary
     val plan = remember(weather, stale, turn) { LifestyleAdvisor.recommend(weather, LifestylePreferenceStore.mode(c), stale, preferences = LifestylePreferenceStore.load(c)) }; val glance = remember(weather, plan) { TodayGlance.build(weather, plan) }
-    val fresh = !stale && LifestyleAdvisor.isFresh(weather); val alarm = warned || warnings.isNotEmpty(); val accent = io.atmos.weather.life.todayAccent(weather, alarm); val here = remember(weather.city) { rainPlace(weather) }
+    val fresh = !stale && LifestyleAdvisor.isFresh(weather); val alarm = warned || warnings.isNotEmpty(); val accent = io.atmos.weather.life.todayAccent(weather, alarm); val here = "radar"; val home = io.atmos.weather.location.Region.of(weather.city.coordinate.latitude, weather.city.coordinate.longitude) == io.atmos.weather.location.Region.Area.TAIWAN
     val outlook = remember(weather) { HomeOutlook.build(weather, Instant.now()) }; val own = news?.all.orEmpty().firstOrNull { it.id != "rain" && !it.id.startsWith("wave") && !LiveNotices.official(it) && !it.over(Instant.now()) }
     val next = when { stale -> null
         extras.rain?.dry == false -> Next(Icons.Rounded.Umbrella, Color(0xFF2F8CFF), extras.rain.sentence(), null, here, extras.rain.slots)
-        own != null -> Next(Alarms.iconOf(own.kind), Color(0xFFE8803B), own.title, own.sentence, "melt:SAFE:calm:s-now")
-        "不太會下雨" !in outlook.rain && "暫時沒有" !in outlook.rain -> Next(Icons.Rounded.Umbrella, Color(0xFF2F8CFF), outlook.rain, null, "melt:DAY:pop")
-        else -> outlook.tiles.firstOrNull { it.label == "最佳出門" }?.let { Next(Icons.Rounded.DirectionsWalk, Color(0xFF23A96F), say("{a} 出門最舒服", "a" to it.value + " " + trd(it.caption)), outlook.tomorrow, "melt:DAY:temp:d-best") } ?: outlook.tomorrow?.let { Next(Icons.Rounded.Bedtime, Color(0xFF7F7BE8), it, null, "melt:DAY:temp:d-week") } }
+        own != null -> Next(Alarms.iconOf(own.kind), Color(0xFFE8803B), own.title, own.sentence, "life:live")
+        "不太會下雨" !in outlook.rain && "暫時沒有" !in outlook.rain -> Next(Icons.Rounded.Umbrella, Color(0xFF2F8CFF), outlook.rain, null, "radar")
+        else -> outlook.tiles.firstOrNull { it.label == "最佳出門" }?.let { Next(Icons.Rounded.DirectionsWalk, Color(0xFF23A96F), say("{a} 出門最舒服", "a" to it.value + " " + trd(it.caption)), outlook.tomorrow, "insights") } ?: outlook.tomorrow?.let { Next(Icons.Rounded.Bedtime, Color(0xFF7F7BE8), it, null, "insights") } }
     ThinnAtmospherePanel(Modifier.testTag("home-today"), accent = accent) {
         // The seam: one colour along the top edge says what kind of day it is.
         Box(Modifier.fillMaxWidth().height(4.dp).background(Brush.horizontalGradient(listOf(accent, accent.copy(alpha = .35f), Color.Transparent))))
         Column(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 18.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Text("今天", color = ink, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).clickable(role = Role.Button) { open("melt:DAY:temp") }.padding(vertical = 4.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Text("今天", color = ink, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).clickable(role = Role.Button) { open("insights") }.padding(vertical = 4.dp))
                 Text(if (stale) "待更新" else glance.mood, color = if (alarm) Color(0xFFE5554F) else ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clip(CircleShape).background(HomeInk.tile).padding(horizontal = 11.dp, vertical = 5.dp)); Spacer(Modifier.width(8.dp)); ShareTodayButton(weather, place) }
             Spacer(Modifier.height(10.dp))
-            if (fresh) io.atmos.weather.life.TodayHeroStrip(weather, ink, soft, HomeInk.tile) { k -> open(if (k == "降雨") here else "melt:DAY:" + if (k == "紫外線") "uv" else "temp:d-more") }
+            if (fresh) io.atmos.weather.life.TodayHeroStrip(weather, ink, soft, HomeInk.tile) { k -> open(if (k == "降雨") here else if (k == "體感" && home) "radar:TEMP" else "insights") }
             else Text("目前顯示舊資料，請重新整理後再確認外出安排。", color = soft, fontSize = 15.sp, lineHeight = 22.sp)
             if (next != null) { Spacer(Modifier.height(10.dp)); NextLine(next, open) }
-            Spacer(Modifier.height(10.dp)); DayRibbon(weather) { open("melt:DAY:temp") }
+            Spacer(Modifier.height(10.dp)); DayRibbon(weather) { open("insights") }
             Spacer(Modifier.height(10.dp))
-            HomeTileRow { @Composable fun tile(i: Int, label: String, value: String, note: String, icon: ImageVector, tint: Color) = HomeTile(label, if (stale) "—" else value, note, Modifier.weight(1f).iosAppear(i).iosJellyPress().clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button) { open("melt:DAY:temp:d-wear") }, icon = icon, tint = tint)
+            HomeTileRow { @Composable fun tile(i: Int, label: String, value: String, note: String, icon: ImageVector, tint: Color) = HomeTile(label, if (stale) "—" else value, note, Modifier.weight(1f).iosAppear(i).iosJellyPress().clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button) { open("outfit") }, icon = icon, tint = tint)
                 tile(0, "穿什麼", glance.wear, glance.wearNote, Icons.Rounded.Checkroom, Color(0xFFE58A5B)); tile(1, "外套", glance.coat, glance.coatNote, Icons.Rounded.Layers, Color(0xFF7C8FD0)); tile(2, "雨具", glance.rain, glance.rainNote, Icons.Rounded.Umbrella, Color(0xFF4F95E0)) }
         } }
 }
-private fun rainPlace(w: WeatherSnapshot) = if (RainNowcast.covers(w.city.coordinate.latitude, w.city.coordinate.longitude)) "melt:RAIN:near" else "melt:RAIN:globe"
 
 @Composable private fun NextLine(next: Next, open: (String) -> Unit) { val ink = HomeInk.primary; val soft = HomeInk.secondary; val tile = HomeInk.tile; val go by androidx.compose.runtime.rememberUpdatedState(next)
     Column(Modifier.fillMaxWidth().iosJellyPress().clip(RoundedCornerShape(18.dp)).drawBehind { drawRect(tile); drawRect(Brush.horizontalGradient(listOf(go.tint.copy(alpha = .17f), Color.Transparent), endX = size.width * .7f)) }.clickable(role = Role.Button) { open(go.open) }.padding(horizontal = 13.dp, vertical = 12.dp).testTag("home-next")) {
@@ -205,9 +204,9 @@ private fun rainPlace(w: WeatherSnapshot) = if (RainNowcast.covers(w.city.coordi
             Row(Modifier.fillMaxWidth().padding(top = 4.dp)) { Text("現在", Modifier.weight(1f), color = soft, fontSize = 14.sp); Text("1 小時", Modifier.weight(1f), color = soft, fontSize = 14.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center); Text("2 小時", Modifier.weight(1f), color = soft, fontSize = 14.sp, textAlign = androidx.compose.ui.text.style.TextAlign.End) } } } }
 }
 
-/** The next twenty-four hours at a glance: night and day, the temperature as one line, rain under it. A tap makes it the time strip of 今天. */
+/** The next twenty-four hours at a glance: night and day, the temperature as one line, rain under it. A tap opens the best hours of the day. */
 @Composable internal fun DayRibbon(w: WeatherSnapshot, open: () -> Unit) {
-    val now = remember(w.fetchedAt) { Instant.now().epochSecond.toDouble() }; val line = remember(w, now) { DayLine.of(Measure.of("temp"), w, null, now) } ?: return; val pop = remember(w, now) { FloatArray(25) { i -> val t = now + i * 3600; (w.hourly.minByOrNull { kotlin.math.abs(it.at.epochSecond - t) }?.precipitationProbabilityPct ?: 0) / 100f } }
+    val now = remember(w.fetchedAt) { Instant.now().epochSecond.toDouble() }; val line = remember(w, now) { DayLine.of(w, now) } ?: return; val pop = remember(w, now) { FloatArray(25) { i -> val t = now + i * 3600; (w.hourly.minByOrNull { kotlin.math.abs(it.at.epochSecond - t) }?.precipitationProbabilityPct ?: 0) / 100f } }
     val ink = HomeInk.primary; val soft = HomeInk.secondary; val tile = HomeInk.tile; val clock = remember(w.timeZoneId) { Clock(w.timeZoneId) }; val measure = rememberTextMeasurer(16); val big = rollStyle(15.sp, FontWeight.Bold); val small = rollStyle(14.sp, FontWeight.Medium); val still = rememberAppleReduceMotion(); val lit = ink.luminance() > .5f
     val night = remember(w, now) { val rise = w.sunrise?.epochSecond?.toDouble(); val set = w.sunset?.epochSecond?.toDouble(); if (rise == null || set == null) null else { fun of(x: Double, y: Double) = ((x - y) % DayLine.DAY + DayLine.DAY) % DayLine.DAY
         val r = of(now, rise); val s = of(now, set); val long = of(set, rise); BooleanArray(49) { i -> of(now + i * 1800, rise) >= long } } }
@@ -229,43 +228,3 @@ private fun rainPlace(w: WeatherSnapshot) = if (RainNowcast.covers(w.city.coordi
             val m = ((k - .6f) / .4f).coerceIn(0f, 1f); marks.forEach { (p, r, l) -> val q = Offset(x(p), y(p.roundToInt())); drawCircle(Color.White, 4.2.dp.toPx() * m, q); drawCircle(MeltTone.heat((line.low + (line.high - line.low) * line.heights[p.roundToInt()]).toFloat()), 2.6.dp.toPx() * m, q); drawText(r, ink, Offset(l, q.y - r.size.height - 6.dp.toPx() * m), m) }
             hours.forEach { (r, l) -> drawText(r, soft, Offset(l, base + (foot - r.size.height) / 2 - 1.dp.toPx())) } } })
 }
-
-/** What the picture on the home page needs, at the pace of the weather. Nothing is asked for while [on] is false or the app is away. */
-@Composable internal fun HomePictureFeed(feed: MeltFeed, on: Boolean, rain: Boolean) { val c = LocalContext.current; val owner = LocalLifecycleOwner.current
-    LaunchedEffect(feed, on, rain) { if (!on) return@LaunchedEffect; owner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { delay(1_600); while (true) {
-        val p = feed.points ?: withContext(Dispatchers.Default) { MeltStore.points(c) }.also { feed.points = it }; feed.minute = System.currentTimeMillis() / 1000
-        if (feed.light.let { it == null || feed.minute - it.from > 5 * 3600 }) feed.light = withContext(Dispatchers.Default) { runCatching { DayLight.of(feed.place, feed.minute) }.getOrNull() }
-        if (feed.here) { loadField(c, feed, p); if (rain && RainNowcast.covers(feed.lat, feed.lon)) { RainRadar.attach(c); calmly { RainRadar.film { f -> val film = withContext(Dispatchers.Default) { RadarFilm.of(f) }; if (film != null) feed.film = film } } } }
-        val t = System.currentTimeMillis(); delay(if (rain) DataPace.OFFICIAL * DataPace.MINUTE else DataPace.pause(t, t, t, DataPace.WEATHER).coerceAtLeast(20_000L)) } } }
-}
-
-/**
- * The island on the home page, in the same points of light as the page behind it. It is one still picture, worked out
- * beside the screen and only when the data are new, so it costs the page nothing while it is scrolled.
- */
-@Composable internal fun HomeIsleCard(feed: MeltFeed, weather: WeatherSnapshot, rain: RainSoon.Outlook?, on: Boolean, open: (String) -> Unit) {
-    val dark = HomeInk.primary.luminance() > .5f; val ink = HomeInk.primary; val soft = HomeInk.secondary; val wet = rain?.dry == false && (feed.film != null || !feed.here); var box by remember { mutableStateOf(IntSize.Zero) }; var picture by remember { mutableStateOf<ImageBitmap?>(null) }; val density = LocalDensity.current.density; val c = LocalContext.current
-    HomePictureFeed(feed, on, rain?.dry == false)
-    val cold = remember(weather) { weather.nextHours.take(24).any { (it.temperatureC ?: 99.0) <= 14.0 } }; val snow by androidx.compose.runtime.produceState(emptyList<io.atmos.weather.snow.PeakSnow>(), cold, feed.here) { if (cold && feed.here) value = runCatching { io.atmos.weather.snow.SnowPeaks.read() }.getOrNull().orEmpty() }
-    LaunchedEffect(feed.points, feed.field, if (wet) feed.film else null, feed.light, dark, wet, box) { val p = feed.points ?: return@LaunchedEffect; if (box.width < 2 || feed.here && feed.field == null && picture != null) return@LaunchedEffect
-        picture = withContext(Dispatchers.Default) { runCatching { still(p, feed, if (!feed.here) Pic.GLOBE else if (wet) Pic.RAINISLE else Pic.ISLE, dark, box, density) }.getOrNull() } ?: picture }
-    val towns = remember(feed.field, feed.points) { val f = feed.field; val l = feed.points?.land; if (f == null || l == null) null else Towns.big.filter { it.name != "玉山" }.mapNotNull { t -> val x = l.x(t.lon); val z = l.z(t.lat); f.degrees(x, z, l.height(x, z), feed.minute.toDouble())?.let { t.shown to it } }.sortedByDescending { it.second }.takeIf { it.size > 2 } }
-    val white = snow.filter { max(it.snow, it.ice) >= 10 }.sortedByDescending { max(it.snow, it.ice) }.take(2)
-    val title = if (!feed.here) "雨" else if (wet) "雨" else if (white.isNotEmpty()) "哪裡會下雪" else "臺灣"
-    val text = if (wet || !feed.here) rain?.sentence()?.let { trd(it) } ?: trd("全球的雨") else if (white.isNotEmpty()) white.joinToString("\n") { trd(it.peak.label) + " " + max(it.snow, it.ice) + "%" } else towns?.let { say("最熱{a} {x}°", "a" to it.first().first, "x" to Temp.of(it.first().second.toDouble())) + "\n" + say("最冷{b} {y}°", "b" to it.last().first, "y" to Temp.of(it.last().second.toDouble())) } ?: trd("全臺此刻的溫度、雨和風")
-    val way = if (!feed.here) "melt:RAIN:globe" else if (wet) "melt:RAIN:isle" else if (white.isNotEmpty()) "melt:ISLE:temp:t-snow" else "melt:ISLE:temp"
-    ThinnAtmospherePanel(Modifier.iosJellyPress().testTag("home-isle"), accent = if (wet) Color(0xFF6FB4FF) else Color(0xFF94D9C6)) { val deep = if (dark) Color(0xFF061512) else Color(0xFFF2F8F5)
-        Box(Modifier.fillMaxWidth().height(212.dp).onSizeChanged { box = it }.clickable(role = Role.Button) { open(way) }.drawBehind { drawRect(Brush.radialGradient(listOf(deep.copy(alpha = if (dark) .5f else .42f), Color.Transparent), Offset(size.width * .72f, size.height * .5f), size.width * .6f)) }) {
-            Crossfade(picture, Modifier.matchParentSize(), tween(520), label = "isle") { b -> if (b != null) Image(b, null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.FillBounds) }
-            Column(Modifier.align(Alignment.BottomStart).padding(18.dp).widthIn(max = 230.dp)) { Text(title, color = ink, fontSize = 20.sp, lineHeight = 27.sp, fontWeight = FontWeight.Bold)
-                AnimatedContent(text, transitionSpec = { fadeIn(tween(240, 60)) togetherWith fadeOut(tween(140)) }, label = "isle-text") { Text(it, Modifier.padding(top = 3.dp), color = soft, fontSize = 15.sp, lineHeight = 22.sp) } }
-            Icon(Icons.Rounded.ChevronRight, null, Modifier.align(Alignment.TopEnd).padding(14.dp).size(22.dp), tint = soft) } }
-}
-
-/** One still picture of [pic], see-through, the island to the right of the words. */
-private fun still(p: MeltPoints, feed: MeltFeed, pic: Pic, dark: Boolean, box: IntSize, density: Float): ImageBitmap { val k = min(1f, 760f / box.width); val w = (box.width * k).roundToInt(); val h = (box.height * k).roundToInt(); val s = MeltScene(p.land); val m = Moment(); val now = feed.minute.toDouble(); val n = when (pic) { Pic.ISLE -> 2; else -> 1 }
-    s.field = feed.field; s.film = feed.film; s.light = feed.light; s.world = feed.world; s.lat = feed.lat; s.lon = feed.lon; s.youX = p.land.x(feed.lon); s.youZ = p.land.z(feed.lat)
-    s.place.apply { pos = n.toFloat(); wide = box.width / density; high = box.height / density; top = 0f; stage = high; foot = 0f; this.dark = if (dark) 1f else 0f; still = true; for (i in 0..4) time[i] = now; if (pic == Pic.RAINISLE) feed.film?.times?.lastOrNull()?.let { time[1] = it.toDouble() } }
-    s.looks[n].apply { show(pic, true); if (pic == Pic.ISLE) lGo[0] = 1f else lGo[1] = 1f; fieldGo = if (pic == Pic.ISLE) 1f else 0f; thick = .85f; thickGo = .85f; zoom = if (pic == Pic.GLOBE) 1.05f else .99f; held = true; settle() }
-    s.time = 7f; s.step(1 / 60f, w, h, m); for (q in listOf(m.a, m.b)) { q.sh[0] += if (pic == Pic.GLOBE) .42f else .36f; if (pic != Pic.GLOBE) q.sh[1] += .05f }
-    val b = MeltFlat(p).picture(s, m, w, h, 1); return b.asImageBitmap().also { it.prepareToDraw() } }

@@ -12,12 +12,13 @@ class IslandContentTest {
     @Test fun realProducerTextBecomesOneLabelAndOneValue() {
         assertEquals(IslandCompact("地震速報","4 級",c.RED,true),
             c.compose("SEISMIC_EEW","收到地震速報 · 慎防強烈搖晃","花蓮縣近海 · M 5.8 · 所在地預估 4 級"))
-        assertEquals("5弱 級",c.compose("SEISMIC_EEW","收到地震速報 · 慎防強烈搖晃","花蓮縣近海 · M 5.8 · 所在地預估 5弱 級").value)
+        assertEquals("5弱",c.compose("SEISMIC_EEW","收到地震速報 · 慎防強烈搖晃","花蓮縣近海 · M 5.8 · 所在地預估 5弱 級").value)
         assertEquals("M5.8",c.compose("SEISMIC_EEW","收到地震速報 · 慎防強烈搖晃","花蓮縣近海 · M 5.8 · 所在地震度待來源提供").value)
         assertEquals("注意",c.compose("SEISMIC_EEW","收到地震速報","來源未提供").value)
         assertEquals(IslandCompact("地震報告","M6.1",c.ORANGE,false),
             c.compose("EARTHQUAKE_REPORT","中央氣象署地震報告 · M 6.1","花蓮縣壽豐鄉 · 官方震後報告（非即時預警）"))
-        assertEquals("3 級",c.compose("STATION_DETECTION","地震監測 · 第三方測站檢知","ExpTech 第三方測站 123：震度 3，已連續確認；非官方地震預警").value)
+        assertEquals("3 級",c.compose("STATION_DETECTION","震度 3 級 · 臺南市永康區測站","測站 17E561C · 加速度 12 gal\nExpTech 第三方測站，不是官方警報").value)
+        assertEquals("5弱",c.compose("STATION_DETECTION","震度 5弱 · 花蓮縣萬榮鄉測站","").value)
         assertEquals(IslandCompact("大雨特報","臺北市",c.ORANGE,true),c.compose("WEATHER_WARNING","大雨特報","臺北市"))
         assertEquals(IslandCompact("颱風警報","新北市",c.ORANGE,true),c.compose("WEATHER_WARNING","海上陸上颱風警報","新北市 · 板橋區"))
         assertEquals("低溫特報",c.compose("WEATHER_WARNING","中央氣象署：低溫特報","嘉義縣").label)

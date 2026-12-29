@@ -58,9 +58,7 @@ abstract class UiLayoutAuditFixture : WeatherInformationRenderingFixture() {
     }
 
     private fun check(view: View, screen: String, into: MutableSet<String>) {
-        // With the strip open the weather page waits underneath, covered: only what is on the strip can be read.
-        val strip = nodes(view).firstOrNull { it.config.contains(SemanticsProperties.TestTag) && it.config[SemanticsProperties.TestTag] == "melt-strip" }
-        val all = if (strip == null) nodes(view) else nodes(view).filter { n -> ancestors(n).any { it.id == strip.id } }
+        val all = nodes(view)
         // A row a list keeps for the next one stays where it last was, but is not on the page.
         val texts = all.filter { it.config.contains(SemanticsProperties.Text) && it.layoutInfo.isPlaced && label(it).isNotBlank() }
         for (n in texts) {
@@ -154,16 +152,15 @@ abstract class UiLayoutAuditFixture : WeatherInformationRenderingFixture() {
                 render(dark, scale, "audit-home-$tag", { AdaptiveWindowProvider { WeatherHomeScreen(vm, {}) } }) { view, _ ->
                     repeat(6) { pump(view).recycle() }
                     sweep(view, "首頁", problems)
-                    // The five pages of the strip; the island on the home page leads in, their own names on.
-                    val isle = nodes(view).single { it.config.contains(SemanticsProperties.TestTag) && it.config[SemanticsProperties.TestTag] == "home-isle" }
-                    nodes(view).first { n -> n.config.contains(SemanticsActions.OnClick) && ancestors(n).any { it.id == isle.id } }.config[SemanticsActions.OnClick].action!!.invoke()
-                    for (page in io.atmos.weather.melt.Subject.entries) {
-                        settle(view) { nodes(view).any { it.config.contains(SemanticsProperties.TestTag) && it.config[SemanticsProperties.TestTag] == "melt-tab-${page.name}" } }
-                        nodes(view).first { it.config.contains(SemanticsProperties.TestTag) && it.config[SemanticsProperties.TestTag] == "melt-tab-${page.name}" }.config[SemanticsActions.OnClick].action!!.invoke()
-                        settle(view) { nodes(view).any { it.config.contains(SemanticsProperties.TestTag) && it.config[SemanticsProperties.TestTag] == "melt-page-${page.name}" && it.boundsInRoot.left in -1f..1f } }
-                        repeat(4) { pump(view).recycle() }
-                        sweep(view, page.label, problems)
-                    }
+                    // The radar of the home page leads to the island, over the page.
+                    val card = nodes(view).single { it.config.contains(SemanticsProperties.TestTag) && it.config[SemanticsProperties.TestTag] == "home-radar" }
+                    nodes(view).first { n -> n.config.contains(SemanticsActions.OnClick) && ancestors(n).any { it.id == card.id } }.config[SemanticsActions.OnClick].action!!.invoke()
+                    repeat(8) { pump(view).recycle() }
+                    // It is a page over the page, in a window of its own.
+                    val over = org.robolectric.shadows.ShadowDialog.getShownDialogs().last { it.isShowing }.window!!.decorView
+                    assertTrue("the island was not reached", nodes(over).any { it.config.contains(SemanticsProperties.TestTag) && it.config[SemanticsProperties.TestTag] == "isle" })
+                    sweep(over, "降雨雷達", problems)
+                    org.robolectric.shadows.ShadowDialog.getShownDialogs().forEach { runCatching { it.dismiss() } }
                 }
             }.onFailure { problems += "‼ home: ${it.javaClass.simpleName} ${it.message?.take(100)}" }
         } finally { store.clear() }

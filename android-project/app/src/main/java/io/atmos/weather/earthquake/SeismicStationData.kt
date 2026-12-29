@@ -18,7 +18,9 @@ data class SeismicStation(
     val intensity: Double?,
     val accelerationGal: Double?,
     val availability: StationAvailability = StationAvailability.UNKNOWN,
-    val observedAtMs:Long?=null
+    val observedAtMs:Long?=null,
+    /** The provider's number of the township the station stands in; [StationAreas] knows its name. */
+    val areaCode:String?=null
 )
 
 object SeismicStationData {
@@ -64,7 +66,7 @@ object SeismicStationData {
                         }
                         val point = SeismicStation(id, name.take(70),
                             locLat?.takeIf { it in 21.0..26.5 }, locLon?.takeIf { it in 118.0..123.5 },level,pga,availability,
-                            if(level!=null||pga!=null)listOf("ts","timestamp","time","updated").firstNotNullOfOrNull{ExpTechRealtimeParser.parseEpoch(node.opt(it))}?:frameTime?:receivedAtMs else null)
+                            if(level!=null||pga!=null)listOf("ts","timestamp","time","updated").firstNotNullOfOrNull{ExpTechRealtimeParser.parseEpoch(node.opt(it))}?:frameTime?:receivedAtMs else null,known?.areaCode)
                         if (point.latitude != null && point.longitude != null) seen[id] = point
                     }
                     if (id == null || (!node.has("i") && !node.has("pga") && !node.has("lat") && !node.has("intensity"))) {
@@ -97,7 +99,7 @@ object SeismicStationData {
         val idCol=heading.indexOf("id")
         val latCol=heading.indexOf("lat")
         val lonCol=heading.indexOf("lon")
-        val locCol=heading.indexOf("loc_code")
+        val areaCol=heading.indexOf("code")
         if (idCol<0 || latCol<0 || lonCol<0) return emptyMap()
         val result=LinkedHashMap<String,SeismicStation>()
         while (lines.hasNext() && result.size < 3000) {
@@ -106,8 +108,8 @@ object SeismicStationData {
             val id=row[idCol].trim().takeIf { it.matches(Regex("[0-9a-fA-F]{3,32}")) } ?: continue
             val lat=row[latCol].trim().toDoubleOrNull()?.takeIf { it in 21.0..26.5 } ?: continue
             val lon=row[lonCol].trim().toDoubleOrNull()?.takeIf { it in 118.0..123.5 } ?: continue
-            val label=if (locCol>=0 && locCol<row.size) row[locCol].trim() else id
-            result[id] = SeismicStation(id,label.ifBlank { id }.take(50),lat,lon,null,null)
+            val area=row.getOrNull(areaCol)?.trim()?.takeIf { it.matches(Regex("[0-9]{3}")) }
+            result[id] = SeismicStation(id,id,lat,lon,null,null,areaCode=area)
         }
         return result
     }

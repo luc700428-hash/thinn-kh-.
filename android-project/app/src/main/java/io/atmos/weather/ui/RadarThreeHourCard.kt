@@ -32,14 +32,16 @@ import kotlinx.coroutines.delay
 
 /** Radar observation + 3-hour weather MODEL comparison. Neither is mislabelled as nowcasting. */
 @Composable
-fun RadarThreeHourCard(weather:WeatherSnapshot) {
+internal fun RadarThreeHourCard(weather:WeatherSnapshot,open:((String)->Unit)?=null) {
     var radar by remember { mutableStateOf<RadarImage?>(null) }
     var loading by remember { mutableStateOf(false) }
     var attempt by remember { mutableIntStateOf(0) }
     var showHistory by remember { mutableStateOf(false) }
     val lat=weather.city.coordinate.latitude
     val lon=weather.city.coordinate.longitude
-    val supported=CwaRadarObservation.coverage(lat,lon)
+    // At home the picture is the island of the radar page itself, with its rain and its clouds.
+    val isle=open!=null&&io.atmos.weather.location.Region.of(lat,lon)==io.atmos.weather.location.Region.Area.TAIWAN
+    val supported=!isle&&CwaRadarObservation.coverage(lat,lon)
     LaunchedEffect(supported,weather.fetchedAt,attempt) {
         if(!supported){radar=null;return@LaunchedEffect}
         loading=true
@@ -49,14 +51,15 @@ fun RadarThreeHourCard(weather:WeatherSnapshot) {
             radar=next
         } finally{loading=false}
     }
-    RadarThreeHourContent(weather,radar,loading,{attempt++},{showHistory=true})
+    RadarThreeHourContent(weather,radar,loading,{attempt++},{if(open!=null)open("radar") else showHistory=true},picture=if(isle&&open!=null)({io.atmos.weather.isle.IsleRadarPicture(weather,open=open)}) else null,
+        past={ink,soft->io.atmos.weather.ui.PastRain(lat,lon,ink,soft)})
     if (showHistory) CompositionLocalProvider(LocalWeatherCardPalette provides null) {
         RadarHistoryDialog(onClose={showHistory=false},latitude=lat,longitude=lon)
     }
 }
 
 @Composable internal fun RadarThreeHourContent(weather:WeatherSnapshot,radar:RadarImage?,loading:Boolean,
-    onRetry:()->Unit,onHistory:()->Unit,now:Instant=Instant.now()) {
+    onRetry:()->Unit,onHistory:()->Unit,now:Instant=Instant.now(),picture:(@Composable ()->Unit)?=null,past:(@Composable (Color,Color)->Unit)?=null) {
     val cards=LocalWeatherCardPalette.current
     val ink=cards?.ink?:MaterialTheme.colorScheme.onSurface
     val muted=cards?.secondary?:if(MaterialTheme.colorScheme.background.red>.5f)brandColor(0xFF435953) else brandColor(0xFFBAD9D0)
@@ -73,8 +76,9 @@ fun RadarThreeHourCard(weather:WeatherSnapshot) {
     val rain=range.mapNotNull { it.precipitationProbabilityPct }.maxOrNull()
     val snow=range.mapNotNull { it.snowfallProbabilityPct }.maxOrNull()
     GlassSurface {
-        Text("降雨實況與三小時預報",fontSize=20.sp,color=ink,fontWeight=FontWeight.Bold)
+        Text(if(picture!=null)"降雨雷達" else "降雨實況與三小時預報",fontSize=20.sp,color=ink,fontWeight=FontWeight.Bold)
         Spacer(Modifier.height(7.dp))
+        if(picture!=null)picture() else {
         Text(if(supported)"即時雷達觀測 · 三小時模型預報" else "全球雷達觀測 · 三小時模型預報",fontSize=14.sp,color=muted)
         Spacer(Modifier.height(11.dp))
         if(supported && radar!=null) {
@@ -128,6 +132,7 @@ fun RadarThreeHourCard(weather:WeatherSnapshot) {
         if(supported) GlassTextButton(onRetry,busy=loading) {
             Text(if(loading)"更新雷達中…" else "重新取得觀測圖",color=blue,fontSize=14.sp)
         }
+        }
         Spacer(Modifier.height(13.dp))
         Text("氣象預報 · 接下來三小時",fontSize=15.sp,color=ink,fontWeight=FontWeight.SemiBold)
         Text(if(rain!=null) "最高降水機率：$rain%" else "降水機率 —",
@@ -151,8 +156,11 @@ fun RadarThreeHourCard(weather:WeatherSnapshot) {
                 }
             }
         }
+        past?.invoke(ink,muted)
+        if(picture==null) {
         Spacer(Modifier.height(10.dp))
         GlassAction("在 App 內操作降雨雷達", "近 2 小時回波 · 縮放、拖曳與播放",onClick=onHistory)
+        }
         Spacer(Modifier.height(5.dp))
     }
 }

@@ -456,7 +456,7 @@ class RenderingRegressionTest {
             frame()
             compose.waitUntil(5_000) {
                 compose.mainClock.advanceTimeBy(32)
-                compose.onAllNodesWithTag("melt-strip").fetchSemanticsNodes().isEmpty()
+                compose.onAllNodesWithTag("isle").fetchSemanticsNodes().isEmpty()
             }
             centerWeatherText("編輯首頁")
             compose.onNodeWithText("編輯首頁").assertIsDisplayed()

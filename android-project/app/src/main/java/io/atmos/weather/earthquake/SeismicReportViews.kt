@@ -207,7 +207,7 @@ data class SeismicOlderReports(val loading:Boolean,val failed:Boolean,val allLoa
 }
 
 /** Full report page: tile and headline, key numbers, county map, intensity by county and station. */
-@Composable internal fun SeismicReportDetailPage(report:EarthquakeReport,place:SeismicPlace?,onClose:()->Unit,onReplay:(EarthquakeReport)->Unit) {
+@Composable internal fun SeismicReportDetailPage(report:EarthquakeReport,place:SeismicPlace?,onClose:()->Unit,onReplay:(EarthquakeReport)->Unit,/** Shows it under the ground, on the page of earthquakes; without it the picture opens over this one. */ onDeep:((io.atmos.weather.isle.Quake)->Unit)?=null) {
     BackHandler(onBack=onClose)
     io.atmos.weather.ui.HideDock()
     val palette=MaterialTheme.colorScheme
@@ -259,10 +259,9 @@ data class SeismicOlderReports(val loading:Boolean,val failed:Boolean,val allLoa
             // The same earthquake under the ground, among the plates and faults.
             val la=report.latitude;val lo=report.longitude;val km=report.depthKm
             if(!report.foreign()&&la!=null&&lo!=null&&km!=null&&la in 21.4..25.9&&lo in 119.0..123.0) {
-                var deep by rememberSaveable(report.id){mutableStateOf(false)}
-                io.atmos.weather.isle.IsleCard("3D 板塊與斷層剖面","把地底切開，看震央與深度",palette.onSurface,palette.onSurfaceVariant,palette.onSurface.copy(alpha=.05f),picture="card_deep"){deep=true}
-                if(deep)io.atmos.weather.isle.IslePage(null,{deep=false},io.atmos.weather.isle.Layer.DEEP,
-                    io.atmos.weather.isle.Quake(la,lo,km,report.magnitude,report.origin.epochSecond,report.shortLocation))
+                var deep by rememberSaveable(report.id){mutableStateOf(false)};val quake=io.atmos.weather.isle.Quake(la,lo,km,report.magnitude,report.origin.epochSecond,report.shortLocation)
+                io.atmos.weather.isle.IsleCard("在地底的哪裡","把地底切開，看震央與深度",palette.onSurface,palette.onSurfaceVariant,palette.onSurface.copy(alpha=.05f),picture="card_deep"){if(onDeep!=null)onDeep(quake) else deep=true}
+                if(deep)io.atmos.weather.isle.IslePage(null,{deep=false},io.atmos.weather.isle.Layer.DEEP,quake)
             }
             Text(report.location,color=palette.onSurfaceVariant,fontSize=14.sp)
             Text(report.reportText,color=palette.onSurface,fontSize=16.sp,lineHeight=23.sp)

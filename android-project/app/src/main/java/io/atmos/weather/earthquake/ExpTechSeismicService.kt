@@ -298,10 +298,11 @@ class ExpTechSeismicService : Service() {
             StationDetectionGate.Reading(it.id,it.intensity,it.accelerationGal)
         },now,enabled) ?: return
         val scenario=mapping[trigger.threshold] ?: return
-        val detail="ExpTech 第三方測站 ${trigger.stationId}：${trigger.threshold.label}，已連續確認；非官方地震預警"
+        val words=StationNotice.of(trigger,StationAreas.name(this,stations.firstOrNull { it.id==trigger.stationId }?.areaCode))
+        val detail=words.detail
         val notice=NotificationCompat.Builder(this,SeismicAlertPolicy.channelId(this,scenario))
             .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle(io.atmos.weather.ui.I18n.t("地震監測 · 第三方測站檢知"))
+            .setContentTitle(io.atmos.weather.ui.I18n.t(words.title))
             .setContentText(io.atmos.weather.ui.I18n.t(detail)).setStyle(NotificationCompat.BigTextStyle().bigText(io.atmos.weather.ui.I18n.t(detail)))
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT).setAutoCancel(true)
@@ -311,7 +312,7 @@ class ExpTechSeismicService : Service() {
             this,
             29180+scenario.ordinal,
             notice,
-            "地震監測 · 第三方測站檢知",
+            words.title,
             detail,
             XiaomiFocusBridge.Kind.STATION_DETECTION
         )

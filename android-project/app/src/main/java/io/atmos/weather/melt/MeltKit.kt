@@ -191,20 +191,12 @@ private inline fun DrawScope.translate(x: Float, y: Float, s: Size, block: DrawS
 }
 private object Fit { fun of(m: TextMeasurer, s: String, style: TextStyle, wide: Int): TextLayoutResult { val t = m.measure(s, style, maxLines = 1, softWrap = false); if (t.size.width <= wide || wide <= 0) return t; val k = (wide / t.size.width.toFloat()).coerceIn(.55f, 1f); return m.measure(s, style.copy(fontSize = style.fontSize * k, lineHeight = style.lineHeight * k), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, constraints = Constraints(maxWidth = wide)) } }
 
-/** Which card a jump from elsewhere wants to land on. */
-internal val LocalMeltControl = staticCompositionLocalOf<MeltControl?> { null }
 
-/** Whose turn it is to be made: a page that comes up has its first card in the next picture of the display, the second in the one after. */
-@Stable internal class MeltTurn(all: Boolean) { var shown by mutableIntStateOf(if (all) Int.MAX_VALUE else 0); private var next = 0; fun take() = next++ }
-internal val LocalMeltTurn = androidx.compose.runtime.staticCompositionLocalOf<MeltTurn?> { null }
 
-/** A card of the strip: the surface of the app's other pages, with light along its upper rim. Reached by its [id] it comes into view and lights up once. */
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+/** A card: the surface of the app's other pages, with light along its upper rim. */
 @Composable internal fun MeltCard(id: String, modifier: Modifier = Modifier, tint: Color? = null, onClick: (() -> Unit)? = null, pad: Dp = 16.dp, content: @Composable ColumnScope.() -> Unit) {
-    val turn = LocalMeltTurn.current; if (turn != null) { val mine = remember(turn) { turn.take() }; val here by remember(turn) { derivedStateOf { turn.shown > mine } }; if (!here) { Spacer(Modifier); return } }
-    val dark = meltDark; val ink = meltInk; val control = LocalMeltControl.current; val into = remember { BringIntoViewRequester() }; val glow = remember { Animatable(0f) }; val shape = RoundedCornerShape(26.dp); val accent = MaterialTheme.colorScheme.primary
-    LaunchedEffect(control?.wanted) { val w = control?.wanted ?: return@LaunchedEffect; if (w.card == id) { kotlinx.coroutines.delay(if (w.far) 420 else 60); into.bringIntoView(); control.wanted = null; glow.animateTo(1f, tween(260)); glow.animateTo(0f, tween(900)) } }
-    Column(modifier.fillMaxWidth().bringIntoViewRequester(into).testTag("melt-$id").clip(shape).background(ThinnOpticalMaterial.surface).drawBehind { if (tint != null) drawRect(Brush.radialGradient(listOf(tint.copy(alpha = if (dark) .24f else .15f), Color.Transparent), Offset(size.width * .94f, -size.height * .04f), size.width * .8f)); val g = glow.value; if (g > 0f) drawRect(accent.copy(alpha = .16f * g)) }
+    val dark = meltDark; val ink = meltInk; val shape = RoundedCornerShape(26.dp)
+    Column(modifier.fillMaxWidth().testTag("melt-$id").clip(shape).background(ThinnOpticalMaterial.surface).drawBehind { if (tint != null) drawRect(Brush.radialGradient(listOf(tint.copy(alpha = if (dark) .24f else .15f), Color.Transparent), Offset(size.width * .94f, -size.height * .04f), size.width * .8f)) }
         .border(.75.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = if (dark) .18f else .8f), ink.copy(alpha = if (dark) .05f else .06f))), shape).then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(pad), content = content)
 }
 @Composable internal fun CardTitle(text: String, trailing: String? = null, action: (() -> Unit)? = null) { Row(Modifier.fillMaxWidth().then(if (action != null) Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = action) else Modifier).padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) { Text(text, Modifier.weight(1f), color = meltInk, fontSize = 18.sp, fontWeight = FontWeight.SemiBold); if (trailing != null) Text(trailing, color = meltSoft, fontSize = 14.sp, maxLines = 1); if (action != null) Icon(Icons.Rounded.ChevronRight, null, Modifier.size(20.dp), tint = meltSoft) } }

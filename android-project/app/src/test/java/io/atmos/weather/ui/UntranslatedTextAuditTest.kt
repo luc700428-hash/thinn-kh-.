@@ -127,16 +127,13 @@ class UntranslatedTextAuditTest:IPadFixture() {
                     tab.config[SemanticsActions.OnClick].action!!.invoke();repeat(4){pump(view).recycle()}
                     sweep(view,found,"tab:$label")
                 }
-                // The island on the home page opens the strip: each of its five pages.
+                // The radar on the home page opens the island, with each of the things it shows.
                 nodes(view).first{it.id==tabs.first()}.config[SemanticsActions.OnClick].action!!.invoke();repeat(6){pump(view).recycle()}
-                val isle=nodes(view).first{it.config.contains(SemanticsProperties.TestTag)&&it.config[SemanticsProperties.TestTag]=="home-isle"}
-                nodes(view).first{n->n.config.contains(SemanticsActions.OnClick)&&generateSequence(n){it.parent}.any{it.id==isle.id}}.config[SemanticsActions.OnClick].action!!.invoke();repeat(6){pump(view).recycle()}
-                for(page in io.atmos.weather.melt.Subject.entries) {
-                    val name=nodes(view).firstOrNull{it.config.contains(SemanticsProperties.TestTag)&&it.config[SemanticsProperties.TestTag]=="melt-tab-${page.name}"}?:break
-                    name.config[SemanticsActions.OnClick].action!!.invoke();repeat(8){pump(view).recycle()}
-                    sweep(view,found,"page:${page.name}");seen+="page:${page.name}"
-                }
-                assertTrue("The pages of the strip were not reached: $seen",seen.size==io.atmos.weather.melt.Subject.entries.size)
+                val card=nodes(view).first{it.config.contains(SemanticsProperties.TestTag)&&it.config[SemanticsProperties.TestTag]=="home-radar"}
+                nodes(view).first{n->n.config.contains(SemanticsActions.OnClick)&&generateSequence(n){it.parent}.any{it.id==card.id}}.config[SemanticsActions.OnClick].action!!.invoke();repeat(8){pump(view).recycle()}
+                val over=org.robolectric.shadows.ShadowDialog.getShownDialogs().last{it.isShowing}.window!!.decorView
+                assertTrue("The island was not reached",nodes(over).any{it.config.contains(SemanticsProperties.TestTag)&&it.config[SemanticsProperties.TestTag]=="isle"})
+                sweep(over,found,"radar")
             }}.onFailure{found.getOrPut("‼ home failed: ${it.javaClass.simpleName} ${it.message?.take(100)}"){mutableSetOf()}+="home"}
         } finally {store.clear()}
         for((name,screen) in screens(weather()))audit(name,found,screen)

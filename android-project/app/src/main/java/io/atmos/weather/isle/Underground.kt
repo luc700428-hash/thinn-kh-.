@@ -48,18 +48,53 @@ class Underground(text: String) {
             for (q in 0 until f.trace.size - 1) { val x0 = l.x(f.trace[q].second); val z0 = l.z(f.trace[q].first); val x1 = l.x(f.trace[q + 1].second); val z1 = l.z(f.trace[q + 1].first); val m = max(1, ceil(hypot(x1 - x0, z1 - z0) / 1.1f).toInt()); for (i in 0 until m) for (j in 0..rows) { val t = i / m.toFloat(); val d = if (rows == 0) 0f else (f.deep * j / rows).toFloat(); add(x0 + (x1 - x0) * t + (sin(a) * run * d).toFloat(), d, z0 + (z1 - z0) * t - (cos(a) * run * d).toFloat(), 2f, if (rows == 0) 0f else j / rows.toFloat(), n) } } }
         return Cloud(at.toFloatArray(), of.toFloatArray(), who.toIntArray()) }
 
+    /** Which plate lies on top beside the place where one goes down under the other: along the 縱谷 the two meet on land. */
+    private fun above(lat: Double, lon: Double): Plate { val seam = when { lat < 22.7 -> 121.07; lat < 23.5 -> 121.07 + (lat - 22.7) / .8 * .30; lat < 24.0 -> 121.37 + (lat - 23.5) / .5 * .24; else -> 121.61 + (lat - 24.0) * .45 }; return if (lon > seam) Plate.SEA else Plate.EURASIA }
+
+    /** Every kilometre and a half along a cut. */ private fun steps(c: Cut) = (2 * HALF / STEP).toInt()
+    private fun tops(l: Island, c: Cut) = slabs.map { s -> FloatArray(steps(c) + 1) { i -> val u = c.middle - HALF + i * STEP; s.depth(l.lat(c.z(u)), l.lon(c.x(u))) ?: Float.NaN } }
+    /** Which plate is on top at each place: above one that goes down lies the other; before the trench it is still the one that will. */
+    private fun owners(l: Island, c: Cut, tops: List<FloatArray>): IntArray { val n = steps(c); fun u(i: Int) = c.middle - HALF + i * STEP
+        return IntArray(n + 1) { i -> var found = -1; for ((k, t) in tops.withIndex()) if (!t[i].isNaN()) found = 1 - k; if (found < 0) { val here = above(l.lat(c.z(u(i))), l.lon(c.x(u(i)))).ordinal; found = here; for ((k, t) in tops.withIndex()) { val a = t.indices.filter { !t[it].isNaN() }; if (a.isEmpty()) continue; val e = if (abs(a.first() - i) < abs(a.last() - i)) a.first() else a.last(); found = if (t[e] < 26f) (if (here == k || l.lat(c.z(u(i))) < 22.7) k else here) else 1 - k } }; found } }
     /**
-     * The face of a cut: x, height on the stage, z, and of what: 0 rock, 1 and 2 inside a plate, 3 the ground, 4 and 5 the upper
-     * face of a plate, 6 a fault; how deep 0…1; one by chance. A plate is drawn [THICK] km thick, for the picture only.
+     * The face of a cut as areas, not points, so that one sees at once which plate goes under which. Triangles, seven numbers
+     * a corner: x, height on the stage, z; what it is ([ROCK] the depths, [PLATE] and [PLATE] + 1 a plate, [LINE] the edges);
+     * how far across it 0…1; kilometres along it the way it moves ([REST]: it does not); how clearly it is drawn.
+     * How thick a plate is, and how it goes on where nobody measured, is drawn for the eye.
      */
-    fun face(l: Island, c: Cut, all: Cloud): Pair<FloatArray, FloatArray> { val at = ArrayList<Float>(40_000); val of = ArrayList<Float>(40_000); val r = Chance(17); fun add(u: Float, y: Float, d: Float, kind: Float) { at += c.x(u); at += y; at += c.z(u); of += kind; of += (d / DEEPEST).coerceIn(0f, 1f); of += r.next() }
-        fun top(s: Slab, u: Float) = s.depth(l.lat(c.z(u)), l.lon(c.x(u)))
-        var u = c.middle - HALF; while (u <= c.middle + HALF) { val tops = slabs.map { top(it, u) }; var d = 1.5f; while (d <= c.deep) { val k = tops.indexOfFirst { it != null && d > it && d < it + THICK }; add(u + (r.next() - .5f) * .8f, -d * Island.DEEP, d, if (k >= 0) k + 1f else 0f); d += 2.5f }; u += 2.5f }
-        u = c.middle - HALF; while (u <= c.middle + HALF) { add(u, l.height(c.x(u), c.z(u)) * Island.EX, 0f, 3f); slabs.forEachIndexed { k, s -> top(s, u)?.let { if (it <= c.deep) { add(u, -it * Island.DEEP, it, 4f + k); add(u + .3f, -(it + .9f) * Island.DEEP, it, 4f + k) } } }; u += .6f }
-        for (i in 0 until all.count) if (all.who[i] >= 0) { val x = all.at[i * 3]; val z = all.at[i * 3 + 2]; if (abs(c.off(x, z)) < 1.2f) { val v = if (c.ns) -z else x; if (abs(v - c.middle) <= HALF) add(v, -all.at[i * 3 + 1] * Island.DEEP, all.at[i * 3 + 1], 6f) } }
-        return at.toFloatArray() to of.toFloatArray() }
+    fun section(l: Island, c: Cut, all: Cloud): FloatArray { val o = ArrayList<Float>(60_000)
+        fun corner(u: Float, d: Float, y: Float, kind: Float, v: Float, s: Float, a: Float) { o += c.x(u); o += y; o += c.z(u); o += kind; o += v; o += s; o += a }
+        fun deep(u: Float, d: Float, kind: Float, v: Float, s: Float, a: Float) = corner(u, d, -d * Island.DEEP, kind, v, s, a)
+        fun quad(f: (Int) -> Unit) { f(0); f(1); f(2); f(2); f(1); f(3) }
+        val from = c.middle - HALF; val step = STEP; val n = steps(c); fun u(i: Int) = from + i * step
+        for (i in 0 until 14) quad { q -> val x = from + (i + q % 2) * (2 * HALF / 14); val d = if (q < 2) 0f else c.deep; deep(x, d, ROCK, d / DEEPEST, REST, 1f) }
+        val tops = tops(l, c)
+        val which = owners(l, c, tops)
+        fun edge(i: Int): Float { var d = LITH; for (t in tops) if (!t[i].isNaN()) d = min(d, t[i]); return min(d, c.deep) }
+        fun way(kind: Int, x: Float) = if (kind == Plate.SEA.ordinal) (if (c.ns) x else -x) else REST
+        for (i in 0 until n) { val k = which[i]; val goes = tops[k].any { !it.isNaN() }; quad { q -> val m = i + q % 2; val d = if (q < 2) 0f else edge(m); val y = if (q < 2) l.height(c.x(u(m)), c.z(u(m))) * Island.EX else -d * Island.DEEP; val sinks = goes && k == Plate.EURASIA.ordinal && which.indices.any { which[it] != k }; corner(u(m), d, y, PLATE + k, d / LITH, if (sinks) u(m) else way(k, u(m)), 1f) } }
+        for ((k, t) in tops.withIndex()) { val a = t.indices.filter { !t[it].isNaN() }; if (a.size < 2) continue; val down = if (t[a.last()] > t[a.first()]) 1f else -1f; val run = FloatArray(n + 1); var sum = 0f; for (m in 1..n) { if (!t[m].isNaN() && !t[m - 1].isNaN()) sum += hypot(step, t[m] - t[m - 1]); run[m] = sum }; val first = u(a.first())
+            fun clear(m: Int): Float { val e = if (down > 0) a.last() else a.first(); return if (t[e] > c.deep || e == 0 || e == n) 1f else (abs(e - m) * step / 14f).coerceIn(0f, 1f) }
+            for (i in 0 until n) if (!t[i].isNaN() && !t[i + 1].isNaN() && min(t[i], t[i + 1]) < c.deep) { quad { q -> val m = i + q % 2; val d = min(c.deep, t[m] + if (q < 2) 0f else THICK); deep(u(m), d, PLATE + k, ((d - t[m]) / THICK).coerceIn(0f, 1f), first + down * run[m], clear(m)) }
+                quad { q -> val m = i + q % 2; val d = min(c.deep, t[m] + if (q < 2) -1.1f else 1.1f); deep(u(m), d, LINE + 1 + k, 0f, REST, clear(m)) } } }
+        // Rules of depth, the ground itself, and the faults with their lean.
+        var r = 25f; while (r <= c.deep + .1f) { val d = r; val a = if (r % 50f == 0f) .5f else .22f; quad { q -> deep(from + (q % 2) * 2 * HALF, d + if (q < 2) -.35f else .35f, LINE, 0f, REST, a) }; r += 25f }
+        for (i in 0 until n) quad { q -> val m = i + q % 2; val y = l.height(c.x(u(m)), c.z(u(m))) * Island.EX; corner(u(m), 0f, if (q < 2) y + .7f else y - .7f, LINE + 3, 0f, REST, 1f) }
+        val seen = HashMap<Int, FloatArray>(); for (i in 0 until all.count) if (all.who[i] >= 0) { val x = all.at[i * 3]; val z = all.at[i * 3 + 2]; if (abs(c.off(x, z)) < 1.2f) { val v = if (c.ns) -z else x; if (abs(v - c.middle) <= HALF) { val b = seen.getOrPut(all.who[i]) { floatArrayOf(1e9f, 0f, -1f, 0f) }; val d = all.at[i * 3 + 1]; if (d < b[0]) { b[0] = d; b[1] = v }; if (d > b[2]) { b[2] = d; b[3] = v } } } }
+        for (b in seen.values) { val dx = b[3] - b[1]; val dy = b[2] - b[0]; val q0 = hypot(dx, dy); if (q0 < 2f) continue; val nx = dy / q0 * 1.1f; val ny = dx / q0 * 1.1f; val top = l.height(c.x(b[1]), c.z(b[1])) * Island.EX; quad { q -> val e = if (q % 2 == 0) 0 else 2; val s = if (q < 2) 1f else -1f; val x = b[1 + e] + nx * s; val d = b[e] - ny * s; corner(x, d, if (e == 0) top - d * Island.DEEP else -d * Island.DEEP, LINE + 4, 0f, REST, 1f) } }
+        return o.toFloatArray() }
+    /** The two plates seen whole, as one cloth each: the same seven numbers a corner; across it is how deep it lies. */
+    fun sheets(l: Island): FloatArray { val o = ArrayList<Float>(120_000); for ((k, s) in slabs.withIndex()) { val e = 6f; var z = -290f; while (z < 330f) { var x = -180f; while (x < 260f) { val d = FloatArray(4) { q -> s.depth(l.lat(z + q / 2 * e), l.lon(x + q % 2 * e)) ?: Float.NaN }; if (d.none { it.isNaN() || it > DEEPEST }) for (q in intArrayOf(0, 1, 2, 2, 1, 3)) { o += x + q % 2 * e; o += -d[q] * Island.DEEP; o += z + q / 2 * e; o += PLATE + k; o += d[q] / DEEPEST; o += d[q]; o += 1f }; x += e }; z += e } }; return o.toFloatArray() }
+    /** Where the name of a plate stands on the cut, inside it and clear of what is written there already; null where it cannot be seen. Where along the cut, how deep, and how well it stands there. */
+    fun placed(l: Island, c: Cut, p: Plate, /** What is written already: from, to and how deep. */ taken: List<FloatArray>): FloatArray? { val k = slabs.indexOfFirst { it.plate == p }; val owner = owners(l, c, tops(l, c)); var best: FloatArray? = null; var worth = -200f; var u = c.middle - HALF + 24
+        while (u <= c.middle + HALF - 24) { val lat = l.lat(c.z(u)); val lon = l.lon(c.x(u)); val own = slabs[k].depth(lat, lon); val other = slabs[1 - k].depth(lat, lon); val top = own ?: 0f; val room = if (own != null) min(THICK, c.deep - own) else if (other != null) min(LITH, other) else if (owner[((u - c.middle + HALF) / STEP).toInt().coerceIn(owner.indices)] == k) LITH else 0f
+            if (room > 14f) for (f in floatArrayOf(.5f, .34f, .68f)) { val d = top + room * f; if (d >= c.deep - 9f || d < 9f) continue; val w = room * (1f - abs(f - .5f)) - (if (own != null) 0f else 8f) - abs(u - c.middle) * .08f - 90f * taken.count { t -> u + 36f > t[0] && u - 36f < t[1] && abs(d - t[2]) < 13f }; if (w > worth) { worth = w; best = floatArrayOf(u, d, w) } }; u += 4f }
+        return best }
     /** Faults that come up on the cut within [within] km of its middle: which, and where along it. */
     fun crossed(l: Island, c: Cut, within: Float): List<Pair<Fault, Float>> = faults.mapNotNull { f -> f.trace.zipWithNext().firstNotNullOfOrNull { (a, b) -> val ax = l.x(a.second); val az = l.z(a.first); val bx = l.x(b.second); val bz = l.z(b.first); val p = c.off(ax, az); val q = c.off(bx, bz); if (p * q > 0f || p == q) null else { val t = p / (p - q); val x = ax + (bx - ax) * t; val z = az + (bz - az) * t; if (c.ns) -z else x } }?.takeIf { abs(it - c.middle) <= within }?.let { f to it } }.sortedBy { abs(it.second - c.middle) }
+
+    /** The known fault whose line at the surface is nearest, and how many kilometres away. */
+    fun nearest(l: Island, x: Float, z: Float): Pair<Fault, Float>? = faults.map { f -> f to f.trace.zipWithNext().minOf { (a, b) -> val ax = l.x(a.second); val az = l.z(a.first); val bx = l.x(b.second) - ax; val bz = l.z(b.first) - az; val t = (((x - ax) * bx + (z - az) * bz) / max(1e-6f, bx * bx + bz * bz)).coerceIn(0f, 1f); hypot(x - ax - bx * t, z - az - bz * t) } }.minByOrNull { it.second }
 
     enum class Kind { FACE, INSIDE, ABOVE, SHALLOW, DEEP }
     /** Where an earthquake stands. [fault]: a known one within [NEAR] km of it, and how far. */
@@ -68,7 +103,8 @@ class Underground(text: String) {
         val s = slabs.mapNotNull { a -> a.depth(q.lat, q.lon)?.let { a.plate to d - it } }.minByOrNull { abs(it.second) }; val f = if (best <= NEAR) faults[who] else null
         val kind = when { s != null && abs(s.second) <= 12f && d > 12f -> Kind.FACE; s != null && s.second > 12f -> Kind.INSIDE; s != null && d <= 45f -> Kind.ABOVE; d <= 40f -> Kind.SHALLOW; else -> Kind.DEEP }
         return Standing(kind, s?.first, f, best) }
-    companion object { /** What is shown goes this deep. */ const val DEEPEST = 170f; const val THICK = 42f; /** Half as wide as a cut is. */ const val HALF = 105f; const val NEAR = 7f
+    companion object { const val ROCK = 0f; const val PLATE = 1f; const val LINE = 3f; const val REST = -9999f; /** How deep a plate that lies flat is drawn. */ const val LITH = 45f; /** Numbers of one corner of [section]. */ const val WIDE = 7
+        /** What is shown goes this deep. */ const val DEEPEST = 170f; const val THICK = 42f; /** Half as wide as a cut is. */ const val HALF = 105f; private const val STEP = 1.5f; const val NEAR = 7f
         /** The way that shows the plate under a place best: the one in the north-east goes down northward, the one in the south eastward. */
         fun best(l: Island, q: Quake) = Cut(q.lat >= 23.5 && q.lon >= 121.2 || q.lat >= 24.4, l.x(q.lon), l.z(q.lat), reach(q.depth))
         /** How deep to cut so that an earthquake is well inside. */ fun reach(depth: Double) = if (depth > 105) DEEPEST else if (depth > 60) 140f else 100f

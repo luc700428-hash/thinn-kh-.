@@ -49,6 +49,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.unit.sp
 import io.atmos.weather.maps.rememberTaiwanVectorAtlas
 import io.atmos.weather.ui.AppText as Text
@@ -105,6 +106,9 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
     val live by ExpTechSeismicService.live.collectAsState()
 
     var section by rememberSaveable { mutableIntStateOf(0) }
+    // Taiwan alone is known down to its plates and faults: the island cut open is one of the parts of this page.
+    val isle = region == SeismicRegion.Kind.TAIWAN; var deepFrom by remember { mutableStateOf(io.atmos.weather.isle.Layer.DEEP) }; var deepOf by remember { mutableStateOf<io.atmos.weather.isle.Quake?>(null) }
+    LaunchedEffect(isle) { if (!isle && section == 3) section = 0 }; LaunchedEffect(io.atmos.weather.isle.IsleJump.wanted, isle) { io.atmos.weather.isle.IsleJump.wanted?.let { if (isle) { deepFrom = it; section = 3; io.atmos.weather.isle.IsleJump.wanted = null } } }; LaunchedEffect(section) { if (section != 3) { deepOf = null; deepFrom = io.atmos.weather.isle.Layer.DEEP } }
     var layer by rememberSaveable { mutableStateOf("綜合") }
     // A new region opens fitted to that whole country.
     var zoom by remember(region) { mutableFloatStateOf(1f) }
@@ -371,7 +375,7 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
         val insetBottom by animateFloatAsState(if (wide) with(density) { bottomClear.toPx() } else sheetH.toFloat(), iosSpring, label = "inset-bottom")
         val insetLeft by animateFloatAsState(if (wide) with(density) { (panelWidth + 16.dp).toPx() } else 0f, iosSpring, label = "inset-left")
 
-        if ((japan || malaysia) && (!playback || japanReplay) || japanReplay) JapanMonitorMap(appDark, stations, incident, epicenter, depth, waveOrigin, clock, japanPlace, pulse,
+        if (isle && section == 3) Unit else if ((japan || malaysia) && (!playback || japanReplay) || japanReplay) JapanMonitorMap(appDark, stations, incident, epicenter, depth, waveOrigin, clock, japanPlace, pulse,
             zoom, pan, { z, p -> zoom = z; pan = p }, insetLeft, insetTop, insetBottom,
             if (incident?.id == "TRAINING_MALAYSIA" || (malaysia && incident?.id != "TRAINING_JAPAN")) AbroadEew.Region.MALAYSIA else AbroadEew.Region.JAPAN)
         else MonitorMap(appDark, now, live.lastRtsAt, fresh, playback, reduceMotion, stations, layer, epicenter, depth, waveOrigin, clock, incident != null, countyValues, devicePlace, pulse, stationFlash.asState(),
@@ -380,7 +384,7 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
         Box(Modifier.fillMaxWidth().height(220.dp).background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(if (appDark) Color.Black.copy(alpha = .5f) else Color.White.copy(alpha = .55f), Color.Transparent))))
 
         // ---------- Header ----------
-        Column(Modifier.onGloballyPositioned { headerBottom = it.boundsInParent().bottom }.widthIn(max = 560.dp).fillMaxWidth().statusBarsPadding().onSizeChanged { headerH = it.height + with(density) { 40.dp.roundToPx() } }
+        Column(Modifier.zIndex(1f).onGloballyPositioned { headerBottom = it.boundsInParent().bottom }.widthIn(max = 560.dp).fillMaxWidth().statusBarsPadding().onSizeChanged { headerH = it.height + with(density) { 40.dp.roundToPx() } }
             .padding(horizontal = 14.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("地震", color = if (appDark) Color.White else io.atmos.weather.ui.brandColor(0xFF163F34), fontSize = 30.sp, fontWeight = FontWeight.Bold)
@@ -391,7 +395,7 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
                 if (onRegion != null) { SeismicRegionButton(region, SeismicRegion.choice == null, onRegion); Spacer(Modifier.width(10.dp)) }
                 MapRoundButton(Icons.Rounded.Tune, "地震設定", onSettings)
             }
-            MapPills(listOf("即時監測", "地震報告", "回放演練"), section, { section = it })
+            MapPills(if (isle) listOf("監測", "報告", "地底", "演練") else listOf("即時監測", "地震報告", "回放演練"), if (!isle) section else intArrayOf(0, 1, 3, 2)[section], { section = if (!isle) it else intArrayOf(0, 1, 3, 2)[it] })
         }
 
         // ---------- Readout, scale and zoom, over the map ----------
@@ -487,7 +491,7 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
                             incident = shown, drill = drill)
                         else -> {
                             SeismicReplayPicker(reports, note, busy, onPick = { beginReplay(it) }, onRandom = { beginReplay(null) })
-                            SeismicDrillPanel(
+                            SeismicDrillPanel(onDeep = { deepFrom = it; section = 3 }, 
                                 onGeneral = { beginDrill(if (malaysia) MalaysiaDrills.scenario(ctx, System.currentTimeMillis(), sumatra = false) else if (japan) JapanDrills.scenario(ctx, System.currentTimeMillis(), nankai = false) else SeismicSimulation.scenario(System.currentTimeMillis())) },
                                 onChiChi = { beginDrill(if (malaysia) MalaysiaDrills.scenario(ctx, System.currentTimeMillis(), sumatra = true) else if (japan) JapanDrills.scenario(ctx, System.currentTimeMillis(), nankai = true) else SeismicSimulation.scenario(System.currentTimeMillis(), strong = true)) },
                                 japan = japan, malaysia = malaysia,
@@ -499,7 +503,9 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
         }
 
         drillAlert?.let { event -> SeismicWarningOverlay(event, replay = true, userCounty = devicePlace?.name, onClose = { drillAlert = null }, simulation = true) }
-        details?.let { r -> SeismicReportDetailPage(r, devicePlace, onClose = { details = null }, onReplay = { target -> details = null; section = 2; beginReplay(target) }) }
+        // 地底: the plates, the faults and the waves lie on this page, under the same switch, where the map is.
+        if (isle && section == 3) MaterialTheme(colorScheme = if (appDark) io.atmos.weather.ui.BrandPalette.dark else io.atmos.weather.ui.BrandPalette.light) { Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) { io.atmos.weather.isle.IsleLive(null, deepFrom, null, deepOf, top = with(density) { headerBottom.toDp() } + 4.dp, foot = bottomClear + 8.dp) } }
+        details?.let { r -> SeismicReportDetailPage(r, devicePlace, onClose = { details = null }, onReplay = { target -> details = null; section = 2; beginReplay(target) }, onDeep = if (isle) ({ q -> details = null; deepOf = q; deepFrom = io.atmos.weather.isle.Layer.DEEP; section = 3 }) else null) }
     }
 }
 

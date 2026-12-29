@@ -1,4 +1,4 @@
-"""26.1.013: 光點臺灣, the owner's island from his website, in the app and with what is measured now."""
+"""26.1.013: the owner's island from his website, since r173 the radar of the app and the ground under the earthquakes, and with what is measured now."""
 import unittest
 from pathlib import Path
 
@@ -13,8 +13,8 @@ def read(path):
 class TheIsland(unittest.TestCase):
     def test_every_way_leads_there(self):
         home = read('presentation/home/WeatherHomeScreen.kt')
-        self.assertIn('melt.HomeIsleCard(', home)
-        self.assertIn('"life:isle"->{melt.go(io.atmos.weather.melt.Subject.ISLE,"temp")', home)
+        self.assertIn('IsleRadarPicture(weather,open=open)', read('ui/RadarThreeHourCard.kt'))
+        self.assertIn('"tab:deep"->{io.atmos.weather.isle.IsleJump.wanted=io.atmos.weather.isle.Layer.DEEP', home)
         self.assertIn('Layer.WAVE)', read('earthquake/SeismicToolViews.kt'))
 
     def test_it_shows_measurements_and_says_where_they_come_from(self):
@@ -57,7 +57,7 @@ class SnowChance(unittest.TestCase):
 class TheUnderground(unittest.TestCase):
     def test_the_earthquake_report_leads_there(self):
         self.assertIn('isle.Layer.DEEP', read('earthquake/SeismicReportViews.kt'))
-        self.assertIn('isle.Layer.DEEP', read('earthquake/SeismicToolViews.kt'))
+        self.assertIn('isle.Layer.WAVE', read('earthquake/SeismicToolViews.kt'))
 
     def test_the_makers_of_the_data_are_named_and_guesses_called_guesses(self):
         page = read('isle/IslePage.kt')

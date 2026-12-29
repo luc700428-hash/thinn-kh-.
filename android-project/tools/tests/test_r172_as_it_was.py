@@ -1,4 +1,4 @@
-"""r172: the dock and the home page as the user had them, and the pages of the strip readable on a real phone."""
+"""r172: the dock and the home page as the user had them, and what is seen through readable on a light page."""
 import re
 import unittest
 from pathlib import Path
@@ -38,7 +38,7 @@ class TheHomePageIsTheUsersOwn(unittest.TestCase):
         self.assertNotIn('HomeBuddy', read('presentation/home/WeatherHomeScreen.kt') + read('melt/MeltHome.kt'))
 
 
-class TheStripOnARealPhone(unittest.TestCase):
+class OnALightPage(unittest.TestCase):
     def test_the_points_cover_the_page_instead_of_adding_to_it(self):
         """而且整個是空白的是怎樣: what is seen through has to say how much of it is covered, or a light page turns it white."""
         gl = read('widgets/game/three/AndroidGl.kt')
@@ -47,15 +47,6 @@ class TheStripOnARealPhone(unittest.TestCase):
             s = p.read_text(encoding='utf-8')
             if 'gl.clear(0f, 0f, 0f, 0f); gl.faces(0)' in s:
                 self.assertIn('gl.blend(4)', s, p.name)
-
-    def test_the_camera_hole_is_kept_clear_of_once(self):
-        s = read('melt/MeltStrip.kt')
-        self.assertNotIn('.displayCutoutPadding()', s)
-        self.assertIn('WindowInsets.statusBars.union(WindowInsets.displayCutout)', s)
-
-    def test_the_time_is_now_unless_one_was_chosen(self):
-        for p in ('MeltDay', 'MeltRain', 'MeltIsle', 'MeltSky'):
-            self.assertIn('was.kept()', read(f'melt/{p}.kt'), p)
 
 
 if __name__ == '__main__':

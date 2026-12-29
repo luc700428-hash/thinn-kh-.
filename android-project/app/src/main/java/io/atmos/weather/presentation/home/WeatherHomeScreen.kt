@@ -57,7 +57,6 @@ import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import io.atmos.weather.ui.AppText as Text
 import androidx.compose.runtime.*
-import io.atmos.weather.melt.meltSwipe
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -272,21 +271,14 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
     }
     val fromEarthquakeNotification = remember { (context as? android.app.Activity)?.intent?.getBooleanExtra("open_earthquake_center",false) == true }
     var earthquakePageOpen by remember { mutableStateOf(false) }
-    // 天氣, 地震, 工具, 設定: a page for each tab, as ever. The strip opens over whichever of them asked for it.
+    // 天氣, 地震, 工具, 設定: a page for each tab, as ever.
     val mainPager = rememberPagerState(initialPage = if (fromEarthquakeNotification) 1 else 0, pageCount = { 4 })
-    val melt = io.atmos.weather.melt.rememberMeltControl()
     val meltNews = remember { io.atmos.weather.melt.MeltNews() }
-    val meltFeed = io.atmos.weather.melt.rememberFeed(state.city)
-    // Where there is room for both, the strip stands beside the weather and is always there.
-    val firstWindow=currentAppWindowLayout();val posture=LocalDevicePosture.current
-    var beside by remember { mutableStateOf(posture?.kind!=DeviceKind.PHONE&&posture!=null&&firstWindow.width>=980f&&firstWindow.height>=520f) }
-    val stripOver=melt.open&&!beside
     io.atmos.weather.melt.NewsLoop(meltNews,snapshot)
-    DisposableEffect(melt) { onDispose { melt.quit() } }
     /** A full page that belongs to none of the older switches below: the live monitor, all reminders, every feature. */
     var extra by remember { mutableStateOf<String?>(null) }
     var extraShown by remember { mutableStateOf("monitor") }
-    var radarStart by remember { mutableIntStateOf(0) }
+    var radarStart by remember { mutableStateOf<io.atmos.weather.ui.RadarReach?>(null) }
     var utility by rememberSaveable { mutableStateOf<String?>(null) }
     var findFirst by remember { mutableStateOf(false) }
     val extraOpen=extra!=null
@@ -381,10 +373,8 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
         if(fromClockWidget)(context as? android.app.Activity)?.intent?.removeExtra("open_weather_alarms")
     }
     LaunchedEffect(fromUpdateNotification) { if (fromUpdateNotification) (context as? android.app.Activity)?.intent?.removeExtra("open_update_center") }
-    // What a widget or a notification asked for: the strip opens at the right place, and what used to open lies on it.
+    // What a widget or a notification asked for lies open; asked once is enough.
     LaunchedEffect(Unit) { (context as? android.app.Activity)?.intent?.apply {
-        if (getBooleanExtra("open_radar", false)) melt.go(io.atmos.weather.melt.Subject.RAIN, "isle")
-        if (alertsOpen) melt.go(io.atmos.weather.melt.Subject.SAFE, "calm")
         removeExtra("open_alerts"); removeExtra("open_radar") } }
     // Android predictive-back / gesture returns to the previous UI layer,
     // not to Activity.finish() while tools, seismic, settings or sheets are open.
@@ -570,13 +560,14 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
         if(demoRemaining>0)soundVolume.coerceAtLeast(.65f) else soundVolume,
         if (demoCondition == WeatherCondition.THUNDERSTORM) 95 else if (demoCondition == WeatherCondition.RAIN) 61 else snapshot?.weatherCode,
         snapshot?.visibilityM, thunderCue + demoThunderCue,isNight=snapshot?.isDay==false,retryToken=soundRetryToken,festivalToken=festivalToken)
-    var nativeRadarOpen by remember {mutableStateOf(false)}
+    var nativeRadarOpen by remember {mutableStateOf((context as? android.app.Activity)?.intent?.getBooleanExtra("open_radar",false)==true)}
+    var radarLayer by remember {mutableStateOf(io.atmos.weather.isle.Layer.RAIN)}
     var reportOpen by remember { mutableStateOf(false) }
     var details by remember { mutableStateOf<Pair<String,String>?>(null) }
     var showLifestyleDetails by remember { mutableStateOf(false) }
     val reducedMotion = io.atmos.weather.ui.rememberAppleReduceMotion()
     val weatherSceneActive=mainPager.currentPage==0&&!settingsOpen&&!settingsDetailOpen&&!lifestyleSettingsOpen&&
-        !pushSettingsOpen&&!diagnosticsOpen&&!briefingOpen&&!tasksOpen&&!updatePageOpen&&!extraOpen&&!stripOver&&
+        !pushSettingsOpen&&!diagnosticsOpen&&!briefingOpen&&!tasksOpen&&!updatePageOpen&&!extraOpen&&
         !earthquakePageOpen&&!typhoonPageOpen&&!weatherAlarmOpen&&!marineOpen&&!skyOpen&&!starsOpen&&!alertsOpen&&!insightsOpen&&!nativeRadarOpen&&!lifeOpen
     // Keep the animation value as State. Reading it in this parent would recompose the
     // complete forecast screen every frame (including scrolling and lists).
@@ -621,18 +612,18 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
         locationOpen=false;weatherAlarmOpen=false;updatePageOpen=false;nativeRadarOpen=false
         showLifestyleDetails=false;details=null;settingsDetailOpen=false;lifeFeature=null;extra=null
     }
-    /** Where the strip stands beside the weather, it is seen only there. */
-    fun stripSeen() { if(beside&&mainPager.currentPage!=0)showMainTab(0) }
+    fun openRadar(from:io.atmos.weather.ui.RadarReach?,layer:io.atmos.weather.isle.Layer=io.atmos.weather.isle.Layer.RAIN){radarStart=from;radarLayer=layer;nativeRadarOpen=true}
     fun openWorkspaceDetail(name:String,category:String?=null) {
-        // Several names joined lie on each other in their order: first the page of the strip, then what is on it.
+        // Several names joined lie on each other in their order: first the page, then what is on it.
         if('+' in name){name.split('+').forEach{openWorkspaceDetail(it)};return}
         // Tools that lie over a page as a small sheet leave that page where it is.
         if(name.startsWith("util:")){utility=name.removePrefix("util:");return}
         clearWorkspaceDetails()
         when(name) {
-            "life:isle"->{melt.go(io.atmos.weather.melt.Subject.ISLE,"temp");stripSeen()}
-            "radar"->{melt.go(io.atmos.weather.melt.Subject.RAIN,"isle");stripSeen()}
-            "map","satellite"->{radarStart=if(name=="map")0 else 1;nativeRadarOpen=true}
+            // The island is the radar's: rain and clouds, warmth, snow and wind. What lies under it is on the page of earthquakes.
+            "radar"->openRadar(null);"radar:TEMP"->openRadar(null,io.atmos.weather.isle.Layer.TEMP);"radar:SNOW"->openRadar(null,io.atmos.weather.isle.Layer.SNOW);"radar:WIND"->openRadar(null,io.atmos.weather.isle.Layer.WIND)
+            "map"->openRadar(io.atmos.weather.ui.RadarReach.STREET);"satellite"->openRadar(io.atmos.weather.ui.RadarReach.ASIA)
+            "tab:quake"->showMainTab(1);"tab:deep"->{io.atmos.weather.isle.IsleJump.wanted=io.atmos.weather.isle.Layer.DEEP;showMainTab(1)}
             "monitor","tells"->{extraShown=name;extra=name}
             "outfit"->showLifestyleDetails=true
             "places","find"->{findFirst=name=="find";locationOpen=true}
@@ -641,30 +632,29 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
             "briefing"->briefingOpen=true;"diagnostics"->diagnosticsOpen=true;"push"->pushSettingsOpen=true
             "lifestyle"->lifestyleSettingsOpen=true;"alarm"->weatherAlarmOpen=true;"update"->updatePageOpen=true
             "advanced"->{advancedCategory=category?:"聲音";settingsOpen=true}
+            // What an older notification or widget may still ask for.
+            "life:isle","life:isle-TEMP"->openWorkspaceDetail("radar:TEMP");"life:isle-snow"->openWorkspaceDetail("radar:SNOW");"life:isle-deep"->openWorkspaceDetail("tab:deep")
             else->if(name.startsWith("life:")){lifeShown=name.removePrefix("life:");lifeFeature=lifeShown}
-                else if(name.startsWith("melt:")){melt.follow(name);stripSeen()}
                 else if(name.startsWith("alerts:")){alertTitle=name.removePrefix("alerts:");alertUrl=state.cwaWarnings.firstOrNull{it.title==alertTitle}?.link;alertsOpen=true}
                 else if(name.startsWith("advanced:")){advancedCategory=name.removePrefix("advanced:");settingsOpen=true}
-                else if(name.startsWith("settings:")){melt.close();io.atmos.weather.ui.SettingsJump.wanted=name.removePrefix("settings:");showMainTab(3)}
+                else if(name.startsWith("settings:")){io.atmos.weather.ui.SettingsJump.wanted=name.removePrefix("settings:");showMainTab(3)}
         }
     }
     // 即時通知: its hazard cards open the official warning page; a rain notification opens the page itself.
     SideEffect { io.atmos.weather.alerts.LiveNotices.openHazard={title->openWorkspaceDetail("alerts");alertTitle=title} }
     LaunchedEffect(io.atmos.weather.alerts.LiveNotices.openRequested) {
         if(io.atmos.weather.alerts.LiveNotices.openRequested){io.atmos.weather.alerts.LiveNotices.openRequested=false;clearWorkspaceDetails()
-            // Rain leads to 雨, a warning to 平安; with both, what is dangerous comes first.
-            if(io.atmos.weather.alerts.LiveNotices.hazards.isNotEmpty())melt.go(io.atmos.weather.melt.Subject.SAFE,"calm") else melt.go(io.atmos.weather.melt.Subject.RAIN,"isle");stripSeen()}
+            openWorkspaceDetail("life:live")}
     }
     fun navigateWorkspace(requested:Int) {
         val leaving=marineOpen||skyOpen||starsOpen||alertsOpen||insightsOpen||typhoonPageOpen||earthquakePageOpen||
             tasksOpen||briefingOpen||diagnosticsOpen||pushSettingsOpen||lifestyleSettingsOpen||settingsOpen||
-            settingsDetailOpen||weatherAlarmOpen||updatePageOpen||locationOpen||nativeRadarOpen||lifeOpen||extraOpen||stripOver
+            settingsDetailOpen||weatherAlarmOpen||updatePageOpen||locationOpen||nativeRadarOpen||lifeOpen||extraOpen
         clearWorkspaceDetails()
         val target=requested.coerceIn(0,3)
-        if(beside&&target==0)melt.go(io.atmos.weather.melt.Subject.DAY) else melt.close();dockRequestedTab=target
+        dockRequestedTab=target
         // Only the page being opened starts fresh; rebuilding the page being left was wasted work mid-switch.
-        // The tab under the strip was never left: it lies there as it was, and nothing has to be made for the strip to close.
-        if(!tabletWindow&&!(stripOver&&target==mainPager.currentPage))tabResetEpochs[target]=tabResetEpochs[target]+1
+        if(!tabletWindow)tabResetEpochs[target]=tabResetEpochs[target]+1
         showMainTab(target,if(leaving&&!reducedMotion)160L else 0L)
     }
     val workspaceDetailTitle=when {
@@ -683,7 +673,7 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
         LocalHapticEngine provides hapticEngine
     ) {
     io.atmos.weather.ui.GlassAppTheme {
-        val themedPage=mainPager.currentPage!=0||stripOver||extraOpen||settingsOpen||settingsDetailOpen||lifestyleSettingsOpen||
+        val themedPage=mainPager.currentPage!=0||extraOpen||settingsOpen||settingsDetailOpen||lifestyleSettingsOpen||
             pushSettingsOpen||diagnosticsOpen||briefingOpen||tasksOpen||updatePageOpen||
             earthquakePageOpen||typhoonPageOpen||weatherAlarmOpen||marineOpen||skyOpen||starsOpen||alertsOpen||insightsOpen||nativeRadarOpen||lifeOpen
         io.atmos.weather.ui.AppSystemBars(if(themedPage)darkAppearance else weatherSky.dark,transparentNavigation=!themedPage)
@@ -698,12 +688,11 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                 else -> io.atmos.weather.ui.TkPrecipitationMood.CLEAR
             }
         ) {
-        // The strip lies over the tab it was opened from and goes back to it, so that tab stays lit.
         val dockTab=dockRequestedTab?:mainPager.targetPage
         TabletWorkspaceShell(selected=dockTab,onSelect=::navigateWorkspace,
             modifier=Modifier.lightningScreenEffect(lightningAlpha,!themedPage&&mainPager.currentPage==0&&!reducedMotion,isNight),
             onSearch={findFirst=true;locationOpen=true},cities=state.savedCities,selectedCity=state.city,
-            onCity={clearWorkspaceDetails();melt.close();viewModel.onIntent(WeatherIntent.SelectCity(it));showMainTab(0)},
+            onCity={clearWorkspaceDetails();viewModel.onIntent(WeatherIntent.SelectCity(it));showMainTab(0)},
             logo=logoLook,
             overview=snapshot?.let{"${io.atmos.weather.ui.Temp.of(it.temperatureC)}° · ${io.atmos.weather.domain.model.WeatherDescriptions.label(it.condition,it.weatherCode,it.visibilityM,it.isDay)}"}?:"正在更新天氣",
             background=if(themedPage)SolidColor(MaterialTheme.colorScheme.background) else Brush.verticalGradient(listOf(blendTop,blendMid,blendLow)),
@@ -718,14 +707,9 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
             }) {
         val workspace=LocalWorkspaceLayout.current
         val workspaceSceneBackdrop=io.atmos.weather.ui.LocalThinnBackdrop.current
-        val detailInset=if(workspace.listDetail&&mainPager.currentPage in 2..3&&!stripOver&&workspaceDetailTitle!=null)
+        val detailInset=if(workspace.listDetail&&mainPager.currentPage in 2..3&&workspaceDetailTitle!=null)
             (if(appDensity.fontScale>1.25f)366.dp else 316.dp) else 0.dp
         CompositionLocalProvider(LocalWorkspaceDetailInset provides detailInset,LocalWorkspaceDetailTitle provides workspaceDetailTitle) {
-        val homeWidth=(workspace.contentWidth*.4f).coerceIn(350f,470f).dp
-        val room=workspace.tablet&&!workspace.book&&!workspace.tabletop&&workspace.contentWidth>=840f*appDensity.fontScale.coerceIn(1f,1.4f)&&workspace.placement.content.height>=440f
-        // The strip that stands beside the weather is open for as long as there is room; without it, it closes again.
-        LaunchedEffect(room) { if(beside!=room){beside=room;if(!room)melt.close()} }
-        LaunchedEffect(beside,melt.open) { if(beside&&!melt.open)melt.open=true }
         // iOS 27 tab bar: condense while the user scrolls a page down, restore on the way up.
         val dockMinimizer=remember{object:androidx.compose.ui.input.nestedscroll.NestedScrollConnection{
             var travel=0f
@@ -761,19 +745,17 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
             io.atmos.weather.ui.ThinnBackdropCapture(backdrop,Modifier.fillMaxSize(),enabled=!workspace.tablet) {
             HorizontalPager(
                 state = mainPager,
-                modifier = (if(detailInset>0.dp)Modifier.width(detailInset-16.dp).fillMaxHeight() else if(beside&&mainPager.currentPage==0)Modifier.width(homeWidth).fillMaxHeight() else Modifier.fillMaxSize())
+                modifier = (if(detailInset>0.dp)Modifier.width(detailInset-16.dp).fillMaxHeight() else Modifier.fillMaxSize())
                     // A detail page fully covering the tabs: they stop painting until it slides away.
                     .hiddenUnderDetail()
                     .then(dockWatch)
                     .then(if(workspace.tablet)Modifier else Modifier.background(workspaceBrush)),
                 beyondViewportPageCount = 0,
-                // On the weather a push to the left leads to 今天; between the other tabs one swipes as ever.
-                userScrollEnabled = mainPager.currentPage!=0 && !workspace.tablet && !stripOver && !extraOpen && !locationOpen && !settingsOpen && !settingsDetailOpen && !briefingOpen && !tasksOpen && !updatePageOpen && !diagnosticsOpen && !typhoonPageOpen && !earthquakePageOpen && !weatherAlarmOpen && !pushSettingsOpen && !lifestyleSettingsOpen && !nativeRadarOpen && !marineOpen && !skyOpen && !starsOpen && !alertsOpen && !insightsOpen && !lifeOpen
+                userScrollEnabled = !workspace.tablet && !extraOpen && !locationOpen && !settingsOpen && !settingsDetailOpen && !briefingOpen && !tasksOpen && !updatePageOpen && !diagnosticsOpen && !typhoonPageOpen && !earthquakePageOpen && !weatherAlarmOpen && !pushSettingsOpen && !lifestyleSettingsOpen && !nativeRadarOpen && !marineOpen && !skyOpen && !starsOpen && !alertsOpen && !insightsOpen && !lifeOpen
             ) { page ->
             key(page,tabResetEpochs[page]) {
             when (page) {
             0 -> {
-                val meltPush=Modifier.meltSwipe(!workspace.tablet) { melt.go(io.atmos.weather.melt.Subject.DAY) }
                 // Each Pager item MUST have exactly one layout root. The former
                 // SkyEffects full-screen canvases and forecast Column were emitted
                 // as independent page roots, allowing the scenery to occupy the
@@ -798,7 +780,7 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                 CompositionLocalProvider(io.atmos.weather.ui.LocalThinnBackdrop provides if(workspace.tablet)workspaceSceneBackdrop else weatherBackdrop,
                     LocalWeatherCardPalette provides weatherCards,LocalWeatherSceneInk provides weatherSky.ink,
                     io.atmos.weather.ui.LocalFrostSky provides remember(blendTop,blendMid,blendLow,weatherSky.dark){io.atmos.weather.ui.FrostSky(listOf(blendTop,blendMid,blendLow),weatherSky.dark)}) {
-                io.atmos.weather.ui.RainCollisionScene(rainIntensity,signedWind,Modifier.fillMaxSize().then(meltPush),
+                io.atmos.weather.ui.RainCollisionScene(rainIntensity,signedWind,Modifier.fillMaxSize(),
                     style=physicsStyle,strongWind=strongWind,lightningEvent=lightningBolt,lightBackdrop=!weatherSky.dark,active=weatherSceneActive) {
                     if(!workspace.tablet)io.atmos.weather.ui.ThinnBackdropCapture(weatherBackdrop,Modifier.matchParentSize()) {
                     Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(blendTop,blendMid,blendLow))))
@@ -932,7 +914,7 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                 } else {
                     Text("尚無天氣資料，請檢查網路連線",color=weatherSky.ink,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth())
                 }
-                // One card for everything that is dangerous, the most pressing first; it leads to 平安.
+                // One card for everything that is dangerous, the most pressing first; it leads to the page about it.
                 Spacer(Modifier.height(18.dp))
                 io.atmos.weather.melt.HomeAlert(alarms,{openWorkspaceDetail(it)},{RecentEarthquakeNoticeStore.current(context)?.let{r->RecentEarthquakeNoticeStore.dismiss(context,r.id)};recentEarthquake=null}) {io.atmos.weather.melt.tellFamily(context)}
                 // Christmas Eve: where Santa is, from midnight on the 24th until he is home.
@@ -955,7 +937,6 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                     // Official alerts and the six-hour forecast are visible before outfit advice.
                     "outing" -> { io.atmos.weather.melt.HomeDayCard(snapshot,state.stale,state.officialHazards.map{it.title}.distinct(),verifiedTyphoonWarning!=null,
                         io.atmos.weather.location.LocationLabels.display(state.city.name),todayExtras,meltNews) {openWorkspaceDetail(it)}; Spacer(Modifier.height(15.dp)) }
-                    "isle" -> { io.atmos.weather.melt.HomeIsleCard(meltFeed,snapshot,todayExtras.rain,weatherSceneActive) {openWorkspaceDetail(it)}; Spacer(Modifier.height(15.dp)) }
                     "commute" -> { HomeCommuteCard(snapshot.fetchedAt) { openWorkspaceDetail("briefing") }; Spacer(Modifier.height(15.dp)) }
                     "forecast" -> {
                     GlassCard {
@@ -968,10 +949,10 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                     // When imagery is unavailable, the original card shows an honest
                     // unavailable/coverage status instead of silently removing the map.
                     "daily" -> { DailyForecastCard(snapshot); if(forecastDays(snapshot,snapshot.fetchedAt.atZone(java.time.ZoneId.of(snapshot.timeZoneId?:"Asia/Taipei")).toLocalDate()).size>=2) Spacer(Modifier.height(15.dp)) }
-                    "radar" -> { RadarThreeHourCard(weather=snapshot); Spacer(Modifier.height(15.dp)) }
+                    "radar" -> { RadarThreeHourCard(weather=snapshot) {openWorkspaceDetail(it)}; Spacer(Modifier.height(15.dp)) }
                     // Indicator tiles and air quality are one "details" section now.
                     "details" -> {
-                    WeatherIndicatorGrid(snapshot)
+                    WeatherIndicatorGrid(snapshot) {openWorkspaceDetail(it)}
                     // r62: snow, sleet, graupel (霰), hail and freezing rain each get their own name and
                     // amount; snow is counted in centimetres of snow, never mixed into the rain figure.
                     val frozenHours=snapshot.nextHours.map{io.atmos.weather.domain.model.PrecipitationKind.of(it) to it}
@@ -1077,26 +1058,10 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
             } // destination root identity
             } // HorizontalPager
             } // page capture; foreground remains a normal Compose layout
-        // Everything the pages of the strip may open lies above them; while it does, the strip does not move.
-        val meltCovered=briefingOpen||tasksOpen||settingsDetailOpen||diagnosticsOpen||pushSettingsOpen||lifestyleSettingsOpen||
+        val pageOver=briefingOpen||tasksOpen||settingsDetailOpen||diagnosticsOpen||pushSettingsOpen||lifestyleSettingsOpen||
             updatePageOpen||earthquakePageOpen||typhoonPageOpen||weatherAlarmOpen||marineOpen||skyOpen||starsOpen||alertsOpen||insightsOpen||
             nativeRadarOpen||lifeOpen||showLifestyleDetails||settingsOpen||locationOpen||extraOpen
-        val meltActs=remember{io.atmos.weather.melt.MeltActs({openWorkspaceDetail(it)},{findFirst=true;locationOpen=true},{findFirst=false;locationOpen=true},{reportOpen=true},{viewModel.onIntent(WeatherIntent.Refresh)})}
-        val meltBackdrop=io.atmos.weather.ui.rememberThinnBackdrop()
-        val meltWarnings=remember(state.officialHazards){state.officialHazards.map{it.title}.distinct()}
-        if(beside) { if(mainPager.currentPage==0) Box(Modifier.align(Alignment.CenterEnd).fillMaxHeight().width((workspace.contentWidth.dp-homeWidth)).padding(top=8.dp,end=10.dp,bottom=10.dp)
-            .shadow(18.dp,RoundedCornerShape(30.dp),clip=false,ambientColor=Color.Black.copy(alpha=.4f),spotColor=Color.Black.copy(alpha=.4f)).clip(RoundedCornerShape(30.dp))
-            .border(.75.dp,Brush.verticalGradient(listOf(Color.White.copy(alpha=.38f),Color.White.copy(alpha=.06f))),RoundedCornerShape(30.dp))) {
-            // The window's edges are the workspace's own matter; inside the panel nothing has to keep clear of them again.
-            Box(Modifier.consumeWindowInsets(WindowInsets.systemBars)) {
-                io.atmos.weather.melt.MeltHost(melt,meltFeed,meltNews,snapshot,state.stale,meltWarnings,true,meltCovered,0,null,meltActs,null)
-            }
-        } } else io.atmos.weather.ui.MainDetailLayer(melt.open,{melt.close()},fullBleed=true,keepDock=true) {
-            Box(Modifier.fillMaxSize().then(dockWatch)) {
-                io.atmos.weather.melt.MeltHost(melt,meltFeed,meltNews,snapshot,state.stale,meltWarnings,melt.open,meltCovered,1,{melt.close()},meltActs,meltBackdrop.takeIf{!workspace.tablet})
-            }
-        }
-        if(nativeRadarOpen) io.atmos.weather.ui.RadarHistoryDialog(onClose={nativeRadarOpen=false},latitude=state.city.coordinate.latitude,longitude=state.city.coordinate.longitude,start=radarStart)
+        if(nativeRadarOpen) io.atmos.weather.ui.RadarHistoryDialog(onClose={nativeRadarOpen=false},latitude=state.city.coordinate.latitude,longitude=state.city.coordinate.longitude,start=radarStart,layer=radarLayer,weather=snapshot)
         io.atmos.weather.ui.EverydayToolsSheet(utility,onDismiss={utility=null})
         // 台灣、日本、馬來西亞 open their live monitor (following the viewed city, or the region the person
         // picked on the map); elsewhere the worldwide list.
@@ -1109,7 +1074,7 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
         if (locationOpen) LocationSheet(state.city,state.savedCities,state.searchResults,state.searching,
             state.searchExecuted,state.searchError,state.locationFeedback,onLocate=onLocate,
             onQuery=viewModel::search,
-            onSelect={ clearWorkspaceDetails();melt.close();viewModel.addSavedCity(it);viewModel.onIntent(WeatherIntent.SelectCity(it));showMainTab(0) },
+            onSelect={ clearWorkspaceDetails();viewModel.addSavedCity(it);viewModel.onIntent(WeatherIntent.SelectCity(it));showMainTab(0) },
             onRemove=viewModel::removeSavedCity,onClose={locationOpen=false},searchFirst=findFirst,onOpen={openWorkspaceDetail(it)})
         io.atmos.weather.ui.MainDetailLayer(settingsOpen,{settingsOpen=false}) {
             val preferencePalette=androidx.compose.material3.MaterialTheme.colorScheme
@@ -1218,7 +1183,7 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
         val disasterOn=remember(lifeRevision){io.atmos.weather.life.LifeStore.disasterMode(context)}
         if(disasterOn) io.atmos.weather.life.DisasterModeScreen(snapshot,state.officialHazards.map{it.title}.distinct(),
             onOpen={openWorkspaceDetail("life:$it")},onExit={io.atmos.weather.life.LifeStore.setDisasterMode(context,false)})
-        io.atmos.weather.ui.MainDetailLayer(lifeOpen,{lifeFeature=null},fullBleed=lifeShown=="live"||lifeShown=="santa"||lifeShown=="isle"||lifeShown=="isle-snow") {
+        io.atmos.weather.ui.MainDetailLayer(lifeOpen,{lifeFeature=null},fullBleed=lifeShown=="live"||lifeShown=="santa") {
             io.atmos.weather.life.LifeFeaturePage(lifeShown,snapshot){lifeFeature=null}
         }
         // 設定 → 地震設定 opens the one earthquake settings page (also behind the 地震 tab's gear).
@@ -1265,16 +1230,12 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
         // The bar takes the page's colours when the page has come to lie behind it, not while it still sets out.
         var dockThemed by remember { mutableStateOf(themedPage) }
         LaunchedEffect(themedPage) { if(dockThemed!=themedPage) { if(!reducedMotion){val wait=(if(themedPage)190L else 90L)*1_000_000L;val from=androidx.compose.runtime.withFrameNanos{it};while(androidx.compose.runtime.withFrameNanos{it}-from<wait)Unit};dockThemed=themedPage } }
-        // While the home page lies still, the strip's canvas is got ready, so that a page opens with its picture.
-        LaunchedEffect(meltFeed.points,stripOver) { val points=meltFeed.points;if(points==null||stripOver)return@LaunchedEffect
-            lifecycleOwner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { kotlinx.coroutines.delay(1_400);val canvas=melt.canvas(points,context);if(canvas.flat)kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default){canvas.painter} else while(true){canvas.stage.warm();kotlinx.coroutines.delay(60_000)} } }
-        val detailOver=meltCovered||reportOpen||details!=null||io.atmos.weather.ui.DockHide.count>0
+        val detailOver=pageOver||reportOpen||details!=null||io.atmos.weather.ui.DockHide.count>0
         if(!workspace.tablet) androidx.compose.animation.AnimatedVisibility(!detailOver,
-            // Above the strip, which it belongs to; under every page that opens over them.
-            modifier=Modifier.align(Alignment.BottomCenter).zIndex(if(stripOver)1e7f else 0f),
+            modifier=Modifier.align(Alignment.BottomCenter),
             enter=androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220))+androidx.compose.animation.slideInVertically(androidx.compose.animation.core.spring(.86f,520f)){it/2},
             exit=androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(160))+androidx.compose.animation.slideOutVertically(androidx.compose.animation.core.tween(200)){it/2}) { CompositionLocalProvider(
-            io.atmos.weather.ui.LocalThinnBackdrop provides if(stripOver&&dockThemed)meltBackdrop else backdrop) { AppGlassNavigation(
+            io.atmos.weather.ui.LocalThinnBackdrop provides backdrop) { AppGlassNavigation(
             selected = dockTab,
             onSelect = ::navigateWorkspace,
             darkBackdrop=if(dockThemed)null else weatherSky.dark,

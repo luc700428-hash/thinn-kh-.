@@ -64,7 +64,7 @@ class HomeEditorAndReportRenderingTest:IPadFixture() {
             repeat(24){i->y+=rowGap*2.1f/24;send(android.view.MotionEvent.ACTION_MOVE,y,t0+16L*(i+1))}
             send(android.view.MotionEvent.ACTION_UP,y,t0+16L*26)
             repeat(20){pump(view).recycle()}
-            assertEquals(listOf("outing","daily","radar","forecast","isle","details","commute","key"),st.order)
+            assertEquals(listOf("outing","daily","radar","forecast","details","commute","key"),st.order)
         }
     }
 

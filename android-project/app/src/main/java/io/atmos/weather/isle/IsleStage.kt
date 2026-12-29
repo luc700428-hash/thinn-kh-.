@@ -29,8 +29,10 @@ internal class IsleStage(private val land: Island, private val still: Boolean, p
     fun eye(): FloatArray = seen[front]
     var onFail: (() -> Unit)? = null; var onFirst: (() -> Unit)? = null
     /** Runs [f] on the painting thread before the next picture. */ fun post(f: IsleStage.() -> Unit) { todo.add { f() } }
-    fun give(s: IslePainter.Sky) = post { sky = s; painter?.take(s) }; fun give(q: List<Quake>) = post { quakes = q; painter?.take(q) }; private var under: Underground.Cloud? = null; private var face: Pair<Cut, Pair<FloatArray, FloatArray>>? = null; fun give(c: Underground.Cloud) = post { under = c; painter?.takeUnder(c) }
-    /** Cuts the ground open there; null closes it. */ fun cut(c: Cut?, f: Pair<FloatArray, FloatArray>?) = post { if (c != null && f != null) { face = c to f; painter?.takeFace(c, f) }; orbit.cut = c }
+    fun give(s: IslePainter.Sky) = post { sky = s; painter?.take(s) }; fun give(q: List<Quake>) = post { quakes = q; painter?.take(q) }; private var under: Underground.Cloud? = null; private var face: Pair<Cut, FloatArray>? = null; private var sheets: FloatArray? = null; private var film: io.atmos.weather.melt.RadarFilm? = null; fun give(c: Underground.Cloud, s: FloatArray) = post { under = c; sheets = s; painter?.let { it.takeUnder(c); it.takeSheets(s) } }
+    fun give(f: io.atmos.weather.melt.RadarFilm) = post { film = f; painter?.take(f) }; private var over: io.atmos.weather.melt.RadarFilm? = null; fun clouds(f: io.atmos.weather.melt.RadarFilm) = post { over = f; painter?.clouds(f) }
+    /** The second of the radar film that is to be seen. */ @Volatile var moment = 0.0
+    /** Cuts the ground open there; null closes it. */ fun cut(c: Cut?, f: FloatArray?) = post { if (c != null && f != null) { face = c to f; painter?.takeFace(c, f) }; orbit.cut = c }
     private var peaks: FloatArray? = null; fun snow(p: FloatArray) = post { peaks = p; painter?.takeSnow(p) }
 
     fun open(t: SurfaceTexture, w: Int, h: Int) { hand.post { texture = t; this.w = w; this.h = h; if (ready()) tick() } }
@@ -44,7 +46,7 @@ internal class IsleStage(private val land: Island, private val still: Boolean, p
             val c = EGL14.eglCreateContext(display, config, EGL14.EGL_NO_CONTEXT, intArrayOf(EGL14.EGL_CONTEXT_CLIENT_VERSION, 3, EGL14.EGL_NONE), 0); check(c != null && c != EGL14.EGL_NO_CONTEXT) { "no context" }; context = c }
         if (surface == null) { t.setDefaultBufferSize(wide, high); val s = EGL14.eglCreateWindowSurface(display, config, t, intArrayOf(EGL14.EGL_NONE), 0); check(s != null && s != EGL14.EGL_NO_SURFACE) { "no surface" }; surface = s }
         check(EGL14.eglMakeCurrent(display, surface, surface, context)) { "not current" }
-        if (painter == null) painter = IslePainter(AndroidGl(), land).also { p -> sky?.let(p::take); quakes?.let(p::take); peaks?.let(p::takeSnow); under?.let(p::takeUnder); face?.let { p.takeFace(it.first, it.second) } }; true }.onFailure { Log.w(TAG, "open", it); fail() }.getOrDefault(false) }
+        if (painter == null) painter = IslePainter(AndroidGl(), land).also { p -> sky?.let(p::take); quakes?.let(p::take); peaks?.let(p::takeSnow); under?.let(p::takeUnder); sheets?.let(p::takeSheets); film?.let(p::take); over?.let(p::clouds); face?.let { p.takeFace(it.first, it.second) } }; true }.onFailure { Log.w(TAG, "open", it); fail() }.getOrDefault(false) }
     private val wide get() = (w * pace.scale).toInt().coerceAtLeast(2); private val high get() = (h * pace.scale).toInt().coerceAtLeast(2)
     /** Tells the phone how long a picture may take, so that it does not clock down to half the rate, and paints coarser if it still takes longer. */
     private fun keep(spent: Long) { val period = (1e9 / hz.coerceIn(30f, 240f)).toLong(); runCatching { if (power != null && hint == null && asked == 0L) hint = power.createHintSession(intArrayOf(android.os.Process.myTid()), period); if (asked != period) { hint?.updateTargetWorkDuration(period); asked = period }; hint?.reportActualWorkDuration(spent.coerceAtLeast(1L)) }
@@ -53,7 +55,7 @@ internal class IsleStage(private val land: Island, private val still: Boolean, p
     private fun tick() { if (!ticking) { ticking = true; last = 0L; Choreographer.getInstance().postFrameCallback(frame) } }
     private val frame = object : Choreographer.FrameCallback { override fun doFrame(now: Long) { if (gone || surface == null) { ticking = false; return }; Choreographer.getInstance().postFrameCallback(this); if ((!running || io.atmos.weather.ui.DecorFrames.atRest) && shown > 2) { last = 0L; return }
         val dt = if (last == 0L) 1 / 60f else ((now - last) / 1e9f).coerceIn(.001f, .05f); last = now; runCatching { val from = System.nanoTime(); draw(dt); fails = 0; keep(System.nanoTime() - from) }.onFailure { Log.w(TAG, "frame", it); if (++fails > 3) fail() } } }
-    private fun draw(dt: Float) { val p = painter ?: return; if (w < 2 || h < 2) return; time += dt; while (true) { val f = todo.poll() ?: break; f(); pace.rest() }; scene.waves.removeAll { (time - it.t) * Wave.FAST > 200f }; orbit.update(dt, time, scene.layer, w, h, left, down, still); p.paint(orbit, scene, time, wide, high)
+    private fun draw(dt: Float) { val p = painter ?: return; if (w < 2 || h < 2) return; time += dt; while (true) { val f = todo.poll() ?: break; f(); pace.rest() }; film?.at(moment, scene.film); over?.at(minOf(moment, over!!.times.last() + 5400.0), scene.over); scene.cloud += (scene.cloudGo - scene.cloud) * (1f - kotlin.math.exp(-dt * 3f)); scene.waves.removeAll { (time - it.t) * Wave.FAST > 200f }; orbit.update(dt, time, scene.layer, w, h, left, down, still); p.paint(orbit, scene, time, wide, high)
         val b = 1 - front; orbit.matrix.copyInto(seen[b]); seen[b][16] = orbit.shift[0]; seen[b][17] = orbit.shift[1]; front = b
         if (!EGL14.eglSwapBuffers(display, surface)) { val e = EGL14.eglGetError(); if (e == EGL14.EGL_CONTEXT_LOST) { shut(); ready() } else error("swap $e") } else { shown++; if (shown == 2) ui.post { onFirst?.invoke() } } }
     companion object { private const val TAG = "Isle"; @Volatile private var kept: Island? = null

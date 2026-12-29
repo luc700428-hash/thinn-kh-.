@@ -30,7 +30,7 @@ import java.time.ZoneId
 class MeltedTogetherTest {
     private val c get() = RuntimeEnvironment.getApplication()
     private val saved get() = c.getSharedPreferences("thinn_settings", 0)
-    private val all = listOf("outing", "forecast", "daily", "radar", "isle", "details", "commute", "key")
+    private val all = listOf("outing", "forecast", "daily", "radar", "details", "commute", "key")
     @Before fun clean() { saved.edit().clear().commit(); I18n.set(c, I18n.Lang.ZH_TW) }
 
     @Test fun aNewHomePageShowsEveryCardButTheLast() {
@@ -47,7 +47,7 @@ class MeltedTogetherTest {
         // Somebody who had put away 通勤 and 重點: only those two stay away, and the order stays.
         melted(order, setOf("commute", "key"), setOf("forecast", "radar", "details", "commute", "key"))
         assertEquals(setOf("commute", "key"), HomeCardLayout.hidden(c))
-        assertEquals(listOf("daily", "details", "isle", "radar", "outing", "forecast", "commute", "key"), HomeCardLayout.order(c))
+        assertEquals(listOf("daily", "details", "radar", "outing", "forecast", "commute", "key"), HomeCardLayout.order(c))
         // Somebody who had never arranged anything, and one who saved the short page as it stood.
         melted(null, null, null); assertEquals(setOf("key"), HomeCardLayout.hidden(c))
         melted("""["outing","daily","isle","forecast","radar","details","commute","key"]""", null, setOf("forecast", "radar", "details", "commute", "key", "daily"))
@@ -62,7 +62,7 @@ class MeltedTogetherTest {
 
     @Test fun anArrangementFromBeforeIsLeftAsItWas() {
         saved.edit().putString("home_card_order_v19", """["daily","details","radar","outing","forecast","commute","key"]""").putStringSet("home_card_hidden_v19", setOf("commute", "key")).commit()
-        assertEquals(listOf("daily", "details", "radar", "isle", "outing", "forecast"), HomeCardLayout.order(c) - HomeCardLayout.hidden(c))
+        assertEquals(listOf("daily", "details", "radar", "outing", "forecast"), HomeCardLayout.order(c) - HomeCardLayout.hidden(c))
         assertEquals(all.toSet(), HomeCardLayout.order(c).toSet())
     }
 
@@ -78,12 +78,11 @@ class MeltedTogetherTest {
         assertTrue(MeltIndex.shown(false).flatMap { it.second }.none { it.home })
     }
 
-    @Test fun aWayInNamesThePageWhatItShowsAndTheCard() {
-        val m = MeltControl(); m.follow("melt:RAIN:near:r-layer")
-        assertTrue(m.open); assertEquals(Subject.RAIN, m.subject); assertEquals("near", m.show(Subject.RAIN)); assertEquals("r-layer", m.wanted?.card); assertTrue(m.wanted!!.far)
-        // Open already: the strip travels there by itself.
-        m.go(Subject.SAFE); assertEquals(Subject.RAIN, m.subject); assertEquals(Subject.SAFE, m.goal)
-        m.close(); assertFalse(m.open); assertNull(m.goal); assertNull(m.wanted); assertEquals("near", m.show(Subject.RAIN))
+    @Test fun everyWayInLeadsSomewhereThatIsStillThere() {
+        // The strip 今天, 雨, 臺灣, 平安, 天與海 is gone: whatever it showed is reached where it belongs.
+        val ways = (MeltIndex.features + MeltIndex.settings).map { it.open }; assertTrue(ways.none { it.startsWith("melt:") || it.startsWith("life:isle") })
+        for (w in listOf("radar", "satellite", "map", "radar:TEMP", "radar:WIND", "radar:SNOW", "tab:quake", "tab:deep")) assertTrue(w, w in ways)
+        assertTrue(Tells.all.none { it.more.orEmpty().startsWith("melt:") || it.more.orEmpty().startsWith("life:isle") })
     }
 
     @Test fun snowMoonMeteorsAndWavesAreToldOnceAndOnlyWhenTheyAreWorthIt() {

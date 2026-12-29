@@ -81,7 +81,7 @@ class AdaptiveSettingsRenderingTest {
             if (i % 9 == 0) 1.4 else .1 + r.nextDouble() * .4, .2 + r.nextDouble() * 2, io.atmos.weather.earthquake.StationAvailability.ONLINE, now) }
         io.atmos.weather.earthquake.ExpTechSeismicService.live.value = io.atmos.weather.earthquake.RealtimeDisplay(enabled = true, rtsStatus = "即時", lastRtsAt = now, stations = fake)
         val text = render("seismic-monitor", 822, 1782) { io.atmos.weather.earthquake.SeismicLiveMapPage({}, {}, emptyList(), onRefreshReports = {}, onRegion = {}) }
-        assertTrue(text, text.contains("地震") && text.contains("即時監測") && text.contains("台灣") && !text.contains("臺灣與離島"))
+        assertTrue(text, text.contains("地震") && listOf("監測", "報告", "地底", "演練").all { it in text } && text.contains("台灣") && !text.contains("臺灣與離島"))
         val jp = render("seismic-monitor-japan", 822, 1782) { io.atmos.weather.earthquake.SeismicLiveMapPage({}, {}, emptyList(), onRefreshReports = {},
             region = io.atmos.weather.earthquake.SeismicRegion.Kind.JAPAN, onRegion = {}) }
         assertTrue(jp, jp.contains("日本"))
@@ -98,7 +98,7 @@ class AdaptiveSettingsRenderingTest {
             androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.background(androidx.compose.material3.MaterialTheme.colorScheme.background).padding(16.dp)) {
                 io.atmos.weather.earthquake.SeismicReplayPlayer(null, 2, 18f, 60f, true, false, 1f, {}, {}, {}, {}, {}, listOf(6f, 14f, 30f),
                     io.atmos.weather.earthquake.SeismicSimulation.custom(0L, io.atmos.weather.earthquake.SeismicSimulation.Place.HUALIEN, 6.8))
-                io.atmos.weather.earthquake.SeismicDrillPanel({}, {}, { _, _ -> })
+                io.atmos.weather.earthquake.SeismicDrillPanel({}, {}, {}, { _, _ -> })
             }
         }
         assertTrue(tools, tools.contains("第 2 報") && tools.contains("上一報") && tools.contains("各地預估震度") && tools.contains("花蓮縣") && tools.contains("自訂演練"))

@@ -14,7 +14,9 @@ import androidx.compose.ui.unit.sp
 import io.atmos.weather.domain.model.WeatherCondition
 import io.atmos.weather.domain.model.WeatherSnapshot
 import io.atmos.weather.ui.AppText as Text
+import androidx.compose.foundation.clickable
 import io.atmos.weather.ui.iosAppear
+import io.atmos.weather.ui.iosJellyPress
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -159,7 +161,8 @@ internal fun HomeDetailTiles.Kind.tint(): Color = when (this) {
  * the iOS curve. Air quality and visibility are tiles too, so the section reads as one grid.
  */
 @Composable
-fun WeatherIndicatorGrid(weather: WeatherSnapshot) {
+internal fun WeatherIndicatorGrid(weather: WeatherSnapshot, /** Warmth and wind are also on the island, for all of Taiwan. */ open: ((String) -> Unit)? = null) {
+    val home = open != null && io.atmos.weather.location.Region.of(weather.city.coordinate.latitude, weather.city.coordinate.longitude) == io.atmos.weather.location.Region.Area.TAIWAN
     val tiles = remember(weather) { HomeDetailTiles.build(weather, Instant.now()) }
     if (tiles.isEmpty()) return
     io.atmos.weather.ui.ThinnAtmospherePanel(Modifier.testTag("home-details"), accent = Color(0xFFA9C8F0)) {
@@ -171,7 +174,8 @@ fun WeatherIndicatorGrid(weather: WeatherSnapshot) {
             tiles.chunked(columns).forEachIndexed { row, chunk ->
                 HomeTileRow {
                     chunk.forEachIndexed { col, t ->
-                        HomeTile(t.label, t.value, t.caption, Modifier.weight(1f).iosAppear(row * columns + col),
+                        val way = if (!home) null else when (t.label) { "體感" -> "radar:TEMP"; "風速" -> "radar:WIND"; else -> null }
+                        HomeTile(t.label, t.value, t.caption, Modifier.weight(1f).iosAppear(row * columns + col).then(if (way != null) Modifier.iosJellyPress().clickable(onClickLabel = io.atmos.weather.ui.trd(if (way == "radar:TEMP") "全臺溫度" else "全臺風向")) { open!!(way) } else Modifier),
                             icon = t.kind.icon(), tint = t.kind.tint()) {
                             HomeScaleBar(t.fraction, t.kind.scale())
                         }

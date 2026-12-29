@@ -39,7 +39,8 @@ internal object IslandContent {
 
     internal fun intensity(text:String):String? {
         val m=estimated.find(text)?:shaking.find(text)?:return null
-        return "${m.groupValues[1]}${m.groupValues[2]} 級"
+        // 5弱 and 6強 are levels of their own: nobody says 「5弱級」.
+        return m.groupValues[1]+if(m.groupValues[2].isEmpty())" 級" else m.groupValues[2]
     }
     internal fun magnitude(text:String):String?=magnitudeValue.find(text)?.let{"M${it.groupValues[1]}"}
 

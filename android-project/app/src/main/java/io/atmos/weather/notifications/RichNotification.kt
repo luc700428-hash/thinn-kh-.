@@ -121,7 +121,8 @@ object RichNotification {
     internal fun collapsed(pkg: String, c: Card): RemoteViews = RemoteViews(pkg, R.layout.notif_card_collapsed).apply {
         if (c.icon != 0) setImageViewResource(R.id.notif_icon, c.icon) else setViewVisibility(R.id.notif_icon, View.GONE)
         setTextViewText(R.id.notif_headline, tx(c.headline))
-        setTextViewText(R.id.notif_subtitle, tx(c.subtitle.ifBlank { c.details }))
+        // One line fits here: the first, whole, instead of 「gal…」.
+        setTextViewText(R.id.notif_subtitle, tx(c.subtitle.ifBlank { c.details }).trim().substringBefore('\n'))
         listOf(R.id.notif_peek0, R.id.notif_peek1).forEachIndexed { i, id ->
             val f = c.facts.getOrNull(i)
             if (f == null) setViewVisibility(id, View.GONE) else setTextViewText(id, "${tx(f.first)} ${tx(f.second)}")

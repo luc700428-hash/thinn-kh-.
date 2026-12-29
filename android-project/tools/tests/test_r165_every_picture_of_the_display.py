@@ -68,7 +68,7 @@ class NoNewCap(unittest.TestCase):
 
     def test_a_painter_with_a_thread_of_its_own_takes_every_beat(self):
         painters = [p for p, s in SOURCES.items() if 'postFrameCallback' in s]
-        self.assertEqual(['isle/IsleStage.kt', 'melt/MeltStage.kt', 'visual/FilamentLandmark.kt', 'widgets/game/three/Stage3.kt'], painters)
+        self.assertEqual(['isle/IsleStage.kt', 'visual/FilamentLandmark.kt', 'widgets/game/three/Stage3.kt'], painters)
         for path in painters:
             for skip in re.findall(r'if \([^\n;{]*\) \{ *odd = !odd', SOURCES[path]):
                 self.assertIn('pace.half', skip, path)
