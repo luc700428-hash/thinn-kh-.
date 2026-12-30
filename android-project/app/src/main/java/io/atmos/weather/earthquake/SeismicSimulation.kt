@@ -4,8 +4,9 @@ package io.atmos.weather.earthquake
  * FCM, persistence, live feeds, report lists, analytics, or upstream providers.
  */
 object SeismicSimulation {
+    const val ID="TRAINING_LOCAL_ONLY"
     fun scenario(nowMs:Long,strong:Boolean=false):EewIncident = EewIncident(
-        id=if(strong) ChiChi921.ID else "TRAINING_LOCAL_ONLY", serial=1,
+        id=if(strong) ChiChi921.ID else ID, serial=1,
         source=if(strong) "中央氣象署 921 歷史資料 · 本機情境演練" else "thinn-khì 本機防災演練",
         issuedAtMs=nowMs, epicenter=if(strong) "南投縣集集鎮 · 日月潭地震站西偏南 10 公里" else "花蓮縣近海（模擬）", magnitude=if(strong) 7.3 else 6.2,
         depthKm=if(strong) 8.0 else 18.0, latitude=if(strong) 23.85 else 23.9, longitude=if(strong) 120.82 else 121.72, cancelled=false,
@@ -27,7 +28,7 @@ object SeismicSimulation {
     /** A drill the person sets up: any of [Place] and a magnitude; county intensities are estimated locally. */
     fun custom(nowMs:Long,place:Place,magnitude:Double):EewIncident {
         val m=magnitude.coerceIn(4.0,8.0)
-        return EewIncident(id="TRAINING_LOCAL_ONLY",serial=1,source="thinn-khì 本機防災演練",issuedAtMs=nowMs,
+        return EewIncident(id=ID,serial=1,source="thinn-khì 本機防災演練",issuedAtMs=nowMs,
             epicenter="${place.label}（模擬）",magnitude=m,depthKm=place.depthKm,latitude=place.lat,longitude=place.lon,
             cancelled=false,test=true,urgent=false,originAtMs=nowMs-2000L,
             localIntensityByCounty=expected(m,place.depthKm,place.lat,place.lon))

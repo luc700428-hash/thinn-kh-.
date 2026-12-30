@@ -66,6 +66,16 @@ object WidgetSync {
         val manager=GlanceAppWidgetManager(context);val id=manager.getGlanceIdBy(appWidgetId)
         if(!renderOffMain(context,manager,widget,id)) widget.update(context,id)
     }
+    /**
+     * Only the companion has changed (a pat, or the end of one): the cards keep the pictures they have, nothing is painted
+     * or read anew, and the answer is there as fast as the phone takes it.
+     */
+    suspend fun answer(context:Context) {
+        io.atmos.weather.ui.AppThemeColors.initialize(context)
+        val phone=android.appwidget.AppWidgetManager.getInstance(context)
+        for((receiver,_) in cards)for(id in phone.getAppWidgetIds(android.content.ComponentName(context,receiver)))
+            try {draw(context,id)} catch(cancel:CancellationException){throw cancel} catch(error:Exception){android.util.Log.w("WidgetPat","draw",error)}
+    }
     suspend fun refreshAll(context:Context) {
         io.atmos.weather.ui.AppThemeColors.initialize(context)
         val widgets=listOf(WeatherBuddyWidget(),BuddyClockWidget(),BuddyForecastWidget(),BuddyOutingWidget(),ThinnCityWidget(),ThinnAlertWidget(),ThinnHourlyWidget(),ThinnAirWidget())

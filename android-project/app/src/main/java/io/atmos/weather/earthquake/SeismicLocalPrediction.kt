@@ -49,7 +49,8 @@ internal object SeismicLocalPrediction {
             .firstOrNull{it.county==county}?.intensity
         val sourceArrival=incident.arrivalAtMsByCounty.entries.firstOrNull{it.key.replace('台','臺')==county}
             ?.value?.takeIf{it in incident.issuedAtMs-120_000..incident.issuedAtMs+300_000}
-        val live=ExpTechRealtimeParser.isFresh(incident,nowMs)
+        // A drill is worked out like the real thing; marked as a test it used to have no seconds at all (2026-12-30).
+        val live=ExpTechRealtimeParser.isFresh(incident,nowMs)||incident.test&&incident.id==SeismicSimulation.ID&&nowMs-incident.issuedAtMs in -15_000L..120_000L
         val lat=incident.latitude?.takeIf{it.isFinite()&&it in 15.0..32.0}
         val lon=incident.longitude?.takeIf{it.isFinite()&&it in 110.0..135.0}
         val depth=incident.depthKm?.takeIf{it.isFinite()&&it in 0.0..700.0}
@@ -91,7 +92,7 @@ internal object SeismicLocalPrediction {
     }
 
     private fun validPlace(place:SeismicPlace)=place.lat.isFinite()&&place.lon.isFinite()&&
-        place.lat in 18.0..28.0&&place.lon in 115.0..124.0&&place.ageMs in 0..900_000
+        place.lat in 18.0..28.0&&place.lon in 115.0..124.0&&place.ageMs in 0..SeismicUserLocation.KEPT_MS
 
     internal fun coarseIntensity(magnitude:Double?,depthKm:Double,distanceKm:Double):String? {
         if(magnitude==null||!magnitude.isFinite()||magnitude !in 2.0..7.5||

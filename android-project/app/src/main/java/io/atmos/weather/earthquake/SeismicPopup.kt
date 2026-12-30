@@ -145,7 +145,7 @@ internal object SeismicPopup {
             tile.animate().scaleX(1f).scaleY(1f).setStartDelay(160).setDuration(420)
                 .setInterpolator(android.view.animation.OvershootInterpolator(2.2f)).start()
         }
-        val arrival=place?.name?.let{p->e.arrivalAtMsByCounty.entries.firstOrNull{p.contains(it.key)||it.key.contains(p)}?.value}
+        val arrival=SeismicLocalPrediction.resolve(e,place).arrivalAtMs
         val tick=object:Runnable{
             override fun run() {
                 if(card!==root)return

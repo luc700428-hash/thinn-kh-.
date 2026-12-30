@@ -76,7 +76,9 @@ private fun shown(context: Context, raw: OpticalWidgetData, locked: Boolean) = W
     val reaction = BuddyMood.reaction(context)
     val motion = widgetMotion(context)
     val room = WidgetRoom.of(size)
-    val remote = remember(picture, reaction, motion, custom, data, room) { cardRemote(context, data, picture, reaction, motion, custom, room) }
+    // The tap says which widget it was: that one answers first.
+    val glance = androidx.glance.LocalGlanceId.current; val widgetId = remember(glance) { runCatching { androidx.glance.appwidget.GlanceAppWidgetManager(context).getAppWidgetId(glance) }.getOrDefault(0) }
+    val remote = remember(picture, reaction, motion, custom, data, room, widgetId) { cardRemote(context, data, picture, reaction, motion, custom, room, widgetId) }
     Box(GlanceModifier.fillMaxSize().cornerRadius(picture.corner.dp)
         .clickable(actionStartActivity(cardTap(context, kind, data, custom)))) {
         AndroidRemoteViews(remote, GlanceModifier.fillMaxSize())
@@ -114,7 +116,7 @@ internal fun cardPicture(context: Context, kind: CardKind, data: OpticalWidgetDa
 
 /** The card picture plus the launcher's live views on top of it. */
 internal fun cardRemote(context: Context, d: OpticalWidgetData, pic: CardPicture, reaction: String?, motion: Boolean,
-                        custom: WidgetCustom.Settings = WidgetCustom.read(context), room: WidgetRoom.Room? = null): RemoteViews =
+                        custom: WidgetCustom.Settings = WidgetCustom.read(context), room: WidgetRoom.Room? = null, widgetId: Int = 0): RemoteViews =
     RemoteViews(context.packageName, R.layout.widget_card).apply {
         val dip = TypedValue.COMPLEX_UNIT_DIP
         // Picture, clock, date, badge and buddy all grow or shrink by this one factor, so they stay where they belong.
@@ -178,9 +180,9 @@ internal fun cardRemote(context: Context, d: OpticalWidgetData, pic: CardPicture
             }
             val entry = Q3Resources.of(io.atmos.weather.widgets.game.BuddyGame.peek(context).look.form.drawn(pic.buddyKind), palette(pic))
             // 26.1.008: the companion from the game, as it was shaped there; the drawn one only until its pictures are made.
-            addView(R.id.card_buddy, buddyRemote(context, pic.buddyKind, entry, reaction, motion, spot.w, spot.x - SPEECH_EDGE, pic.bitmap.byteCount * 2L))
+            addView(R.id.card_buddy, buddyRemote(context, pic.buddyKind, entry, reaction, motion, spot.w, spot.x - SPEECH_EDGE * f, pic.bitmap.byteCount * 2L, f))
             // r142: the tap carries this buddy's reactions, so the receiver can show one at once.
-            setOnClickPendingIntent(R.id.card_buddy, BuddyPatInstant.q3Pat(context, entry.reactions, spot.w, motion, spot.x, pic.buddyKind))
+            setOnClickPendingIntent(R.id.card_buddy, BuddyPatInstant.q3Pat(context, entry.reactions, spot.w / f, motion, spot.x / f, pic.buddyKind, widgetId))
             setContentDescription(R.id.card_buddy, tr("天氣夥伴，輕點摸摸頭"))
         }
     }
@@ -192,11 +194,12 @@ internal fun quakeBull(d: OpticalWidgetData): Boolean =
     d.events.any { it.kind == WidgetEvent.Kind.EEW || it.kind == WidgetEvent.Kind.QUAKE }
 
 /** The game's companion, or the drawn character where its pictures are not there yet: everything it does and says stays the same. */
-internal fun buddyRemote(context: Context, kind: Q3Resources.Kind, entry: Q3Resources.Entry, reaction: String?, motion: Boolean, sideDp: Float, roomDp: Float = 0f, other: Long = 0L): RemoteViews {
+internal fun buddyRemote(context: Context, kind: Q3Resources.Kind, entry: Q3Resources.Entry, reaction: String?, motion: Boolean, sideDp: Float, roomDp: Float = 0f, other: Long = 0L, f: Float = 1f): RemoteViews {
     val act = if (reaction == null || !motion) null else Q3Resources.Reaction.entries[entry.reactions.indexOf(q3Pick(context, entry.reactions)).coerceAtLeast(0)].name
-    val down = if (reaction == null || sideDp < 60f) 0f else Speech.of(tr(reaction), sideDp, roomDp).down
-    val own = BuddyFrames.remote(context, kind, act, motion, sideDp, down, other) ?: return q3Remote(context, entry, reaction, motion, sideDp, roomDp)
-    return if (reaction == null || !motion) own else own.apply { if (layoutId != R.layout.widget_q3_still) telling(context, reaction, sideDp, roomDp) }
+    // [f]: how much larger or smaller the card is shown than it was painted. The words are set for the painted size, so one bubble serves every step.
+    val down = if (reaction == null || sideDp / f < 60f) 0f else Speech.of(tr(reaction), sideDp / f, roomDp / f).down * f
+    val own = BuddyFrames.remote(context, kind, act, motion, sideDp, down, other, reaction != null) ?: return q3Remote(context, entry, reaction, motion, sideDp, roomDp)
+    return if (reaction == null) own else own.apply { telling(context, reaction, sideDp / f, roomDp / f, f) }
 }
 
 /** The Q character: idle animation, one of six tap reactions (with a reply when there is room), or standing still. */
@@ -266,14 +269,20 @@ internal fun RemoteViews.saying(context: Context, reaction: String, sideDp: Floa
     }
 
 /** The reply of the filmed companion: bubble and words in one picture, so that neither is ever there without the other. */
-internal fun RemoteViews.telling(context: Context, reaction: String, sideDp: Float, roomDp: Float) {
+internal fun RemoteViews.telling(context: Context, reaction: String, sideDp: Float, roomDp: Float, f: Float = 1f) {
     val words = tr(reaction).trim(); if (sideDp < 60f || words.isEmpty()) return
-    val s = Speech.of(words, sideDp, roomDp); val b = bubble(words, s, sideDp + s.reach, context.resources.displayMetrics.density); val px = context.resources.displayMetrics.density; val dip = TypedValue.COMPLEX_UNIT_DIP; val w = b.width / px
-    setImageViewBitmap(R.id.buddy3_say, b); setViewLayoutWidth(R.id.buddy3_say, w, dip); setViewLayoutHeight(R.id.buddy3_say, b.height / px, dip)
+    val s = Speech.of(words, sideDp, roomDp); val b = bubbleOf(words, s, sideDp + s.reach, context.resources.displayMetrics.density); val px = context.resources.displayMetrics.density; val dip = TypedValue.COMPLEX_UNIT_DIP; val w = b.width / px
+    setImageViewBitmap(R.id.buddy3_say, b); setViewLayoutWidth(R.id.buddy3_say, w * f, dip); setViewLayoutHeight(R.id.buddy3_say, b.height / px * f, dip)
     // Over the middle of the companion, reaching out to the left when it is wider than its place.
-    setViewLayoutMargin(R.id.buddy3_say, RemoteViews.MARGIN_LEFT, if (w <= sideDp) (sideDp - w) / 2 else -s.reach * .75f - (w - sideDp - s.reach) / 2, dip)
+    setViewLayoutMargin(R.id.buddy3_say, RemoteViews.MARGIN_LEFT, (if (w <= sideDp) (sideDp - w) / 2 else -s.reach * .75f - (w - sideDp - s.reach) / 2) * f, dip)
     setViewVisibility(R.id.buddy3_say, View.VISIBLE)
 }
+/**
+ * The last few bubbles. A card is sent in up to sixteen sizes: painted anew for each, the bubbles alone weighed a third of
+ * what a widget may, the phone refused it, and the lighter one sent in its place did not speak (2026-12-30).
+ */
+private val bubbles = object : LinkedHashMap<List<Any>, android.graphics.Bitmap>(8, .75f, true) { override fun removeEldestEntry(e: MutableMap.MutableEntry<List<Any>, android.graphics.Bitmap>?) = size > 6 }
+internal fun bubbleOf(words: String, s: Speech, mostDp: Float, px: Float): android.graphics.Bitmap = synchronized(bubbles) { bubbles.getOrPut(listOf(words, s, mostDp, px)) { bubble(words, s, mostDp, px) } }
 internal fun bubble(words: String, s: Speech, mostDp: Float, px: Float): android.graphics.Bitmap {
     val p = android.text.TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { textSize = s.font * px; color = 0xFF2B2F38.toInt(); typeface = android.graphics.Typeface.DEFAULT_BOLD }
     val inner = ((mostDp - 16f) * px).toInt().coerceAtLeast(1); if (s.lines == 1) { val wide = p.measureText(words); if (wide > inner) p.textSize *= inner / wide }

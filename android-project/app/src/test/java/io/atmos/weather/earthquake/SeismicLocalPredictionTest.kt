@@ -59,7 +59,7 @@ class SeismicLocalPredictionTest {
         assertNull(p.intensity);assertNotNull(p.arrivalAtMs);assertEquals("來源缺少規模",p.intensityReason)
     }
     @Test fun invalidMissingOrOldLocationNeverFallsBackToAnUnrelatedCity() {
-        for(location in listOf(null,place.copy(lat=Double.NaN),place.copy(lon=0.0),place.copy(ageMs=900001))) {
+        for(location in listOf(null,place.copy(lat=Double.NaN),place.copy(lon=0.0),place.copy(ageMs=SeismicUserLocation.KEPT_MS+1))) {
             val p=SeismicLocalPrediction.resolve(actual(),location,now)
             assertNull(p.intensity);assertNull(p.arrivalAtMs)
             assertTrue(p.intensityReason.contains("尚未取得所在地"))
@@ -70,6 +70,23 @@ class SeismicLocalPredictionTest {
             val p=SeismicLocalPrediction.resolve(event,place,now)
             assertNull(p.intensity);assertNull(p.arrivalAtMs)
         }
+    }
+    /** 2026-12-30: 「為什麼連演練都沒有秒數，如果真的地震來了怎麼辦」. */
+    @Test fun everyDrillCountsDownLikeTheRealThing() {
+        for(spot in SeismicSimulation.Place.entries)for(m in listOf(4.5,6.2,7.8)) {
+            val drill=SeismicSimulation.custom(now,spot,m)
+            for((name,lat,lon) in listOf(Triple("臺北市附近",25.04,121.54),Triple("嘉義市附近",23.48,120.45),Triple("屏東縣附近",22.68,120.49),Triple("花蓮縣附近",23.99,121.60))) {
+                val p=SeismicLocalPrediction.resolve(drill,SeismicPlace(name,lat,lon,"t"),now);assertNotNull("$spot $m $name",p.arrivalAtMs)
+                // The very same earthquake, told as a real one, comes at the very same moment.
+                val real=SeismicLocalPrediction.resolve(drill.copy(id="real",test=false,urgent=true),SeismicPlace(name,lat,lon,"t"),now);assertEquals(real.arrivalAtMs,p.arrivalAtMs)
+                val km=SeismicWavePhysics.epicentralKm(spot.lat,spot.lon,lat,lon);if(km>40)assertTrue("$spot $name $km km",p.arrivalAtMs!!>now+5_000)
+            }
+        }
+    }
+    /** A phone that lay still all night knows its place of last evening. */
+    @Test fun aPositionOfLastNightStillGivesTheSeconds() {
+        val p=SeismicLocalPrediction.resolve(actual(),place.copy(ageMs=9*3_600_000L),now)
+        assertNotNull(p.arrivalAtMs);assertNotNull(p.intensity);assertEquals(SeismicLocalPrediction.resolve(actual(),place,now).arrivalAtMs,p.arrivalAtMs)
     }
     @Test fun malformedHypocentersAndClocksRemainUnknown() {
         for(event in listOf(actual().copy(latitude=null),actual().copy(longitude=Double.NaN),actual().copy(depthKm=-1.0))) {

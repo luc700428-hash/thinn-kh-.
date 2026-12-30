@@ -336,7 +336,7 @@ fun EarthquakeCenterPage(onClose: () -> Unit) {
                     }
                     Spacer(Modifier.height(12.dp))
                     Button(onClick={
-                        simulationScenario=SeismicSimulation.scenario(System.currentTimeMillis())
+                        simulationScenario=SeismicSimulation.scenario(SeismicClock.now())
                         simulationOpen=true
                         haptics?.play(HapticEngine.Event.TAP)
                     },modifier=Modifier.fillMaxWidth()) {

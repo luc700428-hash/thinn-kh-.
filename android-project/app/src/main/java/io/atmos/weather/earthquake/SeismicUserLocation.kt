@@ -38,9 +38,38 @@ object SeismicUserLocation {
         val available=runCatching { manager.getProviders(true) }.getOrDefault(emptyList())
         val now=System.currentTimeMillis()
         val loc=available.mapNotNull { runCatching { manager.getLastKnownLocation(it) }.getOrNull() }
-            .filter { now-it.time in 0..900_000L && it.latitude in 18.0..28.0 && it.longitude in 115.0..124.0 }
-            .maxByOrNull { it.time } ?: return null
-        val county=counties.minByOrNull { SeismicWavePhysics.epicentralKm(loc.latitude,loc.longitude,it.second,it.third) }
-        return SeismicPlace(county?.first?.plus("附近") ?: "使用者所在地",loc.latitude,loc.longitude,"手機定位（縣市名稱依鄰近中心推估）",now-loc.time)
+            .filter { now-it.time in 0..KEPT_MS && it.latitude in 18.0..28.0 && it.longitude in 115.0..124.0 }
+            .maxByOrNull { it.time }?.let { Fix(it.latitude,it.longitude,it.time) }
+        val fix=listOfNotNull(loc,kept(ctx)).filter { now-it.at in 0..KEPT_MS }.maxByOrNull { it.at } ?: return null
+        if(loc!=null)keep(ctx,loc)
+        val county=counties.minByOrNull { SeismicWavePhysics.epicentralKm(fix.lat,fix.lon,it.second,it.third) }
+        return SeismicPlace(county?.first?.plus("附近") ?: "使用者所在地",fix.lat,fix.lon,"手機定位（縣市名稱依鄰近中心推估）",now-fix.at)
     }
+
+    /**
+     * Until 2026-12-30 a position older than a quarter of an hour counted for nothing: a phone that had lain still all
+     * night had no place, and a real warning would have shown a dash instead of the seconds. One's own last position is
+     * used for up to a week, and every page says how old it is. Whether a warning is let through at all is another
+     * matter: only a [fresh] position may keep one quiet.
+     */
+    const val FRESH_MS=900_000L
+    const val KEPT_MS=7*24*3_600_000L
+    fun fresh(ctx:Context):SeismicPlace? = current(ctx)?.takeIf { it.ageMs<=FRESH_MS }
+    /** "依你 8 小時前的位置", or null while the position is a new one. */
+    fun age(place:SeismicPlace?):String? { val m=(place?.ageMs?:0L)/60_000; return when {m*60_000<=FRESH_MS->null;m<90->io.atmos.weather.widgets.game.say("依你 {m} 分鐘前的位置","m" to m);m<48*60->io.atmos.weather.widgets.game.say("依你 {h} 小時前的位置","h" to (m+30)/60)
+        else->io.atmos.weather.widgets.game.say("依你 {d} 天前的位置","d" to m/1440)} }
+
+    private class Fix(val lat:Double,val lon:Double,val at:Long)
+    private fun kept(ctx:Context):Fix? { val p=ctx.getSharedPreferences(PREFS,Context.MODE_PRIVATE); if(!p.contains("last_fix_at"))return null
+        return Fix(Double.fromBits(p.getLong("last_fix_lat",0)),Double.fromBits(p.getLong("last_fix_lon",0)),p.getLong("last_fix_at",0)).takeIf { it.lat in 18.0..28.0 && it.lon in 115.0..124.0 } }
+    private fun keep(ctx:Context,f:Fix) { val p=ctx.getSharedPreferences(PREFS,Context.MODE_PRIVATE); if(f.at-p.getLong("last_fix_at",0L)<60_000L)return
+        p.edit().putLong("last_fix_lat",f.lat.toBits()).putLong("last_fix_lon",f.lon.toBits()).putLong("last_fix_at",f.at).apply() }
+
+    /** Asks the phone where it is right now; the answer is found by [current] a moment later. */
+    @Suppress("MissingPermission")
+    fun ask(ctx:Context) { if(chosen(ctx).isNotEmpty()||!locationPermission(ctx))return
+        val manager=ctx.getSystemService(Context.LOCATION_SERVICE) as? LocationManager?:return
+        for(provider in listOf(LocationManager.NETWORK_PROVIDER,LocationManager.FUSED_PROVIDER,LocationManager.GPS_PROVIDER))runCatching {
+            if(manager.isProviderEnabled(provider))manager.getCurrentLocation(provider,null,ctx.mainExecutor) { l -> if(l!=null&&l.latitude in 18.0..28.0&&l.longitude in 115.0..124.0)keep(ctx,Fix(l.latitude,l.longitude,l.time)) }
+        } }
 }

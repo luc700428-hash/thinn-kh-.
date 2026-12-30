@@ -206,11 +206,16 @@ class BuddyPetReceiver:android.content.BroadcastReceiver(){
                     val line=runCatching{BuddyActs.pat(app)}.getOrNull()?:return@withTimeoutOrNull
                     val resting=BuddyMood.reactionLeft(app)==0L
                     runCatching{BuddyMood.startReaction(app,line)}
-                    // r142: the buddy jumps and answers right away, before the full redraw.
-                    runCatching{BuddyPatInstant.show(app,intent,line,resting)}
                     runCatching{Q3Resources.Reaction.entries.getOrNull(BuddyActs.current(app))?.let{act->
                         if(app.getSharedPreferences("thinn_settings",Context.MODE_PRIVATE).getBoolean("widget_pet_haptic",true))
                             io.atmos.weather.haptics.HapticEngine(app).playScore(BuddyActs.score(act),background=true)}}
+                    // r142: the buddy jumps and answers right away, before the full redraw.
+                    // Since 2026-12-30 a card is kept in many sizes, and the phone drops a change in place of such a one
+                    // without a word: the buddy moved its lips and nothing was to be read. So the tapped widget is drawn
+                    // whole, at once and here; its pictures are all there, only the companion and its words are new.
+                    val tapped=intent.getIntExtra(BuddyPatInstant.WIDGET,0)
+                    // The broadcast does not wait for it (r126).
+                    if(tapped>0)answering.launch{runCatching{WidgetSync.draw(app,tapped)}} else runCatching{BuddyPatInstant.show(app,intent,line,resting)}
                     runCatching{BuddyPetRedraw.schedule(app)}
                 }
             } finally {pending.finish()}
@@ -224,6 +229,7 @@ class BuddyPetReceiver:android.content.BroadcastReceiver(){
     companion object {
         /** The broadcast is never held longer than this, whatever the disk or WorkManager does. */
         const val PAT_BUDGET_MS=4_000L
+        private val answering=kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob()+kotlinx.coroutines.Dispatchers.Default)
     }
 }
 
@@ -238,12 +244,14 @@ internal object BuddyPatInstant {
     internal const val SIDE="side_dp"
     internal const val PLACE="place_dp"
     internal const val KIND="buddy_kind"
+    internal const val WIDGET="widget_id"
     /** The tap on a card's Q character: it carries that character's reactions and its size. */
-    fun q3Pat(context:Context,reactions:IntArray,sideDp:Float,motion:Boolean,xDp:Float=0f,kind:Q3Resources.Kind?=null):android.app.PendingIntent {
+    fun q3Pat(context:Context,reactions:IntArray,sideDp:Float,motion:Boolean,xDp:Float=0f,kind:Q3Resources.Kind?=null,widgetId:Int=0):android.app.PendingIntent {
         val intent=android.content.Intent(context,BuddyPetReceiver::class.java)
         if(motion&&reactions.isNotEmpty())intent.putExtra(Q3_REACTIONS,reactions).putExtra(SIDE,sideDp).putExtra(PLACE,xDp).putExtra(KIND,kind?.name)
+        if(widgetId>0)intent.putExtra(WIDGET,widgetId)
         // One PendingIntent per kind of buddy and size; the same request code would share one set of extras.
-        val code=7302+Math.floorMod(31*(31*reactions.contentHashCode()+(sideDp*10f).toInt())+(xDp*10f).toInt()*2+(if(motion)1 else 0),40_000)
+        val code=7302+Math.floorMod(31*(31*reactions.contentHashCode()+(sideDp*10f).toInt())+(xDp*10f).toInt()*2+(if(motion)1 else 0)+widgetId*1_009,40_000)
         return android.app.PendingIntent.getBroadcast(context,code,intent,
             android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE)
     }
@@ -311,7 +319,7 @@ class BuddyPetRedrawWorker(context:Context,params:androidx.work.WorkerParameters
                 // The pat's redraw: every widget drawn now shows the hop and the reply, and the
                 // 3.2 s are counted from when the last one is on screen.
                 val held=BuddyMood.holdReaction(app)
-                try {WidgetSync.refreshAll(app)} finally {if(held)BuddyMood.releaseReaction(app)}
+                try {WidgetSync.answer(app)} finally {if(held)BuddyMood.releaseReaction(app)}
             } else {
                 // The settle redraw waits until the reaction is really over (it may have started late).
                 val deadline=System.currentTimeMillis()+60_000L
@@ -320,7 +328,7 @@ class BuddyPetRedrawWorker(context:Context,params:androidx.work.WorkerParameters
                     if(left<=0L)break
                     kotlinx.coroutines.delay(left+150L)
                 }
-                WidgetSync.refreshAll(app)
+                WidgetSync.answer(app)
             }
             androidx.work.ListenableWorker.Result.success()
         } catch(cancel:kotlinx.coroutines.CancellationException){throw cancel}

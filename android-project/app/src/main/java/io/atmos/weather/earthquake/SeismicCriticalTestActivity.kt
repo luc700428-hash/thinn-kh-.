@@ -14,7 +14,7 @@ class SeismicCriticalTestActivity:ComponentActivity() {
         if(!SeismicCriticalTest.valid(this,token)){finish();return}
         val allowed=SeismicAlertDelivery.mayUseFullScreen(this)
         setShowWhenLocked(allowed);setTurnScreenOn(allowed)
-        val incident=SeismicSimulation.scenario(System.currentTimeMillis(),true)
+        val incident=SeismicSimulation.scenario(SeismicClock.now(),true)
         setContent{io.atmos.weather.ui.ThinnAppTheme {
             val live by SeismicAlertDelivery.active.collectAsState()
             LaunchedEffect(live){if(live!=null){SeismicCriticalTest.cancel(this@SeismicCriticalTestActivity);finish()}}

@@ -3419,6 +3419,7 @@
 63ee5ebd	Divination étoilée
 63f109f5	Dans 3 jours
 63f5cbe2	Xiaomi / Redmi / POCO
+63f9e755	Selon votre position il y a {m} min
 63fc3c9c	Marteau tambour de foudre
 63fd4139	Sécurité et eau
 63fe661f	Horloge, date et prochaines heures
@@ -5166,6 +5167,7 @@
 98a17456	Joyeux Nouvel An lunaire · prospérité à vous
 98ae6da9	Porte Est de Hsinchu (porte Yingxi)
 98bb8425	Lecture de l’ambiance météo actuelle
+98c57696	Selon votre position il y a {h} h
 98cdea38	 ; frais, couvrez-vous
 98ceb029	La mise à jour est prête à être installée.
 98d97858	Les témoins de l’arc-en-ciel
@@ -7217,6 +7219,7 @@ d227ddf0	Rêves
 d22aca92	Gêne liée à la pression
 d22b3ada	Observations des stations
 d236ab46	Un enfant souffle une bulle énorme : dedans, tout un après-midi.
+d237b50d	Correction des widgets et des réponses du compagnon
 d23e74ed	Hier
 d23f15b6	Mise à jour prête ; ouvrez l’app pour l’installer
 d24525a1	Prudence pour les personnes sensibles
@@ -7285,6 +7288,7 @@ d3ed2685	L’enveloppe s’ouvre et sept bulles s’envolent, toutes rieuses.
 d4045b4b	Village de maisons en pierre de Matsu
 d407a858	La grêle peut blesser ; évitez les zones dégagées.
 d407bb11	Arrivée de la forte secousse
+d4138502	Arrivée il y a {n} s
 d4186af9	Blanc pur
 d4188bf9	{0}:{1} · touchez pour ouvrir l’écran d’alarme
 d420399e	Fin dans {0} min environ
@@ -7673,6 +7677,7 @@ e004fa13	Sur son boulier, chaque perle est une heure empruntée.
 e0059c64	« En vérité, je l’ai trouvé il y a longtemps. Mais le dire, c’était finir le voyage. »
 e00bcfc5	Clochette
 e01fac07	Complicité Nv.{0}
+e026f095	Épicentre très proche : les secousses ont devancé l’alerte
 e028e0e1	Pluie possible avant l'aube : prenez un parapluie.
 e0362b61	Tsunami possible ; suivez les informations officielles locales
 e036de51	C’est l’heure de dormir
@@ -8693,4 +8698,5 @@ ffe902dd	Haut de sport respirant, idéal pour courir et faire du sport
 fff2d17a	Lourd
 fff88966	Le plus probable vers {time}.
 fffea963	La mise à jour est prête
+ffffabb7	Selon votre position il y a {d} j
 fffff591	Épaisseur

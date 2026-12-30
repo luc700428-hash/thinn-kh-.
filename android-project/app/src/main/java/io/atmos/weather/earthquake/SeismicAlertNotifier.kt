@@ -36,7 +36,8 @@ object SeismicAlertNotifier {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setAutoCancel(true).setContentIntent(pi)
             .setTimeoutAfter((SeismicAlertDelivery.expires(e)-SeismicClock.now()).coerceIn(1,120_000))
         // Live Update: while shaking is still on its way, the chip counts down to its arrival here.
-        val arrival=e.localArrivalAtMs?:local?.let{_->SeismicUserLocation.current(ctx)?.name?.let{place->e.arrivalAtMsByCounty.entries.firstOrNull{place.contains(it.key)||it.key.contains(place)}?.value}}
+        // The source hardly ever sends the time for a county: then it is the one worked out here, as on the warning page.
+        val arrival=e.localArrivalAtMs?:SeismicLocalPrediction.resolve(e,SeismicUserLocation.current(ctx)).arrivalAtMs
         if(arrival!=null&&arrival>SeismicClock.now())
             io.atmos.weather.notifications.LiveUpdates.promote(builder.setAutoCancel(false),null,arrival,io.atmos.weather.notifications.SurfacePreferences.Group.EEW,ctx)
         else io.atmos.weather.notifications.LiveUpdates.promote(builder.setAutoCancel(false),"地震速報",null,io.atmos.weather.notifications.SurfacePreferences.Group.EEW,ctx)

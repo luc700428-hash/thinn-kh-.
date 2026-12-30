@@ -83,8 +83,10 @@ internal object BuddyFrames {
      * weighs, in bytes. When all pictures would be too much every third is taken, or one that stands still:
      * a widget over the limit is thrown out by the phone, and its place on the home screen stays empty.
      */
-    fun remote(ctx: Context, kind: Q3Resources.Kind, act: String?, motion: Boolean, side: Float, down: Float = 0f, other: Long = 0L): RemoteViews? { val idle = get(ctx, kind, null) ?: return null; val clip = (if (act != null) get(ctx, kind, act) else null) ?: idle
+    fun remote(ctx: Context, kind: Q3Resources.Kind, act: String?, motion: Boolean, side: Float, down: Float = 0f, other: Long = 0L, words: Boolean = false): RemoteViews? { val idle = get(ctx, kind, null) ?: return null; val clip = (if (act != null) get(ctx, kind, act) else null) ?: idle
         val each = clip.frames[0].byteCount.toLong(); val room = most(ctx) * 85 / 100 - other; val skip = if (each * COUNT <= room && light < 1) 1 else if (each * COUNT / 3 <= room && light < 2) 3 else 0
+        // Words need no motion: standing still (battery saver, or no room for more pictures) it answers all the same.
+        if (words && (!motion || skip == 0)) return RemoteViews(ctx.packageName, R.layout.widget_buddy3_act).apply { put(spot(idle.box, idle.box, side, down)); removeAllViews(R.id.q3_actor); addView(R.id.q3_actor, RemoteViews(ctx.packageName, R.layout.widget_buddy3_frame).apply { setImageViewBitmap(R.id.buddy3_frame, idle.frames[0]) }) }
         if (!motion || skip == 0) return RemoteViews(ctx.packageName, R.layout.widget_q3_still).apply { setImageViewBitmap(R.id.q3_still, idle.frames[0]) }
         val at = spot(idle.box, clip.box, side, down)
         return RemoteViews(ctx.packageName, if (clip === idle) R.layout.widget_buddy3 else R.layout.widget_buddy3_act).apply { put(at); if (skip > 1) setInt(R.id.q3_actor, "setFlipInterval", (if (clip === idle) 66 else 53) * skip)

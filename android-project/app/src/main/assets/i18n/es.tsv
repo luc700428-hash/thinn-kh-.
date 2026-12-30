@@ -3419,6 +3419,7 @@
 63ee5ebd	Oráculo estelar
 63f109f5	En 3 días
 63f5cbe2	Xiaomi / Redmi / POCO
+63f9e755	Según tu ubicación de hace {m} min
 63fc3c9c	Martillo del trueno
 63fd4139	Seguridad y agua
 63fe661f	Reloj, fecha y las próximas horas
@@ -5166,6 +5167,7 @@
 98a17456	Feliz Año Nuevo Lunar · prosperidad para ti
 98ae6da9	Puerta Este de Hsinchu (Puerta Yingxi)
 98bb8425	Reproduciendo el ambiente sonoro del tiempo actual
+98c57696	Según tu ubicación de hace {h} h
 98cdea38	; fresco: abrígate
 98ceb029	La actualización está lista para instalarse.
 98d97858	Testigos del arcoíris
@@ -7217,6 +7219,7 @@ d227ddf0	Sueños
 d22aca92	Molestias por presión
 d22b3ada	Observaciones de estaciones
 d236ab46	Un niño hace una pompa enorme con toda una tarde dentro.
+d237b50d	Corregidos los widgets y las respuestas del compañero
 d23e74ed	Ayer
 d23f15b6	Actualización lista; abre la app para instalarla
 d24525a1	Grupos sensibles, precaución
@@ -7285,6 +7288,7 @@ d3ed2685	Se abre el sobre y salen volando siete pompas, todas riéndose.
 d4045b4b	Casas de piedra de Matsu
 d407a858	El granizo puede herir; evita zonas abiertas.
 d407bb11	Llegada de la sacudida fuerte
+d4138502	Llegó hace {n} s
 d4186af9	Blanco
 d4188bf9	{0}:{1} · toca para abrir la pantalla de alarma
 d420399e	Para en unos {0} min
@@ -7673,6 +7677,7 @@ e004fa13	En su ábaco, cada cuenta es una hora prestada.
 e0059c64	«En realidad lo encontré hace tiempo. Pero al decirlo se acababa el camino».
 e00bcfc5	Campanita
 e01fac07	Vínculo Nv.{0}
+e026f095	Epicentro muy cercano: la sacudida llegó antes que la alerta
 e028e0e1	Posible lluvia de madrugada: lleva paraguas.
 e0362b61	Posible tsunami; sigue la información oficial local
 e036de51	Hora de dormir
@@ -8693,4 +8698,5 @@ ffe902dd	Camiseta deportiva que absorbe la humedad, buena para correr y hacer ej
 fff2d17a	Bochorno
 fff88966	Lo más probable, hacia las {time}.
 fffea963	La actualización está lista
+ffffabb7	Según tu ubicación de hace {d} días
 fffff591	Grosor de cejas

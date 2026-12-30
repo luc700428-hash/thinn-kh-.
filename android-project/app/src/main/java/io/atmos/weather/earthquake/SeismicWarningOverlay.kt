@@ -66,6 +66,7 @@ fun SeismicWarningOverlay(incident:EewIncident,replay:Boolean,userCounty:String?
     val measuredNow by ShakingLive.found.collectAsState()
     val countyView=remember(incident,measuredNow) { SeismicCountyEstimate.view(incident) }
     LaunchedEffect(Unit){SeismicClock.keep()}
+    LaunchedEffect(incident.id){SeismicUserLocation.ask(context)}
     val allCounties=remember(countyView) { SeismicWarningCounties.allFromProvider(countyView.values) }
     val eventKey="${incident.id}:${incident.serial}:$replay:$simulation"
     val frameNow=io.atmos.weather.ui.rememberDisplayWallClock(!reduce)
@@ -110,7 +111,10 @@ fun SeismicWarningOverlay(incident:EewIncident,replay:Boolean,userCounty:String?
     LaunchedEffect(eventKey) {if(simulation){delay(120_000);close()}}
     var now by remember(eventKey){mutableLongStateOf(SeismicClock.now())}
     LaunchedEffect(eventKey){while(true){delay(1000);now=SeismicClock.now()}}
-    val prediction=remember(incident,place,measuredNow,now/1000){SeismicLocalPrediction.resolve(incident,place,now)}
+    // What was once worked out for this earthquake stays on the page, also when it has been open for minutes.
+    val told0=remember(incident.id){arrayOfNulls<LocalEewPrediction>(1)}
+    val prediction=remember(incident,place,measuredNow,now/1000){SeismicLocalPrediction.resolve(incident,place,now).let{p->
+        val before=told0[0];if(p.arrivalAtMs!=null||before==null||incident.cancelled||place==null){told0[0]=p;p} else p.copy(intensity=p.intensity?:before.intensity,intensityOrigin=p.intensityOrigin?:before.intensityOrigin,arrivalAtMs=before.arrivalAtMs,arrivalOrigin=before.arrivalOrigin,arrivalReason=before.arrivalReason)}}
     val local=if(historical)estimate?.intensity else prediction.intensity
     val started=remember(incident.id){SeismicClock.now()}
     // Explicit arrivalAtMsByCounty takes precedence inside the resolver. New reports do
@@ -183,7 +187,7 @@ fun SeismicWarningOverlay(incident:EewIncident,replay:Boolean,userCounty:String?
                         Text(if(arrived)"大搖晃" else if(left==null)"大搖晃抵達時間" else "大搖晃還有",fontSize=if(tiny)15.sp else 17.sp,lineHeight=if(tiny)20.sp else 24.sp,fontWeight=FontWeight.Medium,color=ink,modifier=Modifier.fillMaxWidth())
                         BoxWithConstraints(Modifier.fillMaxWidth()){
                             val word=if(arrived)io.atmos.weather.ui.trd("已抵達") else left?.toString()?:"—"
-                            val most=if(left==null)40f else if(tiny)52f else if(short)78f else if(wide>=840.dp)150f else 118f;val signs=word.sumOf{if(it.code<128).60 else 1.02}.toFloat().coerceAtLeast(.6f)
+                            val most=if(left==null)40f else if(tiny)52f else if(arrived)(if(short)52f else 58f) else if(short)78f else if(wide>=840.dp)150f else 118f;val signs=word.sumOf{if(it.code<128).60 else 1.02}.toFloat().coerceAtLeast(.6f)
                             val unit=if(left!=null&&!arrived)46f else 0f
                             val big=minOf(most/scale,(maxWidth.value-unit)/(signs*scale)).coerceIn(20f,most)
                             Row(Modifier.iosHeartbeat(word,strong=arrival!=null&&arrival-now<=10_000),verticalAlignment=Alignment.Bottom){
@@ -192,6 +196,14 @@ fun SeismicWarningOverlay(incident:EewIncident,replay:Boolean,userCounty:String?
                                 if(left!=null&&!arrived)Text("秒",color=ink,fontSize=if(tiny)17.sp else 24.sp,fontWeight=FontWeight.Medium,modifier=Modifier.padding(start=9.dp,bottom=(big*.13f*scale).dp))
                             }
                         }
+                        // Never a bare word or a dash: what it means, and what it was worked out from.
+                        val said=when{
+                            left==null->if(place==null)null else io.atmos.weather.ui.trd(arrivalReason)
+                            arrived->{val since=((now-arrival!!)/1000).coerceAtLeast(0);val passed=io.atmos.weather.widgets.game.say("已經過 {n} 秒","n" to since)
+                                if(origin!=null&&arrival-origin<BLIND_MS)io.atmos.weather.ui.trd("震央很近，搖晃比警報更快到")+"\n"+passed else passed}
+                            else->null}
+                        if(said!=null&&!tiny)Text(said,color=ink,fontSize=15.sp,lineHeight=21.sp,fontWeight=FontWeight.Medium,modifier=Modifier.padding(top=4.dp).fillMaxWidth().testTag("seismic-warning-said"))
+                        SeismicUserLocation.age(place)?.takeIf{!tiny&&!historical}?.let{Text(it,color=soft,fontSize=14.sp,lineHeight=20.sp,modifier=Modifier.padding(top=2.dp).fillMaxWidth())}
                         if(place==null)Box(Modifier.padding(top=12.dp)){WarningLocationChoice{SeismicUserLocation.choose(context,it)}}
                     }
                     val on=ShakingInk.on(gradeInk)
@@ -274,6 +286,8 @@ fun SeismicWarningOverlay(incident:EewIncident,replay:Boolean,userCounty:String?
     return remember(values,measured,whose){io.atmos.weather.ui.trd(whose)+"；"+SeismicWarningCounties.counties.joinToString("；"){io.atmos.weather.ui.trd(it)+" "+(values[it]?.let{g->label(g)}?:"—")+if(it in measured)" "+io.atmos.weather.ui.trd("測站實測") else ""}}
 }
 /** 「臺灣東部海域」 of 「臺東縣政府東方 31.0 公里 (位於臺灣東部海域)」. */
+/** Sooner than this after the earthquake no warning can be out: the first stations must feel it and be read. */
+private const val BLIND_MS=8_000L
 internal fun shortEpicentre(raw:String):String=Regex("位於([^)）]+)").find(raw)?.groupValues?.get(1)?.trim()?:raw.substringBefore('（').substringBefore('(').substringBefore('·').trim().ifBlank{raw}
 
 /** The glass of the home page, on a page that has no picture behind it: light from above and a fine bright rim. */

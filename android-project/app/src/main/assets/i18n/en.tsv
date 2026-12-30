@@ -3419,6 +3419,7 @@
 63ee5ebd	Starlight fortune
 63f109f5	In 3 days
 63f5cbe2	Xiaomi / Redmi / POCO
+63f9e755	Based on your location {m} min ago
 63fc3c9c	Thunder drum hammer
 63fd4139	Safety & water
 63fe661f	Clock, date and the next few hours
@@ -5166,6 +5167,7 @@
 98a17456	Happy Lunar New Year · wishing you prosperity
 98ae6da9	Hsinchu East Gate (Yingxi Gate)
 98bb8425	Playing the current weather ambience
+98c57696	Based on your location {h} h ago
 98cdea38	; cool, keep warm
 98ceb029	The update is ready to install.
 98d97858	Witnesses of the rainbow
@@ -7217,6 +7219,7 @@ d227ddf0	Dreams
 d22aca92	Pressure discomfort
 d22b3ada	Station observations
 d236ab46	A child blows an enormous bubble with a whole afternoon inside.
+d237b50d	Fixed widgets and the buddy’s replies
 d23e74ed	Yesterday
 d23f15b6	Update ready; open the app to install
 d24525a1	Sensitive groups take care
@@ -7285,6 +7288,7 @@ d3ed2685	Open the envelope and out fly seven bubbles, every one of them laughing
 d4045b4b	Matsu stone houses
 d407a858	Hail can hurt people and cars; avoid open areas.
 d407bb11	When strong shaking arrives
+d4138502	{n} s since it arrived
 d4186af9	Pure white
 d4188bf9	{0}:{1} · tap to open the alarm screen
 d420399e	Stops in about {0} min
@@ -7673,6 +7677,7 @@ e004fa13	On the pawnbroker’s abacus every bead is a borrowed hour.
 e0059c64	“The truth is, I found it long ago. But once I said so, our road would be over.”
 e00bcfc5	Little bell
 e01fac07	Bond Lv.{0}
+e026f095	The epicentre is very close: the shaking came before the alert
 e028e0e1	Rain possible before dawn; take an umbrella.
 e0362b61	A tsunami is possible; follow local official information
 e036de51	Time for bed
@@ -8693,4 +8698,5 @@ ffe902dd	Moisture-wicking sports top, good for running and exercise
 fff2d17a	Muggy
 fff88966	Most likely around {time}.
 fffea963	The update is ready
+ffffabb7	Based on your location {d} days ago
 fffff591	Brow thickness

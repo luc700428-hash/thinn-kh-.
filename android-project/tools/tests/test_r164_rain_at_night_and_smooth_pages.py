@@ -131,13 +131,13 @@ class Words(unittest.TestCase):
     def test_the_release_notes_say_so_in_both_places(self):
         a = (ROOT / 'app/src/main/assets/current_release_notes.md').read_text(encoding='utf-8')
         self.assertEqual(a, (ROOT / 'tools/stable_maintenance_notes.md').read_text(encoding='utf-8'))
-        for line in ('- 修正半夜下大雨沒有通知，\n', '  勿擾時通知與音效照樣響，\n', '  修正小工具被壓扁變形，\n', '  並且抓了幾隻臭蟲\n'):
+        for line in ('- 修正半夜下大雨沒有通知，\n', '  勿擾時通知與音效照樣響，\n', '  修正小工具與夥伴說話，\n', '  並且抓了幾隻臭蟲\n'):
             self.assertIn(line, a)
 
     def test_new_words_are_in_every_language(self):
         import zlib
         words = ['手機為靜音，演練不會發出聲音', '開啟勿擾時，所有通知仍會響', '手機開勿擾時也要響', '半夜下雨一樣通知，手機開勿擾也照樣響',
-                 '修正半夜下大雨沒有通知', '勿擾時通知與音效照樣響', '修正小工具被壓扁變形', '降雨通知']
+                 '修正半夜下大雨沒有通知', '勿擾時通知與音效照樣響', '修正小工具與夥伴說話', '降雨通知']
         files = [f for f in sorted((ROOT / 'app/src/main/assets/i18n').glob('*.tsv')) if f.stem not in ('templates', 'zh-HK-words')]
         self.assertEqual(13, len(files))
         for f in files:
