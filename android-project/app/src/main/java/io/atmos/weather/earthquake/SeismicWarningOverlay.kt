@@ -2,8 +2,12 @@ package io.atmos.weather.earthquake
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import io.atmos.weather.ui.iosJellyPress
+import io.atmos.weather.ui.appleFace
 import androidx.compose.ui.graphics.graphicsLayer
 import io.atmos.weather.ui.GlassIconButton
 import io.atmos.weather.ui.iosHeartbeat
@@ -35,8 +39,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.compose.ui.draw.drawBehind
 
-/** Native warning sheet. County shading stays source-only; local model values are labeled.
- * Animated P/S rings remain illustrative and do not drive the independent S-arrival table.
+/** The warning page. What the source says comes first; what is worked out on the phone is called so.
+ * Countdown, rings and the wave on its way all ask [TaiwanWaves] and start from the same moment, on the
+ * corrected clock ([SeismicClock]). Nothing is shown that is not known: a dash stands for it.
  */
 @Composable
 fun SeismicWarningOverlay(incident:EewIncident,replay:Boolean,userCounty:String?,onClose:()->Unit,
@@ -58,8 +63,10 @@ fun SeismicWarningOverlay(incident:EewIncident,replay:Boolean,userCounty:String?
     val abroad=incident.localGrade!=null
     val county=if(abroad)"目前位置" else (place?.name?:userCounty).orEmpty().replace('台','臺')
     // Source county values, or (when the source sent none) the labelled local estimate.
-    val countyView=remember(incident) { SeismicCountyEstimate.view(incident) }
-    val allCounties=remember(incident) { SeismicWarningCounties.allFromProvider(countyView.values) }
+    val measuredNow by ShakingLive.found.collectAsState()
+    val countyView=remember(incident,measuredNow) { SeismicCountyEstimate.view(incident) }
+    LaunchedEffect(Unit){SeismicClock.keep()}
+    val allCounties=remember(countyView) { SeismicWarningCounties.allFromProvider(countyView.values) }
     val eventKey="${incident.id}:${incident.serial}:$replay:$simulation"
     val frameNow=io.atmos.weather.ui.rememberDisplayWallClock(!reduce)
     // A true incident plays a bounded looping alert tone and one descriptive spoken warning.
@@ -101,143 +108,193 @@ fun SeismicWarningOverlay(incident:EewIncident,replay:Boolean,userCounty:String?
         onDispose {lifecycle.lifecycle.removeObserver(observer)}
     }
     LaunchedEffect(eventKey) {if(simulation){delay(120_000);close()}}
-    var now by remember(eventKey){mutableLongStateOf(System.currentTimeMillis())}
-    LaunchedEffect(eventKey){while(true){delay(1000);now=System.currentTimeMillis()}}
-    val prediction=remember(incident,place,now/1000){SeismicLocalPrediction.resolve(incident,place,now)}
+    var now by remember(eventKey){mutableLongStateOf(SeismicClock.now())}
+    LaunchedEffect(eventKey){while(true){delay(1000);now=SeismicClock.now()}}
+    val prediction=remember(incident,place,measuredNow,now/1000){SeismicLocalPrediction.resolve(incident,place,now)}
     val local=if(historical)estimate?.intensity else prediction.intensity
-    val started=remember(incident.id){System.currentTimeMillis()}
+    val started=remember(incident.id){SeismicClock.now()}
     // Explicit arrivalAtMsByCounty takes precedence inside the resolver. New reports do
     // not reset a locally calculated arrival: it is anchored to the earthquake origin.
     val arrival=if(historical)estimate?.let{started+(it.arrivalSeconds*1000).toLong()} else prediction.arrivalAtMs
-    val arrivalText=if(historical)arrival?.let{if(it<=now)"已抵達" else "${kotlin.math.ceil((it-now)/1000.0).toInt()} s"}?:"—" else prediction.arrivalText(now)
-    val intensity=local?.let{if(it.contains("以上"))it.replace("級"," 級") else "${SeismicDisplayFormat.symbol(it)} 級"}?:"—"
     val intensityReason=if(historical)if(estimate==null)"請選擇所在地" else "本機模型估算 · 僅供演練" else prediction.intensityReason
-    val arrivalReason=if(historical)"模型示意 · 非官方預測" else prediction.arrivalReason
+    val arrivalReason=if(historical)"本機模型估算 · 僅供演練" else prediction.arrivalReason
     val title=if(historical)"臺灣 921 大地震演練" else if(simulation)"地震演練" else if(replay)"歷史地震演練" else "緊急地震速報"
     val notice=if(historical)"1999/09/21 歷史情境 · 非即時警報" else if(simulation)"虛構情境 · 並非真實速報" else if(replay)"過去事件回放 · 非即時警報" else "${incident.source} · 第 ${incident.serial} 報"
-    val intensityLabel=when{
-        historical->"本機震度估算"
-        prediction.intensityOrigin==PredictionOrigin.LOCAL_MODEL->"本機預估震度"
-        else->"預估震度"
-    }
-    val arrivalLabel=when{
-        historical->"演練示意倒數"
-        prediction.arrivalOrigin==PredictionOrigin.LOCAL_MODEL->"本機估算抵達"
-        else->"預估抵達"
-    }
-    // DPIP-style reading aids: the local grade in its CWA colour, and one plain-words line each
-    // for how hard it will shake and what to do before / after the waves arrive.
+    // Said plainly whose number it is: the source's own, or worked out on the phone.
+    val told=if(historical||prediction.intensityOrigin==PredictionOrigin.LOCAL_MODEL)"推算震度" else "預估震度"
     val localGrade=local?.replace("以上","")?.removeSuffix("級")?.trim()?.takeIf{it.isNotBlank()&&it!="—"}
     val rank=localGrade?.let{maxOf(CwaEarthquakeParser.intensityRank(it),it.firstOrNull()?.digitToIntOrNull()?:0)}?:-1
-    val shaking=when{rank>=5->"劇烈搖晃";rank==4->"強烈搖晃";rank==3->"明顯搖晃";rank in 1..2->"輕微搖晃";else->""}
+    val shaking=when{rank>=5->"劇烈搖晃";rank==4->"強烈搖晃";rank==3->"明顯搖晃";rank in 1..2->"輕微搖晃";rank==0->"幾乎沒感覺";else->""}
     val arrived=arrival!=null&&arrival<=now
-    val arrivalAdvice=if(arrived)"持續掩護到搖晃停止" else if(arrival!=null)"抵達前就近掩護" else ""
-    val maximum=if(historical)"7 級" else incident.maximumIntensity?.let{"${SeismicDisplayFormat.symbol(it)} 級"}?:"—"
-    val issued=if(historical)"1999/09/21 01:47:15.9" else java.time.Instant.ofEpochMilli(incident.issuedAtMs)
-        .atZone(java.time.ZoneId.of("Asia/Taipei")).format(java.time.format.DateTimeFormatter.ofPattern("MM/dd HH:mm:ss"))
-    // Staged entrance (iOS sheet style): the aura first, then the two big readings, the facts and the map,
-    // each on its own spring. Drawn as layer offsets only, so the layout never moves.
+    val left=arrival?.let{kotlin.math.ceil((it-now)/1000.0).toInt().coerceAtLeast(0)}
+    // The source's maximum, or the highest of the calculated counties, which is then called calculated.
+    val sourceMaximum=if(historical)"7" else incident.maximumIntensity
+    val maximum=sourceMaximum?:countyView.values.values.maxByOrNull{SeismicAlertThreshold.grades.indexOf(it)}
+    val maximumLabel=if(historical)"歷史最大" else if(sourceMaximum!=null||!countyView.estimated)"最大震度" else "推算最大"
+    val issued=java.time.Instant.ofEpochMilli(incident.issuedAtMs)
+        .atZone(java.time.ZoneId.of("Asia/Taipei")).format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss"))
+    // When the ground broke, on the clock the page draws by: rings, wave and countdown all start from it.
+    val origin=if(historical)started else incident.originAtMs?.takeIf{incident.depthKm!=null}
+    val away=place?.let{p->val la=incident.latitude;val lo=incident.longitude;if(la==null||lo==null)null else SeismicWavePhysics.epicentralKm(la,lo,p.lat,p.lon)}
+    val depth=incident.depthKm?:10.0
+    val taiwan=TaiwanWaves.near(incident.latitude,incident.longitude)
+    /** How far of its way to the person a wave has come. */
+    fun come(at:Long,s:Boolean):Float{if(arrival!=null&&at>=arrival)return 1f;val km=away?:return 0f;val o=origin?:return 0f;return if(km<1.0)1f else (TaiwanWaves.reach((at-o)/1000.0,depth,s,taiwan)/km).toFloat().coerceIn(0f,1f)}
+    // Said to have arrived, by the source or by the countdown, it is here: the wave does not tell another story.
+    val remaining=if(arrived)0.0 else if(away==null||origin==null)null else (away-TaiwanWaves.reach((now-origin)/1000.0,depth,true,taiwan)).coerceAtLeast(0.0)
+    val dark=palette.background.luminance()<.5f
+    val ink=if(dark)Color.White else Color(0xFF16232E);val soft=ink.copy(alpha=if(dark).68f else .70f)
+    val gradeInk=ShakingInk.grade(localGrade,dark=false).let{if(localGrade==null)Color(0xFF6B7480) else ShakingInk.grade(localGrade,dark=true)}
     val stages=remember(eventKey){List(4){androidx.compose.animation.core.Animatable(if(reduce)1f else 0f)}}
     LaunchedEffect(eventKey){
-        if(!reduce)stages.forEachIndexed{i,a->launch{delay(70L*i);a.animateTo(1f,androidx.compose.animation.core.spring(.78f,260f))}}
+        if(!reduce)stages.forEachIndexed{i,a->launch{delay(70L*i);a.animateTo(1f,androidx.compose.animation.core.spring(.82f,300f))}}
     }
-    fun Modifier.stage(i:Int)=graphicsLayer{val v=stages[i].value;alpha=v.coerceIn(0f,1f);translationY=(1f-v)*28.dp.toPx();val k=.94f+.06f*v;scaleX=k;scaleY=k}
-    // The countdown ring: the share of the travel time still to go.
-    val ringStart=incident.originAtMs?:started
-    val ringLeft=arrival?.let{a->if(a<=now)0f else ((a-frameNow.value).toFloat()/(a-ringStart).coerceAtLeast(1L)).coerceIn(0f,1f)}
+    fun Modifier.stage(i:Int)=graphicsLayer{val v=stages[i].value;alpha=v.coerceIn(0f,1f);translationY=(1f-v)*22.dp.toPx()}
     Dialog(onDismissRequest=onClose,properties=DialogProperties(dismissOnClickOutside=false,usePlatformDefaultWidth=false,decorFitsSystemWindows=false),adaptiveContentWidth=null){
-        io.atmos.weather.ui.AdaptiveWindowProvider(Modifier.background(palette.background)){
-        io.atmos.weather.ui.AdaptivePageFrame(maxContentWidth=1280.dp){
-        BoxWithConstraints(Modifier.fillMaxSize().background(palette.background).drawBehind{
-            // A glow in the warning colour behind the readings; a live warning's glow breathes.
-            val breath=if(reduce||replay||simulation).6f else .5f+.5f*kotlin.math.sin((frameNow.value%2200L)/2200f*6.2832f)
-            val c=androidx.compose.ui.geometry.Offset(size.width*.5f,size.height*.08f)
-            val r=size.maxDimension*.7f
-            drawCircle(androidx.compose.ui.graphics.Brush.radialGradient(listOf(accent.copy(alpha=(.16f+.12f*breath)*stages[0].value),Color.Transparent),c,r),r,c)
+        io.atmos.weather.ui.AdaptiveWindowProvider(Modifier.background(if(dark)Color.Black else Color(0xFFF4F8FB))){
+        BoxWithConstraints(Modifier.fillMaxSize().drawBehind{
+            // The colour of the shaking that is coming lies over the top of the page, brightest behind its number.
+            drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(if(dark)listOf(Color.Black,Color.Black) else listOf(Color(0xFFFBFCFE),Color(0xFFE6EFF6))))
+            val glow=stages[0].value.coerceIn(0f,1f);val high=size.minDimension.coerceAtMost(size.height)*.86f
+            drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(0f to gradeInk.copy(alpha=(if(dark).17f else .30f)*glow),1f to Color.Transparent,endY=high))
+            drawRect(androidx.compose.ui.graphics.Brush.radialGradient(0f to gradeInk.copy(alpha=(if(dark).26f else .34f)*glow),.55f to gradeInk.copy(alpha=(if(dark).09f else .12f)*glow),1f to Color.Transparent,
+                center=androidx.compose.ui.geometry.Offset(minOf(size.width*.84f,330.dp.toPx()),170.dp.toPx()),radius=320.dp.toPx()))
         }.statusBarsPadding().navigationBarsPadding()){
-            val sideBySide=maxWidth>maxHeight*1.15f
-            val shortLandscape=sideBySide&&maxHeight<520.dp
-            val tight=maxHeight<760.dp||LocalDensity.current.fontScale>1.3f
-            val gap=if(tight)4.dp else 8.dp
-            val facts:@Composable (Modifier)->Unit={modifier->
-                Row(modifier.testTag("seismic-warning-facts").clip(RoundedCornerShape(20.dp)).background(palette.surface)
-                    .padding(horizontal=10.dp,vertical=6.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)){
-                    WarningStatistic("規模",SeismicDisplayFormat.magnitude(incident.magnitude),Modifier.weight(1f))
-                    WarningStatistic("深度",SeismicDisplayFormat.depth(incident.depthKm),Modifier.weight(1f))
-                    WarningStatistic(if(historical)"歷史最大" else "來源最大",maximum,Modifier.weight(1f))
+            val wide=maxWidth;val tall=maxHeight;val scale=LocalDensity.current.fontScale
+            val sideBySide=wide>tall*1.15f||wide>=840.dp&&wide>tall*.95f
+            val short=tall<(if(sideBySide)430 else 700).dp||scale>1.25f&&tall<(if(sideBySide)560 else 860).dp
+            val tiny=tall<(if(sideBySide)350 else 600).dp||scale>=1.4f&&tall<(if(sideBySide)480 else 800).dp
+            val gap=if(tiny&&sideBySide)4.dp else if(short)8.dp else 14.dp;val side=16.dp
+            val sheet=Modifier.fillMaxWidth().warningGlass(dark,24.dp)
+            val header:@Composable ()->Unit={
+                Row(Modifier.fillMaxWidth().padding(start=8.dp,top=if(short)4.dp else 8.dp),verticalAlignment=Alignment.CenterVertically){
+                    val mark=if(replay||simulation)palette.tertiary else Color(0xFFFF4B4B)
+                    Box(Modifier.size(17.dp).drawBehind{val b=if(reduce||replay||simulation).6f else .5f+.5f*kotlin.math.sin((frameNow.value%1300L)/1300f*6.2832f);drawCircle(mark.copy(alpha=.14f+.16f*b),size.minDimension/2);drawCircle(mark,4.6.dp.toPx())})
+                    Column(Modifier.weight(1f).padding(start=10.dp,end=10.dp)){
+                        Text(title,fontSize=18.sp,lineHeight=24.sp,fontWeight=FontWeight.SemiBold,color=ink,modifier=Modifier.fillMaxWidth())
+                        Text(if(historical)notice else "$notice · $issued",fontSize=14.sp,lineHeight=19.sp,color=if(simulation||replay)(if(dark)Color(0xFFFFC46B) else Color(0xFF9A4D00)) else soft,modifier=Modifier.fillMaxWidth())
+                    }
+                    GlassIconButton(onClick=onClose){Icon(Icons.Rounded.Close,io.atmos.weather.ui.trd("關閉速報"),tint=ink)}
                 }
             }
-            Column(Modifier.fillMaxSize().graphicsLayer{alpha=reveal;scaleX=reveal;scaleY=reveal}.testTag("seismic-warning-summary")){
-                Row(Modifier.fillMaxWidth().padding(start=14.dp,end=14.dp,top=6.dp,bottom=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
-                    Box(Modifier.size(12.dp).graphicsLayer{val b=if(reduce||replay||simulation)1f else .55f+.45f*kotlin.math.sin((frameNow.value%1100L)/1100f*6.2832f);alpha=b;scaleX=.8f+.2f*b;scaleY=.8f+.2f*b}
-                        .clip(androidx.compose.foundation.shape.CircleShape).background(accent))
-                    Column(Modifier.weight(1f)){
-                        Text(title,fontSize=18.sp,lineHeight=23.sp,fontWeight=FontWeight.Bold,color=palette.onSurface,modifier=Modifier.fillMaxWidth())
-                        Text(notice,fontSize=14.sp,lineHeight=18.sp,color=if(simulation||replay)palette.tertiary else palette.onSurfaceVariant,modifier=Modifier.fillMaxWidth())
-                    }
-                    if(shortLandscape)facts(Modifier.weight(1f))
-                    GlassIconButton(onClick=onClose){Icon(Icons.Rounded.Close,io.atmos.weather.ui.trd("關閉速報"),tint=palette.onSurface)}
-                }
-                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(horizontal=14.dp)){
-                    val summary:@Composable (Modifier)->Unit={modifier->
-                        Column(modifier.testTag("seismic-leading-pane"),verticalArrangement=Arrangement.spacedBy(gap)){
-                            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
-                                Text(county.ifBlank{"請選擇所在地"},color=palette.onSurfaceVariant,fontSize=14.sp,lineHeight=19.sp,modifier=Modifier.weight(1f))
-                                if(place==null)WarningLocationChoice{SeismicUserLocation.choose(context,it)}
+            val hero:@Composable ()->Unit={
+                Row(Modifier.fillMaxWidth().stage(1).testTag("seismic-leading-pane"),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically){
+                    Column(Modifier.weight(1f).padding(start=8.dp).semantics{contentDescription=io.atmos.weather.ui.trd("大搖晃還有")+" "+(left?.let{if(arrived)io.atmos.weather.ui.trd("已抵達") else "$it s"}?:"—")+"；"+io.atmos.weather.ui.trd(arrivalReason)},verticalArrangement=Arrangement.Center){
+                        Text(if(arrived)"大搖晃" else if(left==null)"大搖晃抵達時間" else "大搖晃還有",fontSize=if(tiny)15.sp else 17.sp,lineHeight=if(tiny)20.sp else 24.sp,fontWeight=FontWeight.Medium,color=ink,modifier=Modifier.fillMaxWidth())
+                        BoxWithConstraints(Modifier.fillMaxWidth()){
+                            val word=if(arrived)io.atmos.weather.ui.trd("已抵達") else left?.toString()?:"—"
+                            val most=if(left==null)40f else if(tiny)52f else if(short)78f else if(wide>=840.dp)150f else 118f;val signs=word.sumOf{if(it.code<128).60 else 1.02}.toFloat().coerceAtLeast(.6f)
+                            val unit=if(left!=null&&!arrived)46f else 0f
+                            val big=minOf(most/scale,(maxWidth.value-unit)/(signs*scale)).coerceIn(20f,most)
+                            Row(Modifier.iosHeartbeat(word,strong=arrival!=null&&arrival-now<=10_000),verticalAlignment=Alignment.Bottom){
+                                Text(word,color=ink,fontSize=big.sp,lineHeight=(big*1.02f).sp,fontWeight=FontWeight.Medium,letterSpacing=if(word.length>1&&word[0].code<128)(-.045f*big).sp else 0.sp,maxLines=1,softWrap=false,modifier=Modifier.width(IntrinsicSize.Max).testTag("seismic-warning-seconds"),
+                                    style=androidx.compose.ui.text.TextStyle(fontFeatureSettings="tnum"))
+                                if(left!=null&&!arrived)Text("秒",color=ink,fontSize=if(tiny)17.sp else 24.sp,fontWeight=FontWeight.Medium,modifier=Modifier.padding(start=9.dp,bottom=(big*.13f*scale).dp))
                             }
-                            BoxWithConstraints(Modifier.fillMaxWidth()){
-                                val cellWidth=(maxWidth.value-8f)/2f
-                                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                                    WarningHero(intensityLabel,intensity,if(tight)"" else shaking,accent,Modifier.weight(1f).fillMaxHeight().stage(1).semantics{contentDescription=io.atmos.weather.ui.trd("$intensityLabel $intensity；$intensityReason")},tight,cellWidth,
-                                        fill=localGrade?.let{SeismicIntensityColors.color(it)})
-                                    WarningHero(arrivalLabel,arrivalText,if(tight)"" else arrivalAdvice,if(arrived)palette.error else if(replay||simulation)palette.primary
-                                        else if(palette.background.luminance()<.5f)Color(0xFFFFA94D) else Color(0xFFC2410C),Modifier.weight(1f).fillMaxHeight().stage(1)
-                                        .iosHeartbeat(arrivalText,strong=arrival!=null&&arrival-now<=10_000).semantics{contentDescription=io.atmos.weather.ui.trd("$arrivalLabel $arrivalText；$arrivalReason")},tight,cellWidth,ring=ringLeft)
-                                }
-                            }
-                            if(!shortLandscape)facts(Modifier.fillMaxWidth().stage(2))
-                            Text(SeismicDisplayFormat.location(incident.epicenter),fontSize=14.sp,lineHeight=19.sp,fontWeight=FontWeight.Medium,color=palette.onSurface,modifier=Modifier.fillMaxWidth())
-                            // Shaking at the user's own places (家 / 公司), when they are set.
-                            val placesLine=remember(incident,now/1000){if(simulation||replay)null else SeismicCare.placesLine(context,incident,now)}
-                            if(placesLine!=null&&!tight)Text(placesLine,fontSize=14.sp,lineHeight=19.sp,fontWeight=FontWeight.SemiBold,
-                                color=palette.primary,maxLines=2,modifier=Modifier.fillMaxWidth().testTag("seismic-warning-places"))
-                            if(!shortLandscape)Text(issued+if(historical)" · 舊制" else " · 第 ${incident.serial} 報",fontSize=14.sp,lineHeight=18.sp,color=palette.onSurfaceVariant,modifier=Modifier.fillMaxWidth())
                         }
+                        if(place==null)Box(Modifier.padding(top=12.dp)){WarningLocationChoice{SeismicUserLocation.choose(context,it)}}
                     }
-                    val abroadRegion=if(!abroad||incident.latitude==null||incident.longitude==null)null
-                        else if(incident.id.startsWith("jma-"))AbroadEew.Region.JAPAN
-                        else if(incident.id.startsWith("emsc-")||incident.id.startsWith("metmy-"))AbroadEew.Region.MALAYSIA else null
-                    val map:@Composable (Modifier)->Unit={modifier->
-                        if(abroadRegion!=null)AbroadWarningMap(incident,abroadRegion,frameNow,modifier.stage(3).testTag("seismic-inspector-pane"))
-                        else if(!abroad)SeismicWarningMap(incident,if(historical)ChiChi921.historicalCountyMaxima else countyView.values,
-                            place,historical,frameNow,modifier.stage(3).testTag("seismic-inspector-pane"),compact=true,simulation=simulation,estimated=!historical&&countyView.estimated&&countyView.values.isNotEmpty(),
-                            subtitle=if(shortLandscape)issued else null)
-                    }
-                    if(sideBySide){
-                        Row(Modifier.fillMaxSize(),horizontalArrangement=Arrangement.spacedBy(12.dp)){
-                            summary(Modifier.weight(1f));map(Modifier.weight(1.2f).fillMaxHeight())
+                    val on=ShakingInk.on(gradeInk)
+                    Column(Modifier.width((if(tiny)104f else 120f).dp*scale.coerceIn(1f,1.35f)).iosHeartbeat(localGrade,strong=true).warningTile(gradeInk,dark).padding(horizontal=8.dp,vertical=if(tiny)5.dp else if(short)8.dp else 12.dp)
+                        .semantics(mergeDescendants=false){contentDescription=io.atmos.weather.ui.trd(told)+" "+label(localGrade)+"；"+io.atmos.weather.ui.trd(intensityReason)},horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){
+                        Text(county.ifBlank{"請選擇所在地"},color=on,fontSize=14.sp,lineHeight=18.sp,fontWeight=FontWeight.Medium,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth())
+                        Text(told,color=on.copy(alpha=.86f),fontSize=14.sp,lineHeight=18.sp,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth())
+                        val g=label(localGrade);val number=if(tiny)34f else if(short)44f else 58f
+                        Row(verticalAlignment=Alignment.Bottom){
+                            Text(g.take(1),color=on,fontSize=(number/scale.coerceAtLeast(1f)).sp,lineHeight=(number*1.08f/scale.coerceAtLeast(1f)).sp,fontWeight=FontWeight.SemiBold,maxLines=1,softWrap=false,modifier=Modifier.width(IntrinsicSize.Max).testTag("seismic-warning-grade"))
+                            if(localGrade!=null)Text(if(g.length>1)g.drop(1) else if(local?.contains("以上")==true)"級以上" else "級",color=on,fontSize=(if(g.length>1)17f else 19f).div(scale.coerceAtLeast(1f)).coerceAtLeast(14f).sp,fontWeight=FontWeight.SemiBold,modifier=Modifier.padding(start=4.dp,bottom=(number*.13f).dp))
                         }
-                    }else{
-                        Column(Modifier.fillMaxSize(),verticalArrangement=Arrangement.spacedBy(gap)){
-                            summary(Modifier.fillMaxWidth());map(Modifier.fillMaxWidth().weight(1f))
-                        }
+                        if(shaking.isNotEmpty()&&!tiny)Text(shaking,color=on,fontSize=15.sp,lineHeight=20.sp,fontWeight=FontWeight.SemiBold,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth())
                     }
                 }
-                Row(Modifier.fillMaxWidth().background(palette.surface).drawBehind{drawRect(accent,size=androidx.compose.ui.geometry.Size(size.width,2.dp.toPx()))}.padding(horizontal=14.dp,vertical=8.dp),
+            }
+            val wave:@Composable ()->Unit={
+                // Only with a known place and moment is there a way to show; nothing is drawn for show.
+                if(away!=null&&origin!=null)Column(sheet.stage(2).padding(bottom=if(short)6.dp else 10.dp)){
+                    WaveOnItsWay({come(frameNow.value,true)},{come(frameNow.value,false)},dark,reduce,frameNow,Modifier.fillMaxWidth().height(if(short)36.dp else 46.dp))
+                    Row(Modifier.fillMaxWidth().padding(horizontal=20.dp),verticalAlignment=Alignment.CenterVertically){
+                        if((remaining?:0.0)>0.0){Text("大搖晃離你",color=soft,fontSize=14.sp,lineHeight=20.sp);Text("%.0f km".format(java.util.Locale.ROOT,remaining),color=ink,fontSize=16.sp,lineHeight=20.sp,fontWeight=FontWeight.SemiBold,modifier=Modifier.padding(start=7.dp).weight(1f))}
+                        else Text("持續掩護到搖晃停止",color=ink,fontSize=15.sp,lineHeight=20.sp,fontWeight=FontWeight.SemiBold,modifier=Modifier.weight(1f))
+                        Text("你",color=soft,fontSize=14.sp,lineHeight=20.sp)
+                    }
+                }
+                val placesLine=remember(incident,now/1000){if(simulation||replay)null else SeismicCare.placesLine(context,incident,now)}
+                if(placesLine!=null&&!short)Text(placesLine,fontSize=14.sp,lineHeight=20.sp,fontWeight=FontWeight.SemiBold,color=ink,maxLines=2,modifier=Modifier.fillMaxWidth().padding(horizontal=8.dp).testTag("seismic-warning-places"))
+            }
+            val facts:@Composable ()->Unit={
+                Row(sheet.stage(3).testTag("seismic-warning-facts").height(IntrinsicSize.Min).padding(horizontal=6.dp,vertical=if(tiny)4.dp else if(short)7.dp else 11.dp),verticalAlignment=Alignment.CenterVertically){
+                    @Composable fun rule()=Box(Modifier.width(.8.dp).fillMaxHeight().background(ink.copy(alpha=.13f)))
+                    WarningFact("規模",SeismicDisplayFormat.magnitude(incident.magnitude).removePrefix("M "),ink,soft,Modifier.weight(1f));rule()
+                    WarningFact("深度",SeismicDisplayFormat.depth(incident.depthKm),ink,soft,Modifier.weight(1.1f));rule()
+                    WarningFact(maximumLabel,label(maximum),ink,soft,Modifier.weight(1.1f))
+                    // The map beside it shows where; there is no room to write it on a low screen with large letters.
+                    if(!(sideBySide&&tiny)){rule();WarningFact("震央",shortEpicentre(incident.epicenter),ink,soft,Modifier.weight(1.35f))}
+                }
+            }
+            val abroadRegion=if(!abroad||incident.latitude==null||incident.longitude==null)null
+                else if(incident.id.startsWith("jma-"))AbroadEew.Region.JAPAN
+                else if(incident.id.startsWith("emsc-")||incident.id.startsWith("metmy-"))AbroadEew.Region.MALAYSIA else null
+            val map:@Composable (Modifier)->Unit={modifier->
+                if(abroadRegion!=null)AbroadWarningMap(incident,abroadRegion,frameNow,modifier.stage(2).testTag("seismic-inspector-pane"))
+                else if(!abroad){val values=if(historical)ChiChi921.historicalCountyMaxima
+                        // Calculated for every county: one that is left out has been found to feel nothing. A source that leaves one out says nothing about it.
+                        else if(countyView.estimated&&countyView.values.isNotEmpty())SeismicWarningCounties.counties.associateWith{countyView.values[it]?:"0"} else countyView.values
+                    Box(modifier.stage(2).testTag("seismic-inspector-pane")){
+                        SeismicWarningIsland(incident,values,place,county,origin,dark,reduce,frameNow,islandWords(values,historical,simulation,!historical&&countyView.estimated,countyView.measured),Modifier.fillMaxSize())
+                    }}
+            }
+            val action:@Composable ()->Unit={
+                Row(Modifier.fillMaxWidth().padding(top=2.dp,bottom=if(tiny&&sideBySide)4.dp else if(short)8.dp else 14.dp).warningAlarm(if(simulation||replay)Color(0xFF3D6FD8) else Color(0xFFDE3340),dark).heightIn(min=if(short)54.dp else 62.dp).padding(start=24.dp,end=8.dp,top=6.dp,bottom=6.dp),
                     verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){
-                    Text("趴下 · 掩護 · 穩住",fontSize=16.sp,lineHeight=22.sp,fontWeight=FontWeight.Bold,color=palette.onSurface,modifier=Modifier.weight(1f).padding(end = 10.dp))
-                    Button(onClick=onClose,modifier=Modifier.width(((if(simulation||replay)4 else 3)*14f*LocalDensity.current.fontScale+44f).dp).heightIn(min=48.dp).testTag("seismic-warning-dismiss")
-                        .semantics{contentDescription=io.atmos.weather.ui.trd(if(simulation)"結束模擬演練" else if(replay)"結束歷史回放" else "我已採取避難措施")},
-                        colors=ButtonDefaults.buttonColors(containerColor=if(simulation||replay)palette.primary else palette.error,contentColor=if(simulation||replay)palette.onPrimary else palette.onError)){
-                        Text(if(simulation||replay)"結束演練" else "已避難",fontSize=14.sp,lineHeight=22.sp,fontWeight=FontWeight.SemiBold,
-                            textAlign=TextAlign.Center,maxLines=1,softWrap=false,modifier=Modifier.fillMaxWidth())
+                    Text("趴下 · 掩護 · 穩住",fontSize=18.sp,lineHeight=23.sp,fontWeight=FontWeight.SemiBold,color=Color.White,modifier=Modifier.weight(1f))
+                    val tone=if(simulation||replay)Color(0xFF1F4799) else Color(0xFFB0182A)
+                    Box(Modifier.heightIn(min=if(short)44.dp else 50.dp).iosJellyPress().appleFace(Color.White,dark=false)
+                        .clickable(role=androidx.compose.ui.semantics.Role.Button,onClick=onClose).testTag("seismic-warning-dismiss")
+                        .semantics{contentDescription=io.atmos.weather.ui.trd(if(simulation)"結束模擬演練" else if(replay)"結束歷史回放" else "我已採取避難措施")}.padding(horizontal=19.dp,vertical=8.dp),contentAlignment=Alignment.Center){
+                        Text(if(simulation||replay)"結束演練" else "我安全了",fontSize=16.sp,lineHeight=21.sp,fontWeight=FontWeight.SemiBold,color=tone,textAlign=TextAlign.Center,modifier=Modifier.width(IntrinsicSize.Max))
                     }
                 }
             }
-        }
+            Box(Modifier.fillMaxSize().graphicsLayer{alpha=reveal;scaleX=reveal;scaleY=reveal}.testTag("seismic-warning-summary"),contentAlignment=Alignment.TopCenter){
+                if(sideBySide)Row(Modifier.fillMaxSize().widthIn(max=1280.dp).padding(horizontal=if(wide>=840.dp)24.dp else side),horizontalArrangement=Arrangement.spacedBy(18.dp)){
+                    Column(Modifier.weight(1f).fillMaxHeight(),verticalArrangement=Arrangement.spacedBy(gap)){header();Column(Modifier.weight(1f).fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(gap,Alignment.CenterVertically)){hero();if(!short)wave();facts()};action()}
+                    map(Modifier.weight(1.15f).fillMaxHeight().padding(vertical=10.dp))
+                }else Column(Modifier.fillMaxSize().widthIn(max=640.dp).padding(horizontal=side),verticalArrangement=Arrangement.spacedBy(gap)){
+                    header();hero();if(!tiny)wave();map(Modifier.fillMaxWidth().weight(1f));facts();action()
+                }
+            }
         }
         }
     }
+}
+
+/** What the map says to someone who cannot see it: whose numbers they are, and every county. */
+@Composable private fun islandWords(values:Map<String,String>,historical:Boolean,simulation:Boolean,estimated:Boolean,measured:Set<String>):String{
+    val whose=if(historical)"縣市歷史震度 · 舊制" else if(simulation)"演練情境震度（虛構）" else if(estimated)"縣市震度推算" else "來源縣市預估震度"
+    return remember(values,measured,whose){io.atmos.weather.ui.trd(whose)+"；"+SeismicWarningCounties.counties.joinToString("；"){io.atmos.weather.ui.trd(it)+" "+(values[it]?.let{g->label(g)}?:"—")+if(it in measured)" "+io.atmos.weather.ui.trd("測站實測") else ""}}
+}
+/** 「臺灣東部海域」 of 「臺東縣政府東方 31.0 公里 (位於臺灣東部海域)」. */
+internal fun shortEpicentre(raw:String):String=Regex("位於([^)）]+)").find(raw)?.groupValues?.get(1)?.trim()?:raw.substringBefore('（').substringBefore('(').substringBefore('·').trim().ifBlank{raw}
+
+/** The glass of the home page, on a page that has no picture behind it: light from above and a fine bright rim. */
+@Composable private fun Modifier.warningGlass(dark:Boolean,corner:androidx.compose.ui.unit.Dp):Modifier{
+    val shape=RoundedCornerShape(corner)
+    return (if(dark)this else shadow(10.dp,shape,ambientColor=Color(0x40335773),spotColor=Color(0x40335773))).clip(shape)
+        .background(androidx.compose.ui.graphics.Brush.verticalGradient(if(dark)listOf(Color(0x29FFFFFF),Color(0x14FFFFFF)) else listOf(Color(0xFFFFFFFF),Color(0xEEF9FBFD))))
+        .border(.8.dp,androidx.compose.ui.graphics.Brush.verticalGradient(if(dark)listOf(Color(0x73FFFFFF),Color(0x1FFFFFFF),Color(0x38FFFFFF)) else listOf(Color.White,Color(0x1A335773))),shape)
+}
+/** The grade: a lit tile in its colour. */
+@Composable private fun Modifier.warningTile(fill:Color,dark:Boolean):Modifier{
+    val shape=RoundedCornerShape(30.dp);val light=androidx.compose.ui.graphics.lerp(fill,Color.White,.42f);val deep=androidx.compose.ui.graphics.lerp(fill,Color(0xFFE05A00),.16f)
+    return shadow(if(dark)22.dp else 14.dp,shape,ambientColor=fill,spotColor=fill).clip(shape).drawBehind{
+        drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(androidx.compose.ui.graphics.lerp(fill,Color.White,.16f),deep)))
+        drawRect(androidx.compose.ui.graphics.Brush.radialGradient(listOf(light,light.copy(alpha=0f)),center=androidx.compose.ui.geometry.Offset(size.width*.3f,0f),radius=size.width*.95f))
+    }.border(1.dp,androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xCCFFFFFF),Color(0x26FFFFFF))),shape)
+}
+@Composable private fun Modifier.warningAlarm(fill:Color,dark:Boolean):Modifier{
+    val shape=RoundedCornerShape(50)
+    return shadow(if(dark)18.dp else 12.dp,shape,ambientColor=fill,spotColor=fill).clip(shape).background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(androidx.compose.ui.graphics.lerp(fill,Color.White,.13f),androidx.compose.ui.graphics.lerp(fill,Color.Black,.12f))))
+        .border(1.dp,androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0x99FFFFFF),Color(0x1AFFFFFF))),shape)
 }
 
 @Composable private fun WarningLocationChoice(onChoose:(String)->Unit){
@@ -252,48 +309,10 @@ fun SeismicWarningOverlay(incident:EewIncident,replay:Boolean,userCounty:String?
         }
     }
 }
-@Composable private fun WarningPlate(compact:Boolean=false,content:@Composable ColumnScope.()->Unit){
-    val p=MaterialTheme.colorScheme
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(p.surface).border(1.dp,p.outlineVariant.copy(alpha=.5f),RoundedCornerShape(24.dp)).padding(if(compact)12.dp else 16.dp),verticalArrangement=Arrangement.spacedBy(8.dp),content=content)
-}
-@Composable private fun WarningHero(label:String,value:String,caption:String,accent:Color,modifier:Modifier,tight:Boolean,width:Float,fill:Color?=null,ring:Float?=null){
-    val p=MaterialTheme.colorScheme
-    val fontScale=LocalDensity.current.fontScale
-    val characters=value.sumOf{if(it.code<128).58 else 1.0}.toFloat().coerceAtLeast(1f)
-    val inset=if(fill!=null)16f else 0f
-    val size=minOf(if(tight)34f else 48f,(width-(if(tight)20f else 28f)-inset)/(characters*fontScale)).coerceAtLeast(14f)
-    // A glass card washed with its own colour from the top, with a hairline in that colour.
-    val tint=fill?:accent
-    val sweep by androidx.compose.animation.core.animateFloatAsState(ring?:0f,androidx.compose.animation.core.spring(1f,140f),label="速報倒數環")
-    Column(modifier.clip(RoundedCornerShape(24.dp)).background(p.surface)
-        .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(tint.copy(alpha=.16f),Color.Transparent)))
-        .border(1.dp,tint.copy(alpha=if(fill!=null).9f else .55f),RoundedCornerShape(24.dp)).padding(if(tight)10.dp else 14.dp)){
-        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
-            Text(label,color=p.onSurfaceVariant,fontSize=14.sp,lineHeight=20.sp,modifier=Modifier.weight(1f))
-            // The ring drains as the main shaking approaches, and fills red once it is here.
-            if(ring!=null)androidx.compose.foundation.Canvas(Modifier.size(20.dp)){
-                val w=3.dp.toPx();val o=androidx.compose.ui.geometry.Offset(w/2,w/2);val box=androidx.compose.ui.geometry.Size(this.size.width-w,this.size.height-w)
-                drawArc(accent.copy(alpha=.18f),0f,360f,false,o,box,style=androidx.compose.ui.graphics.drawscope.Stroke(w))
-                drawArc(accent,-90f,360f*(if(ring<=0f)1f else sweep),false,o,box,style=androidx.compose.ui.graphics.drawscope.Stroke(w,cap=androidx.compose.ui.graphics.StrokeCap.Round))
-            }
-        }
-        if(fill!=null){
-            // The grade sits on its CWA intensity colour, like the tiles in the report list.
-            val ink=seismicInkOn(fill)
-            // The colour block pops in on a spring and re-pops when the estimate changes.
-            Box(Modifier.fillMaxWidth().padding(top=2.dp).iosHeartbeat(value,strong=true).clip(RoundedCornerShape(14.dp)).background(fill).padding(horizontal=8.dp)) {
-                Text(value,color=ink,fontSize=size.sp,lineHeight=(size*1.24f).sp,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth(),
-                    style=androidx.compose.ui.text.TextStyle(fontFeatureSettings="tnum"))
-            }
-        }
-        else Text(value,color=accent,fontSize=size.sp,lineHeight=(size*1.24f).sp,fontWeight=FontWeight.Bold,modifier=Modifier.fillMaxWidth(),style=androidx.compose.ui.text.TextStyle(fontFeatureSettings="tnum"))
-        if(caption.isNotEmpty())Text(caption,color=p.onSurfaceVariant,fontSize=14.sp,lineHeight=20.sp,modifier=Modifier.fillMaxWidth())
-    }
-}
-@Composable private fun WarningStatistic(label:String,value:String,modifier:Modifier){
-    val p=MaterialTheme.colorScheme
-    Column(modifier,verticalArrangement=Arrangement.spacedBy(1.dp)){
-        Text(label,color=p.onSurfaceVariant,fontSize=14.sp,lineHeight=18.sp,modifier=Modifier.fillMaxWidth())
-        Text(value,color=p.onSurface,fontSize=18.sp,lineHeight=24.sp,fontWeight=FontWeight.Medium,modifier=Modifier.fillMaxWidth())
+@Composable private fun WarningFact(label:String,value:String,ink:Color,soft:Color,modifier:Modifier){
+    Column(modifier.padding(horizontal=3.dp),horizontalAlignment=Alignment.CenterHorizontally){
+        val size=if(value.length>8)14f else if(value.length>5)16f else 18f
+        Text(value,color=ink,fontSize=size.sp,lineHeight=(size*1.28f).sp,fontWeight=FontWeight.SemiBold,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth())
+        Text(label,color=soft,fontSize=14.sp,lineHeight=18.sp,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth())
     }
 }

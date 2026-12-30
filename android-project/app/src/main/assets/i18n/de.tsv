@@ -247,6 +247,7 @@
 0742d315	Gerade Brauen
 074abf34	Schnee wahrscheinlich: {a}
 0759c2a8	Leder
+0767eb52	Der erste Sonnenaufgang des Jahres
 076b1890	Komm wieder, wenn es dunkel ist.
 077c5962	{name} stockt: „Komisch. Hier war ich schon mal. Ich weiß nur nicht mehr, an welchem Tag.“
 077f3d59	Hm… bin wach
@@ -263,6 +264,7 @@
 07dbc24b	Standort
 07e1a0e1	Dein Empfinden
 07e44e95	Süßes oder Saures! Fröhliches Halloween
+07e563e6	Stärke und Sekunden an echten Beben geeicht
 0811e66d	Alle Geschenke verteilt. Frohe Weihnachten!
 081cce41	Morphing der Wiedergabetaste
 083381de	Sternenlicht
@@ -289,6 +291,7 @@
 08d13387	Geschätzt {0} oder mehr
 08d479c2	Haptisches Feedback
 08dab242	Der Text dieser Meldung ist noch nicht verfügbar. Rufe ihn erneut ab oder öffne unten die vollständige amtliche Seite in der App.
+08e594fe	Das Beben eben
 08eb2daa	Ein Kaffee
 08f43aeb	Test-Live-Aktivität senden
 08f7ad63	Der ist weg!
@@ -688,6 +691,7 @@
 148cdf1c	Hängend
 148eb568	Fertig
 148f6999	Heute, Regen, Taiwan, Sicherheit, Himmel und Meer
+149a48fd	Kaum spürbar
 149af7a2	Wische im Sucher nach links oder rechts, um den Modus zu wechseln. Im Nachtmodus auf einem Stativ startet automatisch der Astromodus (bis zu 5 Minuten Belichtung); im Porträtmodus werden Haut live geglättet und aufgehellt, Gesicht verschlanken und Augen vergrößern erfolgen beim Speichern. Fotos landen automatisch in der Galerie; tippe unten links auf die Miniatur, um sie zu bearbeiten.
 149cc46a	Stil
 14b3e48a	Epizentrumskarte
@@ -1109,6 +1113,7 @@
 20c9be7d	Das Beben ist vorbei, keine neuen Warnungen
 20cc7574	Platz für {0} Personen
 20d26407	Magnitude {0}.
+20dd300a	Hier ist alles in Ordnung
 20e053bd	Jinlun
 20e3a1f4	Station ab 200 gal
 20ed9079	Mitteltief
@@ -1278,6 +1283,7 @@
 25eba015	(Wiedergabe, geschätzt)
 25ed07a7	Akkuoptimierung
 25f176fd	Wie lange anzeigen
+25fe4153	Stärke hier
 260937ae	Lokale Modellschätzung · nur für Übungen
 260b4f1e	Verbraucht Daten und Akku
 261245de	Sternenmagier
@@ -1329,6 +1335,7 @@
 27a5d672	Sprachlos
 27a703c0	Kapitel {n} · Die Spur
 27a7d6e5	Max. Schnitt Rest
+27a7f9b2	Gemessen {0}
 27aa77b3	Erdbebenberichte der CWA
 27bdb4b8	Download pausiert; kann fortgesetzt werden
 27c58389	Gute Luft
@@ -1813,6 +1820,7 @@
 36310b68	Zeigt nur die Beschleunigung dieses Telefons; es ist weder Erdbebenstation noch Erdbebendetektor
 363e1129	Sonnenschutz
 363eae36	Tief
+363efe08	gesendet
 3642bc06	Intelligente Optimierung
 3648edb5	Alles eingeschaltet!
 364bec1c	Du kannst ein Foto aus der Galerie wählen, stattdessen Audio aufnehmen oder die Kamera in den Systemeinstellungen erlauben.
@@ -1914,6 +1922,7 @@
 38dc60dd	Limit in diesem Abschnitt {0} km/h
 38dd0611	Sterne fangen, Gewitterwolken ausweichen
 38dd0e69	Als Nächstes: {0}
+3914b6a0	Mir geht es gut
 39280750	Mondfest
 3928ffd8	15 Talente, du bestimmst, was daraus wird
 392f1485	Zweiter Tab unten
@@ -1971,6 +1980,7 @@
 3a7427da	Automatisch (nach Stadt)
 3a7e51a1	Nur die Vorhersage sagt das; Radar und Regenmesser haben nichts gemessen
 3a7fb07d	Gehen
+3a87a9d5	Noch {h} Stunden {m} Minuten bis {y}
 3a9430a8	Schneewahrscheinlichkeit
 3a9644a6	Zufällig wählen
 3a9f1b47	Regen in {0} Min.
@@ -2153,6 +2163,7 @@
 3fab56ac	Diese Aufnahme kann nicht abgespielt werden
 3fadf7c0	Stündliche Vorhersage
 3fb0c184	Energiesparen: Glas wird zu durchscheinenden Farbflächen – am flüssigsten und sparsamsten
+3fba1076	Berechnete Stärke hier
 3fca076c	Interstellar
 3fcf407d	Späte oder fehlende Regenmeldungen behoben
 3fd4670f	Der verspätete Sonnentag
@@ -2168,6 +2179,7 @@
 404ce606	Fahrgefühl nicht verfügbar
 404d6b88	Zeitformat
 4050f9c4	, Limit {0} km/h
+4053b485	Auf dem Telefon berechnet · Stärke, Tiefe, Entfernung und Boden
 4060a366	Mitnehmen
 4061a03b	Dounan
 4061ef83	Nein. Eine vorhergesagte Wahl ist keine.
@@ -2392,6 +2404,7 @@
 4685ad09	Gestalt
 468b729e	Taifunkarte vergrößern
 468c318a	Spontanes Picknick
+468cf1f0	Gestauchte und verzerrte Widgets behoben
 46904e11	Der perfekte Sonnentag
 46948708	Aua
 4694f005	Taifune und Warnungen: Central Weather Administration. Erdbeben: deren Berichte nach dem Beben, Wellentempo ungefähr. Arbeits- und Schulausfall: Directorate-General of Personnel Administration.
@@ -2805,6 +2818,7 @@
 53126687	Taschkent
 531927af	Zukunftsvisier
 531b71f5	Zeigt immer das aktuelle Wetter, bei Ereignissen das Ereignis
+531f3988	Berechnet
 53227b00	Geschafft. Bis morgen.
 532469c6	Genau in der Mitte des Taifuns ist es windstill. Jemand hat dort einen Tisch und zwei Tassen Tee hingestellt.
 5324c8cb	Polarlicht-Synth
@@ -3387,6 +3401,7 @@
 6342271e	In der Galerie gespeichert (Pictures/thinn-khi)
 6351f310	Shuangxi
 6352d256	{a} bis {b}, gilt für alle Hinweise
+63568cca	24-Stunden-Countdown ins neue Jahr
 636a3bf8	Gezupfte Akustikgitarre · 94 BPM
 636c9369	Dieser Blitzer wurde entfernt
 636e174d	07:00 · Wecker
@@ -4618,6 +4633,7 @@
 89bb4cb5	Zurzeit keine
 89c689b2	Uhrzeit bearbeiten
 89c6d16d	Penghu-Brücke
+89d03e92	Feuerwerk ansehen
 89d14187	Beste Zeit zum Rausgehen
 89dc8e69	Chibi-Begleiter anzeigen
 89ead5b9	Bedienungshilfen
@@ -5117,6 +5133,7 @@
 97ebd78d	gestern max. {0}°
 97ee1f8c	Ältere Berichte konnten nicht geladen werden; zum Wiederholen tippen
 97f68b72	„Noch ein Schritt, und ich vergesse euch. Darum möchte ich hier kurz stehen bleiben.“
+97fbbb2c	Erster Sonnenaufgang des Jahres {t}
 97fe4f69	Port Moresby
 98066138	Empire State Building, New York
 98085b8e	Alle ausschalten
@@ -5278,6 +5295,7 @@
 9cae87cc	Gelenkschmerzen
 9cb8893e	Die kleinste Wolke folgt dir ein Stück und treibt dann zurück.
 9cd1f580	Keine Benachrichtigungen
+9cd8bcad	Max. (berechnet)
 9cde0946	Tippen, um den Taifunverlauf zu sehen · maßgeblich für Warnbereiche ist die CWA ↗
 9ce6d565	Spanne {0}°
 9cee54ce	Zeitleiste ziehen, um künftige Wellenbedingungen zu sehen; Lücken bedeuten, dass die Quelle keine Daten liefert.
@@ -5611,7 +5629,7 @@ a6478f22	Der hellste Teil der Milchstraße. Am besten fern von Stadtlicht in mon
 a64ae1fc	Insgesamt {0}
 a6563c29	Er schreibt: „Gestern Nacht stieg jemand aus. Die Lampe brannte noch.“
 a65f7a5b	Prognose-Zeitleiste
-a66e12de	Mir geht’s gut. Gerade gab es ein Erdbeben nahe {0}, hier ist alles in Ordnung. (Gesendet mit thinn-khì)
+a66e12de	Mir geht es gut. Eben gab es ein Beben bei {0}; hier ist alles in Ordnung. (gesendet mit thinn-khì)
 a66f0d24	Hongkong
 a6795ec2	Weiter
 a68156b6	Anzeigen
@@ -5806,6 +5824,7 @@ ab80bd6e	Großer Temperaturwechsel
 ab8e2857	Di
 ab8e81ea	AQI etwa {0}
 ab8f0870	Fließende halbkursive Pinselschrift
+ab926d64	An echten Beben geeicht
 ab9749ab	Hauptbeben trifft ein
 aba13ed4	Abgeschnittenes Bild auf der Dock-Seite am Tablet behoben
 abaa7019	Möglicherweise schon eingetroffen
@@ -6395,6 +6414,7 @@ bbf1bcd6	Er gibt dir die Laterne und schläft tief unter einem Baum ein.
 bbf2c1e0	Weckerbezeichnung
 bbf85d40	Taste „Heute ausblenden“
 bbf920c5	Station {0} · Beschleunigung {1} gal
+bc0257de	Noch {h} Stunden {m} Minuten bis zum ersten Sonnenaufgang des Jahres
 bc0ca4ed	„Der Zukunft geht es gut. Ich wollte nur einmal euren Regen hören.“
 bc0cfa9e	 · Standard
 bc112691	3 Stunden 3 hPa oder 24 Stunden 10 hPa Abfall (Taifun oder Front im Anzug)
@@ -6436,6 +6456,7 @@ bccf5db0	Gratis
 bcd0f43d	Spitzenfarbe
 bcd68ce7	Intensitätsskala
 bce626a0	Wer sie isst, sagt die Wahrheit.
+bce9dad5	Um Mitternacht {t}
 bcea9d19	Du bist in {0}
 bcee4404	Erdbebenbenachrichtigungen Taiwan
 bcf94df0	Schwimmen lernen
@@ -6511,6 +6532,7 @@ bea49006	Neun Rentiere
 beac71f9	Mundform
 beae3cd7	Wellen
 beb44132	Creme
+beb7b6f7	 oder mehr
 bec22e99	Er wächst nur, wenn niemand hinsieht.
 bed4d5df	Aufnahme starten
 bed68126	Goldenes Glöckchen
@@ -6672,6 +6694,7 @@ c2f0b0d5	Plan
 c2f792af	Baden
 c2fc11b5	Namen geben
 c2fe329e	Siyuan-Pass
+c3064b80	Erdbebenwarnungen völlig neu gebaut
 c306a0bc	{0}° wärmer als gestern
 c3185898	Dein Name
 c320d090	Seitlich wischen zum Wechseln, tippen zum Springen
@@ -6942,6 +6965,7 @@ caab30e9	Bildaufbau und Hilfen
 cac37197	Orchideeninsel
 cac43f62	Gesicht formen
 cace475b	Notfallwarnung nur, wenn bei dir Intensität 4+ erwartet wird
+cacefab0	Starkes Beben
 cacf69e3	Aus: folgt dem Wetter
 cae44ec2	Geschätzt aus Temperatur, gefühlter Temperatur, Wind und Regen jetzt und in den nächsten 6 Stunden; maßgeblich für amtliche Unwetterwarnungen ist die CWA.
 cae919f7	Von der Quelle
@@ -7237,6 +7261,7 @@ d33174bc	Menü einblenden
 d3451511	, erfasst {0}
 d345c514	Morgen max. {0}°
 d351bcf1	Erst Schirm, dann Regen.
+d3537742	Guten Morgen, {y}!
 d358f0c3	Maximale Auflösung, JPEG-Qualität 100
 d35e8da4	Strömungsgeschwindigkeit
 d364102c	ab 5−
@@ -7259,6 +7284,7 @@ d3ec5adf	Da
 d3ed2685	Aus dem Umschlag fliegen sieben Seifenblasen, und jede lacht.
 d4045b4b	Steinhaussiedlung auf Matsu
 d407a858	Hagel kann verletzen; offenes Gelände meiden.
+d407bb11	Ankunft des starken Bebens
 d4186af9	Reinweiß
 d4188bf9	{0}:{1} · tippen, um den Weckbildschirm zu öffnen
 d420399e	Hört in etwa {0} Min. auf
@@ -7330,6 +7356,7 @@ d5e7a2a9	Hat was vor
 d5f0ab93	Zentrieren
 d5f2148c	Widgets zeigen deinen geformten Begleiter
 d5fb8417	Abenteuer fortsetzen
+d617d273	Sie
 d62f010e	Porträt
 d635845b	Er schickt eine Flasche Wasser; geschüttelt zeigt sie die Milchstraße.
 d6361754	Gefährlich
@@ -7491,6 +7518,7 @@ db6485e2	Meine Aufgaben
 db65868f	Isoseistenkarte
 db6acf69	Satellitenbilder
 db7aacfa	Neue Version verfügbar
+db9c9227	Gemessen
 dbaf3f8a	Mundwinkel
 dbaf8527	Der Boden ist oben!
 dbb06065	Heldenumhang
@@ -7619,6 +7647,7 @@ df64a312	Unterstützungslink wird vorbereitet
 df7e461f	Kalenderzugriff erlauben
 df80b7e1	Notfallrucksack ist vollständig
 df874ca6	Pony
+df8faadd	Starkes Beben in
 df9021f2	Vor dem Losgehen erinnern
 df907d73	Im Schnee steht eine Maschine mit einem einzigen Knopf: Den traurigsten Tag löschen.
 df9219b3	Schätzung, keine amtliche Vorhersage
@@ -7913,6 +7942,7 @@ e952264a	Verbleibend
 e955f3b5	Zwei Handschuhe kommen an, beide für die linke Hand: für jeden einer.
 e958f8cd	Kinnlänge
 e966cac4	Rougehöhe
+e96b1b05	Um Mitternacht {t} · Regen {p}
 e97170d6	Sternennacht
 e977d5fd	Beleuchtet
 e9833643	Alles kann übersprungen werden.
@@ -8059,6 +8089,7 @@ ee8a778b	Hakka-Siedlung
 ee8fdaef	Ausgegeben · bevorstehender Zeitraum
 ee92182b	Sicherheit
 ee92d406	Gewinnen macht Freude, verlieren auch.
+ee945533	Ich bin sicher
 eea455c9	Sie schickt eine Seite über {name} und dich. Am Ende: „Fortsetzung folgt“.
 eea8b34c	Wolke
 eeacc7bf	Frisch gewaschen umarmt es sich schöner.
@@ -8476,6 +8507,7 @@ fa6e54ce	Download fehlgeschlagen; bitte Netzwerk prüfen und erneut versuchen
 fa6fa053	Sterne schauen
 fa845972	Völlig erledigt
 fa865c76	, {0}° wärmer als heute
+fa8ff62d	Starkes Beben entfernt
 fa94fe7a	Zuerst erschaffst du Reisenden und Begleiter
 fa95fcfc	Amtliche Taifunwarnung ausgegeben · zum Ansehen tippen
 fa9a0917	Wetter immer zeigen

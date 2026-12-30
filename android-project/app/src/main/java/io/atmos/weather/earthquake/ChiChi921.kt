@@ -18,20 +18,16 @@ object ChiChi921 {
     fun isScenario(incident:EewIncident)=incident.test && incident.id==ID
 
     data class LocalEstimate(val intensity:String,val epicentralKm:Double,val arrivalSeconds:Double)
-    /** Educational attenuation only, never used for live EEW or substituted for observations.
-     * Taiwan EEW empirical PGA relation (cm/s²), site factor fixed to 1.
-     * Coefficients: MOI Architecture and Building Research Institute 2023 report, p.136;
-     * no site/rupture model.
-     * At PGA >=80 gal, PGV is unavailable; the new scale can still yield 4, not necessarily 5−.
-     */
+    /** Worked out with the calculation of a real warning; never substituted for observations, and called a drill. */
     fun estimate(place:SeismicPlace?):LocalEstimate? {
         place?:return null
         if(!place.lat.isFinite()||!place.lon.isFinite()||place.lat !in -90.0..90.0||place.lon !in -180.0..180.0)return null
         val distance=SeismicWavePhysics.epicentralKm(place.lat,place.lon,23.85,120.82)
-        val r=hypot(distance,8.0)
-        val pga=1.657*exp(1.533*7.3)*r.pow(-1.607)
-        val grade=when {pga<.8->"0";pga<2.5->"1";pga<8->"2";pga<25->"3";pga<80->"4";else->"4級以上"}
-        return LocalEstimate(grade,distance,r/3.5)
+        val quake=ShakingModel.Quake.of(7.3,8.0,23.85,120.82)!!
+        val county=place.name.replace('台','臺').removeSuffix("附近").trim()
+        val value=maxOf(ShakingModel.at(quake,place.lat,place.lon),ShakingModel.counties(quake)[county]?:-9.0)
+        val seconds=TaiwanWaves.s(8.0,distance)?:return null
+        return LocalEstimate(ShakingModel.grade(value),distance,(seconds-TaiwanWaves.MARGIN_S).coerceAtLeast(0.0))
     }
     fun trainingNarration(incident:EewIncident,place:SeismicPlace?):String {
         require(isScenario(incident))

@@ -85,6 +85,8 @@
         <activity android:name=".earthquake.SeismicAlertActivity" android:exported="false" android:resizeableActivity="true"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:excludeFromRecents="true" android:launchMode="singleTop" />
+        <activity android:name=".earthquake.SafeCardActivity" android:exported="false" android:excludeFromRecents="true"
+            android:taskAffinity="" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <activity android:name=".transit.TrainActivity" android:exported="false" android:resizeableActivity="true"
             android:supportsPictureInPicture="true" android:launchMode="singleTask" android:taskAffinity="io.atmos.weather.train"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout" />

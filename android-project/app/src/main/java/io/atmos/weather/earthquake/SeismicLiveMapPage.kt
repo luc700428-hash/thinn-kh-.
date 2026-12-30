@@ -49,7 +49,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.zIndex
 import androidx.compose.ui.unit.sp
 import io.atmos.weather.maps.rememberTaiwanVectorAtlas
 import io.atmos.weather.ui.AppText as Text
@@ -118,8 +117,8 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
     var drillAlert by remember { mutableStateOf<EewIncident?>(null) }
 
     // A second ticker for the clock and freshness; the waves use the display clock instead.
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) { while (true) { delay(1000); now = System.currentTimeMillis() } }
+    var now by remember { mutableLongStateOf(SeismicClock.now()) }
+    LaunchedEffect(Unit) { while (true) { delay(1000); now = SeismicClock.now() } }
 
     // ---------- Playback (replay and drill share the timeline) ----------
     var mode by remember { mutableStateOf(MonitorMode.LIVE) }
@@ -153,7 +152,7 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
     var japanReplay by remember { mutableStateOf(false) }
     val japanFrames = remember { HashMap<Long, List<SeismicStation>>() }
     LaunchedEffect(japan, live.enabled) {
-        if (japan && live.enabled) JapanStrongMotion.live(ctx).collect { japanFrame = it; japanFrameAt = System.currentTimeMillis() }
+        if (japan && live.enabled) JapanStrongMotion.live(ctx).collect { japanFrame = it; japanFrameAt = SeismicClock.now() }
     }
     // The last two minutes of the network's largest shaking, drawn as a seismograph in the sheet.
     val trace = remember(region) { SeismicTrace() }
@@ -186,7 +185,7 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
         // A JMA report replays from NIED's archived strong-motion images.
         if (target?.category == "MetMalaysia" || (target == null && malaysia)) {
             val r = target ?: reports.firstOrNull { it.category == "MetMalaysia" && it.latitude != null }
-            val inc = r?.let { MalaysiaDrills.fromReport(ctx, it, System.currentTimeMillis()) }
+            val inc = r?.let { MalaysiaDrills.fromReport(ctx, it, SeismicClock.now()) }
             if (inc == null) { note = "找不到這筆地震的紀錄"; return }
             beginDrill(inc); return
         }
@@ -334,8 +333,8 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
         // A calm breath, at most every few seconds: a soft brightening that fades slowly, not a
         // ring per network frame (frames arrive every second and that looked frantic).
         if (stations.isNotEmpty() && fresh && !reduceMotion && !playback && !stationFlash.isRunning &&
-            System.currentTimeMillis() - lastBreath.longValue > 3200L) {
-            lastBreath.longValue = System.currentTimeMillis()
+            SeismicClock.now() - lastBreath.longValue > 3200L) {
+            lastBreath.longValue = SeismicClock.now()
             // On its own scope: the next frame (a second later) must not cut the breath short.
             breathScope.launch { stationFlash.animateTo(1f, tween(900, easing = FastOutSlowInEasing)); stationFlash.animateTo(0f, tween(1600, easing = FastOutSlowInEasing)) }
         }
@@ -350,7 +349,8 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
     }
     val depth = when (mode) { MonitorMode.REPLAY -> report?.depthKm; MonitorMode.DRILL -> drill?.depthKm; else -> liveQuake?.depthKm } ?: 10.0
     val waveOrigin = when (mode) { MonitorMode.LIVE -> liveQuake?.originAtMs; else -> originMs }
-    val countyValues = remember(incident?.id, incident?.serial) { incident?.let { SeismicCountyEstimate.view(it).values }.orEmpty() }
+    val shakingLive by ShakingLive.found.collectAsState()
+    val countyValues = remember(incident?.id, incident?.serial, shakingLive) { incident?.let { SeismicCountyEstimate.view(it).values }.orEmpty() }
     val liveClock = io.atmos.weather.ui.rememberDisplayWallClock(liveQuake != null && !playback && !reduceMotion)
     // The clock the map, the warning card and the countdown read.
     val clock: State<Long> = if (playback) remember(originMs) { derivedStateOf { originMs + (position.floatValue * 1000).toLong() } } else liveClock
@@ -383,8 +383,14 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
             onPick = { selected = it }, stationsForTap = stations)
         Box(Modifier.fillMaxWidth().height(220.dp).background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(if (appDark) Color.Black.copy(alpha = .5f) else Color.White.copy(alpha = .55f), Color.Transparent))))
 
+        /** The ground cut open fills the page; the map's own buttons and its sheet are not there. */
+        val ground = isle && section == 3
+        // 地底: the plates, the faults and the waves lie on this page, under the same switch, where the map is:
+        // behind the header by its place here, never by a z-index, which would lift the header over the pages that open above it.
+        if (ground) MaterialTheme(colorScheme = if (appDark) io.atmos.weather.ui.BrandPalette.dark else io.atmos.weather.ui.BrandPalette.light) { Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) { io.atmos.weather.isle.IsleLive(null, deepFrom, null, deepOf, top = with(density) { headerBottom.toDp() } + 4.dp, foot = bottomClear + 8.dp) } }
+
         // ---------- Header ----------
-        Column(Modifier.zIndex(1f).onGloballyPositioned { headerBottom = it.boundsInParent().bottom }.widthIn(max = 560.dp).fillMaxWidth().statusBarsPadding().onSizeChanged { headerH = it.height + with(density) { 40.dp.roundToPx() } }
+        Column(Modifier.onGloballyPositioned { headerBottom = it.boundsInParent().bottom }.widthIn(max = 560.dp).fillMaxWidth().statusBarsPadding().onSizeChanged { headerH = it.height + with(density) { 40.dp.roundToPx() } }
             .padding(horizontal = 14.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("地震", color = if (appDark) Color.White else io.atmos.weather.ui.brandColor(0xFF163F34), fontSize = 30.sp, fontWeight = FontWeight.Bold)
@@ -419,11 +425,11 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
         Column(Modifier.align(Alignment.TopEnd).padding(end = 12.dp, top = (if (wide) mapTop + 4.dp else headTop + hudBottom) + bannerShift), horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             // Phones pinch to zoom; the buttons only earn their space on big screens.
-            if (wide) {
+            if (wide && !ground) {
                 io.atmos.weather.ui.AppleZoom({ zoom = (zoom * 1.5f).coerceAtMost(32f) }, { zoom = (zoom / 1.5f).coerceAtLeast(1f); if (zoom == 1f) pan = Offset.Zero },
                     wide = MapChrome.ButtonSize, fill = MapChrome.Glass, ink = Color.White)
             }
-            MapRoundButton(Icons.Rounded.CenterFocusStrong, "重置地圖", { zoom = 1f; pan = Offset.Zero; selected = null })
+            if (!ground) MapRoundButton(Icons.Rounded.CenterFocusStrong, "重置地圖", { zoom = 1f; pan = Offset.Zero; selected = null })
         }
         // The colour key: on a big screen, one slim bar along the bottom of the map. On a phone it
         // lives in the sheet and shows only once the sheet is pulled up (it hid the readout before).
@@ -458,7 +464,7 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
         val maxSheet = if (wide) maxHeight else (maxHeight - with(density) { headerH.toDp() } - bottomClear - mapReserve).coerceAtLeast(220.dp)
         // r62: on a phone the sheet runs to the bottom of the screen; the space behind the floating
         // buttons is used, and the content scrolls clear of them.
-        MonitorSheet(sheetModifier, wide, maxSheet, section, bottomClear = if (wide) 0.dp else bottomClear,
+        if (!ground) MonitorSheet(sheetModifier, wide, maxSheet, section, bottomClear = if (wide) 0.dp else bottomClear,
             legend = if (!wide && monitorOverlays && !malaysia) ({ IntensityScale(japan) }) else null,
             header = if (section == 0 && !playback) ({
             MapPills(listOf("綜合", "測站", "震央"), listOf("綜合", "測站", "震央").indexOf(layer), { layer = listOf("綜合", "測站", "震央")[it]; selected = null })
@@ -492,10 +498,10 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
                         else -> {
                             SeismicReplayPicker(reports, note, busy, onPick = { beginReplay(it) }, onRandom = { beginReplay(null) })
                             SeismicDrillPanel(onDeep = { deepFrom = it; section = 3 }, 
-                                onGeneral = { beginDrill(if (malaysia) MalaysiaDrills.scenario(ctx, System.currentTimeMillis(), sumatra = false) else if (japan) JapanDrills.scenario(ctx, System.currentTimeMillis(), nankai = false) else SeismicSimulation.scenario(System.currentTimeMillis())) },
-                                onChiChi = { beginDrill(if (malaysia) MalaysiaDrills.scenario(ctx, System.currentTimeMillis(), sumatra = true) else if (japan) JapanDrills.scenario(ctx, System.currentTimeMillis(), nankai = true) else SeismicSimulation.scenario(System.currentTimeMillis(), strong = true)) },
+                                onGeneral = { beginDrill(if (malaysia) MalaysiaDrills.scenario(ctx, SeismicClock.now(), sumatra = false) else if (japan) JapanDrills.scenario(ctx, SeismicClock.now(), nankai = false) else SeismicSimulation.scenario(SeismicClock.now())) },
+                                onChiChi = { beginDrill(if (malaysia) MalaysiaDrills.scenario(ctx, SeismicClock.now(), sumatra = true) else if (japan) JapanDrills.scenario(ctx, SeismicClock.now(), nankai = true) else SeismicSimulation.scenario(SeismicClock.now(), strong = true)) },
                                 japan = japan, malaysia = malaysia,
-                                onCustom = { place, m -> beginDrill(SeismicSimulation.custom(System.currentTimeMillis(), place, m)) })
+                                onCustom = { place, m -> beginDrill(SeismicSimulation.custom(SeismicClock.now(), place, m)) })
                         }
                     }
                 }
@@ -503,8 +509,6 @@ private fun MonitorScreen(appDark: Boolean, onSettings: () -> Unit, reports: Lis
         }
 
         drillAlert?.let { event -> SeismicWarningOverlay(event, replay = true, userCounty = devicePlace?.name, onClose = { drillAlert = null }, simulation = true) }
-        // 地底: the plates, the faults and the waves lie on this page, under the same switch, where the map is.
-        if (isle && section == 3) MaterialTheme(colorScheme = if (appDark) io.atmos.weather.ui.BrandPalette.dark else io.atmos.weather.ui.BrandPalette.light) { Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) { io.atmos.weather.isle.IsleLive(null, deepFrom, null, deepOf, top = with(density) { headerBottom.toDp() } + 4.dp, foot = bottomClear + 8.dp) } }
         details?.let { r -> SeismicReportDetailPage(r, devicePlace, onClose = { details = null }, onReplay = { target -> details = null; section = 2; beginReplay(target) }, onDeep = if (isle) ({ q -> details = null; deepOf = q; deepFrom = io.atmos.weather.isle.Layer.DEEP; section = 3 }) else null) }
     }
 }

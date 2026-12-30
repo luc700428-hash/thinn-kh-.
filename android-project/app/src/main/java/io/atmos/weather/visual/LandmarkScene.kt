@@ -139,7 +139,7 @@ fun landmarksFor(cityName: String, latitude: Double, longitude: Double, now: Lon
 
 /** Draws the skyline (also used by the city widget, which paints it into a bitmap). */
 fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLandmarks(picks: List<LandmarkSpec>, skyMiddle: Color, skyBottom: Color,
-    night: Boolean, haze: Float, fadeGround: Boolean = true) {
+    night: Boolean, haze: Float, fadeGround: Boolean = true, ridge: Boolean = true) {
     if (picks.isEmpty()) return
     val thin = (1f - haze.coerceIn(0f, 1f) * .55f)
     val base = lerp(skyBottom, if (night) Color(0xFF070B16) else Color(0xFF223041), if (night) .55f else .38f)
@@ -149,7 +149,7 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLandmarks(picks: List<L
     val far = LandmarkInk(lerp(base, skyMiddle, .45f).copy(alpha = ink.body.alpha * .55f), ink.detail.copy(alpha = 0f), ink.light.copy(alpha = .5f * thin), night)
     val ground = size.height * .9f
     // Distant ridge across the whole width.
-    val ridge = androidx.compose.ui.graphics.Path().apply {
+    val hills = androidx.compose.ui.graphics.Path().apply {
         moveTo(0f, ground)
         val n = 7
         for (i in 0..n) {
@@ -159,7 +159,7 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLandmarks(picks: List<L
         }
         lineTo(size.width, ground); close()
     }
-    drawPath(ridge, far.body)
+    if (ridge) drawPath(hills, far.body)
     fun place(spec: LandmarkSpec, cx: Float, height: Float, inkUse: LandmarkInk) {
         val art = LandmarkDrawings.get(spec.id)
         if (art != null) {

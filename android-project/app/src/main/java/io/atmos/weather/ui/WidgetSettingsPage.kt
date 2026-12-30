@@ -274,6 +274,7 @@ private val WidgetSpring = spring<Float>(dampingRatio = .82f, stiffness = 380f)
                 val pic = picture.takeIf { target.second }
                 Box(Modifier.size(wDp.dp, hDp.dp)) {
                     if (pic != null) {
+                        pic.back?.let { androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.fillMaxSize().clip(RoundedCornerShape(pic.corner.dp)), contentScale = androidx.compose.ui.layout.ContentScale.FillBounds) }
                         androidx.compose.foundation.Image(pic.bitmap.asImageBitmap(), null, Modifier.fillMaxSize())
                         pic.buddy?.let { spot ->
                             val entry = io.atmos.weather.widgets.Q3Resources.of(form.drawn(pic.buddyKind), pic.palette)

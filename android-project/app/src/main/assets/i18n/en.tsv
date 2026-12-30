@@ -247,6 +247,7 @@
 0742d315	Straight brows
 074abf34	Snow is likely on {a}
 0759c2a8	Leather
+0767eb52	The first sunrise of the year
 076b1890	Come back after dark.
 077c5962	{name} pauses. “Strange. I think I’ve been here before. I just can’t say which day.”
 077f3d59	Mm… I’m up
@@ -263,6 +264,7 @@
 07dbc24b	Location
 07e1a0e1	How you feel temperature
 07e44e95	Trick or treat! Happy Halloween
+07e563e6	Intensity and seconds tuned on real earthquakes
 0811e66d	All gifts delivered. Merry Christmas!
 081cce41	Play button morph
 083381de	Starlight
@@ -289,6 +291,7 @@
 08d13387	Estimated {0} or higher
 08d479c2	Haptics
 08dab242	This announcement's text isn't available yet. Fetch it again, or open the full official page below in the app.
+08e594fe	The earthquake just now
 08eb2daa	A cup of coffee
 08f43aeb	Send test live activity
 08f7ad63	That one's gone!
@@ -688,6 +691,7 @@
 148cdf1c	Hanging
 148eb568	Done
 148f6999	Today, Rain, Taiwan, Safety, Sky and sea
+149a48fd	Barely felt
 149af7a2	Swipe the viewfinder left or right to switch modes. In Night mode, put the phone on a tripod to enter astro mode automatically (up to 5 minutes total). Portrait smooths and brightens skin live, and slims faces and enlarges eyes when saved. Photos save to your gallery automatically; tap the thumbnail at bottom left to edit.
 149cc46a	Style
 14b3e48a	Epicentre map
@@ -1109,6 +1113,7 @@
 20c9be7d	The shaking is over, no new warnings
 20cc7574	Capacity {0}
 20d26407	Magnitude {0}.
+20dd300a	All is well here
 20e053bd	Jinlun
 20e3a1f4	Station 200 gal or more
 20ed9079	Intermediate
@@ -1278,6 +1283,7 @@
 25eba015	(replay estimate)
 25ed07a7	Battery optimisation
 25f176fd	How long to show
+25fe4153	Intensity here
 260937ae	Local model estimate · drill only
 260b4f1e	Uses data and battery
 261245de	Starlight mage
@@ -1329,6 +1335,7 @@
 27a5d672	Speechless
 27a703c0	Chapter {n} · The Clue
 27a7d6e5	Max average left
+27a7f9b2	Measured {0}
 27aa77b3	Earthquake reports issued by the CWA
 27bdb4b8	Download paused; you can continue
 27c58389	Good air
@@ -1813,6 +1820,7 @@
 36310b68	Shows only this phone's acceleration; it is not a seismic station or earthquake detector
 363e1129	Sun protection
 363eae36	Deep
+363efe08	sent
 3642bc06	Smart enhance
 3648edb5	All set!
 364bec1c	You can pick a photo from the gallery, record audio instead, or allow the camera in system settings.
@@ -1914,6 +1922,7 @@
 38dc60dd	limit on this section {0} km/h
 38dd0611	Move your buddy to catch stars and dodge thunderclouds
 38dd0e69	Next: {0}
+3914b6a0	I’m safe
 39280750	Mid-Autumn Festival
 3928ffd8	15 talents, and you decide what it becomes
 392f1485	Second tab at the bottom
@@ -1971,6 +1980,7 @@
 3a7427da	Automatic (by city)
 3a7e51a1	Only the forecast says so; radar and rain gauges have measured none
 3a7fb07d	Leave
+3a87a9d5	{h} hours {m} minutes until {y}
 3a9430a8	Chance of snow
 3a9644a6	Pick at random
 3a9f1b47	Rain in {0} min
@@ -2153,6 +2163,7 @@
 3fab56ac	Can't play this recording
 3fadf7c0	Hourly forecast
 3fb0c184	Power saving: glass becomes translucent colour blocks, smoothest and most efficient
+3fba1076	Calculated intensity here
 3fca076c	Interstellar
 3fcf407d	Fixed late or missing rain alerts
 3fd4670f	The sunny day that came late
@@ -2168,6 +2179,7 @@
 404ce606	Riding feel not available
 404d6b88	Time format
 4050f9c4	, limit {0} km/h
+4053b485	Calculated on this phone · size, depth, distance and ground
 4060a366	Bring one
 4061a03b	Dounan
 4061ef83	No. A choice foretold is not a choice.
@@ -2392,6 +2404,7 @@
 4685ad09	Shape
 468b729e	Zoom in typhoon map
 468c318a	Pop-up picnic
+468cf1f0	Fixed widgets squeezed out of shape
 46904e11	The perfect sunny day
 46948708	Ouch
 4694f005	Typhoons and warnings: Central Weather Administration. Earthquakes: its reports after the event, wave speed is approximate. Work and school closures: Directorate-General of Personnel Administration.
@@ -2805,6 +2818,7 @@
 53126687	Tashkent
 531927af	Future visor
 531b71f5	Always shows the current weather, or the event when something happens
+531f3988	Calculated
 53227b00	All done. See you tomorrow.
 532469c6	At the very centre of the typhoon there is no wind. Someone has set a table there, and two cups of tea.
 5324c8cb	Aurora synth
@@ -3387,6 +3401,7 @@
 6342271e	Saved to gallery (Pictures/thinn-khi)
 6351f310	Shuangxi
 6352d256	{a} to {b}, applies to every reminder
+63568cca	24-hour New Year countdown
 636a3bf8	Fingerpicked acoustic guitar · 94 BPM
 636c9369	This camera has been removed
 636e174d	07:00 · Alarm
@@ -4618,6 +4633,7 @@
 89bb4cb5	None for now
 89c689b2	Edit time
 89c6d16d	Penghu Great Bridge
+89d03e92	Preview fireworks
 89d14187	Best time to go out
 89dc8e69	Show Q buddy
 89ead5b9	Accessibility
@@ -5117,6 +5133,7 @@
 97ebd78d	yesterday's high {0}°
 97ee1f8c	Couldn't load earlier reports; tap to retry
 97f68b72	“One more step and I will forget you. So let me stand here for a moment.”
+97fbbb2c	First sunrise of the year {t}
 97fe4f69	Port Moresby
 98066138	Empire State Building, New York
 98085b8e	All closed
@@ -5278,6 +5295,7 @@
 9cae87cc	Joint pain
 9cb8893e	The smallest cloud follows you for a while before it drifts back.
 9cd1f580	No notifications
+9cd8bcad	Highest (calc.)
 9cde0946	Tap to view typhoon track · official warning areas come from the CWA ↗
 9ce6d565	Range {0}°
 9cee54ce	Drag the time to see future wave conditions; gaps mean the source has no data.
@@ -5611,7 +5629,7 @@ a6478f22	The brightest part of the Milky Way. Best seen far from city lights on 
 a64ae1fc	{0} in all
 a6563c29	He writes: “Someone got off last night. The lamp was still lit.”
 a65f7a5b	View forecast timeline
-a66e12de	I'm safe. There was just an earthquake near {0}; I'm fine here. (Sent from thinn-khì)
+a66e12de	I’m safe. There was just an earthquake near {0}; all is well here. (sent with thinn-khì)
 a66f0d24	Hong Kong
 a6795ec2	Continue
 a68156b6	Show
@@ -5806,6 +5824,7 @@ ab80bd6e	Big temperature change
 ab8e2857	Tue
 ab8e81ea	AQI about {0}
 ab8f0870	Flowing semi-cursive brushwork
+ab926d64	Tuned on real earthquakes
 ab9749ab	Main shaking arrives
 aba13ed4	Fixed the cut-off picture on the Dock position page on tablets
 abaa7019	May have arrived
@@ -6395,6 +6414,7 @@ bbf1bcd6	He hands you the lantern and falls asleep under a tree, deep and sweet.
 bbf2c1e0	Alarm label
 bbf85d40	“Hide for today” button
 bbf920c5	Station {0} · {1} gal
+bc0257de	{h} hours {m} minutes until the first sunrise of the year
 bc0ca4ed	“The future is fine. I only came back to hear your rain once.”
 bc0cfa9e	 · default
 bc112691	Drops 3 hPa in 3 hours or 10 hPa in 24 hours (typhoon or front approaching)
@@ -6436,6 +6456,7 @@ bccf5db0	Free
 bcd0f43d	Tip colour
 bcd68ce7	Intensity scale
 bce626a0	One bite and you say what you really feel.
+bce9dad5	At midnight {t}
 bcea9d19	You're in {0}
 bcee4404	Taiwan earthquake notifications
 bcf94df0	Learn to swim
@@ -6511,6 +6532,7 @@ bea49006	Nine reindeer
 beac71f9	Mouth shape
 beae3cd7	Waves
 beb44132	Cream
+beb7b6f7	 or more
 bec22e99	It only grows when nobody is looking.
 bed4d5df	Start recording
 bed68126	Golden bell
@@ -6672,6 +6694,7 @@ c2f0b0d5	Plan
 c2f792af	Bath
 c2fc11b5	Give a name
 c2fe329e	Siyuan Pass
+c3064b80	Earthquake warnings rebuilt from scratch
 c306a0bc	{0}° warmer than yesterday
 c3185898	Your name
 c320d090	Swipe left or right to move, tap to jump
@@ -6942,6 +6965,7 @@ caab30e9	Composition & guides
 cac37197	Orchid Island
 cac43f62	Face studio
 cace475b	Emergency alert pops up only when intensity 4+ is estimated where you are
+cacefab0	Strong shaking
 cacf69e3	Turn it off and it follows the weather
 cae44ec2	Estimated from temperature, feels-like, wind and rain now and over the next 6 hours; official disaster warnings come from the CWA.
 cae919f7	From source
@@ -7237,6 +7261,7 @@ d33174bc	Menu fade-in
 d3451511	, catches {0}
 d345c514	Tomorrow high {0}°
 d351bcf1	First an umbrella, later rain.
+d3537742	Good morning, {y}!
 d358f0c3	Maximum resolution, JPEG quality 100
 d35e8da4	Flow speed
 d364102c	5− and up
@@ -7259,6 +7284,7 @@ d3ec5adf	Here
 d3ed2685	Open the envelope and out fly seven bubbles, every one of them laughing.
 d4045b4b	Matsu stone houses
 d407a858	Hail can hurt people and cars; avoid open areas.
+d407bb11	When strong shaking arrives
 d4186af9	Pure white
 d4188bf9	{0}:{1} · tap to open the alarm screen
 d420399e	Stops in about {0} min
@@ -7330,6 +7356,7 @@ d5e7a2a9	Scheming
 d5f0ab93	Centre
 d5f2148c	Widgets show the companion you shaped
 d5fb8417	Continue the adventure
+d617d273	You
 d62f010e	Portrait
 d635845b	The digger sends a bottle of water; shake it and you see the Milky Way.
 d6361754	Hazardous
@@ -7491,6 +7518,7 @@ db6485e2	My tasks
 db65868f	Isoseismal map
 db6acf69	Satellite imagery
 db7aacfa	New version available
+db9c9227	Measured
 dbaf3f8a	Smile curve
 dbaf8527	The floor is up there!
 dbb06065	Hero’s cape
@@ -7619,6 +7647,7 @@ df64a312	Support link being prepared
 df7e461f	Allow calendar access
 df80b7e1	Emergency kit complete
 df874ca6	Fringe
+df8faadd	Strong shaking in
 df9021f2	Remind before leaving
 df907d73	In the snow stands a machine with a single button: Delete your saddest day.
 df9219b3	An estimate, not an official forecast
@@ -7913,6 +7942,7 @@ e952264a	Left
 e955f3b5	The guide sends a pair of gloves, both left-handed: one for each of us.
 e958f8cd	Chin length
 e966cac4	Blush height
+e96b1b05	At midnight {t} · rain {p}
 e97170d6	Starry Night
 e977d5fd	Illuminated
 e9833643	You can skip any of these.
@@ -8059,6 +8089,7 @@ ee8a778b	Hakka village
 ee8fdaef	Issued · upcoming period
 ee92182b	Safety
 ee92d406	Glad to win, glad to lose.
+ee945533	I am safe
 eea455c9	She sends a page about {name} and you. It ends with “to be continued”.
 eea8b34c	Cloud
 eeacc7bf	Clean ones are nicer to hug.
@@ -8476,6 +8507,7 @@ fa6e54ce	Download failed; check your network and try again
 fa6fa053	Stargazing
 fa845972	Worn out
 fa865c76	, {0}° warmer than today
+fa8ff62d	Strong shaking is away
 fa94fe7a	Begin by creating your traveller and companion
 fa95fcfc	Official typhoon warning issued · tap to view
 fa9a0917	Always show the weather

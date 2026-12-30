@@ -46,7 +46,7 @@ internal object SeismicCare {
         ComfortStore.place(ctx, "work")?.let { SeismicPlace("公司", it.lat, it.lon, "我的地點") })
 
     /** "家 3 級 · 12 秒｜公司 2 級 · 20 秒" for the warning screen; null when nothing to show. */
-    fun placesLine(ctx: Context, incident: EewIncident, now: Long = System.currentTimeMillis()): String? {
+    fun placesLine(ctx: Context, incident: EewIncident, now: Long = SeismicClock.now()): String? {
         val parts = places(ctx).mapNotNull { p ->
             val pr = SeismicLocalPrediction.resolve(incident, p, now)
             val grade = pr.intensity?.let { "${SeismicDisplayFormat.symbol(it)} 級" } ?: return@mapNotNull null
@@ -60,10 +60,7 @@ internal object SeismicCare {
     fun afterQuake(ctx: Context, incident: EewIncident) {
         if (incident.test || incident.cancelled) return
         if (!io.atmos.weather.permission.PermissionGuide.canNotify(ctx)) return
-        val message = "我平安。剛剛${SeismicDisplayFormat.location(incident.epicenter)}附近發生地震，我這裡沒事。（thinn-khì 報平安）"
-        val share = Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, message), "報平安")
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        val sharePi = PendingIntent.getActivity(ctx, 29301, share, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val sharePi = PendingIntent.getActivity(ctx, 29301, SafeCard.intent(ctx, SafeCard.of(incident)), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         io.atmos.weather.notifications.ThinnNotificationChannels.ensure(ctx)
         val n = NotificationCompat.Builder(ctx, io.atmos.weather.notifications.ThinnNotificationChannels.channelId(ctx,
                 io.atmos.weather.notifications.ThinnNotificationChannels.Type.EARTHQUAKES))

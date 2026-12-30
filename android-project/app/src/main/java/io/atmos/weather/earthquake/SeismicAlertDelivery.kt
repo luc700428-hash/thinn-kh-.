@@ -33,7 +33,7 @@ object SeismicAlertDelivery {
         (e.magnitude==null || e.magnitude.isFinite()&&e.magnitude in 0.0..10.0) &&
         (e.depthKm==null || e.depthKm.isFinite()&&e.depthKm in 0.0..700.0)
     fun hasDelivered(ctx:Context,e:EewIncident)=ctx.getSharedPreferences(STORE,0).contains(key(identity(e)))
-    @Synchronized fun publish(ctx:Context,e:EewIncident,now:Long=System.currentTimeMillis(),scenario:SeismicAlertPolicy.Scenario=SeismicAlertPolicy.Scenario.EEW_FIRST):Ticket? {
+    @Synchronized fun publish(ctx:Context,e:EewIncident,now:Long=SeismicClock.now(),scenario:SeismicAlertPolicy.Scenario=SeismicAlertPolicy.Scenario.EEW_FIRST):Ticket? {
         if(!valid(e,now)||!SeismicAlertThreshold.accepts(ctx,e))return null
         val prefs=ctx.getSharedPreferences(STORE,0);val id=key(identity(e))
         val previous=runCatching{JSONObject(prefs.getString(id,null)?:"{}").optInt("serial",-1)}.getOrDefault(-1)
@@ -68,7 +68,7 @@ object SeismicAlertDelivery {
         return SeismicAlertPolicy.Scenario.entries.firstOrNull{it.name.startsWith("EEW")&&it.key==name}
             ?:if(e.urgent)SeismicAlertPolicy.Scenario.EEW_URGENT else SeismicAlertPolicy.Scenario.EEW_FIRST
     }
-    fun resolve(ctx:Context,key:String?,now:Long=System.currentTimeMillis()):Ticket? {
+    fun resolve(ctx:Context,key:String?,now:Long=SeismicClock.now()):Ticket? {
         if(key==null||!key.matches(Regex("[0-9a-f]{32}")))return null
         val raw=ctx.getSharedPreferences(STORE,0).getString(key,null)?:return null
         val e=ExpTechRealtimeParser.parseEew(raw).singleOrNull()?:return null
@@ -90,7 +90,7 @@ object SeismicAlertDelivery {
             ended?.let{SeismicCare.afterQuake(ctx,it)}
         }
     }
-    fun cancel(ctx:Context,e:EewIncident,now:Long=System.currentTimeMillis()):Boolean {
+    fun cancel(ctx:Context,e:EewIncident,now:Long=SeismicClock.now()):Boolean {
         if(!e.cancelled||e.test||now-e.issuedAtMs !in -15_000L..120_000L)return false
         val ticketKey=key(identity(e));val raw=ctx.getSharedPreferences(STORE,0).getString(ticketKey,null)?:return false
         val serial=runCatching{JSONObject(raw).optInt("serial",-1)}.getOrDefault(-1)
@@ -119,7 +119,7 @@ object SeismicAlertDelivery {
     DisposableEffect(owner){val observer=LifecycleEventObserver{_,_->resumed=owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)}
         owner.lifecycle.addObserver(observer);onDispose{owner.lifecycle.removeObserver(observer)}}
     val ticket by SeismicAlertDelivery.active.collectAsState()
-    var fresh by remember(ticket){mutableStateOf(ticket?.let{SeismicAlertDelivery.valid(it.incident,System.currentTimeMillis())}==true)}
-    LaunchedEffect(ticket){val t=ticket?:return@LaunchedEffect;delay((SeismicAlertDelivery.expires(t.incident)-System.currentTimeMillis()).coerceAtLeast(0));fresh=false;SeismicAlertDelivery.dismiss(ctx,t.key)}
+    var fresh by remember(ticket){mutableStateOf(ticket?.let{SeismicAlertDelivery.valid(it.incident,SeismicClock.now())}==true)}
+    LaunchedEffect(ticket){val t=ticket?:return@LaunchedEffect;delay((SeismicAlertDelivery.expires(t.incident)-SeismicClock.now()).coerceAtLeast(0));fresh=false;SeismicAlertDelivery.dismiss(ctx,t.key)}
     if(resumed&&fresh)ticket?.let{t->SeismicWarningOverlay(t.incident,false,SeismicUserLocation.current(ctx)?.name,{SeismicAlertDelivery.dismiss(ctx,t.key)})}
 }

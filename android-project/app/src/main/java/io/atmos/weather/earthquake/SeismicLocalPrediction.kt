@@ -33,7 +33,7 @@ internal data class LocalEewPrediction(
  * S travel times use a precomputed global IASP91 model, NOT the illustrative map rings.
  */
 internal object SeismicLocalPrediction {
-    fun resolve(incident:EewIncident,place:SeismicPlace?,nowMs:Long=System.currentTimeMillis()):LocalEewPrediction {
+    fun resolve(incident:EewIncident,place:SeismicPlace?,nowMs:Long=SeismicClock.now()):LocalEewPrediction {
         if(incident.cancelled)return LocalEewPrediction(intensityReason="速報已取消",arrivalReason="速報已取消")
         // Abroad (JMA / CENC / Malaysia): the phone already worked out the grade and arrival where it is.
         incident.localGrade?.takeIf{it.isNotBlank()}?.let{grade->
@@ -55,13 +55,19 @@ internal object SeismicLocalPrediction {
         val depth=incident.depthKm?.takeIf{it.isFinite()&&it in 0.0..700.0}
         val distance=if(lat!=null&&lon!=null)SeismicWavePhysics.epicentralKm(lat,lon,place.lat,place.lon) else null
         val origin=incident.originAtMs?.takeIf{it in incident.issuedAtMs-300_000..incident.issuedAtMs+5_000}
-        val seconds=if(live&&distance!=null&&depth!=null&&origin!=null)travelSeconds(depth,distance) else null
-        val derivedArrival=seconds?.let{origin!!+(it*1000.0).roundToLong()}
-        val derivedIntensity=if(live&&distance!=null&&depth!=null)coarseIntensity(incident.magnitude,depth,distance) else null
+        val seconds=if(live&&distance!=null&&depth!=null&&origin!=null)TaiwanWaves.s(depth,distance,TaiwanWaves.near(lat,lon)) else null
+        // Half of all real arrivals come a little before the calculated one: the countdown ends early rather than late.
+        val derivedArrival=seconds?.let{origin!!+((it-TaiwanWaves.MARGIN_S).coerceAtLeast(0.0)*1000.0).roundToLong()}
+        val quake=ShakingModel.Quake.of(incident.magnitude,depth,lat,lon)
+        // The strongest of the county the person is in, as an official report counts, or of the very spot when that is more.
+        val derivedIntensity=if(live&&distance!=null&&depth!=null)quake?.let{q->
+            val found=ShakingLive.of(incident);val here=ShakingModel.at(q,place.lat,place.lon,found?.more?:0.0)
+            ShakingModel.grade(maxOf(here,ShakingModel.counties(q,found?.more?:0.0)[county]?:here,found?.measured?.get(county)?:here))
+        }?:coarseIntensity(incident.magnitude,depth,distance) else null
         val intensityReason=when {
             sourceIntensity!=null->"來源提供的所在地震度"
             derivedIntensity=="4級以上"->"本機 PGA 初估 · 細級待確認"
-            derivedIntensity!=null->"本機模型估算 · 未校準場址"
+            derivedIntensity!=null->"本機推算 · 依規模、深度、距離與地質"
             !live->"非有效即時資料 · 不補算震度"
             lat==null||lon==null->"來源缺少有效震央座標"
             depth==null->"來源缺少有效深度"

@@ -31,5 +31,5 @@ internal class DayLine(val from: Double, private val at: DoubleArray, private va
             val q = p.sortedBy { it.first }.distinctBy { it.first }.filter { it.first < from + DAY + 7200 }; return if (q.size < 6 || q.last().first < from + DAY * .6) null else DayLine(from, DoubleArray(q.size) { q[it].first }, DoubleArray(q.size) { q[it].second }) } }
 }
 
-/** One sentence to the family that all is well. */
-internal fun tellFamily(c: Context) { val s = trd("我平安，我這裡沒事。（thinn-khì 報平安）"); runCatching { c.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, s), trd("報平安")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } }
+/** A picture for the family that all is well. */
+internal fun tellFamily(c: Context) = io.atmos.weather.earthquake.SafeCard.open(c)

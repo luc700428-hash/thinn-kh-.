@@ -28,6 +28,7 @@ import io.atmos.weather.ui.set
 import io.atmos.weather.ui.IOS27AppearanceMode
 import io.atmos.weather.ui.ThinnAppTheme
 import io.atmos.weather.widgets.game.three.Engine3
+import kotlin.math.abs
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Test
@@ -63,10 +64,11 @@ class IslePageTest {
     private fun run(ms: Long) { repeat((ms / 16).toInt().coerceAtLeast(1)) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16)); for (v in views()) { layout(v); android.graphics.RenderNode("f").apply { setPosition(0, 0, w, h); v.draw(beginRecording()); endRecording() } } } }
     private fun has(t: String) = nodes().any { n -> (n.config.getOrNull(SemanticsProperties.Text)?.any { it.text == t } == true || n.config.getOrNull(SemanticsProperties.ContentDescription)?.any { it == t } == true) }
     private fun press(t: String) { val n = nodes().firstOrNull { n -> (n.config.getOrNull(SemanticsProperties.Text)?.any { it.text == t } == true || n.config.getOrNull(SemanticsProperties.ContentDescription)?.any { it == t } == true) } ?: error("no \"$t\" on screen: " + nodes().mapNotNull { it.config.getOrNull(SemanticsProperties.Text)?.joinToString("") { x -> x.text }?.take(14) }); val hit = generateSequence(n) { it.parent }.firstOrNull { it.config.contains(SemanticsActions.OnClick) } ?: error("\"$t\" cannot be pressed"); hit.config[SemanticsActions.OnClick].action!!.invoke(); run(60) }
-    private fun shot(name: String) { if (!filming) return; val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); val v = views().last(); layout(v)
+    private fun shot(name: String) { if (!filming) return; val p = grab(); File(dir, "$name.jpg").outputStream().use { p.compress(Bitmap.CompressFormat.JPEG, 92, it) }; p.recycle() }
+    private fun grab(): Bitmap { val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); val v = views().last(); layout(v)
         val reader = android.media.ImageReader.newInstance(w, h, android.graphics.PixelFormat.RGBA_8888, 1); val node = android.graphics.RenderNode("film").apply { setPosition(0, 0, w, h) }; val c = node.beginRecording(); v.draw(c); node.endRecording()
         val r = android.graphics.HardwareRenderer().apply { setSurface(reader.surface); setContentRoot(node); isOpaque = true }; r.createRenderRequest().setWaitForPresent(true).syncAndDraw(); val image = reader.acquireNextImage(); val plane = image.planes[0]; val p = Bitmap.createBitmap(plane.rowStride / plane.pixelStride, h, Bitmap.Config.ARGB_8888).apply { copyPixelsFromBuffer(plane.buffer) }; image.close(); r.destroy(); reader.close(); b.recycle()
-        File(dir, "$name.jpg").outputStream().use { p.compress(Bitmap.CompressFormat.JPEG, 92, it) }; p.recycle() }
+        return p }
 
     private fun page(dark: Boolean = false, content: @Composable () -> Unit, act: () -> Unit) { Engine3.flat(true)
         app.getSharedPreferences("thinn_settings", 0).edit().clear().putBoolean("reduce_motion", false).putBoolean("sound_enabled", false).commit(); IOS27AppearanceMode.update(app, if (dark) "dark" else "light")
@@ -114,6 +116,19 @@ class IslePageTest {
             press("雲"); press("溫度"); tap("home-radar-picture"); assertEquals(listOf("satellite", "radar:TEMP", "radar"), went) } } }
     /** The page of earthquakes has the ground as one of its parts, under its own header and over the dock. */
     @Test fun theGroundIsAPartOfThePageOfEarthquakes() { for (dark in listOf(true, false)) { w = 400; h = 860; page(dark, { io.atmos.weather.earthquake.SeismicLiveMapPage({}, {}, emptyList(), onRefreshReports = {}, onRegion = {}) }) { settle(); press("地底"); settle(1500); rest(); rest(); sides("ground"); shot("quake-${if (dark) "night" else "day"}"); assertTrue(words().toString(), words().containsAll(listOf("地底", "全景", "東西剖面", "震波"))) } } }
+    /** r173 lifted the header of the page over everything: a report that was opened lay under its title and its switch. */
+    /** 「我希望他能夠是動態的」: the drops hung in the air. Now they fall, and nothing but them and the clouds changes. */
+    @Test fun theRainOnTheHomeCardFalls() { w = 400; h = 420; val at = WeatherCity("t", "三星", GeoPoint(village.lat, village.lon)); val now = moment; val weather = WeatherSnapshot(at, now, now, "test", 22.0, 23.0, 82, 14.0, 1004.0, WeatherCondition.RAIN, true, null, null, emptyList(), timeZoneId = "Asia/Taipei"); for (dark in listOf(true, false)) page(dark, { androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().padding(14.dp)) { IsleRadarPicture(weather, film to clouds) {} } }) { settle(1500)
+        fun pixels() = grab().let { b -> IntArray(b.width * b.height).also { q -> b.getPixels(q, 0, b.width, 0, 0, b.width, b.height) } }
+        val a = pixels(); shot("card-rain-1-$dark"); settle(180); val b = pixels(); shot("card-rain-2-$dark"); settle(180); val c = pixels(); fun off(x: IntArray, y: IntArray) = x.indices.count { x[it] != y[it] } * 100f / x.size
+        assertTrue("it moves: ${off(a, b)}% ${off(b, c)}%", off(a, b) > .3f && off(b, c) > .3f && off(a, b) < 45f) } }
+    @Test fun aReportThatIsOpenedCoversThePageItCameFrom() { w = 400; h = 860; val quake = io.atmos.weather.earthquake.EarthquakeReport("r", moment, "花蓮縣政府西南方 31.0 公里 (位於花蓮縣萬榮鄉)", 3.5, 23.9, 23.74, 121.41, "2級", "花蓮縣萬榮鄉發生規模3.5有感地震", "https://scweb.cwa.gov.tw/", "小區域有感", listOf("花蓮縣" to "2級", "南投縣" to "1級"))
+        fun top(b: Bitmap) = IntArray(b.width * 230).also { b.getPixels(it, 0, b.width, 0, 0, b.width, 230) }
+        for (dark in listOf(true, false)) { var alone = IntArray(0); var over = IntArray(0)
+            page(dark, { androidx.compose.material3.MaterialTheme(colorScheme = io.atmos.weather.ui.BrandPalette.dark) { io.atmos.weather.earthquake.SeismicReportDetailPage(quake, null, {}, {}) } }) { settle(1500); alone = top(grab()) }
+            page(dark, { io.atmos.weather.earthquake.SeismicLiveMapPage({}, {}, listOf(quake), onRefreshReports = {}, onRegion = {}) }) { settle(); press("報告"); settle(1500); shot("report-list-$dark"); press("最大震度"); settle(1500); shot("report-open-$dark"); over = top(grab()) }
+            val off = alone.indices.count { i -> val a = alone[i]; val b = over[i]; maxOf(abs((a shr 16 and 255) - (b shr 16 and 255)), abs((a shr 8 and 255) - (b shr 8 and 255)), abs((a and 255) - (b and 255))) > 24 }
+            assertTrue("$off of ${alone.size} points of the top differ", off < alone.size / 200) } }
     @Test fun aWarningIsShownAtOnce() { page(true, { Ground(last, live = south, home = null) }) { until("剛剛發生的地震"); settle(2600); assertTrue(words().toString(), "剛剛發生的地震" in words() && "速報推估，以官方公布為準" in words()); shot("deep-live") } }
     @Test fun otherTonguesAndNoNetwork() { w = 360; h = 700; I18n.set(app, I18n.Lang.DE); page(true, { Sky(Layer.RAIN) }) { settle(); sides("de"); shot("isle-DE") }; page(true, { Ground(south, home = null) }) { until("Epizentrum"); settle(2600); sides("de deep"); shot("deep-DE") }; I18n.set(app, I18n.Lang.ZH_TW); var asked = 0; page(true, { IsleContent(null, true, emptyList(), null, null, Layer.TEMP, {}) { asked++ } }) { settle(); press("觀測資料暫時拿不到，點一下再試"); assertEquals(1, asked) } }
 }

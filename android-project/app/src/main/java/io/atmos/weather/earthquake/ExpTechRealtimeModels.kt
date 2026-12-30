@@ -128,7 +128,7 @@ object ExpTechRealtimeParser {
             else -> null
         }
     } catch (_: Exception) { null }
-    fun isFresh(incident: EewIncident, nowMs: Long = System.currentTimeMillis()): Boolean {
+    fun isFresh(incident: EewIncident, nowMs: Long = SeismicClock.now()): Boolean {
         val age = nowMs - incident.issuedAtMs
         return !incident.test && !incident.cancelled && age >= -15_000L && age <= 120_000L
     }

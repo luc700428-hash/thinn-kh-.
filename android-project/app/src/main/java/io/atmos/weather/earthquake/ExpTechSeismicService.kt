@@ -80,6 +80,7 @@ class ExpTechSeismicService : Service() {
             stationMetadata=runCatching { SeismicStationData.fetchMetadata() }.getOrDefault(emptyMap())
             live.update { it.copy(stationMetadataStatus=if(stationMetadata.isEmpty()) "測站座標暫未取得" else "已取得 ${stationMetadata.size} 筆位置資料") }
         }
+        supervisor.launch { SeismicClock.keep() }
         supervisor.launch { runFeed("EEW","/api/v2/eq/eew?sse=1&compress=1") }
         supervisor.launch { runFeed("RTS","/api/v1/trem/sse?topics=trem.rts.v1&mode=live") }
         // Abroad (Japan, mainland China): the country's own early warning, relayed by Wolfx.
@@ -212,7 +213,7 @@ class ExpTechSeismicService : Service() {
         } else data
     } catch (_:Exception) { null }
     private fun handleFrame(type:String,raw:String) {
-        val time=System.currentTimeMillis()
+        val time=SeismicClock.now()
         if(type=="RTS") {
             val stations=SeismicStationData.parse(raw,stationMetadata,receivedAtMs=time)
             // Empty/unlocatable frames are not proof of a new valid observation.
@@ -223,6 +224,7 @@ class ExpTechSeismicService : Service() {
                 val newest=stations.mapNotNull{it.observedAtMs}.filter{it<=time+2_000L}.maxOrNull()
                 live.update {it.copy(lastRtsAt=if(newest!=null)maxOf(it.lastRtsAt,newest) else it.lastRtsAt,
                     stationCount=ExpTechRealtimeParser.stationCount(raw),stations=StationFreshness.merge(it.stations,stations))}
+                live.value.incident?.takeIf{current.isNotEmpty()&&ExpTechRealtimeParser.isFresh(it,time)}?.let{e->ShakingLive.observe(e,current,time){s->StationAreas.county(this,s.areaCode)}}
                 if(current.isNotEmpty())maybeNotifyStation(current,time)
             } else if(stations.any{it.availability!=StationAvailability.UNKNOWN}) {
                 // Explicit provider maintenance/offline is useful even without a magnitude;

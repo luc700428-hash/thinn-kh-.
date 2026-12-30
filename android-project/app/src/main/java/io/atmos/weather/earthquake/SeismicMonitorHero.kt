@@ -38,6 +38,13 @@ import androidx.compose.ui.unit.sp
 import io.atmos.weather.ui.AppText as Text
 import io.atmos.weather.ui.MapChrome
 import kotlin.math.log10
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.ui.draw.clipToBounds
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import io.atmos.weather.ui.awaitClockFrame
 
 /** The network's largest acceleration over the last two minutes, one sample per frame. */
 @Stable
@@ -48,15 +55,44 @@ internal class SeismicTrace(private val capacity: Int = 120) {
     /** Bumped on every sample so the drawing (and only the drawing) follows. */
     var revision by mutableIntStateOf(0); private set
 
-    fun push(pga: Double) {
+    fun push(pga: Double, now: Long = System.nanoTime()) {
         values[head] = (if (pga.isFinite()) pga.coerceIn(0.0, 2000.0) else 0.0).toFloat()
         head = (head + 1) % capacity
         if (count < capacity) count++
+        // How often the stations report, learnt from the reports themselves; a long silence is not a pace.
+        if (total > 0) { val gap = (now - lastAt) / 1e9; if (gap in .05..6.0) pace += (gap - pace) * .25 }
+        total++; lastAt = now
         revision++
     }
 
+    /** How many samples ever came, when the last one did (ns) and the seconds between two. */
+    var total = 0L; private set
+    private var lastAt = 0L
+    private var pace = 1.0
+    private var played = -1.0
+    private var playedAt = 0L
+
+    /**
+     * The sample, a broken number, that stands at the right edge at [now]. The line used to leap one step whenever a
+     * report came in; it now runs on by itself, [BEHIND] of a report late, so that the next one is there before the
+     * line reaches it. It speeds up or slows down gently when the reports do and comes to rest when they stop.
+     */
+    fun playhead(now: Long): Double {
+        val newest = (total - 1).toDouble(); if (total < 1) return -1.0
+        val dt = if (playedAt == 0L) 0.0 else ((now - playedAt) / 1e9).coerceIn(0.0, .25); playedAt = now
+        if (played < 0 || newest - played > 8) { played = (newest - BEHIND).coerceAtLeast(0.0); return played }
+        val late = newest + ((now - lastAt) / 1e9 / pace).coerceIn(0.0, BEHIND) - played
+        played = (played + dt / pace * (1 + (late - BEHIND) * .6).coerceIn(0.0, 3.0)).coerceIn(played, newest.coerceAtLeast(played))
+        return played
+    }
+
+    /** Sample [n] of all that ever came, or null when it is no longer (or not yet) here. */
+    fun sample(n: Long): Float? = if (n < 0 || n >= total || n < total - count) null else values[((head - (total - n)).mod(capacity.toLong())).toInt()]
+
     /** Oldest first. */
     fun snapshot(): FloatArray = FloatArray(count) { i -> values[(head - count + i + capacity) % capacity] }
+
+    private companion object { const val BEHIND = 1.5 }
 }
 
 /**
@@ -104,34 +140,45 @@ internal fun MonitorHero(region: SeismicRegion.Kind, health: SeismicFeedState, m
         }
         if (graph && enabled) {
             Spacer(Modifier.height(6.dp))
-            Seismograph(trace, accent, Modifier.fillMaxWidth().height(34.dp))
+            Seismograph(trace, accent, reduceMotion, Modifier.fillMaxWidth().height(34.dp))
         }
     }
 }
 
 /** A thin trace on a faint grid, quiet near the baseline; a log scale so a jolt stands out. */
 @Composable
-private fun Seismograph(trace: SeismicTrace, ink: Color, modifier: Modifier) {
-    Canvas(modifier.semantics { contentDescription = io.atmos.weather.ui.trd("最近兩分鐘的最大地動加速度") }) {
+private fun Seismograph(trace: SeismicTrace, ink: Color, still: Boolean, modifier: Modifier) {
+    val owner = LocalLifecycleOwner.current
+    // The line runs with the display, not with the reports: only this drawing repeats, and only while the page is seen.
+    val clock = remember { mutableLongStateOf(0L) }
+    if (!still) LaunchedEffect(trace, owner) { owner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { var last = 0L; while (true) { last = awaitClockFrame(last); clock.longValue = last } } }
+    val line = remember { Path() }; val area = remember { Path() }
+    Canvas(modifier.semantics { contentDescription = io.atmos.weather.ui.trd("最近兩分鐘的最大地動加速度") }.clipToBounds()) {
         trace.revision
+        val now = clock.longValue
         val w = size.width; val h = size.height
         val grid = Color.White.copy(alpha = .07f)
         for (k in 1..3) drawLine(grid, Offset(0f, h * k / 4f), Offset(w, h * k / 4f), 1f)
-        val v = trace.snapshot()
-        if (v.size < 2) { drawLine(ink.copy(alpha = .5f), Offset(0f, h * .78f), Offset(w, h * .78f), 2.dp.toPx()); return@Canvas }
         // 0.1 gal at the baseline, 1000 gal at the top.
         fun y(g: Float) = h * .9f - ((log10(g.coerceAtLeast(.1f)) + 1f) / 4f).coerceIn(0f, 1f) * h * .82f
-        val step = w / 119f
-        val start = w - (v.size - 1) * step
-        val line = Path(); val area = Path()
-        v.forEachIndexed { i, g ->
-            val x = start + i * step; val yy = y(g)
-            if (i == 0) { line.moveTo(x, yy); area.moveTo(x, h); area.lineTo(x, yy) } else { line.lineTo(x, yy); area.lineTo(x, yy) }
+        val tip = if (still) (trace.total - 1).toDouble() else trace.playhead(if (now == 0L) System.nanoTime() else now)
+        val dot = 3.5.dp.toPx(); val edge = w - dot; val step = edge / 119f
+        val whole = kotlin.math.floor(tip).toLong(); val here = trace.sample(whole)
+        if (here == null) { drawLine(ink.copy(alpha = .5f), Offset(0f, h * .78f), Offset(w, h * .78f), 2.dp.toPx()); return@Canvas }
+        val part = (tip - whole).toFloat(); val high = y(here) + (y(trace.sample(whole + 1) ?: here) - y(here)) * part
+        // From the right edge back in time, with a round bend at every sample.
+        line.rewind(); area.rewind(); line.moveTo(edge, high); area.moveTo(edge, h); area.lineTo(edge, high)
+        var px = edge; var py = high; var n = whole
+        while (true) {
+            val g = trace.sample(n) ?: break; val x = edge - (tip - n).toFloat() * step; val yy = y(g)
+            val mx = (px + x) / 2f; val my = (py + yy) / 2f
+            line.quadraticTo(px, py, mx, my); area.quadraticTo(px, py, mx, my)
+            px = x; py = yy; n--; if (x < -step * 2) break
         }
-        area.lineTo(w, h); area.close()
+        line.lineTo(px, py); area.lineTo(px, py); area.lineTo(px, h); area.close()
         drawPath(area, Brush.verticalGradient(listOf(ink.copy(alpha = .28f), Color.Transparent)))
         drawPath(line, ink, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-        drawCircle(ink, 3.5.dp.toPx(), Offset(w, y(v.last())))
+        drawCircle(ink, dot, Offset(edge, high))
     }
 }
 

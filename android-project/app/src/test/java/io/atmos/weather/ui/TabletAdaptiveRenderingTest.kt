@@ -256,7 +256,7 @@ class TabletSeismicWarningRenderingTest:TabletRenderingFixture() {
             render(true,1f,"tablet-eew-host",{if(open)io.atmos.weather.earthquake.SeismicWarningOverlay(incident,true,"臺北市",{open=false},simulation=true)}){host,_->
                 val sheet=ShadowDialog.getLatestDialog().window!!.decorView;pump(sheet).recycle()
                 val heading=nodes(sheet).single{text(it,"臺灣 921 大地震演練")}
-                val warning=nodes(sheet).single{text(it,"本機震度估算")}
+                val warning=nodes(sheet).single{text(it,"推算震度")}
                 visible(heading.boundsInRoot);assertFalse(layout(heading).hasVisualOverflow)
                 visible(warning.boundsInRoot);assertFalse(layout(warning).hasVisualOverflow)
                 assertTrue(nodes(sheet).none{it.config.contains(SemanticsProperties.VerticalScrollAxisRange)})

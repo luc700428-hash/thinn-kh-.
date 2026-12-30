@@ -14,7 +14,9 @@ abstract class SyncedWidgetReceiver:GlanceAppWidgetReceiver() {
         if(stamp<=0||System.currentTimeMillis()-stamp>io.atmos.weather.data.DataPace.WEATHER*60_000L)WidgetSync.request(context)
     }
     override fun onEnabled(context:Context){super.onEnabled(context);maintain(context)}
-    override fun onUpdate(context:Context,manager:AppWidgetManager,ids:IntArray){super.onUpdate(context,manager,ids);maintain(context)}
+    /** Glance only notes whose widget it is; the drawing goes one way for all, at every size the launcher may want (WidgetSync.place). */
+    override fun onUpdate(context:Context,manager:AppWidgetManager,ids:IntArray){super.onUpdate(context,manager,IntArray(0));WidgetSync.place(context,ids);maintain(context)}
+    @android.annotation.SuppressLint("MissingSuperCall") override fun onAppWidgetOptionsChanged(context:Context,manager:AppWidgetManager,appWidgetId:Int,options:android.os.Bundle){WidgetSync.place(context,intArrayOf(appWidgetId))}
     override fun onRestored(context:Context,oldIds:IntArray,newIds:IntArray){super.onRestored(context,oldIds,newIds);maintain(context)}
 }
 class WidgetMaintenanceReceiver:BroadcastReceiver() {

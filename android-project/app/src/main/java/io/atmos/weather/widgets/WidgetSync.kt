@@ -43,6 +43,29 @@ object WidgetSync {
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL,30,TimeUnit.SECONDS).build())
     }
+    /** The receiver of every widget, with what it shows. */
+    private val cards:List<Pair<Class<*>,()->CardWidget>> = listOf(
+        WeatherBuddyWidgetReceiver::class.java to ::WeatherBuddyWidget,BuddyClockWidgetReceiver::class.java to ::BuddyClockWidget,
+        BuddyForecastWidgetReceiver::class.java to ::BuddyForecastWidget,BuddyOutingWidgetReceiver::class.java to ::BuddyOutingWidget,
+        ThinnCityWidgetReceiver::class.java to ::ThinnCityWidget,ThinnAlertWidgetReceiver::class.java to ::ThinnAlertWidget,
+        ThinnHourlyWidgetReceiver::class.java to ::ThinnHourlyWidget,ThinnAirWidgetReceiver::class.java to ::ThinnAirWidget)
+    /**
+     * Widgets just put on the home screen, or given another size: drawn at once, by the same way as every
+     * other refresh. Glance's own way knows only the sizes the launcher announced and none of the steps
+     * between (WidgetRoom), and a launcher that measured a little less took the picture of the wrong one.
+     */
+    fun place(context:Context,ids:IntArray) {
+        if(ids.isEmpty())return
+        WorkManager.getInstance(context).enqueueUniqueWork("thinn-widget-place-"+ids.sorted().joinToString("-").take(80),ExistingWorkPolicy.REPLACE,
+            OneTimeWorkRequestBuilder<WidgetPlaceWorker>().setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+                .setInputData(Data.Builder().putIntArray(WidgetPlaceWorker.IDS,ids).build()).build())
+    }
+    internal suspend fun draw(context:Context,appWidgetId:Int) {
+        val name=android.appwidget.AppWidgetManager.getInstance(context).getAppWidgetInfo(appWidgetId)?.provider?.className?:return
+        val widget=cards.firstOrNull{it.first.name==name}?.second?.invoke()?:return
+        val manager=GlanceAppWidgetManager(context);val id=manager.getGlanceIdBy(appWidgetId)
+        if(!renderOffMain(context,manager,widget,id)) widget.update(context,id)
+    }
     suspend fun refreshAll(context:Context) {
         io.atmos.weather.ui.AppThemeColors.initialize(context)
         val widgets=listOf(WeatherBuddyWidget(),BuddyClockWidget(),BuddyForecastWidget(),BuddyOutingWidget(),ThinnCityWidget(),ThinnAlertWidget(),ThinnHourlyWidget(),ThinnAirWidget())
@@ -74,17 +97,13 @@ object WidgetSync {
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             val appId=manager.getAppWidgetId(id)
             val state=androidx.glance.appwidget.state.getAppWidgetState(context,androidx.glance.state.PreferencesGlanceStateDefinition,id)
-            val sizes=manager.getAppWidgetSizes(id).distinct().take(4)
+            // Every size the launcher announced, each in several steps: see WidgetRoom.
+            val options=WidgetRoom.options(context,appId)
             // A widget the phone refuses is taken off the home screen until the next one comes (its views are
             // thrown away): so it is tried again at once with fewer pictures of the companion, then with one.
             var last:Throwable?=null
             for(light in 0..2) {
-                val views=synchronizedLight(light) {
-                    if(sizes.isEmpty()) widget.compose(context,id,state=state)
-                    else if(sizes.size==1) widget.compose(context,id,size=sizes[0],state=state)
-                    else android.widget.RemoteViews(sizes.associate { s ->
-                        android.util.SizeF(s.width.value,s.height.value) to widget.compose(context,id,size=s,state=state) })
-                }
+                val views=synchronizedLight(light) {widget.compose(context,id,options=options,state=state)}
                 try {android.appwidget.AppWidgetManager.getInstance(context).updateAppWidget(appId,views);last=null;break}
                 catch(error:RuntimeException){last=error}
             }
@@ -174,6 +193,15 @@ class WeatherWidgetWorker(context:Context,params:WorkerParameters):CoroutineWork
     }
 }
 
+class WidgetPlaceWorker(context:Context,params:WorkerParameters):CoroutineWorker(context,params){
+    override suspend fun doWork():Result {
+        io.atmos.weather.ui.AppThemeColors.initialize(applicationContext)
+        for(id in inputData.getIntArray(IDS)?:IntArray(0)) try {WidgetSync.draw(applicationContext,id)}
+            catch(cancel:CancellationException){throw cancel} catch(error:Exception){android.util.Log.w("WidgetPlace","draw",error)}
+        return Result.success()
+    }
+    companion object {const val IDS="ids"}
+}
 class WidgetCachedViewWorker(context:Context,params:WorkerParameters):CoroutineWorker(context,params){
     override suspend fun doWork():Result {
         WidgetSync.cachedRendering.set(true)

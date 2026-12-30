@@ -149,7 +149,7 @@ internal object SeismicPopup {
         val tick=object:Runnable{
             override fun run() {
                 if(card!==root)return
-                val now=System.currentTimeMillis()
+                val now=SeismicClock.now()
                 if(SeismicAlertDelivery.active.value?.key!=ticket.key||now>=SeismicAlertDelivery.expires(e)){dismissCard();return}
                 val next=when{
                     arrival==null->"注意搖晃"

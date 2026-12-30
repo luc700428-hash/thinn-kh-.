@@ -105,7 +105,7 @@ class CardWidgetsRenderingTest {
                     val (bmp, view) = render(kind, d, w, h, atlas)
                     val all = descendants(view)
                     // Every live view sits inside the card.
-                    all.filter { it.visibility == View.VISIBLE && it.id != View.NO_ID && it.parent === view }.forEach { v ->
+                    all.filter { it.visibility == View.VISIBLE && it.id != View.NO_ID && it.parent === view.findViewById<View>(io.atmos.weather.R.id.card_stage) }.forEach { v ->
                         assertTrue("${kind}/$shape ${context.resources.getResourceEntryName(v.id)} inside", v.left >= -1 && v.top >= -1 &&
                             v.right <= view.width + 1 && v.bottom <= view.height + 1)
                     }

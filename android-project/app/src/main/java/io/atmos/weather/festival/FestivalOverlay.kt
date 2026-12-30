@@ -297,7 +297,8 @@ internal fun FestivalWords(clock: androidx.compose.runtime.MutableLongState) {
         }
         // The countdown: a compact capsule above the bottom bar, out of the way of every page's header.
         countdown?.let { (title, left) ->
-            Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 108.dp)
+            // The card of the home page says it already while it is on the screen.
+            if (!NewYearEve.shown || FestivalDirector.preview != null) Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 108.dp)
                 .padding(horizontal = 22.dp, vertical = 10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(title, color = Color.White.copy(alpha = .9f), fontSize = 14.sp, maxLines = 1, style = shadowed)

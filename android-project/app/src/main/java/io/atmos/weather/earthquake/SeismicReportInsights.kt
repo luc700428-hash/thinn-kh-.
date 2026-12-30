@@ -50,7 +50,7 @@ internal object SeismicReportFacts {
         val grade = if (report.foreign()) distance?.let { AbroadEew.estimate(report.magnitude, report.depthKm, it) }?.let { AbroadEew.cwaGrade(it) }?.takeIf { it != "0" }
             else report.countyIntensity.entries.firstOrNull { county == it.key || county.contains(it.key) }?.value
         val depth = report.depthKm?.takeIf { it.isFinite() && it in 0.0..700.0 } ?: 10.0
-        val arrival = distance?.let { SeismicLocalPrediction.travelSeconds(depth, it) }
+        val arrival = distance?.let { TaiwanWaves.s(depth, it) }
         return Local(county, grade, distance, arrival)
     }
 

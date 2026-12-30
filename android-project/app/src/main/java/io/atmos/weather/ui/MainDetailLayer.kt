@@ -1,6 +1,8 @@
 package io.atmos.weather.ui
 
 import androidx.activity.compose.PredictiveBackHandler
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
@@ -38,16 +40,24 @@ object DetailCover {
     internal var camera by mutableStateOf<Camera?>(null)
 }
 
-/** Skips drawing while a detail page covers it (state read only while drawing), and comes a little closer, towards what was tapped, while one opens over it. */
+/**
+ * Skips drawing while a detail page covers it (state read only while drawing), and comes a little closer, towards what was
+ * tapped, while one opens over it. The camera moves in the drawing alone: the tabs are held as one finished picture that is
+ * only shown larger. Until r175 the layer itself was scaled, so at every frame every text and card of the home page was
+ * drawn anew at another size, and every pane of glass was told that it had moved and read its background again.
+ */
 fun androidx.compose.ui.Modifier.hiddenUnderDetail(): androidx.compose.ui.Modifier =
-    this.then(androidx.compose.ui.Modifier.graphicsLayer {
+    this.graphicsLayer().drawWithContent {
         val c = DetailCover.camera
         val k = if (c == null || LiquidGlassKit.softwareRenderedDevice) 0f else c.travel.value.coerceIn(0f, 1f) * (1f - .55f * c.held())
-        if (k > 0f && size.width > 0f) {
-            scaleX = 1f + FluidMotion.CAMERA * k; scaleY = scaleX; clip = true
-            transformOrigin = c?.at?.let { androidx.compose.ui.graphics.TransformOrigin((it.x / size.width).coerceIn(0f, 1f), (it.y / size.height).coerceIn(0f, 1f)) } ?: androidx.compose.ui.graphics.TransformOrigin.Center
-        } else { scaleX = 1f; scaleY = 1f; clip = false }
-    }.drawWithContent { if (!DetailCover.covered) drawContent() })
+        if (k <= 0f || size.width <= 0f) drawContent() else {
+            val by = 1f + FluidMotion.CAMERA * k; val at = c?.at
+            val pivot = if (at == null) center else androidx.compose.ui.geometry.Offset(at.x.coerceIn(0f, size.width), at.y.coerceIn(0f, size.height))
+            clipRect { scale(by, pivot) { this@drawWithContent.drawContent() } }
+        }
+    }.graphicsLayer {
+        compositingStrategy = if (DetailCover.camera != null && !LiquidGlassKit.softwareRenderedDevice) androidx.compose.ui.graphics.CompositingStrategy.Offscreen else androidx.compose.ui.graphics.CompositingStrategy.Auto
+    }.drawWithContent { if (!DetailCover.covered) drawContent() }
 
 /**
  * Pages that cover the screen hide the phone's floating tab bar (設定 and 搜尋 used to sit on top of

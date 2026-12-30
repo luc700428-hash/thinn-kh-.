@@ -202,7 +202,7 @@ internal class JapanProjection(w: Float, h: Float, left: Float, top: Float, bott
             val t = clock.value
             epicenter?.let { (la, lo) ->
                 val c = pr.point(la, lo)
-                if (waveOrigin != null) SeismicWavePhysics.wavefront(waveOrigin, t, depthKm)?.let { w ->
+                if (waveOrigin != null) SeismicWavePhysics.wavefront(waveOrigin, t, depthKm, taiwan = false)?.let { w ->
                     drawCircle(Color(0xFF64D2FF), (w.pSurfaceRadiusKm * pr.pxPerKm).toFloat(), c, style = Stroke(2.dp.toPx()))
                     val sR = (w.sSurfaceRadiusKm * pr.pxPerKm).toFloat()
                     drawCircle(Color(0xFFFF453A).copy(alpha = .16f), sR, c)

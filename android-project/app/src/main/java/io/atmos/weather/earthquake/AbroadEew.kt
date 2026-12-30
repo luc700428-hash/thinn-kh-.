@@ -77,7 +77,7 @@ object AbroadEew {
             .any { androidx.core.content.ContextCompat.checkSelfPermission(ctx, it) == android.content.pm.PackageManager.PERMISSION_GRANTED }
         if (granted) try {
             val m = ctx.getSystemService(Context.LOCATION_SERVICE) as LocationManager
-            val now = System.currentTimeMillis()
+            val now = SeismicClock.now()
             m.getProviders(true).mapNotNull { runCatching { m.getLastKnownLocation(it) }.getOrNull() }
                 .filter { now - it.time in 0..1_800_000L }.maxByOrNull { it.time }?.let { return Place(it.latitude, it.longitude) }
         } catch (_: SecurityException) {}
@@ -143,7 +143,7 @@ object AbroadEew {
                     socket = client.newWebSocket(Request.Builder().url("wss://ws-api.wolfx.jp/${region.feed}").build(), object : WebSocketListener() {
                         override fun onOpen(webSocket: WebSocket, response: Response) { attempt = 0 }
                         override fun onMessage(webSocket: WebSocket, text: String) {
-                            parse(text, region)?.takeIf { !it.cancelled && !it.test && System.currentTimeMillis() - it.issuedAtMs in -15_000L..120_000L }?.let { trySend(it) }
+                            parse(text, region)?.takeIf { !it.cancelled && !it.test && SeismicClock.now() - it.issuedAtMs in -15_000L..120_000L }?.let { trySend(it) }
                         }
                         override fun onClosed(webSocket: WebSocket, code: Int, reason: String) { if (c.isActive) c.resume(Unit) }
                         override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) { if (c.isActive) c.resume(Unit) }
@@ -187,7 +187,7 @@ object AbroadEew {
     }
 
     @Synchronized
-    internal fun handle(ctx: Context, e: EewIncident, region: Region, now: Long = System.currentTimeMillis()) {
+    internal fun handle(ctx: Context, e: EewIncident, region: Region, now: Long = SeismicClock.now()) {
         if (e.cancelled || e.test) return
         if (now - e.issuedAtMs !in -15_000L..120_000L) return
         val last = seen[e.id] ?: -1
@@ -222,7 +222,7 @@ object AbroadEew {
         val channel = SeismicAlertPolicy.channelId(ctx, scenario)
         val nm = ctx.getSystemService(NotificationManager::class.java)
         if (nm?.getNotificationChannel(channel)?.importance == NotificationManager.IMPORTANCE_NONE) return
-        val seconds = arrival?.let { ((it - System.currentTimeMillis()) / 1000).coerceAtLeast(0) }
+        val seconds = arrival?.let { ((it - SeismicClock.now()) / 1000).coerceAtLeast(0) }
         val title = if (e.urgent) "緊急地震速報（警報）· 強い揺れに警戒" else if (region == Region.MALAYSIA) "有感地震 · ${e.source}" else "地震速報 · ${region.label}"
         val detail = "${e.epicenter} · ${SeismicDisplayFormat.magnitude(e.magnitude)} · 距離 ${km.toInt()} 公里 · 所在地推算震度 $grade" +
             (seconds?.let { if (it > 0) " · 約 $it 秒後到達" else " · 搖晃可能已到達" } ?: "")
@@ -235,7 +235,7 @@ object AbroadEew {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setContentIntent(open).setTimeoutAfter(120_000L)
         // 緊急地震速報（警報）: like a CWA warning, it opens over the lock screen.
         if (e.urgent) b.setFullScreenIntent(open, true)
-        if (arrival != null && arrival > System.currentTimeMillis()) LiveUpdates.promote(b, null, arrival, SurfacePreferences.Group.EEW, ctx)
+        if (arrival != null && arrival > SeismicClock.now()) LiveUpdates.promote(b, null, arrival, SurfacePreferences.Group.EEW, ctx)
         else LiveUpdates.promote(b, "地震速報", null, SurfacePreferences.Group.EEW, ctx)
         runCatching { WeatherNotificationDispatcher.post(ctx, 29210, b.build(), title, detail, XiaomiFocusBridge.Kind.SEISMIC_EEW) }
         SeismicCare.vibrate(ctx, grade.take(1))

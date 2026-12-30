@@ -13,8 +13,10 @@ internal object StationAreas {
     /** 「臺南永康」 as one speaks, short enough for one line: 「臺南北區」 keeps its 區, 花蓮縣花蓮市 is 「花蓮市」. */
     internal fun spoken(county: String, town: String): String { val a = county.dropLast(1); val b = if (town.length > 2) town.dropLast(1) else town; return if (a == b) town else a + b }
     /** 「臺南永康」, or in Latin letters 「Yongkang, Tainan City」 for those who do not read Han. */
-    fun name(c: Context, code: String?): String? { if (code == null) return null
-        val a = (all ?: runCatching { parse(c.assets.open("locations/station_areas.tsv").bufferedReader().use { it.readText() }) }.getOrDefault(emptyMap()).also { if (it.isNotEmpty()) all = it })[code] ?: return null
+    private fun of(c: Context, code: String?): Area? = if (code == null) null else (all ?: runCatching { parse(c.assets.open("locations/station_areas.tsv").bufferedReader().use { it.readText() }) }.getOrDefault(emptyMap()).also { if (it.isNotEmpty()) all = it })[code]
+    /** 「臺南市」 */
+    fun county(c: Context, code: String?): String? = of(c, code)?.county
+    fun name(c: Context, code: String?): String? { val a = of(c, code) ?: return null
         return if (I18n.current == I18n.Lang.ZH_CN) a.simplified.let { spoken(it.take(3), it.drop(3)) } else if (I18n.current.hanScript() || a.latin.isEmpty()) spoken(a.county, a.town) else a.latin + ", " + I18n.t(a.county) }
 }
 

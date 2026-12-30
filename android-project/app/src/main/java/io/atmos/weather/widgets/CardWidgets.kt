@@ -75,8 +75,9 @@ private fun shown(context: Context, raw: OpticalWidgetData, locked: Boolean) = W
     val picture = rememberWidgetPicture(cardJob(context, kind, data, revision, size, atlas))
     val reaction = BuddyMood.reaction(context)
     val motion = widgetMotion(context)
-    val remote = remember(picture, reaction, motion, custom, data) { cardRemote(context, data, picture, reaction, motion, custom) }
-    Box(GlanceModifier.fillMaxSize().cornerRadius(WidgetCustom.cornerDp(custom, size.width.value, size.height.value).dp)
+    val room = WidgetRoom.of(size)
+    val remote = remember(picture, reaction, motion, custom, data, room) { cardRemote(context, data, picture, reaction, motion, custom, room) }
+    Box(GlanceModifier.fillMaxSize().cornerRadius(picture.corner.dp)
         .clickable(actionStartActivity(cardTap(context, kind, data, custom)))) {
         AndroidRemoteViews(remote, GlanceModifier.fillMaxSize())
     }
@@ -90,7 +91,9 @@ internal fun cardTap(context: Context, kind: CardKind, d: OpticalWidgetData, cus
     }
 
 /** The card picture is drawn off the main thread (see [WidgetPictures]); the key lists everything it shows. */
-internal fun cardJob(context: Context, kind: CardKind, data: OpticalWidgetData, revision: Long, size: DpSize, atlas: WarningCountyAtlas?): WidgetPictures.Job<CardPicture> {
+internal fun cardJob(context: Context, kind: CardKind, data: OpticalWidgetData, revision: Long, shown: DpSize, atlas: WarningCountyAtlas?): WidgetPictures.Job<CardPicture> {
+    // Every step of one announced size shows the same picture.
+    val size = WidgetRoom.of(shown).base
     val theme = CardTheme.read(context)
     val dark = CardTheme.systemDark(context)
     val custom = WidgetCustom.read(context)
@@ -111,9 +114,18 @@ internal fun cardPicture(context: Context, kind: CardKind, data: OpticalWidgetDa
 
 /** The card picture plus the launcher's live views on top of it. */
 internal fun cardRemote(context: Context, d: OpticalWidgetData, pic: CardPicture, reaction: String?, motion: Boolean,
-                        custom: WidgetCustom.Settings = WidgetCustom.read(context)): RemoteViews =
+                        custom: WidgetCustom.Settings = WidgetCustom.read(context), room: WidgetRoom.Room? = null): RemoteViews =
     RemoteViews(context.packageName, R.layout.widget_card).apply {
         val dip = TypedValue.COMPLEX_UNIT_DIP
+        // Picture, clock, date, badge and buddy all grow or shrink by this one factor, so they stay where they belong.
+        val f = room?.scale ?: 1f
+        if (room != null) {
+            setViewLayoutWidth(R.id.card_stage, room.base.width.value * f, dip); setViewLayoutHeight(R.id.card_stage, room.base.height.value * f, dip)
+        }
+        if (pic.back != null) {
+            setImageViewBitmap(R.id.card_back, pic.back); setViewVisibility(R.id.card_back, View.VISIBLE)
+            setViewOutlinePreferredRadius(R.id.card_back, pic.corner, dip)
+        } else setViewVisibility(R.id.card_back, View.GONE)
         setImageViewBitmap(R.id.card_bg, pic.bitmap)
         setContentDescription(R.id.card_bg, pic.description)
         fun at(id: Int, spot: CardSpot, sized: Boolean) {
@@ -122,7 +134,7 @@ internal fun cardRemote(context: Context, d: OpticalWidgetData, pic: CardPicture
             setViewLayoutMargin(id, RemoteViews.MARGIN_TOP, spot.y, dip)
             if (sized) { setViewLayoutWidth(id, spot.w, dip); setViewLayoutHeight(id, spot.h, dip) }
         }
-        pic.time?.let { spot ->
+        pic.time?.times(f)?.let { spot ->
             val id = if (pic.shadow) R.id.card_time_shadow else R.id.card_time
             at(id, spot, false)
             setTextViewTextSize(id, dip, spot.font); setTextColor(id, spot.color)
@@ -133,14 +145,14 @@ internal fun cardRemote(context: Context, d: OpticalWidgetData, pic: CardPicture
             }
             setContentDescription(id, tr("目前時間，依手機時鐘自動更新"))
         }
-        pic.date?.takeIf { custom.showDate }?.let { spot ->
+        pic.date?.takeIf { custom.showDate }?.times(f)?.let { spot ->
             val id = if (pic.shadow) R.id.card_date_shadow else R.id.card_date
             at(id, spot, false)
             val pattern = android.text.format.DateFormat.getBestDateTimePattern(io.atmos.weather.ui.I18n.locale, "MMMdEEE")
             setCharSequence(id, "setFormat12Hour", pattern); setCharSequence(id, "setFormat24Hour", pattern)
             setTextViewTextSize(id, dip, spot.font); setTextColor(id, spot.color)
         }
-        pic.countdown?.let { spot ->
+        pic.countdown?.times(f)?.let { spot ->
             d.alarmAt?.let { alarm -> WidgetPresentationRules.countdownBase(alarm, System.currentTimeMillis(), android.os.SystemClock.elapsedRealtime()) }?.let { base ->
                 at(R.id.card_countdown, spot, false)
                 setChronometer(R.id.card_countdown, base, null, true); setChronometerCountDown(R.id.card_countdown, true)
@@ -148,12 +160,12 @@ internal fun cardRemote(context: Context, d: OpticalWidgetData, pic: CardPicture
             }
         }
         removeAllViews(R.id.card_badge)
-        pic.badge?.takeIf { d.events.isNotEmpty() }?.let { spot ->
+        pic.badge?.takeIf { d.events.isNotEmpty() }?.times(f)?.let { spot ->
             at(R.id.card_badge, spot, true)
             addView(R.id.card_badge, eventBadge(context, d, WidgetRegion(WidgetRegion.Kind.TEXT, spot.x, spot.y, spot.w, spot.h, d.event?.title ?: "", spot.font), motion))
         }
         removeAllViews(R.id.card_buddy)
-        pic.buddy?.let { spot ->
+        pic.buddy?.times(f)?.let { spot ->
             at(R.id.card_buddy, spot, true)
             if (quakeBull(d)) {
                 // r142: during an earthquake warning, and for half an hour after a new earthquake report,

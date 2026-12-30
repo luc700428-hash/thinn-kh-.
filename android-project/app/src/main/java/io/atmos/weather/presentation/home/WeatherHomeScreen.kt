@@ -919,6 +919,8 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                 io.atmos.weather.melt.HomeAlert(alarms,{openWorkspaceDetail(it)},{RecentEarthquakeNoticeStore.current(context)?.let{r->RecentEarthquakeNoticeStore.dismiss(context,r.id)};recentEarthquake=null}) {io.atmos.weather.melt.tellFamily(context)}
                 // Christmas Eve: where Santa is, from midnight on the 24th until he is home.
                 io.atmos.weather.santa.HomeSantaBanner(snapshot) { openWorkspaceDetail("life:santa") }
+                // 跨年: the last 24 hours of the year, until an hour after midnight.
+                io.atmos.weather.festival.HomeNewYearCountdown(snapshot,weatherSceneActive)
 
                     },trailing={
                 if (snapshot != null) {

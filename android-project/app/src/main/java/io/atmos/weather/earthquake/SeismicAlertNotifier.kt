@@ -34,10 +34,10 @@ object SeismicAlertNotifier {
             .setContentTitle(io.atmos.weather.ui.I18n.t(title)).setContentText(io.atmos.weather.ui.I18n.t(detail)).setStyle(NotificationCompat.BigTextStyle().bigText(io.atmos.weather.ui.I18n.t("$detail\n趴下、掩護、穩住 · ${e.source} 第 ${e.serial} 報\n"+(if(e.localGrade!=null)"所在地震度與到達時間為本機推算，請以當地政府警報為準" else "第三方速報，非政府災防告警訊息"))))
             .setPriority(NotificationCompat.PRIORITY_MAX).setCategory(NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC).setAutoCancel(true).setContentIntent(pi)
-            .setTimeoutAfter((SeismicAlertDelivery.expires(e)-System.currentTimeMillis()).coerceIn(1,120_000))
+            .setTimeoutAfter((SeismicAlertDelivery.expires(e)-SeismicClock.now()).coerceIn(1,120_000))
         // Live Update: while shaking is still on its way, the chip counts down to its arrival here.
         val arrival=e.localArrivalAtMs?:local?.let{_->SeismicUserLocation.current(ctx)?.name?.let{place->e.arrivalAtMsByCounty.entries.firstOrNull{place.contains(it.key)||it.key.contains(place)}?.value}}
-        if(arrival!=null&&arrival>System.currentTimeMillis())
+        if(arrival!=null&&arrival>SeismicClock.now())
             io.atmos.weather.notifications.LiveUpdates.promote(builder.setAutoCancel(false),null,arrival,io.atmos.weather.notifications.SurfacePreferences.Group.EEW,ctx)
         else io.atmos.weather.notifications.LiveUpdates.promote(builder.setAutoCancel(false),"地震速報",null,io.atmos.weather.notifications.SurfacePreferences.Group.EEW,ctx)
         if(SeismicAlertDelivery.mayUseFullScreen(ctx)&&(ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).getNotificationChannel(channel)?.importance?.let{it>=NotificationManager.IMPORTANCE_HIGH}==true)builder.setFullScreenIntent(pi,true)

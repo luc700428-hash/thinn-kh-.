@@ -24,8 +24,8 @@ class SeismicCountyEstimateTest {
         val filled = SeismicCountyEstimate.view(base)
         assertTrue(filled.estimated); assertEquals("4", SeismicCountyEstimate.forPlace(filled, "臺東縣臺東市"))
         assertTrue(SeismicCountyEstimate.estimate(null, 10.0, 23.0, 121.0).values.isEmpty())
-        // A great quake: PGA saturates, so the label says it may be stronger.
+        // A great quake (921): the grades above 4 are told apart instead of ending at "4 or more".
         val big = SeismicCountyEstimate.estimate(7.3, 8.0, 23.85, 120.82)
-        assertTrue("南投縣" in big.atLeast); assertEquals("推算 4 級 以上", SeismicCountyEstimate.label(big, "南投縣", "4"))
+        assertTrue(big.values["南投縣"]!! in setOf("6弱", "6強", "7")); assertTrue(big.atLeast.isEmpty()); assertEquals("推算 6− 級", SeismicCountyEstimate.label(big, "南投縣", "6弱"))
     }
 }

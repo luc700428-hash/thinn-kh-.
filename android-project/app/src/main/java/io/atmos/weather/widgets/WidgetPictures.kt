@@ -31,7 +31,7 @@ internal object WidgetPictures {
      *  drawing one after another also keeps memory flat when several widgets refresh together. */
     private val drawing = Any()
 
-    fun slot(id: GlanceId, size: DpSize) = "$id@${size.width.value}x${size.height.value}"
+    fun slot(id: GlanceId, shown: DpSize): String { val size = WidgetRoom.of(shown).base; return "$id@${size.width.value}x${size.height.value}" }
 
     fun <T : Any> draw(render: () -> T): T = synchronized(drawing) { render() }
 
@@ -47,7 +47,7 @@ internal object WidgetPictures {
 
     /** Draws the picture for every size of [id] on a background thread, before the session composes. */
     suspend fun <T : Any> prepare(context: Context, id: GlanceId, job: (DpSize) -> Job<T>) {
-        val sizes = runCatching { GlanceAppWidgetManager(context).getAppWidgetSizes(id) }.getOrDefault(emptyList())
+        val sizes = runCatching { WidgetRoom.bases(context, GlanceAppWidgetManager(context).getAppWidgetId(id)) }.getOrDefault(emptyList())
         withContext(Dispatchers.Default) {
             sizes.forEach { size ->
                 val slot = slot(id, size)

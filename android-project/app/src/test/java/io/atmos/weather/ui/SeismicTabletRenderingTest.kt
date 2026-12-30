@@ -118,7 +118,7 @@ class SeismicTabletWarningRenderingTest:TabletDockFixture() {
                         assertEquals("Map must start in the detail pane",detail.positionInRoot.x,map.positionInRoot.x,1f)
                         assertTrue("Map must have more width than the critical values",map.size.width>critical.size.width)
                     }
-                    for(label in listOf("3 級","M 6.2","18 km","趴下 · 掩護 · 穩住","結束演練")){
+                    for(label in listOf("3","6.2","18 km","趴下 · 掩護 · 穩住","結束演練")){
                         val node=nodes(sheet).first{text(it,label)}
                         assertFalse("Clipped $label at ${w}x$h / $scale: ${layout(node).size} ${layout(node).layoutInput.constraints}",layout(node).hasVisualOverflow);visible(node.boundsInRoot)
                     }

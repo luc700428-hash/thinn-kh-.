@@ -56,7 +56,7 @@ object SeismicSpeech {
         // When the shaking is close, there is no time for a long sentence: say the essentials,
         // then count down the last seconds out loud (as KNY / DPIP do).
         val arrival=SeismicLocalPrediction.resolve(incident,place).arrivalAtMs
-        val left=arrival?.let{it-System.currentTimeMillis()}
+        val left=arrival?.let{it-SeismicClock.now()}
         val local=SeismicLocalPrediction.resolve(incident,place).intensity
         val lang=io.atmos.weather.ui.I18n.current
         val text=if(!EewVoiceText.mandarin(lang))EewVoiceText.warning(lang,incident.magnitude,local,left?.let{kotlin.math.ceil(it/1000.0).toInt()})
@@ -74,7 +74,7 @@ object SeismicSpeech {
         val task=object:Runnable{
             var last=Int.MAX_VALUE
             override fun run() {
-                val left=kotlin.math.ceil((arrival-System.currentTimeMillis())/1000.0).toInt()
+                val left=kotlin.math.ceil((arrival-SeismicClock.now())/1000.0).toInt()
                 if(left<=-1||!permitted()){countdownTask=null;return}
                 if(left in 0..10&&left<last){
                     last=left
@@ -84,7 +84,7 @@ object SeismicSpeech {
             }
         }
         countdownTask=task
-        val startIn=(arrival-10_500-System.currentTimeMillis()).coerceAtLeast(0)
+        val startIn=(arrival-10_500-SeismicClock.now()).coerceAtLeast(0)
         main.postDelayed(task,startIn)
     }
     /** Interrupts whatever is being said: used for the countdown digits. */
@@ -103,7 +103,7 @@ object SeismicSpeech {
         // Follows the phone's own silent switch. This is not the government's PWS system.
         if(route==null&&!audible(app)) return
         main.post {
-            val now=System.currentTimeMillis()
+            val now=SeismicClock.now()
             if(message==lastSpoken && now-lastAt<6_000L) return@post
             queued=Utterance(message,route?.usage?:DoNotDisturb.usage(app,AudioAttributes.USAGE_NOTIFICATION_EVENT),permitted)
             engine?.let { speakQueued(it);return@post }
@@ -131,7 +131,7 @@ object SeismicSpeech {
         if(!request.permitted())return
         val message=request.text
         lastSpoken=message
-        lastAt=System.currentTimeMillis()
+        lastAt=SeismicClock.now()
         tts.setAudioAttributes(AudioAttributes.Builder().setUsage(request.usage).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
         if(useLanguage(tts))io.atmos.weather.voice.V25TaiwanVoice.say(tts,message,TextToSpeech.QUEUE_FLUSH,"thinn_eq_${System.nanoTime()}")
         else tts.speak(if(io.atmos.weather.ui.I18n.current==io.atmos.weather.ui.I18n.Lang.JA)message else io.atmos.weather.ui.I18n.t(message),

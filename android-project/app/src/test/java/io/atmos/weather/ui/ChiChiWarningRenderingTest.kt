@@ -37,15 +37,15 @@ class ChiChiWarningRenderingTest:WeatherInformationRenderingFixture() {
                 val dialog=ShadowDialog.getLatestDialog();assertNotNull(dialog);assertTrue(dialog.isShowing)
                 val sheet=dialog.window!!.decorView;pump(sheet).recycle()
                 assertTrue(sheet.width>=400)
-                for(label in listOf("臺灣 921 大地震演練","M 7.3","8 km")) {
+                for(label in listOf("臺灣 921 大地震演練","7.3","8 km")) {
                     val n=nodes(sheet).filter{text(it,label)}.minBy{it.boundsInRoot.top}
                     assertFalse("Clipped $label at $scale",layout(n).hasVisualOverflow)
-                    contrast(n,if(label in listOf("M 7.3","8 km"))palette.surface else palette.background)
+                    contrast(n,if(label in listOf("7.3","8 km"))palette.surface else palette.background)
                 }
-                assertTrue(nodes(sheet).any{text(it,"4 級")})
-                assertTrue(nodes(sheet).any{text(it,"本機震度估算")})
+                assertTrue(nodes(sheet).any{text(it,"4")})
+                assertTrue(nodes(sheet).any{text(it,"推算震度")})
                 assertTrue(nodes(sheet).any{text(it,"歷史最大")})
-                assertTrue(nodes(sheet).any{text(it,"7 級")})
+                assertTrue(nodes(sheet).any{text(it,"7")})
                 assertTrue(nodes(sheet).none{it.config.contains(SemanticsProperties.VerticalScrollAxisRange)})
                 val map=nodes(sheet).single{it.config.contains(SemanticsProperties.TestTag)&&it.config[SemanticsProperties.TestTag]=="seismic-warning-map"}
                 assertTrue("Historical map must be visible before a tap",map.boundsInRoot.height>=140f)

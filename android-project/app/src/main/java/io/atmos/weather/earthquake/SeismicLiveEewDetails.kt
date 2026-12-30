@@ -6,6 +6,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,7 +27,8 @@ import kotlin.math.ceil
  */
 @Composable internal fun SeismicLiveEewDetails(incident: EewIncident, place: SeismicPlace?, now: State<Long>, replay: Boolean) {
     val palette = MaterialTheme.colorScheme
-    val counties = remember(incident.id, incident.serial) { SeismicCountyEstimate.view(incident) }
+    val shaking by ShakingLive.found.collectAsState()
+    val counties = remember(incident.id, incident.serial, shaking) { SeismicCountyEstimate.view(incident) }
     val t = now.value
     val local = SeismicLocalPrediction.resolve(incident, place, t)
     val intensity = local.intensity ?: SeismicCountyEstimate.forPlace(counties, place?.name)
@@ -59,7 +62,7 @@ import kotlin.math.ceil
             val at = local.arrivalAtMs ?: run {
                 val lat = incident.latitude; val lon = incident.longitude; val origin = incident.originAtMs
                 if (place == null || lat == null || lon == null || origin == null) null
-                else SeismicLocalPrediction.travelSeconds(incident.depthKm ?: 10.0, SeismicWavePhysics.epicentralKm(lat, lon, place.lat, place.lon))
+                else TaiwanWaves.s(incident.depthKm ?: 10.0, SeismicWavePhysics.epicentralKm(lat, lon, place.lat, place.lon), TaiwanWaves.near(lat, lon))?.minus(TaiwanWaves.MARGIN_S)?.coerceAtLeast(0.0)
                     ?.let { origin + (it * 1000).toLong() }
             }
             Column(horizontalAlignment = Alignment.End) {

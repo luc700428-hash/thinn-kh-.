@@ -4,6 +4,12 @@
      with setViewLayoutMargin from CardPainter's spots. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/card_root"
     android:layout_width="match_parent" android:layout_height="match_parent" android:clipChildren="false" android:clipToPadding="false">
+    <!-- Only the background follows the card to its edges. What is drawn or written on it stands on the stage, which
+         keeps its own proportions in the middle, whatever size the launcher gives the card (see WidgetRoom). -->
+    <ImageView android:id="@+id/card_back" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY"
+        android:clipToOutline="true" android:importantForAccessibility="no"/>
+    <FrameLayout android:id="@+id/card_stage" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_gravity="center"
+        android:clipChildren="false" android:clipToPadding="false">
     <ImageView android:id="@+id/card_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY"/>
     <TextClock android:id="@+id/card_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:visibility="gone"
         android:fontFamily="sans-serif-light" android:includeFontPadding="false" android:maxLines="1" android:textColor="#FFFFFFFF"
@@ -21,4 +27,5 @@
     <FrameLayout android:id="@+id/card_badge" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/>
     <FrameLayout android:id="@+id/card_buddy" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"
         android:clipChildren="false" android:clipToPadding="false" android:contentDescription="@null"/>
+    </FrameLayout>
 </FrameLayout>

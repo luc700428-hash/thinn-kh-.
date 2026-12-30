@@ -247,6 +247,7 @@
 0742d315	Sobrancelhas retas
 074abf34	Provável neve em {a}
 0759c2a8	Couro
+0767eb52	O primeiro nascer do sol do ano
 076b1890	Volta quando anoitecer.
 077c5962	{name} para: “Que estranho. Acho que já estive aqui, só não lembro em que dia.”
 077f3d59	Hum… acordei
@@ -263,6 +264,7 @@
 07dbc24b	Localização
 07e1a0e1	Sua sensação
 07e44e95	Doces ou travessuras! Feliz Halloween
+07e563e6	Intensidade e segundos ajustados com sismos reais
 0811e66d	Todos os presentes entregues. Feliz Natal!
 081cce41	Transformação do botão de reprodução
 083381de	Luz de estrela
@@ -289,6 +291,7 @@
 08d13387	Estimada {0} ou mais
 08d479c2	Resposta tátil
 08dab242	O texto deste comunicado ainda não está disponível. Busque de novo ou abra abaixo a página oficial completa no app.
+08e594fe	O sismo de agora há pouco
 08eb2daa	Um café
 08f43aeb	Enviar atividade ao vivo de teste
 08f7ad63	Essa foi embora!
@@ -688,6 +691,7 @@
 148cdf1c	Caído
 148eb568	Pronto
 148f6999	Hoje, Chuva, Taiwan, Segurança, Céu e mar
+149a48fd	Quase não se sente
 149af7a2	Deslize o visor para a esquerda ou a direita para trocar de modo. No modo Noite, com tripé, o modo astro entra automaticamente (até 5 minutos de exposição acumulada); no Retrato, a pele é suavizada e clareada ao vivo, e ao salvar o rosto é afinado e os olhos aumentados. As fotos vão direto para a galeria; toque na miniatura no canto inferior esquerdo para editar.
 149cc46a	Estilo
 14b3e48a	Mapa do epicentro
@@ -1109,6 +1113,7 @@
 20c9be7d	O abalo passou, sem novos avisos
 20cc7574	Capacidade para {0} pessoas
 20d26407	Magnitude {0}.
+20dd300a	Aqui está tudo bem
 20e053bd	Jinlun
 20e3a1f4	Estação ≥ 200 gal
 20ed9079	Intermediário
@@ -1278,6 +1283,7 @@
 25eba015	(estimativa de replay)
 25ed07a7	Otimização de bateria
 25f176fd	Por quanto tempo mostrar
+25fe4153	Intensidade aqui
 260937ae	Estimativa do modelo local · só para simulados
 260b4f1e	Consome dados e bateria
 261245de	Mago estelar
@@ -1329,6 +1335,7 @@
 27a5d672	Sem palavras
 27a703c0	Capítulo {n} · A pista
 27a7d6e5	Média máx. restante
+27a7f9b2	Medida {0}
 27aa77b3	Relatórios de terremotos da CWA
 27bdb4b8	Download pausado; você pode continuar
 27c58389	Ar bom
@@ -1813,6 +1820,7 @@
 36310b68	Mostra só a aceleração deste celular; não é uma estação sismológica nem um detector de terremotos
 363e1129	Proteção solar
 363eae36	Grave
+363efe08	enviado
 3642bc06	Otimização inteligente
 3648edb5	Tudo pronto!
 364bec1c	Você pode escolher uma foto da galeria, gravar áudio ou permitir a câmera nas configurações do sistema.
@@ -1914,6 +1922,7 @@
 38dc60dd	limite neste trecho {0} km/h
 38dd0611	Pegue estrelas e desvie das nuvens de trovão
 38dd0e69	Em seguida: {0}
+3914b6a0	Estou bem
 39280750	Festival do Meio do Outono
 3928ffd8	15 talentos, e você decide no que ele se torna
 392f1485	Segundo separador em baixo
@@ -1971,6 +1980,7 @@
 3a7427da	Automático (pela cidade)
 3a7e51a1	Só a previsão diz isso; o radar e os pluviômetros não mediram nada
 3a7fb07d	Partir
+3a87a9d5	Faltam {h} h {m} min para {y}
 3a9430a8	Chance de neve
 3a9644a6	Escolher ao acaso
 3a9f1b47	Chuva em {0} min
@@ -2153,6 +2163,7 @@
 3fab56ac	Não é possível reproduzir esta gravação
 3fadf7c0	Previsão por hora
 3fb0c184	Economia de energia: o vidro vira blocos de cor translúcidos; o mais fluido e econômico
+3fba1076	Intensidade calculada aqui
 3fca076c	Interestelar
 3fcf407d	Corrigidos avisos de chuva atrasados ou ausentes
 3fd4670f	O dia de sol atrasado
@@ -2168,6 +2179,7 @@
 404ce606	Sensação indisponível
 404d6b88	Formato de hora
 4050f9c4	, limite {0} km/h
+4053b485	Calculada no telefone · magnitude, profundidade, distância e solo
 4060a366	Leve
 4061a03b	Dounan
 4061ef83	Não. Uma escolha prevista não é escolha.
@@ -2392,6 +2404,7 @@
 4685ad09	Forma
 468b729e	Ampliar mapa do tufão
 468c318a	Piquenique surpresa
+468cf1f0	Corrigidos os widgets achatados e deformados
 46904e11	O dia de sol perfeito
 46948708	Ai
 4694f005	Tufões e avisos: Central Weather Administration. Sismos: relatórios posteriores, velocidade da onda aproximada. Encerramentos: Directorate-General of Personnel Administration.
@@ -2805,6 +2818,7 @@
 53126687	Tashkent
 531927af	Visor do futuro
 531b71f5	Mostra sempre o tempo atual ou o evento quando acontece
+531f3988	Calculada
 53227b00	Concluído. Até amanhã.
 532469c6	Bem no centro do tufão não há vento. Alguém pôs ali uma mesa e duas xícaras de chá.
 5324c8cb	Sintetizador aurora
@@ -3387,6 +3401,7 @@
 6342271e	Salvo na galeria (Pictures/thinn-khi)
 6351f310	Shuangxi
 6352d256	{a} a {b}, vale para todos os avisos
+63568cca	Contagem de 24 h para o Ano Novo
 636a3bf8	Violão dedilhado · 94 BPM
 636c9369	Este radar foi removido
 636e174d	07:00 · Alarme
@@ -4618,6 +4633,7 @@
 89bb4cb5	Nenhum por agora
 89c689b2	Editar horário
 89c6d16d	Grande Ponte de Penghu
+89d03e92	Ver os fogos
 89d14187	Melhor hora para sair
 89dc8e69	Mostrar companheiro chibi
 89ead5b9	Acessibilidade
@@ -5117,6 +5133,7 @@
 97ebd78d	máx. de ontem {0}°
 97ee1f8c	Não foi possível carregar relatórios anteriores; toque para tentar de novo
 97f68b72	“Mais um passo e vou esquecer vocês. Por isso quero parar aqui um instante.”
+97fbbb2c	Primeiro nascer do sol do ano {t}
 97fe4f69	Port Moresby
 98066138	Empire State Building, Nova York
 98085b8e	Desativar tudo
@@ -5278,6 +5295,7 @@
 9cae87cc	Dor nas articulações
 9cb8893e	A menor nuvem segue você um pouco antes de voltar.
 9cd1f580	Sem notificações
+9cd8bcad	Máx. calculada
 9cde0946	Toque para ver a trajetória do tufão · as áreas de alerta oficiais são definidas pela CWA ↗
 9ce6d565	Amplitude {0}°
 9cee54ce	Arraste o tempo para ver as condições futuras do mar; lacunas indicam que a fonte não tem dados.
@@ -5611,7 +5629,7 @@ a6478f22	A parte mais brilhante da Via Láctea. Melhor longe das luzes e sem Lua
 a64ae1fc	{0} no total
 a6563c29	Ele escreve: “Ontem à noite alguém desceu. A lâmpada ainda estava acesa.”
 a65f7a5b	Ver linha do tempo
-a66e12de	Estou bem. Acabou de ter um terremoto perto de {0}; aqui está tudo certo. (Enviado pelo thinn-khì)
+a66e12de	Estou bem. Houve agora um sismo perto de {0}; aqui está tudo bem. (enviado com thinn-khì)
 a66f0d24	Hong Kong
 a6795ec2	Continuar
 a68156b6	Mostrar
@@ -5806,6 +5824,7 @@ ab80bd6e	Grande mudança de temperatura
 ab8e2857	Ter
 ab8e81ea	AQI de cerca de {0}
 ab8f0870	Semicursiva fluida a pincel
+ab926d64	Ajustados com sismos reais
 ab9749ab	O tremor principal chega
 aba13ed4	Corrigida a imagem cortada na página do Dock em tablets
 abaa7019	Pode ter chegado
@@ -6395,6 +6414,7 @@ bbf1bcd6	Ele lhe entrega a lanterna e dorme profundamente sob uma árvore.
 bbf2c1e0	Rótulo do alarme
 bbf85d40	Botão “Ocultar hoje”
 bbf920c5	Estação {0} · aceleração {1} gal
+bc0257de	Faltam {h} h {m} min para o primeiro nascer do sol do ano
 bc0ca4ed	“O futuro vai bem. Só voltei para ouvir a chuva de vocês uma vez.”
 bc0cfa9e	 · padrão
 bc112691	Queda de 3 hPa em 3 horas ou 10 hPa em 24 horas (tufão ou frente se aproximando)
@@ -6436,6 +6456,7 @@ bccf5db0	Grátis
 bcd0f43d	Cor das pontas
 bcd68ce7	Escala de intensidade
 bce626a0	Quem come diz o que sente.
+bce9dad5	À meia-noite {t}
 bcea9d19	Você está em {0}
 bcee4404	Notificações de terremotos de Taiwan
 bcf94df0	Aprender a nadar
@@ -6511,6 +6532,7 @@ bea49006	Nove renas
 beac71f9	Formato da boca
 beae3cd7	Ondas
 beb44132	Creme
+beb7b6f7	 ou mais
 bec22e99	Só cresce quando ninguém olha.
 bed4d5df	Iniciar gravação
 bed68126	Sino dourado
@@ -6672,6 +6694,7 @@ c2f0b0d5	Plano
 c2f792af	Banho
 c2fc11b5	Dar um nome
 c2fe329e	Passo de Siyuan
+c3064b80	Alertas de sismo totalmente refeitos
 c306a0bc	{0}° a mais que ontem
 c3185898	O teu nome
 c320d090	Desliza para os lados para mudar, toca para saltar
@@ -6942,6 +6965,7 @@ caab30e9	Composição e guias
 cac37197	Ilha das Orquídeas
 cac43f62	Estúdio de rosto
 cace475b	O alerta de emergência só aparece quando é estimada intensidade 4+ onde você está
+cacefab0	Tremor forte
 cacf69e3	Desligado, segue o tempo
 cae44ec2	Estimado a partir da temperatura, da sensação térmica, do vento e da chuva de agora e das próximas 6 horas; os alertas oficiais de desastres são emitidos pela CWA.
 cae919f7	Da fonte
@@ -7237,6 +7261,7 @@ d33174bc	Surgimento do menu
 d3451511	, fiscaliza {0}
 d345c514	Amanhã máx. {0}°
 d351bcf1	Primeiro guarda-chuva, depois chuva.
+d3537742	Bom dia, {y}!
 d358f0c3	Resolução máxima, qualidade JPEG 100
 d35e8da4	Velocidade do fluxo
 d364102c	5− ou mais
@@ -7259,6 +7284,7 @@ d3ec5adf	Chegou
 d3ed2685	O envelope se abre e saem sete bolhas voando, todas rindo.
 d4045b4b	Casas de pedra de Matsu
 d407a858	Granizo pode ferir; evite áreas abertas.
+d407bb11	Chegada do tremor forte
 d4186af9	Branco puro
 d4188bf9	{0}:{1} · toque para abrir a tela do alarme
 d420399e	Pára em cerca de {0} min
@@ -7330,6 +7356,7 @@ d5e7a2a9	Tramando
 d5f0ab93	Centralizar
 d5f2148c	Os widgets mostram seu companheiro
 d5fb8417	Continuar a aventura
+d617d273	Você
 d62f010e	Retrato
 d635845b	O poceiro manda uma garrafa de água; agite e verá a Via Láctea.
 d6361754	Perigoso
@@ -7491,6 +7518,7 @@ db6485e2	Minhas tarefas
 db65868f	Mapa de isossistas
 db6acf69	Imagens de satélite
 db7aacfa	Nova versão disponível
+db9c9227	Medida
 dbaf3f8a	Curva do sorriso
 dbaf8527	O chão está lá em cima!
 dbb06065	Capa de herói
@@ -7619,6 +7647,7 @@ df64a312	Preparando o link de apoio
 df7e461f	Permitir acesso à agenda
 df80b7e1	Kit de emergência completo
 df874ca6	Franja
+df8faadd	Tremor forte em
 df9021f2	Lembrar antes de sair
 df907d73	Na neve há uma máquina com um só botão: Apagar o dia mais triste.
 df9219b3	Estimativa, não é previsão oficial
@@ -7913,6 +7942,7 @@ e952264a	Restante
 e955f3b5	Chegam duas luvas, ambas da mão esquerda: uma para cada um.
 e958f8cd	Comprimento do queixo
 e966cac4	Altura do blush
+e96b1b05	À meia-noite {t} · chuva {p}
 e97170d6	Noite de estrelas
 e977d5fd	Iluminado
 e9833643	Pode saltar qualquer um.
@@ -8059,6 +8089,7 @@ ee8a778b	Vila hakka
 ee8fdaef	Emitido · período futuro
 ee92182b	Segurança
 ee92d406	Ganhar é bom, perder também.
+ee945533	Estou em segurança
 eea455c9	Ela manda uma página sobre {name} e você. Termina com “continua”.
 eea8b34c	Nuvem
 eeacc7bf	Limpinho é melhor de abraçar.
@@ -8476,6 +8507,7 @@ fa6e54ce	Falha no download; verifique a rede e tente de novo
 fa6fa053	Olhando as estrelas
 fa845972	Exausto
 fa865c76	, {0}° mais quente que hoje
+fa8ff62d	Tremor forte a
 fa94fe7a	Comece por criar o viajante e o companheiro
 fa95fcfc	Alerta oficial de tufão emitido · toque para ver
 fa9a0917	Mostrar sempre o tempo

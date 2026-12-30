@@ -33,14 +33,14 @@ class SeismicForegroundRenderingTest:WeatherInformationRenderingFixture(){
                 assertNotNull(SeismicAlertDelivery.publish(ctx,incident))
                 settle(view){ShadowDialog.getLatestDialog()?.isShowing==true}
                 val sheet=ShadowDialog.getLatestDialog().window!!.decorView;pump(sheet).recycle()
-                for(label in listOf("緊急地震速報","3 級","M 6.2","18 km")){
+                for(label in listOf("緊急地震速報","3","6.2","18 km")){
                     val node=nodes(sheet).filter{text(it,label)}.minBy{it.boundsInRoot.top};assertFalse("Clipped $label at $scale",layout(node).hasVisualOverflow)
-                    contrast(node,if(label=="3 級")io.atmos.weather.earthquake.SeismicIntensityColors.color("3") else if(label in listOf("M 6.2","18 km"))p.surface else p.background)
+                    if(label!="3")contrast(node,if(dark)androidx.compose.ui.graphics.Color(0xFF26282C) else androidx.compose.ui.graphics.Color(0xFFFBF1DC)) else contrast(node,io.atmos.weather.earthquake.ShakingInk.grade("3",true))
                 }
-                assertTrue(nodes(sheet).any{text(it,"本機估算抵達")})
+                assertTrue(nodes(sheet).any{text(it,"大搖晃還有")})
                 assertTrue(nodes(sheet).any{text(it,"花蓮縣近海")})
                 assertTrue(nodes(sheet).none{it.config.contains(androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange)})
-                settle(sheet){nodes(sheet).any{text(it,"© 國土測繪中心 · 灰：未提供")}}
+                settle(sheet){nodes(sheet).any{it.config.contains(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription)&&it.config[androidx.compose.ui.semantics.SemanticsProperties.ContentDescription].any{d->d.startsWith("來源縣市預估震度；")&&"花蓮縣 5弱" in d&&"臺中市 —" in d}}}
                 val map=nodes(sheet).single{it.config.contains(androidx.compose.ui.semantics.SemanticsProperties.TestTag)&&it.config[androidx.compose.ui.semantics.SemanticsProperties.TestTag]=="seismic-warning-map"}
                 assertTrue("Map must be visible before any tap",map.boundsInRoot.height>=140f)
                 save(sheet,"live-eew-$dark-${(scale*100).toInt()}")
@@ -55,7 +55,7 @@ class SeismicForegroundRenderingTest:WeatherInformationRenderingFixture(){
                 assertFalse(layout(arrived).hasVisualOverflow)
                 assertTrue(nodes(updatedSheet).any{it.config.contains(androidx.compose.ui.semantics.SemanticsProperties.Text)&&it.config[androidx.compose.ui.semantics.SemanticsProperties.Text].any{t->t.text.contains("第 5 報")}})
                 save(updatedSheet,"live-arrived-$dark-${(scale*100).toInt()}")
-                click(updatedSheet,"已避難");pump(view).recycle()
+                click(updatedSheet,"我安全了");pump(view).recycle()
                 assertNull(SeismicAlertDelivery.active.value)
                 assertTrue(nodes(view).any{text(it,"天氣主頁")})
             }

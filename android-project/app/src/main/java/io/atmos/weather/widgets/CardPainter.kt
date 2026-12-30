@@ -46,7 +46,10 @@ internal data class CardData(val d: OpticalWidgetData, val tempC: Int?, val feel
 }
 
 /** Where the launcher's live views go on a card (dp from the card's top-left). */
-internal data class CardSpot(val x: Float, val y: Float, val w: Float, val h: Float, val font: Float = 0f, val color: Int = 0)
+internal data class CardSpot(val x: Float, val y: Float, val w: Float, val h: Float, val font: Float = 0f, val color: Int = 0) {
+    /** The same place on a card shown [f] times as large. */
+    operator fun times(f: Float) = if (f == 1f) this else copy(x = x * f, y = y * f, w = w * f, h = h * f, font = font * f)
+}
 
 /** The choices of 小工具進階自訂 that the cards follow. */
 internal data class CardOptions(val showCity: Boolean = true, val showCondition: Boolean = true, val showFeels: Boolean = true, val showRain: Boolean = true,
@@ -61,7 +64,9 @@ internal data class CardOptions(val showCity: Boolean = true, val showCondition:
 }
 
 internal class CardPicture(val bitmap: Bitmap, val buddy: CardSpot?, val buddyKind: Q3Resources.Kind, val time: CardSpot?, val date: CardSpot?,
-    val countdown: CardSpot?, val badge: CardSpot?, val shadow: Boolean, val description: String, val palette: Q3Resources.Palette)
+    val countdown: CardSpot?, val badge: CardSpot?, val shadow: Boolean, val description: String, val palette: Q3Resources.Palette,
+    /** The card's background, apart from what stands on it: it may be stretched to any edge. Null: nothing behind the words. */
+    val back: Bitmap? = null, val corner: Float = 0f)
 
 /**
  * The place name that fits: the whole name if there is room, otherwise without the country, then
@@ -177,11 +182,12 @@ internal object CardPainter {
         val cv = Canvas(bmp)
         val u = canvasing.scale
         val w = canvasing.width / u; val h = canvasing.height / u
+        // The background is a picture of its own: gradients across need few dots, a band down the card all of them.
+        val ground = Ground(canvasing.width, canvasing.height)
         if (!theme.clear) {
-            cv.clipPath(Path().apply { addRoundRect(RectF(0f, 0f, canvasing.width.toFloat(), canvasing.height.toFloat()), corner * u, corner * u, Path.Direction.CW) })
             val W = canvasing.width.toFloat(); val H = canvasing.height.toFloat()
             val stops = theme.stops.ifEmpty { listOf(theme.top, theme.bottom) }.let { if (it.size == 1) listOf(it[0], it[0]) else it }.toIntArray()
-            cv.drawPaint(Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
+            ground.canvas.drawPaint(Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
                 shader = when (theme.blend) {
                     CardTheme.Blend.DIAGONAL -> LinearGradient(0f, 0f, W, H, stops, null, Shader.TileMode.CLAMP)
                     CardTheme.Blend.VERTICAL -> LinearGradient(0f, 0f, 0f, H, stops, null, Shader.TileMode.CLAMP)
@@ -190,12 +196,12 @@ internal object CardPainter {
             })
             if (theme.stops.isNotEmpty()) {
                 // A soft sheen across the top so a custom colour reads as a lit surface, not flat paint.
-                cv.drawPaint(Paint().apply { shader = LinearGradient(0f, 0f, 0f, H * .55f, 0x24FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP) })
+                ground.canvas.drawPaint(Paint().apply { shader = LinearGradient(0f, 0f, 0f, H * .55f, 0x24FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP) })
             }
         }
         val ink = Ink(ctx, cv, u, theme, WidgetCustom.typeface(WidgetCustom.read(ctx), false))
         val q = q3Kind(cd.d.condition, cd.d.day, cd.tempC, cd.aqi)
-        val out = Layout(ink, cd, w, h, q, buddyOn, now, opts)
+        val out = Layout(ink, cd, w, h, q, buddyOn, now, opts, ground)
         when {
             // A one-row widget (4×1, 2×1): the essentials in a line, whatever the kind.
             h < 110f && kind != CardKind.ALERT -> out.strip(kind)
@@ -212,12 +218,22 @@ internal object CardPainter {
         }
         if (kind != CardKind.ALERT) out.keepClear()
         val description = listOf(cd.place.name.ifBlank { cd.d.city }, cd.d.temperature, cd.d.description()).filter { it.isNotBlank() }.joinToString(" · ")
-        return CardPicture(bmp, out.buddy, out.buddyKind, out.time, out.date, out.countdown, out.badge, theme.clear, tr(description), theme.palette)
+        return CardPicture(bmp, out.buddy, out.buddyKind, out.time, out.date, out.countdown, out.badge, theme.clear, tr(description), theme.palette, ground.made, corner)
+    }
+
+    /** The background of a card, an eighth as wide as the card and just as high, made only when something is painted on it. */
+    private class Ground(val w: Int, val h: Int) {
+        var made: Bitmap? = null
+        val canvas: Canvas by lazy {
+            val b = Bitmap.createBitmap((w / 8).coerceAtLeast(16), h, Bitmap.Config.ARGB_8888); made = b
+            Canvas(b).apply { scale(b.width / w.toFloat(), 1f) }
+        }
+        fun band(height: Float, color: Int) = canvas.drawRect(0f, 0f, w.toFloat(), height, Paint().apply { this.color = color })
     }
 
     /** One card being laid out: [k] scales the design (drawn for a 170 dp tall card) to the real size. */
     private class Layout(val ink: Ink, val cd: CardData, val w: Float, val h: Float, var buddyKind: Q3Resources.Kind, val buddyOn: Boolean, val now: Long,
-                         val o: CardOptions) {
+                         val o: CardOptions, val ground: Ground) {
         val d = cd.d
         val c = ink.c
         var buddy: CardSpot? = null
@@ -671,7 +687,8 @@ internal object CardPainter {
             var top = s(12f)
             if (e != null) {
                 val stripH = s(34f)
-                ink.round(0f, 0f, w, stripH, 0f, accent)
+                // The coloured strip belongs to the background: it always reaches both edges of the card.
+                ground.band(stripH * ink.u, accent)
                 val more = if (d.events.size > 1) tr("另 ${d.events.size - 1} 則") else ""
                 val right = listOf(tr(e.detail.substringBefore(" · 另有")).take(if (compact) 0 else 24), more).filter { it.isNotBlank() }.joinToString(" · ")
                 val rw = if (right.isBlank()) 0f else ink.text(right, w - pad, s(22f), s(11f), 0xFFFFFFFF.toInt(), 1, Paint.Align.RIGHT, w * .45f)

@@ -2,15 +2,14 @@ package io.atmos.weather.earthquake
 
 /**
  * When an early warning arrives without per-county intensities, each county gets a clearly
- * labelled local estimate instead of a grey map: the highest intensity expected at any of a few
- * towns in it, from the same PGA attenuation used for the person's own location
- * ([SeismicLocalPrediction.coarseIntensity]: CWA intensity bands 0–4 by PGA, no site factor).
- * Above 80 gal (PGA alone cannot separate 5弱 and stronger) the estimate is "4" and the label says
- * it may be stronger. Upstream county values are always used when present; alert eligibility
- * never depends on these estimates.
+ * labelled local estimate instead of a grey map: the grade its strongest station can expect, from
+ * [ShakingModel] (fitted to official reports), raised by what the stations measure while the wave
+ * is on its way ([ShakingLive]). Outside what that model covers the old attenuation over a few towns
+ * answers; above 80 gal it cannot separate 5弱 and stronger, says "4" and that it may be stronger.
+ * Upstream county values are always used when present; alert eligibility never depends on these estimates.
  */
 object SeismicCountyEstimate {
-    data class View(val values: Map<String, String>, val estimated: Boolean, val atLeast: Set<String> = emptySet())
+    data class View(val values: Map<String, String>, val estimated: Boolean, val atLeast: Set<String> = emptySet(), /** Counties whose grade was measured by their stations. */ val measured: Set<String> = emptySet())
 
     /** A few towns per county (lat, lon): the county's strongest one stands for it. */
     internal val towns: Map<String, List<Pair<Double, Double>>> = mapOf(
@@ -39,16 +38,26 @@ object SeismicCountyEstimate {
     )
 
     /** Estimated intensity per county; counties below 1 are left out, like an official report. */
-    fun estimate(magnitude: Double?, depthKm: Double?, latitude: Double?, longitude: Double?): View {
+    internal fun estimate(magnitude: Double?, depthKm: Double?, latitude: Double?, longitude: Double?, live: ShakingLive.Found? = null): View {
         if (magnitude == null || latitude == null || longitude == null) return View(emptyMap(), true)
         if (!latitude.isFinite() || !longitude.isFinite() || latitude !in 15.0..32.0 || longitude !in 110.0..135.0) return View(emptyMap(), true)
         // A warning without a depth (early first reports) is treated as shallow, the usual case near Taiwan.
-        val depth = depthKm?.takeIf { it.isFinite() }?.coerceIn(0.0, 100.0) ?: 10.0
+        val depth = depthKm?.takeIf { it.isFinite() }?.coerceIn(0.0, 320.0) ?: 10.0
+        ShakingModel.Quake.of(magnitude, depth, latitude, longitude)?.let { q ->
+            val told = ShakingModel.counties(q, live?.more ?: 0.0); val measured = HashSet<String>(); val order = SeismicAlertThreshold.grades
+            val out = LinkedHashMap<String, String>()
+            for (county in towns.keys) {
+                val a = told[county]?.let(ShakingModel::grade) ?: "0"; val b = live?.measured?.get(county)?.let(ShakingModel::grade) ?: "0"
+                val grade = if (order.indexOf(b) > order.indexOf(a)) { measured += county; b } else a
+                if (grade != "0") out[county] = grade
+            }
+            return View(out, true, measured = measured)
+        }
         val values = LinkedHashMap<String, String>(); val strong = HashSet<String>()
         for ((county, points) in towns) {
             var best = -1; var plus = false
             for ((lat, lon) in points) {
-                val raw = SeismicLocalPrediction.coarseIntensity(magnitude.coerceAtMost(7.5), depth,
+                val raw = SeismicLocalPrediction.coarseIntensity(magnitude.coerceAtMost(7.5), depth.coerceAtMost(100.0),
                     SeismicWavePhysics.epicentralKm(latitude, longitude, lat, lon).coerceAtMost(600.0)) ?: continue
                 val grade = if (raw == "4級以上") 4 else raw.toIntOrNull() ?: continue
                 if (grade > best || (grade == best && raw == "4級以上")) { best = grade; plus = raw == "4級以上" }
@@ -62,7 +71,7 @@ object SeismicCountyEstimate {
     fun view(incident: EewIncident): View {
         val source = SeismicWarningCounties.fromProvider(incident.localIntensityByCounty)
         if (source.isNotEmpty()) return View(source.associate { it.county to it.intensity!! }, false)
-        return estimate(incident.magnitude, incident.depthKm, incident.latitude, incident.longitude)
+        return estimate(incident.magnitude, incident.depthKm, incident.latitude, incident.longitude, ShakingLive.of(incident))
     }
 
     /** The estimate for one place name (county or town inside it). */
@@ -75,6 +84,6 @@ object SeismicCountyEstimate {
     /** "推算 4 級（可能更強）" or "4 級". */
     fun label(view: View, county: String, grade: String): String {
         val text = SeismicDisplayFormat.symbol(grade) + " 級"
-        return if (!view.estimated) text else if (county in view.atLeast) "推算 $text 以上" else "推算 $text"
+        return if (!view.estimated) text else if (county in view.measured) "測站實測 $text" else if (county in view.atLeast) "推算 $text 以上" else "推算 $text"
     }
 }

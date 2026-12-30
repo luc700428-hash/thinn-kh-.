@@ -19,7 +19,7 @@ class SeismicAlertActivity:ComponentActivity() {
                 else if(current?.let{SeismicAlertDelivery.resolve(this@SeismicAlertActivity,it.key)}==null)finish()
             }
             val ticket=current
-            LaunchedEffect(ticket){ticket?:return@LaunchedEffect;delay((SeismicAlertDelivery.expires(ticket.incident)-System.currentTimeMillis()).coerceAtLeast(0));close(ticket)}
+            LaunchedEffect(ticket){ticket?:return@LaunchedEffect;delay((SeismicAlertDelivery.expires(ticket.incident)-SeismicClock.now()).coerceAtLeast(0));close(ticket)}
             ticket?.let{t->SeismicWarningOverlay(t.incident,false,SeismicUserLocation.current(this)?.name,{close(t)})}
         }}
     }

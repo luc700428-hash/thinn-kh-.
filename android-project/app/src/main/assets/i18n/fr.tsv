@@ -247,6 +247,7 @@
 0742d315	Sourcils droits
 074abf34	Neige probable : {a}
 0759c2a8	Cuir
+0767eb52	Le premier lever de soleil de l’année
 076b1890	Reviens à la nuit tombée.
 077c5962	{name} s’arrête : « Bizarre. J’ai l’impression d’être déjà passé ici, un jour. Mais lequel ? »
 077f3d59	Mm… je suis réveillé
@@ -263,6 +264,7 @@
 07dbc24b	Position
 07e1a0e1	Votre ressenti
 07e44e95	Des bonbons ou un sort ! Joyeux Halloween
+07e563e6	Intensité et secondes calées sur de vrais séismes
 0811e66d	Tous les cadeaux sont livrés. Joyeux Noël !
 081cce41	Morphing du bouton lecture
 083381de	Lueur d’étoile
@@ -289,6 +291,7 @@
 08d13387	Estimé {0} ou plus
 08d479c2	Retour haptique
 08dab242	Le texte de cette annonce n’est pas encore disponible. Récupérez-le à nouveau ou ouvrez la page officielle complète ci-dessous dans l’app.
+08e594fe	Le séisme à l’instant
 08eb2daa	Un café
 08f43aeb	Envoyer un test d’activité en direct
 08f7ad63	Elle est partie !
@@ -688,6 +691,7 @@
 148cdf1c	Tombant
 148eb568	Terminé
 148f6999	Aujourd’hui, Pluie, Taïwan, Sécurité, Ciel et mer
+149a48fd	À peine ressenti
 149af7a2	Balayez le viseur vers la gauche ou la droite pour changer de mode. En mode Nuit, posez le téléphone sur un trépied pour passer automatiquement en mode astro (jusqu’à 5 minutes au total). Le mode Portrait lisse et éclaircit la peau en direct, puis affine le visage et agrandit les yeux à l’enregistrement. Les photos sont enregistrées automatiquement dans la galerie ; touchez la miniature en bas à gauche pour les modifier.
 149cc46a	Style
 14b3e48a	Carte de l’épicentre
@@ -1109,6 +1113,7 @@
 20c9be7d	La secousse est passée, pas de nouvelle alerte
 20cc7574	Capacité {0} personnes
 20d26407	Magnitude {0}.
+20dd300a	Ici tout va bien
 20e053bd	Jinlun
 20e3a1f4	Station ≥ 200 gal
 20ed9079	Intermédiaire
@@ -1278,6 +1283,7 @@
 25eba015	(estimation rejouée)
 25ed07a7	Optimisation de la batterie
 25f176fd	Durée d'affichage
+25fe4153	Intensité ici
 260937ae	Estimation du modèle local · exercice uniquement
 260b4f1e	Consomme des données et de la batterie
 261245de	Mage étoilé
@@ -1329,6 +1335,7 @@
 27a5d672	Sans voix
 27a703c0	Chapitre {n} · L’indice
 27a7d6e5	Moyenne max restante
+27a7f9b2	Mesurée {0}
 27aa77b3	Bulletins sismiques publiés par la CWA
 27bdb4b8	Téléchargement en pause ; vous pouvez le reprendre
 27c58389	Air bon
@@ -1813,6 +1820,7 @@
 36310b68	Affiche uniquement l’accélération de ce téléphone ; ce n’est ni une station sismique ni un détecteur de séismes
 363e1129	Protection solaire
 363eae36	Grave
+363efe08	envoyé
 3642bc06	Optimisation intelligente
 3648edb5	Tout est activé !
 364bec1c	Vous pouvez choisir une photo dans la galerie, enregistrer de l’audio à la place ou autoriser l’appareil photo dans les réglages système.
@@ -1914,6 +1922,7 @@
 38dc60dd	limite sur ce tronçon {0} km/h
 38dd0611	Attrape les étoiles, évite les nuages d’orage
 38dd0e69	Ensuite : {0}
+3914b6a0	Je vais bien
 39280750	Fête de la mi-automne
 3928ffd8	15 talents, à toi de décider ce qu’il devient
 392f1485	Deuxième onglet en bas
@@ -1971,6 +1980,7 @@
 3a7427da	Automatique (selon la ville)
 3a7e51a1	Seule la prévision le dit ; le radar et les pluviomètres n’ont rien mesuré
 3a7fb07d	Partir
+3a87a9d5	Encore {h} h {m} min avant {y}
 3a9430a8	Risque de neige
 3a9644a6	Choisir au hasard
 3a9f1b47	Pluie dans {0} min
@@ -2153,6 +2163,7 @@
 3fab56ac	Impossible de lire cet enregistrement
 3fadf7c0	Prévisions horaires
 3fb0c184	Économie d’énergie : le verre devient des aplats translucides, le plus fluide et le plus économe
+3fba1076	Intensité calculée ici
 3fca076c	Interstellaire
 3fcf407d	Alertes de pluie tardives ou absentes corrigées
 3fd4670f	Le beau temps en retard
@@ -2168,6 +2179,7 @@
 404ce606	Ressenti non disponible
 404d6b88	Format de l’heure
 4050f9c4	, limite {0} km/h
+4053b485	Calculée sur ce téléphone · magnitude, profondeur, distance et sol
 4060a366	À prendre
 4061a03b	Dounan
 4061ef83	Non. Un choix prédit n’en est pas un.
@@ -2392,6 +2404,7 @@
 4685ad09	Forme
 468b729e	Zoom avant sur la carte du typhon
 468c318a	Pique-nique surprise
+468cf1f0	Correction des widgets écrasés et déformés
 46904e11	Le beau temps parfait
 46948708	Aïe
 4694f005	Typhons et alertes : Central Weather Administration. Séismes : ses rapports après l'événement, vitesse de l'onde approximative. Fermetures : Directorate-General of Personnel Administration.
@@ -2805,6 +2818,7 @@
 53126687	Tachkent
 531927af	Visière du futur
 531b71f5	Affiche toujours la météo actuelle, ou l’événement en cours
+531f3988	Calculée
 53227b00	Terminé. À demain.
 532469c6	Au cœur du typhon, pas de vent. Quelqu’un y a mis une table et deux tasses de thé.
 5324c8cb	Synthé aurore
@@ -3387,6 +3401,7 @@
 6342271e	Enregistré dans la galerie (Pictures/thinn-khi)
 6351f310	Shuangxi
 6352d256	{a} à {b}, vaut pour tous les rappels
+63568cca	Compte à rebours de 24 h du Nouvel An
 636a3bf8	Guitare acoustique en arpèges · 94 BPM
 636c9369	Ce radar a été retiré
 636e174d	07:00 · Alarme
@@ -4618,6 +4633,7 @@
 89bb4cb5	Aucun pour l'instant
 89c689b2	Modifier l’heure
 89c6d16d	Grand pont de Penghu
+89d03e92	Voir le feu d’artifice
 89d14187	Meilleur moment pour sortir
 89dc8e69	Afficher le compagnon Q
 89ead5b9	Accessibilité
@@ -5117,6 +5133,7 @@
 97ebd78d	max. d'hier {0}°
 97ee1f8c	Échec du chargement des rapports plus anciens ; touchez pour réessayer
 97f68b72	« Encore un pas, et je vous oublierai. Alors je voudrais m’arrêter ici un instant. »
+97fbbb2c	Premier lever de soleil de l’année {t}
 97fe4f69	Port Moresby
 98066138	Empire State Building, New York
 98085b8e	Tout fermé
@@ -5278,6 +5295,7 @@
 9cae87cc	Douleurs articulaires
 9cb8893e	Le plus petit nuage te suit un moment avant de repartir.
 9cd1f580	Aucune notification
+9cd8bcad	Max. calculée
 9cde0946	Touchez pour voir la trajectoire · les zones d’alerte officielles sont celles de la CWA ↗
 9ce6d565	Écart {0}°
 9cee54ce	Faites glisser le temps pour voir l’état de la mer à venir ; les vides signifient que la source n’a pas de données.
@@ -5611,7 +5629,7 @@ a6478f22	La partie la plus brillante de la Voie lactée. Mieux visible loin des 
 a64ae1fc	{0} au total
 a6563c29	Il écrit : « Hier soir, quelqu’un est descendu. La lampe brûlait encore. »
 a65f7a5b	Voir la chronologie
-a66e12de	Je vais bien. Il vient d’y avoir un séisme près de {0}, tout va bien ici. (Envoyé depuis thinn-khì)
+a66e12de	Je vais bien. Un séisme vient de se produire près de {0} ; ici tout va bien. (envoyé avec thinn-khì)
 a66f0d24	Style Hong Kong
 a6795ec2	Continuer
 a68156b6	Éléments affichés
@@ -5806,6 +5824,7 @@ ab80bd6e	Gros écart de température
 ab8e2857	mar.
 ab8e81ea	IQA d’environ {0}
 ab8f0870	Semi-cursive au pinceau fluide
+ab926d64	Calées sur de vrais séismes
 ab9749ab	Arrivée de la secousse principale
 aba13ed4	Image coupée corrigée sur la page Position du Dock des tablettes
 abaa7019	Peut-être déjà arrivée
@@ -6395,6 +6414,7 @@ bbf1bcd6	Il te confie la lanterne et s’endort profondément sous un arbre.
 bbf2c1e0	Libellé de l’alarme
 bbf85d40	Bouton « Masquer aujourd’hui »
 bbf920c5	Station {0} · accélération {1} gal
+bc0257de	Encore {h} h {m} min avant le premier lever de soleil de l’année
 bc0ca4ed	« L’avenir va bien. Je suis venu écouter votre pluie, une fois. »
 bc0cfa9e	 · par défaut
 bc112691	Baisse de 3 hPa en 3 h ou de 10 hPa en 24 h (approche d’un typhon ou d’un front)
@@ -6436,6 +6456,7 @@ bccf5db0	Gratuit
 bcd0f43d	Couleur des pointes
 bcd68ce7	Échelle des intensités
 bce626a0	On dit ce qu’on a sur le cœur.
+bce9dad5	À minuit {t}
 bcea9d19	Vous êtes à {0}
 bcee4404	Notifications séisme Taïwan
 bcf94df0	Apprendre à nager
@@ -6511,6 +6532,7 @@ bea49006	Neuf rennes
 beac71f9	Forme de bouche
 beae3cd7	Ondes
 beb44132	Crème
+beb7b6f7	 ou plus
 bec22e99	Il ne pousse que quand personne ne regarde.
 bed4d5df	Démarrer l’enregistrement
 bed68126	Clochette dorée
@@ -6672,6 +6694,7 @@ c2f0b0d5	Programme
 c2f792af	Bain
 c2fc11b5	Donner un nom
 c2fe329e	Col de Siyuan
+c3064b80	Alertes sismiques entièrement refaites
 c306a0bc	{0}° de plus qu'hier
 c3185898	Ton nom
 c320d090	Glisse à gauche ou à droite pour bouger, touche pour sauter
@@ -6942,6 +6965,7 @@ caab30e9	Composition et aides
 cac37197	Île des Orchidées
 cac43f62	Studio visage
 cace475b	L’alerte d’urgence ne s’affiche que si une intensité 4+ est estimée chez vous
+cacefab0	Forte secousse
 cacf69e3	Désactivé, il suit la météo
 cae44ec2	Estimé d’après la température, le ressenti, le vent et la pluie maintenant et sur 6 h ; les alertes officielles émanent de la CWA.
 cae919f7	Fournie par la source
@@ -7237,6 +7261,7 @@ d33174bc	Fondu du menu
 d3451511	, contrôle : {0}
 d345c514	Demain max {0}°
 d351bcf1	D’abord un parapluie, puis la pluie.
+d3537742	Bonjour, {y} !
 d358f0c3	Résolution maximale, qualité JPEG 100
 d35e8da4	Vitesse d’écoulement
 d364102c	5− et plus
@@ -7259,6 +7284,7 @@ d3ec5adf	Arrivée
 d3ed2685	L’enveloppe s’ouvre et sept bulles s’envolent, toutes rieuses.
 d4045b4b	Village de maisons en pierre de Matsu
 d407a858	La grêle peut blesser ; évitez les zones dégagées.
+d407bb11	Arrivée de la forte secousse
 d4186af9	Blanc pur
 d4188bf9	{0}:{1} · touchez pour ouvrir l’écran d’alarme
 d420399e	Fin dans {0} min environ
@@ -7330,6 +7356,7 @@ d5e7a2a9	Il mijote
 d5f0ab93	Centrer
 d5f2148c	Les widgets montrent ton compagnon
 d5fb8417	Reprendre l’aventure
+d617d273	Vous
 d62f010e	Portrait
 d635845b	Le puisatier envoie une bouteille d’eau ; secoue-la et tu verras la Voie lactée.
 d6361754	Dangereux
@@ -7491,6 +7518,7 @@ db6485e2	Mes tâches
 db65868f	Carte isoséiste
 db6acf69	Imagerie satellite
 db7aacfa	Nouvelle version disponible
+db9c9227	Mesurée
 dbaf3f8a	Courbe du sourire
 dbaf8527	Le sol est là-haut !
 dbb06065	Cape de héros
@@ -7619,6 +7647,7 @@ df64a312	Lien de soutien en préparation
 df7e461f	Autoriser l’accès à l’agenda
 df80b7e1	Kit d’urgence complet
 df874ca6	Frange
+df8faadd	Forte secousse dans
 df9021f2	Rappel avant de partir
 df907d73	Dans la neige, une machine n’a qu’un bouton : Effacer le jour le plus triste.
 df9219b3	Estimation, pas une prévision officielle
@@ -7913,6 +7942,7 @@ e952264a	Restant
 e955f3b5	Le guide envoie deux gants, tous deux de la main gauche : un chacun.
 e958f8cd	Longueur du menton
 e966cac4	Hauteur du blush
+e96b1b05	À minuit {t} · pluie {p}
 e97170d6	Nuit étoilée
 e977d5fd	Éclairée
 e9833643	Chaque étape est facultative.
@@ -8059,6 +8089,7 @@ ee8a778b	Village hakka
 ee8fdaef	Émise · période à venir
 ee92182b	Sécurité
 ee92d406	Heureux de gagner, heureux de perdre.
+ee945533	Je suis en sécurité
 eea455c9	Elle envoie une page sur {name} et toi, qui finit par « à suivre ».
 eea8b34c	Nuage
 eeacc7bf	Tout propre, c’est mieux pour les câlins.
@@ -8476,6 +8507,7 @@ fa6e54ce	Échec du téléchargement ; vérifiez le réseau et réessayez
 fa6fa053	Regarde les étoiles
 fa845972	Épuisé
 fa865c76	, {0}° de plus qu’aujourd’hui
+fa8ff62d	Forte secousse à
 fa94fe7a	Commencez par créer votre voyageur et son compagnon
 fa95fcfc	Alerte typhon officielle émise · touchez pour voir
 fa9a0917	Toujours afficher la météo
