@@ -1,0 +1,4 @@
+@file:Suppress("ALL")
+package androidx.camera.core.resolutionselector
+class AspectRatioStrategy { companion object { val RATIO_4_3_FALLBACK_AUTO_STRATEGY = AspectRatioStrategy(); val RATIO_16_9_FALLBACK_AUTO_STRATEGY = AspectRatioStrategy() } }; class ResolutionStrategy(s: android.util.Size, i: Int) { companion object { const val FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER = 3; const val FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER = 1; const val FALLBACK_RULE_CLOSEST_HIGHER = 2; const val FALLBACK_RULE_CLOSEST_LOWER = 4; val HIGHEST_AVAILABLE_STRATEGY = ResolutionStrategy(android.util.Size(1, 1), 0) } }
+class ResolutionSelector { class Builder { fun setAspectRatioStrategy(a: AspectRatioStrategy) = this; fun setResolutionStrategy(r: ResolutionStrategy) = this; fun setAllowedResolutionMode(i: Int) = this; fun build() = ResolutionSelector() } }

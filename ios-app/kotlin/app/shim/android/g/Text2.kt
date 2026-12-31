@@ -1,0 +1,5 @@
+@file:Suppress("ALL")
+package android.text.format
+open class DateFormat { companion object { fun is24HourFormat(c: android.content.Context) = android.compat.Host.is24h; fun getBestDateTimePattern(l: java.util.Locale, s: String): String = android.compat.Host.pattern(l, s); fun format(p: CharSequence, ms: Long): CharSequence = java.text.SimpleDateFormat(p.toString(), java.util.Locale.getDefault()).format(java.util.Date(ms)) } }
+open class Formatter { companion object { fun formatFileSize(c: android.content.Context?, b: Long): String { val u = arrayOf("B", "kB", "MB", "GB", "TB"); var v = b.toDouble(); var i = 0; while (v > 900 && i < 4) { v /= 1000; i++ }; return android.compat.fmt(if (i == 0 || v >= 100) "%.0f" else if (v < 1) "%.2f" else if (v < 10) "%.2f" else "%.1f", v) + " " + u[i] }; fun formatShortFileSize(c: android.content.Context?, b: Long) = formatFileSize(c, b) } }
+open class DateUtils { companion object { const val DAY_IN_MILLIS = 86400000L; const val HOUR_IN_MILLIS = 3600000L; const val MINUTE_IN_MILLIS = 60000L; const val SECOND_IN_MILLIS = 1000L } }

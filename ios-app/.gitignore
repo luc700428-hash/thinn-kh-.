@@ -1,0 +1,14 @@
+kotlin/build/
+kotlin/*/build/
+kotlin/.gradle/
+kotlin/.kotlin/
+kotlin/app/gen/
+kotlin/app/gen_ios/
+kotlin/bundle/
+kotlin/res_index.txt
+__pycache__/
+*.xcodeproj/
+Generated/
+Build/
+App/Info.plist
+Widget/Info.plist

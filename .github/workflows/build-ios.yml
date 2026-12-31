@@ -1,0 +1,129 @@
+name: Build thinn-khì for iPhone and iPad
+# Started by hand (or by UPLOAD.sh --ios). Makes an .ipa that is not signed for anyone yet: Sideloadly, AltStore or
+# SideStore signs it with the Apple Account of whoever installs it.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: thinn-ios
+  cancel-in-progress: true
+jobs:
+  ipa:
+    # The Intel machine has 14 GB of memory; the Apple one has 7, which the optimising compiler does not get by with.
+    runs-on: macos-26-intel
+    timeout-minutes: 300
+    env:
+      LC_ALL: en_US.UTF-8
+      LANG: en_US.UTF-8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - name: Xcode 26
+        run: |
+          set -euo pipefail
+          for v in 26.3 26.2 26.4.1 26.1.1 26.5 26.6 26.0.1; do
+            if [ -d "/Applications/Xcode_$v.app" ]; then sudo xcode-select -s "/Applications/Xcode_$v.app"; break; fi
+          done
+          xcodebuild -version; xcrun --sdk iphoneos --show-sdk-version; sysctl -n hw.memsize hw.ncpu; df -h / | tail -1
+      - name: Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Gradle 9.1.0
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.1.0'
+      - name: Keep the Kotlin compiler for Apple between runs
+        uses: actions/cache@v4
+        with:
+          path: ~/.konan
+          key: konan-2.2.21-${{ runner.arch }}
+      - name: XcodeGen
+        run: |
+          set -euo pipefail
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen || {
+            curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip
+            unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"; echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"; }
+      - name: Version (the same number as the Android app)
+        run: |
+          set -euo pipefail
+          series="$(tr -d ' \r\n' < android-project/VERSION)"; major="${series%%.*}"; minor="${series#*.}"
+          base="$(git log -1 --format=%H -- android-project/VERSION)"; patch="$(git rev-list --count "$base"..HEAD)"
+          echo "THINN_CODE=$(( major * 1000000 + minor * 1000 + patch ))" >> "$GITHUB_ENV"
+          printf 'THINN_NAME=%d.%d.%03d\n' "$major" "$minor" "$patch" | tee -a "$GITHUB_ENV"
+      - name: Sources, texts and sounds from the Android project
+        run: python3 ios-app/prepare.py
+      - name: Read through the Swift part first (it takes a minute, the app itself much longer)
+        run: |
+          set +e; set -o pipefail
+          cd ios-app; sdk="$(xcrun --sdk iphoneos --show-sdk-path)"; ok=1
+          check() { xcrun swiftc -typecheck -swift-version 5 -parse-as-library -sdk "$sdk" -target arm64-apple-ios17.0 "$@" 2>&1 | tee -a "$RUNNER_TEMP/swift.log" | grep -E 'error:' ; [ "${PIPESTATUS[0]}" = 0 ] || ok=0; }
+          check -D THINN_APP -import-objc-header C/Bridge.h -I kotlin/phone/interface App/*.swift Shared/*.swift
+          check -application-extension Widget/*.swift Shared/*.swift
+          if [ "$ok" = 0 ]; then { echo '### Swift'; echo '```'; grep -E 'error:' "$RUNNER_TEMP/swift.log" | sort -u | cut -c1-300 | head -60; echo '```'; } >> "$GITHUB_STEP_SUMMARY"; exit 1; fi
+      - name: Compile the app (Kotlin)
+        run: |
+          set +e; set -o pipefail
+          cd ios-app/kotlin
+          # The optimiser needs what Java gives back once its own part is done, hence the collector's settings.
+          link() { gradle --no-daemon --console=plain -Dorg.gradle.jvmargs='-Xmx7500m -XX:MaxMetaspaceSize=1g -XX:G1PeriodicGCInterval=20000 -XX:MinHeapFreeRatio=5 -XX:MaxHeapFreeRatio=10 -Dfile.encoding=UTF-8' ":phone:link$1FrameworkIosArm64" 2>&1 | tee "$RUNNER_TEMP/kotlin-$1.log"; }
+          kind=release
+          if ! link Release; then
+            grep -E '^e: |error:|Undefined symbols|OutOfMemory' "$RUNNER_TEMP/kotlin-Release.log" | head -60
+            if grep -qE '^e: ' "$RUNNER_TEMP/kotlin-Release.log"; then
+              { echo '### Kotlin'; echo '```'; grep -E '^e: ' "$RUNNER_TEMP/kotlin-Release.log" | cut -c1-400 | head -60; echo '```'; } >> "$GITHUB_STEP_SUMMARY"; exit 1
+            fi
+            echo '::warning::The optimised build did not fit on this machine; building without optimisation.'
+            kind=debug; link Debug
+          fi
+          set -e; mkdir -p ../Build; rm -rf ../Build/ThinnShared.framework
+          cp -R "phone/build/bin/iosArm64/${kind}Framework/ThinnShared.framework" ../Build/
+          du -sh ../Build/ThinnShared.framework; echo "THINN_KIND=$kind" >> "$GITHUB_ENV"
+      - name: Build the app and its widgets (Xcode)
+        env:
+          CWA: ${{ secrets.CWA_API_KEY }}
+        run: |
+          set +e; set -o pipefail
+          cd ios-app
+          [ -n "$CWA" ] || echo '::warning::Secret CWA_API_KEY is empty: official Taiwan data will be missing.'
+          xcodegen generate || exit 1
+          if ! xcodebuild build -project Thinn.xcodeproj -scheme Thinn -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+              -derivedDataPath Build/derived CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO \
+              MARKETING_VERSION="$THINN_NAME" CURRENT_PROJECT_VERSION="$THINN_CODE" THINN_CWA_KEY="$CWA" THINN_BUILD_SHA="$GITHUB_SHA" > "$RUNNER_TEMP/xcode.log" 2>&1; then
+            grep -E 'error:|Undefined symbol|ld: |referenced from' "$RUNNER_TEMP/xcode.log" | sort -u | cut -c1-500 | head -80 | tee "$RUNNER_TEMP/errors.txt"
+            { echo '### Xcode'; echo '```'; cat "$RUNNER_TEMP/errors.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            tail -40 "$RUNNER_TEMP/xcode.log"; exit 1
+          fi
+          tail -3 "$RUNNER_TEMP/xcode.log"
+      - name: Pack the .ipa
+        run: |
+          set -euo pipefail
+          cd ios-app/Build
+          app="derived/Build/Products/Release-iphoneos/thinn-khi.app"
+          test -x "$app/thinn-khi"; test -f "$app/thinn/res/index.txt"; test -d "$app/PlugIns/ThinnWidget.appex"
+          ls "$app"/*.caf | wc -l
+          # A signature of nobody, so that the tools can read which rights the app asks for (the folder it shares with its widgets).
+          codesign -f -s - --entitlements ../Thinn.entitlements --generate-entitlement-der "$app/PlugIns/ThinnWidget.appex"
+          codesign -f -s - --entitlements ../Thinn.entitlements --generate-entitlement-der "$app"
+          mkdir -p Payload; rm -rf Payload/*; mv "$app" Payload/
+          name="thinn-khi-$THINN_NAME.ipa"; rm -f ./*.ipa; zip -qry "$name" Payload; ls -la "$name"
+          { echo "### $name"; echo; echo "- Kotlin: $THINN_KIND"; echo "- $(du -h "$name" | cut -f1)"; echo "- SHA-256 $(shasum -a 256 "$name" | cut -d' ' -f1)"; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: thinn-khi-ipa
+          path: ios-app/Build/*.ipa
+          compression-level: 0
+          retention-days: 30
+      - name: Logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: thinn-khi-ios-logs
+          path: |
+            ${{ runner.temp }}/swift.log
+            ${{ runner.temp }}/xcode.log
+            ${{ runner.temp }}/kotlin-*.log

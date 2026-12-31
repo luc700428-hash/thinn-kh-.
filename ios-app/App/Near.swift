@@ -1,0 +1,110 @@
+import ActivityKit
+import AlarmKit
+import SwiftUI
+import ThinnShared
+import UIKit
+import WidgetKit
+
+/// What only Swift can do for the app.
+final class Near: NSObject, Side {
+    private let ogg = Ogg()
+    weak var root: RootController?
+
+    // MARK: widgets
+    func reloadWidgets() { WidgetCenter.shared.reloadAllTimelines() }
+
+    // MARK: live activities
+    private var running: [String: Activity<ThinnLive>] = [:]
+    private var shown: [String: ThinnLive.ContentState] = [:]
+    private var waiting: [String: ThinnLive.ContentState] = [:]
+
+    override init() {
+        super.init()
+        for a in Activity<ThinnLive>.activities { running[a.attributes.id] = a; shown[a.attributes.id] = a.content.state }
+    }
+    func liveAllowed() -> Bool { ActivityAuthorizationInfo().areActivitiesEnabled }
+    func live(id: String, title: String, text: String, brief: String, part: Double, until: Double, color: Int32, on: Bool) {
+        guard on else {
+            waiting[id] = nil; shown[id] = nil
+            if let a = running.removeValue(forKey: id) { Task { await a.end(nil, dismissalPolicy: .immediate) } }
+            return
+        }
+        let state = ThinnLive.ContentState(title: title, text: text, brief: brief, part: part, until: until > 0 ? Date(timeIntervalSince1970: until / 1000) : nil, color: UInt32(bitPattern: color))
+        guard shown[id] != state, liveAllowed() else { return }
+        let content = ActivityContent(state: state, staleDate: nil)
+        if let a = running[id], a.activityState == .active || a.activityState == .stale {
+            shown[id] = state; Task { await a.update(content) }
+        } else if UIApplication.shared.applicationState != .background, let a = try? Activity.request(attributes: ThinnLive(id: id), content: content) {
+            running[id] = a; shown[id] = state; waiting[id] = nil
+        } else {
+            // One can only be started while the app is in front: it is, the next time the app is.
+            waiting[id] = state
+        }
+    }
+    func cameToFront() {
+        for (id, s) in waiting { waiting[id] = nil; live(id: id, title: s.title, text: s.text, brief: s.brief, part: s.part, until: (s.until?.timeIntervalSince1970 ?? 0) * 1000, color: Int32(bitPattern: s.color), on: true) }
+    }
+
+    // MARK: alarms
+    func alarm(id: String, at: Double, title: String, sound: String, days: String) -> Bool {
+        guard #available(iOS 26.0, *) else { return false }
+        return Bell.set(id, Date(timeIntervalSince1970: at / 1000), title, sound, days)
+    }
+    func dropAlarm(id: String) { if #available(iOS 26.0, *) { Bell.drop(id) } }
+
+    // MARK: the window
+    private(set) var darkText = true
+    private(set) var hidden = false
+    func bars(darkText: Bool, hidden: Bool) { self.darkText = darkText; self.hidden = hidden; root?.setNeedsStatusBarAppearanceUpdate(); root?.setNeedsUpdateOfHomeIndicatorAutoHidden() }
+
+    // MARK: sound
+    func oggOpen(path: String) -> Int64 { ogg.start(path) }
+    func oggChannels(h: Int64) -> Int32 { ogg.channels(h) }
+    func oggRate(h: Int64) -> Int32 { ogg.rate(h) }
+    func oggFrames(h: Int64) -> Int32 { ogg.frames(h) }
+    func oggRead(h: Int64, address: Int64, frames: Int32) -> Int32 { ogg.read(h, address, frames) }
+    func oggRewind(h: Int64) { ogg.rewind(h) }
+    func oggClose(h: Int64) { ogg.close(h) }
+}
+
+/// The system's own alarm, which rings through silence and with the app closed.
+@available(iOS 26.0, *)
+private enum Bell {
+    struct Nothing: AlarmMetadata {}
+
+    /// The same name is always the same alarm.
+    private static func uuid(_ name: String) -> UUID {
+        var a: UInt64 = 0xcbf29ce484222325, b: UInt64 = 0x84222325cbf29ce4
+        for c in name.utf8 { a = (a ^ UInt64(c)) &* 0x100000001b3; b = (b &+ UInt64(c)) &* 0x100000001b3 }
+        let bytes = withUnsafeBytes(of: (a, b)) { Array($0) }
+        return UUID(uuid: (bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7], bytes[8], bytes[9], bytes[10], bytes[11], bytes[12], bytes[13], bytes[14], bytes[15]))
+    }
+    static func drop(_ name: String) { let id = uuid(name); if AlarmManager.shared.authorizationState == .authorized { try? AlarmManager.shared.cancel(id: id) } }
+
+    static func set(_ name: String, _ at: Date, _ title: String, _ sound: String, _ days: String) -> Bool {
+        if AlarmManager.shared.authorizationState == .denied { return false }
+        Task {
+            if AlarmManager.shared.authorizationState != .authorized {
+                guard (try? await AlarmManager.shared.requestAuthorization()) == .authorized else { return }
+            }
+            let id = uuid(name)
+            try? AlarmManager.shared.cancel(id: id)
+            let words = LocalizedStringResource(stringLiteral: title)
+            let alert: AlarmPresentation.Alert
+            if #available(iOS 26.1, *) { alert = AlarmPresentation.Alert(title: words) } else {
+                alert = AlarmPresentation.Alert(title: words, stopButton: AlarmButton(text: "OK", textColor: .white, systemImageName: "stop.fill"))
+            }
+            let look = AlarmAttributes<Nothing>(presentation: AlarmPresentation(alert: alert), metadata: Nothing(), tintColor: Color(red: 0.14, green: 0.45, blue: 0.33))
+            var when = Alarm.Schedule.fixed(at)
+            let p = days.split(separator: " ")
+            if p.count == 3, let hour = Int(p[1]), let minute = Int(p[2]) {
+                let week: [Locale.Weekday] = [.monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday]
+                let on = p[0].split(separator: ",").compactMap { Int($0) }.filter { (1...7).contains($0) }.map { week[$0 - 1] }
+                if !on.isEmpty { when = .relative(Alarm.Schedule.Relative(time: Alarm.Schedule.Relative.Time(hour: hour, minute: minute), repeats: .weekly(on))) }
+            }
+            let plan = AlarmManager.AlarmConfiguration<Nothing>(countdownDuration: nil, schedule: when, attributes: look, stopIntent: nil, secondaryIntent: nil, sound: .named(sound))
+            do { _ = try await AlarmManager.shared.schedule(id: id, configuration: plan) } catch { NSLog("alarm %@", "\(error)") }
+        }
+        return true
+    }
+}

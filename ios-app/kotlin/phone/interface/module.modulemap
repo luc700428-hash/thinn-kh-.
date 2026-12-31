@@ -1,0 +1,4 @@
+module ThinnShared {
+    header "ThinnShared.h"
+    export *
+}

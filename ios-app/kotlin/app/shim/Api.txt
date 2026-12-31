@@ -1,0 +1,17 @@
+@file:Suppress("ALL")
+package io.atmos.weather.data.remote
+import org.json.JSONArray
+import org.json.JSONObject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+// The three small Open-Meteo questions, asked by hand: Android builds them at run time out of annotations, which Apple's compiler has no counterpart for.
+private suspend fun ask(http: okhttp3.OkHttpClient, base: String, vararg q: Pair<String, Any?>): JSONObject = withContext(Dispatchers.Default) { http.newCall(okhttp3.Request.Builder().url(base + "?" + q.filter { it.second != null }.joinToString("&") { it.first + "=" + android.net.Uri.encode(it.second.toString()) }).build()).execute().use { r -> if (!r.isSuccessful) throw retrofit2.HttpException(r.code); JSONObject(r.body!!.string()) } }
+private fun JSONObject.d(k: String): Double? = if (isNull(k)) null else optDouble(k).takeIf { !it.isNaN() }
+private fun JSONObject.i(k: String): Int? = d(k)?.toInt()
+private fun JSONObject.s(k: String): String? = if (isNull(k)) null else optString(k)
+private fun <T> JSONObject.l(k: String, f: (JSONArray, Int) -> T): List<T>? = optJSONArray(k)?.let { a -> List(a.length()) { f(a, it) } }
+private fun JSONObject.ds(k: String) = l<Double?>(k) { a, n -> if (a.isNull(n)) null else a.getDouble(n) }
+private fun JSONObject.ints(k: String) = l<Int?>(k) { a, n -> if (a.isNull(n)) null else a.getDouble(n).toInt() }
+private fun JSONObject.ss(k: String) = l<String>(k) { a, n -> a.getString(n) }
+private fun JSONObject.map(k: String): Map<String, String>? = optJSONObject(k)?.let { o -> o.keys().asSequence().associateWith { o.getString(it) } }
+//API//

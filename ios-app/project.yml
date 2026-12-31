@@ -1,0 +1,150 @@
+name: Thinn
+options:
+  deploymentTarget: { iOS: "17.0" }
+  developmentLanguage: zh-Hant
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "26.1.000"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    CODE_SIGNING_ALLOWED: "NO"
+    CODE_SIGNING_REQUIRED: "NO"
+    ENABLE_BITCODE: "NO"
+    ENABLE_USER_SCRIPT_SANDBOXING: "NO"
+    ARCHS: arm64
+    THINN_CWA_KEY: ""
+    THINN_BUILD_SHA: ""
+targets:
+  Thinn:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+        excludes: ["Info.plist"]
+      - Shared
+      - path: C/stb_vorbis.c
+        compilerFlags: ["-w"]
+      - Generated/App
+      - Generated/Sounds
+      - path: Build/thinn
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - target: ThinnWidget
+      - framework: Build/ThinnShared.framework
+        embed: false
+      - sdk: AlarmKit.framework
+        weak: true
+      - { sdk: Accelerate.framework }
+      - { sdk: AudioToolbox.framework }
+      - { sdk: AVFoundation.framework }
+      - { sdk: AVFAudio.framework }
+      - { sdk: CoreAudio.framework }
+      - { sdk: CoreGraphics.framework }
+      - { sdk: CoreHaptics.framework }
+      - { sdk: CoreImage.framework }
+      - { sdk: CoreLocation.framework }
+      - { sdk: CoreMedia.framework }
+      - { sdk: CoreMotion.framework }
+      - { sdk: CoreText.framework }
+      - { sdk: CoreVideo.framework }
+      - { sdk: EventKit.framework }
+      - { sdk: Metal.framework }
+      - { sdk: Network.framework }
+      - { sdk: OpenGLES.framework }
+      - { sdk: Photos.framework }
+      - { sdk: PhotosUI.framework }
+      - { sdk: QuartzCore.framework }
+      - { sdk: Security.framework }
+      - { sdk: StoreKit.framework }
+      - { sdk: UIKit.framework }
+      - { sdk: UniformTypeIdentifiers.framework }
+      - { sdk: UserNotifications.framework }
+      - { sdk: Vision.framework }
+      - { sdk: WebKit.framework }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.atmos.weather
+        PRODUCT_NAME: thinn-khi
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_OBJC_BRIDGING_HEADER: C/Bridge.h
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: THINN_APP
+        OTHER_LDFLAGS: ["$(inherited)", "-lc++", "-lz"]
+        LD_RUNPATH_SEARCH_PATHS: ["$(inherited)", "@executable_path/Frameworks"]
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: thinn-khì
+        CFBundleName: thinn-khi
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ThinnBuildSha: $(THINN_BUILD_SHA)
+        ThinnCwaKey: $(THINN_CWA_KEY)
+        ThinnGroup: group.io.atmos.weather
+        ThinnStoreId: ""
+        CFBundleURLTypes:
+          - CFBundleURLName: io.atmos.weather
+            CFBundleURLSchemes: [thinnkhi]
+        NSLocationWhenInUseUsageDescription: "Your location is used for local weather, earthquake arrival times, the nearest shelters and driving information."
+        NSLocationAlwaysAndWhenInUseUsageDescription: "With “Always”, earthquake alerts and rain notices for where you are also arrive while the app is not on screen."
+        NSCameraUsageDescription: "The camera is used to take photos and films of the sky with the weather on them."
+        NSMicrophoneUsageDescription: "The microphone records the sound of your films."
+        NSPhotoLibraryAddUsageDescription: "Your photos, films and cards are saved to your photo library."
+        NSPhotoLibraryUsageDescription: "Choose photos or films from your library to put the weather on them."
+        NSCalendarsFullAccessUsageDescription: "The time and place of your events are read to show the weather there and remind you in time. Nothing leaves this phone."
+        NSMotionUsageDescription: "Motion sensors aim the star map and drive shaking and depth effects."
+        NSAlarmKitUsageDescription: "Lets the weather alarms you set ring in silent mode and Focus too."
+        NSCalendarsUsageDescription: "The time and place of your events are read to show the weather there and remind you in time. Nothing leaves this phone."
+        NSLocationAlwaysUsageDescription: "With “Always”, earthquake alerts and rain notices for where you are also arrive while the app is not on screen."
+        CADisableMinimumFrameDurationOnPhone: true
+        ITSAppUsesNonExemptEncryption: false
+        LSRequiresIPhoneOS: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UIFileSharingEnabled: true
+        NSSupportsLiveActivities: true
+        NSSupportsLiveActivitiesFrequentUpdates: true
+        UILaunchScreen: { UIColorName: LaunchColor }
+        UIRequiredDeviceCapabilities: [arm64]
+        UIBackgroundModes: [audio, fetch, location, processing]
+        BGTaskSchedulerPermittedIdentifiers: [io.atmos.weather.refresh, io.atmos.weather.work]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UIApplicationSceneManifest: { UIApplicationSupportsMultipleScenes: false }
+        # Only NIED's Kyoshin Monitor pictures come over plain HTTP, as in the Android app.
+        NSAppTransportSecurity:
+          NSExceptionDomains:
+            www.kmoni.bosai.go.jp: { NSExceptionAllowsInsecureHTTPLoads: true }
+        LSApplicationQueriesSchemes: [comgooglemaps, line, maps]
+  ThinnWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widget
+        excludes: ["Info.plist"]
+      - Shared
+      - Generated/Widget
+    dependencies:
+      - { sdk: WidgetKit.framework }
+      - { sdk: SwiftUI.framework }
+      - { sdk: ActivityKit.framework }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.atmos.weather.widgets
+        PRODUCT_NAME: ThinnWidget
+        SKIP_INSTALL: "YES"
+        APPLICATION_EXTENSION_API_ONLY: "YES"
+        LD_RUNPATH_SEARCH_PATHS: ["$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks"]
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: thinn-khì
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ThinnGroup: group.io.atmos.weather
+        NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
+schemes:
+  Thinn:
+    build: { targets: { Thinn: all } }
+    archive: { config: Release }

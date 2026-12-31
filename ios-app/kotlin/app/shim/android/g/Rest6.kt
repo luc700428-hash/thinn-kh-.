@@ -1,0 +1,5 @@
+@file:Suppress("ALL")
+package android.hardware.camera2
+class CameraCharacteristics { class Key<T>(val n: String); fun <T> get(k: Key<T>): T? = when (k.n) { "flash" -> true as T; "facing" -> 1 as T; else -> null }; companion object { val FLASH_INFO_AVAILABLE = Key<Boolean>("flash"); val LENS_FACING = Key<Int>("facing"); val SENSOR_INFO_SENSITIVITY_RANGE = Key<android.util.Range<Int>>("iso"); val SENSOR_INFO_EXPOSURE_TIME_RANGE = Key<android.util.Range<Long>>("time"); val LENS_INFO_MINIMUM_FOCUS_DISTANCE = Key<Float>("near"); val REQUEST_AVAILABLE_CAPABILITIES = Key<IntArray>("caps"); val CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES = Key<Array<android.util.Range<Int>>>("fps"); const val REQUEST_AVAILABLE_CAPABILITIES_MANUAL_SENSOR = 1; const val LENS_FACING_BACK = 1; const val LENS_FACING_FRONT = 0 } }
+class CameraAccessException : Exception()
+class CameraManager { val cameraIdList: Array<String> get() = if (android.compat.Host.hasTorch) arrayOf("0") else emptyArray(); fun getCameraCharacteristics(i: String) = CameraCharacteristics(); fun setTorchMode(i: String, b: Boolean) = android.compat.Host.torch(b); fun registerTorchCallback(c: Any, h: Any?) {} }

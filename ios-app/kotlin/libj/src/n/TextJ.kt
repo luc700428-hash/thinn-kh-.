@@ -1,0 +1,7 @@
+@file:Suppress("ALL")
+package java.text
+import java.util.Locale
+class SimpleDateFormat(p: String, private val l: Locale = Locale.getDefault()) { private val f = java.time.format.DateTimeFormatter.ofPattern(p, l); var timeZone: java.util.TimeZone? = null; fun format(d: java.util.Date): String = f.format(d.toInstant().atZone(timeZone?.let { java.time.ZoneId.of(it.id) } ?: java.time.ZoneId.systemDefault())) }
+class NumberFormat private constructor(private val whole: Boolean) { var maximumFractionDigits = 3; var minimumFractionDigits = 0; fun format(n: Long): String = Fmt.format("%,d", arrayOf(n)); fun format(d: Double): String = if (whole) format(kotlin.math.round(d).toLong()) else Fmt.format("%,.${maximumFractionDigits}f", arrayOf(d)).let { s -> var x = s; if ('.' in x) { while (x.endsWith('0') && x.length - x.indexOf('.') - 1 > minimumFractionDigits) x = x.dropLast(1); x = x.trimEnd('.') }; x }; companion object { fun getIntegerInstance(l: Locale) = NumberFormat(true); fun getInstance(l: Locale = Locale.US) = NumberFormat(false); fun getNumberInstance(l: Locale) = NumberFormat(false) } }
+class DecimalFormat(private val p: String) { fun format(d: Double): String { val k = p.substringAfter('.', "").length; return Fmt.format("%.${k}f", arrayOf(d)) } }
+class Normalizer { enum class Form { NFC, NFD, NFKC, NFKD }; companion object { fun normalize(s: CharSequence, f: Form): String = java.util.Names_.normal(s.toString(), f.name) } }
