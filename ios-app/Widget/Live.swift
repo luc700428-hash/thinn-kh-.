@@ -4,7 +4,7 @@ import SwiftUI
 import WidgetKit
 
 /// The sign and the colour of each kind of event.
-private struct Look {
+private struct Badge {
     let sign: String, tint: Color
     init(_ kind: String, _ color: UInt32) {
         let own: Color
@@ -25,7 +25,7 @@ private struct Look {
 private typealias Context = ActivityViewContext<ThinnLive>
 
 private extension ActivityViewContext where Attributes == ThinnLive {
-    var look: Look { Look(attributes.kind, state.color) }
+    var look: Badge { Badge(attributes.kind, state.color) }
     var counts: Bool { if let until = state.until { return until > .now && !isStale }; return false }
     /// What there is least room for: the time left, else the few words, else how far it is.
     @ViewBuilder func short(_ width: CGFloat) -> some View {
@@ -38,7 +38,7 @@ private extension ActivityViewContext where Attributes == ThinnLive {
 }
 
 private struct Sign: View {
-    let look: Look, size: CGFloat
+    let look: Badge, size: CGFloat
     var body: some View {
         Image(systemName: look.sign).font(.system(size: size * 0.5, weight: .semibold)).foregroundStyle(look.tint)
             .frame(width: size, height: size).background(look.tint.opacity(0.18), in: RoundedRectangle(cornerRadius: size * 0.3, style: .continuous))

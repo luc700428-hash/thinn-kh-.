@@ -2,8 +2,8 @@
 set -euo pipefail
 package_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 mode="${1:-upload}"
-if [[ "$mode" != upload && "$mode" != --check && "$mode" != --publish ]]; then
-  echo '用法：bash UPLOAD.sh [--check | --publish]' >&2
+if [[ "$mode" != upload && "$mode" != --check && "$mode" != --publish && "$mode" != --ios ]]; then
+  echo '用法：bash UPLOAD.sh [--check | --publish | --ios]' >&2
   exit 2
 fi
 required=(python3)
@@ -63,6 +63,13 @@ if ! git -C "$checkout" diff --cached --quiet; then
     echo "尚未啟動建置。程式保留於 $checkout；若 GitHub 提示 workflow 權限，請執行 gh auth refresh -h github.com -s workflow 後重跑本腳本。" >&2
     exit 1
   fi
+fi
+if [[ "$mode" == --ios ]]; then
+  # Only the iPhone and iPad app is built; nothing is published to Android.
+  gh workflow run build-ios.yml --repo "$repo" --ref main
+  echo '程式已上傳，iPhone／iPad 版開始建置（不會發布安卓版）。'
+  printf '進度與 .ipa 下載：https://github.com/%s/actions/workflows/build-ios.yml\n' "$repo"
+  exit 0
 fi
 head_sha="$(git -C "$checkout" rev-parse HEAD)"
 existing_url="$(gh run list --repo "$repo" --workflow build-apk.yml --commit "$head_sha" --limit 1 --json url --jq '.[0].url // empty')"

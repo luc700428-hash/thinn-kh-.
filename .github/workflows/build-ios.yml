@@ -64,6 +64,7 @@ jobs:
           check() { xcrun swiftc -typecheck -swift-version 5 -parse-as-library -sdk "$sdk" -target arm64-apple-ios17.0 "$@" 2>&1 | tee -a "$RUNNER_TEMP/swift.log" | grep -E 'error:' ; [ "${PIPESTATUS[0]}" = 0 ] || ok=0; }
           check -D THINN_APP -import-objc-header C/Bridge.h -I kotlin/phone/interface App/*.swift Shared/*.swift
           check -application-extension Widget/*.swift Shared/*.swift
+          xcrun clang -fsyntax-only -fobjc-arc -isysroot "$sdk" -target arm64-apple-ios17.0 App/*.m 2>&1 | tee -a "$RUNNER_TEMP/swift.log"; [ "${PIPESTATUS[0]}" = 0 ] || ok=0
           if [ "$ok" = 0 ]; then { echo '### Swift'; echo '```'; grep -E 'error:' "$RUNNER_TEMP/swift.log" | sort -u | cut -c1-300 | head -60; echo '```'; } >> "$GITHUB_STEP_SUMMARY"; exit 1; fi
       - name: Compile the app (Kotlin)
         run: |

@@ -1,4 +1,5 @@
 import AppIntents
+import Foundation
 import ThinnShared
 
 /// What Siri can be asked. She answers in her own voice, without the app coming to the front.
