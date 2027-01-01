@@ -7,7 +7,7 @@ SRC = Path(__file__).resolve().parents[2] / 'app/src/main/java/io/atmos/weather'
 class QuakeBullOnCards(unittest.TestCase):
     def test_cards_show_the_bull_during_a_quake_event(self):
         cards = (SRC / 'widgets/CardWidgets.kt').read_text(encoding='utf-8')
-        block = cards.split('pic.buddy?.times(f)?.let { spot ->', 1)[1].split('setContentDescription(R.id.card_buddy, tr("天氣夥伴，輕點摸摸頭"))', 1)[0]
+        block = cards.split('pic.buddy?.let { place ->', 1)[1].split('setContentDescription(R.id.card_buddy, tr("天氣夥伴，輕點摸摸頭"))', 1)[0]
         self.assertIn('if (quakeBull(d)) {', block)
         self.assertIn('addView(R.id.card_buddy, bullRemote(context, d, motion))', block)
         self.assertLess(block.index('quakeBull(d)'), block.index('buddyRemote('))

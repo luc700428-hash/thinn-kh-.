@@ -43,6 +43,10 @@ class Bitmap internal constructor(private var pixels: SkBitmap?, private var pic
 
     /** What changes the pixels tells the picture made of them to go. */
     internal fun touch() { if (pixels != null) { picture = null; generationId++ } }
+    /** Shown on a page as it is now: the page need not take a copy every time it is drawn. Painted on again, it gets pixels of its own once more, and stays as it was made. */
+    internal var frozen = false; private set; private var lively = false
+    internal fun freeze(): Bitmap { if (mutable && !lively && !frozen) { skia().setImmutable(); picture = null; frozen = true }; return this }
+    internal fun thaw() { if (!frozen) return; frozen = false; lively = true; val b = pixels!!; val old = b.readPixels(b.imageInfo, b.rowBytes, 0, 0)!!; b.installPixels(b.imageInfo, old, b.rowBytes); picture = null }
     fun skia(): SkBitmap = pixels ?: SkBitmap().also { b ->
         b.allocPixels(ImageInfo(width, height, ColorType.RGBA_8888, ColorAlphaType.PREMUL)); val im = picture!!
         if (!im.readPixels(b, 0, 0)) SkCanvas(b).drawImage(im, 0f, 0f)
@@ -54,7 +58,7 @@ class Bitmap internal constructor(private var pixels: SkBitmap?, private var pic
     @JvmName("setHasMipMap_") fun setHasMipMap(v: Boolean) { mip = v }
     internal var mip = false
     fun copy(c: Config?, m: Boolean): Bitmap = SkBitmap().let { b -> b.allocPixels(info(width, height, c ?: conf)); SkCanvas(b).drawImage(image(), 0f, 0f, SkPaint().apply { blendMode = SkBlend.SRC }); if (!m) b.setImmutable(); Bitmap(b, null, c ?: conf, m) }
-    fun eraseColor(c: Int) { skia().erase(c); touch() }
+    fun eraseColor(c: Int) { thaw(); skia().erase(c); touch() }
     fun getPixel(x: Int, y: Int): Int = skia().getColor(x, y)
     fun setPixel(x: Int, y: Int, c: Int) { setPixels(intArrayOf(c), 0, 1, x, y, 1, 1) }
     fun getPixels(out: IntArray, offset: Int, stride: Int, x: Int, y: Int, w: Int, h: Int) {
@@ -65,10 +69,10 @@ class Bitmap internal constructor(private var pixels: SkBitmap?, private var pic
         val b = ByteArray(w * h * 4); var i = 0
         for (r in 0 until h) { var o = offset + r * stride; repeat(w) { val c = src[o++]; b[i] = c.toByte(); b[i + 1] = (c shr 8).toByte(); b[i + 2] = (c shr 16).toByte(); b[i + 3] = (c ushr 24).toByte(); i += 4 } }
         val im = Image.makeRaster(ImageInfo(w, h, ColorType.BGRA_8888, ColorAlphaType.UNPREMUL), b, w * 4)
-        SkCanvas(skia()).drawImage(im, x.toFloat(), y.toFloat(), SkPaint().apply { blendMode = SkBlend.SRC }); touch()
+        thaw(); SkCanvas(skia()).drawImage(im, x.toFloat(), y.toFloat(), SkPaint().apply { blendMode = SkBlend.SRC }); touch()
     }
     fun copyPixelsToBuffer(b: java.nio.Buffer) { val a = skia().readPixels()!!; (b as java.nio.ByteBuffer).put(a) }
-    fun copyPixelsFromBuffer(b: java.nio.Buffer) { val a = ByteArray(byteCount); (b as java.nio.ByteBuffer).get(a); skia().installPixels(info(width, height, conf), a, rowBytes); touch() }
+    fun copyPixelsFromBuffer(b: java.nio.Buffer) { val a = ByteArray(byteCount); (b as java.nio.ByteBuffer).get(a); thaw(); skia().installPixels(info(width, height, conf), a, rowBytes); touch() }
     fun compress(f: CompressFormat, q: Int, out: java.io.OutputStream): Boolean {
         val fmt = when (f) { CompressFormat.JPEG -> org.jetbrains.skia.EncodedImageFormat.JPEG; CompressFormat.PNG -> org.jetbrains.skia.EncodedImageFormat.PNG; else -> org.jetbrains.skia.EncodedImageFormat.WEBP }
         val d = image().encodeToData(fmt, if (f == CompressFormat.WEBP_LOSSLESS) 100 else q) ?: image().encodeToData(org.jetbrains.skia.EncodedImageFormat.PNG, 100) ?: return false
@@ -345,15 +349,16 @@ class RenderEffect internal constructor(val filter: ImageFilter) {
 }
 open class PixelFormat { companion object { const val TRANSLUCENT = -3; const val TRANSPARENT = -2; const val OPAQUE = -1; const val RGBA_8888 = 1 } }
 
-class Canvas internal constructor(val sk: SkCanvas, private val on: Bitmap? = null) {
-    constructor(b: Bitmap) : this(SkCanvas(b.skia()), b)
+class Canvas internal constructor(k: SkCanvas, private val on: Bitmap? = null) {
+    var sk: SkCanvas = k; private set
+    constructor(b: Bitmap) : this(SkCanvas(b.also { it.thaw() }.skia()), b)
     constructor() : this(SkCanvas(SkBitmap()))
     enum class VertexMode(internal val sk: org.jetbrains.skia.VertexMode) { TRIANGLES(org.jetbrains.skia.VertexMode.TRIANGLES), TRIANGLE_STRIP(org.jetbrains.skia.VertexMode.TRIANGLE_STRIP), TRIANGLE_FAN(org.jetbrains.skia.VertexMode.TRIANGLE_FAN) }
     val isHardwareAccelerated get() = on == null
     val width get() = on?.width ?: sk.getDeviceClip().width; val height get() = on?.height ?: sk.getDeviceClip().height
     val saveCount get() = sk.saveCount
     private fun SkCanvas.getDeviceClip() = org.jetbrains.skia.IRect.makeWH(Int.MAX_VALUE, Int.MAX_VALUE)
-    private inline fun d(f: () -> Unit) { f(); on?.touch() }
+    private inline fun d(f: () -> Unit) { if (on != null && on.frozen) { on.thaw(); val m = sk.localToDeviceAsMatrix33; sk = SkCanvas(on.skia()); sk.setMatrix(m) }; f(); on?.touch() }
     fun save() = sk.save(); fun restore() { if (sk.saveCount > 1) sk.restore() }; fun restoreToCount(n: Int) { sk.restoreToCount(n) }
     fun saveLayer(r: RectF?, p: Paint?) = if (r == null) sk.saveLayer(null, p?.sk()) else sk.saveLayer(r.sk(), p?.sk())
     fun saveLayer(l: Float, t: Float, r: Float, b: Float, p: Paint?) = sk.saveLayer(l, t, r, b, p?.sk())

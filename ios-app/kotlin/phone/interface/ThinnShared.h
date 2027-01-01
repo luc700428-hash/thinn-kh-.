@@ -157,8 +157,10 @@ __attribute__((swift_name("Phone")))
 - (double)nextWork __attribute__((swift_name("nextWork()")));
 - (void)noticeId:(NSString *)id action:(NSString * _Nullable)action __attribute__((swift_name("notice(id:action:)")));
 - (void)openedUrl:(NSString *)url __attribute__((swift_name("opened(url:)")));
-- (UIViewController *)page __attribute__((swift_name("page()")));
+- (UIViewController *)pageApart:(BOOL)apart __attribute__((swift_name("page(apart:)")));
 - (void)prepareWidgetsDone:(void (^)(void))done __attribute__((swift_name("prepareWidgets(done:)")));
+- (void)sayKind:(NSString *)kind done:(void (^)(NSString *))done __attribute__((swift_name("say(kind:done:)")));
+- (void)showPage:(NSString *)page __attribute__((swift_name("show(page:)")));
 - (void)topPoints:(double)points __attribute__((swift_name("top(points:)")));
 - (void)widgetTappedKey:(NSString *)key __attribute__((swift_name("widgetTapped(key:)")));
 - (void)widgetsChanged __attribute__((swift_name("widgetsChanged()")));
@@ -170,7 +172,7 @@ __attribute__((swift_name("Side")))
 - (BOOL)alarmId:(NSString *)id at:(double)at title:(NSString *)title sound:(NSString *)sound days:(NSString *)days __attribute__((swift_name("alarm(id:at:title:sound:days:)")));
 - (void)barsDarkText:(BOOL)darkText hidden:(BOOL)hidden __attribute__((swift_name("bars(darkText:hidden:)")));
 - (void)dropAlarmId:(NSString *)id __attribute__((swift_name("dropAlarm(id:)")));
-- (void)liveId:(NSString *)id title:(NSString *)title text:(NSString *)text brief:(NSString *)brief part:(double)part until:(double)until color:(int32_t)color on:(BOOL)on __attribute__((swift_name("live(id:title:text:brief:part:until:color:on:)")));
+- (void)liveId:(NSString *)id kind:(NSString *)kind title:(NSString *)title text:(NSString *)text brief:(NSString *)brief part:(double)part until:(double)until ends:(double)ends weight:(double)weight color:(int32_t)color buttons:(NSString *)buttons on:(BOOL)on __attribute__((swift_name("live(id:kind:title:text:brief:part:until:ends:weight:color:buttons:on:)")));
 - (BOOL)liveAllowed __attribute__((swift_name("liveAllowed()")));
 - (int32_t)oggChannelsH:(int64_t)h __attribute__((swift_name("oggChannels(h:)")));
 - (void)oggCloseH:(int64_t)h __attribute__((swift_name("oggClose(h:)")));

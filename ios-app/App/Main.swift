@@ -11,6 +11,18 @@ enum Start {
     static func begin() { if done { return }; done = true; Phone.shared.begin(side: near, group: Commons.folder?.path) }
 }
 
+/// Frames are drawn on a thread of their own. Should the app ever fall while it is in front, it goes back to drawing on
+/// the main thread, for as long as this version is installed.
+enum Apart {
+    private static let store = UserDefaults.standard
+    private static var version: String { (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "" }
+    static let on: Bool = {
+        if store.bool(forKey: "thinn.front") { store.set(version, forKey: "thinn.single"); store.set(false, forKey: "thinn.front") }
+        return store.string(forKey: "thinn.single") != version && ThinnDrawApart()
+    }()
+    static func front(_ now: Bool) { store.set(now, forKey: "thinn.front") }
+}
+
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     static let refresh = "io.atmos.weather.refresh"
@@ -73,8 +85,8 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, openURLContexts contexts: Set<UIOpenURLContext>) { open(contexts) }
     private func open(_ contexts: Set<UIOpenURLContext>) { for c in contexts { Phone.shared.opened(url: c.url.absoluteString) } }
 
-    func sceneDidBecomeActive(_ scene: UIScene) { Phone.shared.away(level: 3); Start.near.cameToFront() }
-    func sceneWillResignActive(_ scene: UIScene) { Phone.shared.away(level: 2) }
+    func sceneDidBecomeActive(_ scene: UIScene) { Apart.front(true); Phone.shared.away(level: 3); Start.near.cameToFront() }
+    func sceneWillResignActive(_ scene: UIScene) { Apart.front(false); Phone.shared.away(level: 2) }
     func sceneWillEnterForeground(_ scene: UIScene) { Phone.shared.away(level: 2) }
     func sceneDidEnterBackground(_ scene: UIScene) {
         Phone.shared.away(level: 1); AppDelegate.plan()
@@ -88,7 +100,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
 /// Holds the app's one page and what the system asks a window about.
 final class RootController: UIViewController {
-    private let page = Phone.shared.page()
+    private let page = Phone.shared.page(apart: Apart.on)
 
     override func viewDidLoad() {
         super.viewDidLoad()

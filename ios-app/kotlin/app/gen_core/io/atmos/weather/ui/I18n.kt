@@ -141,7 +141,7 @@ object I18n {
     private val separators = listOf("\n", " · ", "・", "；", "，", "：", " / ", "、")
 
     /** The text in the chosen language (unchanged in Traditional Chinese or when untranslated). */
-    fun t(s: String): String = fit(plain(s), s)
+    fun t(s: String): String = Own.of(s, current) ?: fit(plain(s), s)
     private fun fit(o: String, s: String): String { if ("Google" !in o && "Android" !in o && "Play" !in o) return o; var r = o; for (n in stores) r = r.replace(n, "App Store"); r = r.replace("Android 16", "iOS").replace("Android", "iOS"); return if ("Google 帳戶" in s) r.replace("Google", "Apple") else r }
     private val stores = listOf("Google Play Store", "Google Play-Store", "Google Play ストア", "Google Play 스토어", "Google Play 商店", "Google Play", "Play Store", "Play-Store", "Play ストア", "Play 스토어", "Play 商店")
     private fun plain(s: String): String {

@@ -86,7 +86,7 @@ class BuddyAnswersTest {
     /** A change in place is lost on a card kept in many sizes: this is why the tapped widget is drawn whole. Should a phone's RemoteViews ever take it, the detour can go. */
     @Test(timeout = 300_000) fun aChangeInPlaceDoesNotReachACardOfManySizes() {
         val v = make(WeatherBuddyWidget(), WidgetRoom.offered(homes[0])); assertFalse(says(shown(v, homes[0][0])))
-        val part = RemoteViews(app.packageName, R.layout.widget_q3_still).apply { telling(app, words, 90f, 60f) }
+        val part = RemoteViews(app.packageName, R.layout.widget_q3_still).apply { BuddyPlace.alone(90f, 60f).let { telling(bubbleFor(app, words, 90f, 60f, it)!!, it) } }
         RemoteViews::class.java.getMethod("mergeRemoteViews", RemoteViews::class.java).invoke(v, part); assertFalse(says(shown(v, homes[0][0])))
     }
 

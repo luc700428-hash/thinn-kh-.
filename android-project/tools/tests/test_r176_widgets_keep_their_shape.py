@@ -27,8 +27,13 @@ class WidgetsKeepTheirShape(unittest.TestCase):
         for view in ('card_bg', 'card_time', 'card_date', 'card_countdown', 'card_badge', 'card_buddy'):
             self.assertGreater(card.index(f'@+id/{view}"'), stage, view)
         code = (W / 'CardWidgets.kt').read_text(encoding='utf-8')
-        self.assertIn('setViewLayoutWidth(R.id.card_stage, room.base.width.value * f, dip)', code)
-        self.assertEqual(5, code.count('.times(f)'))
+        # 2027-01-01: what stands on the card is a share of it, never a length (a tablet's launcher shows it larger than it says).
+        self.assertNotIn('setViewLayoutWidth', code)
+        self.assertNotIn('setViewLayoutMargin(id', code)
+        self.assertIn('CardShare.boundless(pic.bitmap, context)', code)
+        self.assertIn('android:adjustViewBounds="true"', card)
+        for slot in ('TIME', 'DATE', 'COUNTDOWN', 'BADGE', 'BUDDY'):
+            self.assertIn(f'at(CardShare.{slot}, ', code)
 
 
 if __name__ == '__main__':

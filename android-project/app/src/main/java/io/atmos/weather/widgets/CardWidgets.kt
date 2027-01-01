@@ -30,6 +30,8 @@ import io.atmos.weather.MainActivity
 import io.atmos.weather.R
 import io.atmos.weather.alerts.WarningCountyAtlas
 import io.atmos.weather.ui.tr
+import io.atmos.weather.widgets.CardShare.share
+import io.atmos.weather.widgets.CardShare.show
 import io.atmos.weather.ui.locale
 import kotlin.math.abs
 
@@ -119,27 +121,23 @@ internal fun cardRemote(context: Context, d: OpticalWidgetData, pic: CardPicture
                         custom: WidgetCustom.Settings = WidgetCustom.read(context), room: WidgetRoom.Room? = null, widgetId: Int = 0): RemoteViews =
     RemoteViews(context.packageName, R.layout.widget_card).apply {
         val dip = TypedValue.COMPLEX_UNIT_DIP
-        // Picture, clock, date, badge and buddy all grow or shrink by this one factor, so they stay where they belong.
+        // Picture, clock, date, badge and buddy are shares of the card: they stay where they belong however large the launcher
+        // makes it. Only the warning's words and the stand-in character's reply are set in dp, by this factor.
         val f = room?.scale ?: 1f
-        if (room != null) {
-            setViewLayoutWidth(R.id.card_stage, room.base.width.value * f, dip); setViewLayoutHeight(R.id.card_stage, room.base.height.value * f, dip)
-        }
+        val wide = pic.wide; val high = pic.high
+        CardShare.boundless(pic.bitmap, context)
         if (pic.back != null) {
             setImageViewBitmap(R.id.card_back, pic.back); setViewVisibility(R.id.card_back, View.VISIBLE)
             setViewOutlinePreferredRadius(R.id.card_back, pic.corner, dip)
         } else setViewVisibility(R.id.card_back, View.GONE)
         setImageViewBitmap(R.id.card_bg, pic.bitmap)
         setContentDescription(R.id.card_bg, pic.description)
-        fun at(id: Int, spot: CardSpot, sized: Boolean) {
-            setViewVisibility(id, View.VISIBLE)
-            setViewLayoutMargin(id, RemoteViews.MARGIN_LEFT, spot.x, dip)
-            setViewLayoutMargin(id, RemoteViews.MARGIN_TOP, spot.y, dip)
-            if (sized) { setViewLayoutWidth(id, spot.w, dip); setViewLayoutHeight(id, spot.h, dip) }
-        }
-        pic.time?.times(f)?.let { spot ->
+        fun at(slot: CardShare.Slot, x: Float, y: Float, w: Float, h: Float) { show(slot, true); share(slot, android.graphics.RectF(x, y, x + w, y + h), wide, high) }
+        for (slot in listOf(CardShare.TIME, CardShare.DATE, CardShare.COUNTDOWN, CardShare.BADGE, CardShare.BUDDY)) show(slot, false)
+        pic.time?.let { spot ->
             val id = if (pic.shadow) R.id.card_time_shadow else R.id.card_time
-            at(id, spot, false)
-            setTextViewTextSize(id, dip, spot.font); setTextColor(id, spot.color)
+            at(CardShare.TIME, spot.x, spot.y, wide - spot.x, CardShare.line("08:08", spot.font, "sans-serif-light"))
+            setViewVisibility(id, View.VISIBLE); setViewVisibility(if (pic.shadow) R.id.card_time else R.id.card_time_shadow, View.GONE); setTextColor(id, spot.color)
             when (custom.clock) {
                 WidgetCustom.Clock.H12 -> { setCharSequence(id, "setFormat12Hour", "h:mm"); setCharSequence(id, "setFormat24Hour", "h:mm") }
                 WidgetCustom.Clock.H24 -> { setCharSequence(id, "setFormat12Hour", "HH:mm"); setCharSequence(id, "setFormat24Hour", "HH:mm") }
@@ -147,28 +145,29 @@ internal fun cardRemote(context: Context, d: OpticalWidgetData, pic: CardPicture
             }
             setContentDescription(id, tr("目前時間，依手機時鐘自動更新"))
         }
-        pic.date?.takeIf { custom.showDate }?.times(f)?.let { spot ->
+        pic.date?.takeIf { custom.showDate }?.let { spot ->
             val id = if (pic.shadow) R.id.card_date_shadow else R.id.card_date
-            at(id, spot, false)
             val pattern = android.text.format.DateFormat.getBestDateTimePattern(io.atmos.weather.ui.I18n.locale, "MMMdEEE")
+            val today = runCatching { java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern(pattern, io.atmos.weather.ui.I18n.locale)) }.getOrDefault("1月1日 週五")
+            at(CardShare.DATE, spot.x, spot.y, wide - spot.x, CardShare.line(today, spot.font, "sans-serif-medium")); setViewVisibility(id, View.VISIBLE); setViewVisibility(if (pic.shadow) R.id.card_date else R.id.card_date_shadow, View.GONE)
             setCharSequence(id, "setFormat12Hour", pattern); setCharSequence(id, "setFormat24Hour", pattern)
-            setTextViewTextSize(id, dip, spot.font); setTextColor(id, spot.color)
+            setTextColor(id, spot.color)
         }
-        pic.countdown?.times(f)?.let { spot ->
+        pic.countdown?.let { spot ->
             d.alarmAt?.let { alarm -> WidgetPresentationRules.countdownBase(alarm, System.currentTimeMillis(), android.os.SystemClock.elapsedRealtime()) }?.let { base ->
-                at(R.id.card_countdown, spot, false)
+                at(CardShare.COUNTDOWN, spot.x, spot.y, wide - spot.x, CardShare.line("08:08:08", spot.font, "sans-serif-medium"))
                 setChronometer(R.id.card_countdown, base, null, true); setChronometerCountDown(R.id.card_countdown, true)
-                setTextViewTextSize(R.id.card_countdown, dip, spot.font); setTextColor(R.id.card_countdown, spot.color)
+                setTextColor(R.id.card_countdown, spot.color)
             }
         }
         removeAllViews(R.id.card_badge)
-        pic.badge?.takeIf { d.events.isNotEmpty() }?.times(f)?.let { spot ->
-            at(R.id.card_badge, spot, true)
+        pic.badge?.takeIf { d.events.isNotEmpty() }?.let { place -> val spot = place.times(f)
+            at(CardShare.BADGE, place.x, place.y, place.w, place.h)
             addView(R.id.card_badge, eventBadge(context, d, WidgetRegion(WidgetRegion.Kind.TEXT, spot.x, spot.y, spot.w, spot.h, d.event?.title ?: "", spot.font), motion))
         }
         removeAllViews(R.id.card_buddy)
-        pic.buddy?.times(f)?.let { spot ->
-            at(R.id.card_buddy, spot, true)
+        pic.buddy?.let { place -> val spot = place.times(f); val stand = BuddyPlace(place, wide, high)
+            at(CardShare.BUDDY, place.x, place.y, place.w, place.h)
             if (quakeBull(d)) {
                 // r142: during an earthquake warning, and for half an hour after a new earthquake report,
                 // the buddy becomes the quake bull (地牛) again. The r89 cards had dropped it: only the old
@@ -180,9 +179,10 @@ internal fun cardRemote(context: Context, d: OpticalWidgetData, pic: CardPicture
             }
             val entry = Q3Resources.of(io.atmos.weather.widgets.game.BuddyGame.peek(context).look.form.drawn(pic.buddyKind), palette(pic))
             // 26.1.008: the companion from the game, as it was shaped there; the drawn one only until its pictures are made.
-            addView(R.id.card_buddy, buddyRemote(context, pic.buddyKind, entry, reaction, motion, spot.w, spot.x - SPEECH_EDGE * f, pic.bitmap.byteCount * 2L, f))
+            addView(R.id.card_buddy, buddyRemote(context, pic.buddyKind, entry, reaction, motion, spot.w, spot.x - SPEECH_EDGE * f, pic.bitmap.byteCount * 2L, f, stand))
+            share(CardShare.BUDDY, stand.region, wide, high)
             // r142: the tap carries this buddy's reactions, so the receiver can show one at once.
-            setOnClickPendingIntent(R.id.card_buddy, BuddyPatInstant.q3Pat(context, entry.reactions, spot.w / f, motion, spot.x / f, pic.buddyKind, widgetId))
+            setOnClickPendingIntent(R.id.card_buddy, BuddyPatInstant.q3Pat(context, entry.reactions, place.w, motion, place.x, pic.buddyKind, widgetId, stand))
             setContentDescription(R.id.card_buddy, tr("天氣夥伴，輕點摸摸頭"))
         }
     }
@@ -194,12 +194,15 @@ internal fun quakeBull(d: OpticalWidgetData): Boolean =
     d.events.any { it.kind == WidgetEvent.Kind.EEW || it.kind == WidgetEvent.Kind.QUAKE }
 
 /** The game's companion, or the drawn character where its pictures are not there yet: everything it does and says stays the same. */
-internal fun buddyRemote(context: Context, kind: Q3Resources.Kind, entry: Q3Resources.Entry, reaction: String?, motion: Boolean, sideDp: Float, roomDp: Float = 0f, other: Long = 0L, f: Float = 1f): RemoteViews {
+internal fun buddyRemote(context: Context, kind: Q3Resources.Kind, entry: Q3Resources.Entry, reaction: String?, motion: Boolean, sideDp: Float, roomDp: Float = 0f, other: Long = 0L, f: Float = 1f,
+                         place: BuddyPlace = BuddyPlace.alone(sideDp / f, roomDp / f)): RemoteViews {
     val act = if (reaction == null || !motion) null else Q3Resources.Reaction.entries[entry.reactions.indexOf(q3Pick(context, entry.reactions)).coerceAtLeast(0)].name
-    // [f]: how much larger or smaller the card is shown than it was painted. The words are set for the painted size, so one bubble serves every step.
-    val down = if (reaction == null || sideDp / f < 60f) 0f else Speech.of(tr(reaction), sideDp / f, roomDp / f).down * f
-    val own = BuddyFrames.remote(context, kind, act, motion, sideDp, down, other, reaction != null) ?: return q3Remote(context, entry, reaction, motion, sideDp, roomDp)
-    return if (reaction == null) own else own.apply { telling(context, reaction, sideDp / f, roomDp / f, f) }
+    // [f]: how much larger or smaller the card is offered than it was painted. Everything is worked out for the painted size, so one picture and one bubble serve every step.
+    val side = sideDp / f; val room = roomDp / f
+    val down = if (reaction == null || side < 60f) 0f else Speech.of(tr(reaction), side, room).down
+    val said = if (reaction == null) null else bubbleFor(context, reaction, side, room, place)
+    val own = BuddyFrames.remote(context, kind, act, motion, side, down, other, reaction != null, place, said?.second) ?: return q3Remote(context, entry, reaction, motion, sideDp, roomDp)
+    return if (said == null) own else own.apply { telling(said, place) }
 }
 
 /** The Q character: idle animation, one of six tap reactions (with a reply when there is room), or standing still. */
@@ -268,13 +271,19 @@ internal fun RemoteViews.saying(context: Context, reaction: String, sideDp: Floa
         }
     }
 
-/** The reply of the filmed companion: bubble and words in one picture, so that neither is ever there without the other. */
-internal fun RemoteViews.telling(context: Context, reaction: String, sideDp: Float, roomDp: Float, f: Float = 1f) {
-    val words = tr(reaction).trim(); if (sideDp < 60f || words.isEmpty()) return
-    val s = Speech.of(words, sideDp, roomDp); val b = bubbleOf(words, s, sideDp + s.reach, context.resources.displayMetrics.density); val px = context.resources.displayMetrics.density; val dip = TypedValue.COMPLEX_UNIT_DIP; val w = b.width / px
-    setImageViewBitmap(R.id.buddy3_say, b); setViewLayoutWidth(R.id.buddy3_say, w * f, dip); setViewLayoutHeight(R.id.buddy3_say, b.height / px * f, dip)
-    // Over the middle of the companion, reaching out to the left when it is wider than its place.
-    setViewLayoutMargin(R.id.buddy3_say, RemoteViews.MARGIN_LEFT, (if (w <= sideDp) (sideDp - w) / 2 else -s.reach * .75f - (w - sideDp - s.reach) / 2) * f, dip)
+/** The reply of the filmed companion, and where on the card it goes: over the middle of the companion, reaching out to the left when it is wider than its place. */
+internal fun bubbleFor(context: Context, reaction: String, side: Float, room: Float, place: BuddyPlace): Pair<android.graphics.Bitmap, android.graphics.RectF>? {
+    val words = tr(reaction).trim(); if (side < 60f || words.isEmpty()) return null
+    val s = Speech.of(words, side, room); val px = context.resources.displayMetrics.density; val b = bubbleOf(words, s, side + s.reach, px); val w = b.width / px; val h = b.height / px
+    val x = place.box.x + if (w <= side) (side - w) / 2 else -s.reach * .75f - (w - side - s.reach) / 2
+    val left = x.coerceIn(0f, (place.wide - w).coerceAtLeast(0f))
+    return b to android.graphics.RectF(left, place.box.y, left + w, place.box.y + h)
+}
+
+/** Bubble and words in one picture, so that neither is ever there without the other. */
+internal fun RemoteViews.telling(said: Pair<android.graphics.Bitmap, android.graphics.RectF>, place: BuddyPlace) {
+    place.hold(said.second)
+    setImageViewBitmap(R.id.buddy3_say, said.first); share(CardShare.WORDS, place.inside(said.second), place.region.width(), place.region.height())
     setViewVisibility(R.id.buddy3_say, View.VISIBLE)
 }
 /**

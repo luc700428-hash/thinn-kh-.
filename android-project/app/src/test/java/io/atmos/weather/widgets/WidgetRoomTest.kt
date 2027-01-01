@@ -118,6 +118,36 @@ class WidgetRoomTest {
         }
     }
 
+    /**
+     * 2027-01-01, a Xiaomi tablet: the launcher shows the card larger than it says, and everything stood small in the middle.
+     * Whatever the true size, the drawn card fills it, and clock, date and companion keep their places on it.
+     */
+    @Test(timeout = 600_000) fun theCardFillsAPlaceLargerThanTold() {
+        val d = data(); val den = context.resources.displayMetrics.density; val out = File("build/widget-room").apply { mkdirs() }
+        fun all(v: View): List<View> = listOf(v) + (if (v is android.view.ViewGroup) (0 until v.childCount).flatMap { all(v.getChildAt(it)) } else emptyList())
+        for (told in listOf(size(620, 292), size(900, 300), size(360, 170), size(360, 360))) for (kind in CardKind.entries - CardKind.ALERT) {
+            val pic = cardPicture(context, kind, d, told.width.value, told.height.value); var first: Map<Int, android.graphics.RectF>? = null; var letters = 0f
+            for (k in listOf(1f, .8f, 1.28f, 1.7f)) for (step in listOf(1f, .78f)) {
+                val sent = android.os.Parcel.obtain(); cardRemote(context, d, pic, null, true, room = WidgetRoom.Room(told, step)).writeToParcel(sent, 0); sent.setDataPosition(0)
+                val v = RemoteViews(sent).apply(context, FrameLayout(context)); sent.recycle()
+                val pw = (told.width.value * k * den).toInt(); val ph = (told.height.value * k * den).toInt()
+                v.measure(View.MeasureSpec.makeMeasureSpec(pw, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(ph, View.MeasureSpec.EXACTLY)); v.layout(0, 0, pw, ph)
+                val card = v.findViewById<ImageView>(R.id.card_bg); val name = "$kind ${told.width.value.toInt()} × $k at $step"
+                assertTrue("$name fills its place: ${card.width} of $pw, ${card.height} of $ph", card.width >= pw * .985f && card.height >= ph * .985f)
+                val spots = HashMap<Int, android.graphics.RectF>(); var size = 0f
+                for (one in all(v).filter { it.isShown || it.visibility == View.VISIBLE }) if (one.id in listOf(R.id.card_time, R.id.card_date, R.id.card_buddy) && one.width > 0) {
+                    val r = android.graphics.Rect(0, 0, one.width, one.height); (v as android.view.ViewGroup).offsetDescendantRectToMyCoords(one, r)
+                    spots[one.id] = android.graphics.RectF(r.left / pw.toFloat(), r.top / ph.toFloat(), r.right / pw.toFloat(), r.bottom / ph.toFloat()); if (one is android.widget.TextView && one.id == R.id.card_time) size = one.textSize / pw
+                }
+                pic.buddy?.let { b -> val r = spots[R.id.card_buddy]!!; assertEquals("$name companion", b.x / pic.wide, r.left, .012f); assertEquals("$name companion", (b.y + b.h) / pic.high, r.bottom, .02f) }
+                pic.time?.let { t -> assertEquals("$name clock letters", t.font / pic.wide, size, t.font / pic.wide * .05f) }
+                val before = first; if (before == null) { first = spots; letters = size } else { assertEquals(name, before.keys, spots.keys)
+                    for ((id, r) in spots) { val o = before[id]!!; assertEquals("$name left", o.left, r.left, .012f); assertEquals("$name top", o.top, r.top, .02f); assertEquals("$name right", o.right, r.right, .012f) } }
+                if (k == 1.28f && step == .78f) { val bmp = Bitmap.createBitmap(pw, ph, Bitmap.Config.ARGB_8888); v.draw(Canvas(bmp)); File(out, "told-$kind-${told.width.value.toInt()}.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+            }
+        }
+    }
+
     /** What is really sent to the launcher: Glance makes one card for every offered size, and the pictures are sent once. */
     @Test(timeout = 300_000) fun theWholeWidgetIsMadeForEveryOfferedSize() {
         val offered = WidgetRoom.offered(WidgetRoom.announced(told(listOf(size(432, 256), size(830, 126))), 448f, least)); val den = context.resources.displayMetrics.density

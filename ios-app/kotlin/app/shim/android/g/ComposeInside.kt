@@ -5,3 +5,4 @@ internal fun nativeCanvasOf(c: Canvas): org.jetbrains.skia.Canvas = c.nativeCanv
 internal fun nativePaintOf(p: Paint): org.jetbrains.skia.Paint = p.asFrameworkPaint()
 internal fun skiaFilterOf(f: ColorFilter): org.jetbrains.skia.ColorFilter = f.asSkiaColorFilter()
 internal fun skiaEffectOf(e: RenderEffect): org.jetbrains.skia.ImageFilter = e.asSkiaImageFilter()
+internal fun stillBitmapOf(b: ImageBitmap): org.jetbrains.skia.Bitmap = b.asSkiaBitmap()

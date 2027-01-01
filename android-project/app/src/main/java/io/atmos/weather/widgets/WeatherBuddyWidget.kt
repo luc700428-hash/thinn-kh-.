@@ -245,10 +245,12 @@ internal object BuddyPatInstant {
     internal const val PLACE="place_dp"
     internal const val KIND="buddy_kind"
     internal const val WIDGET="widget_id"
+    internal const val CARD="card_dp"
     /** The tap on a card's Q character: it carries that character's reactions and its size. */
-    fun q3Pat(context:Context,reactions:IntArray,sideDp:Float,motion:Boolean,xDp:Float=0f,kind:Q3Resources.Kind?=null,widgetId:Int=0):android.app.PendingIntent {
+    fun q3Pat(context:Context,reactions:IntArray,sideDp:Float,motion:Boolean,xDp:Float=0f,kind:Q3Resources.Kind?=null,widgetId:Int=0,stand:BuddyPlace?=null):android.app.PendingIntent {
         val intent=android.content.Intent(context,BuddyPetReceiver::class.java)
         if(motion&&reactions.isNotEmpty())intent.putExtra(Q3_REACTIONS,reactions).putExtra(SIDE,sideDp).putExtra(PLACE,xDp).putExtra(KIND,kind?.name)
+            .putExtra(CARD,stand?.let{"${it.box.y} ${it.wide} ${it.high}"})
         if(widgetId>0)intent.putExtra(WIDGET,widgetId)
         // One PendingIntent per kind of buddy and size; the same request code would share one set of extras.
         val code=7302+Math.floorMod(31*(31*reactions.contentHashCode()+(sideDp*10f).toInt())+(xDp*10f).toInt()*2+(if(motion)1 else 0)+widgetId*1_009,40_000)
@@ -259,6 +261,7 @@ internal object BuddyPatInstant {
     fun show(context:Context,intent:android.content.Intent,line:String,resting:Boolean=true) {
         val reactions=intent.getIntArrayExtra(Q3_REACTIONS)?.takeIf{it.isNotEmpty()}?:return
         val side=intent.getFloatExtra(SIDE,0f);val place=intent.getFloatExtra(PLACE,0f)
+        val stand=intent.getStringExtra(CARD)?.split(' ')?.mapNotNull{it.toFloatOrNull()}?.takeIf{it.size==3}?.let{BuddyPlace(CardSpot(place,it[0],side,side),it[1],it[2])}?:BuddyPlace.alone(side,place-SPEECH_EDGE)
         val manager=android.appwidget.AppWidgetManager.getInstance(context)
         val ids=manager.getInstalledProvidersForPackage(context.packageName,null)
             .flatMap{manager.getAppWidgetIds(it.provider).toList()}.distinct()
@@ -270,9 +273,12 @@ internal object BuddyPatInstant {
             // only the words come at once; what it does follows with the full redraw, which replaces everything.
             val idle=if(kind!=null)BuddyFrames.get(context,kind,null) else null
             if(idle!=null) {
-                telling(context,line,side,place-SPEECH_EDGE)
-                // Standing about, it makes room for the words at once; in the middle of an act the redraw does it.
-                if(resting&&side>=60f){val at=BuddyFrames.spot(idle.box,idle.box,side,Speech.of(io.atmos.weather.ui.I18n.t(line),side,place-SPEECH_EDGE).down);BuddyFrames.run{put(at)}}
+                // Standing about, it makes room for the words at once; in the middle of an act the redraw brings them.
+                if(resting)bubbleFor(context,line,side,place-SPEECH_EDGE,stand)?.let{said->
+                    val at=BuddyFrames.spot(idle.box,idle.box,side,Speech.of(io.atmos.weather.ui.I18n.t(line),side,place-SPEECH_EDGE).down)
+                    telling(said,stand)
+                    CardShare.run{share(CardShare.BUDDY,stand.region,stand.wide,stand.high);share(CardShare.ACTOR,stand.inside(stand.onCard(android.graphics.RectF(at.x,at.y,at.x+at.w,at.y+at.h))),stand.region.width(),stand.region.height())}
+                }
                 return@apply
             }
             removeAllViews(R.id.card_buddy)

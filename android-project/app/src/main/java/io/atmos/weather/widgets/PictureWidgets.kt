@@ -75,7 +75,8 @@ internal object PictureWidgets {
     /** Pixel size for [wDp] × [hDp], bounded so RemoteViews stays well under its memory budget. */
     fun canvasing(wDp: Float, hDp: Float, density: Float): Canvasing {
         val w = wDp.coerceAtLeast(40f) * density; val h = hDp.coerceAtLeast(40f) * density
-        val k = min(1f, MAX_SIDE / max(w, h))
+        // A tablet's wide card is shown twice as large as a phone's: with the same dots its letters were soft (2027-01-01).
+        val k = min(1f, MAX_SIDE * (if (wDp >= 520f && hDp >= 200f && wDp >= hDp * 1.6f) 1.4f else 1f) / max(w, h))
         return Canvasing((w * k).roundToInt().coerceAtLeast(40), (h * k).roundToInt().coerceAtLeast(40), density * k)
     }
 

@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Rect
+import android.graphics.RectF
 import android.util.Log
 import android.widget.RemoteViews
 import androidx.work.ExistingWorkPolicy
@@ -19,6 +20,7 @@ import io.atmos.weather.widgets.game.three.Engine3
 import io.atmos.weather.widgets.game.three.Shoot3
 import io.atmos.weather.widgets.game.widgetDress
 import java.io.File
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /**
@@ -75,7 +77,14 @@ internal object BuddyFrames {
 
     /** Where a round of pictures goes on a place [side] wide, in dp: standing about, it fills the place; whatever it does, it keeps that size, its feet stay on the ground, and arms, balls and hops reach beyond. [down]: room kept free above for its words. */
     internal class Spot(val x: Float, val y: Float, val w: Float, val h: Float)
-    internal fun RemoteViews.put(at: Spot) { val dip = android.util.TypedValue.COMPLEX_UNIT_DIP; setViewLayoutMargin(R.id.q3_actor, RemoteViews.MARGIN_LEFT, at.x, dip); setViewLayoutMargin(R.id.q3_actor, RemoteViews.MARGIN_TOP, at.y, dip); setViewLayoutWidth(R.id.q3_actor, at.w, dip); setViewLayoutHeight(R.id.q3_actor, at.h, dip) }
+    /** The actor at [at] of its box, on a card where it also [says] something there. What would stand beyond the card's edge is not there. */
+    private fun RemoteViews.put(at: Spot, place: BuddyPlace, says: RectF?): FloatArray { val whole = RectF(at.x, at.y, at.x + at.w, at.y + at.h); val seen = place.onCard(whole); place.hold(seen, says)
+        CardShare.run { share(CardShare.ACTOR, place.inside(seen), place.region.width(), place.region.height()) }; val x = place.box.x + at.x; val y = place.box.y + at.y
+        return floatArrayOf((seen.left - x) / at.w, (seen.top - y) / at.h, (seen.right - x) / at.w, (seen.bottom - y) / at.h) }
+    private val cuts = object : LinkedHashMap<String, List<Bitmap>>(4, .75f, true) { override fun removeEldestEntry(e: MutableMap.MutableEntry<String, List<Bitmap>>?) = size > 2 }
+    /** The [frames] without what stands beyond the card; the same pictures for every size a card is offered in. */
+    @Synchronized private fun cut(frames: List<Bitmap>, part: FloatArray): List<Bitmap> { val w = frames[0].width; val h = frames[0].height; val l = (part[0] * w).roundToInt().coerceIn(0, w - 1); val t = (part[1] * h).roundToInt().coerceIn(0, h - 1); val r = (part[2] * w).roundToInt().coerceIn(l + 1, w); val b = (part[3] * h).roundToInt().coerceIn(t + 1, h)
+        if (l == 0 && t == 0 && r == w && b == h) return frames; return cuts.getOrPut("${System.identityHashCode(frames[0])}/$l,$t,$r,$b") { frames.map { Bitmap.createBitmap(it, l, t, r - l, b - t) } } }
     internal fun spot(idle: FloatArray, box: FloatArray, side: Float, down: Float = 0f): Spot { val u = (side - down) / maxOf(idle[2] - idle[0], idle[3] - idle[1]).coerceAtLeast(.05f); return Spot(side / 2f + (box[0] - (idle[0] + idle[2]) / 2f) * u, side - (idle[3] - box[1]) * u, (box[2] - box[0]) * u, (box[3] - box[1]) * u) }
 
     /**
@@ -83,17 +92,18 @@ internal object BuddyFrames {
      * weighs, in bytes. When all pictures would be too much every third is taken, or one that stands still:
      * a widget over the limit is thrown out by the phone, and its place on the home screen stays empty.
      */
-    fun remote(ctx: Context, kind: Q3Resources.Kind, act: String?, motion: Boolean, side: Float, down: Float = 0f, other: Long = 0L, words: Boolean = false): RemoteViews? { val idle = get(ctx, kind, null) ?: return null; val clip = (if (act != null) get(ctx, kind, act) else null) ?: idle
+    fun remote(ctx: Context, kind: Q3Resources.Kind, act: String?, motion: Boolean, side: Float, down: Float = 0f, other: Long = 0L, words: Boolean = false,
+               place: BuddyPlace = BuddyPlace.alone(side, 0f), says: RectF? = null): RemoteViews? { val idle = get(ctx, kind, null) ?: return null; val clip = (if (act != null) get(ctx, kind, act) else null) ?: idle
         val each = clip.frames[0].byteCount.toLong(); val room = most(ctx) * 85 / 100 - other; val skip = if (each * COUNT <= room && light < 1) 1 else if (each * COUNT / 3 <= room && light < 2) 3 else 0
         // Words need no motion: standing still (battery saver, or no room for more pictures) it answers all the same.
-        if (words && (!motion || skip == 0)) return RemoteViews(ctx.packageName, R.layout.widget_buddy3_act).apply { put(spot(idle.box, idle.box, side, down)); removeAllViews(R.id.q3_actor); addView(R.id.q3_actor, RemoteViews(ctx.packageName, R.layout.widget_buddy3_frame).apply { setImageViewBitmap(R.id.buddy3_frame, idle.frames[0]) }) }
+        if (words && (!motion || skip == 0)) return RemoteViews(ctx.packageName, R.layout.widget_buddy3_act).apply { put(spot(idle.box, idle.box, side, down), place, says); removeAllViews(R.id.q3_actor); addView(R.id.q3_actor, RemoteViews(ctx.packageName, R.layout.widget_buddy3_frame).apply { setImageViewBitmap(R.id.buddy3_frame, idle.frames[0]) }) }
         if (!motion || skip == 0) return RemoteViews(ctx.packageName, R.layout.widget_q3_still).apply { setImageViewBitmap(R.id.q3_still, idle.frames[0]) }
         val at = spot(idle.box, clip.box, side, down)
-        return RemoteViews(ctx.packageName, if (clip === idle) R.layout.widget_buddy3 else R.layout.widget_buddy3_act).apply { put(at); if (skip > 1) setInt(R.id.q3_actor, "setFlipInterval", (if (clip === idle) 66 else 53) * skip)
-            removeAllViews(R.id.q3_actor); clip.frames.filterIndexed { i, _ -> i % skip == 0 }.forEach { b -> addView(R.id.q3_actor, RemoteViews(ctx.packageName, R.layout.widget_buddy3_frame).apply { setImageViewBitmap(R.id.buddy3_frame, b) }) } } }
+        return RemoteViews(ctx.packageName, if (clip === idle) R.layout.widget_buddy3 else R.layout.widget_buddy3_act).apply { val part = put(at, place, says); if (skip > 1) setInt(R.id.q3_actor, "setFlipInterval", (if (clip === idle) 66 else 53) * skip)
+            removeAllViews(R.id.q3_actor); cut(clip.frames, part).filterIndexed { i, _ -> i % skip == 0 }.forEach { b -> addView(R.id.q3_actor, RemoteViews(ctx.packageName, R.layout.widget_buddy3_frame).apply { setImageViewBitmap(R.id.buddy3_frame, b) }) } } }
     /** 0: every picture; 1: every third; 2: one. Raised for another try when the phone has refused a widget. */
     @Volatile var light = 0
     /** For the preview in the app: the same pictures as a drawable. */
     fun drawable(ctx: Context, kind: Q3Resources.Kind, act: String?): android.graphics.drawable.AnimationDrawable? { val clip = get(ctx, kind, act) ?: return null; return android.graphics.drawable.AnimationDrawable().apply { isOneShot = false; clip.frames.forEach { addFrame(android.graphics.drawable.BitmapDrawable(ctx.resources, it).apply { setFilterBitmap(true) }, if (act == null) 66 else 53) } } }
-    fun forget() { synchronized(this) { held.clear() } }
+    fun forget() { synchronized(this) { held.clear(); cuts.clear() } }
 }

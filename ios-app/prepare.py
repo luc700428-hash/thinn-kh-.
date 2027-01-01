@@ -14,11 +14,13 @@ def strings(d):
     return {k: unescape(re.sub(r"\\(['\"])", r'\1', v)).strip('"') for k, v in re.findall(r'<string name="(\w+)"[^>]*>(.*?)</string>', f.read_text(encoding='utf-8'), re.S)}
 def main():
     run('port.py'); run('port_ios.py'); run('bundle.py', H / 'Build/thinn')
-    shutil.rmtree(OUT, ignore_errors=True); base = strings('values'); usage = json.loads((H / 'usage.json').read_text(encoding='utf-8'))
+    shutil.rmtree(OUT, ignore_errors=True); base = strings('values'); usage = json.loads((H / 'usage.json').read_text(encoding='utf-8')); siri = json.loads((H / 'siri.json').read_text(encoding='utf-8'))
     keys = [k for k in base if k.startswith('widget_') and (k.endswith('_name') or k.endswith('_description') or k == 'widget_waiting_sync')]
     for tag, d in LANGS.items():
         own = strings(d); w = OUT / 'Widget' / f'{tag}.lproj'; a = OUT / 'App' / f'{tag}.lproj'; w.mkdir(parents=True); a.mkdir(parents=True)
         (w / 'Localizable.strings').write_text(''.join(f'{quote(k)} = {quote(own.get(k, base[k]))};\n' for k in keys), encoding='utf-8')
+        (a / 'AppShortcuts.strings').write_text(''.join(f'{quote(k)} = {quote(v[tag])};\n' for k, v in siri['phrases'].items()), encoding='utf-8')
+        (a / 'Localizable.strings').write_text(''.join(f'{quote(k)} = {quote(v[tag])};\n' for k, v in siri['words'].items()), encoding='utf-8')
         (a / 'InfoPlist.strings').write_text(''.join(f'{k} = {quote(v[tag])};\n' for k, v in usage.items()), encoding='utf-8')
     sounds()
 def sounds():

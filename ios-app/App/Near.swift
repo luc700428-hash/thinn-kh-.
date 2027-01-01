@@ -14,35 +14,55 @@ final class Near: NSObject, Side {
     func reloadWidgets() { WidgetCenter.shared.reloadAllTimelines() }
 
     // MARK: live activities
+    private struct One: Equatable { var kind: String, state: ThinnLive.ContentState, ends: Date, weight: Double }
     private var running: [String: Activity<ThinnLive>] = [:]
-    private var shown: [String: ThinnLive.ContentState] = [:]
-    private var waiting: [String: ThinnLive.ContentState] = [:]
+    private var shown: [String: One] = [:]
+    private var waiting: [String: One] = [:]
 
     override init() {
         super.init()
-        for a in Activity<ThinnLive>.activities { running[a.attributes.id] = a; shown[a.attributes.id] = a.content.state }
+        // What an earlier run of the app left: told again soon if it still holds, else it has nothing to say any more.
+        for a in Activity<ThinnLive>.activities {
+            if a.activityState == .active, (a.content.staleDate ?? .distantPast) > .now { running[a.attributes.id] = a } else { Task { await a.end(nil, dismissalPolicy: .immediate) } }
+        }
     }
     func liveAllowed() -> Bool { ActivityAuthorizationInfo().areActivitiesEnabled }
-    func live(id: String, title: String, text: String, brief: String, part: Double, until: Double, color: Int32, on: Bool) {
-        guard on else {
-            waiting[id] = nil; shown[id] = nil
-            if let a = running.removeValue(forKey: id) { Task { await a.end(nil, dismissalPolicy: .immediate) } }
-            return
+    func live(id: String, kind: String, title: String, text: String, brief: String, part: Double, until: Double, ends: Double, weight: Double, color: Int32, buttons: String, on: Bool) {
+        guard on else { waiting[id] = nil; end(id); return }
+        let presses = buttons.split(separator: "\n").compactMap { l -> ThinnLive.Press? in
+            let p = l.split(separator: "\t", maxSplits: 1); return p.count == 2 ? ThinnLive.Press(n: String(p[0]), words: String(p[1])) : nil
         }
-        let state = ThinnLive.ContentState(title: title, text: text, brief: brief, part: part, until: until > 0 ? Date(timeIntervalSince1970: until / 1000) : nil, color: UInt32(bitPattern: color))
-        guard shown[id] != state, liveAllowed() else { return }
-        let content = ActivityContent(state: state, staleDate: nil)
-        if let a = running[id], a.activityState == .active || a.activityState == .stale {
-            shown[id] = state; Task { await a.update(content) }
-        } else if UIApplication.shared.applicationState != .background, let a = try? Activity.request(attributes: ThinnLive(id: id), content: content) {
-            running[id] = a; shown[id] = state; waiting[id] = nil
+        let state = ThinnLive.ContentState(title: title, text: text, brief: brief, part: part, until: until > 0 ? Date(timeIntervalSince1970: until / 1000) : nil, color: UInt32(bitPattern: color), buttons: presses)
+        put(id, One(kind: kind, state: state, ends: Date(timeIntervalSince1970: ends / 1000), weight: weight))
+    }
+    private func end(_ id: String) {
+        shown[id] = nil
+        if let a = running.removeValue(forKey: id) { Task { await a.end(nil, dismissalPolicy: .immediate) } }
+    }
+    private func put(_ id: String, _ o: One) {
+        guard o.ends > .now else { end(id); return }
+        // The end of a drive moves on with every report of it; that alone is no news.
+        if let s = shown[id], s.kind == o.kind, s.state == o.state, o.ends.timeIntervalSince(s.ends) < 60 { return }
+        guard liveAllowed() else { return }
+        let content = ActivityContent(state: o.state, staleDate: o.ends, relevanceScore: o.weight)
+        if let a = running[id], a.attributes.kind == o.kind, a.activityState == .active || a.activityState == .stale {
+            shown[id] = o; Task { await a.update(content) }
         } else {
-            // One can only be started while the app is in front: it is, the next time the app is.
-            waiting[id] = state
+            end(id)
+            if UIApplication.shared.applicationState != .background, let a = try? Activity.request(attributes: ThinnLive(id: id, kind: o.kind), content: content) {
+                running[id] = a; shown[id] = o; waiting[id] = nil
+            } else {
+                // One can only be started while the app is in front: it is, the next time the app is, if it still holds then.
+                waiting[id] = o
+            }
         }
     }
+    /// Those whose time is over go; those that could not start in the background do now.
     func cameToFront() {
-        for (id, s) in waiting { waiting[id] = nil; live(id: id, title: s.title, text: s.text, brief: s.brief, part: s.part, until: (s.until?.timeIntervalSince1970 ?? 0) * 1000, color: Int32(bitPattern: s.color), on: true) }
+        for (id, o) in shown where o.ends <= .now { end(id) }
+        for (id, a) in running where (a.content.staleDate ?? .distantFuture) <= .now { end(id) }
+        let w = waiting; waiting = [:]
+        for (id, o) in w { put(id, o) }
     }
 
     // MARK: alarms

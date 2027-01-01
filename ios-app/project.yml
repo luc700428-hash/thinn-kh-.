@@ -37,6 +37,7 @@ targets:
         embed: false
       - sdk: AlarmKit.framework
         weak: true
+      - { sdk: AppIntents.framework }
       - { sdk: Accelerate.framework }
       - { sdk: AudioToolbox.framework }
       - { sdk: AVFoundation.framework }
@@ -79,6 +80,11 @@ targets:
         CFBundleDisplayName: thinn-khì
         CFBundleName: thinn-khi
         CFBundleShortVersionString: $(MARKETING_VERSION)
+        # What Siri may also call the app: its own name is Taiwanese and hard for her.
+        INAlternativeAppNames:
+          - { INAlternativeAppName: 天氣夥伴, INAlternativeAppNamePronunciationHint: 天氣夥伴 }
+          - { INAlternativeAppName: 天气伙伴, INAlternativeAppNamePronunciationHint: 天气伙伴 }
+          - { INAlternativeAppName: Thinn Khi, INAlternativeAppNamePronunciationHint: tin kee }
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ThinnBuildSha: $(THINN_BUILD_SHA)
         ThinnCwaKey: $(THINN_CWA_KEY)

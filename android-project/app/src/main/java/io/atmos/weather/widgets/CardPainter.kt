@@ -66,7 +66,9 @@ internal data class CardOptions(val showCity: Boolean = true, val showCondition:
 internal class CardPicture(val bitmap: Bitmap, val buddy: CardSpot?, val buddyKind: Q3Resources.Kind, val time: CardSpot?, val date: CardSpot?,
     val countdown: CardSpot?, val badge: CardSpot?, val shadow: Boolean, val description: String, val palette: Q3Resources.Palette,
     /** The card's background, apart from what stands on it: it may be stretched to any edge. Null: nothing behind the words. */
-    val back: Bitmap? = null, val corner: Float = 0f)
+    val back: Bitmap? = null, val corner: Float = 0f,
+    /** The card as it was painted, in dp: the live views are placed as shares of it. */
+    val wide: Float = 0f, val high: Float = 0f)
 
 /**
  * The place name that fits: the whole name if there is room, otherwise without the country, then
@@ -218,7 +220,7 @@ internal object CardPainter {
         }
         if (kind != CardKind.ALERT) out.keepClear()
         val description = listOf(cd.place.name.ifBlank { cd.d.city }, cd.d.temperature, cd.d.description()).filter { it.isNotBlank() }.joinToString(" · ")
-        return CardPicture(bmp, out.buddy, out.buddyKind, out.time, out.date, out.countdown, out.badge, theme.clear, tr(description), theme.palette, ground.made, corner)
+        return CardPicture(bmp, out.buddy, out.buddyKind, out.time, out.date, out.countdown, out.badge, theme.clear, tr(description), theme.palette, ground.made, corner, w, h)
     }
 
     /** The background of a card, an eighth as wide as the card and just as high, made only when something is painted on it. */
@@ -242,9 +244,11 @@ internal object CardPainter {
         var countdown: CardSpot? = null
         var badge: CardSpot? = null
         val small = w < 250f
-        val large = h >= 250f
+        /** 2027-01-01, a tablet: as wide as two of its heights. The tall design left it small letters and an empty foot; the wide one, larger, fills it. */
+        val tablet = w >= 520f && w >= h * 1.6f
+        val large = h >= 250f && !tablet
         val k = if (small) min(w, h) / 170f else min(h / 170f, w / 360f).let { if (large) min(w, h) / 360f * 1.06f else it }
-            .coerceIn(.72f, 1.32f)
+            .coerceIn(.72f, if (tablet) 2.6f else 1.32f)
         fun s(v: Float) = v * if (small) min(w, h) / 170f else k
         val pad: Float get() = s(16f)
 
@@ -816,12 +820,12 @@ internal object CardPainter {
             // 26.1.009 (「小工具的Q版夥伴也太小」): all the height above the hours.
             // A larger one (大) moves the hours down as far as the icons and the curve allow, and is never larger than that.
             val lowest = max(s(88f), h - s(if (large) 50f else 16f) - s(10f) - s(20f) - s(if (large) 40f else 30f) - s(16f))
-            cornerCharacter(s(6f), s(82f), wordsRight + s(6f), floor = lowest - s(1f))
+            cornerCharacter(s(6f), s(82f), wordsRight + s(6f), floor = lowest - s(4f))
             val hours = d.hours.take(min(o.hours, ((w - pad * 2) / s(46f)).toInt().coerceAtLeast(3)))
             if (hours.size < 2) { hours(pad, w - pad, h - s(70f), s(64f), 6); return }
             val left = pad; val right = w - pad
             val col = (right - left) / hours.size
-            val rowTop = max(s(88f), buddy?.let { it.y + it.h + s(1f) } ?: 0f)
+            val rowTop = max(s(88f), buddy?.let { it.y + it.h + s(4f) } ?: 0f)
             val bottom = h - s(10f)
             // Times on top, the icon, then a temperature curve whose dots carry the numbers.
             // r117: larger weather icons (24 → 34, large cards 34 → 44). They take the room the card

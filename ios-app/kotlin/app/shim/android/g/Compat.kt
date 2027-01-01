@@ -14,8 +14,10 @@ import kotlin.jvm.JvmName
 
 // --- Compose's drawing handed to Android's classes and back
 val androidx.compose.ui.graphics.Canvas.nativeCanvas: android.graphics.Canvas get() = android.graphics.Canvas((this as Any).let { androidx.compose.ui.graphics.nativeCanvasOf(this) })
-fun android.graphics.Bitmap.asImageBitmap(): androidx.compose.ui.graphics.ImageBitmap = skia().asComposeImageBitmap()
-fun androidx.compose.ui.graphics.ImageBitmap.asAndroidBitmap(): android.graphics.Bitmap = android.graphics.Bitmap(asSkiaBitmap(), null)
+fun android.graphics.Bitmap.asImageBitmap(): androidx.compose.ui.graphics.ImageBitmap = freeze().skia().asComposeImageBitmap()
+/** A picture that is finished: from now on it is shown as it is, not copied anew for every frame. */
+fun androidx.compose.ui.graphics.ImageBitmap.still(): androidx.compose.ui.graphics.ImageBitmap = also { androidx.compose.ui.graphics.stillBitmapOf(it).setImmutable() }
+fun androidx.compose.ui.graphics.ImageBitmap.asAndroidBitmap(): android.graphics.Bitmap = asSkiaBitmap().let { android.graphics.Bitmap(it, null, mutable = !it.isImmutable) }
 fun androidx.compose.ui.graphics.Path.asAndroidPath(): android.graphics.Path = android.graphics.Path(asSkiaPath())
 fun android.graphics.Path.asComposePath(): androidx.compose.ui.graphics.Path = sk.asComposePath()
 fun android.graphics.RenderEffect.asComposeRenderEffect(): androidx.compose.ui.graphics.RenderEffect = filter.asComposeRenderEffect()

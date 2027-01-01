@@ -15,6 +15,7 @@ class Lock { private val l = java.util.concurrent.locks.ReentrantLock(); fun <T>
 object System_ { fun families(n: String?): List<String> = when { n == null || "sans" in n -> listOf("Noto Sans CJK TC", "Roboto", "DejaVu Sans"); "mono" in n -> listOf("DejaVu Sans Mono"); "serif" in n -> listOf("Noto Serif CJK TC", "DejaVu Serif"); else -> listOf(n, "Noto Sans CJK TC", "DejaVu Sans") } }
 /** This machine playing the phone, to run and look at the pages before a Mac builds them. */
 object Host {
+    val mayWorkBehind get() = true; val hasIsland get() = true
     abstract class Queue { abstract val isCurrent: Boolean; abstract val thread: Thread; abstract fun post(token: Any, r: Runnable, ms: Long): Boolean; abstract fun drop(token: Any?, r: Runnable?); open fun stop() {} }
     private val pool = Executors.newScheduledThreadPool(4) { Thread(it).also { t -> t.isDaemon = true } }
     private class Q(val name: String?, val main: Boolean) : Queue() { private val ex = if (main) null else ScheduledThreadPoolExecutor(1) { Thread(it, name).also { t -> t.isDaemon = true; th = t; byThread[t] = this } }; private var th: Thread? = null; private val l = java.util.Collections.synchronizedList(ArrayList<Triple<Any, Runnable, Future<*>>>())

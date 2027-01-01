@@ -9,6 +9,16 @@ SRC = AND / 'app/src/main/java'; OUT = HERE / 'app/gen'
 COMPAT = ['nativeCanvas', 'asImageBitmap', 'asAndroidBitmap', 'asAndroidPath', 'asComposePath', 'asComposeRenderEffect', 'asAndroidColorFilter', 'asComposeColorFilter', 'asComposeCanvas', 'toAndroidTileMode', 'asAndroidRenderEffect']
 # What the source says about Android's own types that has no sense elsewhere.
 FIX = {
+ # The Dynamic Island: which kind of event a live notice is (see shim Isle.kt), and only what suits an iPhone to begin with.
+ 'io/atmos/weather/notifications/LiveUpdates.kt': [('        builder.setOngoing(true).setColorized(false)', '        builder.addExtras(android.os.Bundle().apply { if(group!=null)putString("thinn.group",group.name);putBoolean("thinn.live",allowed) })\n        builder.setOngoing(true).setColorized(false)')],
+ 'io/atmos/weather/notifications/SurfacePreferences.kt': [('fun live(ctx: Context, g: Group): Boolean = prefs(ctx).getBoolean(liveKey(g), true)', 'fun live(ctx: Context, g: Group): Boolean = g != Group.MONITOR && prefs(ctx).getBoolean(liveKey(g), g != Group.WARNINGS)')],
+ 'io/atmos/weather/notifications/LiveStatus.kt': [('p.getInt("ls_mode", 1)) { Mode.EVENTS }', 'p.getInt("ls_mode", 0)) { Mode.OFF }'), ('        if (prefs.mode == Prefs.Mode.OFF) return null\n', ''), ('        if (SurfacePreferences.live(ctx, SurfacePreferences.Group.RAIN)) {\n            val fresh', '        if (prefs.mode != Prefs.Mode.OFF) {\n            val fresh')],
+ 'io/atmos/weather/next/NextReorderableToolDock.kt': [('        if(reduceMotion)snap() else AppleMotion.glassMorph(),label="dock-minimize")\n', '        if(reduceMotion)snap() else AppleMotion.glassMorph(),label="dock-minimize").also{dockFold=it}\n    val folded by remember(dockFold){derivedStateOf{dockFold!!.value>=.5f}}\n'), ('    val compact by animateFloatAsState(', '    var dockFold:androidx.compose.runtime.State<Float>?=null\n    val compact by animateFloatAsState('), ('        if(compact>=.5f) {\n', '        if(folded) {\n')],
+ 'io/atmos/weather/ui/RasterCache.kt': [('    val holder = remember { RasterHolder() }\n    return this.drawWithCache {\n        if (live || size.width < 1f || size.height < 1f) return@drawWithCache onDrawBehind { draw() }\n        val w = size.width.toInt(); val h = size.height.toInt()\n        val bmp = holder.bitmap?.takeIf { it.width == w && it.height == h } ?: ImageBitmap(w, h).also { holder.bitmap = it }\n        bmp.asAndroidBitmap().eraseColor(android.graphics.Color.TRANSPARENT)\n        CanvasDrawScope().draw(this, layoutDirection, androidx.compose.ui.graphics.Canvas(bmp), size) { draw() }\n        onDrawBehind { drawImage(bmp) }\n    }\n', '    return with(android.compat.Keeping) { kept(live, draw) }\n')],
+ 'io/atmos/weather/festival/HomeNewYear.kt': [('    }\n    return out\n}', '    }\n    return android.compat.Keeping.still(out)\n}')],
+ 'io/atmos/weather/visual/LandmarkScene.kt': [('drawLandmarks(picks, skyMiddle, skyBottom, night, haze) }\n}', 'drawLandmarks(picks, skyMiddle, skyBottom, night, haze) }\n}.let(android.compat.Keeping::still)')],
+ 'io/atmos/weather/satellite/SatelliteViewer.kt': [('    return image\n}\nprivate val bakePaint', '    return android.compat.Keeping.still(image)\n}\nprivate val bakePaint'), ('    return land to lines\n', '    return android.compat.Keeping.still(land) to android.compat.Keeping.still(lines)\n')],
+ 'io/atmos/weather/ui/ThinnBackdrop.kt': [('    internal var origin by mutableStateOf(Offset.Zero)\n', '    private val shared=android.compat.GlassScene(layer)\n    internal var origin by mutableStateOf(Offset.Zero)\n'), ('translate(-offset.x,-offset.y) {drawLayer(layer)}}', 'translate(-offset.x,-offset.y) {with(android.compat.GlassScenes) {draw(shared)}}}')],
  'io/atmos/weather/ui/AppTypography.kt': [('if(I18n.current==I18n.Lang.ZH_TW)text else remember(text,lang){I18n.t(text)}','remember(text,lang){I18n.t(text)}')],
  'io/atmos/weather/presentation/home/WeatherHomeScreen.kt': [('    // 即時通知: its hazard cards open','    LaunchedEffect(android.compat.Go.page) { android.compat.Go.page?.let { android.compat.Go.page = null; openWorkspaceDetail(it) } }\n    // 即時通知: its hazard cards open')],
  'io/atmos/weather/life/DisasterLogic.kt': [('t.isAfter(prev.second)', 't.isAfter(prev.second!!)')],
@@ -17,6 +27,8 @@ FIX = {
  'com/kyant/backdrop/highlight/HighlightStyle.kt': [('import androidx.compose.ui.graphics.Shader\n', 'import android.graphics.Shader\n')],
  'io/atmos/weather/isle/IslePage.kt': [('android.graphics.BitmapFactory.decodeStream(it) }.asImageBitmap()', 'android.graphics.BitmapFactory.decodeStream(it)!! }.asImageBitmap()')],
 }
+from phone_fix import PHONE
+for k, v in PHONE.items(): FIX[k] = FIX.get(k, []) + v
 SKIP = set((HERE / 'port_skip.txt').read_text().split()) if (HERE / 'port_skip.txt').exists() else set()
 def port(text, rel):
     add = []
@@ -43,11 +55,20 @@ object BuildConfig { private fun i(k: String) = android.compat.Host.info(k)
     val THINN_BUILD_SHA: String by lazy { i("ThinnBuildSha") }; val THINN_CWA_API_KEY: String by lazy { i("ThinnCwaKey") }; val THINN_FIREBASE_APP_ID = ""; val THINN_FIREBASE_API_KEY = ""; val THINN_FIREBASE_SENDER_ID = ""; val THINN_FIREBASE_PROJECT_ID = ""; val THINN_PUSH_FUNCTIONS_REGION = "" }
 '''
 # What the shared part (core/) says itself: names of the other system in a text become this one's, after it has been translated.
-FIT = """    fun t(s: String): String = fit(plain(s), s)
+FIT = """    fun t(s: String): String = Own.of(s, current) ?: fit(plain(s), s)
     private fun fit(o: String, s: String): String { if ("Google" !in o && "Android" !in o && "Play" !in o) return o; var r = o; for (n in stores) r = r.replace(n, "App Store"); r = r.replace("Android 16", "iOS").replace("Android", "iOS"); return if ("Google 帳戶" in s) r.replace("Google", "Apple") else r }
     private val stores = listOf("Google Play Store", "Google Play-Store", "Google Play ストア", "Google Play 스토어", "Google Play 商店", "Google Play", "Play Store", "Play-Store", "Play ストア", "Play 스토어", "Play 商店")
     private fun plain(s: String): String {
 """
+LANGS = 'ZH_TW EN JA KO VI MS ID TH FR DE ES PT ZH_CN ZH_HK'.split()
+def own():
+    """texts.tsv: what an iPhone says otherwise than the Android app, or in addition. The key, then every language; = is the key itself."""
+    q = lambda t: '"' + t.replace('\\', '\\\\').replace('"', '\\"').replace('$', '\\$') + '"'; rows = []
+    for n, l in enumerate((HERE / 'texts.tsv').read_text(encoding='utf-8').splitlines()):
+        c = l.split('\t')
+        if len(c) != 1 + len(LANGS): raise SystemExit(f'texts.tsv line {n + 1}: {len(c)} columns')
+        rows.append('        ' + q(c[0]) + ' to arrayOf(' + ', '.join(q(c[0] if x == '=' else x) for x in c[1:]) + '),\n')
+    return 'package io.atmos.weather.ui\n/** Made by port.py from texts.tsv. */\ninternal object Own {\n    private val all: Map<String, Array<String>> = hashMapOf(\n' + ''.join(rows) + '    )\n    private fun at(l: I18n.Lang) = when (l) { ' + '; '.join(f'I18n.Lang.{l} -> {i}' for i, l in enumerate(LANGS)) + '; else -> 0 }\n    fun of(s: String, l: I18n.Lang): String? = all[s]?.get(at(l))\n}\n'
 def core():
     src = AND / 'core/src/commonMain/kotlin'; out = HERE / 'app/gen_core'; want = {}
     for f in src.rglob('*.kt'):
@@ -56,6 +77,7 @@ def core():
             if '    fun t(s: String): String {\n' not in t: raise SystemExit('I18n.t not found')
             t = t.replace('    fun t(s: String): String {\n', FIT, 1)
         want[rel] = t
+    want['io/atmos/weather/ui/Own.kt'] = own()
     for old in list(out.rglob('*.kt')):
         if str(old.relative_to(out)) not in want: old.unlink()
     for rel, t in want.items():
