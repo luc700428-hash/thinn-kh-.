@@ -588,6 +588,7 @@
 11bba3b9	Chute de météores
 11be5cf4	Un étal du marché de nuit te vend, tel que les autres te voient.
 11d8981f	Idéal pour superposer
+11d8c60d	Fortes pluies et pluies torrentielles
 11dcc1ab	Écran verrouillé
 11decfec	Agrandir les yeux
 11e45254	Hauteur du corps
@@ -772,6 +773,7 @@
 16d66356	Tu lèves les yeux. La ligne est petite et pâle, mais aucun trait n’hésite.
 16d95add	Vous voilà trois côte à côte. Trois arcs-en-ciel, tous différents.
 16dfce52	Aucune alerte, air et pression stables.
+16ec899b	Avec « Afficher seulement », aucune notification n'apparaît, mais l'alerte reste visible dans l'app et les widgets. Les alertes de typhon, de séisme et de tsunami sont toujours notifiées.
 16eee7e6	La pluie.
 16f796eb	Neige dans quelques heures
 16f822f1	Sobre
@@ -1937,6 +1939,7 @@
 39618317	Coups critiques plus fréquents aujourd’hui
 3967beaa	Ce jour est gardé, même si vous êtes seuls à le savoir.
 396e539b	Oui. Quand je l’appelle, il se retourne.
+396f6a8a	Notification de ce type
 397e0558	Ressenti sous {0}°, couvrez-vous
 39868459	Affiché 30 minutes après réception ; mis à jour automatiquement à l’arrivée d’un nouveau rapport vérifié.
 399078e7	Alertes séisme, alertes météo, pluie et alarmes
@@ -2485,6 +2488,7 @@
 4969becc	Le garder autrement.
 496b943e	Aucune alerte, pression stable.
 4975181e	Le colis crie « Hé ! » en s’ouvrant, et {name} sursaute.
+4977920c	Masquer
 49792f73	Couleur de la courbe
 4979ea54	Il s’agit d’un modèle simplifié, pas d’une prévision officielle.
 498abfc3	Demande toujours pourquoi
@@ -3131,6 +3135,7 @@
 5b38c0f0	« J’ai oublié le nom de quelqu’un. Je ne me souviens que de son rire. Je cherche ce nom. »
 5b3acc39	Intérieur
 5b3cf008	Pas de connexion Internet
+5b418f58	Types d'alerte
 5b478597	Données météo à actualiser
 5b4a90e8	Max. du jour {0}° au-dessus d'hier
 5b5b7cc6	Ciel visible presque partout
@@ -4730,6 +4735,7 @@
 8bf1fb10	Heure par heure
 8bf892b3	Osaka
 8bff4b96	Alertes du comté pas encore vérifiées
+8c159678	Choisissez les alertes à recevoir
 8c1d0a6d	Photos et vidéos restent uniquement sur votre téléphone : photos dans Pictures/thinn-khi, vidéos dans Movies/thinn-khi, enregistrements dans Recordings/thinn-khi.
 8c204cd9	Compilé depuis l’API publique d’ExpTech ; pas une alerte en direct
 8c28794c	Merci aux enseignants · Bonne fête des enseignants
@@ -4972,6 +4978,7 @@
 937132c0	Je suis timide~
 9371519a	Baisse de {0}°
 937872d4	Le temps aussi est un inconnu, et on le voit chaque jour.
+9380e0f9	Me prévenir
 9388562e	{0} · {1} · bulletin {2} · {3}
 938a53c4	Lit seulement les 7 prochains jours ; les données restent sur le téléphone.
 938b5e07	Passer en mode conduite
@@ -5094,6 +5101,7 @@
 96aa0591	Alerte fortes pluies : prudence dehors
 96ae41f6	Vitesse du courant {0}
 96c44466	Je tourne~
+96cacd72	{time} au total
 96d34a74	Basé sur la position et la vitesse du téléphone ; les heures d’arrivée sont estimées, suivez les annonces en gare et à bord.
 96e0b0e1	Tainan
 96e2e9ce	Estimation sur ce téléphone · selon magnitude, profondeur et distance
@@ -5462,6 +5470,7 @@ a11d9e10	Un compte à rebours de démonstration d’une minute a été envoyé ;
 a1223ef3	Front dégagé
 a1248832	Neige modérée
 a1405e88	Live Updates
+a14b1a50	Ne plus me notifier ce type
 a161d2e1	{0} stations en direct
 a165bed3	Désactivé
 a166e46d	La pluie pourrait commencer vers {0}, avec {1} % de risque. Prenez un parapluie si vous sortez et rentrez le linge étendu dehors.
@@ -7505,6 +7514,7 @@ daff5d73	Préfères-tu qu’on se souvienne de toi ou qu’on te comprenne ?
 db1a74ea	Taïwan · Kaohsiung
 db1c383b	Temp. de l'eau
 db1cc889	Démon de canicule
+db1edb39	Afficher seulement
 db22b6a5	Passage au mode standard
 db26dbbd	Bulletin {0}
 db2a5987	Dernier rapport de séisme · Bœuf de la Terre

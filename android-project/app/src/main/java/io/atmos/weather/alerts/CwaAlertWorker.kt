@@ -96,7 +96,8 @@ class CwaAlertWorker(appContext: Context, params: WorkerParameters) : CoroutineW
                 Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             val now = java.time.Instant.now()
-            val newAlerts = alerts.take(5).filter { alert ->
+            // 警特報類型: a kind the person wants only shown, or not at all, is never told.
+            val newAlerts = alerts.filter { WarningChoice.tells(context, it.title) }.take(5).filter { alert ->
                 val age = now.epochSecond - alert.issuedAt.epochSecond
                 val keyId = "${alert.title}|${alert.issuedAt.epochSecond}".hashCode().toString()
                 age in 0..(24 * 3600) && !alert.title.contains("解除") &&
@@ -119,12 +120,14 @@ class CwaAlertWorker(appContext: Context, params: WorkerParameters) : CoroutineW
                     .setPriority(NotificationCompat.PRIORITY_HIGH)
                     .setCategory(NotificationCompat.CATEGORY_STATUS)
                     .setGroup(groupKey)
+                    .apply { WarningChoice.quietIntent(context, alert.title)?.let { addAction(0, io.atmos.weather.ui.I18n.t(WarningChoice.QUIET_LABEL), it) } }
                     .setAutoCancel(true).setContentIntent(action).build()
                 if (WeatherNotificationDispatcher.post(
                         context, keyId.hashCode(), notification, alert.title, cityName,
                         XiaomiFocusBridge.Kind.WEATHER_WARNING
                     )) {
                     sentCount++
+                    WarningChoice.posted(context, keyId.hashCode(), alert.title)
                     io.atmos.weather.voice.NaturalVoiceHub.offer(context,
                         io.atmos.weather.voice.NaturalVoiceHub.Request(
                             ("中央氣象署警報。"+alert.title+"。"+alert.summary).take(220),
@@ -145,7 +148,7 @@ class CwaAlertWorker(appContext: Context, params: WorkerParameters) : CoroutineW
                         .setPriority(NotificationCompat.PRIORITY_HIGH)
                         .setAutoCancel(true).setContentIntent(action).build()
                 WeatherNotificationDispatcher.post(
-                    context, 601102, summary, "${sentCount} 則中央氣象署特報", cityName,
+                    context, WarningChoice.SUMMARY_ID, summary, "${sentCount} 則中央氣象署特報", cityName,
                     XiaomiFocusBridge.Kind.WARNING_SUMMARY
                 )
             }

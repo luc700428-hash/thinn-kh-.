@@ -588,6 +588,7 @@
 11bba3b9	Hujan meteor
 11be5cf4	Ada lapak di pasar malam yang menjual dirimu di mata orang lain.
 11d8981f	Cocok untuk berpakaian berlapis
+11d8c60d	Hujan lebat dan sangat lebat
 11dcc1ab	Layar kunci
 11decfec	Mata lebih besar
 11e45254	Tinggi tubuh
@@ -772,6 +773,7 @@
 16d66356	Kamu mendongak. Baris itu kecil dan pudar, tapi tak satu goresan pun ragu.
 16d95add	Kalian bertiga berdiri berjajar. Tiga pelangi, tak ada yang sama.
 16dfce52	Tidak ada peringatan, udara dan tekanan stabil.
+16ec899b	Dengan “Tampilkan saja”, notifikasi tidak muncul tetapi tetap terlihat di aplikasi dan widget. Peringatan topan, gempa bumi, dan tsunami selalu diberitahukan.
 16eee7e6	Hujan.
 16f796eb	Salju dalam beberapa jam
 16f822f1	Ringkas
@@ -1937,6 +1939,7 @@
 39618317	Lebih mudah serangan kritis hari ini
 3967beaa	Hari ini telah dicatat, meski hanya kalian yang tahu.
 396e539b	Ya. Saat dipanggil, ia menoleh.
+396f6a8a	Cara memberi tahu jenis ini
 397e0558	Terasa di bawah {0}°, berpakaian hangat
 39868459	Ditampilkan 30 menit setelah diterima; otomatis diperbarui saat ada laporan baru yang terverifikasi.
 399078e7	Peringatan gempa, peringatan cuaca, hujan, dan alarm
@@ -2485,6 +2488,7 @@
 4969becc	Menyimpannya dengan cara lain.
 496b943e	Tidak ada peringatan, tekanan stabil.
 4975181e	Paket itu berseru “Hei!” saat dibuka, dan {name} terlonjak.
+4977920c	Sembunyikan
 49792f73	Warna kurva suhu
 4979ea54	Ini model sederhana, bukan prakiraan resmi.
 498abfc3	Suka bertanya kenapa
@@ -3131,6 +3135,7 @@
 5b38c0f0	“Aku lupa nama seseorang. Yang kuingat hanya suara tawanya. Aku mencari nama itu.”
 5b3acc39	Dalam ruangan
 5b3cf008	Tidak ada koneksi internet
+5b418f58	Jenis peringatan
 5b478597	Data cuaca perlu diperbarui
 5b4a90e8	Tertinggi hari ini {0}° lebih tinggi dari kemarin
 5b5b7cc6	Langit terlihat di sebagian besar tempat
@@ -4730,6 +4735,7 @@
 8bf1fb10	Per jam
 8bf892b3	Osaka
 8bff4b96	Peringatan kabupaten/kota belum diperiksa
+8c159678	Pilih peringatan yang ingin diberitahukan
 8c1d0a6d	Foto dan video hanya tersimpan di ponsel Anda: foto di Pictures/thinn-khi, video di Movies/thinn-khi, rekaman suara di Recordings/thinn-khi.
 8c204cd9	Dihimpun dari API publik ExpTech; bukan peringatan langsung
 8c28794c	Terima kasih, guru · Selamat Hari Guru
@@ -4972,6 +4978,7 @@
 937132c0	Malu deh~
 9371519a	Turun {0}°
 937872d4	Cuaca juga orang asing, tapi kita bertemu tiap hari.
+9380e0f9	Beri tahu saya
 9388562e	{0} · {1} · laporan ke-{2} · {3}
 938a53c4	Hanya membaca acara 7 hari ke depan; data tetap di ponsel.
 938b5e07	Masuk mode mengemudi
@@ -5094,6 +5101,7 @@
 96aa0591	Peringatan hujan lebat, hati-hati
 96ae41f6	Kecepatan arus {0}
 96c44466	Muter-muter~
+96cacd72	Total {time}
 96d34a74	Berdasarkan lokasi dan kecepatan ponsel; waktu tiba adalah perkiraan, ikuti pengumuman di stasiun dan di kereta.
 96e0b0e1	Tainan
 96e2e9ce	Perkiraan di ponsel ini · dari magnitudo, kedalaman, dan jarak
@@ -5462,6 +5470,7 @@ a11d9e10	Hitung mundur demo satu menit terkirim; tarik notifikasi ke bawah atau 
 a1223ef3	Dahi terbuka
 a1248832	Salju sedang
 a1405e88	Live Updates
+a14b1a50	Jangan beri tahu jenis ini lagi
 a161d2e1	{0} stasiun diperbarui langsung
 a165bed3	Dinonaktifkan
 a166e46d	Hujan mungkin mulai sekitar {0}, dengan peluang {1}%. Bawa payung jika keluar, dan angkat jemuran di luar.
@@ -7505,6 +7514,7 @@ daff5d73	Kamu ingin diingat, atau dipahami?
 db1a74ea	Taiwan · Kaohsiung
 db1c383b	Suhu laut
 db1cc889	Iblis gelombang panas
+db1edb39	Tampilkan saja
 db22b6a5	Beralih ke mode standar
 db26dbbd	Buletin {0}
 db2a5987	Laporan gempa terbaru · Sapi Bumi

@@ -113,7 +113,7 @@ fun rememberLiveNotices(snapshot: WeatherSnapshot?, previewNow: Instant? = null,
             io.atmos.weather.life.LifeDigest.gather(ctx, snapshot, snapshot.city.name).closures
         }.getOrDefault(emptyList())
     }
-    val list = remember(rain, LiveNotices.hazards, bulletins, typhoon, closures, now, snapshot?.fetchedAt) {
+    val list = remember(rain, LiveNotices.hazards, bulletins, typhoon, closures, now, snapshot?.fetchedAt, WarningChoice.changes) {
         val zone = zoneOf(snapshot)
         val official = LiveNotices.severe(LiveNotices.hazards, bulletins, now)
         val extra = LiveNotices.bulletins(bulletins, county, official, now)
@@ -121,7 +121,7 @@ fun rememberLiveNotices(snapshot: WeatherSnapshot?, previewNow: Instant? = null,
         val shut = LiveNotices.closures(closures, now, zone)
         val covered = (official + extra + storm).map { it.kind }.toSet()
         val forecast = snapshot?.let { LiveNotices.fromForecast(it, now, covered) }.orEmpty()
-        LiveNotices.all(rain.first, rain.second + storm + official + extra + shut + forecast, now)
+        WarningChoice.shown(ctx, LiveNotices.all(rain.first, rain.second + storm + official + extra + shut + forecast, now))
     }
     // Kept for 最近 48 小時 on the page.
     LaunchedEffect(list.map { it.id }) {
@@ -313,6 +313,10 @@ private fun accentOf(k: LiveNotices.Kind) = when (k) {
 @Composable
 internal fun NoticeCard(n: LiveNotices.Notice, now: Instant, zone: ZoneId, modifier: Modifier = Modifier) {
     val accent = accentOf(n.kind)
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    /** What of 警特報類型 this is; empty for typhoons and for rain on its way. */
+    val types = remember(n.id, n.title) { if (n.id.startsWith("rain")) emptyList() else WarningChoice.types(n.hazardTitle ?: n.title) }
+    var choosing by remember(n.id) { mutableStateOf(false) }
     Glass(modifier.testTag("live-${n.id}")) {
         // Label line: symbol and kind on the left, when it was issued on the right.
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -350,6 +354,22 @@ internal fun NoticeCard(n: LiveNotices.Notice, now: Instant, zone: ZoneId, modif
                 Text("中央氣象署", color = Faint, fontSize = 14.sp, modifier = Modifier.weight(1f))
                 Text("查看完整公告", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                 Icon(Icons.Rounded.ChevronRight, null, tint = Soft, modifier = Modifier.size(20.dp))
+            }
+        }
+        // Right here, where it bothers someone: no search through the settings.
+        if (types.isNotEmpty()) {
+            val way = remember(types, WarningChoice.changes) { WarningChoice.way(ctx, n.hazardTitle ?: n.title) }
+            Spacer(Modifier.height(12.dp))
+            Box(Modifier.fillMaxWidth().height(.5.dp).background(Color.White.copy(alpha = .16f)))
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(onClickLabel = "這類特報要怎麼通知") { choosing = !choosing }.testTag("notice-way")
+                .padding(top = 12.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("這類特報要怎麼通知", color = Faint, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                Text(way.label, color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                Icon(Icons.Rounded.ChevronRight, null, tint = Soft, modifier = Modifier.size(20.dp))
+            }
+            androidx.compose.animation.AnimatedVisibility(choosing, enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.expandVertically(),
+                exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.shrinkVertically()) {
+                WarningWays(types.joinToString("、") { it.label }, way, Modifier.fillMaxWidth().padding(top = 10.dp)) { WarningChoice.set(ctx, types, it) }
             }
         }
     }
@@ -440,7 +460,7 @@ private fun RangeLine(n: LiveNotices.Notice, now: Instant, zone: ZoneId, accent:
             Text("${dayWord(n.startsAt, now, zone)} 開始", color = Faint, fontSize = 14.sp)
             Spacer(Modifier.weight(1f))
             // The countdown is already the headline above; here only how long it lasts.
-            Text(LiveNotices.length(n).orEmpty().let { if (it.isEmpty()) "" else "共 $it" },
+            Text(LiveNotices.length(n).orEmpty().let { if (it.isEmpty()) "" else io.atmos.weather.ui.trd("共 {time}").replace("{time}", io.atmos.weather.ui.trd(it)) },
                 color = Soft, fontSize = 14.sp)
             Spacer(Modifier.weight(1f))
             Text(end?.let { "${dayWord(it, now, zone)} 結束" } ?: "結束", color = Faint, fontSize = 14.sp)

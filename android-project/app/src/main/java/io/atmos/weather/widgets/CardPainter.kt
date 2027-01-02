@@ -637,6 +637,17 @@ internal object CardPainter {
             val picks = io.atmos.weather.visual.landmarksFor(d.city, cd.place.lat, cd.place.lon)
             // The skyline stands on the right (beside the words), or along the bottom of a small card.
             val scene = if (small) RectF(0f, h * .36f, w, h) else RectF(w * .36f, 0f, w, if (large) h - s(76f) else h)
+            // 2027-01-02, on a tablet: the companion hung in the air before the tower, and under the ground the card was empty.
+            // On a wide card it stands on the same ground beside the landmarks, and the ground reaches the card's edge.
+            val wide = !small && !large
+            val floor = h - s(15f)
+            val side = if (wide && buddyOn) min(s(92f) * o.buddyScale, min(floor - s(30f), w * .3f)) else 0f
+            val edge = if (side > 0f) w - s(10f) - side else w - s(8f)
+            val stand = when {
+                wide -> io.atmos.weather.visual.LandmarkStand(floor / h, ((w * .42f - scene.left) / scene.width()), ((edge - scene.left) / scene.width()), min(.62f, s(104f) / h))
+                small -> io.atmos.weather.visual.LandmarkStand(.9f, .04f, .96f, .5f)
+                else -> null
+            }
             if (picks.isNotEmpty()) {
                 val u = ink.u
                 val pw = (scene.width() * u).roundToInt().coerceAtLeast(1); val ph = (scene.height() * u).roundToInt().coerceAtLeast(1)
@@ -645,13 +656,15 @@ internal object CardPainter {
                 val ground = if (c.dark || c.clear) 0xFFFFFFFF.toInt() else 0xFF8E98A6.toInt()
                 androidx.compose.ui.graphics.drawscope.CanvasDrawScope().draw(androidx.compose.ui.unit.Density(u), androidx.compose.ui.unit.LayoutDirection.Ltr,
                     androidx.compose.ui.graphics.Canvas(bmp), androidx.compose.ui.geometry.Size(pw.toFloat(), ph.toFloat())) {
-                    drawLandmarks(picks, androidx.compose.ui.graphics.Color(mid), androidx.compose.ui.graphics.Color(ground), false, 0f, fadeGround = false)
+                    drawLandmarks(picks, androidx.compose.ui.graphics.Color(mid), androidx.compose.ui.graphics.Color(ground), false, 0f, fadeGround = false, stand = stand)
                 }
                 val area = RectF(scene.left * u, scene.top * u, scene.right * u, scene.bottom * u)
-                val layer = ink.cv.saveLayer(area, null)
+                // On whole dots: between two of them its edge stayed behind as a hairline.
+                area.offset(kotlin.math.floor(area.left) - area.left, kotlin.math.floor(area.top) - area.top)
+                val layer = ink.cv.saveLayer(area.left - 2f, area.top - 2f, area.right + 2f, area.bottom + 2f, null)
                 ink.cv.drawBitmap(bmp.asAndroidBitmap(), area.left, area.top, null)
                 // The skyline fades in from the words' side instead of starting at a hard edge.
-                if (!small) ink.cv.drawRect(area, Paint().apply {
+                if (!small) ink.cv.drawRect(area.left - 2f, area.top - 2f, area.right + 2f, area.bottom + 2f, Paint().apply {
                     xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_IN)
                     shader = LinearGradient(area.left, 0f, area.left + area.width() * .3f, 0f, 0x00000000, 0xFF000000.toInt(), Shader.TileMode.CLAMP)
                 })
@@ -674,12 +687,16 @@ internal object CardPainter {
             // r116: the condition and range are never cut short: a long line first gets a little smaller,
             // then may run on over the (faded) skyline, which the character no longer stands on.
             val infoSize = if (ink.measure(info, s(13f), 1) <= w * .4f) s(13f) else s(11.5f)
-            ink.text(info, s(18f), s(122f), infoSize, c.fg, 1, width = if (ink.measure(info, infoSize, 1) <= w * .4f) w * .4f else w - s(18f) - pad)
+            val told = listOf(if (o.showCondition) tr(d.description()) else "", range(cd)).filter { it.isNotBlank() }
+            // Too long for the words' side: one under the other, so that neither reaches the companion.
+            if (wide && told.size > 1 && ink.measure(info, infoSize, 1) > w * .4f) told.forEachIndexed { i, t -> ink.text(t, s(18f), s(110f + 15f * i), s(12f), c.fg, 1, width = w * .5f) }
+            else ink.text(info, s(18f), s(122f), infoSize, c.fg, 1, width = if (ink.measure(info, infoSize, 1) <= w * .4f) w * .4f else w - s(18f) - pad)
             time = CardSpot(s(18f), s(130f), w * .38f, s(18f), s(12f), c.sub)
             // r116: the Q character keeps watch from the top-right corner, a little larger than before
             // (it used to stand on the ground among the landmarks, over the skyline). It sits level with
             // the place and the temperature, so it only has to keep clear of those words.
-            cornerCharacter(s(8f), s(88f), wordsRight + s(8f))
+            if (wide) { if (side > 22f) buddy = CardSpot(w - s(10f) - side, floor + s(3f) - side, side, side) }
+            else cornerCharacter(s(8f), s(88f), wordsRight + s(8f))
             if (large) hours(pad, w - pad, h - s(72f), s(64f), min(o.hours, ((w - pad * 2) / s(48f)).toInt().coerceAtLeast(3)))
         }
 

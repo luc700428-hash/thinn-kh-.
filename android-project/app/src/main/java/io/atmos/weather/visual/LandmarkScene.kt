@@ -137,9 +137,12 @@ fun landmarksFor(cityName: String, latitude: Double, longitude: Double, now: Lon
     return if (list.size <= 1) list else listOf(list[0], list[1 + day % (list.size - 1)])
 }
 
+/** Where the landmarks stand when something else stands beside them: the ground, how far across they may reach, and how high the tallest is. All as parts of the picture. */
+class LandmarkStand(val ground: Float, val from: Float, val to: Float, val height: Float)
+
 /** Draws the skyline (also used by the city widget, which paints it into a bitmap). */
 fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLandmarks(picks: List<LandmarkSpec>, skyMiddle: Color, skyBottom: Color,
-    night: Boolean, haze: Float, fadeGround: Boolean = true, ridge: Boolean = true) {
+    night: Boolean, haze: Float, fadeGround: Boolean = true, ridge: Boolean = true, stand: LandmarkStand? = null) {
     if (picks.isEmpty()) return
     val thin = (1f - haze.coerceIn(0f, 1f) * .55f)
     val base = lerp(skyBottom, if (night) Color(0xFF070B16) else Color(0xFF223041), if (night) .55f else .38f)
@@ -147,7 +150,7 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLandmarks(picks: List<L
         (if (night) Color(0xFF9FB4D8) else Color.White).copy(alpha = .34f * thin),
         Color(0xFFFFD58A).copy(alpha = .92f * thin), night)
     val far = LandmarkInk(lerp(base, skyMiddle, .45f).copy(alpha = ink.body.alpha * .55f), ink.detail.copy(alpha = 0f), ink.light.copy(alpha = .5f * thin), night)
-    val ground = size.height * .9f
+    val ground = size.height * (stand?.ground ?: .9f)
     // Distant ridge across the whole width.
     val hills = androidx.compose.ui.graphics.Path().apply {
         moveTo(0f, ground)
@@ -157,22 +160,32 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawLandmarks(picks: List<L
             val y = ground - size.height * (.05f + .035f * sin(i * 1.7f + 1f) + .02f * cos(i * 3.1f))
             if (i == 0) lineTo(x, y) else quadraticTo(x - size.width / n / 2, y - size.height * .02f, x, y)
         }
-        lineTo(size.width, ground); close()
+        // On a card of its own the ground goes on to the edge; elsewhere a page follows.
+        val foot = if (stand != null) size.height else ground
+        lineTo(size.width, foot); lineTo(0f, foot); close()
     }
     if (ridge) drawPath(hills, far.body)
-    fun place(spec: LandmarkSpec, cx: Float, height: Float, inkUse: LandmarkInk) {
+    fun place(spec: LandmarkSpec, cx: Float, height: Float, inkUse: LandmarkInk, most: Float = size.width * .62f) {
         val art = LandmarkDrawings.get(spec.id)
         if (art != null) {
             // A low building (a theatre, a temple) is drawn larger than a tower, so it still reads.
-            val unit = min(height / art.top.coerceIn(60f, 100f), size.width * .62f / art.width)
+            val unit = min(height / art.top.coerceIn(60f, 100f), most / art.width)
             with(LandmarkDrawings) { drawDetailed(art, cx, ground, unit, inkUse) }
         } else {
-            val unit = min(height / 100f, size.width * .62f / spec.width)
+            val unit = min(height / 100f, most / spec.width)
             LandmarkPen(this, cx, ground, unit, inkUse).apply(spec.draw)
         }
     }
-    if (picks.size > 1) place(picks[1], size.width * .2f, size.height * .3f, LandmarkInk(lerp(ink.body, far.body, .35f), ink.detail, ink.light, night))
-    place(picks[0], size.width * .7f, size.height * .5f, ink)
+    val second = LandmarkInk(lerp(ink.body, far.body, .35f), ink.detail, ink.light, night)
+    if (stand != null) {
+        // Side by side between [from] and [to], each with a part of its own: neither stands in front of the other.
+        val l = size.width * stand.from; val wide = size.width * (stand.to - stand.from)
+        if (picks.size > 1) { place(picks[1], l + wide * .26f, size.height * stand.height * .62f, second, wide * .48f); place(picks[0], l + wide * .76f, size.height * stand.height, ink, wide * .46f) }
+        else place(picks[0], l + wide * .5f, size.height * stand.height, ink, wide * .8f)
+    } else {
+        if (picks.size > 1) place(picks[1], size.width * .2f, size.height * .3f, second)
+        place(picks[0], size.width * .7f, size.height * .5f, ink)
+    }
     // The ground fades into the page instead of ending in a hard line.
     if (fadeGround) drawRect(Brush.verticalGradient(listOf(Color.Transparent, skyMiddle.copy(alpha = .0f), skyMiddle),
         startY = ground - size.height * .08f, endY = size.height), Offset(0f, ground - size.height * .08f),

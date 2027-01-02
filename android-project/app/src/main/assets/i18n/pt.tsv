@@ -588,6 +588,7 @@
 11bba3b9	Queda de meteoros
 11be5cf4	Uma barraca do mercado noturno vende você, como os outros o veem.
 11d8981f	Ideal para vestir em camadas
+11d8c60d	Chuva forte e torrencial
 11dcc1ab	Ecrã de bloqueio
 11decfec	Aumentar olhos
 11e45254	Altura do corpo
@@ -772,6 +773,7 @@
 16d66356	Você olha para cima. A linha é pequena e clara, mas nenhum traço hesita.
 16d95add	Vocês três ficam lado a lado. Três arco-íris, nenhum igual.
 16dfce52	Sem alertas; o ar e a pressão estão estáveis.
+16ec899b	Com “Só mostrar” não surge nenhuma notificação, mas continua visível na app e nos widgets. Os avisos de tufão, sismo e tsunami são sempre notificados.
 16eee7e6	Chuva.
 16f796eb	Neve dentro de horas
 16f822f1	Simples
@@ -1937,6 +1939,7 @@
 39618317	Hoje é mais fácil acertar críticos
 3967beaa	Este dia ficou guardado, mesmo que só vocês saibam.
 396e539b	Sim. Quando chamo, ele se vira.
+396f6a8a	Como avisar deste tipo
 397e0558	Sensação abaixo de {0}°, agasalhe-se
 39868459	Aparece por 30 minutos após o recebimento; atualiza sozinho quando chega um novo relatório verificado.
 399078e7	Alertas de terremoto, alertas, chuva e alarmes
@@ -2485,6 +2488,7 @@
 4969becc	Guardar de outro jeito.
 496b943e	Sem alertas, pressão estável.
 4975181e	O pacote grita “Ei!” ao abrir, e {name} dá um pulo.
+4977920c	Ocultar
 49792f73	Cor da curva
 4979ea54	Este é um modelo simplificado, não uma previsão oficial.
 498abfc3	Pergunta sempre porquê
@@ -3131,6 +3135,7 @@
 5b38c0f0	“Esqueci o nome de alguém. Só me lembro da risada. Procuro esse nome.”
 5b3acc39	Interno
 5b3cf008	Sem conexão com a internet
+5b418f58	Tipos de aviso
 5b478597	Os dados do tempo precisam ser atualizados
 5b4a90e8	Máx. de hoje {0}° acima de ontem
 5b5b7cc6	Céu visível em quase todo o lado
@@ -4730,6 +4735,7 @@
 8bf1fb10	Por hora
 8bf892b3	Osaka
 8bff4b96	Alertas do condado ainda não verificados
+8c159678	Escolha os avisos que quer receber
 8c1d0a6d	Fotos e vídeos ficam só no seu celular: fotos em Pictures/thinn-khi, vídeos em Movies/thinn-khi e gravações em Recordings/thinn-khi.
 8c204cd9	Compilado da API pública da ExpTech; não é um alerta ao vivo
 8c28794c	Obrigado, professores · Feliz Dia do Professor
@@ -4972,6 +4978,7 @@
 937132c0	Que vergonha~
 9371519a	Desce {0}°
 937872d4	O tempo também é um estranho, e a gente se vê todo dia.
+9380e0f9	Avisar-me
 9388562e	{0} · {1} · relatório {2} · {3}
 938a53c4	Lê só os próximos 7 dias; os dados ficam no telefone.
 938b5e07	Entrar no modo direção
@@ -5094,6 +5101,7 @@
 96aa0591	Alerta de chuva forte: cuidado ao sair
 96ae41f6	Velocidade da corrente {0}
 96c44466	Girando~
+96cacd72	{time} no total
 96d34a74	Com base na localização e na velocidade do celular; os horários de chegada são estimados, então siga os avisos da estação e a bordo.
 96e0b0e1	Tainan
 96e2e9ce	Estimado neste telefone · pela magnitude, profundidade e distância
@@ -5462,6 +5470,7 @@ a11d9e10	Uma contagem regressiva de demonstração de um minuto foi enviada; pux
 a1223ef3	Testa à mostra
 a1248832	Neve moderada
 a1405e88	Atualizações ao vivo
+a14b1a50	Não avisar mais deste tipo
 a161d2e1	{0} estações ao vivo
 a165bed3	Desativado
 a166e46d	A chuva pode começar por volta das {0}, com {1}% de chance. Leve guarda-chuva se sair e recolha as roupas do varal.
@@ -7505,6 +7514,7 @@ daff5d73	Você prefere ser lembrado ou compreendido?
 db1a74ea	Taiwan · Kaohsiung
 db1c383b	Temp. da água
 db1cc889	Demônio do calor
+db1edb39	Só mostrar
 db22b6a5	Mudou para o modo padrão
 db26dbbd	Boletim {0}
 db2a5987	Último relatório de terremoto · Boi da Terra

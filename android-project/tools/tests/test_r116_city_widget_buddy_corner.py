@@ -24,6 +24,12 @@ class CityWidgetBuddyInCorner(unittest.TestCase):
   self.assertEqual(hero.count('wordsRight = max(wordsRight'),2)
   place=self.s.split('fun place(',1)[1].split('fun fitPlace(',1)[0]
   self.assertEqual(place.count('wordsRight = max(wordsRight'),2)
+ def test_on_a_wide_card_it_stands_on_the_ground_beside_the_landmarks(self):
+  # 2027-01-02, a tablet: it hung in the air before the tower, and the ground ended above the card's edge.
+  self.assertIn('val edge = if (side > 0f) w - s(10f) - side else w - s(8f)',self.city)
+  self.assertIn('buddy = CardSpot(w - s(10f) - side, floor + s(3f) - side, side, side)',self.city)
+  scene=(SRC.parents[1]/'visual/LandmarkScene.kt').read_text()
+  self.assertIn('val foot = if (stand != null) size.height else ground',scene)
  def test_condition_line_is_not_cut_short(self):
   self.assertIn("val infoSize = if (ink.measure(info, s(13f), 1) <= w * .4f) s(13f) else s(11.5f)",self.city)
   self.assertIn("else w - s(18f) - pad)",self.city)

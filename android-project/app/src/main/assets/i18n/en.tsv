@@ -588,6 +588,7 @@
 11bba3b9	Meteor fall
 11be5cf4	A stall in the night market sells you, as others see you.
 11d8981f	Good for layering
+11d8c60d	Heavy and torrential rain
 11dcc1ab	Lock screen
 11decfec	Bigger eyes
 11e45254	Body height
@@ -772,6 +773,7 @@
 16d66356	You look up. The line is small and faint, but not one stroke hesitates.
 16d95add	The three of you stand in a row. Three rainbows, no two alike.
 16dfce52	No warnings, and air and pressure are stable.
+16ec899b	With “Show only” no notification appears, but you still see it in the app and on widgets. Typhoon, earthquake and tsunami warnings always notify you.
 16eee7e6	A rainy one.
 16f796eb	Snow within hours
 16f822f1	Simple
@@ -1937,6 +1939,7 @@
 39618317	Critical hits come easier today
 3967beaa	This day has been kept, though only you two know.
 396e539b	Yes. When I call, it still turns its head.
+396f6a8a	How to notify this type
 397e0558	Feels below {0}°, dress warmly
 39868459	Shown for 30 minutes after receipt; updates automatically when a new verified report arrives.
 399078e7	Earthquake alerts, warnings, rain and alarm reminders
@@ -2485,6 +2488,7 @@
 4969becc	Keeping them another way.
 496b943e	No warnings, and the pressure is steady.
 4975181e	The parcel says “Hey!” when it opens, and {name} jumps.
+4977920c	Hide
 49792f73	Temperature curve colour
 4979ea54	This is a simplified model, not an official forecast.
 498abfc3	Always asks why
@@ -3131,6 +3135,7 @@
 5b38c0f0	“I’ve forgotten someone’s name. I only remember the laugh. I’m looking for that name.”
 5b3acc39	Indoor
 5b3cf008	No internet connection
+5b418f58	Warning types
 5b478597	Weather data needs updating
 5b4a90e8	Today's high is {0}° above yesterday's
 5b5b7cc6	The sky is clear over most places
@@ -4730,6 +4735,7 @@
 8bf1fb10	Hourly
 8bf892b3	Osaka
 8bff4b96	County warnings not checked yet
+8c159678	Choose which warnings notify you
 8c1d0a6d	Photos and videos stay only on your phone: photos in Pictures/thinn-khi, videos in Movies/thinn-khi, recordings in Recordings/thinn-khi.
 8c204cd9	Compiled from ExpTech's public API; not a live alert
 8c28794c	Thank you, teachers · Happy Teachers' Day
@@ -4972,6 +4978,7 @@
 937132c0	So shy~
 9371519a	Down {0}°
 937872d4	Weather is a stranger, too, and we meet every day.
+9380e0f9	Notify me
 9388562e	{0} · {1} · report {2} · {3}
 938a53c4	Only reads the next 7 days of events; data stays on your phone.
 938b5e07	Enter driving mode
@@ -5094,6 +5101,7 @@
 96aa0591	Heavy-rain warning: take care outside
 96ae41f6	Current speed {0}
 96c44466	Spinning~
+96cacd72	{time} in total
 96d34a74	Based on phone location and speed; arrival times are estimates, so follow station and on-board announcements.
 96e0b0e1	Tainan
 96e2e9ce	Estimated on this phone · from magnitude, depth and distance
@@ -5462,6 +5470,7 @@ a11d9e10	A one-minute demo countdown was sent; pull down notifications or check 
 a1223ef3	Forehead up
 a1248832	Moderate snow
 a1405e88	Live Updates
+a14b1a50	Stop notifying me of this type
 a161d2e1	{0} stations reporting live
 a165bed3	Disabled
 a166e46d	Rain may start around {0}, with a {1}% chance. Take an umbrella if you go out, and bring in any laundry hanging outside.
@@ -7505,6 +7514,7 @@ daff5d73	Would you rather be remembered or understood?
 db1a74ea	Taiwan · Kaohsiung
 db1c383b	Water temp.
 db1cc889	Heatwave demon
+db1edb39	Show only
 db22b6a5	Switched to standard mode
 db26dbbd	Bulletin {0}
 db2a5987	Latest earthquake report · Earth Ox

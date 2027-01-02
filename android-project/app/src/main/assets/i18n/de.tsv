@@ -588,6 +588,7 @@
 11bba3b9	Meteorfall
 11be5cf4	Ein Stand auf dem Nachtmarkt verkauft dich, wie andere dich sehen.
 11d8981f	Ideal für den Zwiebellook
+11d8c60d	Starkregen und extremer Regen
 11dcc1ab	Sperrbildschirm
 11decfec	Augen vergrößern
 11e45254	Körperhöhe
@@ -772,6 +773,7 @@
 16d66356	Du schaust auf. Die Zeile ist klein und blass, aber kein Strich zögert.
 16d95add	Ihr drei steht in einer Reihe. Drei Regenbogen, keiner wie der andere.
 16dfce52	Keine Warnungen; Luft und Luftdruck sind stabil.
+16ec899b	Mit „Nur anzeigen“ erscheint keine Benachrichtigung, in der App und auf Widgets bleibt die Warnung sichtbar. Taifun-, Erdbeben- und Tsunamiwarnungen kommen immer.
 16eee7e6	Regen.
 16f796eb	Schnee in wenigen Stunden
 16f822f1	Schlicht
@@ -1937,6 +1939,7 @@
 39618317	Heute mehr kritische Treffer
 3967beaa	Dieser Tag ist festgehalten, auch wenn nur ihr es wisst.
 396e539b	Ja. Wenn ich rufe, dreht es sich um.
+396f6a8a	So wird diese Art gemeldet
 397e0558	Gefühlt unter {0}°, warm anziehen
 39868459	Wird nach Empfang 30 Minuten angezeigt; bei einem neuen geprüften Bericht automatische Aktualisierung.
 399078e7	Erdbebenwarnungen, Wetterwarnungen, Regen- und Weckererinnerungen
@@ -2485,6 +2488,7 @@
 4969becc	Es anders bewahren.
 496b943e	Keine Warnungen, Luftdruck stabil.
 4975181e	Das Paket ruft beim Öffnen „Hey!“, und {name} springt hoch.
+4977920c	Ausblenden
 49792f73	Farbe der Temperaturkurve
 4979ea54	Dies ist ein vereinfachtes Modell, keine amtliche Vorhersage.
 498abfc3	Fragt immer nach dem Warum
@@ -3131,6 +3135,7 @@
 5b38c0f0	„Ich habe den Namen von jemandem vergessen. Nur das Lachen weiß ich noch. Den Namen suche ich.“
 5b3acc39	Innen
 5b3cf008	Keine Internetverbindung
+5b418f58	Arten von Warnungen
 5b478597	Wetterdaten müssen aktualisiert werden
 5b4a90e8	Heutiges Max. {0}° über gestern
 5b5b7cc6	Fast überall ist der Himmel zu sehen
@@ -4730,6 +4735,7 @@
 8bf1fb10	Stündlich
 8bf892b3	Osaka
 8bff4b96	Kreiswarnungen noch nicht geprüft
+8c159678	Wählbar, welche Warnungen sich melden
 8c1d0a6d	Fotos und Videos bleiben nur auf deinem Telefon: Fotos unter Pictures/thinn-khi, Videos unter Movies/thinn-khi, Aufnahmen unter Recordings/thinn-khi.
 8c204cd9	Aus der öffentlichen API von ExpTech zusammengestellt; keine Live-Warnung
 8c28794c	Danke, liebe Lehrkräfte · Frohen Lehrertag
@@ -4972,6 +4978,7 @@
 937132c0	Wie peinlich~
 9371519a	{0}° tiefer
 937872d4	Auch das Wetter ist ein Fremder, und wir sehen es jeden Tag.
+9380e0f9	Benachrichtigen
 9388562e	{0} · {1} · Meldung {2} · {3}
 938a53c4	Liest nur die nächsten 7 Tage; Daten bleiben auf dem Telefon.
 938b5e07	Fahrmodus starten
@@ -5094,6 +5101,7 @@
 96aa0591	Starkregenwarnung: draußen vorsichtig
 96ae41f6	Strömungsgeschwindigkeit {0}
 96c44466	Drehen~
+96cacd72	Insgesamt {time}
 96d34a74	Anhand von Standort und Geschwindigkeit des Telefons; Ankunftszeiten sind geschätzt, maßgeblich sind die Durchsagen am Bahnhof und im Zug.
 96e0b0e1	Tainan
 96e2e9ce	Auf diesem Telefon geschätzt · aus Magnitude, Tiefe und Entfernung
@@ -5462,6 +5470,7 @@ a11d9e10	Ein einminütiger Demo-Countdown wurde gesendet; Benachrichtigungen her
 a1223ef3	Stirn frei
 a1248832	Mäßiger Schneefall
 a1405e88	Live-Updates
+a14b1a50	Diese Art nicht mehr melden
 a161d2e1	{0} Stationen live
 a165bed3	Deaktiviert
 a166e46d	Regen kann gegen {0} einsetzen, Wahrscheinlichkeit {1} %. Nimm beim Rausgehen einen Schirm mit und hol draußen hängende Wäsche herein.
@@ -7505,6 +7514,7 @@ daff5d73	Willst du erinnert oder verstanden werden?
 db1a74ea	Taiwan · Kaohsiung
 db1c383b	Wassertemperatur
 db1cc889	Hitzedämon
+db1edb39	Nur anzeigen
 db22b6a5	Auf Standardmodus umgestellt
 db26dbbd	Meldung {0}
 db2a5987	Neuester Erdbebenbericht · Erdochse

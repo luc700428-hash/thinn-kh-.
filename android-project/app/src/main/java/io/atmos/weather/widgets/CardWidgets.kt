@@ -201,15 +201,15 @@ internal fun buddyRemote(context: Context, kind: Q3Resources.Kind, entry: Q3Reso
     val side = sideDp / f; val room = roomDp / f
     val down = if (reaction == null || side < 60f) 0f else Speech.of(tr(reaction), side, room).down
     val said = if (reaction == null) null else bubbleFor(context, reaction, side, room, place)
-    val own = BuddyFrames.remote(context, kind, act, motion, side, down, other, reaction != null, place, said?.second) ?: return q3Remote(context, entry, reaction, motion, sideDp, roomDp)
+    val own = BuddyFrames.remote(context, kind, act, motion, side, down, other, reaction != null, place, said?.second) ?: return q3Remote(context, entry, reaction, motion, sideDp, roomDp, (place.wide - place.box.x - place.box.w - 2f) * f)
     return if (said == null) own else own.apply { telling(said, place) }
 }
 
 /** The Q character: idle animation, one of six tap reactions (with a reply when there is room), or standing still. */
-internal fun q3Remote(context: Context, entry: Q3Resources.Entry, reaction: String?, motion: Boolean, sideDp: Float, roomDp: Float = 0f): RemoteViews {
+internal fun q3Remote(context: Context, entry: Q3Resources.Entry, reaction: String?, motion: Boolean, sideDp: Float, roomDp: Float = 0f, rightDp: Float = 1000f): RemoteViews {
     if (!motion) return RemoteViews(context.packageName, R.layout.widget_q3_still).apply { setImageViewResource(R.id.q3_still, entry.still) }
     if (reaction == null) return RemoteViews(context.packageName, entry.idle)
-    return q3ReactionRemote(context, q3Pick(context, entry.reactions), reaction, sideDp, roomDp)
+    return q3ReactionRemote(context, q3Pick(context, entry.reactions), reaction, sideDp, roomDp, rightDp)
 }
 
 /**
@@ -250,11 +250,11 @@ internal data class Speech(val font: Float, val lines: Int, val reach: Float, va
  * One reaction of the Q character, with the reply above it when there is room. The reply may reach out
  * of the buddy's own place, up to [roomDp] to the left.
  */
-internal fun q3ReactionRemote(context: Context, layout: Int, reaction: String, sideDp: Float, roomDp: Float = 0f): RemoteViews =
-    RemoteViews(context.packageName, layout).apply { saying(context, reaction, sideDp, roomDp) }
+internal fun q3ReactionRemote(context: Context, layout: Int, reaction: String, sideDp: Float, roomDp: Float = 0f, rightDp: Float = 1000f): RemoteViews =
+    RemoteViews(context.packageName, layout).apply { saying(context, reaction, sideDp, roomDp, rightDp) }
 
-/** Puts the reply over whoever stands there. */
-internal fun RemoteViews.saying(context: Context, reaction: String, sideDp: Float, roomDp: Float) {
+/** Puts the reply over whoever stands there; [rightDp]: how far the card goes on to the right of it. */
+internal fun RemoteViews.saying(context: Context, reaction: String, sideDp: Float, roomDp: Float, rightDp: Float = 1000f) {
         if (sideDp >= 60f) {
             val words = tr(reaction); val s = Speech.of(words, sideDp, roomDp); val px = context.resources.displayMetrics.density
             setTextViewText(R.id.q3_say, words)
@@ -265,8 +265,10 @@ internal fun RemoteViews.saying(context: Context, reaction: String, sideDp: Floa
             setViewPadding(R.id.q3_actor, 0, (s.down * px).toInt(), 0, 0)
             // Margins below zero let the reply be wider than the buddy's place, its right end kept over the buddy.
             if (s.reach > .5f) {
-                setViewLayoutMargin(R.id.q3_say, RemoteViews.MARGIN_LEFT, -s.reach * .75f, TypedValue.COMPLEX_UNIT_DIP)
-                setViewLayoutMargin(R.id.q3_say, RemoteViews.MARGIN_RIGHT, -s.reach * .25f, TypedValue.COMPLEX_UNIT_DIP)
+                // On a small card the end of the sentence was cut off at the edge.
+                val right = (s.reach * .25f).coerceAtMost(rightDp.coerceAtLeast(0f))
+                setViewLayoutMargin(R.id.q3_say, RemoteViews.MARGIN_LEFT, right - s.reach, TypedValue.COMPLEX_UNIT_DIP)
+                setViewLayoutMargin(R.id.q3_say, RemoteViews.MARGIN_RIGHT, -right, TypedValue.COMPLEX_UNIT_DIP)
             }
         }
     }

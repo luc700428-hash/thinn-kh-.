@@ -588,6 +588,7 @@
 11bba3b9	Mưa sao băng
 11be5cf4	Chợ đêm có một sạp bán hình ảnh bạn trong mắt người khác.
 11d8981f	Hợp mặc nhiều lớp
+11d8c60d	Mưa lớn và rất lớn
 11dcc1ab	Màn hình khóa
 11decfec	Mắt to
 11e45254	Chiều cao thân
@@ -772,6 +773,7 @@
 16d66356	Bạn ngẩng lên. Dòng chữ ấy nhỏ và nhạt, nhưng nét nào cũng dứt khoát.
 16d95add	Ba người đứng thành hàng. Ba cầu vồng, không cái nào giống cái nào.
 16dfce52	Không có cảnh báo, không khí và khí áp đều ổn định.
+16ec899b	Với “Chỉ hiển thị”, thông báo sẽ không bật lên nhưng bạn vẫn thấy trong ứng dụng và tiện ích. Cảnh báo bão, động đất và sóng thần luôn được thông báo.
 16eee7e6	Ngày mưa.
 16f796eb	Có tuyết trong vài giờ
 16f822f1	Gọn
@@ -1937,6 +1939,7 @@
 39618317	Hôm nay dễ ra chí mạng hơn
 3967beaa	Ngày này đã được ghi lại, dù chỉ các bạn biết.
 396e539b	Phải. Gọi thì nó vẫn ngoảnh lại.
+396f6a8a	Cách thông báo loại này
 397e0558	Cảm giác dưới {0}°, mặc ấm khi ra ngoài
 39868459	Hiển thị 30 phút sau khi nhận; tự cập nhật khi có báo cáo mới đã kiểm chứng.
 399078e7	Cảnh báo động đất, cảnh báo thời tiết, mưa và báo thức
@@ -2485,6 +2488,7 @@
 4969becc	Là giữ lại theo cách khác.
 496b943e	Không có cảnh báo, áp suất ổn định.
 4975181e	Mở gói quà, một tiếng “Này!” vang lên làm {name} giật nảy mình.
+4977920c	Ẩn
 49792f73	Màu đường nhiệt độ
 4979ea54	Đây là mô hình đơn giản, không phải dự báo chính thức.
 498abfc3	Hay hỏi tại sao
@@ -3131,6 +3135,7 @@
 5b38c0f0	“Tôi quên tên một người, chỉ còn nhớ tiếng cười. Tôi đang tìm cái tên ấy.”
 5b3acc39	Trong nhà
 5b3cf008	Không có kết nối Internet
+5b418f58	Loại cảnh báo
 5b478597	Dữ liệu thời tiết chờ cập nhật
 5b4a90e8	Cao nhất hôm nay cao hơn hôm qua {0}°
 5b5b7cc6	Hầu hết nơi thấy được trời
@@ -4730,6 +4735,7 @@
 8bf1fb10	Theo giờ
 8bf892b3	Osaka
 8bff4b96	Chưa kiểm tra cảnh báo của huyện/thành phố
+8c159678	Chọn loại cảnh báo muốn nhận
 8c1d0a6d	Ảnh và video chỉ lưu trên điện thoại của bạn: ảnh ở Pictures/thinn-khi, video ở Movies/thinn-khi, ghi âm ở Recordings/thinn-khi.
 8c204cd9	Tổng hợp từ API công khai của ExpTech; không phải cảnh báo trực tiếp
 8c28794c	Cảm ơn thầy cô · Chúc mừng ngày Nhà giáo
@@ -4972,6 +4978,7 @@
 937132c0	Ngại quá~
 9371519a	Giảm {0}°
 937872d4	Thời tiết cũng là người lạ mà ngày nào cũng gặp.
+9380e0f9	Thông báo cho tôi
 9388562e	{0} · {1} · bản tin {2} · {3}
 938a53c4	Chỉ đọc sự kiện 7 ngày tới; dữ liệu chỉ ở trên điện thoại.
 938b5e07	Vào chế độ lái xe
@@ -5094,6 +5101,7 @@
 96aa0591	Cảnh báo mưa lớn, ra ngoài cẩn thận
 96ae41f6	Tốc độ dòng chảy {0}
 96c44466	Xoay vòng vòng~
+96cacd72	Tổng {time}
 96d34a74	Dựa vào vị trí và tốc độ của điện thoại; giờ đến ga là ước tính, hãy theo thông báo tại ga và trên tàu.
 96e0b0e1	Đài Nam
 96e2e9ce	Ước tính trên máy · theo độ lớn, độ sâu và khoảng cách
@@ -5462,6 +5470,7 @@ a11d9e10	Đã gửi đếm ngược minh họa một phút, hãy kéo thanh thô
 a1223ef3	Hở trán
 a1248832	Tuyết vừa
 a1405e88	Cập nhật trực tiếp (Live Updates)
+a14b1a50	Không thông báo loại này nữa
 a161d2e1	{0} trạm đang cập nhật trực tiếp
 a165bed3	Đã tắt
 a166e46d	Mưa có thể bắt đầu khoảng {0}, xác suất {1}%. Ra ngoài hãy mang ô và cất quần áo đang phơi ngoài trời.
@@ -7505,6 +7514,7 @@ daff5d73	Bạn muốn được nhớ, hay được hiểu?
 db1a74ea	Đài Loan · Cao Hùng
 db1c383b	Nhiệt độ biển
 db1cc889	Quỷ sóng nhiệt
+db1edb39	Chỉ hiển thị
 db22b6a5	Đã chuyển sang chế độ thường
 db26dbbd	Bản tin {0}
 db2a5987	Báo cáo động đất mới nhất · Địa Ngưu

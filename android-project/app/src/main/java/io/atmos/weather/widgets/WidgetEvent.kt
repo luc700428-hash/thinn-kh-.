@@ -54,9 +54,14 @@ object WidgetEvent {
         changed(ctx)
     }
 
+    /** The warnings without the kinds the person does not want to see (警特報類型). */
+    private fun wanted(ctx: Context): String? = p(ctx).getString("warnings", null)?.let { raw ->
+        runCatching { val a = JSONArray(raw); val out = JSONArray(); for (i in 0 until a.length()) a.getJSONObject(i).let { if (io.atmos.weather.alerts.WarningChoice.shows(ctx, it.getString("t"))) out.put(it) }; out.toString() }.getOrDefault(raw)
+    }
+
     /** The one event to show now, most urgent first; null when there is none. */
     fun current(ctx: Context, now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault()): Event? =
-        pick(p(ctx).getString("eew", null), p(ctx).getString("warnings", null), p(ctx).getString("quake", null), now, zone)
+        pick(p(ctx).getString("eew", null), wanted(ctx), p(ctx).getString("quake", null), now, zone)
 
     /** Warnings in effect now (or starting within 12 hours): title, start and end. */
     fun warningSpans(ctx: Context, now: Long = System.currentTimeMillis()): List<Triple<String, Long, Long>> = runCatching {
@@ -67,7 +72,7 @@ object WidgetEvent {
 
     /** Every event showing now, most urgent first: the widgets rotate through them. */
     fun all(ctx: Context, now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault()): List<Event> =
-        pickAll(p(ctx).getString("eew", null), p(ctx).getString("warnings", null), p(ctx).getString("quake", null), now, zone)
+        pickAll(p(ctx).getString("eew", null), wanted(ctx), p(ctx).getString("quake", null), now, zone)
 
     internal fun pickAll(eew: String?, warnings: String?, quake: String?, now: Long, zone: ZoneId): List<Event> {
         fun single(raw: String?, kind: Kind): Event? = runCatching {

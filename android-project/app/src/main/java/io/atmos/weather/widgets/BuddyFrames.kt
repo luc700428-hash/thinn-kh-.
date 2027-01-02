@@ -94,7 +94,9 @@ internal object BuddyFrames {
      */
     fun remote(ctx: Context, kind: Q3Resources.Kind, act: String?, motion: Boolean, side: Float, down: Float = 0f, other: Long = 0L, words: Boolean = false,
                place: BuddyPlace = BuddyPlace.alone(side, 0f), says: RectF? = null): RemoteViews? { val idle = get(ctx, kind, null) ?: return null; val clip = (if (act != null) get(ctx, kind, act) else null) ?: idle
-        val each = clip.frames[0].byteCount.toLong(); val room = most(ctx) * 85 / 100 - other; val skip = if (each * COUNT <= room && light < 1) 1 else if (each * COUNT / 3 <= room && light < 2) 3 else 0
+        val each = clip.frames[0].byteCount.toLong(); val room = most(ctx) * 85 / 100 - other; val reach = spot(idle.box, clip.box, side, down).let { RectF(it.x, it.y, it.x + it.w, it.y + it.h) }; val kept = place.onCard(reach)
+        // What reaches beyond the card is cut for the card upright and for the card lying down: two rounds instead of one.
+        val round = each * COUNT * (if (kept.width() < reach.width() - .5f || kept.height() < reach.height() - .5f) 2 else 1); val skip = if (round <= room && light < 1) 1 else if (round / 3 <= room && light < 2) 3 else 0
         // Words need no motion: standing still (battery saver, or no room for more pictures) it answers all the same.
         if (words && (!motion || skip == 0)) return RemoteViews(ctx.packageName, R.layout.widget_buddy3_act).apply { put(spot(idle.box, idle.box, side, down), place, says); removeAllViews(R.id.q3_actor); addView(R.id.q3_actor, RemoteViews(ctx.packageName, R.layout.widget_buddy3_frame).apply { setImageViewBitmap(R.id.buddy3_frame, idle.frames[0]) }) }
         if (!motion || skip == 0) return RemoteViews(ctx.packageName, R.layout.widget_q3_still).apply { setImageViewBitmap(R.id.q3_still, idle.frames[0]) }

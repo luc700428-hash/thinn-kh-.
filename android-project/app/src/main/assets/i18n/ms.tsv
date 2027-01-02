@@ -588,6 +588,7 @@
 11bba3b9	Hujan tahi bintang
 11be5cf4	Ada gerai di pasar malam yang menjual awak di mata orang lain.
 11d8981f	Sesuai untuk berlapis
+11d8c60d	Hujan lebat dan sangat lebat
 11dcc1ab	Skrin kunci
 11decfec	Besarkan mata
 11e45254	Tinggi badan
@@ -772,6 +773,7 @@
 16d66356	Awak mendongak. Baris itu kecil dan pudar, tetapi tiada satu pun goresannya ragu.
 16d95add	Kamu bertiga berdiri sebaris. Tiga pelangi, tiada yang sama.
 16dfce52	Tiada amaran, dan udara serta tekanan stabil.
+16ec899b	Dengan “Papar sahaja”, tiada pemberitahuan muncul tetapi anda masih melihatnya dalam aplikasi dan widget. Amaran taufan, gempa bumi dan tsunami sentiasa dimaklumkan.
 16eee7e6	Hujan.
 16f796eb	Salji dalam beberapa jam
 16f822f1	Ringkas
@@ -1937,6 +1939,7 @@
 39618317	Lebih mudah serangan kritikal hari ini
 3967beaa	Hari ini telah dicatat, walaupun hanya kamu berdua yang tahu.
 396e539b	Ya. Bila dipanggil, ia menoleh.
+396f6a8a	Cara memaklumkan jenis ini
 397e0558	Terasa di bawah {0}°, berpakaian hangat
 39868459	Dipaparkan selama 30 minit selepas diterima; dikemas kini secara automatik apabila laporan baharu yang disahkan tiba.
 399078e7	Amaran gempa bumi, amaran cuaca, hujan dan penggera
@@ -2485,6 +2488,7 @@
 4969becc	Menyimpannya dengan cara lain.
 496b943e	Tiada amaran, tekanan stabil.
 4975181e	Bungkusan itu berkata “Hei!” apabila dibuka, dan {name} terlompat.
+4977920c	Sembunyikan
 49792f73	Warna lengkung suhu
 4979ea54	Ini model ringkas, bukan ramalan rasmi.
 498abfc3	Suka bertanya kenapa
@@ -3131,6 +3135,7 @@
 5b38c0f0	“Saya lupa nama seseorang. Yang saya ingat hanya bunyi ketawanya. Saya mencari nama itu.”
 5b3acc39	Dalam bangunan
 5b3cf008	Tiada sambungan Internet
+5b418f58	Jenis amaran
 5b478597	Data cuaca perlu dikemas kini
 5b4a90e8	Tertinggi hari ini {0}° lebih tinggi daripada semalam
 5b5b7cc6	Langit kelihatan di kebanyakan tempat
@@ -4730,6 +4735,7 @@
 8bf1fb10	Setiap jam
 8bf892b3	Osaka
 8bff4b96	Amaran daerah belum disemak
+8c159678	Pilih amaran yang mahu dimaklumkan
 8c1d0a6d	Foto dan video hanya kekal pada telefon anda: foto dalam Pictures/thinn-khi, video dalam Movies/thinn-khi, rakaman dalam Recordings/thinn-khi.
 8c204cd9	Dihimpun daripada API awam ExpTech; bukan amaran langsung
 8c28794c	Terima kasih, cikgu · Selamat Hari Guru
@@ -4972,6 +4978,7 @@
 937132c0	Malunya~
 9371519a	Turun {0}°
 937872d4	Cuaca pun orang asing, tetapi kita berjumpa setiap hari.
+9380e0f9	Maklumkan saya
 9388562e	{0} · {1} · laporan {2} · {3}
 938a53c4	Hanya membaca acara 7 hari akan datang; data kekal di telefon.
 938b5e07	Masuk mod memandu
@@ -5094,6 +5101,7 @@
 96aa0591	Amaran hujan lebat, berhati-hati
 96ae41f6	Kelajuan arus {0}
 96c44466	Pusing-pusing~
+96cacd72	Jumlah {time}
 96d34a74	Berdasarkan lokasi dan kelajuan telefon; masa ketibaan ialah anggaran, jadi ikut pengumuman stesen dan dalam kereta api.
 96e0b0e1	Tainan
 96e2e9ce	Anggaran telefon ini · daripada magnitud, kedalaman dan jarak
@@ -5462,6 +5470,7 @@ a11d9e10	Kiraan detik demo seminit telah dihantar; tarik ke bawah pemberitahuan 
 a1223ef3	Dahi terbuka
 a1248832	Salji sederhana
 a1405e88	Live Updates
+a14b1a50	Jangan maklumkan jenis ini lagi
 a161d2e1	{0} stesen dikemas kini secara langsung
 a165bed3	Dinyahdayakan
 a166e46d	Hujan mungkin bermula sekitar {0}, dengan peluang {1}%. Bawa payung jika keluar, dan angkat pakaian yang dijemur di luar.
@@ -7505,6 +7514,7 @@ daff5d73	Awak mahu diingati, atau difahami?
 db1a74ea	Taiwan · Kaohsiung
 db1c383b	Suhu laut
 db1cc889	Jin gelombang haba
+db1edb39	Papar sahaja
 db22b6a5	Bertukar ke mod standard
 db26dbbd	Buletin {0}
 db2a5987	Laporan gempa bumi terkini · Lembu Bumi

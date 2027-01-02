@@ -235,6 +235,7 @@ internal fun LiveNoticeSettingsSection() {
         WheelRow("雨停前多久提醒", minutesLabel(rain.stopMinutes), rain.stopAlert, "live-setting-stop-minutes") { editing = "stop" }
     }
     BackgroundCare()
+    Group("警特報類型") { WarningChoiceRows() }
     Group("其他天氣通知") {
         SwitchRow(androidx.compose.material.icons.Icons.Rounded.Masks, Color(0xFF8E5CF7), "空氣品質不良", null,
             ComfortMessages.Smart.AIR_BAD in smart, "live-setting-air") { setSmart(ComfortMessages.Smart.AIR_BAD, it) }

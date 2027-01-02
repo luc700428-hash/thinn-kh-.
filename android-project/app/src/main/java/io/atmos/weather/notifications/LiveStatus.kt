@@ -120,7 +120,7 @@ object LiveStatus {
         val place = if (!prefs.showPlace) "" else cache.getString("widget_locality", null)?.takeIf { it.isNotBlank() }
             ?: cache.getString("widget_city", "")?.let { io.atmos.weather.location.LocationLabels.microcity(it) } ?: ""
         if (SurfacePreferences.live(ctx, SurfacePreferences.Group.WARNINGS))
-            warningStatus(io.atmos.weather.widgets.WidgetEvent.warningSpans(ctx, now), place, now, zone)?.let { return it }
+            warningStatus(io.atmos.weather.widgets.WidgetEvent.warningSpans(ctx, now).filter { io.atmos.weather.alerts.WarningChoice.tells(ctx, it.first) }, place, now, zone)?.let { return it }
         if (SurfacePreferences.live(ctx, SurfacePreferences.Group.RAIN)) {
             val fresh = now - cache.getLong("widget_time", 0L) < 3 * 3600_000L
             if (fresh) {
@@ -174,6 +174,7 @@ object LiveStatus {
             .setCategory(NotificationCompat.CATEGORY_STATUS).setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(open).setSilent(true)
             .apply { if (Prefs.read(ctx).snoozeButton) addAction(0, I18n.t("今天不再顯示"), snooze) }
+            .apply { if (status.group == SurfacePreferences.Group.WARNINGS) io.atmos.weather.alerts.WarningChoice.quietIntent(ctx, status.title)?.let { addAction(0, I18n.t(io.atmos.weather.alerts.WarningChoice.QUIET_LABEL), it) } }
             .setTimeoutAfter((status.endsAt - now).coerceIn(60_000L, 12 * 3600_000L))
         if (Build.VERSION.SDK_INT >= 36) {
             val style = NotificationCompat.ProgressStyle().setStyledByProgress(false)
@@ -223,7 +224,10 @@ object LiveStatus {
     fun endDrive(ctx: Context) { runCatching { nm(ctx).cancel(DRIVE_ID) } }
 }
 
-/** "今天不再顯示" on the weather status. Not exported: only our own PendingIntent reaches it. */
+/** "今天不再顯示" on the weather status, "不再通知這類特報" on a warning. Not exported: only our own PendingIntent reaches it. */
 class LiveStatusReceiver : BroadcastReceiver() {
-    override fun onReceive(ctx: Context, intent: Intent) { LiveStatus.snoozeToday(ctx) }
+    override fun onReceive(ctx: Context, intent: Intent) {
+        if (intent.action == io.atmos.weather.alerts.WarningChoice.ACTION_QUIET) io.atmos.weather.alerts.WarningChoice.quiet(ctx, intent.getStringExtra("title").orEmpty())
+        else LiveStatus.snoozeToday(ctx)
+    }
 }

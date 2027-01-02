@@ -819,13 +819,13 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                         horizontalPadding=20.dp,topPadding=18.dp,bottomPadding=maxOf(176.dp,io.atmos.weather.ui.floatingDockContentClearance()),
                         leading={
                     // Everything that is dangerous now, the most pressing first; one card shows it.
-                    val alarms=remember(verifiedTyphoonWarning,approachingStorm,officialStormActive,recentEarthquake,meltNews.all,meltNews.at,state.cwaWarnings,state.officialHazards,state.city) {
+                    val alarms=remember(verifiedTyphoonWarning,approachingStorm,officialStormActive,recentEarthquake,meltNews.all,meltNews.at,state.cwaWarnings,state.officialHazards,state.city,io.atmos.weather.alerts.WarningChoice.changes) {
                         val now=java.time.Instant.now()
                         // RSS is a recent official notice, not a proven still-active CAP warning.
                         val news=state.cwaWarnings.filter { notice ->
                             now.epochSecond-notice.issuedAt.epochSecond in 0L..(24L*3600L) && notice.link.startsWith("https://www.cwa.gov.tw/") &&
                                 !state.officialHazards.any { notice.title.contains(it.phenomenon) } &&
-                                listOf("解除","取消","測試","演練","颱風").none { notice.title.contains(it) }
+                                listOf("解除","取消","測試","演練","颱風").none { notice.title.contains(it) } && io.atmos.weather.alerts.WarningChoice.shows(context,notice.title)
                         }.take(2).map{Triple(it.title,it.summary.ifBlank{"查看公告內容與受影響地區"}.take(98),it.issuedAt)}
                         io.atmos.weather.melt.Alarms.gather(verifiedTyphoonWarning,io.atmos.weather.typhoon.TyphoonWarningStore.county(state.city.name),
                             approachingStorm.takeIf{officialStormActive},recentEarthquake,meltNews.all,news,now,io.atmos.weather.melt.Clock(snapshot?.timeZoneId))
@@ -937,7 +937,7 @@ fun WeatherHomeScreen(viewModel: WeatherViewModel, onLocate: () -> Unit) {
                     // and daily clothing/rain advice WITHOUT a tap or a hidden details sheet.
                     "key" -> { HomeKeyWeatherCard(snapshot, state.stale); Spacer(Modifier.height(13.dp)) }
                     // Official alerts and the six-hour forecast are visible before outfit advice.
-                    "outing" -> { io.atmos.weather.melt.HomeDayCard(snapshot,state.stale,state.officialHazards.map{it.title}.distinct(),verifiedTyphoonWarning!=null,
+                    "outing" -> { io.atmos.weather.melt.HomeDayCard(snapshot,state.stale,androidx.compose.runtime.remember(state.officialHazards,io.atmos.weather.alerts.WarningChoice.changes){state.officialHazards.map{it.title}.distinct().filter{io.atmos.weather.alerts.WarningChoice.shows(context,it)}},verifiedTyphoonWarning!=null,
                         io.atmos.weather.location.LocationLabels.display(state.city.name),todayExtras,meltNews) {openWorkspaceDetail(it)}; Spacer(Modifier.height(15.dp)) }
                     "commute" -> { HomeCommuteCard(snapshot.fetchedAt) { openWorkspaceDetail("briefing") }; Spacer(Modifier.height(15.dp)) }
                     "forecast" -> {
