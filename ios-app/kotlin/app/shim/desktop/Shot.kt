@@ -6,13 +6,13 @@ import javax.swing.SwingUtilities
 /** usage: Shot OUT.png WIDTHdp HEIGHTdp DENSITY SECONDS [night] [tap:x,y@t ...] */
 @OptIn(androidx.compose.ui.InternalComposeUiApi::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
 fun main(args: Array<String>) {
-    Host.widthDp = args[1].toInt(); Host.heightDp = args[2].toInt(); Host.density = args[3].toFloat(); val secs = args[4].toFloat(); Host.night = "night" in args
+    org.jetbrains.skiko.Library.load(); Host.widthDp = args[1].toInt(); Host.heightDp = args[2].toInt(); Host.density = args[3].toFloat(); val secs = args[4].toFloat(); Host.night = "night" in args
     args.filter { it.startsWith("pref:") }.forEach { val (n, k, v) = it.drop(5).split('|'); Prefs.of(n).edit().apply { when { v == "true" || v == "false" -> putBoolean(k, v == "true"); v.startsWith("i") && v.drop(1).toIntOrNull() != null -> putInt(k, v.drop(1).toInt()); v.startsWith("f") && v.drop(1).toFloatOrNull() != null -> putFloat(k, v.drop(1).toFloat()); else -> putString(k, v) } }.commit() }
     val taps = args.filter { it.startsWith("tap:") }.map { val (p, t) = it.drop(4).split('@'); val (x, y) = p.split(',').map { it.toFloat() }; Triple(x, y, t.toFloat()) }.toMutableList(); val shots = args.filter { it.startsWith("shot:") }.map { it.drop(5).split('@').let { (n, t) -> n to t.toFloat() } }.toMutableList(); val drags = args.filter { it.startsWith("drag:") }.map { val (p, t) = it.drop(5).split('@'); p.split(',').map { it.toFloat() } to t.toFloat() }.toMutableList()
     val tour = args.filter { it.startsWith("go:") }.map { it.drop(3).split('@').let { (n, t) -> n to t.toFloat() } }.toMutableList()
     val w = (Host.widthDp * Host.density).toInt(); val h = (Host.heightDp * Host.density).toInt(); lateinit var s: androidx.compose.ui.ImageComposeScene
     Thread.setDefaultUncaughtExceptionHandler { t, e -> println("UNCAUGHT in ${t.name}"); e.printStackTrace(System.out); if (!e.toString().contains("ancell")) Runtime.getRuntime().halt(3) }
-    SwingUtilities.invokeAndWait { startApp(); s = androidx.compose.ui.ImageComposeScene(w, h, Density(Host.density, 1f), coroutineContext = kotlinx.coroutines.Dispatchers.Main) { Root(IntSize(w, h), Host.night) } }
+    SwingUtilities.invokeAndWait { startApp(); android.app.Stage.away(3); s = androidx.compose.ui.ImageComposeScene(w, h, Density(Host.density, 1f), coroutineContext = kotlinx.coroutines.Dispatchers.Main) { Root(IntSize(w, h), Host.night) } }
     val t0 = System.nanoTime(); var last: org.jetbrains.skia.Image? = null; var n = 0; var spent = 0L
     while (true) { val t = (System.nanoTime() - t0) / 1e9f; if (t > secs) break
         SwingUtilities.invokeAndWait { val d = Host.density

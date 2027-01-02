@@ -30,6 +30,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         UNUserNotificationCenter.current().delegate = self
+        ThinnWatchThisThread()
         BGTaskScheduler.shared.register(forTaskWithIdentifier: Self.refresh, using: .main) { Self.run($0, 22) }
         BGTaskScheduler.shared.register(forTaskWithIdentifier: Self.work, using: .main) { Self.run($0, 120) }
         Start.begin()

@@ -77,6 +77,15 @@ final class Near: NSObject, Side {
     private(set) var hidden = false
     func bars(darkText: Bool, hidden: Bool) { self.darkText = darkText; self.hidden = hidden; root?.setNeedsStatusBarAppearanceUpdate(); root?.setNeedsUpdateOfHomeIndicatorAutoHidden() }
 
+    // MARK: what held the app up, for its own diagnostics
+    func mainStack() -> String { told(24_000) { ThinnWhereIsIt($0, $1) } }
+    func drawNotes() -> String { told(400) { ThinnDrawNotes($0, $1) } }
+    func hurry() { pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0) }
+    private func told(_ room: Int, _ write: (UnsafeMutablePointer<CChar>, Int32) -> Int32) -> String {
+        let p = UnsafeMutablePointer<CChar>.allocate(capacity: room); defer { p.deallocate() }
+        p[0] = 0; _ = write(p, Int32(room)); return String(cString: p)
+    }
+
     // MARK: sound
     func oggOpen(path: String) -> Int64 { ogg.start(path) }
     func oggChannels(h: Int64) -> Int32 { ogg.channels(h) }

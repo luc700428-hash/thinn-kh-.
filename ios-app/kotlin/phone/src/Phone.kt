@@ -29,6 +29,11 @@ interface Side {
     fun alarm(id: String, at: Double, title: String, sound: String, days: String): Boolean
     fun dropAlarm(id: String)
     fun bars(darkText: Boolean, hidden: Boolean)
+    /** Where the main thread stands, asked from another one; and what the drawing of frames has waited for. */
+    fun mainStack(): String
+    fun drawNotes(): String
+    /** The thread that calls this paints, and comes before others. */
+    fun hurry()
     fun oggOpen(path: String): Long
     fun oggChannels(h: Long): Int
     fun oggRate(h: Long): Int
@@ -43,8 +48,8 @@ object Phone {
     private var begun = false
     /** Everything up to the first page; again when the app wakes for a moment in the background, but only once. */
     fun begin(side: Side, group: String?) {
-        if (begun) return; begun = true; Host.shared = group; rememberFalls(); room()
-        android.compat.Swift.let { s -> s.reloadWidgets = { side.reloadWidgets() }; s.live = { id, k, a, b, c, p, u, e, w, f, t, on -> side.live(id, k, a, b, c, p, u, e, w, f, t, on) }; s.liveOk = { side.liveAllowed() }; s.alarm = { id, at, t, n, d -> side.alarm(id, at, t, n, d) }; s.dropAlarm = { side.dropAlarm(it) } }
+        if (begun) return; begun = true; Host.watched = platform.UIKit.UIApplication.sharedApplication.applicationState != platform.UIKit.UIApplicationState.UIApplicationStateBackground; Host.shared = group; rememberFalls(); room()
+        android.compat.Swift.let { s -> s.reloadWidgets = { side.reloadWidgets() }; s.live = { id, k, a, b, c, p, u, e, w, f, t, on -> side.live(id, k, a, b, c, p, u, e, w, f, t, on) }; s.liveOk = { side.liveAllowed() }; s.alarm = { id, at, t, n, d -> side.alarm(id, at, t, n, d) }; s.dropAlarm = { side.dropAlarm(it) }; s.mainStack = { side.mainStack() }; s.drawNotes = { side.drawNotes() }; s.hurry = { side.hurry() } }
         Host.ogg = object : Host.Ogg { override fun open(path: String) = side.oggOpen(path); override fun channels(h: Long) = side.oggChannels(h); override fun rate(h: Long) = side.oggRate(h); override fun frames(h: Long) = side.oggFrames(h); override fun read(h: Long, out: CPointer<ShortVar>, frames: Int) = side.oggRead(h, out.toLong(), frames); override fun rewind(h: Long) = side.oggRewind(h); override fun close(h: Long) = side.oggClose(h) }
         Host.onBars = { side.bars(Host.darkStatusText, Host.hideBars) }
         java.lang.Runtime.resources = Host.assetsDir.substringBeforeLast('/') + "/java"
@@ -55,7 +60,9 @@ object Phone {
     }
     /** Memory is tidied up less often, and beside the app instead of in its way (see binaryOption gc in build.gradle.kts). */
     @OptIn(kotlin.native.runtime.NativeRuntimeApi::class)
-    private fun room() { val all = platform.Foundation.NSProcessInfo.processInfo.physicalMemory.toLong(); kotlin.native.runtime.GC.minHeapBytes = if (all > 5_000_000_000L) 160L shl 20 else 72L shl 20 }
+    private fun room() { val all = platform.Foundation.NSProcessInfo.processInfo.physicalMemory.toLong(); kotlin.native.runtime.GC.minHeapBytes = if (all > 5_000_000_000L) 160L shl 20 else 72L shl 20
+        // Else, when memory fills faster than it is tidied up, every thread is stopped until that is done: the screen with them. It begins earlier instead.
+        kotlin.native.runtime.GC.pauseOnTargetHeapOverflow = false; kotlin.native.runtime.GC.heapTriggerCoefficient = .6 }
     /** What went wrong is kept where the Files app shows it (On My iPhone › thinn-khì), and where the app's own diagnostics read it. */
     @OptIn(kotlin.experimental.ExperimentalNativeApi::class)
     private fun rememberFalls() { setUnhandledExceptionHook { e ->
@@ -73,7 +80,7 @@ object Phone {
     /** The height of the status bar, in points. */
     fun top(points: Double) { Host.insetTop = (points * Host.scale).toInt() }
     /** 3: in front, 2: behind something of the system's, 1: away. */
-    fun away(level: Int) { if (!begun) return; Stage.away(level); if (level == 3) Host.refreshLeave() else Prefs.flush();  }
+    fun away(level: Int) { if (!begun) return; Host.watched = level > 1; Stage.away(level); Host.pack(level <= 1); if (level == 3) Host.refreshLeave() else Prefs.flush();  }
     /** Work whose time has come, for at most [seconds]. */
     fun catchUp(seconds: Double, done: () -> Unit) { MainScope().launch { try { Host.replan(); androidx.work.WorkManager.getInstance().catchUp((seconds * 1000).toLong()); Prefs.flush() } catch (e: Throwable) { Host.log("catch up: $e") } finally { done() } } }
     /** Seconds until something is to be done next, or -1. */

@@ -12,3 +12,7 @@ extern void stb_vorbis_close(stb_vorbis *f);
 /* App/Drawing.m: makes it safe to draw on a thread of its own; false where that is not possible. */
 #include <objc/objc.h>
 extern BOOL ThinnDrawApart(void);
+extern int ThinnDrawNotes(char *out, int room);
+/* App/Watch.m: called once on the main thread; then, from any other thread, writes down where the main thread stands. */
+extern void ThinnWatchThisThread(void);
+extern int ThinnWhereIsIt(char *out, int room);

@@ -12,15 +12,19 @@ object Widgets { class Placed(val id: Int, val kind: String, val w: Int, val h: 
     val kinds: List<String> get() = Registry.widgets
     private var guest: Placed? = null; fun placed(): List<Placed> = Host.placedWidgets().let { l -> val g = guest; if (g != null && l.none { it.id == g.id }) l + g else l }; private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default); private val due = HashMap<Int, Job>()
     fun widgetOf(kind: String) = (Registry.make(kind) as? androidx.glance.appwidget.GlanceAppWidgetReceiver)?.glanceAppWidget
-    fun redraw(i: Int) { due[i]?.cancel(); due[i] = scope.launch { delay(300); placed().firstOrNull { it.id == i }?.let { p -> widgetOf(p.kind)?.let { draw(it, i) } } } }
+    /** Asked for while the app itself is on the screen. Nobody sees the home screen then, and each picture would hold up the app for a moment: they are drawn when the app is left (see fill). */
+    private val owed = LinkedHashSet<Int>(); private val gate = Lock(); private fun owe(i: Int) { gate.use { owed += i } }; internal val owing get() = gate.use { owed.size }
+    fun redraw(i: Int) { if (Host.watched) { owe(i); return }; due[i]?.cancel(); due[i] = scope.launch { delay(300); again(i) } }
+    private suspend fun again(i: Int) { placed().firstOrNull { it.id == i }?.let { p -> widgetOf(p.kind)?.let { draw(it, i) } } }
     /** While a picture is made for the home screen: what moves on it (clocks, countdowns) and what can be tapped is told apart, for the device's own widget to add. */ var keeping = false; internal var round = false; internal val seen = ArrayList<Remote>(); internal var whole: android.content.Intent? = null
     private val turn = kotlinx.coroutines.sync.Mutex(); val taps by lazy { Wire.Book("compat_widget_taps", 160) }
-    suspend fun fill() { for (p in Host.missingWidgets()) { turn.lock(); try { guest = p; widgetOf(p.kind)?.let { one(it, p.id) } } catch (e: Exception) { if (e is CancellationException) throw e; Host.log("widget ${p.kind}: $e") } finally { guest = null; turn.unlock() } } }
+    suspend fun fill() { for (i in gate.use { owed.toList().also { owed.clear() } }) try { again(i) } catch (e: Exception) { if (e is CancellationException) throw e; Host.log("widget $i: $e") }
+        for (p in Host.missingWidgets()) { if (Host.watched) return; turn.lock(); try { guest = p; widgetOf(p.kind)?.let { one(it, p.id) } } catch (e: Exception) { if (e is CancellationException) throw e; Host.log("widget ${p.kind}: $e") } finally { guest = null; turn.unlock() } } }
     fun redrawAll() = placed().forEach { redraw(it.id) }
     fun tap(key: String) = Host.onMain { taps[key]?.send() }
-    suspend fun draw(w: androidx.glance.appwidget.GlanceAppWidget, i: Int) { turn.lock(); try { one(w, i) } finally { turn.unlock() } }
+    suspend fun draw(w: androidx.glance.appwidget.GlanceAppWidget, i: Int) { turn.lock(); try { if (Host.watched) owe(i) else one(w, i) } finally { turn.unlock() } }
     private suspend fun one(w: androidx.glance.appwidget.GlanceAppWidget, i: Int) { val p = placed().firstOrNull { it.id == i } ?: return; val now = Host.night; val both = android.app.Stage.front < 3
-        for (night in if (both) listOf(!now, now) else listOf(now)) { withContext(Dispatchers.Main) { Host.night = night; keeping = true; seen.clear(); whole = null; round = false }; try { val d = Host.metrics().density.coerceAtMost(3f); val b = w.picture(android.app.Application.current, i, p.w.toFloat(), p.h.toFloat(), d); Host.keepWidget(p, b, withContext(Dispatchers.Main) { told(p, d) }, night) } finally { withContext(Dispatchers.Main) { Host.night = now; keeping = false; seen.clear() } } } }
+        for (night in if (both) listOf(!now, now) else listOf(now)) { if (Host.watched) { owe(i); return }; withContext(Dispatchers.Main) { Host.night = night; keeping = true; seen.clear(); whole = null; round = false }; try { val d = Host.metrics().density.coerceAtMost(3f); val b = w.picture(android.app.Application.current, i, p.w.toFloat(), p.h.toFloat(), d); Host.keepWidget(p, b, withContext(Dispatchers.Main) { told(p, d) }, night) } finally { withContext(Dispatchers.Main) { Host.night = now; keeping = false; seen.clear() } } } }
     private fun told(p: Placed, d: Float): String { val o = StringBuilder()
         fun n(f: Float) = (f / d * 100).toInt() / 100f
         o.append("lang\t").append(java.util.Locale.getDefault().toLanguageTag()).append("\nsize\t${p.w}\t${p.h}\n"); var k = 0; whole?.let { taps["w${p.id}#all"] = android.app.PendingIntent.getActivity(android.app.Application.current, 0, it, 0); o.append("all\tw${p.id}#all\n") }

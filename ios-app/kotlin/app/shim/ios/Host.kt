@@ -31,18 +31,27 @@ object Swift {
     /** id, time in ms, title, sound file: an alarm of the system's own (iOS 26 and later); false when there is none */
     var alarm: (String, Double, String, String, String) -> Boolean = { _, _, _, _, _ -> false }
     var dropAlarm: (String) -> Unit = {}
+    /** The thread that calls this paints: it is not to wait behind work that can. */ var hurry: () -> Unit = {}
+    /** Where the main thread stands at this moment, a line for each step; what the drawing of frames has waited for. */
+    var mainStack: () -> String = { "" }; var drawNotes: () -> String = { "" }
 }
 object Host {
+    /** The app is on the screen (and the home screen with its widgets is not). */ @kotlin.concurrent.Volatile var watched = false
     /** Phones with a Dynamic Island keep more room above the page than any other. */ val hasIsland get() = insetTop > 50 * scale
     /** 背景 App 重新整理 for this app. */ val mayWorkBehind: Boolean get() = UIApplication.sharedApplication.backgroundRefreshStatus == UIBackgroundRefreshStatus.UIBackgroundRefreshStatusAvailable
     // ------------------------------------------------------------------ threads
-    abstract class Queue { abstract val isCurrent: Boolean; abstract val thread: java.lang.Thread; abstract fun post(token: Any, r: Runnable, ms: Long): Boolean; abstract fun drop(token: Any?, r: Runnable?); open fun stop() {} }
+    abstract class Queue { /** Its own Choreographer. */ internal var eyes: Any? = null; abstract val isCurrent: Boolean; abstract val thread: java.lang.Thread; abstract fun post(token: Any, r: Runnable, ms: Long): Boolean; abstract fun drop(token: Any?, r: Runnable?); open fun stop() {} }
     private class Item(val token: Any, val r: Runnable) { var off = false }
-    private class Q(val name: String?, val q: dispatch_queue_t) : Queue() { private val main = name == null; private val l = ArrayList<Item>(); private val lock = Monitor_(); private var t: java.lang.Thread? = null; private var dead = false
-        override val isCurrent get() = if (main) NSThread.isMainThread else current === this; override val thread: java.lang.Thread get() = t ?: java.lang.Thread(name ?: "main").also { t = it }
-        override fun post(token: Any, r: Runnable, ms: Long): Boolean { if (dead) return false; val i = Item(token, r); lock.lock(); l += i; lock.unlock(); val go = { lock.lock(); val on = !i.off; l.remove(i); lock.unlock(); if (on) { val was = current; if (!main) current = this; try { autoreleasepool { r.run() } } finally { current = was } } }; if (ms <= 0) dispatch_async(q, go) else dispatch_after(dispatch_time(DISPATCH_TIME_NOW, ms * 1_000_000), q, go); return true }
-        override fun drop(token: Any?, r: Runnable?) { lock.lock(); l.filter { (token == null || it.token === token) && (r == null || it.r === r) }.forEach { it.off = true; l.remove(it) }; lock.unlock() }; override fun stop() { dead = true } }
-    val mainQueue: Queue = Q(null, dispatch_get_main_queue()); fun newQueue(n: String): Queue = Q(n, dispatch_queue_create(n, null)); fun currentQueue(): Queue? = current
+    /** [w]: a thread of its own instead of whichever the system has free: what is set up on it (the chip's context) is there for everything that follows. */
+    private class Q(val name: String?, val q: dispatch_queue_t, val w: kotlin.native.concurrent.Worker? = null) : Queue() { private val main = name == null; private val l = ArrayList<Item>(); private val lock = Monitor_(); private var t: java.lang.Thread? = null; private var dead = false
+        override val isCurrent get() = if (main) NSThread.isMainThread else current === this; override val thread: java.lang.Thread get() = t ?: (if (main) object : java.lang.Thread("main") { override val stackTrace get() = Health.stack() } else java.lang.Thread(name ?: "q")).also { t = it }
+        override fun post(token: Any, r: Runnable, ms: Long): Boolean { if (dead) return false; val i = Item(token, r); lock.lock(); l += i; lock.unlock(); val go = { lock.lock(); val on = !i.off; l.remove(i); lock.unlock(); if (on) { val was = current; if (!main) current = this; try { autoreleasepool { r.run() } } finally { current = was } } }; if (w != null) return runCatching { w!!.executeAfter(ms.coerceAtLeast(0) * 1000, go) }.isSuccess; if (ms <= 0) dispatch_async(q, go) else dispatch_after(dispatch_time(DISPATCH_TIME_NOW, ms * 1_000_000), q, go); return true }
+        override fun drop(token: Any?, r: Runnable?) { lock.lock(); l.filter { (token == null || it.token === token) && (r == null || it.r === r) }.forEach { it.off = true; l.remove(it) }; lock.unlock() }; override fun stop() { dead = true; w?.requestTermination(true) } }
+    val mainQueue: Queue = Q(null, dispatch_get_main_queue()); fun newQueue(n: String): Queue = Q(n, dispatch_queue_create(n, null))
+    fun newThread(n: String, fast: Boolean): Queue { val w = kotlin.native.concurrent.Worker.start(true, n); if (fast) w.executeAfter(0) { Swift.hurry() }; return Q(n, dispatch_get_main_queue(), w) }
+    /** The chip may only be painted with while the app is not behind: one picture at a time, and none begins once it is. */ private val easel = Monitor_(); @kotlin.concurrent.Volatile private var packed = false
+    fun paint(f: () -> Unit): Boolean { easel.lock(); try { if (packed) return false; f(); return true } finally { easel.unlock() } }; fun pack(b: Boolean) { packed = b; if (b) { easel.lock(); easel.unlock() } }
+    fun currentQueue(): Queue? = current
     fun onMain(f: () -> Unit) { if (NSThread.isMainThread) f() else dispatch_async(dispatch_get_main_queue()) { f() } }; private val wide get() = dispatch_get_global_queue(0, 0u)
     fun later(ms: Long, f: () -> Unit) { dispatch_after(dispatch_time(DISPATCH_TIME_NOW, ms * 1_000_000), wide, f) }; fun background(f: () -> Unit) { dispatch_async(wide, f) }
     // ------------------------------------------------------------------ the phone

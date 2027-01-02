@@ -171,9 +171,12 @@ __attribute__((swift_name("Side")))
 @required
 - (BOOL)alarmId:(NSString *)id at:(double)at title:(NSString *)title sound:(NSString *)sound days:(NSString *)days __attribute__((swift_name("alarm(id:at:title:sound:days:)")));
 - (void)barsDarkText:(BOOL)darkText hidden:(BOOL)hidden __attribute__((swift_name("bars(darkText:hidden:)")));
+- (NSString *)drawNotes __attribute__((swift_name("drawNotes()")));
+- (void)hurry __attribute__((swift_name("hurry()")));
 - (void)dropAlarmId:(NSString *)id __attribute__((swift_name("dropAlarm(id:)")));
 - (void)liveId:(NSString *)id kind:(NSString *)kind title:(NSString *)title text:(NSString *)text brief:(NSString *)brief part:(double)part until:(double)until ends:(double)ends weight:(double)weight color:(int32_t)color buttons:(NSString *)buttons on:(BOOL)on __attribute__((swift_name("live(id:kind:title:text:brief:part:until:ends:weight:color:buttons:on:)")));
 - (BOOL)liveAllowed __attribute__((swift_name("liveAllowed()")));
+- (NSString *)mainStack __attribute__((swift_name("mainStack()")));
 - (int32_t)oggChannelsH:(int64_t)h __attribute__((swift_name("oggChannels(h:)")));
 - (void)oggCloseH:(int64_t)h __attribute__((swift_name("oggClose(h:)")));
 - (int32_t)oggFramesH:(int64_t)h __attribute__((swift_name("oggFrames(h:)")));

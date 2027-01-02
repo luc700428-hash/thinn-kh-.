@@ -38,5 +38,19 @@ PHONE = {
   ('        IOSV25SettingsGroup {\n            IconToggleRow(Icons.Rounded.Autorenew,', '        if (!phone) IOSV25SettingsGroup {\n            IconToggleRow(Icons.Rounded.Autorenew,'),
   ('            if (outsideStore) "這份 thinn-khì 不是', '            if (phone) "把新的版本用同樣的方式安裝在上面就好，不用先刪除，資料與遊戲進度都會保留。"\n            else if (outsideStore) "這份 thinn-khì 不是'),
   ('                else -> Triple("檢查更新", onCheck, false)\n', '                else -> if (android.compat.Isle.phone) Triple(null, null, false) else Triple("檢查更新", onCheck, false)\n')],
+ # An upright phone: the cut stands below the little map and its words, and a little smaller, so that no name is hidden.
+ P+'isle/Island.kt': [('.56f) * (if (w > h * 1.05f) 1.22f else 1f)', '.56f) * (if (w > h * 1.05f) 1.22f else if (android.compat.Isle.phone) 1.13f else 1f)')],
+ P+'isle/IslePage.kt': [('(if (own) 58f else 100f) * density.density', '(if (own) 58f else if (android.compat.Isle.phone) 152f else 100f) * density.density')],
+ # The record of stoppages: also the short ones one feels, with where the main thread stood and what the system itself did.
+ P+'MainThreadWatch.kt': [
+  ('STALL_MS = 700L', 'STALL_MS = 250L'),
+  ('        started = true\n', '        started = true\n        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).let { p -> if (p.getString("stalls_of", "") != BuildConfig.VERSION_NAME) p.edit().remove(KEY).remove(FROZEN).putString("stalls_of", BuildConfig.VERSION_NAME).apply() }\n'),
+  ('                try { Thread.sleep(200) } catch (_: InterruptedException) { return@Thread }\n                val now = SystemClock.uptimeMillis()\n',
+   '                val before = SystemClock.uptimeMillis(); try { Thread.sleep(if (android.compat.Host.watched) 50 else 500) } catch (_: InterruptedException) { return@Thread }\n                val now = SystemClock.uptimeMillis(); android.compat.Health.look()\n'
+   '                // Away, or the whole app was asleep: that is no stoppage.\n                if (!android.compat.Host.watched || now - before > 2_000L) { asked = now; answeredAt = now; stallStack = null; continue }\n'),
+  ('"${java.time.Instant.now()} · ${durationMs} ms\\n$frames"', '"${java.time.Instant.now()} · ${durationMs} ms · ${android.compat.Health.place()}\\n$frames"'),
+  ('.take(5)\n', '.take(12)\n'), ('return label() + "\\n\\n$raw"', 'return label() + "\\n" + android.compat.Health.told() + "\\n\\n$raw"'),
+  (' · Android ${', ' · ${if (android.compat.Isle.phone) "iOS" else "Android"} ${'),
+  ('?.count { it.isNotBlank() } ?: 0)', '?.count { it.isNotBlank() && durationOf(it) >= 700L } ?: 0)')],
  P+'presentation/home/SettingsDiagnosticsPage.kt': [('            HealthStatus("版本更新自動檢查",', '            if(!android.compat.Isle.phone)HealthStatus("版本更新自動檢查",')],
 }
